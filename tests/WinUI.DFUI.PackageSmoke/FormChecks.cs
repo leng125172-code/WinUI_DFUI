@@ -8,6 +8,7 @@ using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Markup;
+using Microsoft.UI.Xaml.Input;
 using WinUI.DFUI.Controls;
 using WinUI.DFUI.Hosting;
 using Windows.UI.ViewManagement;
