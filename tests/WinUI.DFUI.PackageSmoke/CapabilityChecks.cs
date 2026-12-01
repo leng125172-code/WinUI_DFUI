@@ -91,11 +91,18 @@ public partial class App
         root.Children.Add(card);
         await WaitForLoaded(card, card, token);
         card.ApplyTemplate();
+        await WaitForCondition(() => Descendants(card).OfType<Button>().Any(item => item.Name == "PART_Action"), token);
         var oldButton = Descendants(card).OfType<Button>().Single(item => item.Name == "PART_Action");
+        ((IInvokeProvider)new ButtonAutomationPeer(oldButton).GetPattern(PatternInterface.Invoke)).Invoke();
+        await WaitForCondition(() => actionCalls == 1, token);
+        checks.Add("default native notification action invokes its scoped callback");
+        var replacementNotice = notifications.Show(new() { Title = "Retemplate fixture", Duration = null, ActionLabel = "Run", Action = _ => { actionCalls++; return Task.CompletedTask; } }, scope.WindowId);
+        card.Notification = scope.GetSnapshots().Single(item => item.Id == replacementNotice.NotificationId);
         card.Template = (ControlTemplate)XamlReader.Load("""
             <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"><Button x:Name="PART_Action" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Content="Replacement action" /></ControlTemplate>
             """);
         card.ApplyTemplate();
+        await WaitForCondition(() => Descendants(card).OfType<Button>().Any(item => item.Name == "PART_Action"), token);
         var oldClicked = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         RoutedEventHandler observeOldClick = (_, _) => oldClicked.TrySetResult();
         oldButton.Click += observeOldClick;
@@ -105,12 +112,12 @@ public partial class App
             await oldClicked.Task.WaitAsync(token);
         }
         finally { oldButton.Click -= observeOldClick; }
-        Require(actionCalls == 0, "Old notification template button remained subscribed.");
-        Require(scope.GetSnapshots().Single(item => item.Id == action.NotificationId).State == DfuiNotificationState.Visible,
+        Require(actionCalls == 1, "Old notification template button remained subscribed.");
+        Require(scope.GetSnapshots().Single(item => item.Id == replacementNotice.NotificationId).State == DfuiNotificationState.Visible,
             "Old template button started a notification action.");
         var newButton = Descendants(card).OfType<Button>().Single(item => item.Name == "PART_Action");
         ((IInvokeProvider)new ButtonAutomationPeer(newButton).GetPattern(PatternInterface.Invoke)).Invoke();
-        await WaitForCondition(() => actionCalls == 1, token);
+        await WaitForCondition(() => actionCalls == 2, token);
         checks.Add("notification action retemplating detaches the old native button");
         root.Children.Remove(card);
 
@@ -139,6 +146,7 @@ public partial class App
         root.Children.Add(reused);
         await WaitForLoaded(reused, reused, token);
         reused.ApplyTemplate();
+        await WaitForCondition(() => Descendants(reused).OfType<Button>().Any(item => item.Name == "PART_Retry"), token);
         var unavailableRetry = Descendants(reused).OfType<Button>().Single(item => item.Name == "PART_Retry");
         ((IInvokeProvider)new ButtonAutomationPeer(unavailableRetry).GetPattern(PatternInterface.Invoke)).Invoke();
         await WaitForCondition(() => !string.IsNullOrEmpty(reused.OperationMessage), token);
