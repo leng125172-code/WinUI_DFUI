@@ -3,9 +3,9 @@
   "name": "WinUI默认UI",
   "englishName": "WinUI DFUI",
   "abbreviation": "DFUI",
-  "summary": "面向工业自动化 Windows 桌面应用的 WinUI 3 高仿终末地风格控件库与 IHost 托管框架，提供启动转场、侧栏导航、节标题、KPI 指标卡、设备状态、公告轮播与后台遥测集成。",
+  "summary": "面向工业自动化 Windows 桌面应用的 WinUI 3 控件库与 IHost 框架，提供可换模板控件、主题、导航、鉴权、配置迁移与可选 SQLite 审计和遥测。",
   "status": "completed",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "可直接引用 artifacts/nuget/WinUI.DFUI.1.0.0.nupkg 接入工业自动化 WinUI 3 应用。"
+  "nextStep": "使用 2.0.0-preview.59 的 Core、Controls 和可选 Storage.Sqlite 等分包接入。原生 ARM64 桌面交互待设备验收。"
 }
