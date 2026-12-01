@@ -14,7 +14,6 @@
         <Setter Property="Template"><Setter.Value>
             <ControlTemplate TargetType="controls:IndustrialTreeDetails">
                 <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="10">
-                    <Grid>
                         <VisualStateManager.VisualStateGroups><VisualStateGroup x:Name="LayoutStates">
                             <VisualState x:Name="LayoutWide" />
                             <VisualState x:Name="LayoutCompact"><VisualState.Setters>
@@ -24,6 +23,7 @@
                                 <Setter Target="PART_Detail.Margin" Value="0,10,0,0"/>
                             </VisualState.Setters></VisualState>
                         </VisualStateGroup></VisualStateManager.VisualStateGroups>
+                    <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition x:Name="PaneColumn" Width="250"/><ColumnDefinition x:Name="DetailColumn" Width="*"/></Grid.ColumnDefinitions>
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition x:Name="PaneRow" Height="*"/><RowDefinition x:Name="DetailRow" Height="0"/></Grid.RowDefinitions>
                         <ContentPresenter Grid.ColumnSpan="2" Content="{TemplateBinding Header}" FontFamily="{TemplateBinding FontFamily}" Margin="0,0,0,8"/>

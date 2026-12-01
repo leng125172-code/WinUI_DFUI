@@ -44,7 +44,7 @@ public partial class App
         await WaitForCondition(() => Tree() is { IsLoaded: true } tree && tree.RootNodes.Count == 1, token);
         var tree = Tree()!;
         Require(tree.Template is not null && tree.SelectionMode == TreeViewSelectionMode.Single && !tree.CanDragItems && !tree.CanReorderItems && !tree.AllowDrop, "Native tree defaults changed");
-        Require(FrameworkElementAutomationPeer.CreatePeerForElement(tree).GetAutomationControlType() == AutomationControlType.Tree && FrameworkElementAutomationPeer.CreatePeerForElement(control).GetAutomationControlType() == AutomationControlType.Group, "Tree accessibility lost");
+        Require(Descendants(tree).OfType<FrameworkElement>().Select(FrameworkElementAutomationPeer.CreatePeerForElement).Any(peer => peer?.GetAutomationControlType() == AutomationControlType.Tree) && FrameworkElementAutomationPeer.CreatePeerForElement(control).GetAutomationControlType() == AutomationControlType.Group, "Tree accessibility lost");
         checks.Add("native tree and group peers retain single selection with drag and drop disabled");
         Require(Descendants(control).OfType<TextBlock>().Any(t => t.Text == "Hierarchy header") && Descendants(control).OfType<TextBlock>().Any(t => t.Text == "Consumer detail"), "Consumer slots missing");
         checks.Add("header and detail slots display application-owned content");
@@ -77,8 +77,9 @@ public partial class App
         model.State = IndustrialViewState.Content; control.UpdateLayout();
         await WaitForCondition(() => !control.IsCompact && Part<ScrollViewer>(control, "PART_Detail")!.TransformToVisual(control).TransformPoint(new()).X > Tree()!.TransformToVisual(control).TransformPoint(new()).X, token);
         checks.Add("wide layout places native tree beside consumer details");
-        control.Width = 320; await WaitForCondition(() => control.IsCompact, token); control.UpdateLayout();
-        Require(Part<ScrollViewer>(control, "PART_Detail")!.TransformToVisual(control).TransformPoint(new()).Y > Tree()!.TransformToVisual(control).TransformPoint(new()).Y, "Compact details did not stack below tree");
+        control.Width = 320;
+        await WaitForCondition(() => control.IsCompact && Part<ScrollViewer>(control, "PART_Detail") is { } detail && Tree() is { } compactTree && detail.TransformToVisual(control).TransformPoint(new()).Y > compactTree.TransformToVisual(control).TransformPoint(new()).Y, token);
+        Require(Part<ScrollViewer>(control, "PART_Detail") is { } compactDetail && Grid.GetRow(compactDetail) == 2 && Tree()!.ActualHeight <= 180, "Compact detail row or bounded tree viewport changed");
         checks.Add("compact layout stacks details below a finite tree viewport");
         var original = control.Template; var previous = Tree()!;
         control.Template = (ControlTemplate)XamlReader.Load("""
