@@ -125,8 +125,10 @@ public sealed partial class MainWindow : Window
 
             if (_authService.IsAuthenticated && !_authService.IsLocked)
             {
+                bool needsInitialFocus = !Workspace.IsEnabled;
                 Workspace.IsEnabled = ReplayButton.IsEnabled = RailReplayButton.IsEnabled = true;
-                OverviewNav.Focus(FocusState.Programmatic);
+                if (needsInitialFocus && _navigation.Current?.Key == WorkbenchRoutes.Overview)
+                    OverviewNav.Focus(FocusState.Programmatic);
             }
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
