@@ -347,7 +347,7 @@
     </ResourceDictionary.ThemeDictionaries>
 
     <!-- Opt-in native control presets. Templates and state resources stay owned by WinUI. -->
-    <Style x:Key="DfTextBox" TargetType="TextBox">
+    <Style x:Key="DfTextBox" TargetType="TextBox" BasedOn="{StaticResource DefaultTextBoxStyle}">
         <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
@@ -359,7 +359,7 @@
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="Padding" Value="10,6" />
     </Style>
-    <Style x:Key="DfPasswordBox" TargetType="PasswordBox">
+    <Style x:Key="DfPasswordBox" TargetType="PasswordBox" BasedOn="{StaticResource DefaultPasswordBoxStyle}">
         <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
@@ -372,6 +372,9 @@
         <Setter Property="Padding" Value="10,6" />
     </Style>
     <Style x:Key="DfNumberBox" TargetType="NumberBox">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="SelectionHighlightColor" Value="{ThemeResource TextControlSelectionHighlightColor}" />
+        <Setter Property="SelectionFlyout" Value="{StaticResource TextControlCommandBarSelectionFlyout}" />
         <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
@@ -383,7 +386,7 @@
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="Padding" Value="10,6" />
     </Style>
-    <Style x:Key="DfAutoSuggestBox" TargetType="AutoSuggestBox">
+    <Style x:Key="DfAutoSuggestBox" TargetType="AutoSuggestBox" BasedOn="{StaticResource DefaultAutoSuggestBoxStyle}">
         <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
@@ -395,7 +398,7 @@
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="Padding" Value="10,6" />
     </Style>
-    <Style x:Key="DfDatePicker" TargetType="DatePicker">
+    <Style x:Key="DfDatePicker" TargetType="DatePicker" BasedOn="{StaticResource DefaultDatePickerStyle}">
         <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
@@ -404,9 +407,9 @@
         <Setter Property="BorderBrush" Value="{ThemeResource DfLineStrong}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="2" />
-        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
     </Style>
-    <Style x:Key="DfCalendarDatePicker" TargetType="CalendarDatePicker">
+    <Style x:Key="DfCalendarDatePicker" TargetType="CalendarDatePicker" BasedOn="{StaticResource DefaultCalendarDatePicker}">
         <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
@@ -418,6 +421,10 @@
         <Setter Property="HorizontalAlignment" Value="Stretch" />
     </Style>
     <Style x:Key="DfTimePicker" TargetType="TimePicker">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="UseSystemFocusVisuals" Value="{StaticResource UseSystemFocusVisuals}" />
+        <Setter Property="FocusVisualMargin" Value="-3" />
         <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
@@ -426,9 +433,9 @@
         <Setter Property="BorderBrush" Value="{ThemeResource DfLineStrong}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="2" />
-        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
     </Style>
-    <Style x:Key="DfComboBox" TargetType="ComboBox">
+    <Style x:Key="DfComboBox" TargetType="ComboBox" BasedOn="{StaticResource DefaultComboBoxStyle}">
         <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
@@ -440,31 +447,31 @@
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="Padding" Value="10,6" />
     </Style>
-    <Style x:Key="DfCheckBox" TargetType="CheckBox">
+    <Style x:Key="DfCheckBox" TargetType="CheckBox" BasedOn="{StaticResource DefaultCheckBoxStyle}">
         <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
         <Setter Property="MinHeight" Value="36" />
     </Style>
-    <Style x:Key="DfRadioButton" TargetType="RadioButton">
+    <Style x:Key="DfRadioButton" TargetType="RadioButton" BasedOn="{StaticResource DefaultRadioButtonStyle}">
         <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
         <Setter Property="MinHeight" Value="36" />
     </Style>
-    <Style x:Key="DfRadioButtons" TargetType="RadioButtons">
+    <Style x:Key="DfRadioButtons" TargetType="RadioButtons" BasedOn="{StaticResource DefaultRadioButtonsStyle}">
         <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
         <Setter Property="MinHeight" Value="36" />
     </Style>
-    <Style x:Key="DfToggleSwitch" TargetType="ToggleSwitch">
+    <Style x:Key="DfToggleSwitch" TargetType="ToggleSwitch" BasedOn="{StaticResource DefaultToggleSwitchStyle}">
         <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
         <Setter Property="MinHeight" Value="36" />
     </Style>
-    <Style x:Key="DfSlider" TargetType="Slider">
+    <Style x:Key="DfSlider" TargetType="Slider" BasedOn="{StaticResource DefaultSliderStyle}">
         <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="MinHeight" Value="36" />

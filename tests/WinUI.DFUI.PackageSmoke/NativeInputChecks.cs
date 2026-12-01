@@ -97,7 +97,10 @@ public partial class App
         var peer = FrameworkElementAutomationPeer.CreatePeerForElement(disabled);
         Require(!peer.IsEnabled() && !disabled.Focus(FocusState.Programmatic), "Disabled editor still accepts focus.");
         checks.Add("disabled native editor keeps its automation and focus behavior");
-        Require(Descendants(number).OfType<TextBox>().Any() && Descendants(suggest).OfType<TextBox>().Any(), "Compound native editors lost their inner text boxes.");
+        Require(Descendants(number).OfType<TextBox>().Any() && Descendants(suggest).OfType<TextBox>().Any()
+            && !number.IsTabStop && number.SelectionFlyout is not null && !suggest.IsTabStop && suggest.TextBoxStyle is not null
+            && suggest.HorizontalContentAlignment == HorizontalAlignment.Stretch,
+            "Compound native editors lost their editor, tab-stop or selection defaults.");
         checks.Add("number and suggestion controls retain native inner editors");
         root.Width = 320;
         await WaitForCondition(() => Math.Abs(root.ActualWidth - 320) < 1 && controls.All(item => item.ActualWidth <= 320.5), token);

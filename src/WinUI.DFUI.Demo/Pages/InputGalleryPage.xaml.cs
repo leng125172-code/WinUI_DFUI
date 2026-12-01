@@ -13,6 +13,13 @@ public sealed partial class InputGalleryPage : Page, IWorkbenchPage
         bool narrow = width < 900;
         FieldsSecondColumn.Width = narrow ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
         FrameworkElement[] items = [Station, Password, Quantity, Suggestion, Date, Calendar, Time, Mode, Inspection, Automatic, Priority, RadioGroup, Speed, Disabled];
+        int rows = narrow ? items.Length : (items.Length + 1) / 2;
+        if (Fields.RowDefinitions.Count != rows)
+        {
+            Fields.RowDefinitions.Clear();
+            for (int index = 0; index < rows; index++)
+                Fields.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        }
         for (int index = 0; index < items.Length; index++)
         {
             Grid.SetColumn(items[index], narrow ? 0 : index % 2);
