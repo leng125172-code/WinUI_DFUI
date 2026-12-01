@@ -13,7 +13,7 @@
                     <TextBlock Text="{TemplateBinding SummaryText}" FontFamily="{TemplateBinding FontFamily}" Foreground="{TemplateBinding Foreground}" TextWrapping="Wrap" AutomationProperties.AutomationId="TrendSummary"/>
                     <Border Grid.Row="1" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="0,0,1,1" Background="Transparent"><Canvas x:Name="PART_Plot" MinHeight="80" Background="Transparent" AutomationProperties.AutomationId="TrendPlot" AutomationProperties.Name="Trend plot"/></Border>
                     <Grid Grid.Row="2"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="{Binding Snapshot.From,RelativeSource={RelativeSource TemplatedParent}}" TextTrimming="CharacterEllipsis" FontFamily="{ThemeResource DfMetadataFont}"/><TextBlock Grid.Column="1" Text="{Binding Snapshot.To,RelativeSource={RelativeSource TemplatedParent}}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" FontFamily="{ThemeResource DfMetadataFont}"/></Grid>
-                    <ListView x:Name="PART_Samples" Grid.Row="3" ItemsSource="{TemplateBinding DataPoints}" SelectedItem="{Binding SelectedPoint,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}" SelectionMode="Single" HorizontalContentAlignment="Stretch" AutomationProperties.AutomationId="TrendSamples"><ListView.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" FontFamily="{ThemeResource DfUiFont}"/></DataTemplate></ListView.ItemTemplate></ListView>
+                    <ListView x:Name="PART_Samples" Grid.Row="3" Foreground="{TemplateBinding Foreground}" ItemsSource="{TemplateBinding DataPoints}" SelectedItem="{Binding SelectedPoint,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}" SelectionMode="Single" HorizontalContentAlignment="Stretch" AutomationProperties.AutomationId="TrendSamples"><ListView.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" FontFamily="{ThemeResource DfUiFont}"/></DataTemplate></ListView.ItemTemplate></ListView>
                     <TextBox Grid.Row="4" Text="{TemplateBinding SelectionText}" IsReadOnly="True" TextWrapping="Wrap" Style="{StaticResource DfTextBox}" AutomationProperties.AutomationId="TrendSelection"/>
                 </Grid>
             </controls:IndustrialStateView>
@@ -362,6 +362,7 @@
     </Style>
 
     <Style TargetType="controls:IndustrialSectionHeader">
+        <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="controls:IndustrialSectionHeader">
@@ -376,10 +377,10 @@
                             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                                 <Border Background="{ThemeResource DfTagSurface}" Height="18" Padding="18,0,6,0" CornerRadius="1">
                                     <TextBlock Text="↘" FontFamily="{StaticResource DfNumericFont}" FontSize="12" FontWeight="Bold"
-                                               Foreground="{ThemeResource DfInk}" VerticalAlignment="Center" />
+                                               Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" />
                                 </Border>
                                 <TextBlock Text="{TemplateBinding Code}" FontFamily="{StaticResource DfNumericFont}" FontSize="13" FontWeight="SemiBold"
-                                           CharacterSpacing="80" Foreground="{ThemeResource DfInk}" VerticalAlignment="Center" />
+                                           CharacterSpacing="80" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" />
                                 <!-- Mini CMY vertical calibration strip -->
                                 <StackPanel Visibility="{Binding ShowCalibrationMarks, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DfOptionalVisibility}}" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" Margin="6,0,0,0">
                                     <Rectangle Width="3" Height="12" Fill="{ThemeResource DfSpecCyan}" />
@@ -389,7 +390,7 @@
                                 </StackPanel>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Bottom">
-                                <TextBlock Text="{TemplateBinding Title}" Style="{ThemeResource DfDisplayText}"
+                                <TextBlock Text="{TemplateBinding Title}" Style="{ThemeResource DfDisplayText}" Foreground="{TemplateBinding Foreground}"
                                            AutomationProperties.HeadingLevel="Level1" AutomationProperties.AutomationId="{TemplateBinding TitleAutomationId}" />
                                 <!-- 6x2 micro-dot calibration matrix -->
                                 <StackPanel Visibility="{Binding ShowCalibrationMarks, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DfOptionalVisibility}}" Spacing="2" VerticalAlignment="Center" Margin="0,4,0,0">

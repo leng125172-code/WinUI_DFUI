@@ -10,9 +10,9 @@ public sealed partial class TrendGalleryPage:Page,IWorkbenchPage,IDfuiNavigation
 {
     private readonly IDfuiTrendStore _store;private readonly DispatcherQueueTimer _timer;private IDfuiNavigationService? _navigation;private DateTimeOffset? _next;private int _batch;
     public TrendGalleryViewModel ViewModel{get;}
-    public TrendGalleryPage(TrendGalleryViewModel model,IDfuiTrendStore store)
+    public TrendGalleryPage(TrendGalleryViewModel model,IDfuiTrendStore store,IDfuiThemeService theme)
     {
-        ViewModel=model;_store=store;InitializeComponent();_timer=DispatcherQueue.CreateTimer();_timer.Interval=TimeSpan.FromMilliseconds(250);_timer.Tick+=(_,_)=>ViewModel.Refresh();Loaded+=(_,_)=>{ViewModel.Refresh();_timer.Start();};Unloaded+=(_,_)=>_timer.Stop();
+        ViewModel=model;_store=store;InitializeComponent();theme.RegisterElement(this);_timer=DispatcherQueue.CreateTimer();_timer.Interval=TimeSpan.FromMilliseconds(250);_timer.Tick+=(_,_)=>ViewModel.Refresh();Loaded+=(_,_)=>{ViewModel.Refresh();_timer.Start();};Unloaded+=(_,_)=>_timer.Stop();
     }
     public void SetViewportWidth(double width)=>GalleryWrap.Padding=IWorkbenchPage.PaddingFor(width);
     public void OnNavigatedTo(DfuiNavigationContext context){_navigation=context.Navigation;BackButton.IsEnabled=_navigation.CanGoBack;}
