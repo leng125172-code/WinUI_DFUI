@@ -242,3 +242,13 @@ Opt in to `DfContentDialog` and `DfToolTip` on native controls. Apply `DfFlyoutP
 The application owns `ShowAsync`/`ShowAt`, commands, cancellation and disposal. For a ContentDialog, set the owning view's `XamlRoot` and choose its `ActualTheme` as `RequestedTheme` before showing it. WinUI permits one dialog per XamlRoot at a time; serialize requests in the consuming application. This release adds visual presets, not a dialog queue service. The Demo hides its owned popups when its page deactivates. Flyout content and menu command bindings receive their data context explicitly because they can live outside the page's visual tree.
 
 String dialog titles may opt in to `TitleTemplate="{StaticResource DfContentDialogTitleTemplate}"` for industrial typography. The preset leaves the native title contract intact, including UIElement titles and application-provided title templates. ToolTip retains its native 320-DIP maximum and automatic wrapping. See [native dialog ownership](https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/dialogs-and-flyouts/dialogs) and [menu presenter styles](https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.menuflyoutpresenter).
+
+Associate a tooltip with its owner through `ToolTipService.ToolTip` (or `ToolTipService.SetToolTip`) before opening it programmatically. For sequential reuse of the same flyout/menu, await its `Closed` event before showing it again; an unloaded content element alone does not establish that the closing animation has finished.
+
+```xaml
+<Button Content="Device details">
+    <ToolTipService.ToolTip>
+        <ToolTip Style="{StaticResource DfToolTip}" Content="Current device parameters" />
+    </ToolTipService.ToolTip>
+</Button>
+```

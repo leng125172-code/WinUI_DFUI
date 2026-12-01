@@ -37,6 +37,7 @@ public partial class App
     }
     private async Task<string[]> VerifyPopups(StackPanel root, Button anchor, CancellationToken token)
     {
+        await WaitForLoaded(root, anchor, token);
         var checks = new List<string>();
         Control[] controls = [new ContentDialog(), new FlyoutPresenter(), new MenuFlyoutPresenter(), new MenuFlyoutItem(),
             new MenuFlyoutSubItem(), new ToggleMenuFlyoutItem(), new MenuFlyoutSeparator(), new ToolTip()];
@@ -82,6 +83,8 @@ public partial class App
         var editor = new TextBox { Style = (Style)Resources["DfTextBox"], MinWidth = 200 };
         editor.SetBinding(TextBox.TextProperty, new Binding { Source = model, Path = new PropertyPath(nameof(PopupStateModel.Note)), Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
         var flyout = new Flyout { FlyoutPresenterStyle = (Style)Resources["DfFlyoutPresenter"], Content = editor };
+        bool flyoutClosed = false;
+        flyout.Closed += (_, _) => flyoutClosed = true;
         var theme = _lifecycle.GetRequiredService<IDfuiThemeService>();
         try
         {
@@ -89,6 +92,7 @@ public partial class App
             {
                 theme.SetTheme(mode);
                 anchor.Focus(FocusState.Programmatic);
+                flyoutClosed = false;
                 flyout.ShowAt(anchor);
                 await WaitForCondition(() => OwnPopupElements(root).OfType<FlyoutPresenter>().Any(p => p.IsLoaded), token);
                 var presenter = OwnPopupElements(root).OfType<FlyoutPresenter>().Single(p => p.IsLoaded);
@@ -100,7 +104,7 @@ public partial class App
                 editor.Text = "Device " + mode;
                 await WaitForCondition(() => model.Note == editor.Text, token);
                 flyout.Hide();
-                await WaitForCondition(() => !editor.IsLoaded, token);
+                await WaitForCondition(() => flyoutClosed && !editor.IsLoaded, token);
                 checks.Add(mode + " cached native flyout retains themed surface, focus defaults and two-way binding");
             }
         }
@@ -116,6 +120,8 @@ public partial class App
         sub.Items.Add(child);
         var separator = (MenuFlyoutSeparator)controls[6];
         menu.Items.Add(item); menu.Items.Add(toggle); menu.Items.Add(separator); menu.Items.Add(sub); menu.Items.Add(disabled);
+        bool menuClosed = false;
+        menu.Closed += (_, _) => menuClosed = true;
         try
         {
             menu.ShowAt(anchor);
@@ -127,22 +133,26 @@ public partial class App
             await WaitForCondition(() => model.Checked, token);
             checks.Add("native toggle menu updates its two-way check binding");
             menu.Hide();
-            await WaitForCondition(() => !item.IsLoaded, token);
+            await WaitForCondition(() => menuClosed && !item.IsLoaded, token);
+            menuClosed = false;
             menu.ShowAt(anchor); await WaitForLoaded(item, item, token);
             Require(!FrameworkElementAutomationPeer.CreatePeerForElement(disabled).IsEnabled() && !disabled.Focus(FocusState.Programmatic), "Disabled menu item accepts interaction");
             ((IInvokeProvider)FrameworkElementAutomationPeer.CreatePeerForElement(item).GetPattern(PatternInterface.Invoke)).Invoke();
             await WaitForCondition(() => calls == 2, token);
             checks.Add("native menu retains command parameter, single execution and disabled-item semantics");
-            menu.Hide(); await WaitForCondition(() => !item.IsLoaded, token);
+            menu.Hide(); await WaitForCondition(() => menuClosed && !item.IsLoaded, token);
+            menuClosed = false;
             menu.ShowAt(anchor); await WaitForLoaded(sub, sub, token);
             ((IExpandCollapseProvider)FrameworkElementAutomationPeer.CreatePeerForElement(sub).GetPattern(PatternInterface.ExpandCollapse)).Expand();
             await WaitForLoaded(child, child, token);
             Require(child.Template is not null && sub.Template is not null, "Native submenu failed to expand");
             checks.Add("native submenu expansion and child templates remain available");
+            menu.Hide(); await WaitForCondition(() => menuClosed && !item.IsLoaded, token);
         }
         finally { menu.Hide(); }
         var tip = (ToolTip)controls[7];
-        tip.PlacementTarget = anchor; tip.RequestedTheme = root.ActualTheme;
+        tip.XamlRoot = root.XamlRoot; tip.PlacementTarget = anchor; tip.RequestedTheme = root.ActualTheme;
+        ToolTipService.SetToolTip(anchor, tip);
         tip.Content = string.Concat(Enumerable.Repeat("Device details wrap within the native tooltip bounds. ", 8));
         anchor.Focus(FocusState.Programmatic);
         var focused = FocusManager.GetFocusedElement(root.XamlRoot);
@@ -151,6 +161,8 @@ public partial class App
             tip.IsOpen = true;
             await WaitForLoaded(tip, tip, token);
             Require(tip.Template is not null && tip.ActualWidth <= tip.MaxWidth + 1 && tip.MaxWidth == 320
+                && BrushColor(tip.Background, "tooltip surface") == BrushColor(DfuiThemeResources.GetBrush(tip, "DfSurface"), "industrial surface")
+                && BrushColor(tip.Foreground, "tooltip ink") == BrushColor(DfuiThemeResources.GetBrush(tip, "DfInk"), "industrial ink")
                 && ReferenceEquals(FocusManager.GetFocusedElement(root.XamlRoot), focused)
                 && FrameworkElementAutomationPeer.CreatePeerForElement(tip).GetAutomationControlType() == AutomationControlType.ToolTip,
                 "Tooltip lost native wrapping, bounds, focus or automation semantics");
