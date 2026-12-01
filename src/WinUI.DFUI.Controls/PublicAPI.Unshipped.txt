@@ -116,3 +116,7 @@ WinUI.DFUI.Controls.IndustrialStateView.CanRetry.get -> bool
 WinUI.DFUI.Controls.IndustrialStateView.RetryRequested -> System.EventHandler?
 override WinUI.DFUI.Controls.IndustrialStateView.OnApplyTemplate() -> void
 override WinUI.DFUI.Controls.IndustrialStateView.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+WinUI.DFUI.Controls.NativeFeedback
+static readonly WinUI.DFUI.Controls.NativeFeedback.RefreshInfoBarThemeProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static WinUI.DFUI.Controls.NativeFeedback.GetRefreshInfoBarTheme(Microsoft.UI.Xaml.Controls.InfoBar! element) -> bool
+static WinUI.DFUI.Controls.NativeFeedback.SetRefreshInfoBarTheme(Microsoft.UI.Xaml.Controls.InfoBar! element, bool value) -> void
