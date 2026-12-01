@@ -99,7 +99,8 @@ public partial class App
         checks.Add("disabled native editor keeps its automation and focus behavior");
         Require(Descendants(number).OfType<TextBox>().Any() && Descendants(suggest).OfType<TextBox>().Any()
             && !number.IsTabStop && number.SelectionFlyout is not null && !suggest.IsTabStop && suggest.TextBoxStyle is not null
-            && suggest.HorizontalContentAlignment == HorizontalAlignment.Stretch,
+            && suggest.HorizontalContentAlignment == HorizontalAlignment.Stretch && !radioGroup.IsTabStop
+            && radioGroup.TabNavigation == Microsoft.UI.Xaml.Input.KeyboardNavigationMode.Once,
             "Compound native editors lost their editor, tab-stop or selection defaults.");
         checks.Add("number and suggestion controls retain native inner editors");
         root.Width = 320;
