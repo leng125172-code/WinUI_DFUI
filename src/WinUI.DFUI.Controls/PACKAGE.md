@@ -216,3 +216,11 @@ public partial class App : Application
 `IndustrialTaskCard.ExecutionRetried` reports the accepted new `DfuiTaskHandle` after a retry. The card stays bound to the original execution. A consuming app can open the new handle's ID and display `RetryOfExecutionId`; a rejected operation keeps the current record and exposes `OperationMessage`. These CLR events run on the UI thread and application handlers follow normal UI event exception behavior. Custom panel templates should provide `PART_List` as a native `ListView` with `IsItemClickEnabled=True`; card templates keep `PART_Retry` and `PART_Cancel` for their standard actions.
 
 The Demo's task center and execution details show navigation registration, retained-history handling, snapshot reconciliation, retry navigation and return focus. Tasks are not persisted by this runtime service.
+
+### Native input and selection presets
+
+After `services.AddDfuiControls()`, opt in to `DfTextBox`, `DfPasswordBox`, `DfNumberBox`, `DfAutoSuggestBox`, `DfDatePicker`, `DfCalendarDatePicker`, `DfTimePicker`, `DfCheckBox`, `DfRadioButton`, `DfRadioButtons`, `DfToggleSwitch`, `DfComboBox`, and `DfSlider` with `Style="{StaticResource DfTextBox}"` (substitute the control's key). These styles supply industrial typography, normal-state surfaces and field dimensions. They leave WinUI templates, state resources, popup behavior, validation and keyboard/UI Automation contracts in place. Existing application styles and unstyled controls keep their normal lookup behavior.
+
+Use normal native bindings and events: the presets do not own your values or register event handlers. The Demo's **输入与选择** page shows all thirteen presets, a two-column/single-column responsive layout, native suggestions and bound input values. Do not put production secrets in showcase models.
+
+A 320-DIP layout check is a logical sizing check. It does not replace actual per-monitor DPI testing; likewise, a HighContrast resource dictionary does not establish that the system high-contrast mode was exercised. Those acceptance results are reported separately.

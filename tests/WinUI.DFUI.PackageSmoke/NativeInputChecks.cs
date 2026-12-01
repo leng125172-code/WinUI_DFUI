@@ -1,0 +1,122 @@
+#if SMOKE_CONTROLS
+using System.ComponentModel;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Data;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Shapes;
+using WinUI.DFUI.Hosting;
+using Windows.UI.ViewManagement;
+
+namespace WinUI.DFUI.PackageSmoke;
+
+public partial class App
+{
+    private void LaunchNativeInputs(string report)
+    {
+        _lifecycle.InitializeResources(this);
+        var root = new StackPanel { Width = 680, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Left };
+        var status = new TextBlock { Text = "Native input checks running" };
+        root.Children.Add(status);
+        var window = new Window { Title = "DFUI Native Input Package Smoke", Content = new ScrollViewer { Content = root, Padding = new Thickness(20) } };
+        _lifecycle.LaunchWindow(window, onWindowStarted: async (_, token) =>
+        {
+            try
+            {
+                var checks = await VerifyNativeInputs(root, token);
+                status.Text = "NATIVE INPUTS PASSED";
+                WriteReport(report, new { Result = "PASS", Checks = checks, RasterizationScale = root.XamlRoot.RasterizationScale,
+                    SystemHighContrast = new AccessibilitySettings().HighContrast });
+            }
+            catch (Exception error) { status.Text = "NATIVE INPUTS FAILED"; WriteReport(report, new { Result = "FAIL", Error = error.ToString() }); }
+        });
+    }
+
+    private async Task<string[]> VerifyNativeInputs(StackPanel root, CancellationToken token)
+    {
+        var checks = new List<string>();
+        var text = new TextBox();
+        var number = new NumberBox { Value = 25, SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Compact };
+        var suggest = new AutoSuggestBox();
+        var check = new CheckBox { Content = "Selected", IsChecked = true };
+        var toggle = new ToggleSwitch { IsOn = true };
+        var slider = new Slider { Value = 60 };
+        var radioGroup = new RadioButtons { MaxColumns = 2 };
+        radioGroup.Items.Add("Normal"); radioGroup.Items.Add("Priority"); radioGroup.SelectedIndex = 0;
+        var combo = new ComboBox(); combo.Items.Add("Standard"); combo.Items.Add("Maintenance"); combo.SelectedIndex = 0;
+        Control[] controls = [text, new PasswordBox(), number, suggest, new DatePicker(), new CalendarDatePicker(), new TimePicker(),
+            check, new RadioButton { Content = "Radio" }, radioGroup, toggle, combo, slider];
+        foreach (var control in controls)
+        {
+            string key = "Df" + control.GetType().Name;
+            Require(Resources.TryGetValue(key, out var value) && value is Style, "Missing native style " + key);
+            control.Style = (Style)value;
+            root.Children.Add(control);
+            await WaitForLoaded(control, control, token);
+            control.ApplyTemplate();
+            await WaitForCondition(() => Descendants(control).Any(), token);
+            Require(control.FontSize == 14 && control.MinHeight == 36 && control.Template is not null, "Native template or preset lost: " + key);
+            Require(control.Style.Setters.OfType<Setter>().All(item => item.Property != Control.TemplateProperty), "Preset replaced a native template: " + key);
+            checks.Add(key + " resolves and retains its native template");
+        }
+        var model = new NativeInputModel();
+        text.SetBinding(TextBox.TextProperty, new Binding { Source = model, Path = new PropertyPath(nameof(NativeInputModel.Text)), Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
+        model.Text = "model update";
+        await WaitForCondition(() => text.Text == "model update", token);
+        text.Text = "view update";
+        await WaitForCondition(() => model.Text == "view update", token);
+        checks.Add("styled text editor preserves two-way bindings");
+
+        var theme = _lifecycle.GetRequiredService<IDfuiThemeService>();
+        foreach (var mode in new[] { DfuiThemeMode.Dark, DfuiThemeMode.Light })
+        {
+            theme.SetTheme(mode);
+            await WaitForCondition(() => text.ActualTheme == (mode == DfuiThemeMode.Dark ? ElementTheme.Dark : ElementTheme.Light)
+                && BrushColor(text.Foreground, "text foreground") == BrushColor(DfuiThemeResources.GetBrush(text, "DfInk"), "industrial ink"), token);
+            Require(text.GetBindingExpression(TextBox.TextProperty) is not null && text.Text == model.Text, "Theme refresh replaced an input binding.");
+            checks.Add(mode + " native input foreground follows the industrial palette without replacing bindings");
+        }
+        if (!new AccessibilitySettings().HighContrast)
+        {
+            theme.SetAccentColor(DfuiAccentPresets.SafetyOrange);
+            await Task.Delay(150, token);
+            var warm = ReadFills();
+            theme.SetAccentColor(DfuiAccentPresets.ProtocolCyan);
+            await Task.Delay(150, token);
+            var cool = ReadFills();
+            Require(warm.Zip(cool).All(pair => pair.First.R > pair.First.B && pair.Second.B > pair.Second.R), "Styled native selection fills did not follow the accent palette.");
+            checks.Add("styled checkbox toggle and slider retain live native accent states");
+        }
+        else checks.Add("active system high contrast retains native selection colors");
+        var disabled = new TextBox { Style = (Style)Resources["DfTextBox"], IsEnabled = false, Text = "Locked" };
+        root.Children.Add(disabled);
+        await WaitForLoaded(disabled, disabled, token);
+        var peer = FrameworkElementAutomationPeer.CreatePeerForElement(disabled);
+        Require(!peer.IsEnabled() && !disabled.Focus(FocusState.Programmatic), "Disabled editor still accepts focus.");
+        checks.Add("disabled native editor keeps its automation and focus behavior");
+        Require(Descendants(number).OfType<TextBox>().Any() && Descendants(suggest).OfType<TextBox>().Any(), "Compound native editors lost their inner text boxes.");
+        checks.Add("number and suggestion controls retain native inner editors");
+        root.Width = 320;
+        await WaitForCondition(() => Math.Abs(root.ActualWidth - 320) < 1 && controls.All(item => item.ActualWidth <= 320.5), token);
+        checks.Add("native presets fit a 320 DIP layout without fixed field widths");
+        root.Width = 680;
+        theme.SetAccentColor(DfuiAccentPresets.SignalYellow);
+        return checks.ToArray();
+
+        Windows.UI.Color[] ReadFills() => [
+            BrushColor(Part<Rectangle>(toggle, "SwitchKnobBounds")?.Fill, "toggle"),
+            BrushColor(Part<Rectangle>(check, "NormalRectangle")?.Fill, "checkbox"),
+            BrushColor(Part<Rectangle>(slider, "HorizontalDecreaseRect")?.Fill, "slider")];
+    }
+
+    [Microsoft.UI.Xaml.Data.Bindable]
+    public sealed class NativeInputModel : INotifyPropertyChanged
+    {
+        private string _text = "Initial";
+        public string Text { get => _text; set { _text = value; PropertyChanged?.Invoke(this, new(nameof(Text))); } }
+        public event PropertyChangedEventHandler? PropertyChanged;
+    }
+}
+#endif

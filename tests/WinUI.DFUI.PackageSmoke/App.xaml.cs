@@ -76,6 +76,11 @@ public partial class App : Application
         try
         {
 #if SMOKE_CONTROLS
+            if (Environment.GetEnvironmentVariable("DFUI_SMOKE_NATIVE_INPUTS") == "true")
+            {
+                LaunchNativeInputs(report);
+                return;
+            }
             if (Environment.GetEnvironmentVariable("DFUI_SMOKE_CAPABILITIES") == "true")
             {
                 LaunchCapabilities(report);
