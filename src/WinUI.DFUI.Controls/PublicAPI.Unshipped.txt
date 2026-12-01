@@ -178,3 +178,39 @@ WinUI.DFUI.Controls.IndustrialDataList.Footer.set -> void
 WinUI.DFUI.Controls.IndustrialDataList.ItemInvoked -> System.EventHandler<object!>?
 override WinUI.DFUI.Controls.IndustrialDataList.OnApplyTemplate() -> void
 override WinUI.DFUI.Controls.IndustrialDataList.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+
+WinUI.DFUI.Controls.IndustrialTreeDetails
+WinUI.DFUI.Controls.IndustrialTreeDetails.IndustrialTreeDetails() -> void
+static readonly WinUI.DFUI.Controls.IndustrialTreeDetails.ItemsSourceProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTreeDetails.ItemsSource.get -> object?
+WinUI.DFUI.Controls.IndustrialTreeDetails.ItemsSource.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTreeDetails.ItemTemplateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTreeDetails.ItemTemplate.get -> Microsoft.UI.Xaml.DataTemplate?
+WinUI.DFUI.Controls.IndustrialTreeDetails.ItemTemplate.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTreeDetails.SelectedItemProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTreeDetails.SelectedItem.get -> object?
+WinUI.DFUI.Controls.IndustrialTreeDetails.SelectedItem.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTreeDetails.DetailProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTreeDetails.Detail.get -> object?
+WinUI.DFUI.Controls.IndustrialTreeDetails.Detail.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTreeDetails.DetailTemplateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTreeDetails.DetailTemplate.get -> Microsoft.UI.Xaml.DataTemplate?
+WinUI.DFUI.Controls.IndustrialTreeDetails.DetailTemplate.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTreeDetails.HeaderProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTreeDetails.Header.get -> object?
+WinUI.DFUI.Controls.IndustrialTreeDetails.Header.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTreeDetails.StateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTreeDetails.State.get -> WinUI.DFUI.Controls.IndustrialViewState
+WinUI.DFUI.Controls.IndustrialTreeDetails.State.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTreeDetails.DescriptionProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTreeDetails.Description.get -> string!
+WinUI.DFUI.Controls.IndustrialTreeDetails.Description.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTreeDetails.RetryCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTreeDetails.RetryCommand.get -> System.Windows.Input.ICommand?
+WinUI.DFUI.Controls.IndustrialTreeDetails.RetryCommand.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTreeDetails.IsCompactProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTreeDetails.IsCompact.get -> bool
+WinUI.DFUI.Controls.IndustrialTreeDetails.NodeExpanding -> System.EventHandler<Microsoft.UI.Xaml.Controls.TreeViewExpandingEventArgs!>?
+WinUI.DFUI.Controls.IndustrialTreeDetails.NodeCollapsed -> System.EventHandler<Microsoft.UI.Xaml.Controls.TreeViewCollapsedEventArgs!>?
+override WinUI.DFUI.Controls.IndustrialTreeDetails.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialTreeDetails.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!

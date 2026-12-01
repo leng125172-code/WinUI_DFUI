@@ -16,6 +16,8 @@ public sealed partial class DataListGalleryPage : Page, IWorkbenchPage, IDfuiNav
     public void OnNavigatedFrom(DfuiNavigationContext context) => _navigation = null;
     public IndustrialViewState ToViewState(DevicePageState state) => state switch
     { DevicePageState.Content => IndustrialViewState.Content, DevicePageState.Busy => IndustrialViewState.Busy, DevicePageState.Error => IndustrialViewState.Error, _ => IndustrialViewState.Empty };
+    private async void OnTree(object sender, RoutedEventArgs args)
+    { if (_navigation is not null) await _navigation.NavigateAsync(WorkbenchRoutes.Tree, options: new(SelectionKey: WorkbenchRoutes.Feedback)); }
     private void OnBack(object sender, RoutedEventArgs args) => _navigation?.GoBack();
     private async void OnFailure(object sender, RoutedEventArgs args) => await ViewModel.LoadAsync(ViewModel.PageIndex, fail: true);
 }

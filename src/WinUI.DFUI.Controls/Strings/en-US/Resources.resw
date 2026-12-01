@@ -192,4 +192,5 @@
   <data name="PaginationPosition" xml:space="preserve"><value>Page {0} of {1}</value></data>
   <data name="PaginationBusy" xml:space="preserve"><value>Loading page</value></data>
   <data name="DataListName" xml:space="preserve"><value>Data list</value></data>
+  <data name="TreeDetailsName" xml:space="preserve"><value>Hierarchy and details</value></data>
 </root>

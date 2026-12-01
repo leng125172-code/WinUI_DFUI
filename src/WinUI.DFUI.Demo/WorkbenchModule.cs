@@ -9,6 +9,7 @@ using WinUI.DFUI.Tasks;
 using WinUI.DFUI.Messaging;
 using WinUI.DFUI.Demo.Paging;
 using WinUI.DFUI.Demo.DataLists;
+using WinUI.DFUI.Demo.Hierarchy;
 
 namespace WinUI.DFUI.Demo;
 
@@ -41,6 +42,8 @@ public sealed class WorkbenchModule : IDfuiModule
         services.AddDfuiPage<PaginationGalleryPage, PagedDevicesViewModel>(WorkbenchRoutes.Pagination, ServiceLifetime.Singleton);
         services.AddSingleton<IDeviceListSource, DemoDeviceListSource>();
         services.AddDfuiPage<DataListGalleryPage, DeviceListViewModel>(WorkbenchRoutes.DataList, ServiceLifetime.Singleton);
+        services.AddSingleton<IHierarchySource, DemoHierarchySource>();
+        services.AddDfuiPage<TreeGalleryPage, HierarchyViewModel>(WorkbenchRoutes.Tree, ServiceLifetime.Singleton);
         services.AddDfuiWindow<MainWindow>();
         services.AddDfuiWindow<TelemetryWindow>(ServiceLifetime.Transient);
     }

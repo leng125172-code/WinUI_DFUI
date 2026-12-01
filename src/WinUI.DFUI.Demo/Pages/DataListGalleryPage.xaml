@@ -16,9 +16,10 @@
                         <ComboBox Header="编号排序" SelectedIndex="{x:Bind ViewModel.SortSelection, Mode=TwoWay}" Style="{StaticResource DfComboBox}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="DataListSort"><ComboBoxItem Content="编号升序"/><ComboBoxItem Content="编号降序"/></ComboBox>
                         <ComboBox Grid.Column="1" Header="每页条数" SelectedIndex="{x:Bind ViewModel.SizeSelection, Mode=TwoWay}" Style="{StaticResource DfComboBox}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="DataListSize"><ComboBoxItem Content="25 条"/><ComboBoxItem Content="100 条"/><ComboBoxItem Content="10000 条"/></ComboBox>
                     </Grid>
-                    <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <TextBlock Text="{x:Bind ViewModel.SelectionLabel, Mode=OneWay}" TextWrapping="Wrap" Style="{StaticResource DfBody}" VerticalAlignment="Center" AutomationProperties.AutomationId="DataListSelection" />
                         <Button Grid.Column="1" Content="清除选择" Command="{x:Bind ViewModel.ClearSelectionCommand}" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="DataListClearSelection" />
+                        <Button Grid.Column="3" Content="层级与详情" Click="OnTree" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="TreeGalleryOpen"/>
                         <Button Grid.Column="2" Content="模拟失败" Click="OnFailure" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="DataListFail" />
                     </Grid>
                     <TextBlock Text="{x:Bind ViewModel.Status, Mode=OneWay}" Style="{StaticResource DfBody}" AutomationProperties.AutomationId="DataListStatus" />

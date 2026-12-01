@@ -4,6 +4,42 @@
     xmlns:controls="using:WinUI.DFUI.Controls">
     <controls:OptionalVisibilityConverter x:Key="DfOptionalVisibility" />
 
+    <Style TargetType="controls:IndustrialTreeDetails">
+        <Setter Property="Background" Value="{ThemeResource DfSurface}" />
+        <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource DfLine}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template"><Setter.Value>
+            <ControlTemplate TargetType="controls:IndustrialTreeDetails">
+                <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="10">
+                    <Grid>
+                        <VisualStateManager.VisualStateGroups><VisualStateGroup x:Name="LayoutStates">
+                            <VisualState x:Name="LayoutWide" />
+                            <VisualState x:Name="LayoutCompact"><VisualState.Setters>
+                                <Setter Target="PaneColumn.Width" Value="*"/><Setter Target="DetailColumn.Width" Value="0"/>
+                                <Setter Target="PaneRow.Height" Value="180"/><Setter Target="DetailRow.Height" Value="*"/>
+                                <Setter Target="PART_Detail.(Grid.Row)" Value="2"/><Setter Target="PART_Detail.(Grid.Column)" Value="0"/>
+                                <Setter Target="PART_Detail.Margin" Value="0,10,0,0"/>
+                            </VisualState.Setters></VisualState>
+                        </VisualStateGroup></VisualStateManager.VisualStateGroups>
+                        <Grid.ColumnDefinitions><ColumnDefinition x:Name="PaneColumn" Width="250"/><ColumnDefinition x:Name="DetailColumn" Width="*"/></Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition x:Name="PaneRow" Height="*"/><RowDefinition x:Name="DetailRow" Height="0"/></Grid.RowDefinitions>
+                        <ContentPresenter Grid.ColumnSpan="2" Content="{TemplateBinding Header}" FontFamily="{TemplateBinding FontFamily}" Margin="0,0,0,8"/>
+                        <controls:IndustrialStateView x:Name="PART_State" Grid.Row="1" State="{TemplateBinding State}" Description="{TemplateBinding Description}" RetryCommand="{TemplateBinding RetryCommand}" Padding="0" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                            <TreeView x:Name="PART_Tree" ItemsSource="{TemplateBinding ItemsSource}" ItemTemplate="{TemplateBinding ItemTemplate}" SelectedItem="{Binding SelectedItem, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                SelectionMode="Single" CanDragItems="False" CanReorderItems="False" AllowDrop="False" FontFamily="{TemplateBinding FontFamily}" AutomationProperties.AutomationId="HierarchyTree" />
+                        </controls:IndustrialStateView>
+                        <ScrollViewer x:Name="PART_Detail" Grid.Row="1" Grid.Column="1" Margin="12,0,0,0" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
+                            <ContentPresenter Content="{TemplateBinding Detail}" ContentTemplate="{TemplateBinding DetailTemplate}" FontFamily="{TemplateBinding FontFamily}" />
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter.Value></Setter>
+    </Style>
+
     <Style TargetType="controls:IndustrialDataList">
         <Setter Property="Background" Value="{ThemeResource DfSurface}" />
         <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
