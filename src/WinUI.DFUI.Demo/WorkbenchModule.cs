@@ -1,0 +1,31 @@
+using Microsoft.Extensions.DependencyInjection;
+using WinUI.DFUI.Controls;
+using WinUI.DFUI.Demo.Pages;
+using WinUI.DFUI.Hosting;
+using WinUI.DFUI.Modules;
+using WinUI.DFUI.Security;
+using WinUI.DFUI.Storage;
+
+namespace WinUI.DFUI.Demo;
+
+/// <summary>Registers the workbench's views, policies and background services as one reusable module.</summary>
+public sealed class WorkbenchModule : IDfuiModule
+{
+    public void ConfigureServices(IServiceCollection services)
+    {
+        services.AddDfuiControls();
+        services.AddDfuiSqliteTelemetry().AddDfuiSqliteAudit();
+        services.AddDfuiAuthenticator<DemoAuthenticator>();
+        services.Configure<DfuiAuthorizationOptions>(options => options.Grant(DfuiRole.Engineer, "Recipe.Edit"));
+        services.AddDfuiStartupTask<LineCatalog>();
+        services.AddSingleton<LineTelemetryService>();
+        services.AddHostedService(provider => provider.GetRequiredService<LineTelemetryService>());
+        services.AddDfuiPage<OverviewPage, OverviewViewModel>(WorkbenchRoutes.Overview, ServiceLifetime.Singleton);
+        services.AddDfuiPage<StationsPage, StationsViewModel>(WorkbenchRoutes.Stations, ServiceLifetime.Singleton);
+        services.AddDfuiPage<NoticesPage, NoticesViewModel>(WorkbenchRoutes.Notices, ServiceLifetime.Singleton);
+        services.AddDfuiPage<NoticeDetailPage, NoticeDetailViewModel>(WorkbenchRoutes.Detail);
+        services.AddDfuiPage<SettingsPage, SettingsViewModel>(WorkbenchRoutes.Settings, ServiceLifetime.Singleton);
+        services.AddDfuiWindow<MainWindow>();
+        services.AddDfuiWindow<TelemetryWindow>(ServiceLifetime.Transient);
+    }
+}

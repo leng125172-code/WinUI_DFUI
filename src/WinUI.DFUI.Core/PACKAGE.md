@@ -109,3 +109,38 @@ _messages.Dispose();
 `DeviceStatusChanged` 为应用定义的引用类型。`PublishAsync` 等待所有订阅的本次交付。某个处理器失败时，其他处理器仍会获得该消息，发布任务报告失败并记录日志。消息服务提供进程内的当前订阅分发，应用可用配置或业务服务保存需要在页面重新进入时读取的状态。宿主关闭后拒绝发布。
 
 释放范围会取消未来回调及尚未开始的 UI 回调。已执行中的处理器可继续完成。取消发布会在分发前和回调开始前检查取消标记，已完成处理器的副作用由调用方按业务需求处理。订阅范围应保持强引用到页面停用，底层弱引用 messenger 允许丢弃的范围被回收。通过 `IDfuiMessageBus` 发布到其管理的订阅。
+
+## DI 消息处理器与模块
+
+`AddDfuiMessageHandler<TMessage, THandler>(channel, delivery)` 注册实现 `IDfuiMessageHandler<TMessage>` 的处理器。宿主启动时建立订阅，每次消息交付创建独立的异步 DI scope，处理完成后释放其依赖。处理器可以注入 scoped 服务。相同消息类型、处理器和频道重复注册只生效一次，冲突的交付模式会在注册时报告错误。
+
+```csharp
+builder.Services.AddScoped<LineRepository>();
+builder.Services.AddDfuiMessageHandler<DeviceStatusChanged, SaveDeviceStatus>("line-a");
+
+public sealed class SaveDeviceStatus(LineRepository repository)
+    : IDfuiMessageHandler<DeviceStatusChanged>
+{
+    public Task HandleAsync(DeviceStatusChanged message, CancellationToken token) =>
+        repository.SaveAsync(message.Status, token);
+}
+```
+
+宿主尚未启动时，这些处理器尚未订阅。`Host.StopAsync` 注销处理器、请求取消活动消息并等待其依赖 scope 释放，等待期限由宿主停止令牌决定。处理器应响应收到的取消令牌。超时后的执行可能仍在完成自己的清理。需要页面级订阅时使用 `CreateScope`，处理异步工作时调用 `SubscribeAsync`。
+
+`IDfuiModule.ConfigureServices(IServiceCollection)` 用于组合页面、消息处理器和其他服务注册。调用 `AddDfuiModule<TModule>()` 添加具有公共无参构造函数的模块；同一模块类型在同一个服务集合只运行一次。模块可添加其他模块，循环依赖会报告错误。注册先在临时服务集合完成，失败时原服务描述符集合保留。依赖实例在构建宿主后再由 DI 创建。
+
+```csharp
+public sealed class LineModule : IDfuiModule
+{
+    public void ConfigureServices(IServiceCollection services)
+    {
+        services.AddScoped<LineRepository>();
+        services.AddDfuiMessageHandler<DeviceStatusChanged, SaveDeviceStatus>("line-a");
+        services.AddDfuiPage<LinePage, LineViewModel>("Line");
+    }
+}
+builder.Services.AddDfuiModule<LineModule>();
+```
+
+模块类型位于 `WinUI.DFUI.Modules` 命名空间。`SubscribeAsync` 交付与同步订阅使用相同的频道及范围释放规则。发布可并发发生，不承诺多个发布之间的全局顺序，业务顺序要求由应用的状态版本或队列处理。

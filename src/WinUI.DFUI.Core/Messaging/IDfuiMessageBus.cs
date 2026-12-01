@@ -26,6 +26,8 @@ public interface IDfuiMessageScope : IDisposable
 {
     void Subscribe<TMessage>(Action<TMessage> handler, string? channel = null,
         DfuiMessageDelivery delivery = DfuiMessageDelivery.Caller) where TMessage : class;
+    void SubscribeAsync<TMessage>(Func<TMessage, CancellationToken, Task> handler, string? channel = null,
+        DfuiMessageDelivery delivery = DfuiMessageDelivery.Caller) where TMessage : class;
 }
 
 public static class DfuiMessagingRegistration
@@ -84,6 +86,17 @@ internal sealed class DfuiMessageBus(IMessenger messenger, IDfuiDispatcher dispa
             DfuiMessageDelivery delivery = DfuiMessageDelivery.Caller) where TMessage : class
         {
             ArgumentNullException.ThrowIfNull(handler);
+            SubscribeAsync<TMessage>((message, _) =>
+            {
+                handler(message);
+                return Task.CompletedTask;
+            }, channel, delivery);
+        }
+
+        public void SubscribeAsync<TMessage>(Func<TMessage, CancellationToken, Task> handler, string? channel = null,
+            DfuiMessageDelivery delivery = DfuiMessageDelivery.Caller) where TMessage : class
+        {
+            ArgumentNullException.ThrowIfNull(handler);
             if (!Enum.IsDefined(delivery))
                 throw new ArgumentOutOfRangeException(nameof(delivery));
             lock (_gate)
@@ -113,7 +126,7 @@ internal sealed class DfuiMessageBus(IMessenger messenger, IDfuiDispatcher dispa
         _messenger.Register<Subscription<TMessage>, Envelope<TMessage>, string>(subscription, channel,
             static (recipient, envelope) => envelope.Deliveries.Add(recipient.DeliverAsync(envelope)));
 
-    private sealed class Subscription<TMessage>(DfuiMessageBus owner, Action<TMessage> handler,
+    private sealed class Subscription<TMessage>(DfuiMessageBus owner, Func<TMessage, CancellationToken, Task> handler,
         DfuiMessageDelivery delivery) : IDisposable where TMessage : class
     {
         private int _disposed;
@@ -123,11 +136,11 @@ internal sealed class DfuiMessageBus(IMessenger messenger, IDfuiDispatcher dispa
             try
             {
                 if (delivery == DfuiMessageDelivery.UiThread)
-                    await owner._dispatcher.EnqueueAsync(() => Deliver(envelope)).ConfigureAwait(false);
+                    await owner._dispatcher.EnqueueAsync(() => DeliverAsyncCore(envelope)).ConfigureAwait(false);
                 else
-                    Deliver(envelope);
+                    await DeliverAsyncCore(envelope).ConfigureAwait(false);
             }
-            catch (OperationCanceledException) when (envelope.CancellationToken.IsCancellationRequested) { throw; }
+            catch (OperationCanceledException) { throw; }
             catch (Exception error)
             {
                 owner._logger.LogError(error, "DFUI message delivery failed for {MessageType}", typeof(TMessage).FullName);
@@ -135,12 +148,12 @@ internal sealed class DfuiMessageBus(IMessenger messenger, IDfuiDispatcher dispa
             }
         }
 
-        private void Deliver(Envelope<TMessage> envelope)
+        private Task DeliverAsyncCore(Envelope<TMessage> envelope)
         {
             if (Volatile.Read(ref _disposed) != 0 || owner.IsDisposed)
-                return;
+                return Task.CompletedTask;
             envelope.CancellationToken.ThrowIfCancellationRequested();
-            handler(envelope.Message);
+            return handler(envelope.Message, envelope.CancellationToken);
         }
 
         public void Dispose()

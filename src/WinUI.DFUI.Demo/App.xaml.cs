@@ -7,6 +7,7 @@ using WinUI.DFUI.Demo.Pages;
 using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Security;
 using WinUI.DFUI.Storage;
+using WinUI.DFUI.Modules;
 
 namespace WinUI.DFUI.Demo;
 
@@ -32,22 +33,9 @@ public partial class App : Application
             options.AutoLoadThemeResources = true;
         });
 
-        builder.Services.AddDfuiControls();
         builder.AddDfuiSqlite();
-        builder.Services.AddDfuiSqliteTelemetry().AddDfuiSqliteAudit();
         builder.Services.Configure<DemoOptions>(builder.Configuration.GetSection("Demo"));
-        builder.Services.AddDfuiAuthenticator<DemoAuthenticator>();
-        builder.Services.Configure<DfuiAuthorizationOptions>(options => options.Grant(DfuiRole.Engineer, "Recipe.Edit"));
-        builder.Services.AddDfuiStartupTask<LineCatalog>();
-        builder.Services.AddSingleton<LineTelemetryService>();
-        builder.Services.AddHostedService(sp => sp.GetRequiredService<LineTelemetryService>());
-        builder.Services.AddDfuiPage<OverviewPage, OverviewViewModel>(WorkbenchRoutes.Overview, ServiceLifetime.Singleton);
-        builder.Services.AddDfuiPage<StationsPage, StationsViewModel>(WorkbenchRoutes.Stations, ServiceLifetime.Singleton);
-        builder.Services.AddDfuiPage<NoticesPage, NoticesViewModel>(WorkbenchRoutes.Notices, ServiceLifetime.Singleton);
-        builder.Services.AddDfuiPage<NoticeDetailPage, NoticeDetailViewModel>(WorkbenchRoutes.Detail);
-        builder.Services.AddDfuiPage<SettingsPage, SettingsViewModel>(WorkbenchRoutes.Settings, ServiceLifetime.Singleton);
-        builder.Services.AddDfuiWindow<MainWindow>();
-        builder.Services.AddDfuiWindow<TelemetryWindow>(ServiceLifetime.Transient);
+        builder.Services.AddDfuiModule<WorkbenchModule>();
 
         // Automatically initializes DFUI Industrial.xaml resources & global theme/accent before window creation
         _lifecycle = new DfuiHostLifecycle(builder.Build(), this);

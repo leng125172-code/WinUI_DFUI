@@ -9,3 +9,12 @@ WinUI.DFUI.Messaging.IDfuiMessageBus.PublishAsync<TMessage>(TMessage! message, s
 WinUI.DFUI.Messaging.IDfuiMessageScope
 WinUI.DFUI.Messaging.IDfuiMessageScope.Subscribe<TMessage>(System.Action<TMessage!>! handler, string? channel = null, WinUI.DFUI.Messaging.DfuiMessageDelivery delivery = WinUI.DFUI.Messaging.DfuiMessageDelivery.Caller) -> void
 static WinUI.DFUI.Messaging.DfuiMessagingRegistration.AddDfuiMessaging(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+WinUI.DFUI.Messaging.IDfuiMessageScope.SubscribeAsync<TMessage>(System.Func<TMessage!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! handler, string? channel = null, WinUI.DFUI.Messaging.DfuiMessageDelivery delivery = WinUI.DFUI.Messaging.DfuiMessageDelivery.Caller) -> void
+WinUI.DFUI.Messaging.IDfuiMessageHandler<in TMessage>
+WinUI.DFUI.Messaging.IDfuiMessageHandler<TMessage>.HandleAsync(TMessage! message, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Messaging.DfuiMessageHandlerRegistration
+static WinUI.DFUI.Messaging.DfuiMessageHandlerRegistration.AddDfuiMessageHandler<TMessage, THandler>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string? channel = null, WinUI.DFUI.Messaging.DfuiMessageDelivery delivery = WinUI.DFUI.Messaging.DfuiMessageDelivery.Caller) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+WinUI.DFUI.Modules.IDfuiModule
+WinUI.DFUI.Modules.IDfuiModule.ConfigureServices(Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> void
+WinUI.DFUI.Modules.DfuiModuleRegistration
+static WinUI.DFUI.Modules.DfuiModuleRegistration.AddDfuiModule<TModule>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
