@@ -9,7 +9,7 @@
         <Setter Property="BorderBrush" Value="{ThemeResource DfLine}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="ItemTemplate">
-            <Setter.Value><DataTemplate><controls:IndustrialTaskCard Snapshot="{Binding}" /></DataTemplate></Setter.Value>
+            <Setter.Value><DataTemplate><controls:IndustrialTaskCard Snapshot="{Binding Snapshot}" /></DataTemplate></Setter.Value>
         </Setter>
         <Setter Property="Template">
             <Setter.Value>

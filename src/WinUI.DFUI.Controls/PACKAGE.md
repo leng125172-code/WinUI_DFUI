@@ -11,7 +11,7 @@ panel.DefinitionId = "reports.export"; // 空字符串显示所有定义
 panel.MaximumItems = 12;
 ```
 
-任务事件只触发所属控件 Dispatcher 的合并刷新，显示内容总是重新读取最新服务快照，避免积压事件使页面回退到旧状态。加载期间每秒补做一次快照核对，因此事件缓冲溢出或不提供 MessageBus 时，面板仍能恢复到实际终态。MaximumItems 按 1 至 1000 取值，定义 ID 精确匹配。Items 为只读展示集合，ItemTemplate 与整个 Template 均可替换。
+任务事件只触发所属控件 Dispatcher 的合并刷新，显示内容总是重新读取最新服务快照，避免积压事件使页面回退到旧状态。加载期间每秒补做一次快照核对，因此事件缓冲溢出或不提供 MessageBus 时，面板仍能恢复到实际终态。MaximumItems 按 1 至 1000 取值，定义 ID 精确匹配。Items 为只读 IndustrialTaskItem 展示集合，条目的 Snapshot 保存最新快照并通过属性变更更新；进度变化不替换整行，保留键盘焦点。ItemTemplate 与整个 Template 均可替换，模板绑定 Snapshot 获取执行状态。
 
 默认模板使用原生 ListView、ProgressBar 和 Button。`IndustrialTaskCard` 可单独绑定 Snapshot 与 TaskService，也可以从父任务面板解析服务。取消只在可取消时启用，收到取消请求后显示“取消中”；重试只对失败或取消执行启用，显示新的执行 ID 与原执行来源。队列满、宿主停止或历史淘汰时，卡片通过本地化 OperationMessage 报告未受理结果。
 

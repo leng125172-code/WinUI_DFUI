@@ -8,8 +8,24 @@ using Microsoft.UI.Xaml.Automation.Peers;
 using WinUI.DFUI.Messaging;
 using WinUI.DFUI.Tasks;
 using WinUI.DFUI.Hosting;
+using System.ComponentModel;
 
 namespace WinUI.DFUI.Controls;
+
+[Microsoft.UI.Xaml.Data.Bindable]
+public sealed class IndustrialTaskItem : INotifyPropertyChanged
+{
+    internal IndustrialTaskItem(DfuiTaskSnapshot snapshot) => Snapshot = snapshot;
+    public DfuiTaskSnapshot Snapshot { get; private set; }
+    public event PropertyChangedEventHandler? PropertyChanged;
+    internal void Update(DfuiTaskSnapshot snapshot)
+    {
+        if (Snapshot.Revision == snapshot.Revision) return;
+        Snapshot = snapshot;
+        PropertyChanged?.Invoke(this, new(nameof(Snapshot)));
+    }
+    public override string ToString() => Snapshot.ToString();
+}
 
 internal sealed class TaskPanelWindowContribution : IDfuiWindowContribution
 {
@@ -32,7 +48,7 @@ public class IndustrialTaskPanel : Control, IDisposable
     public static readonly DependencyProperty MaximumItemsProperty = DependencyProperty.Register(nameof(MaximumItems), typeof(int), typeof(IndustrialTaskPanel), new PropertyMetadata(12, OnSourceChanged));
     public static readonly DependencyProperty ItemsProperty = DependencyProperty.Register(nameof(Items), typeof(object), typeof(IndustrialTaskPanel), new PropertyMetadata(null));
     public static readonly DependencyProperty ItemTemplateProperty = DependencyProperty.Register(nameof(ItemTemplate), typeof(DataTemplate), typeof(IndustrialTaskPanel), new PropertyMetadata(null));
-    private readonly ObservableCollection<DfuiTaskSnapshot> _items = [];
+    private readonly ObservableCollection<IndustrialTaskItem> _items = [];
     private IDfuiMessageScope? _scope;
     private DispatcherQueueTimer? _timer;
     private readonly DispatcherQueue _dispatcher;
@@ -114,14 +130,14 @@ public class IndustrialTaskPanel : Control, IDisposable
         for (int i = 0; i < snapshots.Length; i++)
         {
             var snapshot = snapshots[i];
-            if (i < _items.Count && _items[i].ExecutionId == snapshot.ExecutionId)
-            { if (_items[i].Revision != snapshot.Revision) _items[i] = snapshot; }
+            if (i < _items.Count && _items[i].Snapshot.ExecutionId == snapshot.ExecutionId)
+                _items[i].Update(snapshot);
             else
             {
                 int found = -1;
-                for (int j = i + 1; j < _items.Count; j++) if (_items[j].ExecutionId == snapshot.ExecutionId) { found = j; break; }
-                if (found >= 0) _items.RemoveAt(found);
-                _items.Insert(i, snapshot);
+                for (int j = i + 1; j < _items.Count; j++) if (_items[j].Snapshot.ExecutionId == snapshot.ExecutionId) { found = j; break; }
+                if (found >= 0) { _items.Move(found, i); _items[i].Update(snapshot); }
+                else _items.Insert(i, new IndustrialTaskItem(snapshot));
             }
         }
         while (_items.Count > snapshots.Length) _items.RemoveAt(_items.Count - 1);

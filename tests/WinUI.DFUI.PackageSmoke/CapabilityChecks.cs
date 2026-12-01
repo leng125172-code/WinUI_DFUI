@@ -127,8 +127,17 @@ public partial class App
         await WaitForLoaded(panel, panel, token);
         var handle = tasks.Enqueue("capability.wait");
         await _lifecycle.GetRequiredService<CapabilityState>().Entered.Task.WaitAsync(token);
-        await WaitForCondition(() => ((IEnumerable)panel.Items!).Cast<DfuiTaskSnapshot>().Any(item => item.ExecutionId == handle.ExecutionId), token);
+        await WaitForCondition(() => ((IEnumerable)panel.Items!).Cast<IndustrialTaskItem>().Any(item => item.Snapshot.ExecutionId == handle.ExecutionId), token);
         checks.Add("task panel reconciles snapshots without a message subscription");
+        _lifecycle.WindowManager.PrimaryWindow!.Activate();
+        await WaitForCondition(() => Descendants(panel).OfType<Button>().Any(item => item.Name == "PART_Cancel"), token);
+        var focusedCancel = Descendants(panel).OfType<Button>().First(item => item.Name == "PART_Cancel");
+        Require(focusedCancel.Focus(FocusState.Keyboard), "Native cancel button could not receive keyboard focus.");
+        _lifecycle.GetRequiredService<CapabilityState>().Context!.ReportProgress(0.2, "Focus regression");
+        await WaitForCondition(() => ((IEnumerable)panel.Items!).Cast<IndustrialTaskItem>().First().Snapshot.Progress == 0.2, token);
+        Require(ReferenceEquals(Microsoft.UI.Xaml.Input.FocusManager.GetFocusedElement(root.XamlRoot), focusedCancel),
+            "Task snapshot reconciliation replaced the focused native button.");
+        checks.Add("task progress refresh retains focused native cancel button");
         root.Children.Remove(panel);
         await WaitForCondition(() => !panel.IsLoaded, token);
         Require(handle.Snapshot.State == DfuiTaskState.Running && !handle.Snapshot.CancellationRequested, "Leaving the panel canceled its task.");
@@ -136,9 +145,9 @@ public partial class App
         await handle.Completion.WaitAsync(token);
         root.Children.Add(panel);
         await WaitForLoaded(panel, panel, token);
-        await WaitForCondition(() => ((IEnumerable)panel.Items!).Cast<DfuiTaskSnapshot>().Any(item => item.State == DfuiTaskState.Canceled), token);
+        await WaitForCondition(() => ((IEnumerable)panel.Items!).Cast<IndustrialTaskItem>().Any(item => item.Snapshot.State == DfuiTaskState.Canceled), token);
         var retry = tasks.Retry(handle.ExecutionId);
-        await WaitForCondition(() => ((IEnumerable)panel.Items!).Cast<DfuiTaskSnapshot>().FirstOrDefault()?.ExecutionId == retry.ExecutionId, token);
+        await WaitForCondition(() => ((IEnumerable)panel.Items!).Cast<IndustrialTaskItem>().FirstOrDefault()?.Snapshot.ExecutionId == retry.ExecutionId, token);
         Require(retry.ExecutionId != handle.ExecutionId && retry.Snapshot.RetryOfExecutionId == handle.ExecutionId, "Retry identity was not preserved.");
         checks.Add("page leave preserves execution and reentry restores cancellation and independent retry");
 
@@ -182,11 +191,12 @@ public partial class App
     public sealed class CapabilityState
     {
         public TaskCompletionSource Entered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public DfuiTaskContext? Context;
     }
     public sealed class CapabilityWaitTask(CapabilityState state) : IDfuiTask
     {
         public async Task ExecuteAsync(DfuiTaskContext context)
-        { state.Entered.TrySetResult(); await Task.Delay(Timeout.Infinite, context.CancellationToken); }
+        { state.Context = context; state.Entered.TrySetResult(); await Task.Delay(Timeout.Infinite, context.CancellationToken); }
     }
     [Microsoft.UI.Xaml.Data.Bindable]
     public sealed class CapabilityItems : INotifyPropertyChanged
