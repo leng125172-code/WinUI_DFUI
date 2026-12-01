@@ -66,24 +66,21 @@ public partial class App
         center.ItemTemplate = defaultItemTemplate;
         center.WindowContext = null;
         await WaitForCondition(() => ((IEnumerable)center.PresentedItems!).Cast<object>().Any(), token);
-        var isolated = new StackPanel();
-        var unmanaged = new Window { Title = "DFUI Reparenting Fixture", Content = isolated };
-        try
+        for (int cycle = 0; cycle < 3; cycle++)
         {
-            root.Children.Remove(center);
-            await WaitForCondition(() => !center.IsLoaded, token);
-            isolated.Children.Add(center);
-            unmanaged.Activate();
-            await WaitForLoaded(center, center, token);
-            Require(!((IEnumerable)center.PresentedItems!).Cast<object>().Any(), "Reparented center retained another window's rows.");
-            isolated.Children.Remove(center);
-            await WaitForCondition(() => !center.IsLoaded, token);
-            root.Children.Add(center);
-            await WaitForLoaded(center, center, token);
-            await WaitForCondition(() => ((IEnumerable)center.PresentedItems!).Cast<object>().Any(), token);
+            var isolated = new StackPanel();
+            var unmanaged = new Window { Title = "DFUI Reparenting Fixture", Content = isolated };
+            try
+            {
+                await MoveCapabilityElement(center, root, isolated, unmanaged, token);
+                Require(!((IEnumerable)center.PresentedItems!).Cast<object>().Any(), "Reparented center retained another window's rows.");
+                await MoveCapabilityElement(center, isolated, root, _lifecycle.WindowManager.PrimaryWindow!, token);
+                await WaitForCondition(() => ((IEnumerable)center.PresentedItems!).Cast<object>().Any(), token,
+                    () => $"Reparented center did not restore rows: scope={scope.WindowId}; snapshots={scope.GetSnapshots().Count}; discovered={DfuiNotifications.FindWindowContext(center)?.WindowId}; loaded={center.IsLoaded}.");
+            }
+            finally { unmanaged.Close(); }
         }
-        finally { unmanaged.Close(); }
-        checks.Add("notification center clears rows in an unmanaged window and restores its owning scope");
+        checks.Add("notification center clears and restores its scope across three completed native unload/load cycles");
 
         int actionCalls = 0;
         var action = notifications.Show(new() { Title = "Action fixture", Duration = null, ActionLabel = "Run", Action = _ => { actionCalls++; return Task.CompletedTask; } }, scope.WindowId);
@@ -230,6 +227,26 @@ public partial class App
         tasks.Cancel(retry.ExecutionId);
         await retry.Completion.WaitAsync(token);
         return checks.ToArray();
+    }
+
+    private static async Task MoveCapabilityElement(FrameworkElement element, Panel from, Panel to, Window target, CancellationToken token)
+    {
+        // IsLoaded can change before consumers' lifecycle handlers finish. Await the actual events.
+        var unloaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var loaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        RoutedEventHandler onUnloaded = (_, _) => unloaded.TrySetResult();
+        RoutedEventHandler onLoaded = (_, _) => loaded.TrySetResult();
+        element.Unloaded += onUnloaded;
+        element.Loaded += onLoaded;
+        try
+        {
+            Require(from.Children.Remove(element), "Reparenting source did not own the control.");
+            await unloaded.Task.WaitAsync(TimeSpan.FromSeconds(10), token);
+            to.Children.Add(element);
+            target.Activate();
+            await loaded.Task.WaitAsync(TimeSpan.FromSeconds(10), token);
+        }
+        finally { element.Unloaded -= onUnloaded; element.Loaded -= onLoaded; }
     }
 
     public sealed class CapabilityState
