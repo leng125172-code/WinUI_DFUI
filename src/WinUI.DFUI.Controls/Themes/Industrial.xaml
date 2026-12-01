@@ -348,10 +348,28 @@
     </ResourceDictionary.ThemeDictionaries>
 
     <!-- Explicit navigation/command presets retain native templates and state palettes. -->
-    <Style x:Key="DfTabView" TargetType="TabView" BasedOn="{StaticResource DefaultTabViewStyle}">
+    <Style x:Key="DfTabView" TargetType="TabView">
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Padding" Value="{ThemeResource TabViewHeaderPadding}" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Background" Value="{ThemeResource TabViewBackground}" />
+        <Setter Property="KeyboardAcceleratorPlacementMode" Value="Hidden" />
         <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
     </Style>
-    <Style x:Key="DfBreadcrumbBarItem" TargetType="BreadcrumbBarItem" BasedOn="{StaticResource DefaultBreadcrumbBarItemStyle}">
+    <Style x:Key="DfBreadcrumbBarItem" TargetType="BreadcrumbBarItem">
+        <Setter Property="Background" Value="{ThemeResource BreadcrumbBarBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource BreadcrumbBarBorderBrush}" />
+        <Setter Property="FocusVisualMargin" Value="1" />
+        <Setter Property="FontSize" Value="{ThemeResource BreadcrumbBarItemThemeFontSize}" />
+        <Setter Property="FontWeight" Value="{ThemeResource BreadcrumbBarItemFontWeight}" />
+        <Setter Property="Foreground" Value="{ThemeResource BreadcrumbBarForegroundBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="IsTabStop" Value="True" />
+        <Setter Property="UseSystemFocusVisuals" Value="{StaticResource UseSystemFocusVisuals}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
         <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
     </Style>
     <Style x:Key="DfCommandBarOverflowPresenter" TargetType="CommandBarOverflowPresenter" BasedOn="{StaticResource DefaultCommandBarOverflowPresenterStyle}">

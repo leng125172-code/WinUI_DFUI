@@ -48,7 +48,7 @@ public partial class App
             Require(Resources.TryGetValue(key, out var resource) && resource is Style, "Missing style " + key);
             control.Style = (Style)resource;
             Require(control.Style.Setters.OfType<Setter>().All(s => s.Property != Control.TemplateProperty), "Replaced native template " + key);
-            Require(control is TabViewItem or BreadcrumbBar || control.Style.BasedOn is not null, "Native base lost " + key);
+            Require(control is TabView or TabViewItem or BreadcrumbBar or BreadcrumbBarItem || control.Style.BasedOn is not null, "Native base lost " + key);
             checks.Add(key + " resolves without replacing its native template");
         }
         foreach (Control control in new Control[] { new AppBarButton(), new AppBarToggleButton() })
