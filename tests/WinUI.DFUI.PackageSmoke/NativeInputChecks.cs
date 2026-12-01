@@ -86,7 +86,8 @@ public partial class App
             theme.SetAccentColor(DfuiAccentPresets.ProtocolCyan);
             await Task.Delay(150, token);
             var cool = ReadFills();
-            Require(warm.Zip(cool).All(pair => pair.First.R > pair.First.B && pair.Second.B > pair.Second.R), "Styled native selection fills did not follow the accent palette.");
+            Require(warm.Zip(cool).All(pair => pair.First.R > pair.First.B && pair.Second.B > pair.Second.R),
+                "Styled native toggle/check/slider fills did not follow the accent palette: " + string.Join(", ", warm.Zip(cool).Select(pair => $"{pair.First}→{pair.Second}")));
             checks.Add("styled checkbox toggle and slider retain live native accent states");
         }
         else checks.Add("active system high contrast retains native selection colors");

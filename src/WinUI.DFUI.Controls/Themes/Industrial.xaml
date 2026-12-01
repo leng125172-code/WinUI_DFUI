@@ -467,7 +467,6 @@
     <Style x:Key="DfSlider" TargetType="Slider">
         <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
         <Setter Property="FontSize" Value="14" />
-        <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
         <Setter Property="MinHeight" Value="36" />
     </Style>
 
