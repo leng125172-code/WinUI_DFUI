@@ -29,6 +29,8 @@ public sealed class WorkbenchModule : IDfuiModule
         services.AddDfuiPage<NoticesPage, NoticesViewModel>(WorkbenchRoutes.Notices, ServiceLifetime.Singleton);
         services.AddDfuiPage<NoticeDetailPage, NoticeDetailViewModel>(WorkbenchRoutes.Detail);
         services.AddDfuiPage<SettingsPage, SettingsViewModel>(WorkbenchRoutes.Settings, ServiceLifetime.Singleton);
+        services.AddDfuiPage<TasksPage>(WorkbenchRoutes.Tasks, ServiceLifetime.Singleton);
+        services.AddDfuiPage<TaskDetailPage, TaskDetailViewModel>(WorkbenchRoutes.TaskDetail);
         services.AddDfuiWindow<MainWindow>();
         services.AddDfuiWindow<TelemetryWindow>(ServiceLifetime.Transient);
     }

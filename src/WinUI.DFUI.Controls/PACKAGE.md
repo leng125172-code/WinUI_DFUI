@@ -208,3 +208,11 @@ public partial class App : Application
 - **按钮与交互样式**：`DfTechActionButton`（深炭灰底 + 左侧内嵌信号黄竖条）、`DfRailActionTileButton`（侧栏底部高对比 CTA 按钮，悬停/按下防反白）、`DfPrimaryButton`、`DfPlainButton`、`DfRoundButton`、`DfRoundAccentButton`、`DfRailButton`、`DfFilterComboBox`、`DfTitleBar`。
 - **排版字阶**：`DfDisplayText`、`DfSectionText`、`DfFeatureTitleText`、`DfBody`、`DfSecondaryText`、`DfMetadataText`、`DfMicroTechText`、`DfNumberText`。
 - **字体**。控件包含 `Manrope`（日期与拉丁元数据）和 `Space Grotesk`（数字、进度与技术编号），按 SIL OFL 1.1 分发。中文标题和正文默认使用 Microsoft YaHei UI。安装 `WinUI.DFUI.Fonts.NotoSansSC` 后使用随应用发布的 Noto Sans SC。
+
+### Opening task records
+
+`IndustrialTaskPanel.ExecutionInvoked` reports the selected `DfuiTaskSnapshot` on the owning UI thread when a native list row is activated (pointer or keyboard). Use its `ExecutionId` as an in-memory route parameter, then query `IDfuiTaskService.GetSnapshot(id)` on entry and periodically while the detail view is active. Events are best effort; a missing snapshot means the execution is unknown or has left retained history. Leaving a page releases observation and never cancels host work.
+
+`IndustrialTaskCard.ExecutionRetried` reports the accepted new `DfuiTaskHandle` after a retry. The card stays bound to the original execution. A consuming app can open the new handle's ID and display `RetryOfExecutionId`; a rejected operation keeps the current record and exposes `OperationMessage`. These CLR events run on the UI thread and application handlers follow normal UI event exception behavior. Custom panel templates should provide `PART_List` as a native `ListView` with `IsItemClickEnabled=True`; card templates keep `PART_Retry` and `PART_Cancel` for their standard actions.
+
+The Demo's task center and execution details show navigation registration, retained-history handling, snapshot reconciliation, retry navigation and return focus. Tasks are not persisted by this runtime service.

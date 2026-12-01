@@ -122,6 +122,10 @@
                         Style="{StaticResource WorkbenchRailItem}" LabelAutomationId="NoticeNavLabel"
                         IconData="F0 M1,3 H15 L23,11 V23 H1 Z M15,6 V12 H21 Z M5,8 V11 H11 V8 Z M5,14 V17 H19 V14 Z"
                         AutomationProperties.Name="公告归档" AutomationProperties.AutomationId="NoticeNav" />
+                    <controls:IndustrialNavigationRailItem RouteKey="Tasks" Content="任务中心"
+                        Style="{StaticResource WorkbenchRailItem}" LabelAutomationId="TasksNavLabel"
+                        IconData="M3,2 H21 V24 H3 Z M6,5 V8 H9 V5 Z M11,5 V8 H18 V5 Z M6,11 V14 H9 V11 Z M11,11 V14 H18 V11 Z M6,17 V20 H9 V17 Z M11,17 V20 H18 V17 Z"
+                        AutomationProperties.Name="任务中心" AutomationProperties.AutomationId="TasksNav" />
                     <controls:IndustrialNavigationRailItem RouteKey="Settings" Content="应用设置"
                         Style="{StaticResource WorkbenchRailItem}" LabelAutomationId="SettingsNavLabel"
                         IconData="M1,2 H23 V5 H1 Z M7,0 H11 V7 H7 Z M1,11 H23 V14 H1 Z M15,9 H19 V16 H15 Z M1,20 H23 V23 H1 Z M5,18 H9 V25 H5 Z"

@@ -129,6 +129,17 @@ public partial class App
         await _lifecycle.GetRequiredService<CapabilityState>().Entered.Task.WaitAsync(token);
         await WaitForCondition(() => ((IEnumerable)panel.Items!).Cast<IndustrialTaskItem>().Any(item => item.Snapshot.ExecutionId == handle.ExecutionId), token);
         checks.Add("task panel reconciles snapshots without a message subscription");
+        DfuiTaskSnapshot? invoked = null;
+        int invokeCount = 0;
+        panel.ExecutionInvoked += (_, snapshot) => { invoked = snapshot; invokeCount++; };
+        await WaitForCondition(() => Descendants(panel).OfType<ListViewItem>().Any(), token);
+        var taskRow = Descendants(panel).OfType<ListViewItem>().First();
+        var rowPeer = FrameworkElementAutomationPeer.CreatePeerForElement(taskRow);
+        Require(rowPeer.GetPattern(PatternInterface.Invoke) is IInvokeProvider, "Task row has no native invoke pattern.");
+        ((IInvokeProvider)rowPeer.GetPattern(PatternInterface.Invoke)).Invoke();
+        await WaitForCondition(() => invokeCount == 1, token);
+        Require(invoked?.ExecutionId == handle.ExecutionId, "Task activation reported another execution.");
+        checks.Add("native task row activation reports the authoritative execution identity");
         _lifecycle.WindowManager.PrimaryWindow!.Activate();
         await WaitForCondition(() => Descendants(panel).OfType<Button>().Any(item => item.Name == "PART_Cancel"), token);
         var focusedCancel = Descendants(panel).OfType<Button>().First(item => item.Name == "PART_Cancel");
@@ -163,6 +174,23 @@ public partial class App
         Require(string.IsNullOrEmpty(reused.OperationMessage), "Reused task card retained another execution's error.");
         root.Children.Remove(reused);
         checks.Add("task card reuse clears the previous execution operation error");
+
+        DfuiTaskHandle? notifiedRetry = null;
+        reused.TaskService = tasks;
+        reused.Snapshot = handle.Snapshot;
+        reused.ExecutionRetried += (_, execution) => notifiedRetry = execution;
+        root.Children.Add(reused);
+        await WaitForLoaded(reused, reused, token);
+        await WaitForCondition(() => Descendants(reused).OfType<Button>().Any(item => item.Name == "PART_Retry"), token);
+        var observedRetry = Descendants(reused).OfType<Button>().Single(item => item.Name == "PART_Retry");
+        ((IInvokeProvider)new ButtonAutomationPeer(observedRetry).GetPattern(PatternInterface.Invoke)).Invoke();
+        await WaitForCondition(() => notifiedRetry is not null, token);
+        Require(notifiedRetry!.ExecutionId != handle.ExecutionId && notifiedRetry.Snapshot.RetryOfExecutionId == handle.ExecutionId
+            && reused.Snapshot.ExecutionId == handle.ExecutionId, "Retry callback lost the original or new execution identity.");
+        tasks.Cancel(notifiedRetry.ExecutionId);
+        await notifiedRetry.Completion.WaitAsync(token);
+        root.Children.Remove(reused);
+        checks.Add("task card reports accepted retry handle without replacing its original execution");
 
         var counter = new CapabilityCountingTasks(tasks);
         var messages = new CapabilityMessages();

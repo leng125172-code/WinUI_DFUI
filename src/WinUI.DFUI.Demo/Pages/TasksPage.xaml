@@ -1,0 +1,15 @@
+<Page x:Class="WinUI.DFUI.Demo.Pages.TasksPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:WinUI.DFUI.Controls">
+    <Grid x:Name="TasksWrap" Padding="28,22,28,26" RowSpacing="14">
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+        <controls:IndustrialSectionHeader Title="任务中心" Code="TASKS" Subtitle="查看当前宿主保留的执行记录；离开页面后任务仍会继续。" TitleAutomationId="TasksTitle" />
+        <StackPanel Grid.Row="1" Spacing="8">
+            <Button x:Name="StartButton" Content="启动模拟导出" Click="OnStart" AutomationProperties.AutomationId="TaskCenterStart" />
+            <TextBlock x:Name="OperationMessage" Style="{StaticResource DfSecondaryText}" AutomationProperties.AutomationId="TaskCenterMessage" />
+        </StackPanel>
+        <controls:IndustrialTaskPanel Grid.Row="2" x:Name="RuntimeTasks" MaximumItems="1000"
+            ExecutionInvoked="OnExecutionInvoked" AutomationProperties.AutomationId="TaskCenterTasks" />
+    </Grid>
+</Page>

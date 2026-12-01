@@ -70,6 +70,9 @@ WinUI.DFUI.Controls.IndustrialTaskCard.OperationMessage.get -> string!
 static readonly WinUI.DFUI.Controls.IndustrialTaskCard.RetrySourceTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
 WinUI.DFUI.Controls.IndustrialTaskCard.RetrySourceText.get -> string!
 WinUI.DFUI.Controls.IndustrialTaskPanel.Dispose() -> void
+WinUI.DFUI.Controls.IndustrialTaskPanel.ExecutionInvoked -> System.EventHandler<WinUI.DFUI.Tasks.DfuiTaskSnapshot!>?
+override WinUI.DFUI.Controls.IndustrialTaskPanel.OnApplyTemplate() -> void
+WinUI.DFUI.Controls.IndustrialTaskCard.ExecutionRetried -> System.EventHandler<WinUI.DFUI.Tasks.DfuiTaskHandle!>?
 override WinUI.DFUI.Controls.IndustrialTaskPanel.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
 override WinUI.DFUI.Controls.IndustrialTaskCard.OnApplyTemplate() -> void
 override WinUI.DFUI.Controls.IndustrialNotificationCenter.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!

@@ -16,7 +16,7 @@
                 <ControlTemplate TargetType="controls:IndustrialTaskPanel">
                     <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
                         <ListView x:Name="PART_List" ItemsSource="{TemplateBinding Items}" ItemTemplate="{TemplateBinding ItemTemplate}"
-                                  SelectionMode="None" HorizontalContentAlignment="Stretch" AutomationProperties.Name="Tasks" />
+                                  SelectionMode="None" IsItemClickEnabled="True" HorizontalContentAlignment="Stretch" AutomationProperties.Name="Tasks" />
                     </Border>
                 </ControlTemplate>
             </Setter.Value>

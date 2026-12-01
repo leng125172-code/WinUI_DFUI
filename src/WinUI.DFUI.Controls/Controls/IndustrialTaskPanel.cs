@@ -55,6 +55,7 @@ public class IndustrialTaskPanel : Control, IDisposable
     private readonly object _refreshGate = new();
     private int _generation, _pending;
     private bool _disposed;
+    private ListView? _list;
 
     public IndustrialTaskPanel()
     {
@@ -70,6 +71,20 @@ public class IndustrialTaskPanel : Control, IDisposable
     public int MaximumItems { get => (int)GetValue(MaximumItemsProperty); set => SetValue(MaximumItemsProperty, value); }
     public object? Items => GetValue(ItemsProperty);
     public DataTemplate? ItemTemplate { get => (DataTemplate?)GetValue(ItemTemplateProperty); set => SetValue(ItemTemplateProperty, value); }
+    /// <summary>Raised on the owning UI thread when a native list row is activated.</summary>
+    public event EventHandler<DfuiTaskSnapshot>? ExecutionInvoked;
+    protected override void OnApplyTemplate()
+    {
+        if (_list is not null) _list.ItemClick -= OnItemClick;
+        base.OnApplyTemplate();
+        _list = GetTemplateChild("PART_List") as ListView;
+        if (_list is not null) _list.ItemClick += OnItemClick;
+    }
+    private void OnItemClick(object sender, ItemClickEventArgs args)
+    {
+        if (!_disposed && args.ClickedItem is IndustrialTaskItem item)
+            ExecutionInvoked?.Invoke(this, item.Snapshot);
+    }
     protected override AutomationPeer OnCreateAutomationPeer() => new TaskPanelPeer(this);
     private sealed class TaskPanelPeer(IndustrialTaskPanel panel) : FrameworkElementAutomationPeer(panel)
     {
@@ -154,6 +169,8 @@ public class IndustrialTaskCard : Control
     public static readonly DependencyProperty OperationMessageProperty = DependencyProperty.Register(nameof(OperationMessage), typeof(string), typeof(IndustrialTaskCard), new PropertyMetadata(""));
     public static readonly DependencyProperty RetrySourceTextProperty = DependencyProperty.Register(nameof(RetrySourceText), typeof(string), typeof(IndustrialTaskCard), new PropertyMetadata(""));
     private Button? _cancel, _retry;
+    /// <summary>Raised after an accepted retry, on the owning UI thread. The original card remains bound to its original execution.</summary>
+    public event EventHandler<DfuiTaskHandle>? ExecutionRetried;
 
     public IndustrialTaskCard() => DefaultStyleKey = typeof(IndustrialTaskCard);
     public DfuiTaskSnapshot? Snapshot { get => (DfuiTaskSnapshot?)GetValue(SnapshotProperty); set => SetValue(SnapshotProperty, value); }
@@ -197,7 +214,12 @@ public class IndustrialTaskCard : Control
         return null;
     }
     private void OnCancel(object sender, RoutedEventArgs args) => Perform(service => service.Cancel(Snapshot!.ExecutionId));
-    private void OnRetry(object sender, RoutedEventArgs args) => Perform(service => { service.Retry(Snapshot!.ExecutionId); return true; });
+    private void OnRetry(object sender, RoutedEventArgs args)
+    {
+        DfuiTaskHandle? retry = null;
+        Perform(service => { retry = service.Retry(Snapshot!.ExecutionId); return true; });
+        if (retry is not null) ExecutionRetried?.Invoke(this, retry);
+    }
     private void Perform(Func<IDfuiTaskService, bool> operation)
     {
         SetValue(OperationMessageProperty, "");
