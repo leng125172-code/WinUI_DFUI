@@ -72,7 +72,7 @@ public partial class App
             var invoke = item.GetPattern(PatternInterface.Invoke) ?? FrameworkElementAutomationPeer.CreatePeerForElement((ListViewItem)list.ContainerFromIndex(0)).GetPattern(PatternInterface.Invoke);
             Require(invoke is IInvokeProvider, "Summary row does not expose native invocation"); ((IInvokeProvider)invoke!).Invoke();
         }
-        InvokeError(); await WaitForCondition(() => calls == 1, token); Require(ReferenceEquals(invoked, model.Errors[0]), "Error activation changed the source item");
+        InvokeError(); await WaitForCondition(() => calls == 1, token); Require(Equals(invoked, model.Errors[0]), "Error activation changed the source item");
         Mark("native summary activation forwards the original validation item once");
         model.Errors.RemoveAt(1); model.Errors.Add("Updated error"); await WaitForCondition(() => List().Items.Count == 2 && Equals(List().Items[1], "Updated error"), token);
         Require(summary.GetBindingExpression(IndustrialValidationSummary.ItemsSourceProperty) is not null, "Collection update removed source binding");
@@ -107,6 +107,14 @@ public partial class App
             """); field.ApplyTemplate(); await WaitForCondition(() => !input.IsLoaded, token); Require(!field.FocusEditor(), "Omitted editor remained focusable");
         field.Template = originalField; field.ApplyTemplate(); await WaitForCondition(() => input.IsLoaded, token);
         Mark("missing editor presenters fail focus safely and default templates recover");
+        field.Content = "Template editor";
+        field.ContentTemplate = (DataTemplate)XamlReader.Load("""
+            <DataTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"><TextBox Text="{Binding}"/></DataTemplate>
+            """);
+        await WaitForCondition(() => Descendants(field).OfType<TextBox>().Any(editor => editor.IsLoaded && editor.Text == "Template editor"), token);
+        Require(field.FocusEditor() && FocusManager.GetFocusedElement(root.XamlRoot) is TextBox templateEditor && templateEditor.Text == "Template editor", "ContentTemplate editor could not receive focus");
+        field.ContentTemplate = null; field.Content = input; await WaitForCondition(() => input.IsLoaded, token);
+        Mark("data-template editors receive focus through the default presenter");
         foreach (var mode in new[] { DfuiThemeMode.Dark, DfuiThemeMode.Light })
         {
             _lifecycle.GetRequiredService<IDfuiThemeService>().SetTheme(mode);

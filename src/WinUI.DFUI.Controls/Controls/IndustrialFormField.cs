@@ -19,7 +19,11 @@ public class IndustrialFormField : ContentControl
     public string Error { get => (string)GetValue(ErrorProperty); set => SetValue(ErrorProperty, value); }
     public bool IsRequired { get => (bool)GetValue(IsRequiredProperty); set => SetValue(IsRequiredProperty, value); }
     /// <summary>Focuses the first loaded, enabled tab-stop editor in Content. Returns false when none is available.</summary>
-    public bool FocusEditor() => IsLoaded && IsEnabled && Content is DependencyObject content && Focus(content);
+    public bool FocusEditor()
+    {
+        if (!IsLoaded || !IsEnabled) return false;
+        return GetTemplateChild("PART_Editor") is DependencyObject presenter ? Focus(presenter) : Content is DependencyObject content && Focus(content);
+    }
     private static bool Focus(DependencyObject node)
     {
         if (node is UIElement { Visibility: Visibility.Collapsed }) return false;
