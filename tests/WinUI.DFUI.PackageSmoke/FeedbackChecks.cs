@@ -158,6 +158,25 @@ public partial class App
         Require(notice.IsOpen && notice.Severity == InfoBarSeverity.Error, "Cached theme refresh changed native notice state");
         checks.Add("cached InfoBar preserves severity contrast after theme changes while detached");
         theme.SetTheme(DfuiThemeMode.Light);
+        var lightNotice = new InfoBar { Style = (Style)Resources["DfInfoBar"], IsOpen = true, Severity = InfoBarSeverity.Error, Title = "Light window", RequestedTheme = ElementTheme.Light };
+        var darkNotice = new InfoBar { Style = (Style)Resources["DfInfoBar"], IsOpen = true, Severity = InfoBarSeverity.Error, Title = "Dark window", RequestedTheme = ElementTheme.Dark };
+        root.Children.Add(lightNotice); root.Children.Add(darkNotice);
+        await WaitForLoaded(lightNotice, lightNotice, token);
+        await WaitForLoaded(darkNotice, darkNotice, token);
+        foreach (var mode in new[] { DfuiThemeMode.Dark, DfuiThemeMode.Light })
+        {
+            theme.SetTheme(mode);
+            await Task.Delay(80, token);
+            var lightBackground = BrushColor(Part<Border>(lightNotice, "ContentRoot")?.Background, "light subtree background");
+            var darkBackground = BrushColor(Part<Border>(darkNotice, "ContentRoot")?.Background, "dark subtree background");
+            Require(lightNotice.ActualTheme == ElementTheme.Light && darkNotice.ActualTheme == ElementTheme.Dark
+                && lightBackground != darkBackground
+                && FeedbackContrast(lightBackground, BrushColor(Part<TextBlock>(lightNotice, "Title")?.Foreground, "light title")) >= 4.5
+                && FeedbackContrast(darkBackground, BrushColor(Part<TextBlock>(darkNotice, "Title")?.Foreground, "dark title")) >= 4.5,
+                "Mixed-theme native notices changed one another's shared brush colors");
+        }
+        root.Children.Remove(lightNotice); root.Children.Remove(darkNotice);
+        checks.Add("simultaneous light and dark native notices preserve independent severity colors");
         root.Width = 320;
         await WaitForCondition(() => Math.Abs(root.ActualWidth - 320) < 1 && new Control[] { state, notice, bar }.All(c => c.ActualWidth <= 320.5), token);
         checks.Add("feedback controls fit a 320 DIP layout");
