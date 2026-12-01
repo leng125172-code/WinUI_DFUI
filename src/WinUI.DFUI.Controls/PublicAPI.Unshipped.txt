@@ -325,3 +325,4 @@ override WinUI.DFUI.Controls.IndustrialDataTable.OnApplyTemplate() -> void
 override WinUI.DFUI.Controls.IndustrialDataTable.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
 WinUI.DFUI.Controls.IndustrialDataTable.SortRequested -> System.EventHandler<WinUI.DFUI.Controls.IndustrialTableSortRequest!>?
 WinUI.DFUI.Controls.IndustrialDataTable.ItemInvoked -> System.EventHandler<object!>?
+override WinUI.DFUI.Controls.IndustrialColumnResizeGrip.OnApplyTemplate() -> void

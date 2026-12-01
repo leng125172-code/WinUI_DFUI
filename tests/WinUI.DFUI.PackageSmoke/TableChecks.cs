@@ -99,6 +99,12 @@ public partial class App
         Mark("observable column collections update headers rows and total content width");
         name.CellTemplate = Cell("Id"); await WaitForCondition(() => Descendants(CellFor("Name")!).OfType<TextBlock>().Any(t => t.Text == "ST-00000"), token); Require(ReferenceEquals(rowBefore, list.ContainerFromIndex(0)) || list.ContainerFromIndex(0) is ListViewItem, "Cell template lost the native row"); name.CellTemplate = Cell("Name");
         Mark("per-column templates present the original row object and update independently");
+        var duplicate = new IndustrialTableColumn { Key = "Id", Header = "Duplicate" }; table.Columns!.Add(duplicate);
+        await WaitForCondition(() => !Sort("Id").IsEnabled, token);
+        var headerGrips = Descendants(Part<Panel>(table, "PART_Headers")!).OfType<IndustrialColumnResizeGrip>().ToArray();
+        Require(headerGrips.Select(grip => Microsoft.UI.Xaml.Automation.AutomationProperties.GetAutomationId(grip)).Distinct().Count() == headerGrips.Length, "Duplicate keys created ambiguous resize identities");
+        table.Columns.Remove(duplicate); await WaitForCondition(() => Sort("Id").IsEnabled, token);
+        Mark("duplicate column keys disable ambiguous sorting and retain distinct resize identities");
         var original = table.Template; var oldList = View()!; var oldGrip = Grip(); var oldSort = Sort("Id");
         table.Template = (ControlTemplate)XamlReader.Load("""
             <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:WinUI.DFUI.Controls" TargetType="c:IndustrialDataTable"><Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions><StackPanel x:Name="PART_Headers" Orientation="Horizontal"/><ListView x:Name="PART_List" Grid.Row="1" ItemsSource="{TemplateBinding ItemsSource}" SelectedItem="{Binding SelectedItem, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" IsItemClickEnabled="True"><ListView.ItemTemplate><DataTemplate><c:IndustrialTableRow Item="{Binding}"/></DataTemplate></ListView.ItemTemplate></ListView></Grid></ControlTemplate>
@@ -111,7 +117,8 @@ public partial class App
             <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:c="using:WinUI.DFUI.Controls" TargetType="c:IndustrialDataTable"><TextBlock Text="Optional parts omitted"/></ControlTemplate>
             """); table.ApplyTemplate(); table.Template = original; table.ApplyTemplate(); await WaitForCondition(() => CellFor("Id") is { IsLoaded: true }, token); Require(table.GetBindingExpression(IndustrialDataTable.SelectedItemProperty) is not null, "Optional template lost selection binding");
         Mark("missing parts remain safe and default templates restore data bindings");
-        var unloadedGrip = Grip(); root.Children.Remove(table); await WaitForCondition(() => !table.IsLoaded, token); await Task.Delay(100, token); Require(((IRangeValueProvider)FrameworkElementAutomationPeer.CreatePeerForElement(unloadedGrip).GetPattern(PatternInterface.RangeValue)).IsReadOnly, "Unloaded grip still accepts writes"); id.Width = 310; root.Children.Add(table); await WaitForCondition(() => CellFor("Id") is { IsLoaded: true } cell && cell.ActualWidth == 310, token); before = sorts; InvokeSort(); await WaitForCondition(() => sorts == before + 1, token);
+        var explicitRow = Row()!; model.ExplicitColumns = table.Columns; explicitRow.SetBinding(IndustrialTableRow.ColumnsProperty, new Binding { Source = model, Path = new(nameof(TableModel.ExplicitColumns)) });
+        var unloadedGrip = Grip(); root.Children.Remove(table); await WaitForCondition(() => !table.IsLoaded, token); await Task.Delay(100, token); Require(((IRangeValueProvider)FrameworkElementAutomationPeer.CreatePeerForElement(unloadedGrip).GetPattern(PatternInterface.RangeValue)).IsReadOnly, "Unloaded grip still accepts writes"); Require(explicitRow.GetBindingExpression(IndustrialTableRow.ColumnsProperty) is not null && ReferenceEquals(explicitRow.Columns, model.ExplicitColumns), "Unloading cleared a consumer replacement column binding"); id.Width = 310; root.Children.Add(table); await WaitForCondition(() => CellFor("Id") is { IsLoaded: true } cell && cell.ActualWidth == 310, token); before = sorts; InvokeSort(); await WaitForCondition(() => sorts == before + 1, token);
         Mark("unload releases interactions and reload reconciles one header subscription and latest widths");
         foreach (var mode in new[] { DfuiThemeMode.Dark, DfuiThemeMode.Light })
         {
@@ -131,6 +138,7 @@ public partial class App
     public sealed class TableModel : ObservableObject
     {
         private object? _selected; private IndustrialViewState _state = IndustrialViewState.Content; private string _sortKey = "Id"; private bool _descending;
+        public ObservableCollection<IndustrialTableColumn>? ExplicitColumns { get; set; }
         public IReadOnlyList<TableSmokeRow> Rows { get; } = Enumerable.Range(0, 10000).Select(i => new TableSmokeRow(i)).ToArray();
         public object? Selected { get => _selected; set => SetProperty(ref _selected, value); }
         public IndustrialViewState State { get => _state; set => SetProperty(ref _state, value); }

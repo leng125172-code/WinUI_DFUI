@@ -13,7 +13,7 @@ public class IndustrialTableRow : Control
     public static readonly DependencyProperty ColumnsProperty = DependencyProperty.Register(nameof(Columns), typeof(object), typeof(IndustrialTableRow), new PropertyMetadata(null, OnColumnsChanged));
     private Panel? _cells;
     private ObservableCollection<IndustrialTableColumn>? _listening;
-    private bool _automatic;
+    private BindingExpression? _automaticBinding;
     public IndustrialTableRow()
     {
         DefaultStyleKey = typeof(IndustrialTableRow);
@@ -21,10 +21,10 @@ public class IndustrialTableRow : Control
         {
             if (ReadLocalValue(ColumnsProperty) == DependencyProperty.UnsetValue)
                 for (DependencyObject? parent = VisualTreeHelper.GetParent(this); parent is not null; parent = VisualTreeHelper.GetParent(parent))
-                    if (parent is IndustrialDataTable table) { _automatic = true; SetBinding(ColumnsProperty, new Binding { Source = table, Path = new(nameof(IndustrialDataTable.Columns)) }); break; }
+                    if (parent is IndustrialDataTable table) { SetBinding(ColumnsProperty, new Binding { Source = table, Path = new(nameof(IndustrialDataTable.Columns)) }); _automaticBinding = GetBindingExpression(ColumnsProperty); break; }
             Attach(); Rebuild();
         };
-        Unloaded += (_, _) => { Detach(); if (_automatic) { _automatic = false; ClearValue(ColumnsProperty); } };
+        Unloaded += (_, _) => { Detach(); if (_automaticBinding is not null && ReferenceEquals(GetBindingExpression(ColumnsProperty), _automaticBinding)) ClearValue(ColumnsProperty); _automaticBinding = null; };
     }
     public object? Item { get => GetValue(ItemProperty); set => SetValue(ItemProperty, value); }
     public ObservableCollection<IndustrialTableColumn>? Columns { get => (ObservableCollection<IndustrialTableColumn>?)GetValue(ColumnsProperty); set => SetValue(ColumnsProperty, value); }

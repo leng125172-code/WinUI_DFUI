@@ -77,7 +77,7 @@ public class IndustrialDataTable : Control
     }
     private void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs args) { AttachColumns(); RebuildHeaders(); }
     private void OnColumnChanged(object? sender, PropertyChangedEventArgs args)
-    { if (args.PropertyName == nameof(IndustrialTableColumn.Width)) UpdateWidth(); else if (args.PropertyName is nameof(IndustrialTableColumn.Header) or nameof(IndustrialTableColumn.Key)) RefreshSort(); }
+    { if (args.PropertyName == nameof(IndustrialTableColumn.Width)) UpdateWidth(); else if (args.PropertyName is nameof(IndustrialTableColumn.Header) or nameof(IndustrialTableColumn.Key) or nameof(IndustrialTableColumn.CanSort)) RefreshSort(); }
     private void UpdateWidth() => SetValue(TotalColumnWidthProperty, (Columns?.Sum(column => column.Width) ?? 0) + 16);
     private static void OnSortChanged(DependencyObject owner, DependencyPropertyChangedEventArgs args) => ((IndustrialDataTable)owner).RefreshSort();
     private void ClearHeaders()
@@ -101,8 +101,7 @@ public class IndustrialDataTable : Control
             content.Children.Add(label); Grid.SetColumn(glyph, 1); content.Children.Add(glyph);
             var button = new Button { Content = content, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(8), MinWidth = 0, MinHeight = 38 };
             if (Application.Current.Resources.TryGetValue("DfPlainButton", out var style) && style is Style headerStyle) button.Style = headerStyle;
-            button.SetBinding(IsEnabledProperty, new Binding { Source = column, Path = new(nameof(IndustrialTableColumn.CanSort)) });
-            RoutedEventHandler click = (_, _) => { if (_attached && IsLoaded && IsEnabled && column.CanSort && !string.IsNullOrWhiteSpace(column.Key)) SortRequested?.Invoke(this, new(column.Key, SortKey == column.Key && !IsSortDescending)); };
+            RoutedEventHandler click = (_, _) => { if (_attached && IsLoaded && IsEnabled && column.CanSort && !string.IsNullOrWhiteSpace(column.Key) && Columns?.Count(c => c.Key == column.Key) == 1) SortRequested?.Invoke(this, new(column.Key, SortKey == column.Key && !IsSortDescending)); };
             if (_attached) button.Click += click;
             var grip = new IndustrialColumnResizeGrip { Column = column, Width = 12, HorizontalAlignment = HorizontalAlignment.Stretch };
             grip.SetBinding(IsEnabledProperty, new Binding { Source = column, Path = new(nameof(IndustrialTableColumn.CanResize)) });
@@ -114,10 +113,13 @@ public class IndustrialDataTable : Control
     {
         foreach (var h in _headers)
         {
+            bool unique = !string.IsNullOrWhiteSpace(h.Column.Key) && Columns?.Count(c => c.Key == h.Column.Key) == 1;
+            h.Button.IsEnabled = h.Column.CanSort && unique;
+            string identity = unique ? h.Column.Key : "invalid:" + _headers.IndexOf(h);
             h.Glyph.Text = SortKey == h.Column.Key ? IsSortDescending ? "▼" : "▲" : "";
             string status = SortKey == h.Column.Key ? ControlsText.Get(IsSortDescending ? "TableDescending" : "TableAscending") : "";
-            AutomationProperties.SetName(h.Button, h.Column.Header + " " + status); AutomationProperties.SetAutomationId(h.Button, "TableSort." + h.Column.Key);
-            AutomationProperties.SetAutomationId(h.Grip, "TableResize." + h.Column.Key);
+            AutomationProperties.SetName(h.Button, h.Column.Header + " " + status); AutomationProperties.SetAutomationId(h.Button, "TableSort." + identity);
+            AutomationProperties.SetAutomationId(h.Grip, "TableResize." + identity);
         }
     }
     protected override AutomationPeer OnCreateAutomationPeer() => new TablePeer(this);

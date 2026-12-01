@@ -4,23 +4,33 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Windows.System;
 namespace WinUI.DFUI.Controls;
 
 /// <summary>Native thumb with keyboard and RangeValue accessibility over a column's width.</summary>
-public class IndustrialColumnResizeGrip : Thumb
+public class IndustrialColumnResizeGrip : Control
 {
     public static readonly DependencyProperty ColumnProperty = DependencyProperty.Register(nameof(Column), typeof(IndustrialTableColumn), typeof(IndustrialColumnResizeGrip), new PropertyMetadata(null, OnColumnChanged));
+    private Thumb? _thumb;
     private IndustrialTableColumn? _listening;
     private double _previousWidth;
     public IndustrialColumnResizeGrip()
     {
         DefaultStyleKey = typeof(IndustrialColumnResizeGrip);
-        Loaded += (_, _) => Attach(); Unloaded += (_, _) => Detach();
-        DragDelta += (_, args) => { if (CanResize && double.IsFinite(args.HorizontalChange)) Column!.Width = Math.Max(1, Column.Width + args.HorizontalChange); };
+        Loaded += (_, _) => { Attach(); AttachThumb(); }; Unloaded += (_, _) => { Detach(); if (_thumb is not null) _thumb.DragDelta -= OnDrag; };
     }
     public IndustrialTableColumn? Column { get => (IndustrialTableColumn?)GetValue(ColumnProperty); set => SetValue(ColumnProperty, value); }
+    protected override void OnApplyTemplate()
+    {
+        var old = _thumb; if (old is not null) old.DragDelta -= OnDrag;
+        base.OnApplyTemplate(); _thumb = GetTemplateChild("PART_Thumb") as Thumb;
+        if (old is not null && !ReferenceEquals(old, _thumb)) old.IsEnabled = false;
+        AttachThumb();
+    }
+    private void AttachThumb() { if (_thumb is not null) { _thumb.DragDelta -= OnDrag; if (IsLoaded) _thumb.DragDelta += OnDrag; } }
+    private void OnDrag(object sender, DragDeltaEventArgs args) { if (CanResize && double.IsFinite(args.HorizontalChange)) Column!.Width = Math.Max(1, Column.Width + args.HorizontalChange); }
     private bool CanResize => IsLoaded && IsEnabled && Column is { CanResize: true };
     private static void OnColumnChanged(DependencyObject owner, DependencyPropertyChangedEventArgs args) => ((IndustrialColumnResizeGrip)owner).Attach();
     private void Detach() { if (_listening is not null) _listening.PropertyChanged -= OnModelChanged; _listening = null; }

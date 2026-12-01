@@ -5,9 +5,9 @@
     <controls:OptionalVisibilityConverter x:Key="DfOptionalVisibility" />
 
     <Style TargetType="controls:IndustrialColumnResizeGrip">
-        <Setter Property="IsTabStop" Value="True"/><Setter Property="MinWidth" Value="12"/>
+        <Setter Property="IsTabStop" Value="True"/><Setter Property="UseSystemFocusVisuals" Value="True"/><Setter Property="MinWidth" Value="12"/>
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="controls:IndustrialColumnResizeGrip">
-            <Border Background="{ThemeResource DfLine}" Margin="4,6" MinHeight="26"><TextBlock Text="⋮" Foreground="{ThemeResource DfInk}" FontFamily="{ThemeResource DfUiFont}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+            <Thumb x:Name="PART_Thumb" IsTabStop="False" AutomationProperties.AccessibilityView="Raw"><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="{ThemeResource DfLine}" Margin="4,6" MinHeight="26"><TextBlock Text="⋮" Foreground="{ThemeResource DfInk}" FontFamily="{ThemeResource DfUiFont}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border></ControlTemplate></Thumb.Template></Thumb>
         </ControlTemplate></Setter.Value></Setter>
     </Style>
     <Style TargetType="controls:IndustrialTableRow">
