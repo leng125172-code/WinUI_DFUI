@@ -54,7 +54,7 @@ public sealed class LogGalleryViewModel : ObservableObject, IDfuiViewModel
         finally { _applying = false; }
         OnPropertyChanged(nameof(HasRows)); OnPropertyChanged(nameof(Status));
     }
-    private void Clear() { _buffer.Clear(); _snapshot = _buffer.Read(); Apply(); }
+    private void Clear() { _snapshot = _buffer.Clear(); Apply(); }
     public void Activate(DfuiNavigationContext context) { _active = true; Refresh(); }
     public void Deactivate(DfuiNavigationContext context) => _active = false;
 }

@@ -45,7 +45,7 @@ public interface IDfuiLogBuffer
     int Capacity { get; }
     bool Write(LogLevel level, string category, string message, string? exception = null, int eventId = 0);
     DfuiLogSnapshot Read();
-    void Clear();
+    DfuiLogSnapshot Clear();
 }
 
 internal sealed class DfuiLogBuffer : IDfuiLogBuffer
@@ -88,7 +88,7 @@ internal sealed class DfuiLogBuffer : IDfuiLogBuffer
         }
     }
     public DfuiLogSnapshot Read() { lock (_gate) return new(_revision, _evicted, _truncated, Array.AsReadOnly(_entries.ToArray())); }
-    public void Clear() { lock (_gate) { _entries.Clear(); _evicted = _truncated = 0; _revision++; } }
+    public DfuiLogSnapshot Clear() { lock (_gate) { _entries.Clear(); _evicted = _truncated = 0; return new(++_revision, 0, 0, Array.Empty<DfuiLogEntry>()); } }
 }
 
 public static class DfuiLogRegistration

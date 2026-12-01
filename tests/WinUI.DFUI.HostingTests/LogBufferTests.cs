@@ -30,7 +30,7 @@ public sealed class LogBufferTests
     [TestMethod]
     public void LogClearPreservesOldSnapshotsAndNeverReusesIdentity()
     {
-        using var provider = Build(2); var buffer = provider.GetRequiredService<IDfuiLogBuffer>(); Write(buffer, "first"); Write(buffer, "second"); var old = buffer.Read(); buffer.Clear(); var empty = buffer.Read();
+        using var provider = Build(2); var buffer = provider.GetRequiredService<IDfuiLogBuffer>(); Write(buffer, "first"); Write(buffer, "second"); var old = buffer.Read(); var empty = buffer.Clear();
         Assert.AreEqual(0, empty.Entries.Count); Assert.IsTrue(empty.Revision > old.Revision); Assert.AreEqual(2, old.Entries.Count); Assert.ThrowsExactly<NotSupportedException>(() => ((IList<DfuiLogEntry>)old.Entries).Clear());
         Write(buffer, "third"); Assert.IsTrue(buffer.Read().Entries.Single().Sequence > old.Entries[^1].Sequence);
     }
@@ -81,9 +81,16 @@ public sealed class LogBufferTests
     {
         using var p = Build(); var b = p.GetRequiredService<IDfuiLogBuffer>(); Write(b, "one"); var vm = new LogGalleryViewModel(b); vm.Deactivate(null!); Write(b, "two"); vm.Refresh(); Assert.AreEqual(1, vm.Rows.Count); vm.Activate(null!); Assert.AreEqual(2, vm.Rows.Count);
     }
+    private sealed class WriteImmediatelyAfterClear(IDfuiLogBuffer inner) : IDfuiLogBuffer
+    {
+        public int Capacity => inner.Capacity;
+        public bool Write(LogLevel level, string category, string message, string? exception = null, int eventId = 0) => inner.Write(level, category, message, exception, eventId);
+        public DfuiLogSnapshot Read() => inner.Read();
+        public DfuiLogSnapshot Clear() { var cleared = inner.Clear(); Write(LogLevel.Information, "producer", "after-clear"); return cleared; }
+    }
     [TestMethod]
     public void LogClearWhilePausedRemovesFrozenRowsAndKeepsPauseChoice()
     {
-        using var p = Build(); var b = p.GetRequiredService<IDfuiLogBuffer>(); Write(b, "one"); var vm = new LogGalleryViewModel(b); vm.Selected = vm.Rows[0]; vm.IsPaused = true; vm.ClearCommand.Execute(null); Assert.AreEqual(0, vm.Rows.Count); Assert.IsNull(vm.Selected); Assert.IsTrue(vm.IsPaused); Write(b, "after"); vm.Refresh(); Assert.AreEqual(0, vm.Rows.Count); vm.IsPaused = false; Assert.AreEqual("after", vm.Rows.Single().Message);
+        using var p = Build(); var b = p.GetRequiredService<IDfuiLogBuffer>(); Write(b, "one"); var vm = new LogGalleryViewModel(new WriteImmediatelyAfterClear(b)); vm.Selected = vm.Rows[0]; vm.IsPaused = true; vm.ClearCommand.Execute(null); Assert.AreEqual(0, vm.Rows.Count); Assert.IsNull(vm.Selected); Assert.IsTrue(vm.IsPaused); Assert.AreEqual("after-clear", b.Read().Entries.Single().Message); vm.Refresh(); Assert.AreEqual(0, vm.Rows.Count); vm.IsPaused = false; Assert.AreEqual("after-clear", vm.Rows.Single().Message);
     }
 }
