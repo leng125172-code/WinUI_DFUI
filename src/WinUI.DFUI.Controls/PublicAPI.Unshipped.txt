@@ -326,3 +326,14 @@ override WinUI.DFUI.Controls.IndustrialDataTable.OnCreateAutomationPeer() -> Mic
 WinUI.DFUI.Controls.IndustrialDataTable.SortRequested -> System.EventHandler<WinUI.DFUI.Controls.IndustrialTableSortRequest!>?
 WinUI.DFUI.Controls.IndustrialDataTable.ItemInvoked -> System.EventHandler<object!>?
 override WinUI.DFUI.Controls.IndustrialColumnResizeGrip.OnApplyTemplate() -> void
+
+WinUI.DFUI.Controls.IndustrialLogView
+WinUI.DFUI.Controls.IndustrialLogView.IndustrialLogView() -> void
+override WinUI.DFUI.Controls.IndustrialLogView.OnApplyTemplate() -> void
+WinUI.DFUI.Controls.IndustrialLogView.CopyCommand.get -> System.Windows.Input.ICommand?
+WinUI.DFUI.Controls.IndustrialLogView.CopyCommand.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialLogView.CopyCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialLogView.CopyLabel.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialLogView.CopyLabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialLogView.DetailText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialLogView.DetailTextProperty -> Microsoft.UI.Xaml.DependencyProperty!

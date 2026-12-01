@@ -236,3 +236,9 @@ if (result.Status != DfuiNotificationStatus.Accepted)
 `InvokeActionAsync` 在所属窗口的 UI 线程开始执行 Action，重复调用返回 NotAvailable。Action 收到调用方与窗口生命周期关联的取消令牌。尚未开始的操作可在调用取消或窗口关闭时结束等待，不依赖窗口继续调度；迟到的 UI 回调不会执行 Action。已开始的操作仍被跟踪到实际退出，忽略取消的操作可能超过宿主停止期限。操作期间暂停通知超时，不允许 Dismiss；退出后记录 ActionCompleted、ActionFailed 或 ActionCanceled，异常写入 Error 和日志，结果通过返回枚举报告。
 
 宿主停止会拒绝新通知，关闭全部范围并将未结束通知标为 HostStopped，随后等待已开始操作与过期扫描结束，受停止令牌期限约束。HostStopped 描述通知所属宿主的关闭，不代表忽略取消的业务操作已完成。通知回调应响应取消令牌，正常退出应先等待 StopAsync，再释放宿主。
+
+### Bounded diagnostic log capture
+
+`services.AddDfuiLogBuffer(options => options.Capacity = 1000)` is opt-in and idempotent per service collection. It adds one `ILoggerProvider` and one host-local `IDfuiLogBuffer`; repeated configuration delegates compose. The existing logger factory filters apply before the buffer's `MinimumLevel` (default Information). This does not change rolling files or durable audit delivery. Scopes are not captured. Dispose stops future provider calls; an already running write may finish. The buffer remains readable for consumers until their DI scope is disposed.
+
+`IDfuiLogBuffer.Write` accepts structured level/category/message/exception text/event ID from arbitrary producer threads; `Read` returns an immutable FIFO snapshot with monotonically increasing sequence IDs and revision, plus observable eviction/truncation counts. Capacity is 1..10000; each message/exception is bounded by `MaximumTextLength` (64..65536 UTF-16 code units, default 4096), categories by min(512, that limit). Truncation preserves surrogate pairs and adds an ellipsis. Oldest entries are intentionally evicted at capacity; this memory view is not a durable log sink. `Clear` advances revision, resets retention counters and keeps sequence IDs unique. No callbacks run on producer threads. Poll snapshots at a bounded UI cadence; avoid per-record dispatcher work. Never log secrets; application redaction remains the producer's responsibility.

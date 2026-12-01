@@ -12,6 +12,7 @@
     <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="..\..\src\WinUI.DFUI.Demo\Logging\LogGalleryViewModel.cs" Link="Fixtures\LogGalleryViewModel.cs" />
     <Compile Include="..\..\src\WinUI.DFUI.Demo\Forms\DeviceFormViewModel.cs" Link="Fixtures\DeviceFormViewModel.cs" />
     <Compile Include="..\..\src\WinUI.DFUI.Demo\Hierarchy\HierarchyViewModel.cs" Link="Fixtures\HierarchyViewModel.cs" />
     <Compile Include="..\..\src\WinUI.DFUI.Demo\DataLists\DeviceListViewModel.cs" Link="Fixtures\DeviceListViewModel.cs" />

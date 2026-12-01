@@ -199,4 +199,5 @@
 <data name="TableAscending" xml:space="preserve"><value>ascending</value></data>
 <data name="TableDescending" xml:space="preserve"><value>descending</value></data>
 <data name="DataTableName" xml:space="preserve"><value>Data table</value></data>
+  <data name="LogCopy" xml:space="preserve"><value>Copy selected log</value></data>
 </root>

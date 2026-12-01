@@ -11,6 +11,8 @@ using WinUI.DFUI.Demo.Paging;
 using WinUI.DFUI.Demo.DataLists;
 using WinUI.DFUI.Demo.Hierarchy;
 using WinUI.DFUI.Demo.Forms;
+using WinUI.DFUI.Logging;
+using WinUI.DFUI.Demo.Logging;
 
 namespace WinUI.DFUI.Demo;
 
@@ -20,6 +22,8 @@ public sealed class WorkbenchModule : IDfuiModule
     public void ConfigureServices(IServiceCollection services)
     {
         services.AddDfuiControls();
+        services.AddDfuiLogBuffer();
+        services.AddDfuiPage<LogGalleryPage, LogGalleryViewModel>(WorkbenchRoutes.Logs, ServiceLifetime.Singleton);
         services.AddDfuiSqliteTelemetry().AddDfuiSqliteAudit();
         services.AddDfuiAuthenticator<DemoAuthenticator>();
         services.Configure<DfuiAuthorizationOptions>(options => options.Grant(DfuiRole.Engineer, "Recipe.Edit"));

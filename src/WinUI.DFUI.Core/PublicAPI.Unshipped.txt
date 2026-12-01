@@ -167,3 +167,34 @@ WinUI.DFUI.Notifications.IDfuiNotificationWindow.InvokeActionAsync(System.Guid n
 WinUI.DFUI.Notifications.IDfuiNotificationWindow.SetActive(bool active) -> void
 WinUI.DFUI.Notifications.IDfuiNotificationWindow.WindowId.get -> string!
 static WinUI.DFUI.Notifications.DfuiNotificationRegistration.AddDfuiNotifications(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<WinUI.DFUI.Notifications.DfuiNotificationOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+
+WinUI.DFUI.Logging.DfuiLogBufferOptions
+WinUI.DFUI.Logging.DfuiLogEntry
+WinUI.DFUI.Logging.DfuiLogSnapshot
+WinUI.DFUI.Logging.IDfuiLogBuffer
+WinUI.DFUI.Logging.DfuiLogRegistration
+WinUI.DFUI.Logging.DfuiLogBufferOptions.DfuiLogBufferOptions() -> void
+WinUI.DFUI.Logging.DfuiLogBufferOptions.Capacity.get -> int
+WinUI.DFUI.Logging.DfuiLogBufferOptions.Capacity.set -> void
+WinUI.DFUI.Logging.DfuiLogBufferOptions.MaximumTextLength.get -> int
+WinUI.DFUI.Logging.DfuiLogBufferOptions.MaximumTextLength.set -> void
+WinUI.DFUI.Logging.DfuiLogBufferOptions.MinimumLevel.get -> Microsoft.Extensions.Logging.LogLevel
+WinUI.DFUI.Logging.DfuiLogBufferOptions.MinimumLevel.set -> void
+WinUI.DFUI.Logging.DfuiLogEntry.Sequence.get -> long
+WinUI.DFUI.Logging.DfuiLogEntry.Timestamp.get -> System.DateTimeOffset
+WinUI.DFUI.Logging.DfuiLogEntry.Level.get -> Microsoft.Extensions.Logging.LogLevel
+WinUI.DFUI.Logging.DfuiLogEntry.Category.get -> string!
+WinUI.DFUI.Logging.DfuiLogEntry.EventId.get -> int
+WinUI.DFUI.Logging.DfuiLogEntry.Message.get -> string!
+WinUI.DFUI.Logging.DfuiLogEntry.Exception.get -> string?
+WinUI.DFUI.Logging.DfuiLogEntry.IsTruncated.get -> bool
+WinUI.DFUI.Logging.DfuiLogEntry.Detail.get -> string!
+WinUI.DFUI.Logging.DfuiLogSnapshot.Revision.get -> long
+WinUI.DFUI.Logging.DfuiLogSnapshot.EvictedCount.get -> long
+WinUI.DFUI.Logging.DfuiLogSnapshot.TruncatedCount.get -> long
+WinUI.DFUI.Logging.DfuiLogSnapshot.Entries.get -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Logging.DfuiLogEntry!>!
+WinUI.DFUI.Logging.IDfuiLogBuffer.Capacity.get -> int
+WinUI.DFUI.Logging.IDfuiLogBuffer.Clear() -> void
+WinUI.DFUI.Logging.IDfuiLogBuffer.Read() -> WinUI.DFUI.Logging.DfuiLogSnapshot!
+WinUI.DFUI.Logging.IDfuiLogBuffer.Write(Microsoft.Extensions.Logging.LogLevel level, string! category, string! message, string? exception = null, int eventId = 0) -> bool
+static WinUI.DFUI.Logging.DfuiLogRegistration.AddDfuiLogBuffer(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<WinUI.DFUI.Logging.DfuiLogBufferOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
