@@ -7,7 +7,7 @@
     <Style TargetType="controls:IndustrialColumnResizeGrip">
         <Setter Property="IsTabStop" Value="True"/><Setter Property="UseSystemFocusVisuals" Value="True"/><Setter Property="MinWidth" Value="12"/>
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="controls:IndustrialColumnResizeGrip">
-            <Thumb x:Name="PART_Thumb" IsTabStop="False" AutomationProperties.AccessibilityView="Raw"><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="{ThemeResource DfLine}" Margin="4,6" MinHeight="26"><TextBlock Text="⋮" Foreground="{ThemeResource DfInk}" FontFamily="{ThemeResource DfUiFont}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border></ControlTemplate></Thumb.Template></Thumb>
+            <Grid><Thumb x:Name="PART_Thumb" IsTabStop="False" AutomationProperties.AccessibilityView="Raw"><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="{ThemeResource DfLine}" Margin="4,6" MinHeight="26"><TextBlock Text="⋮" Foreground="{ThemeResource DfInk}" FontFamily="{ThemeResource DfUiFont}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border></ControlTemplate></Thumb.Template></Thumb></Grid>
         </ControlTemplate></Setter.Value></Setter>
     </Style>
     <Style TargetType="controls:IndustrialTableRow">
@@ -25,7 +25,7 @@
                 <Grid RowSpacing="8"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                     <ContentPresenter Content="{TemplateBinding Header}"/>
                     <ScrollViewer x:Name="PART_HorizontalScroll" Grid.Row="1" HorizontalContentAlignment="Left" HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Auto" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled" VerticalContentAlignment="Stretch" AutomationProperties.AutomationId="TableHorizontalScroll">
-                        <Grid Width="{TemplateBinding TotalColumnWidth}"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                        <Grid Width="{TemplateBinding TotalColumnWidth}" HorizontalAlignment="Left"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                             <StackPanel x:Name="PART_Headers" Orientation="Horizontal" HorizontalAlignment="Left"/>
                             <controls:IndustrialStateView x:Name="PART_State" Grid.Row="1" State="{TemplateBinding State}" Description="{TemplateBinding Description}" RetryCommand="{TemplateBinding RetryCommand}" Padding="0" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
                                 <ListView x:Name="PART_List" ItemsSource="{TemplateBinding ItemsSource}" SelectedItem="{Binding SelectedItem, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" SelectionMode="Single" IsItemClickEnabled="True" ItemContainerStyle="{StaticResource DfTableRowContainer}" Padding="0" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollMode="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled" FontFamily="{TemplateBinding FontFamily}" AutomationProperties.AutomationId="TableRows">
