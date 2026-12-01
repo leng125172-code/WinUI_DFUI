@@ -11,7 +11,7 @@ public sealed class DemoExportTask : IDfuiTask
         {
             context.CancellationToken.ThrowIfCancellationRequested();
             context.ReportProgress(step / 20d, $"模拟导出 {step * 5}%");
-            await Task.Delay(100, context.CancellationToken).ConfigureAwait(false);
+            await Task.Delay(750, context.CancellationToken).ConfigureAwait(false);
         }
     }
 }

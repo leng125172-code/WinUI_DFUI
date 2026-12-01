@@ -1,0 +1,188 @@
+#if SMOKE_CONTROLS
+using System.Collections;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Automation.Provider;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Data;
+using Microsoft.UI.Xaml.Markup;
+using WinUI.DFUI.Controls;
+using WinUI.DFUI.Hosting;
+using WinUI.DFUI.Messaging;
+using WinUI.DFUI.Notifications;
+using WinUI.DFUI.Tasks;
+
+namespace WinUI.DFUI.PackageSmoke;
+
+public partial class App
+{
+    private void LaunchCapabilities(string report)
+    {
+        _lifecycle.InitializeResources(this);
+        var root = new StackPanel { Padding = new Thickness(20), Spacing = 8 };
+        var status = new TextBlock { Text = "Running capability checks" };
+        root.Children.Add(status);
+        var window = new Window { Title = "DFUI Capability Package Smoke", Content = root };
+        _lifecycle.LaunchWindow(window, onWindowStarted: async (_, token) =>
+        {
+            try
+            {
+                var checks = await VerifyCapabilities(root, token);
+                status.Text = "CAPABILITIES PASSED";
+                WriteReport(report, new { Result = "PASS", Checks = checks, RasterizationScale = root.XamlRoot.RasterizationScale });
+            }
+            catch (Exception error) { status.Text = "CAPABILITIES FAILED"; WriteReport(report, new { Result = "FAIL", Error = error.ToString() }); }
+        });
+    }
+
+    private async Task<string[]> VerifyCapabilities(Panel root, CancellationToken token)
+    {
+        var checks = new List<string>();
+        var notifications = _lifecycle.GetRequiredService<IDfuiNotificationService>();
+        var scope = DfuiNotifications.FindWindowContext(root) ?? throw new Exception("Managed window notification scope missing.");
+        var center = new IndustrialNotificationCenter { Height = 100 };
+        root.Children.Add(center);
+        await WaitForLoaded(center, center, token);
+        var notice = notifications.Show(new() { Title = "Binding fixture", Duration = null }, scope.WindowId);
+        await WaitForCondition(() => ((IEnumerable)center.PresentedItems!).Cast<object>().Any(), token);
+        var model = new CapabilityItems();
+        center.SetBinding(IndustrialNotificationCenter.ItemsSourceProperty, new Binding { Source = model, Path = new PropertyPath(nameof(CapabilityItems.Items)) });
+        var external = model.Items;
+        center.IncludeHistory = !center.IncludeHistory;
+        center.WindowContext = scope;
+        Require(ReferenceEquals(center.ItemsSource, external) && ReferenceEquals(center.PresentedItems, external)
+            && center.GetBindingExpression(IndustrialNotificationCenter.ItemsSourceProperty) is not null, "Notification center replaced an external binding.");
+        model.Items = new ObservableCollection<string> { "second" };
+        await WaitForCondition(() => ReferenceEquals(center.PresentedItems, model.Items), token);
+        checks.Add("external notification source binding survives configuration changes");
+        center.ClearValue(IndustrialNotificationCenter.ItemsSourceProperty);
+        center.WindowContext = null;
+        await WaitForCondition(() => ((IEnumerable)center.PresentedItems!).Cast<object>().Any(), token);
+        var isolated = new StackPanel();
+        var unmanaged = new Window { Title = "DFUI Reparenting Fixture", Content = isolated };
+        try
+        {
+            root.Children.Remove(center);
+            await WaitForCondition(() => !center.IsLoaded, token);
+            isolated.Children.Add(center);
+            unmanaged.Activate();
+            await WaitForLoaded(center, center, token);
+            Require(!((IEnumerable)center.PresentedItems!).Cast<object>().Any(), "Reparented center retained another window's rows.");
+            isolated.Children.Remove(center);
+            await WaitForCondition(() => !center.IsLoaded, token);
+            root.Children.Add(center);
+            await WaitForLoaded(center, center, token);
+            await WaitForCondition(() => ((IEnumerable)center.PresentedItems!).Cast<object>().Any(), token);
+        }
+        finally { unmanaged.Close(); }
+        checks.Add("notification center clears rows in an unmanaged window and restores its owning scope");
+
+        int actionCalls = 0;
+        var action = notifications.Show(new() { Title = "Action fixture", Duration = null, ActionLabel = "Run", Action = _ => { actionCalls++; return Task.CompletedTask; } }, scope.WindowId);
+        var card = new IndustrialNotificationCard { Notification = scope.GetSnapshots().Single(item => item.Id == action.NotificationId), WindowContext = scope };
+        root.Children.Add(card);
+        await WaitForLoaded(card, card, token);
+        card.ApplyTemplate();
+        var oldButton = Descendants(card).OfType<Button>().Single(item => item.Name == "PART_Action");
+        card.Template = (ControlTemplate)XamlReader.Load("""
+            <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"><Button x:Name="PART_Action" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Content="Replacement action" /></ControlTemplate>
+            """);
+        card.ApplyTemplate();
+        ((IInvokeProvider)new ButtonAutomationPeer(oldButton).GetPattern(PatternInterface.Invoke)).Invoke();
+        Require(actionCalls == 0, "Old notification template button remained subscribed.");
+        var newButton = Descendants(card).OfType<Button>().Single(item => item.Name == "PART_Action");
+        ((IInvokeProvider)new ButtonAutomationPeer(newButton).GetPattern(PatternInterface.Invoke)).Invoke();
+        await WaitForCondition(() => actionCalls == 1, token);
+        checks.Add("notification action retemplating detaches the old native button");
+        root.Children.Remove(card);
+
+        var tasks = _lifecycle.GetRequiredService<IDfuiTaskService>();
+        var panel = new IndustrialTaskPanel { TaskService = tasks, MaximumItems = 2, Height = 180 };
+        root.Children.Add(panel);
+        await WaitForLoaded(panel, panel, token);
+        var handle = tasks.Enqueue("capability.wait");
+        await _lifecycle.GetRequiredService<CapabilityState>().Entered.Task.WaitAsync(token);
+        await WaitForCondition(() => ((IEnumerable)panel.Items!).Cast<DfuiTaskSnapshot>().Any(item => item.ExecutionId == handle.ExecutionId), token);
+        checks.Add("task panel reconciles snapshots without a message subscription");
+        root.Children.Remove(panel);
+        await WaitForCondition(() => !panel.IsLoaded, token);
+        Require(handle.Snapshot.State == DfuiTaskState.Running && !handle.Snapshot.CancellationRequested, "Leaving the panel canceled its task.");
+        tasks.Cancel(handle.ExecutionId);
+        await handle.Completion.WaitAsync(token);
+        root.Children.Add(panel);
+        await WaitForLoaded(panel, panel, token);
+        await WaitForCondition(() => ((IEnumerable)panel.Items!).Cast<DfuiTaskSnapshot>().Any(item => item.State == DfuiTaskState.Canceled), token);
+        var retry = tasks.Retry(handle.ExecutionId);
+        await WaitForCondition(() => ((IEnumerable)panel.Items!).Cast<DfuiTaskSnapshot>().FirstOrDefault()?.ExecutionId == retry.ExecutionId, token);
+        Require(retry.ExecutionId != handle.ExecutionId && retry.Snapshot.RetryOfExecutionId == handle.ExecutionId, "Retry identity was not preserved.");
+        checks.Add("page leave preserves execution and reentry restores cancellation and independent retry");
+
+        var counter = new CapabilityCountingTasks(tasks);
+        var messages = new CapabilityMessages();
+        var secondaryPanel = new IndustrialTaskPanel { TaskService = counter, MessageBus = messages };
+        var secondary = new Window { Title = "DFUI Task Lifetime Fixture", Content = secondaryPanel };
+        _lifecycle.WindowManager.OpenSecondary(secondary);
+        await WaitForLoaded(secondaryPanel, secondaryPanel, token);
+        Require(messages.ActiveScopes == 1, "Task panel did not subscribe.");
+        secondary.Close();
+        await WaitForCondition(() => messages.ActiveScopes == 0, token);
+        int reads = counter.Reads;
+        await Task.Delay(1200, token);
+        Require(counter.Reads == reads, "Closed window's task timer remained active.");
+        checks.Add("managed window close releases task subscriptions and polling timer");
+        var theme = _lifecycle.GetRequiredService<IDfuiThemeService>();
+        theme.SetTheme(DfuiThemeMode.Dark);
+        await WaitForCondition(() => center.ActualTheme == ElementTheme.Dark && panel.ActualTheme == ElementTheme.Dark, token);
+        theme.SetTheme(DfuiThemeMode.Light);
+        await WaitForCondition(() => center.ActualTheme == ElementTheme.Light && panel.ActualTheme == ElementTheme.Light, token);
+        checks.Add("notification and task controls follow live dark and light theme changes");
+        tasks.Cancel(retry.ExecutionId);
+        await retry.Completion.WaitAsync(token);
+        return checks.ToArray();
+    }
+
+    public sealed class CapabilityState
+    {
+        public TaskCompletionSource Entered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    }
+    public sealed class CapabilityWaitTask(CapabilityState state) : IDfuiTask
+    {
+        public async Task ExecuteAsync(DfuiTaskContext context)
+        { state.Entered.TrySetResult(); await Task.Delay(Timeout.Infinite, context.CancellationToken); }
+    }
+    [Bindable]
+    public sealed class CapabilityItems : INotifyPropertyChanged
+    {
+        private object _items = new ObservableCollection<string> { "first" };
+        public object Items { get => _items; set { _items = value; PropertyChanged?.Invoke(this, new(nameof(Items))); } }
+        public event PropertyChangedEventHandler? PropertyChanged;
+    }
+    private sealed class CapabilityCountingTasks(IDfuiTaskService inner) : IDfuiTaskService
+    {
+        public int Reads;
+        public long DroppedEvents => inner.DroppedEvents;
+        public long FailedEvents => inner.FailedEvents;
+        public bool Cancel(Guid id) => inner.Cancel(id);
+        public DfuiTaskHandle Enqueue(string id) => inner.Enqueue(id);
+        public DfuiTaskHandle Retry(Guid id) => inner.Retry(id);
+        public DfuiTaskSnapshot? GetSnapshot(Guid id) => inner.GetSnapshot(id);
+        public IReadOnlyList<DfuiTaskSnapshot> GetSnapshots() { Reads++; return inner.GetSnapshots(); }
+    }
+    private sealed class CapabilityMessages : IDfuiMessageBus
+    {
+        public int ActiveScopes;
+        public IDfuiMessageScope CreateScope() { ActiveScopes++; return new Scope(this); }
+        public Task PublishAsync<T>(T message, string? channel = null, CancellationToken cancellationToken = default) where T : class => Task.CompletedTask;
+        private sealed class Scope(CapabilityMessages owner) : IDfuiMessageScope
+        {
+            private bool _disposed;
+            public void Subscribe<T>(Action<T> handler, string? channel = null, DfuiMessageDelivery delivery = DfuiMessageDelivery.Caller) where T : class { }
+            public void SubscribeAsync<T>(Func<T, CancellationToken, Task> handler, string? channel = null, DfuiMessageDelivery delivery = DfuiMessageDelivery.Caller) where T : class { }
+            public void Dispose() { if (!_disposed) { _disposed = true; owner.ActiveScopes--; } }
+        }
+    }
+}
+#endif

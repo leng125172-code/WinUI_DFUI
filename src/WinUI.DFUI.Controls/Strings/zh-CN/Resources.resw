@@ -169,4 +169,16 @@
   <data name="NotificationActionCanceled" xml:space="preserve"><value>操作已取消</value></data>
   <data name="NotificationWindowClosed" xml:space="preserve"><value>所属窗口已关闭</value></data>
   <data name="NotificationHostStopped" xml:space="preserve"><value>应用已停止</value></data>
+  <data name="TaskQueued" xml:space="preserve"><value>排队中</value></data>
+  <data name="TaskRunning" xml:space="preserve"><value>运行中</value></data>
+  <data name="TaskSucceeded" xml:space="preserve"><value>已完成</value></data>
+  <data name="TaskFailed" xml:space="preserve"><value>失败</value></data>
+  <data name="TaskCanceled" xml:space="preserve"><value>已取消</value></data>
+  <data name="TaskCanceling" xml:space="preserve"><value>取消中</value></data>
+  <data name="TaskCancel" xml:space="preserve"><value>取消</value></data>
+  <data name="TaskRetry" xml:space="preserve"><value>重试</value></data>
+  <data name="TaskOperationUnavailable" xml:space="preserve"><value>任务操作未受理，请刷新任务列表后重试。</value></data>
+  <data name="TaskPanelName" xml:space="preserve"><value>运行任务</value></data>
+  <data name="TaskRetrySource" xml:space="preserve"><value>重试来源</value></data>
+  <data name="NotificationCenterName" xml:space="preserve"><value>通知中心</value></data>
 </root>

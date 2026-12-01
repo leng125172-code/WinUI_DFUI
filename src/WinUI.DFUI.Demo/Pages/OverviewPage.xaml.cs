@@ -4,6 +4,8 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using WinUI.DFUI.Controls;
 using WinUI.DFUI.Hosting;
+using WinUI.DFUI.Messaging;
+using WinUI.DFUI.Tasks;
 
 namespace WinUI.DFUI.Demo.Pages;
 
@@ -11,8 +13,17 @@ public sealed partial class OverviewPage : Page, IDfuiNavigationAware, IWorkbenc
 {
     private DfuiNavigationContext? _route;
     private Control? _returnFocus;
+    private readonly IDfuiWindowManager _windows;
 
-    public OverviewPage() => InitializeComponent();
+    public OverviewPage(IDfuiTaskService tasks, IDfuiMessageBus messages, IDfuiWindowManager windows)
+    {
+        _windows = windows;
+        InitializeComponent();
+        RuntimeTasks.TaskService = tasks;
+        RuntimeTasks.MessageBus = messages;
+    }
+
+    private void OnOpenTelemetry(object sender, RoutedEventArgs args) => _windows.OpenSecondary<TelemetryWindow>();
 
     public void SetViewportWidth(double width)
     {

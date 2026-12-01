@@ -9,9 +9,12 @@ using WinUI.DFUI.Messaging;
 
 namespace WinUI.DFUI.Demo.Pages;
 
-public sealed class OverviewViewModel(LineCatalog catalog) : ObservableObject, IDfuiViewModel
+public sealed class OverviewViewModel(LineCatalog catalog, LineTelemetryService telemetry, IDfuiMessageBus messages) : ObservableObject, IDfuiViewModel
 {
     private LineCatalogData? _data;
+    private IDfuiMessageScope? _messages;
+    private string _hostSummary = "IHost 运行中";
+    public string HostSummary { get => _hostSummary; private set => SetProperty(ref _hostSummary, value); }
 
     public string Total => _data?.Stations.Length.ToString() ?? "—";
     public string Active => _data?.Stations.Count(item => item.State == StationState.Running).ToString() ?? "—";
@@ -20,6 +23,10 @@ public sealed class OverviewViewModel(LineCatalog catalog) : ObservableObject, I
 
     public void Activate(DfuiNavigationContext context)
     {
+        _messages?.Dispose();
+        _messages = messages.CreateScope();
+        _messages.Subscribe<LineHeartbeatMessage>(message => HostSummary = $"IHost #{message.Count:D4}", delivery: DfuiMessageDelivery.UiThread);
+        if (telemetry.HeartbeatCount > 0) HostSummary = $"IHost #{telemetry.HeartbeatCount:D4}";
         if (ReferenceEquals(_data, catalog.Current))
             return;
 
@@ -34,7 +41,7 @@ public sealed class OverviewViewModel(LineCatalog catalog) : ObservableObject, I
         OnPropertyChanged(nameof(Featured));
     }
 
-    public void Deactivate(DfuiNavigationContext context) { }
+    public void Deactivate(DfuiNavigationContext context) { _messages?.Dispose(); _messages = null; }
 }
 
 public sealed class StationsViewModel(LineCatalog catalog, LineTelemetryService telemetry, IDfuiMessageBus messages) : ObservableObject, IDfuiViewModel

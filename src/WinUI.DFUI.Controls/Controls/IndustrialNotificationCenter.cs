@@ -6,6 +6,8 @@ using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Notifications;
 using WinUI.DFUI.Localization;
 using Windows.Foundation;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 
 namespace WinUI.DFUI.Controls;
 
@@ -78,6 +80,13 @@ public class IndustrialNotificationCenter : Control
     public object? ItemsSource { get => GetValue(ItemsSourceProperty); set => SetValue(ItemsSourceProperty, value); }
     public object? PresentedItems => GetValue(PresentedItemsProperty);
     public DataTemplate? ItemTemplate { get => (DataTemplate?)GetValue(ItemTemplateProperty); set => SetValue(ItemTemplateProperty, value); }
+    protected override AutomationPeer OnCreateAutomationPeer() => new NotificationCenterPeer(this);
+    private sealed class NotificationCenterPeer(IndustrialNotificationCenter center) : FrameworkElementAutomationPeer(center)
+    {
+        protected override string GetClassNameCore() => nameof(IndustrialNotificationCenter);
+        protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
+        protected override string GetNameCore() => string.IsNullOrEmpty(AutomationProperties.GetName(center)) ? ControlsText.Get("NotificationCenterName") : base.GetNameCore();
+    }
     private static void OnContextChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
         var center = (IndustrialNotificationCenter)sender;

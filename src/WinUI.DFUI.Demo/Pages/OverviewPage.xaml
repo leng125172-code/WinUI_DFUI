@@ -18,8 +18,11 @@
                 Subtitle="查看装配线的设备状态与近期交接事项。"
                 TitleAutomationId="OverviewTitle">
                 <controls:IndustrialSectionHeader.Actions>
-                    <controls:IndustrialStatusBadge x:Name="HostStatusBadge" Label="IHost 运行中" Status="Ready"
-                                                    AutomationProperties.AutomationId="HostStatusBadge" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="设备看板" Click="OnOpenTelemetry" AutomationProperties.AutomationId="OverviewOpenTelemetry" />
+                        <controls:IndustrialStatusBadge x:Name="HostStatusBadge" Label="{Binding HostSummary}" Status="Ready"
+                                                        AutomationProperties.AutomationId="HostStatusBadge" />
+                    </StackPanel>
                 </controls:IndustrialSectionHeader.Actions>
             </controls:IndustrialSectionHeader>
 
@@ -50,6 +53,9 @@
                                                ShowAccent="True" Status="Attention"
                                                ValueAutomationId="AlertStationMetric" />
             </Grid>
+
+            <controls:IndustrialTaskPanel x:Name="RuntimeTasks" MaximumItems="2" MaxHeight="360"
+                                          AutomationProperties.AutomationId="OverviewTasks" />
 
             <!-- Notice Section Subheader -->
             <Grid ColumnSpacing="10" Margin="0,4,0,0">

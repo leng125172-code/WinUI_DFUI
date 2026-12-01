@@ -45,6 +45,8 @@
                 </Grid>
             </Border>
 
+            <controls:IndustrialTaskPanel x:Name="RuntimeTasks" MaximumItems="2" MaxHeight="360"
+                                          AutomationProperties.AutomationId="StationsTasks" />
             <ItemsControl ItemsSource="{Binding Stations}" AutomationProperties.AutomationId="StationList">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="local:StationDisplay">

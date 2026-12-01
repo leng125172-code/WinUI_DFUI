@@ -169,4 +169,16 @@
   <data name="NotificationActionCanceled" xml:space="preserve"><value>Action canceled</value></data>
   <data name="NotificationWindowClosed" xml:space="preserve"><value>Window closed</value></data>
   <data name="NotificationHostStopped" xml:space="preserve"><value>Application stopped</value></data>
+  <data name="TaskQueued" xml:space="preserve"><value>Queued</value></data>
+  <data name="TaskRunning" xml:space="preserve"><value>Running</value></data>
+  <data name="TaskSucceeded" xml:space="preserve"><value>Succeeded</value></data>
+  <data name="TaskFailed" xml:space="preserve"><value>Failed</value></data>
+  <data name="TaskCanceled" xml:space="preserve"><value>Canceled</value></data>
+  <data name="TaskCanceling" xml:space="preserve"><value>Canceling</value></data>
+  <data name="TaskCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="TaskRetry" xml:space="preserve"><value>Retry</value></data>
+  <data name="TaskOperationUnavailable" xml:space="preserve"><value>Task action was not accepted. Refresh the list and try again.</value></data>
+  <data name="TaskPanelName" xml:space="preserve"><value>Runtime tasks</value></data>
+  <data name="TaskRetrySource" xml:space="preserve"><value>Retry of</value></data>
+  <data name="NotificationCenterName" xml:space="preserve"><value>Notification center</value></data>
 </root>

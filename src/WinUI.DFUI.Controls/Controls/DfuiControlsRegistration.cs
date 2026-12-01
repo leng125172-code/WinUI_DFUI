@@ -20,6 +20,7 @@ public static class DfuiControlsRegistration
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IDfuiThemeContribution, IndustrialThemeContribution>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IDfuiWindowContribution, AccessWindowContribution>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IDfuiWindowContribution, NotificationWindowContribution>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IDfuiWindowContribution, TaskPanelWindowContribution>());
         return services;
     }
 }

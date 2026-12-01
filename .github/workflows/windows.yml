@@ -53,6 +53,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & ./artifacts/runtime-task-consumer/WinUI.DFUI.RuntimeTaskSmoke.exe
           exit $LASTEXITCODE
+      - name: Compile graphical capability package consumer
+        run: |
+          dotnet publish tests/WinUI.DFUI.PackageSmoke/WinUI.DFUI.PackageSmoke.csproj -c Release -p:Platform=x64 -p:SmokeControls=true "-p:RestoreAdditionalProjectSources=$PWD/artifacts/nuget" --self-contained false -o artifacts/capability-consumer
+          exit $LASTEXITCODE
       - name: Verify encrypted storage package
         run: |
           dotnet publish tests/WinUI.DFUI.SqlCipherSmoke/WinUI.DFUI.SqlCipherSmoke.csproj -c Release -p:Platform=x64 "-p:RestoreAdditionalProjectSources=$PWD/artifacts/nuget" --self-contained false -o artifacts/sqlcipher-consumer

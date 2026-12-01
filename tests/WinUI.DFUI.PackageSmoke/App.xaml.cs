@@ -14,6 +14,7 @@ using Windows.UI;
 using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Security;
 using WinUI.DFUI.Storage;
+using WinUI.DFUI.Tasks;
 using Windows.Foundation;
 #if SMOKE_CONTROLS
 using CommunityToolkit.WinUI.Controls;
@@ -58,6 +59,11 @@ public partial class App : Application
 #endif
 #if SMOKE_CONTROLS
         builder.Services.AddDfuiControls().AddDfuiControls();
+        if (Environment.GetEnvironmentVariable("DFUI_SMOKE_CAPABILITIES") == "true")
+        {
+            builder.Services.AddSingleton<CapabilityState>();
+            builder.Services.AddDfuiTask<CapabilityWaitTask>("capability.wait");
+        }
         builder.Services.Configure<DfuiAuthorizationOptions>(options => options.Grant(
             DfuiRole.Engineer, name == "First" ? "Recipe.Edit" : "Alarm.Ack"));
 #endif
@@ -69,6 +75,13 @@ public partial class App : Application
         string report = Path.Combine(Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, "result.json");
         try
         {
+#if SMOKE_CONTROLS
+            if (Environment.GetEnvironmentVariable("DFUI_SMOKE_CAPABILITIES") == "true")
+            {
+                LaunchCapabilities(report);
+                return;
+            }
+#endif
             if (Environment.GetEnvironmentVariable("DFUI_SMOKE_INSTANCE_KEY") is { } instanceKey)
                 await LaunchInstanceProbeAsync(report, instanceKey);
             else if (Environment.GetEnvironmentVariable("DFUI_SMOKE_XAML_FAULT") is { } xamlFault)

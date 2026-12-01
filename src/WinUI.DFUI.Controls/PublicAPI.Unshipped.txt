@@ -28,3 +28,44 @@ WinUI.DFUI.Controls.IndustrialNotificationCard.WindowContext.set -> void
 static readonly WinUI.DFUI.Controls.IndustrialNotificationCard.StatusTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
 WinUI.DFUI.Controls.IndustrialNotificationCard.StatusText.get -> string!
 override WinUI.DFUI.Controls.IndustrialNotificationCard.OnApplyTemplate() -> void
+WinUI.DFUI.Controls.IndustrialTaskPanel
+WinUI.DFUI.Controls.IndustrialTaskPanel.IndustrialTaskPanel() -> void
+static readonly WinUI.DFUI.Controls.IndustrialTaskPanel.TaskServiceProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTaskPanel.TaskService.get -> WinUI.DFUI.Tasks.IDfuiTaskService?
+WinUI.DFUI.Controls.IndustrialTaskPanel.TaskService.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTaskPanel.MessageBusProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTaskPanel.MessageBus.get -> WinUI.DFUI.Messaging.IDfuiMessageBus?
+WinUI.DFUI.Controls.IndustrialTaskPanel.MessageBus.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTaskPanel.DefinitionIdProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTaskPanel.DefinitionId.get -> string!
+WinUI.DFUI.Controls.IndustrialTaskPanel.DefinitionId.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTaskPanel.MaximumItemsProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTaskPanel.MaximumItems.get -> int
+WinUI.DFUI.Controls.IndustrialTaskPanel.MaximumItems.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTaskPanel.ItemsProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTaskPanel.Items.get -> object?
+static readonly WinUI.DFUI.Controls.IndustrialTaskPanel.ItemTemplateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTaskPanel.ItemTemplate.get -> Microsoft.UI.Xaml.DataTemplate?
+WinUI.DFUI.Controls.IndustrialTaskPanel.ItemTemplate.set -> void
+WinUI.DFUI.Controls.IndustrialTaskCard
+WinUI.DFUI.Controls.IndustrialTaskCard.IndustrialTaskCard() -> void
+static readonly WinUI.DFUI.Controls.IndustrialTaskCard.SnapshotProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTaskCard.Snapshot.get -> WinUI.DFUI.Tasks.DfuiTaskSnapshot?
+WinUI.DFUI.Controls.IndustrialTaskCard.Snapshot.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTaskCard.TaskServiceProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTaskCard.TaskService.get -> WinUI.DFUI.Tasks.IDfuiTaskService?
+WinUI.DFUI.Controls.IndustrialTaskCard.TaskService.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTaskCard.StatusTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTaskCard.StatusText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialTaskCard.CanCancelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTaskCard.CanCancel.get -> bool
+static readonly WinUI.DFUI.Controls.IndustrialTaskCard.CanRetryProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTaskCard.CanRetry.get -> bool
+static readonly WinUI.DFUI.Controls.IndustrialTaskCard.OperationMessageProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTaskCard.OperationMessage.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialTaskCard.RetrySourceTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTaskCard.RetrySourceText.get -> string!
+WinUI.DFUI.Controls.IndustrialTaskPanel.Dispose() -> void
+override WinUI.DFUI.Controls.IndustrialTaskPanel.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+override WinUI.DFUI.Controls.IndustrialTaskCard.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialNotificationCenter.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!

@@ -1,5 +1,28 @@
 # WinUI.DFUI.Controls
 
+## 跨页面任务面板
+
+`IndustrialTaskPanel` 绑定当前宿主的 `TaskService` 与可选的 `MessageBus`。每个控件独立维护快照集合，多个页面和窗口可以同时观察同一执行 ID。面板加载时先订阅任务事件再读取快照，卸载时只解除订阅与停止计时器，不取消任务。任务由 Host 持有。
+
+```csharp
+panel.TaskService = host.Services.GetRequiredService<IDfuiTaskService>();
+panel.MessageBus = host.Services.GetRequiredService<IDfuiMessageBus>();
+panel.DefinitionId = "reports.export"; // 空字符串显示所有定义
+panel.MaximumItems = 12;
+```
+
+任务事件只触发所属控件 Dispatcher 的合并刷新，显示内容总是重新读取最新服务快照，避免积压事件使页面回退到旧状态。加载期间每秒补做一次快照核对，因此事件缓冲溢出或不提供 MessageBus 时，面板仍能恢复到实际终态。MaximumItems 按 1 至 1000 取值，定义 ID 精确匹配。Items 为只读展示集合，ItemTemplate 与整个 Template 均可替换。
+
+默认模板使用原生 ListView、ProgressBar 和 Button。`IndustrialTaskCard` 可单独绑定 Snapshot 与 TaskService，也可以从父任务面板解析服务。取消只在可取消时启用，收到取消请求后显示“取消中”；重试只对失败或取消执行启用，显示新的执行 ID 与原执行来源。队列满、宿主停止或历史淘汰时，卡片通过本地化 OperationMessage 报告未受理结果。
+
+面板模板部件为 PART_List，卡片部件为 PART_Cancel 与 PART_Retry。更换卡片模板会先解除旧按钮处理器。StatusText、CanCancel、CanRetry、RetrySourceText 和 OperationMessage 为展示属性。面板提供 UI Automation Group peer，内部按钮和进度条保留原生操作模式。
+
+面板实现 IDisposable，须在所属 UI 线程释放；释放后不可重新激活。框架管理窗口的原始根可视树关闭时会自动释放其中的任务面板。窗口之外的 Popup 或自行管理的窗口应在自己的关闭流程中调用 Dispose。正常页面移除使用 Unloaded 自动停订，重新进入会恢复观察。释放控件始终不取消宿主任务。
+
+Demo 的总览、设备页和设备看板副窗共用同一个任务服务，模拟导出约 16 秒，便于切页、取消和重试。三个位置的设备心跳通过同一类型化消息接收，副窗关闭不会停止宿主任务。
+
+真实包控件回归可运行 `tests/WinUI.DFUI.PackageSmoke`，设置 SmokeControls=true 构建，设置 DFUI_SMOKE_CAPABILITIES=true 和独立 DFUI_SMOKE_RESULTS 目录后在交互桌面启动，覆盖通知外部绑定、换父级、重套模板、任务无消息对账、重进页面及关窗释放。此模式需要真实 WinUI 桌面环境。
+
 ## 通知中心
 
 `AddDfuiControls()` 自动注册窗口通知服务。框架登记窗口时为其原始根布局创建独立范围，激活与失活由原生 Window.Activated 同步，关闭及宿主清理时释放。

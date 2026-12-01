@@ -4,7 +4,57 @@
     xmlns:controls="using:WinUI.DFUI.Controls">
     <controls:OptionalVisibilityConverter x:Key="DfOptionalVisibility" />
 
+    <Style TargetType="controls:IndustrialTaskPanel">
+        <Setter Property="Background" Value="{ThemeResource DfSurface}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource DfLine}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="ItemTemplate">
+            <Setter.Value><DataTemplate><controls:IndustrialTaskCard Snapshot="{Binding}" /></DataTemplate></Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:IndustrialTaskPanel">
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                        <ListView x:Name="PART_List" ItemsSource="{TemplateBinding Items}" ItemTemplate="{TemplateBinding ItemTemplate}"
+                                  SelectionMode="None" HorizontalContentAlignment="Stretch" AutomationProperties.Name="Tasks" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="controls:IndustrialTaskCard">
+        <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:IndustrialTaskCard">
+                    <StackPanel Spacing="6" Margin="0,6">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding Snapshot.DefinitionId, RelativeSource={RelativeSource TemplatedParent}}" FontWeight="SemiBold" />
+                            <TextBlock Grid.Column="1" Text="{TemplateBinding StatusText}" AutomationProperties.AutomationId="TaskState" />
+                        </Grid>
+                        <TextBlock Text="{Binding Snapshot.ExecutionId, RelativeSource={RelativeSource TemplatedParent}}" FontSize="11" Foreground="{ThemeResource DfMuted}"
+                                   IsTextSelectionEnabled="True" AutomationProperties.AutomationId="TaskExecutionId" />
+                        <ProgressBar Minimum="0" Maximum="1" Value="{Binding Snapshot.Progress, RelativeSource={RelativeSource TemplatedParent}}" AutomationProperties.AutomationId="TaskProgress" />
+                        <TextBlock Text="{Binding Snapshot.Message, RelativeSource={RelativeSource TemplatedParent}}" TextWrapping="Wrap" FontSize="12" />
+                        <TextBlock Text="{TemplateBinding RetrySourceText}" FontSize="11" Foreground="{ThemeResource DfMuted}"
+                                   AutomationProperties.AutomationId="TaskRetrySource" Visibility="{Binding RetrySourceText, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DfOptionalVisibility}}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button x:Name="PART_Cancel" IsEnabled="{TemplateBinding CanCancel}" AutomationProperties.AutomationId="CancelTask" />
+                            <Button x:Name="PART_Retry" IsEnabled="{TemplateBinding CanRetry}" AutomationProperties.AutomationId="RetryTask" />
+                        </StackPanel>
+                        <TextBlock Text="{TemplateBinding OperationMessage}" TextWrapping="Wrap" Foreground="{ThemeResource DfFault}"
+                                   Visibility="{Binding OperationMessage, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DfOptionalVisibility}}" />
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style TargetType="controls:IndustrialNotificationCenter">
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
         <Setter Property="Background" Value="{ThemeResource DfSurface}" />
         <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
         <Setter Property="BorderBrush" Value="{ThemeResource DfLine}" />
@@ -25,6 +75,7 @@
         </Setter>
     </Style>
     <Style TargetType="controls:IndustrialNotificationCard">
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="Template">
             <Setter.Value>
@@ -32,7 +83,7 @@
                     <Grid ColumnSpacing="4" Margin="0,3" RowSpacing="3">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                        <InfoBar x:Name="PART_InfoBar" IsOpen="True" IsClosable="False" AutomationProperties.LiveSetting="Polite"
+                        <InfoBar x:Name="PART_InfoBar" IsOpen="True" IsClosable="False" AutomationProperties.LiveSetting="Polite" FontFamily="{TemplateBinding FontFamily}"
                                  Title="{Binding Notification.Title, RelativeSource={RelativeSource TemplatedParent}}"
                                  Message="{Binding Notification.Message, RelativeSource={RelativeSource TemplatedParent}}">
                             <InfoBar.ActionButton>
