@@ -158,7 +158,7 @@ public partial class App
         return checks.ToArray();
     }
     private static void InvokeFeedback(Button button) => ((IInvokeProvider)new ButtonAutomationPeer(button).GetPattern(PatternInterface.Invoke)).Invoke();
-    [Bindable]
+    [Microsoft.UI.Xaml.Data.Bindable]
     public sealed class FeedbackStateModel : INotifyPropertyChanged
     {
         private IndustrialViewState _state = IndustrialViewState.Empty;
