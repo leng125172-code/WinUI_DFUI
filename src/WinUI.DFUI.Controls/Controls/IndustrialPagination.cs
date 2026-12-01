@@ -23,6 +23,7 @@ public class IndustrialPagination : Control
     private readonly RelayCommand _previousCommand, _nextCommand;
     private Button? _previous, _next;
     private ICommand? _observedCommand;
+    private bool _attached;
     private EventHandler<int>? _pageRequested;
 
     public IndustrialPagination()
@@ -30,8 +31,8 @@ public class IndustrialPagination : Control
         DefaultStyleKey = typeof(IndustrialPagination);
         _previousCommand = new(() => Request(PageIndex - 1), () => CanPrevious);
         _nextCommand = new(() => Request(PageIndex + 1), () => CanNext);
-        Loaded += (_, _) => UpdatePresentation();
-        Unloaded += (_, _) => UpdatePresentation();
+        Loaded += (_, _) => { _attached = true; UpdatePresentation(); };
+        Unloaded += (_, _) => { _attached = false; UpdatePresentation(); };
         IsEnabledChanged += (_, _) => UpdatePresentation();
         UpdatePresentation();
     }
@@ -52,10 +53,12 @@ public class IndustrialPagination : Control
     }
     protected override void OnApplyTemplate()
     {
-        Detach(_previous); Detach(_next);
+        var previous = _previous; var next = _next;
         base.OnApplyTemplate();
         _previous = GetTemplateChild("PART_Previous") as Button;
         _next = GetTemplateChild("PART_Next") as Button;
+        if (!ReferenceEquals(previous, _previous) && !ReferenceEquals(previous, _next)) Detach(previous);
+        if (!ReferenceEquals(next, _previous) && !ReferenceEquals(next, _next)) Detach(next);
         if (_previous is not null) _previous.Command = _previousCommand;
         if (_next is not null) _next.Command = _nextCommand;
         UpdatePresentation();
@@ -69,7 +72,7 @@ public class IndustrialPagination : Control
     }
     private static void OnChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) => ((IndustrialPagination)sender).UpdatePresentation();
     private void OnCanExecuteChanged(object? sender, EventArgs args) => UpdatePresentation();
-    private bool CanRequest(int target) => IsLoaded && IsEnabled && !IsBusy && PageCount > 0
+    private bool CanRequest(int target) => _attached && IsLoaded && IsEnabled && !IsBusy && PageCount > 0
         && PageIndex >= 0 && PageIndex < PageCount && target >= 0 && target < PageCount
         && (RequestCommand is { } command ? command.CanExecute(target) : _pageRequested is not null);
     private void Request(int target)
@@ -80,7 +83,7 @@ public class IndustrialPagination : Control
     }
     private void UpdatePresentation()
     {
-        var command = IsLoaded ? RequestCommand : null;
+        var command = _attached ? RequestCommand : null;
         if (!ReferenceEquals(_observedCommand, command))
         {
             if (_observedCommand is not null) _observedCommand.CanExecuteChanged -= OnCanExecuteChanged;

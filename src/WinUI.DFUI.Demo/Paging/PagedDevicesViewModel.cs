@@ -35,7 +35,7 @@ public sealed class PagedDevicesViewModel : ObservableObject, IDfuiViewModel
     public IRelayCommand RetryCommand { get; }
     public int PageIndex { get => _pageIndex; private set => SetProperty(ref _pageIndex, value); }
     public int PageSize { get => _pageSize; private set { if (SetProperty(ref _pageSize, value)) { OnPropertyChanged(nameof(PageSizeSelection)); OnPropertyChanged(nameof(PageCount)); } } }
-    public int PageSizeSelection { get => PageSize == 5 ? 0 : PageSize == 10 ? 1 : 2; set { int size = value == 0 ? 5 : value == 1 ? 10 : 20; if (size != PageSize) _ = ChangePageSizeAsync(size); } }
+    public int PageSizeSelection { get => PageSize == 5 ? 0 : PageSize == 10 ? 1 : 2; set { if (value is < 0 or > 2) return; int size = value == 0 ? 5 : value == 1 ? 10 : 20; if (size != PageSize) _ = ChangePageSizeAsync(size); } }
     public int TotalCount { get => _totalCount; private set { if (SetProperty(ref _totalCount, value)) OnPropertyChanged(nameof(PageCount)); } }
     public int PageCount => TotalCount / PageSize + (TotalCount % PageSize == 0 ? 0 : 1);
     public IReadOnlyList<DeviceRow> Rows { get => _rows; private set => SetProperty(ref _rows, value); }

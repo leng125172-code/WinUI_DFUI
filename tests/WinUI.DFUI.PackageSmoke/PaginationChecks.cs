@@ -84,14 +84,16 @@ public partial class App
         checks.Add("command replacement removes the previous CanExecute subscription");
         var oldNext = Next(); var original = pager.Template;
         pager.Template = (ControlTemplate)XamlReader.Load("""
-            <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:c="using:WinUI.DFUI.Controls" TargetType="c:IndustrialPagination"><StackPanel><Button x:Name="PART_Previous"/><TextBlock Text="{TemplateBinding StatusText}"/><Button x:Name="PART_Next"/></StackPanel></ControlTemplate>
+            <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:WinUI.DFUI.Controls" TargetType="c:IndustrialPagination"><StackPanel><Button x:Name="PART_Previous"/><TextBlock Text="{TemplateBinding StatusText}"/><Button x:Name="PART_Next"/></StackPanel></ControlTemplate>
             """);
         pager.ApplyTemplate(); await WaitForCondition(() => Next().IsLoaded && !ReferenceEquals(oldNext, Next()), token);
+        typeof(IndustrialPagination).GetMethod("OnApplyTemplate", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(pager, null);
+        Require(Next().IsEnabled, "Same template reapplication disabled its retained button");
         Require(oldNext.Command is null && !oldNext.IsEnabled, "Detached template button retained its command");
         Invoke(Next()); await WaitForCondition(() => replacement.Calls == 1, token);
-        checks.Add("replacement template connects once and detached buttons lose their commands");
+        checks.Add("reapplied and replacement templates connect once while detached buttons lose their commands");
         pager.Template = (ControlTemplate)XamlReader.Load("""
-            <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:c="using:WinUI.DFUI.Controls" TargetType="c:IndustrialPagination"><TextBlock Text="{TemplateBinding StatusText}"/></ControlTemplate>
+            <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:WinUI.DFUI.Controls" TargetType="c:IndustrialPagination"><TextBlock Text="{TemplateBinding StatusText}"/></ControlTemplate>
             """); pager.ApplyTemplate();
         Require(pager.GetBindingExpression(IndustrialPagination.PageIndexProperty) is not null, "Missing-part template removed bindings");
         checks.Add("templates without optional button parts remain safe and retain state bindings");
@@ -110,7 +112,7 @@ public partial class App
         pager.Width = 320; await Task.Delay(100, token); pager.UpdateLayout();
         Require(Next().ActualWidth > 0 && Previous().ActualWidth > 0 && Next().TransformToVisual(pager).TransformPoint(new()).X + Next().ActualWidth <= 321, "Pagination exceeds narrow layout");
         checks.Add("default pagination layout keeps its native actions within 320 logical pixels");
-        root.Children.Remove(pager); await WaitForCondition(() => !pager.IsLoaded, token);
+        root.Children.Remove(pager); await WaitForCondition(() => !pager.IsLoaded && replacement.Subscriptions == 0, token);
         Require(replacement.Subscriptions == 0, "Unloaded pager retained command subscription");
         checks.Add("unloading detaches command availability observation");
         root.Children.Add(pager); await WaitForCondition(() => pager.IsLoaded && replacement.Subscriptions == 1, token);

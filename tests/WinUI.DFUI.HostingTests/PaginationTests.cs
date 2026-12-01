@@ -76,6 +76,7 @@ public sealed class PaginationTests
     public async Task EmptyAndLargeCountsHaveTruthfulBoundaries()
     {
         var source = new Source { Immediate = new(0, 0, Array.Empty<DeviceRow>()) }; var vm = new PagedDevicesViewModel(source);
+        vm.PageSizeSelection = -1; Assert.AreEqual(5, vm.PageSize);
         await vm.LoadPageAsync(0); Assert.AreEqual(0, vm.PageCount); Assert.AreEqual(DevicePageState.Empty, vm.State);
         source.Immediate = Page(0, int.MaxValue); await vm.LoadPageAsync(0);
         Assert.AreEqual(429496730, vm.PageCount); Assert.AreEqual(DevicePageState.Content, vm.State);
