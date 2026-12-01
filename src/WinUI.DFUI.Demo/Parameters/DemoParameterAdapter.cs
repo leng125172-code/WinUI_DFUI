@@ -7,6 +7,7 @@ namespace WinUI.DFUI.Demo.Parameters;
 public sealed class DemoParameterAdapter(IDfuiAuthorizationService authorization, IDfuiAuthService auth) : IDfuiParameterAdapter
 {
     private readonly object _gate = new();
+    private readonly SemaphoreSlim _ordering = new(1,1);
     private DfuiParameterSnapshot _source = Initial();
     public bool RejectNextWrite { get; set; }
     public bool LoseNextConfirmation { get; set; }
@@ -18,9 +19,12 @@ public sealed class DemoParameterAdapter(IDfuiAuthorizationService authorization
      new("serial.number","设备序列号",DfuiParameterKind.Text,isReadOnly:true,readOnlyReason:"出厂标识不可写")],
     new Dictionary<string,DfuiParameterValue>{["cycle.interval"]=DfuiParameterValue.Number(30),["pressure.target"]=DfuiParameterValue.Number(.5m),["run.mode"]=DfuiParameterValue.Choice("manual"),["inspection.enabled"]=DfuiParameterValue.Boolean(true),["serial.number"]=DfuiParameterValue.Text("DFUI-SIM-0001")});
     public async Task<DfuiParameterSnapshot> ReadAsync(string deviceId,CancellationToken cancellationToken)
-    { await Task.Delay(180,cancellationToken).ConfigureAwait(false);lock(_gate){if(deviceId!=_source.DeviceId)throw new KeyNotFoundException("Unknown simulated device.");return _source;} }
+    { await _ordering.WaitAsync(cancellationToken).ConfigureAwait(false);try{await Task.Delay(180,cancellationToken).ConfigureAwait(false);lock(_gate){if(deviceId!=_source.DeviceId)throw new KeyNotFoundException("Unknown simulated device.");return _source;}}finally{_ordering.Release();} }
     public async Task<DfuiParameterWriteResult> WriteAsync(DfuiParameterWriteRequest request,CancellationToken cancellationToken)
     {
+        await _ordering.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
         await Task.Delay(650,cancellationToken).ConfigureAwait(false);
         lock(_gate)
         {
@@ -41,6 +45,8 @@ public sealed class DemoParameterAdapter(IDfuiAuthorizationService authorization
             if(LoseNextConfirmation){LoseNextConfirmation=false;throw new IOException("模拟设备已应用，但确认报文丢失；请读回。");}
             return new(DfuiParameterWriteStatus.Applied,_source);
         }
+    }
+        finally{_ordering.Release();}
     }
     public bool SimulateExternalChange()
     {
