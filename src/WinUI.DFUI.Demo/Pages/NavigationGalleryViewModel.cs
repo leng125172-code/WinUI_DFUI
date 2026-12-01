@@ -15,6 +15,7 @@ public sealed class NavigationGalleryViewModel : ObservableObject
         Documents.Add(new("NavigationTabOverview", "概览", false, "工位 A"));
         Documents.Add(new("NavigationTabDevice", "设备", true, "ST-01"));
         ResetPath();
+        CloseDocumentCommand = new RelayCommand<NavigationDocument>(document => { if (document is not null) CloseDocument(document); }, document => document?.CanClose == true);
         ExecuteCommand = new RelayCommand<object?>(value => { _commands++; _lastCommand = value?.ToString() ?? "无"; NotifySummary(); });
         Documents.CollectionChanged += (_, _) => NotifySummary();
         Path.CollectionChanged += (_, _) => OnPropertyChanged(nameof(PathLabel));
@@ -22,6 +23,7 @@ public sealed class NavigationGalleryViewModel : ObservableObject
     public ObservableCollection<NavigationDocument> Documents { get; } = [];
     public ObservableCollection<string> Path { get; } = [];
     public IRelayCommand<object?> ExecuteCommand { get; }
+    public IRelayCommand<NavigationDocument> CloseDocumentCommand { get; }
     public int SelectedIndex { get => _selectedIndex; set { if (SetProperty(ref _selectedIndex, value)) NotifySummary(); } }
     public bool? AutoMode { get => _autoMode; set { if (SetProperty(ref _autoMode, value)) NotifySummary(); } }
     public double BarWidth { get => _barWidth; set => SetProperty(ref _barWidth, value); }

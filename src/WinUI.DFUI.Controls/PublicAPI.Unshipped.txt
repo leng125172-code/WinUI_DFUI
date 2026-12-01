@@ -399,3 +399,10 @@ WinUI.DFUI.Controls.IndustrialParameterEditor.Footer.get -> object?
 WinUI.DFUI.Controls.IndustrialParameterEditor.Footer.set -> void
 override WinUI.DFUI.Controls.IndustrialParameterEditor.OnApplyTemplate() -> void
 override WinUI.DFUI.Controls.IndustrialParameterEditor.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+WinUI.DFUI.Controls.NativeTabNavigation
+static readonly WinUI.DFUI.Controls.NativeTabNavigation.IsEnabledProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.NativeTabNavigation.CloseCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static WinUI.DFUI.Controls.NativeTabNavigation.GetIsEnabled(Microsoft.UI.Xaml.Controls.TabView! element) -> bool
+static WinUI.DFUI.Controls.NativeTabNavigation.SetIsEnabled(Microsoft.UI.Xaml.Controls.TabView! element, bool value) -> void
+static WinUI.DFUI.Controls.NativeTabNavigation.GetCloseCommand(Microsoft.UI.Xaml.Controls.TabView! element) -> System.Windows.Input.ICommand?
+static WinUI.DFUI.Controls.NativeTabNavigation.SetCloseCommand(Microsoft.UI.Xaml.Controls.TabView! element, System.Windows.Input.ICommand? value) -> void

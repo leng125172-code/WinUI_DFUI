@@ -67,6 +67,11 @@ public partial class App
             <DataTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"><TabViewItem Header="{Binding Title}" AutomationProperties.Name="{Binding Title}" Style="{StaticResource DfTabViewItem}"><TextBox Text="{Binding Note, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource DfTextBox}" /></TabViewItem></DataTemplate>
             """);
         tabs.SetBinding(TabView.SelectedIndexProperty, new Binding { Source = model, Path = new PropertyPath(nameof(NavigationStateModel.Index)), Mode = BindingMode.TwoWay });
+        Require(!NativeTabNavigation.GetIsEnabled(tabs) && NativeTabNavigation.GetCloseCommand(tabs) is null, "Tab shortcuts unexpectedly enabled without application policy");
+        checks.Add("document shortcut behavior is explicitly opt-in and has no default close policy");
+        model.CloseCommand = new RelayCommand<object?>(item => { if (item is NavigationStateModel document) documents.Remove(document); }, item => item is NavigationStateModel document && document.Title != "Pinned");
+        tabs.SetBinding(NativeTabNavigation.CloseCommandProperty, new Binding { Source = model, Path = new PropertyPath(nameof(NavigationStateModel.CloseCommand)) });
+        NativeTabNavigation.SetIsEnabled(tabs, true);
         root.Children.Add(tabs);
         await WaitForCondition(() => Descendants(tabs).OfType<TabViewItem>().Count() >= 2, token);
         tabs.SelectedIndex = 1;
@@ -159,6 +164,20 @@ public partial class App
                 && tabs.GetBindingExpression(TabView.SelectedIndexProperty) is not null && documents[1].Note == "retained note", "Theme changed bindings or command palette");
             checks.Add(mode + " navigation theme retains command palette and document bindings");
         }
+        var originalTemplate = tabs.Template;
+        for (int cycle = 0; cycle < 3; cycle++)
+        {
+            NativeTabNavigation.SetIsEnabled(tabs, false); NativeTabNavigation.SetIsEnabled(tabs, true);
+            root.Children.Remove(tabs); await WaitForCondition(() => !tabs.IsLoaded, token);
+            root.Children.Add(tabs); await WaitForCondition(() => tabs.IsLoaded, token);
+        }
+        Require(ReferenceEquals(tabs.Template, originalTemplate) && tabs.GetBindingExpression(TabView.SelectedIndexProperty) is not null
+            && tabs.GetBindingExpression(NativeTabNavigation.CloseCommandProperty) is not null && ReferenceEquals(NativeTabNavigation.GetCloseCommand(tabs), model.CloseCommand)
+            && documents[1].Note == "retained note", "Shortcut lifecycle replaced native template, command or document bindings");
+        checks.Add("shortcut enable and unload cycles retain the native template and application command and selection bindings");
+        NativeTabNavigation.SetIsEnabled(tabs, false); NativeTabNavigation.SetCloseCommand(tabs, null);
+        Require(!NativeTabNavigation.GetIsEnabled(tabs) && NativeTabNavigation.GetCloseCommand(tabs) is null && tabs.GetBindingExpression(TabView.SelectedIndexProperty) is not null, "Explicit shortcut removal damaged selection binding");
+        checks.Add("removing opt-in shortcuts and close policy preserves native selection binding");
         return checks.ToArray();
     }
     [Microsoft.UI.Xaml.Data.Bindable]
@@ -166,6 +185,7 @@ public partial class App
     {
         private int _index; private bool? _auto = false; private string _note = "Initial";
         public string Title { get; set; } = "Title";
+        public System.Windows.Input.ICommand? CloseCommand { get; set; }
         public int Index { get => _index; set => SetProperty(ref _index, value); }
         public bool? Auto { get => _auto; set => SetProperty(ref _auto, value); }
         public string Note { get => _note; set => SetProperty(ref _note, value); }
