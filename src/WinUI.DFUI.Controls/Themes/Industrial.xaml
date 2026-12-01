@@ -55,7 +55,10 @@
             <SolidColorBrush x:Key="DfPillLight" Color="#E6E6E6" />
             <SolidColorBrush x:Key="DfRoundBg" Color="#FFFFFF" />
             <SolidColorBrush x:Key="DfRoundHover" Color="#F0F0F0" />
+            <SolidColorBrush x:Key="DfRoundPressed" Color="#E3E3E3" />
             <SolidColorBrush x:Key="DfRoundFg" Color="#191919" />
+            <SolidColorBrush x:Key="DfRoundActiveFg" Color="#191919" />
+            <Thickness x:Key="DfRoundOutline">0</Thickness>
 
             <!-- Semantic Status -->
             <SolidColorBrush x:Key="DfReady" Color="#0F6B43" />
@@ -170,7 +173,10 @@
             <SolidColorBrush x:Key="DfPillLight" Color="#30353C" />
             <SolidColorBrush x:Key="DfRoundBg" Color="#F2F3F0" />
             <SolidColorBrush x:Key="DfRoundHover" Color="#DCDFE4" />
+            <SolidColorBrush x:Key="DfRoundPressed" Color="#CDD1D7" />
             <SolidColorBrush x:Key="DfRoundFg" Color="#141517" />
+            <SolidColorBrush x:Key="DfRoundActiveFg" Color="#141517" />
+            <Thickness x:Key="DfRoundOutline">0</Thickness>
 
             <!-- Luminous Dark Semantic Status -->
             <SolidColorBrush x:Key="DfReady" Color="#4ADE80" />
@@ -281,7 +287,10 @@
             <SolidColorBrush x:Key="DfPillLight" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="DfRoundBg" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="DfRoundHover" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="DfRoundPressed" Color="{ThemeResource SystemColorHighlightColor}" />
             <SolidColorBrush x:Key="DfRoundFg" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="DfRoundActiveFg" Color="{ThemeResource SystemColorHighlightTextColor}" />
+            <Thickness x:Key="DfRoundOutline">1</Thickness>
             <SolidColorBrush x:Key="DfReady" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="DfReadySurface" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="DfAttention" Color="{ThemeResource SystemColorWindowTextColor}" />
@@ -615,7 +624,7 @@
         <Setter Property="Background" Value="{ThemeResource DfRoundBg}" />
         <Setter Property="Foreground" Value="{ThemeResource DfRoundFg}" />
         <Setter Property="BorderBrush" Value="{ThemeResource DfLine}" />
-        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderThickness" Value="{ThemeResource DfRoundOutline}" />
         <Setter Property="Width" Value="36" />
         <Setter Property="Height" Value="36" />
         <Setter Property="CornerRadius" Value="18" />
@@ -625,7 +634,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Circle" Background="{TemplateBinding Background}"
+                    <Border x:Name="Circle" Background="{TemplateBinding Background}" BackgroundSizing="OuterBorderEdge"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
                             CornerRadius="{TemplateBinding CornerRadius}">
@@ -635,11 +644,13 @@
                                 <VisualState x:Name="PointerOver">
                                     <VisualState.Setters>
                                         <Setter Target="Circle.Background" Value="{ThemeResource DfRoundHover}" />
+                                        <Setter Target="RoundContent.Foreground" Value="{ThemeResource DfRoundActiveFg}" />
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="Pressed">
                                     <VisualState.Setters>
-                                        <Setter Target="Circle.Opacity" Value="0.82" />
+                                        <Setter Target="Circle.Background" Value="{ThemeResource DfRoundPressed}" />
+                                        <Setter Target="RoundContent.Foreground" Value="{ThemeResource DfRoundActiveFg}" />
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="Disabled">
@@ -649,7 +660,7 @@
                                 </VisualState>
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
-                        <ContentPresenter Content="{TemplateBinding Content}"
+                        <ContentPresenter x:Name="RoundContent" Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
                                           HorizontalContentAlignment="Center"
                                           VerticalContentAlignment="Center" />
                     </Border>
@@ -661,7 +672,7 @@
         <Setter Property="Background" Value="{ThemeResource DfAccent}" />
         <Setter Property="Foreground" Value="{ThemeResource DfOnAccent}" />
         <Setter Property="BorderBrush" Value="{ThemeResource DfAccent}" />
-        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Width" Value="36" />
         <Setter Property="Height" Value="36" />
         <Setter Property="CornerRadius" Value="18" />
@@ -671,7 +682,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Circle" Background="{TemplateBinding Background}"
+                    <Border x:Name="Circle" Background="{TemplateBinding Background}" BackgroundSizing="OuterBorderEdge"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
                             CornerRadius="{TemplateBinding CornerRadius}">
@@ -695,7 +706,7 @@
                                 </VisualState>
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
-                        <ContentPresenter Content="{TemplateBinding Content}"
+                        <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
                                           HorizontalContentAlignment="Center"
                                           VerticalContentAlignment="Center" />
                     </Border>

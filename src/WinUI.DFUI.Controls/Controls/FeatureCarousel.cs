@@ -35,6 +35,7 @@ public sealed class FeatureCarouselSegment : INotifyPropertyChanged
 [TemplatePart(Name = "PART_NextButton", Type = typeof(Button))]
 [TemplatePart(Name = "PART_DetailsButton", Type = typeof(Button))]
 [TemplatePart(Name = "PART_Cover", Type = typeof(Image))]
+[TemplatePart(Name = "PART_MediaStage", Type = typeof(FrameworkElement))]
 [TemplateVisualState(GroupName = "FeatureLayoutStates", Name = "Wide")]
 [TemplateVisualState(GroupName = "FeatureLayoutStates", Name = "Narrow")]
 [TemplateVisualState(GroupName = "FeatureMediaStates", Name = "MediaCover")]
@@ -47,6 +48,7 @@ public class FeatureCarousel : Control
     private int _index = -1;
     private Button? _previous, _next, _details;
     private Image? _cover;
+    private FrameworkElement? _mediaStage;
     private Uri? _coverUri;
     private BitmapImage? _image;
     private bool _imageFailed;
@@ -118,6 +120,7 @@ public class FeatureCarousel : Control
         _next = GetTemplateChild("PART_NextButton") as Button;
         _details = GetTemplateChild("PART_DetailsButton") as Button;
         _cover = GetTemplateChild("PART_Cover") as Image;
+        _mediaStage = GetTemplateChild("PART_MediaStage") as FrameworkElement;
 
         if (_previous is not null) _previous.Click += OnPrevious;
         if (_next is not null) _next.Click += OnNext;
@@ -220,6 +223,11 @@ public class FeatureCarousel : Control
     private void UpdateMediaState() =>
         VisualStateManager.GoToState(this, _image is not null && !_imageFailed ? "MediaCover" : "MediaFallback", false);
 
-    private void UpdateLayoutState() =>
-        VisualStateManager.GoToState(this, ActualWidth - BorderThickness.Left - BorderThickness.Right < 620 ? "Narrow" : "Wide", false);
+    private void UpdateLayoutState()
+    {
+        double width = Math.Max(0, ActualWidth - BorderThickness.Left - BorderThickness.Right);
+        VisualStateManager.GoToState(this, width < 620 ? "Narrow" : "Wide", false);
+        if (_mediaStage is not null)
+            _mediaStage.Height = Math.Clamp(width * 0.52, 220, 520);
+    }
 }

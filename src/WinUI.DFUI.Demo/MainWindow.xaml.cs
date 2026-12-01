@@ -51,7 +51,6 @@ public sealed partial class MainWindow : Window
         LoginGate.BindAuthService(_authService);
         LoginGate.HeroImageSource = new Uri("ms-appx:///Assets/login-hero.png");
         NavRail.SetPinned(_configStore.Snapshot.IsNavigationRailPinned);
-        UpdateRailPinLabel(NavRail.IsPinned);
         UpdateRailToolTips(NavRail.IsExpanded);
         NavRail.PinnedChanged += OnRailPinnedChanged;
 
@@ -67,9 +66,6 @@ public sealed partial class MainWindow : Window
             NavRail.BindNavigation(null);
             _navigation.Dispose();
         };
-        Root.ActualThemeChanged += (_, _) => UpdateTitleBarIconColor();
-        UpdateTitleBarIconColor();
-
         var display = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Nearest);
         if (display is { } area)
         {
@@ -229,36 +225,14 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private void UpdateTitleBarIconColor()
-    {
-        if (DfuiThemeResources.GetBrush(Root, "DfInk") is Microsoft.UI.Xaml.Media.SolidColorBrush ink)
-            WorkbenchIconBrush.Color = ink.Color;
-    }
-
     private void OnTitleBarPaneToggle(TitleBar sender, object args)
-        => ToggleNavigationRail();
-
-    private void OnRailPinClick(object sender, RoutedEventArgs args)
-        => ToggleNavigationRail();
-
-    private void ToggleNavigationRail()
     {
-        if (!Workspace.IsEnabled)
-            return;
-        NavRail.TogglePinned();
-    }
-
-    private void UpdateRailPinLabel(bool pinned)
-    {
-        var label = pinned ? "取消固定侧栏" : "固定侧栏";
-        RailPinLabel.Text = label;
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(RailPinButton, label);
-        UpdateRailToolTip(RailPinButton, NavRail.IsExpanded);
+        if (Workspace.IsEnabled)
+            NavRail.TogglePinned();
     }
 
     private async void OnRailPinnedChanged(object? sender, bool pinned)
     {
-        UpdateRailPinLabel(pinned);
         _settingsPage?.SyncPinState(pinned);
         try
         {
@@ -275,11 +249,6 @@ public sealed partial class MainWindow : Window
         var visibility = VisibilityOf(expanded);
         RailBrandText.Visibility = visibility;
         RailReplayLabel.Visibility = RailLockLabel.Visibility = RailAboutLabel.Visibility = visibility;
-        RailPinLabel.Visibility = visibility;
-        RailPinContent.ColumnSpacing = expanded ? 19 : 0;
-        RailPinIconColumn.Width = expanded ? new GridLength(20) : new GridLength(1, GridUnitType.Star);
-        RailPinLabelColumn.Width = expanded ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
-        RailPinButton.Padding = expanded ? new Thickness(12, 0, 8, 0) : new Thickness(0);
         RailActionExpanded.Visibility = visibility;
         RailActionCompact.Visibility = VisibilityOf(!expanded);
         UpdateRailToolTips(expanded);
@@ -293,7 +262,6 @@ public sealed partial class MainWindow : Window
         foreach (var item in NavRail.FooterItems.OfType<Button>())
             UpdateRailToolTip(item, expanded);
         UpdateRailToolTip(RailActionTile, expanded);
-        UpdateRailToolTip(RailPinButton, expanded);
     }
 
     private static void UpdateRailToolTip(Button button, bool expanded)
@@ -316,7 +284,7 @@ public sealed partial class MainWindow : Window
         RailBrand.Margin = new Thickness(15, shortRail ? 16 : 22, 10, 0);
         RailReplayButton.Height = RailLockButton.Height = RailAboutButton.Height = shortRail ? 32 : 38;
         var inset = expanded ? 18 : 16;
-        RailActions.Margin = new Thickness(inset, 0, inset, shortRail ? 12 : 22);
+        RailActionTile.Margin = new Thickness(inset, 0, inset, shortRail ? 12 : 22);
         RailActionTile.Height = expanded ? 44 : shortRail ? 76 : 96;
     }
 

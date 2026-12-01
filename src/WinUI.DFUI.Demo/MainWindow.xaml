@@ -56,15 +56,8 @@
 
         <!-- Native WinUI TitleBar -->
         <TitleBar x:Name="WorkbenchTitleBar" Title="工序台" Subtitle="装配线 A" Style="{StaticResource DfTitleBar}"
-                  IsPaneToggleButtonVisible="True" PaneToggleRequested="OnTitleBarPaneToggle"
+                  IsPaneToggleButtonVisible="{Binding IsEnabled, ElementName=Workspace}" PaneToggleRequested="OnTitleBarPaneToggle"
                   AutomationProperties.AutomationId="WorkbenchTitleBar">
-            <TitleBar.IconSource>
-                <FontIconSource Glyph="&#xE950;">
-                    <FontIconSource.Foreground>
-                        <SolidColorBrush x:Name="WorkbenchIconBrush" Color="#191919" />
-                    </FontIconSource.Foreground>
-                </FontIconSource>
-            </TitleBar.IconSource>
             <TitleBar.Resources>
                 <HorizontalAlignment x:Key="TitleBarContentHorizontalAlignment">Stretch</HorizontalAlignment>
             </TitleBar.Resources>
@@ -159,55 +152,39 @@
                 </controls:IndustrialNavigationRail.FooterItems>
 
                 <controls:IndustrialNavigationRail.ActionTile>
-                    <StackPanel x:Name="RailActions" Margin="16,0,16,22" Spacing="8">
-                        <Button x:Name="RailActionTile" Tag="Stations" Click="OnNavigate" Height="96"
-                                Padding="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
-                                Style="{StaticResource DfRailActionTileButton}"
-                                AutomationProperties.Name="进入设备监控" AutomationProperties.AutomationId="RailActionTile">
-                            <Grid>
-                                <Path Stretch="Fill" Margin="0,3,0,2" Stroke="{ThemeResource DfActionTileFg}"
-                                      StrokeThickness="1" Opacity="0.13" IsHitTestVisible="False"
-                                      AutomationProperties.AccessibilityView="Raw"
-                                      Data="M0,12 H12 L23,0 H68 M0,19 H16 L25,10 H42 M100,36 H92 L82,48 H45 M100,28 H87 L79,37 H61" />
-                                <StackPanel x:Name="RailActionCompact" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <Path Style="{StaticResource WorkbenchRailActionIcon}"
-                                          Data="F0 M1,3 H23 V19 H14 V21 H19 V24 H5 V21 H10 V19 H1 Z M4,6 V16 H20 V6 Z M6,14 L9,9 H11 L13,12 L15,8 H18 L14,15 H12 L10,12 L9,14 Z" />
-                                    <Rectangle Height="1" Width="23" Fill="{ThemeResource DfActionTileFg}" Opacity="0.36" />
-                                    <TextBlock Text="设备&#x0a;监控" TextAlignment="Center" FontFamily="{ThemeResource DfUiFont}"
-                                               FontSize="12" LineHeight="15" Foreground="{ThemeResource DfActionTileFg}" />
-                                </StackPanel>
-                                <Grid x:Name="RailActionExpanded" Style="{StaticResource WorkbenchRailToolContent}"
-                                      Padding="12,0,8,0" Visibility="Collapsed">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="20" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <Path Style="{StaticResource WorkbenchRailActionIcon}" Width="20" Height="20"
-                                          Data="F0 M1,3 H23 V19 H14 V21 H19 V24 H5 V21 H10 V19 H1 Z M4,6 V16 H20 V6 Z M6,14 L9,9 H11 L13,12 L15,8 H18 L14,15 H12 L10,12 L9,14 Z" />
-                                    <Rectangle Grid.ColumnSpan="2" Width="1" Height="20" Margin="29,0,0,0"
-                                               HorizontalAlignment="Left" Fill="{ThemeResource DfActionTileFg}"
-                                               Opacity="0.35" IsHitTestVisible="False" />
-                                    <TextBlock Grid.Column="1" Text="进入设备监控" HorizontalAlignment="Left" VerticalAlignment="Center"
-                                               FontFamily="{ThemeResource DfUiFont}" FontSize="12" FontWeight="Medium"
-                                               Foreground="{ThemeResource DfActionTileFg}" AutomationProperties.AutomationId="RailActionLabel" />
-                                </Grid>
-                            </Grid>
-                        </Button>
-                        <Button x:Name="RailPinButton" Click="OnRailPinClick" Style="{StaticResource WorkbenchRailToolButton}"
-                                Height="30" MinHeight="30" Background="{ThemeResource DfRailTools}" Padding="0"
-                                AutomationProperties.AutomationId="RailPinButton" AutomationProperties.Name="固定侧栏">
-                            <Grid x:Name="RailPinContent">
+                    <Button x:Name="RailActionTile" Tag="Stations" Click="OnNavigate" Height="96" Margin="16,0,16,22"
+                            Padding="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                            Style="{StaticResource DfRailActionTileButton}"
+                            AutomationProperties.Name="进入设备监控" AutomationProperties.AutomationId="RailActionTile">
+                        <Grid>
+                            <Path Stretch="Fill" Margin="0,3,0,2" Stroke="{ThemeResource DfActionTileFg}"
+                                  StrokeThickness="1" Opacity="0.13" IsHitTestVisible="False"
+                                  AutomationProperties.AccessibilityView="Raw"
+                                  Data="M0,12 H12 L23,0 H68 M0,19 H16 L25,10 H42 M100,36 H92 L82,48 H45 M100,28 H87 L79,37 H61" />
+                            <StackPanel x:Name="RailActionCompact" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Path Style="{StaticResource WorkbenchRailActionIcon}"
+                                      Data="F0 M1,3 H23 V19 H14 V21 H19 V24 H5 V21 H10 V19 H1 Z M4,6 V16 H20 V6 Z M6,14 L9,9 H11 L13,12 L15,8 H18 L14,15 H12 L10,12 L9,14 Z" />
+                                <Rectangle Height="1" Width="23" Fill="{ThemeResource DfActionTileFg}" Opacity="0.36" />
+                                <TextBlock Text="设备&#x0a;监控" TextAlignment="Center" FontFamily="{ThemeResource DfUiFont}"
+                                           FontSize="12" LineHeight="15" Foreground="{ThemeResource DfActionTileFg}" />
+                            </StackPanel>
+                            <Grid x:Name="RailActionExpanded" Style="{StaticResource WorkbenchRailToolContent}"
+                                  Padding="12,0,8,0" Visibility="Collapsed">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition x:Name="RailPinIconColumn" Width="*" />
-                                    <ColumnDefinition x:Name="RailPinLabelColumn" Width="0" />
+                                    <ColumnDefinition Width="20" />
+                                    <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <Path Style="{StaticResource WorkbenchRailToolIcon}"
-                                      Data="F0 M0,2 H18 V16 H0 Z M2,4 V14 H6 V4 Z M8,4 V14 H16 V4 Z" />
-                                <TextBlock x:Name="RailPinLabel" Grid.Column="1" Text="固定侧栏" Style="{StaticResource WorkbenchRailLabel}"
-                                           AutomationProperties.AutomationId="RailPinLabel" />
+                                <Path Style="{StaticResource WorkbenchRailActionIcon}" Width="20" Height="20"
+                                      Data="F0 M1,3 H23 V19 H14 V21 H19 V24 H5 V21 H10 V19 H1 Z M4,6 V16 H20 V6 Z M6,14 L9,9 H11 L13,12 L15,8 H18 L14,15 H12 L10,12 L9,14 Z" />
+                                <Rectangle Grid.ColumnSpan="2" Width="1" Height="20" Margin="29,0,0,0"
+                                           HorizontalAlignment="Left" Fill="{ThemeResource DfActionTileFg}"
+                                           Opacity="0.35" IsHitTestVisible="False" />
+                                <TextBlock Grid.Column="1" Text="进入设备监控" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                           FontFamily="{ThemeResource DfUiFont}" FontSize="12" FontWeight="Medium"
+                                           Foreground="{ThemeResource DfActionTileFg}" AutomationProperties.AutomationId="RailActionLabel" />
                             </Grid>
-                        </Button>
-                    </StackPanel>
+                        </Grid>
+                    </Button>
                 </controls:IndustrialNavigationRail.ActionTile>
 
                 <controls:IndustrialNavigationRail.MainContent>

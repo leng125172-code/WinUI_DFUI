@@ -256,6 +256,7 @@ function Test-SecondaryWindow {
     }
     Wait-Until { -not [DemoDesktop]::IsWindow($secondaryHandle) } 'secondary closes independently' | Out-Null
     Button 'OverviewNav'
+    Reset-OverviewScroll
     Wait-ForText 'HostStatusBadge' 'IHost 运行中'
     if ($demo.HasExited -or ![DemoDesktop]::IsWindow($window)) { throw 'Closing a secondary window stopped the host.' }
 
@@ -384,7 +385,6 @@ function Test-NavigationRail {
     $compactNav = (ById 'OverviewNav').Current.BoundingRectangle
     $compactAction = (ById 'RailActionTile').Current.BoundingRectangle
     $compactTool = (ById 'RailReplay').Current.BoundingRectangle
-    $compactPin = (ById 'RailPinButton').Current.BoundingRectangle
     $compactBodyLeft = (ById 'OverviewTitle').Current.BoundingRectangle.Left
     Save-AppFrame '08-rail-compact'
 
@@ -397,7 +397,6 @@ function Test-NavigationRail {
     $expandedNav = (ById 'OverviewNav').Current.BoundingRectangle
     $expandedAction = (ById 'RailActionTile').Current.BoundingRectangle
     $expandedTool = (ById 'RailReplay').Current.BoundingRectangle
-    $expandedPin = (ById 'RailPinButton').Current.BoundingRectangle
     $expandedBodyLeft = (ById 'OverviewTitle').Current.BoundingRectangle.Left
     if ([math]::Abs($compactNav.Width / $dpi - 80) -gt 2 -or [math]::Abs($expandedNav.Width / $dpi - 226) -gt 2) {
         throw "Unexpected navigation rail widths: compact=$($compactNav.Width) expanded=$($expandedNav.Width)"
@@ -409,15 +408,13 @@ function Test-NavigationRail {
     }
     if ($compactAction.Height -le $compactAction.Width -or $expandedAction.Width -lt 3 * $expandedAction.Height -or
         $expandedTool.Width -lt 3 * $compactTool.Width -or
-        [math]::Abs($expandedAction.Bottom - $compactAction.Bottom) -gt 2 -or
-        $compactPin.Top -le $compactAction.Bottom -or $expandedPin.Top -le $expandedAction.Bottom -or
-        [math]::Abs($compactPin.Bottom - $expandedPin.Bottom) -gt 2) {
+        [math]::Abs($expandedAction.Bottom - $compactAction.Bottom) -gt 2) {
         throw 'The rail footer must reflow from a narrow vertical tile to a bottom-aligned horizontal action.'
     }
     $navLabelLeft = (ById 'OverviewNavLabel').Current.BoundingRectangle.Left
     $labelOffsets = [ordered]@{}
     foreach ($id in @('RailBrandText', 'StationNavLabel', 'NoticeNavLabel', 'SettingsNavLabel',
-                      'RailReplayLabel', 'RailLockLabel', 'RailAboutLabel', 'RailActionLabel', 'RailPinLabel')) {
+                      'RailReplayLabel', 'RailLockLabel', 'RailAboutLabel', 'RailActionLabel')) {
         $label = ById $id
         if (!(On-Screen $label)) { throw "The expanded rail label $id is missing." }
         $offset = ($label.Current.BoundingRectangle.Left - $navLabelLeft) / $dpi
@@ -430,8 +427,6 @@ function Test-NavigationRail {
         expandedNavDip = [math]::Round($expandedNav.Width / $dpi)
         compactActionDip = "$([math]::Round($compactAction.Width / $dpi)) x $([math]::Round($compactAction.Height / $dpi))"
         expandedActionDip = "$([math]::Round($expandedAction.Width / $dpi)) x $([math]::Round($expandedAction.Height / $dpi))"
-        compactPinDip = "$([math]::Round($compactPin.Width / $dpi)) x $([math]::Round($compactPin.Height / $dpi))"
-        expandedPinDip = "$([math]::Round($expandedPin.Width / $dpi)) x $([math]::Round($expandedPin.Height / $dpi))"
     })
     $tooltipType = [Windows.Automation.PropertyCondition]::new(
         $automation::ControlTypeProperty, [Windows.Automation.ControlType]::ToolTip)
@@ -455,6 +450,9 @@ function Test-NavigationRail {
     Wait-ForText 'OverviewNavLabel' '生产总览'
     Move-Cursor $bodyX $bodyY
     Assert-VisibleThroughRailDebounce 'OverviewNavLabel' 'Moving outside the pinned rail'
+    if ((On-Screen (ById 'RailPinButton')) -or (On-Screen (ById 'RailPinLabel'))) {
+        throw 'The rail contains a second pin control.'
+    }
     if (!(On-Screen (ById 'RailReplay')) -or !(On-Screen (ById 'RailAbout'))) { throw 'Rail utility controls missing.' }
     Click-At (ById 'AllNotices')
     Wait-ForText 'NoticesTitle' '公告归档'
@@ -479,15 +477,10 @@ function Test-NavigationRail {
     Button 'RailActionTile'
     Wait-ForText 'StationsTitle' '设备状态'
     Button 'OverviewNav'
+    Reset-OverviewScroll
     Wait-ForText 'OverviewTitle' '生产总览'
     Record-Check 'TitleBar rail toggle, pinned navigation and unpin layout stability'
-    Button 'RailPinButton'
-    Wait-ForText 'RailPinButton' '取消固定侧栏'
-    Wait-ForText 'OverviewNavLabel' '生产总览'
-    Button 'RailPinButton'
-    Wait-ForText 'RailPinButton' '固定侧栏'
-    Wait-Until { -not (On-Screen (ById 'OverviewNavLabel')) } 'bottom pin button restores the compact rail' | Out-Null
-    Record-Check 'bottom rail pin shares the native TitleBar pin state'
+    Record-Check 'workspace rail uses the TitleBar toggle without a second footer pin'
 
     $original = Get-WindowRect
     $shortHeight = [int](590 * $dpi)
@@ -500,7 +493,7 @@ function Test-NavigationRail {
                 [math]::Abs($action.Height / $dpi - 76) -le 2
             } 'condensed rail on a short window' | Out-Null
             $shortNav = (ById 'OverviewNav').Current.BoundingRectangle
-            $shortPin = (ById 'RailPinButton').Current.BoundingRectangle
+            $shortAction = (ById 'RailActionTile').Current.BoundingRectangle
             if ([math]::Abs($shortNav.Height / $dpi - 44) -gt 2) { throw 'Short-window navigation rows did not shrink to 44 DIP.' }
             if (($compactNav.Top - $shortNav.Top) -lt 40 * $dpi -or !(On-Screen (ById 'SettingsNav')) -or !(On-Screen (ById 'RailAbout'))) {
                 throw 'The short rail did not make space for its navigation and utility groups.'
@@ -508,9 +501,9 @@ function Test-NavigationRail {
             Move-Cursor ([int]($shortNav.Left + $shortNav.Width / 2)) ([int]($shortNav.Top + $shortNav.Height / 2))
             Wait-ForText 'SettingsNavLabel' '应用设置'
             $shortExpandedNav = (ById 'OverviewNav').Current.BoundingRectangle
-            $shortExpandedPin = (ById 'RailPinButton').Current.BoundingRectangle
+            $shortExpandedAction = (ById 'RailActionTile').Current.BoundingRectangle
             if ([math]::Abs($shortNav.Height - $shortExpandedNav.Height) -gt 2) { throw 'Short-window navigation rows changed height when expanded.' }
-            if ([math]::Abs($shortPin.Bottom - $shortExpandedPin.Bottom) -gt 2) {
+            if ([math]::Abs($shortAction.Bottom - $shortExpandedAction.Bottom) -gt 2) {
                 throw 'The footer moved vertically when the short rail expanded.'
             }
             Save-AppFrame '10a-short-rail-expanded'
@@ -550,6 +543,68 @@ function Save-AppFrame([string]$Name) {
     $bitmap = Get-AppBitmap
     try { $bitmap.Save((Join-Path $OutputDirectory "$Name.png"), [Drawing.Imaging.ImageFormat]::Png) }
     finally { $bitmap.Dispose() }
+}
+
+function Show-OverviewElement([string]$Id) {
+    $viewer = Wait-Until { ById 'OverviewScroll' } 'overview scroll viewer'
+    $scroll = $viewer.GetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern)
+    $frame = Get-AppFrameBounds
+    $inViewport = {
+        $item = ById $Id
+        (On-Screen $item) -and $item.Current.BoundingRectangle.Bottom -le $frame.Bottom - 4
+    }
+    if (!(& $inViewport) -and $scroll.Current.VerticallyScrollable) {
+        # The carousel is the final section of the overview.
+        $scroll.SetScrollPercent(-1, 100)
+    }
+    Wait-Until $inViewport "$Id visible in the overview" | Out-Null
+}
+
+function Reset-OverviewScroll {
+    $viewer = Wait-Until { ById 'OverviewScroll' } 'overview scroll viewer'
+    $scroll = $viewer.GetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern)
+    if ($scroll.Current.VerticalScrollPercent -gt 0) {
+        $scroll.SetScrollPercent(-1, 0)
+        Wait-Until { $scroll.Current.VerticalScrollPercent -eq 0 } 'overview returned to the top' | Out-Null
+    }
+}
+
+function Test-CarouselMediaControls([string]$Layout) {
+    Show-OverviewElement 'FeatureDetails'
+    $frame = Get-AppFrameBounds
+    $art = (ById 'FeatureArtwork').Current.BoundingRectangle
+    $previous = (ById 'PreviousFeature').Current.BoundingRectangle
+    $next = (ById 'NextFeature').Current.BoundingRectangle
+    $page = (ById 'FeaturePosition').Current.BoundingRectangle
+    $heading = (ById 'FeatureTitle').Current.BoundingRectangle
+    $summary = (ById 'FeatureSummary').Current.BoundingRectangle
+    $dpi = $results.windowDpi / 96
+    if (!$art -or $art.Width -lt $frame.Width * 0.7 -or
+        [math]::Abs($previous.Width / $dpi - 40) -gt 1 -or [math]::Abs($next.Width / $dpi - 40) -gt 1 -or
+        [math]::Abs($previous.Height - $previous.Width) -gt 1 -or [math]::Abs($next.Height - $next.Width) -gt 1 -or
+        [math]::Abs(($previous.Left - $art.Left) / $dpi - 18) -gt 1 -or
+        [math]::Abs(($next.Left - $previous.Right) / $dpi - 10) -gt 1 -or
+        [math]::Abs(($previous.Bottom - $art.Bottom) / $dpi - 14) -gt 1 -or
+        [math]::Abs($previous.Bottom - $next.Bottom) -gt 1 -or $page.Top -le $previous.Bottom -or
+        $heading.Top -le $previous.Bottom -or $summary.Top -le $heading.Top -or $page.Right -ge $heading.Left) {
+        throw "Carousel layout differs in $Layout. Art=$art Previous=$previous Next=$next Page=$page Heading=$heading Summary=$summary Frame=$frame."
+    }
+
+    $caption = (ById 'WorkbenchTitleBar').Current.BoundingRectangle
+    Move-Cursor ([int]($caption.Left + $caption.Width * 0.5)) ([int]($caption.Top + $caption.Height * 0.5))
+    Save-AppFrame "16-carousel-$Layout"
+    Record-Check "carousel media controls in $Layout layout" ([ordered]@{
+        ArtworkX = $art.Left - $frame.Left
+        ArtworkY = $art.Top - $frame.Top
+        ArtworkWidth = $art.Width
+        ArtworkHeight = $art.Height
+        PreviousX = $previous.Left - $frame.Left
+        NextX = $next.Left - $frame.Left
+        ButtonY = $previous.Top - $frame.Top
+        PageY = $page.Top - $frame.Top
+        SummaryY = $summary.Top - $frame.Top
+        Diameter = $previous.Width
+    })
 }
 
 function Wait-ForTitleBarSurface([int]$Red, [int]$Green, [int]$Blue, [string]$Description) {
@@ -701,6 +756,8 @@ try {
         $login = ById 'LoginSubmitButton'
         if ((On-Screen $login) -and -not (On-Screen (ById 'StartupStatus'))) { $login }
     } 'login screen revealed after startup sweep' | Out-Null
+    if (On-Screen (ById 'PaneToggleButton')) { throw 'The rail toggle is visible while signing in.' }
+    Record-Check 'TitleBar rail toggle hidden before workspace sign-in'
     if ($VerifyPersistedStartup) {
         if ((Get-FileHash $preferencePath).Hash -ne $initialPreferencesHash -or
             (Get-Item $preferencePath).LastWriteTimeUtc -ne $initialPreferencesWriteTime) {
@@ -764,18 +821,21 @@ try {
     Test-TitleBar
     if ($VerifySingleInstance) { Test-SingleInstance }
 
+    Test-CarouselMediaControls 'wide'
     Wait-ForText 'FeatureTitle' '机器人装配工位例行保养'
     Wait-ForText 'FeaturePosition' '1 / 3'
     Button 'NextFeature'
     Wait-ForText 'FeatureTitle' '视觉检测复核清单已更新'
     Wait-ForText 'FeaturePosition' '2 / 3'
     Wait-ForText 'FeatureMeta' '质量  /  2026.11.28'
+    Show-OverviewElement 'FeatureDetails'
     Button 'FeatureDetails'
     Wait-ForText 'NoticeDetailTitle' '视觉检测复核清单已更新'
     if ($VerifyFrameNavigation -and ((ById 'OverviewNav').Current.ItemStatus -ne '已选中' -or (On-Screen (ById 'OverviewTitle')))) {
         throw 'The overview detail route did not preserve its rail association or replace the visible page.'
     }
     Button 'NoticeBack'
+    Show-OverviewElement 'FeatureTitle'
     Wait-ForText 'FeatureTitle' '视觉检测复核清单已更新'
     (ById 'NextFeature').SetFocus()
     [Windows.Forms.SendKeys]::SendWait('{LEFT}')
@@ -909,6 +969,7 @@ try {
     if ($VerifySettingsAccessibility) { Test-SettingsExpander }
 
     Button 'OverviewNav'
+    Reset-OverviewScroll
     Wait-ForText 'OverviewTitle' '生产总览'
     Save-AppFrame '13-dark-overview'
     Button 'StationNav'
@@ -919,6 +980,7 @@ try {
     Wait-ForText 'SettingsTitle' '应用设置'
     Button 'AccentCyan'
     Button 'OverviewNav'
+    Reset-OverviewScroll
     Wait-ForText 'OverviewTitle' '生产总览'
     Wait-ForSelectedRailAccent 0 217 245
     Save-AppFrame '15-dark-cyan-accent'
@@ -942,10 +1004,13 @@ try {
     Record-Check 'DI settings page, dark theme and global accent color switch'
 
     Button 'OverviewNav'
+    Reset-OverviewScroll
     Wait-ForText 'OverviewTitle' '生产总览'
     $workArea = [Windows.Forms.Screen]::FromHandle($window).WorkingArea
     [void][DemoDesktop]::SetWindowPos($window,[IntPtr]::Zero,$workArea.Left,$workArea.Top,650,[math]::Min(730,$workArea.Height),0x14)
     Wait-ForText 'OverviewTitle' '生产总览'
+    Save-AppFrame '07-narrow'
+    Test-CarouselMediaControls 'narrow'
     Wait-ForText 'FeatureTitle' '机器人装配工位例行保养'
     $rootBounds = $root.Current.BoundingRectangle
     foreach ($id in 'OverviewTitle','FeatureTitle','NextFeature') {
@@ -955,7 +1020,6 @@ try {
         }
     }
     Record-Check 'narrow window layout' ([int]$rootBounds.Width)
-    Save-AppFrame '07-narrow'
 
     Click-At (ById 'ReplayStartup')
     Wait-Until { $item = ById 'StartupStatus'; if (On-Screen $item) { $item } } 'manual startup replay' | Out-Null
