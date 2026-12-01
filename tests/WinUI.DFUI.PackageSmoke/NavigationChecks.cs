@@ -64,7 +64,7 @@ public partial class App
         var tabs = (TabView)controls[0];
         tabs.TabItemsSource = documents;
         tabs.TabItemTemplate = (DataTemplate)XamlReader.Load("""
-            <DataTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"><TabViewItem Header="{Binding Title}" Style="{StaticResource DfTabViewItem}"><TextBox Text="{Binding Note, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource DfTextBox}" /></TabViewItem></DataTemplate>
+            <DataTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"><TabViewItem Header="{Binding Title}" AutomationProperties.Name="{Binding Title}" Style="{StaticResource DfTabViewItem}"><TextBox Text="{Binding Note, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource DfTextBox}" /></TabViewItem></DataTemplate>
             """);
         tabs.SetBinding(TabView.SelectedIndexProperty, new Binding { Source = model, Path = new PropertyPath(nameof(NavigationStateModel.Index)), Mode = BindingMode.TwoWay });
         root.Children.Add(tabs);
