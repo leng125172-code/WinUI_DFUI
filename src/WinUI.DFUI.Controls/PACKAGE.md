@@ -227,7 +227,7 @@ A 320-DIP layout check is a logical sizing check. It does not replace actual per
 
 ### Feedback presets and content states
 
-Opt in to `DfInfoBar`, `DfProgressBar`, and `DfProgressRing` on the corresponding native controls. They retain native templates, severity colors, paused/error states, progress ranges and automation; values and active/indeterminate flags remain application-owned.
+Opt in to `DfInfoBar`, `DfProgressBar`, and `DfProgressRing` on the corresponding native controls. They retain native templates, severity colors, paused/error states, progress ranges and automation; values and active/indeterminate flags remain application-owned. The industrial theme supplies dynamic native InfoBar severity background brushes using the WinUI system fill colors, with system window colors in HighContrast. These shared semantic resources also keep existing InfoBars readable when a cached page returns after a theme change; no native template is replaced.
 
 `IndustrialStateView` is a templated `ContentControl` with bindable `State` (`Empty`, `Busy`, `Error`, `Content`), `Title`, `Description`, `RetryLabel`, `IsRetryEnabled`, `RetryCommand`, and `RetryCommandParameter`. Blank titles and retry labels use packaged English/Chinese strings. Switching state preserves the content instance and its bindings. Its group automation peer exposes the effective title and description, accepts explicit automation overrides, and announces title changes as a polite live region by default. Applications may override `AutomationProperties.LiveSetting`.
 

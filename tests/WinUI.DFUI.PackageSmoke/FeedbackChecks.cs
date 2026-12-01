@@ -135,8 +135,29 @@ public partial class App
             theme.SetTheme(mode);
             await WaitForCondition(() => state.ActualTheme == (mode == DfuiThemeMode.Dark ? ElementTheme.Dark : ElementTheme.Light), token);
             Require(state.GetBindingExpression(IndustrialStateView.StateProperty) is not null, "Theme removed state binding");
+            await Task.Delay(80, token);
+            var background = BrushColor(Part<Border>(notice, "ContentRoot")?.Background, "notice background");
+            var foreground = BrushColor(Part<TextBlock>(notice, "Title")?.Foreground, "notice title");
+            File.AppendAllText(Path.Combine(Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, "feedback-colors.txt"),
+                $"{mode} actual={notice.ActualTheme} background={background} foreground={foreground} resource={BrushColor(DfuiThemeResources.GetBrush(notice, "InfoBarErrorSeverityBackgroundBrush"), "semantic brush")}\n");
+            Require(FeedbackContrast(background, foreground) >= 4.5, "InfoBar contrast failed in " + mode);
+            checks.Add(mode + " InfoBar text retains at least 4.5:1 contrast on its severity background");
         }
         checks.Add("light and dark theme switches preserve the state binding");
+        root.Children.Remove(notice);
+        await WaitForCondition(() => !notice.IsLoaded, token);
+        theme.SetTheme(DfuiThemeMode.Dark);
+        root.Children.Add(notice);
+        await WaitForLoaded(notice, notice, token);
+        await Task.Delay(100, token);
+        var cachedBackground = BrushColor(Part<Border>(notice, "ContentRoot")?.Background, "cached notice background");
+        var cachedForeground = BrushColor(Part<TextBlock>(notice, "Title")?.Foreground, "cached notice title");
+        File.AppendAllText(Path.Combine(Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, "feedback-colors.txt"),
+            $"Cached actual={notice.ActualTheme} background={cachedBackground} foreground={cachedForeground}\n");
+        Require(FeedbackContrast(cachedBackground, cachedForeground) >= 4.5, "Cached InfoBar lost contrast after detached theme change");
+        Require(notice.IsOpen && notice.Severity == InfoBarSeverity.Error, "Cached theme refresh changed native notice state");
+        checks.Add("cached InfoBar preserves severity contrast after theme changes while detached");
+        theme.SetTheme(DfuiThemeMode.Light);
         root.Width = 320;
         await WaitForCondition(() => Math.Abs(root.ActualWidth - 320) < 1 && new Control[] { state, notice, bar }.All(c => c.ActualWidth <= 320.5), token);
         checks.Add("feedback controls fit a 320 DIP layout");
@@ -158,6 +179,16 @@ public partial class App
         return checks.ToArray();
     }
     private static void InvokeFeedback(Button button) => ((IInvokeProvider)new ButtonAutomationPeer(button).GetPattern(PatternInterface.Invoke)).Invoke();
+    private static double FeedbackContrast(Windows.UI.Color background, Windows.UI.Color foreground)
+    {
+        static double Luminance(Windows.UI.Color color)
+        {
+            static double Linear(byte value) { double c = value / 255d; return c <= .04045 ? c / 12.92 : Math.Pow((c + .055) / 1.055, 2.4); }
+            return .2126 * Linear(color.R) + .7152 * Linear(color.G) + .0722 * Linear(color.B);
+        }
+        double first = Luminance(background), second = Luminance(foreground);
+        return (Math.Max(first, second) + .05) / (Math.Min(first, second) + .05);
+    }
     [Microsoft.UI.Xaml.Data.Bindable]
     public sealed class FeedbackStateModel : INotifyPropertyChanged
     {

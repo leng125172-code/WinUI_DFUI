@@ -69,6 +69,11 @@
             <SolidColorBrush x:Key="DfFaultSurface" Color="#FDEAEB" />
             <SolidColorBrush x:Key="DfNeutral" Color="#3D3D3D" />
             <SolidColorBrush x:Key="DfNeutralSurface" Color="#EFEFEF" />
+            <!-- Dynamic colors also refresh when a cached InfoBar is reattached after a theme change. -->
+            <SolidColorBrush x:Key="InfoBarErrorSeverityBackgroundBrush" Color="{ThemeResource SystemFillColorCriticalBackground}" />
+            <SolidColorBrush x:Key="InfoBarWarningSeverityBackgroundBrush" Color="{ThemeResource SystemFillColorCautionBackground}" />
+            <SolidColorBrush x:Key="InfoBarSuccessSeverityBackgroundBrush" Color="{ThemeResource SystemFillColorSuccessBackground}" />
+            <SolidColorBrush x:Key="InfoBarInformationalSeverityBackgroundBrush" Color="{ThemeResource SystemFillColorAttentionBackground}" />
 
             <!-- Startup Backdrop -->
             <LinearGradientBrush x:Key="DfLoader" StartPoint="0,0" EndPoint="1,1">
@@ -187,6 +192,11 @@
             <SolidColorBrush x:Key="DfFaultSurface" Color="#33171A" />
             <SolidColorBrush x:Key="DfNeutral" Color="#CBD5E1" />
             <SolidColorBrush x:Key="DfNeutralSurface" Color="#252930" />
+            <!-- Dynamic colors also refresh when a cached InfoBar is reattached after a theme change. -->
+            <SolidColorBrush x:Key="InfoBarErrorSeverityBackgroundBrush" Color="{ThemeResource SystemFillColorCriticalBackground}" />
+            <SolidColorBrush x:Key="InfoBarWarningSeverityBackgroundBrush" Color="{ThemeResource SystemFillColorCautionBackground}" />
+            <SolidColorBrush x:Key="InfoBarSuccessSeverityBackgroundBrush" Color="{ThemeResource SystemFillColorSuccessBackground}" />
+            <SolidColorBrush x:Key="InfoBarInformationalSeverityBackgroundBrush" Color="{ThemeResource SystemFillColorAttentionBackground}" />
 
             <!-- Startup Backdrop -->
             <LinearGradientBrush x:Key="DfLoader" StartPoint="0,0" EndPoint="1,1">
@@ -299,6 +309,11 @@
             <SolidColorBrush x:Key="DfFaultSurface" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="DfNeutral" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="DfNeutralSurface" Color="{ThemeResource SystemColorWindowColor}" />
+            <!-- Dynamic colors also refresh when a cached InfoBar is reattached after a theme change. -->
+            <SolidColorBrush x:Key="InfoBarErrorSeverityBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="InfoBarWarningSeverityBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="InfoBarSuccessSeverityBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="InfoBarInformationalSeverityBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="DfLoader" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="DfLoaderLine" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="DfLoginFacetA" Color="{ThemeResource SystemColorWindowColor}" />
