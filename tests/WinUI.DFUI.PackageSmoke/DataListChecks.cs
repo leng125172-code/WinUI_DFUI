@@ -60,8 +60,8 @@ public partial class App
         Require(Descendants(list).OfType<ListViewItem>().Count() < 250, "Far-end scrolling realized the entire source");
         list.ScrollIntoView(model.Rows[0]); await WaitForCondition(() => list.ContainerFromIndex(0) is ListViewItem, token);
         checks.Add("far-end rows become available while realized containers remain bounded");
-        var first = (ListViewItem)list.ContainerFromIndex(0);
-        ((ISelectionItemProvider)FrameworkElementAutomationPeer.CreatePeerForElement(first).GetPattern(PatternInterface.SelectionItem)).Select();
+        AutomationPeer RowPeer(ListView view) => new ListViewItemDataAutomationPeer(model.Rows[0], (ListViewBaseAutomationPeer)FrameworkElementAutomationPeer.CreatePeerForElement(view));
+        ((ISelectionItemProvider)RowPeer(list).GetPattern(PatternInterface.SelectionItem)).Select();
         await WaitForCondition(() => Equals(model.Selected, model.Rows[0]), token);
         Require(Equals(control.SelectedItem, model.Selected) && control.GetBindingExpression(IndustrialDataList.SelectedItemProperty) is not null, "Native selection broke the outer binding");
         checks.Add("native row selection updates both control and consumer through the preserved two-way binding");
@@ -71,8 +71,10 @@ public partial class App
         control.ItemInvoked += (_, row) => { calls++; invoked = row; };
         void InvokeRow(ListView view)
         {
-            var item = (ListViewItem)view.ContainerFromIndex(0);
-            ((IInvokeProvider)FrameworkElementAutomationPeer.CreatePeerForElement(item).GetPattern(PatternInterface.Invoke)).Invoke();
+            var peer = RowPeer(view);
+            var invoke = peer.GetPattern(PatternInterface.Invoke) ?? FrameworkElementAutomationPeer.CreatePeerForElement((ListViewItem)view.ContainerFromIndex(0)).GetPattern(PatternInterface.Invoke);
+            Require(invoke is IInvokeProvider, $"Native row does not expose Invoke ({peer.GetType().Name})");
+            ((IInvokeProvider)invoke!).Invoke();
         }
         InvokeRow(list); await WaitForCondition(() => calls == 1, token); Require(Equals(invoked, model.Rows[0]), "Row activation changed its item");
         checks.Add("native row activation forwards one consumer item");
@@ -93,7 +95,7 @@ public partial class App
         control.Template = (ControlTemplate)XamlReader.Load("""
             <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:WinUI.DFUI.Controls" TargetType="c:IndustrialDataList"><ListView x:Name="PART_List" ItemsSource="{TemplateBinding ItemsSource}" SelectedItem="{Binding SelectedItem, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" IsItemClickEnabled="True"/></ControlTemplate>
             """); control.ApplyTemplate();
-        await WaitForCondition(() => List().IsLoaded && List().ContainerFromIndex(0) is ListViewItem && !ReferenceEquals(oldList, List()), token);
+        await WaitForCondition(() => List() is { IsLoaded: true } && List()?.ContainerFromIndex(0) is ListViewItem && !ReferenceEquals(oldList, List()), token);
         Require(oldList.ItemsSource is null && oldList.GetBindingExpression(ListView.SelectedItemProperty) is null, "Old template retained source/selection bindings");
         Require(Equals(model.Selected, model.Rows[2]) && Equals(List().SelectedItem, model.Selected) && control.GetBindingExpression(IndustrialDataList.SelectedItemProperty) is not null, "Template replacement lost bound selection");
         checks.Add("replacement templates detach old sources and preserve the selected-item binding");
@@ -105,7 +107,7 @@ public partial class App
             """); control.ApplyTemplate(); Require(control.GetBindingExpression(IndustrialDataList.SelectedItemProperty) is not null, "Missing parts removed binding");
         checks.Add("templates without optional native parts remain safe");
         control.Template = original; control.ApplyTemplate();
-        await WaitForCondition(() => List().ContainerFromIndex(0) is ListViewItem, token);
+        await WaitForCondition(() => List()?.ContainerFromIndex(0) is ListViewItem, token);
         Require(List().Items.Count == 10000, "Default source not restored");
         checks.Add("default template restores the full source after replacement");
         foreach (var mode in new[] { DfuiThemeMode.Dark, DfuiThemeMode.Light })
@@ -119,7 +121,7 @@ public partial class App
         Require(List().ActualWidth <= 320 && List().ActualHeight > 0, "List exceeds logical viewport");
         checks.Add("default list retains a finite 320-DIP logical viewport");
         root.Children.Remove(control); await WaitForCondition(() => !control.IsLoaded, token); await Task.Delay(100, token);
-        root.Children.Add(control); await WaitForCondition(() => control.IsLoaded && List().ContainerFromIndex(0) is ListViewItem, token);
+        root.Children.Add(control); await WaitForCondition(() => control.IsLoaded && List()?.ContainerFromIndex(0) is ListViewItem, token);
         InvokeRow(List()); await WaitForCondition(() => calls == 3, token);
         checks.Add("unload and reload restore one row-event subscription");
         return (checks.ToArray(), realized);
