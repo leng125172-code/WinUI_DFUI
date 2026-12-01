@@ -31,7 +31,9 @@ public partial class App
     }
     private async Task<string[]> VerifyTree(StackPanel root, CancellationToken token)
     {
-        var checks = new List<string>(); var model = new TreeModel(); var control = new IndustrialTreeDetails { Height = 420 };
+        var checks = new List<string>();
+        void Mark(string text) { checks.Add(text); WriteReport(Path.Combine(Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, "tree-progress.json"), checks.ToArray()); }
+        var model = new TreeModel(); var control = new IndustrialTreeDetails { Height = 420 };
         control.SetBinding(IndustrialTreeDetails.ItemsSourceProperty, new Binding { Source = model, Path = new(nameof(TreeModel.Roots)) });
         control.SetBinding(IndustrialTreeDetails.SelectedItemProperty, new Binding { Source = model, Path = new(nameof(TreeModel.Selected)), Mode = BindingMode.TwoWay });
         control.SetBinding(IndustrialTreeDetails.StateProperty, new Binding { Source = model, Path = new(nameof(TreeModel.State)) });
@@ -45,73 +47,73 @@ public partial class App
         var tree = Tree()!;
         Require(tree.Template is not null && tree.SelectionMode == TreeViewSelectionMode.Single && !tree.CanDragItems && !tree.CanReorderItems && !tree.AllowDrop, "Native tree defaults changed");
         Require(Descendants(tree).OfType<FrameworkElement>().Select(FrameworkElementAutomationPeer.CreatePeerForElement).Any(peer => peer?.GetAutomationControlType() == AutomationControlType.Tree) && FrameworkElementAutomationPeer.CreatePeerForElement(control).GetAutomationControlType() == AutomationControlType.Group, "Tree accessibility lost");
-        checks.Add("native tree and group peers retain single selection with drag and drop disabled");
+        Mark("native tree and group peers retain single selection with drag and drop disabled");
         Require(Descendants(control).OfType<TextBlock>().Any(t => t.Text == "Hierarchy header") && Descendants(control).OfType<TextBlock>().Any(t => t.Text == "Consumer detail"), "Consumer slots missing");
-        checks.Add("header and detail slots display application-owned content");
+        Mark("header and detail slots display application-owned content");
         int expanded = 0, collapsed = 0; object? expandedItem = null;
         control.NodeExpanding += (_, args) => { expanded++; expandedItem = args.Item; };
         control.NodeCollapsed += (_, args) => { collapsed++; Require(ReferenceEquals(args.Item, model.Roots[0]), "Collapse item changed"); };
         tree.Expand(tree.RootNodes[0]); await WaitForCondition(() => expanded == 1, token);
         Require(ReferenceEquals(expandedItem, model.Roots[0]), "Expansion event lost its source item");
-        checks.Add("native expansion forwards the original data item once");
+        Mark("native expansion forwards the original data item once");
         var child = new TreeItemModel { Name = "Child", Unrealized = false }; model.Roots[0].Children.Add(child); model.Roots[0].Unrealized = false;
         await WaitForCondition(() => tree.RootNodes[0].Children.Count == 1 && !tree.RootNodes[0].HasUnrealizedChildren, token);
-        checks.Add("consumer child loading updates the native hierarchy and unrealized state");
+        Mark("consumer child loading updates the native hierarchy and unrealized state");
         tree.Collapse(tree.RootNodes[0]); await WaitForCondition(() => collapsed == 1, token);
-        checks.Add("native collapse forwards one data-aware callback");
+        Mark("native collapse forwards one data-aware callback");
         tree.SelectedItem = model.Roots[0]; await WaitForCondition(() => ReferenceEquals(model.Selected, model.Roots[0]), token);
         Require(control.GetBindingExpression(IndustrialTreeDetails.SelectedItemProperty) is not null, "Tree selection removed outer binding");
-        checks.Add("native selection updates the consumer without replacing its two-way binding");
+        Mark("native selection updates the consumer without replacing its two-way binding");
         tree.Expand(tree.RootNodes[0]); await WaitForCondition(() => expanded == 2, token);
         model.Selected = child; await WaitForCondition(() => ReferenceEquals(tree.SelectedItem, child), token);
-        checks.Add("consumer selection resolves a child in the native tree");
+        Mark("consumer selection resolves a child in the native tree");
         model.State = IndustrialViewState.Busy;
         await WaitForCondition(() => Part<ProgressRing>(control, "PART_BusyRing") is { IsActive: true }, token);
         Require(ReferenceEquals(model.Selected, child) && tree.RootNodes.Count == 1, "Busy state changed source or selection");
-        checks.Add("busy presentation preserves hierarchy and selected source");
+        Mark("busy presentation preserves hierarchy and selected source");
         int retries = 0; control.RetryCommand = new RelayCommand(() => retries++); model.State = IndustrialViewState.Error;
         await WaitForCondition(() => Part<Button>(control, "PART_Retry") is { IsEnabled: true }, token);
         ((IInvokeProvider)FrameworkElementAutomationPeer.CreatePeerForElement(Part<Button>(control, "PART_Retry")!).GetPattern(PatternInterface.Invoke)).Invoke();
         await WaitForCondition(() => retries == 1, token); Require(model.State == IndustrialViewState.Error, "Tree presenter committed its own state");
-        checks.Add("retry invokes the application command without inventing a completion state");
+        Mark("retry invokes the application command without inventing a completion state");
         model.State = IndustrialViewState.Content; control.UpdateLayout();
         await WaitForCondition(() => !control.IsCompact && Part<ScrollViewer>(control, "PART_Detail")!.TransformToVisual(control).TransformPoint(new()).X > Tree()!.TransformToVisual(control).TransformPoint(new()).X, token);
-        checks.Add("wide layout places native tree beside consumer details");
+        Mark("wide layout places native tree beside consumer details");
         control.Width = 320;
         await WaitForCondition(() => control.IsCompact && Part<ScrollViewer>(control, "PART_Detail") is { } detail && Tree() is { } compactTree && detail.TransformToVisual(control).TransformPoint(new()).Y > compactTree.TransformToVisual(control).TransformPoint(new()).Y, token);
         Require(Part<ScrollViewer>(control, "PART_Detail") is { } compactDetail && Grid.GetRow(compactDetail) == 2 && Tree()!.ActualHeight <= 180, "Compact detail row or bounded tree viewport changed");
-        checks.Add("compact layout stacks details below a finite tree viewport");
+        Mark("compact layout stacks details below a finite tree viewport");
         var original = control.Template; var previous = Tree()!;
         control.Template = (ControlTemplate)XamlReader.Load("""
             <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:WinUI.DFUI.Controls" TargetType="c:IndustrialTreeDetails"><TreeView x:Name="PART_Tree" ItemsSource="{TemplateBinding ItemsSource}" ItemTemplate="{TemplateBinding ItemTemplate}" SelectedItem="{Binding SelectedItem, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"/></ControlTemplate>
             """); control.ApplyTemplate();
-        await WaitForCondition(() => Tree() is { IsLoaded: true } replacement && !ReferenceEquals(previous, replacement) && replacement.RootNodes.Count == 1, token);
+        await WaitForCondition(() => Tree() is { IsLoaded: true } replacement && !ReferenceEquals(previous, replacement) && replacement.RootNodes.Count == 1 && Descendants(replacement).OfType<TreeViewItem>().Any(item => item.IsLoaded), token);
         Require(previous.ItemsSource is null && previous.GetBindingExpression(TreeView.SelectedItemProperty) is null && control.GetBindingExpression(IndustrialTreeDetails.SelectedItemProperty) is not null, "Old tree retained bindings or outer selection binding lost");
-        checks.Add("replacement templates detach old source and selection bindings");
+        Mark("replacement templates detach old source and selection bindings");
         tree = Tree()!; tree.Collapse(tree.RootNodes[0]); await Task.Delay(80, token);
         int before = expanded; typeof(IndustrialTreeDetails).GetMethod("OnApplyTemplate", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(control, null);
         tree.Expand(tree.RootNodes[0]); await WaitForCondition(() => expanded == before + 1, token);
-        checks.Add("same-template reapplication observes expansion exactly once");
+        Mark("same-template reapplication observes expansion exactly once");
         control.Template = (ControlTemplate)XamlReader.Load("""
             <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:c="using:WinUI.DFUI.Controls" TargetType="c:IndustrialTreeDetails"><TextBlock Text="No optional parts"/></ControlTemplate>
             """); control.ApplyTemplate(); Require(control.GetBindingExpression(IndustrialTreeDetails.ItemsSourceProperty) is not null, "Missing-part template lost source binding");
-        checks.Add("missing optional template parts remain safe");
-        control.Template = original; control.ApplyTemplate(); await WaitForCondition(() => Tree() is { IsLoaded: true } restored && restored.RootNodes.Count == 1, token);
-        checks.Add("restoring the default template preserves the hierarchy source");
+        Mark("missing optional template parts remain safe");
+        control.Template = original; control.ApplyTemplate(); await WaitForCondition(() => Tree() is { IsLoaded: true } restored && restored.RootNodes.Count == 1 && Descendants(restored).OfType<TreeViewItem>().Any(item => item.IsLoaded), token);
+        Mark("restoring the default template preserves the hierarchy source");
         foreach (var mode in new[] { DfuiThemeMode.Dark, DfuiThemeMode.Light })
         {
             _lifecycle.GetRequiredService<IDfuiThemeService>().SetTheme(mode);
             await WaitForCondition(() => control.ActualTheme == (mode == DfuiThemeMode.Dark ? ElementTheme.Dark : ElementTheme.Light), token);
             Require(BrushColor(control.Background, "tree") == BrushColor(DfuiThemeResources.GetBrush(control, "DfSurface"), "surface"), "Tree palette changed");
-            checks.Add(mode + " tree/details palette uses theme resources");
+            Mark(mode + " tree/details palette uses theme resources");
         }
         tree = Tree()!; tree.Collapse(tree.RootNodes[0]); await Task.Delay(80, token); before = expanded;
         control.IsEnabled = false; tree.Expand(tree.RootNodes[0]); await Task.Delay(80, token); Require(expanded == before, "Disabled composite forwarded expansion"); control.IsEnabled = true;
-        checks.Add("disabled composite stops forwarding consumer expansion requests");
+        Mark("disabled composite stops forwarding consumer expansion requests");
         root.Children.Remove(control); await WaitForCondition(() => !control.IsLoaded, token); await Task.Delay(100, token); root.Children.Add(control);
-        await WaitForCondition(() => control.IsLoaded && Tree() is { IsLoaded: true }, token);
+        await WaitForCondition(() => control.IsLoaded && Tree() is { IsLoaded: true } reloaded && Descendants(reloaded).OfType<TreeViewItem>().Any(item => item.IsLoaded), token);
         tree = Tree()!; tree.Collapse(tree.RootNodes[0]); await Task.Delay(80, token); before = expanded; tree.Expand(tree.RootNodes[0]); await WaitForCondition(() => expanded == before + 1, token);
-        checks.Add("unload and reload restore a single expansion subscription");
+        Mark("unload and reload restore a single expansion subscription");
         return checks.ToArray();
     }
     [Microsoft.UI.Xaml.Data.Bindable]
