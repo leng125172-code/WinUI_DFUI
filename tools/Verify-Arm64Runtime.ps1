@@ -1,8 +1,10 @@
-[CmdletBinding()]
+[CmdletBinding(DefaultParameterSetName = 'Hosting')]
 param(
     [Parameter(Mandatory)][string]$ProbeDirectory,
     [Parameter(Mandatory)][string]$OutputDirectory,
-    [Parameter(Mandatory)][ValidateRange(1, [int]::MaxValue)][int]$MinimumExpectedTests
+    [Parameter(Mandatory, ParameterSetName = 'Hosting')]
+    [ValidateRange(1, [int]::MaxValue)][int]$MinimumExpectedTests,
+    [Parameter(Mandatory, ParameterSetName = 'Desktop')][switch]$Desktop
 )
 
 $ErrorActionPreference = 'Stop'
@@ -28,7 +30,52 @@ function Assert-Arm64Image([string]$Path) {
     }
 }
 
+if (![System.Runtime.InteropServices.RuntimeInformation]::IsOSPlatform([System.Runtime.InteropServices.OSPlatform]::Windows) -or
+    [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture -ne [System.Runtime.InteropServices.Architecture]::Arm64) {
+    throw 'The native runtime checks require Windows ARM64.'
+}
+
 $root = (Resolve-Path -LiteralPath $ProbeDirectory).Path
+$output = [IO.Path]::GetFullPath($OutputDirectory)
+New-Item -ItemType Directory -Path $output -Force | Out-Null
+if ($Desktop) {
+    $demo = Join-Path $root 'arm64-demo/WinUI.DFUI.Demo.exe'
+    $winui = Join-Path $root 'arm64-demo/Microsoft.ui.xaml.dll'
+    $sqlite = Join-Path $root 'arm64-demo/e_sqlite3.dll'
+    $hashes = [ordered]@{}
+    foreach ($image in $demo, $winui, $sqlite) {
+        Assert-Arm64Image $image
+        $hashes[[IO.Path]::GetFileName($image)] = (Get-FileHash $image -Algorithm SHA256).Hash.ToLowerInvariant()
+    }
+    Add-Type -AssemblyName System.Windows.Forms
+    $session = (Get-Process -Id $PID).SessionId
+    $screen = [Windows.Forms.Screen]::PrimaryScreen
+    [ordered]@{
+        platform = 'Windows ARM64'
+        sessionId = $session
+        userInteractive = [Environment]::UserInteractive
+        screenWidth = $screen.Bounds.Width
+        screenHeight = $screen.Bounds.Height
+        arm64ImageSha256 = $hashes
+    } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $output 'environment.json') -Encoding utf8
+    if ($session -eq 0 -or ![Environment]::UserInteractive -or $null -eq $screen) {
+        throw 'Native WinUI verification requires an interactive Windows desktop.'
+    }
+
+    $env:DOTNET_ROOT_ARM64 = Split-Path -Parent (Get-Command dotnet.exe -CommandType Application).Source
+    $env:DfuiStorage__DataDirectory = Join-Path $output 'dfui-data'
+    & (Join-Path $PSScriptRoot 'Verify-Demo.ps1') `
+        -DemoPath $demo -OutputDirectory $output -VerifyPersistedStartup -VerifySingleInstance `
+        -VerifySecondaryWindow -VerifySettingsAccessibility -VerifyFrameNavigation
+    $desktopReport = Get-Content -LiteralPath (Join-Path $output 'verification.json') -Raw | ConvertFrom-Json
+    if ($desktopReport.error -or $desktopReport.demoExitCode -ne 0 -or
+        $desktopReport.checks.name -notcontains 'clean application shutdown') {
+        throw 'Expected a verified native ARM64 desktop launch, interaction, and shutdown.'
+    }
+    Write-Output "PASS native ARM64 WinUI desktop with $($desktopReport.checks.Count) checks"
+    return
+}
+
 $hosting = Join-Path $root 'arm64-hosting/WinUI.DFUI.HostingTests.exe'
 $plainDriver = Join-Path $root 'arm64-hosting/e_sqlite3.dll'
 $sqlCipher = Join-Path $root 'arm64-sqlcipher/WinUI.DFUI.SqlCipherSmoke.exe'
@@ -36,13 +83,6 @@ $encryptedDriver = Join-Path $root 'arm64-sqlcipher/e_sqlcipher.dll'
 foreach ($image in $hosting, $plainDriver, $sqlCipher, $encryptedDriver) {
     Assert-Arm64Image $image
 }
-if (![System.Runtime.InteropServices.RuntimeInformation]::IsOSPlatform([System.Runtime.InteropServices.OSPlatform]::Windows) -or
-    [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture -ne [System.Runtime.InteropServices.Architecture]::Arm64) {
-    throw 'The native runtime checks require Windows ARM64.'
-}
-
-$output = [IO.Path]::GetFullPath($OutputDirectory)
-New-Item -ItemType Directory -Path $output -Force | Out-Null
 $sqlLog = Join-Path $output 'sqlcipher.log'
 $sqlError = Join-Path $output 'sqlcipher.stderr.log'
 $sqlProcess = Start-Process -FilePath $sqlCipher -ArgumentList '--require-native-arm64' -Wait -PassThru -NoNewWindow `

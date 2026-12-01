@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       verify_native_arm64:
-        description: Run the native Windows ARM64 hosting and SQLCipher checks
+        description: Run the native Windows ARM64 hosting, SQLCipher, and WinUI desktop checks
         type: boolean
         default: false
 
@@ -80,6 +80,7 @@ jobs:
           path: |
             artifacts/arm64-hosting/
             artifacts/arm64-sqlcipher/
+            artifacts/arm64-demo/
           if-no-files-found: error
 
   test-native-arm64:
@@ -105,8 +106,22 @@ jobs:
           -ProbeDirectory artifacts/arm64-probes
           -OutputDirectory artifacts/arm64-runtime-results
           -MinimumExpectedTests $env:DFUI_MINIMUM_HOSTING_TESTS
+      - name: Verify native ARM64 WinUI desktop
+        shell: powershell
+        run: >-
+          ./tools/Verify-Arm64Runtime.ps1
+          -Desktop
+          -ProbeDirectory artifacts/arm64-probes
+          -OutputDirectory artifacts/arm64-desktop-results
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: windows-arm64-runtime-results
           path: artifacts/arm64-runtime-results/*
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: windows-arm64-desktop-results
+          path: |
+            artifacts/arm64-desktop-results/*.json
+            artifacts/arm64-desktop-results/*.png
