@@ -20,6 +20,7 @@ internal static class WorkbenchRoutes
     public const string Navigation = nameof(Navigation);
     public const string Pagination = nameof(Pagination);
     public const string DataList = nameof(DataList);
+    public const string Trends = "trends-gallery";
     public const string Alarms = "alarms-gallery";
     public const string Logs = "logs-gallery";
     public const string Table = "table-gallery";

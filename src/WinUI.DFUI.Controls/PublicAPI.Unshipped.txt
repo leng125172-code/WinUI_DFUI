@@ -348,3 +348,41 @@ WinUI.DFUI.Controls.IndustrialAlarmList.AcknowledgeLabel.get -> string!
 static readonly WinUI.DFUI.Controls.IndustrialAlarmList.AcknowledgeLabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
 WinUI.DFUI.Controls.IndustrialAlarmList.DetailText.get -> string!
 static readonly WinUI.DFUI.Controls.IndustrialAlarmList.DetailTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+
+WinUI.DFUI.Controls.IndustrialTrendView
+WinUI.DFUI.Controls.IndustrialTrendView.IndustrialTrendView() -> void
+override WinUI.DFUI.Controls.IndustrialTrendView.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialTrendView.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+WinUI.DFUI.Controls.IndustrialTrendView.Snapshot.get -> WinUI.DFUI.Trends.DfuiTrendSnapshot?
+WinUI.DFUI.Controls.IndustrialTrendView.Snapshot.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTrendView.SnapshotProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTrendView.SelectedPoint.get -> WinUI.DFUI.Trends.DfuiTrendPoint?
+WinUI.DFUI.Controls.IndustrialTrendView.SelectedPoint.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTrendView.SelectedPointProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTrendView.MaximumPlotPoints.get -> int
+WinUI.DFUI.Controls.IndustrialTrendView.MaximumPlotPoints.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTrendView.MaximumPlotPointsProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTrendView.PlotBrush.get -> Microsoft.UI.Xaml.Media.Brush?
+WinUI.DFUI.Controls.IndustrialTrendView.PlotBrush.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTrendView.PlotBrushProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTrendView.Header.get -> object?
+WinUI.DFUI.Controls.IndustrialTrendView.Header.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTrendView.HeaderProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTrendView.Footer.get -> object?
+WinUI.DFUI.Controls.IndustrialTrendView.Footer.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTrendView.FooterProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTrendView.State.get -> WinUI.DFUI.Controls.IndustrialViewState
+WinUI.DFUI.Controls.IndustrialTrendView.State.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTrendView.StateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTrendView.Description.get -> string!
+WinUI.DFUI.Controls.IndustrialTrendView.Description.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTrendView.DescriptionProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTrendView.RetryCommand.get -> System.Windows.Input.ICommand?
+WinUI.DFUI.Controls.IndustrialTrendView.RetryCommand.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTrendView.RetryCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTrendView.DataPoints.get -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Trends.DfuiTrendPoint!>!
+static readonly WinUI.DFUI.Controls.IndustrialTrendView.DataPointsProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTrendView.SummaryText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialTrendView.SummaryTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTrendView.SelectionText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialTrendView.SelectionTextProperty -> Microsoft.UI.Xaml.DependencyProperty!

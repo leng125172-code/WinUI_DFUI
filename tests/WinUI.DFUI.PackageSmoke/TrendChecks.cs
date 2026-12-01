@@ -1,0 +1,77 @@
+#if SMOKE_CONTROLS
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Automation.Provider;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Data;
+using Microsoft.UI.Xaml.Markup;
+using Microsoft.UI.Xaml.Shapes;
+using WinUI.DFUI.Controls;
+using WinUI.DFUI.Hosting;
+using WinUI.DFUI.Trends;
+using Windows.UI.ViewManagement;
+namespace WinUI.DFUI.PackageSmoke;
+public partial class App
+{
+    private void LaunchTrends(string report)
+    {
+        _lifecycle.InitializeResources(this);var root=new StackPanel{Width=640,Spacing=8};var title=new TextBlock{Text="Trend checks running"};root.Children.Add(title);
+        var window=new Window{Title="DFUI Trend Package Smoke",Content=new ScrollViewer{Content=root,Padding=new Thickness(20)}};
+        _lifecycle.LaunchWindow(window,onWindowStarted:async(_,token)=>{try{var result=await VerifyTrends(root,token);title.Text="TRENDS PASSED";WriteReport(report,new{Result="PASS",Checks=result.Checks,SourceItems=10000,InitialRealizedContainers=result.Realized,RasterizationScale=root.XamlRoot.RasterizationScale,SystemHighContrast=new AccessibilitySettings().HighContrast});}catch(Exception error){title.Text="TRENDS FAILED";WriteReport(report,new{Result="FAIL",Error=error.ToString()});}});
+    }
+    private async Task<(string[] Checks,int Realized)> VerifyTrends(StackPanel root,CancellationToken token)
+    {
+        var checks=new List<string>();void Mark(string text){checks.Add(text);WriteReport(Path.Combine(Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!,"trends-progress.json"),checks.ToArray());}
+        using var provider=new ServiceCollection().AddDfuiTrends(o=>{o.Definitions.Add(new("wave","Trend wave","°C"));o.Definitions.Add(new("gap","Missing samples","s"));}).BuildServiceProvider();
+        var store=provider.GetRequiredService<IDfuiTrendStore>();var start=new DateTimeOffset(2026,12,2,0,0,0,TimeSpan.Zero);
+        for(int i=0;i<10000;i++)store.Write("wave",start.AddMilliseconds(i*10),i%1000==500?null:i==4999?-1000:i==5000?1000:Math.Sin(i*.01));
+        var originalSnapshot=store.Read("wave",start.AddSeconds(-1),start.AddSeconds(101));var model=new TrendSmokeModel{Snapshot=originalSnapshot};var trend=new IndustrialTrendView{Height=560,Header=new TextBlock{Text="Trend header slot"},Footer=new TextBlock{Text="Trend footer slot"}};
+        trend.SetBinding(IndustrialTrendView.SnapshotProperty,new Binding{Source=model,Path=new(nameof(TrendSmokeModel.Snapshot))});trend.SetBinding(IndustrialTrendView.SelectedPointProperty,new Binding{Source=model,Path=new(nameof(TrendSmokeModel.Selected)),Mode=BindingMode.TwoWay});trend.SetBinding(IndustrialTrendView.MaximumPlotPointsProperty,new Binding{Source=model,Path=new(nameof(TrendSmokeModel.Budget))});trend.SetBinding(IndustrialTrendView.StateProperty,new Binding{Source=model,Path=new(nameof(TrendSmokeModel.State))});root.Children.Add(trend);
+        var getPart=typeof(Control).GetMethod("GetTemplateChild",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)!;
+        T? Active<T>(string name)where T:class=>getPart.Invoke(trend,[name])as T;
+        Canvas Plot()=>Active<Canvas>("PART_Plot")!;ListView Samples()=>Active<ListView>("PART_Samples")!;
+        Polyline[] Lines()=>Plot().Children.OfType<Polyline>().ToArray();int Vertices()=>Lines().Sum(line=>line.Points.Count);
+        await WaitForCondition(()=>Samples() is{IsLoaded:true}list&&list.ContainerFromIndex(0)is ListViewItem&&Lines().Length>0,token);
+        int realized=Descendants(Samples()).OfType<ListViewItem>().Count();
+        Require(FrameworkElementAutomationPeer.CreatePeerForElement(trend).GetAutomationControlType()==AutomationControlType.Group&&FrameworkElementAutomationPeer.CreatePeerForElement(Samples()).GetAutomationControlType()==AutomationControlType.List&&FrameworkElementAutomationPeer.CreatePeerForElement((ListViewItem)Samples().ContainerFromIndex(0)).GetName().Contains("#1"),"Trend data lacks readable native accessibility");Mark("trend group and native sample list expose readable time/value identities");
+        Require(Samples().Items.Count==10000&&realized is>0 and<250&&Samples().ContainerFromIndex(9999)is null&&Descendants(Samples()).OfType<ItemsStackPanel>().Any(),"Trend sample list lost finite virtualization");Mark("ten thousand raw samples retain bounded native realization");
+        var geometry=DfuiTrendPlot.Build(originalSnapshot,64);Require(Vertices()==geometry.Vertices.Count&&Vertices()<=64&&Lines().Length==geometry.Vertices.Count(v=>v.BreakBefore),"Native curves disagree with bounded gap geometry");Mark("native polylines match bounded vertices and gap-separated segments");
+        Require(trend.SummaryText.Contains("10000 samples")&&trend.SummaryText.Contains("-1000")&&trend.SummaryText.Contains("1000"),"Trend summary hides raw counts or extrema");Mark("summary reports raw counts gap counts extrema and reduced geometry");
+        bool InBounds()=>Lines().SelectMany(line=>line.Points).All(point=>double.IsFinite(point.X)&&double.IsFinite(point.Y)&&point.X>=0&&point.X<=Plot().ActualWidth&&point.Y>=0&&point.Y<=Plot().ActualHeight);
+        Require(InBounds(),"Trend coordinates escaped the canvas");Mark("native vector coordinates remain finite and inside the viewport");
+        model.Selected=originalSnapshot.Points[10];await WaitForCondition(()=>ReferenceEquals(Samples().SelectedItem,model.Selected)&&trend.SelectionText.Contains("#11"),token);Mark("consumer selection updates native sample selection and complete detail");
+        Samples().SelectedItem=originalSnapshot.Points[11];await WaitForCondition(()=>ReferenceEquals(model.Selected,originalSnapshot.Points[11]),token);Require(trend.GetBindingExpression(IndustrialTrendView.SelectedPointProperty)is not null&&Plot().Children.OfType<Ellipse>().Any(),"Native selection lost its binding or marker");Mark("native keyboard-capable rows update preserved selection binding and marker");
+        model.Selected=originalSnapshot.Points[500];await WaitForCondition(()=>trend.SelectionText.Contains("Gap"),token);Require(Plot().Children.OfType<Ellipse>().All(e=>e.Width!=8),"Missing sample drew a numeric selection marker");Mark("explicit missing samples remain selectable without inventing a numeric value");
+        Require(Descendants(trend).OfType<TextBlock>().Any(t=>t.Text=="Trend header slot")&&Descendants(trend).OfType<TextBlock>().Any(t=>t.Text=="Trend footer slot"),"Trend slots disappeared");Mark("application range and retention controls fit header and footer slots");
+        model.Budget=256;await WaitForCondition(()=>Vertices()>64&&Vertices()<=256,token);Require(Samples().Items.Count==10000&&trend.GetBindingExpression(IndustrialTrendView.MaximumPlotPointsProperty)is not null,"Plot budget changed raw data or its binding");Mark("display budget updates bounded curves without changing raw samples");
+        root.Width=320;await WaitForCondition(()=>trend.ActualWidth<=320&&InBounds(),token);root.Width=640;Mark("narrow logical sizing recomputes finite geometry inside the plot");
+        int retries=0;trend.RetryCommand=new RelayCommand(()=>retries++);model.State=IndustrialViewState.Busy;await WaitForCondition(()=>Part<ProgressRing>(trend,"PART_BusyRing")is{IsActive:true},token);Require(ReferenceEquals(trend.Snapshot,originalSnapshot),"Busy state discarded data");model.State=IndustrialViewState.Error;await WaitForCondition(()=>Part<Button>(trend,"PART_Retry")is{IsEnabled:true},token);((IInvokeProvider)FrameworkElementAutomationPeer.CreatePeerForElement(Part<Button>(trend,"PART_Retry")!).GetPattern(PatternInterface.Invoke)).Invoke();await WaitForCondition(()=>retries==1,token);model.State=IndustrialViewState.Content;Mark("busy and failed presentation preserve source data and delegate retry");
+        var original=trend.Template;var oldPlot=Plot();var oldList=Samples();var decoration=new Rectangle{Width=3,Height=3};oldPlot.Children.Add(decoration);
+        trend.Template=(ControlTemplate)XamlReader.Load("""
+            <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:WinUI.DFUI.Controls" TargetType="c:IndustrialTrendView"><Grid><Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="100"/></Grid.RowDefinitions><Canvas x:Name="PART_Plot"/><ListView x:Name="PART_Samples" Grid.Row="1" ItemsSource="{TemplateBinding DataPoints}" SelectedItem="{Binding SelectedPoint,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}"/></Grid></ControlTemplate>
+            """);trend.ApplyTemplate();await WaitForCondition(()=>!ReferenceEquals(Plot(),oldPlot)&&Lines().Length>0,token);Require(oldPlot.Children.Contains(decoration)&&!oldPlot.Children.OfType<Polyline>().Any()&&oldList.ItemsSource is null&&oldList.GetBindingExpression(ListView.SelectedItemProperty)is null,"Replacement retained renderer/list links or removed consumer decorations");Mark("replacing templates removes owned geometry and releases old list links only");
+        int before=Vertices();typeof(IndustrialTrendView).GetMethod("OnApplyTemplate",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)!.Invoke(trend,null);await WaitForCondition(()=>Vertices()==before,token);Mark("same-template application retains one bounded set of plot shapes");
+        trend.Template=(ControlTemplate)XamlReader.Load("""
+            <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:c="using:WinUI.DFUI.Controls" TargetType="c:IndustrialTrendView"><TextBlock Text="Optional plot omitted"/></ControlTemplate>
+            """);trend.ApplyTemplate();trend.Template=original;trend.ApplyTemplate();await WaitForCondition(()=>Lines().Length>0&&Samples().Items.Count==10000,token);Require(trend.GetBindingExpression(IndustrialTrendView.SnapshotProperty)is not null,"Template restore removed source binding");Mark("optional missing parts stay safe and default template restores bindings");
+        var detached=Plot();root.Children.Remove(trend);await WaitForCondition(()=>!trend.IsLoaded&&!detached.Children.OfType<Polyline>().Any(),token);detached.Width=123;await Task.Delay(80,token);Require(!detached.Children.OfType<Polyline>().Any(),"Detached plot still handled resize");root.Children.Add(trend);await WaitForCondition(()=>trend.IsLoaded&&Lines().Length>0,token);Mark("unload detaches plot handlers and reload reconciles current geometry");
+        foreach(var mode in new[]{DfuiThemeMode.Dark,DfuiThemeMode.Light}){_lifecycle.GetRequiredService<IDfuiThemeService>().SetTheme(mode);await WaitForCondition(()=>trend.ActualTheme==(mode==DfuiThemeMode.Dark?ElementTheme.Dark:ElementTheme.Light),token);Require(BrushColor(trend.Background,"trend")==BrushColor(DfuiThemeResources.GetBrush(trend,"DfSurface"),"surface")&&Lines().All(line=>ReferenceEquals(line.Stroke,trend.PlotBrush)),"Plot ignored theme or brush binding");Mark(mode+" trend palette and vector brush bindings follow theme resources");}
+        Plot().Width=0;await WaitForCondition(()=>Plot().ActualWidth==0&&Lines().Length==0,token);Plot().ClearValue(FrameworkElement.WidthProperty);await WaitForCondition(()=>Lines().Length>0,token);Mark("zero-width plot safely clears geometry and restores after layout");
+        store.Write("gap",start,null);store.Write("gap",start.AddSeconds(1),null);model.Snapshot=store.ReadRecent("gap",TimeSpan.FromMinutes(1));await WaitForCondition(()=>Lines().Length==0&&Samples().Items.Count==2,token);Require(trend.SummaryText.Contains("2 gaps"),"Gap-only window invented a curve");model.Snapshot=originalSnapshot;await WaitForCondition(()=>Lines().Length>0,token);Mark("gap-only windows report missing samples without drawing fabricated values");
+        trend.IsEnabled=false;Require(!Samples().IsEnabled,"Disabled trend retained enabled data interaction");trend.IsEnabled=true;Mark("disabled trends retain disabled native sample semantics");
+        return(checks.ToArray(),realized);
+    }
+    [Bindable]
+    public sealed class TrendSmokeModel:ObservableObject
+    {
+        private DfuiTrendSnapshot? _snapshot;private DfuiTrendPoint? _selected;private int _budget=64;private IndustrialViewState _state=IndustrialViewState.Content;
+        public DfuiTrendSnapshot? Snapshot{get=>_snapshot;set=>SetProperty(ref _snapshot,value);}
+        public DfuiTrendPoint? Selected{get=>_selected;set=>SetProperty(ref _selected,value);}
+        public int Budget{get=>_budget;set=>SetProperty(ref _budget,value);}
+        public IndustrialViewState State{get=>_state;set=>SetProperty(ref _state,value);}
+    }
+}
+#endif

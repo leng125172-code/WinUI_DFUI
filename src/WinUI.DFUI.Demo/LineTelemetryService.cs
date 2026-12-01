@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Storage;
 using WinUI.DFUI.Messaging;
+using WinUI.DFUI.Trends;
 
 namespace WinUI.DFUI.Demo;
 
@@ -16,6 +17,7 @@ public sealed class LineTelemetryService(
     IDfuiDispatcher dispatcher,
     IDfuiMessageBus messages,
     IDfuiTelemetryStore telemetryStore,
+    IDfuiTrendStore trends,
     ILogger<LineTelemetryService> logger) : BackgroundService
 {
     private long _heartbeatCount;
@@ -59,6 +61,10 @@ public sealed class LineTelemetryService(
         // Non-blocking enqueue to WAL batched SQLite background writer (zero UI stutter)
         telemetryStore.EnqueueTelemetry("ST-02", "cycle_time", cycleSeconds, "s", "Running");
         telemetryStore.EnqueueTelemetry("ST-05", "air_pressure", airPressure, "MPa", airPressure > 0.65 ? "Fault" : "Attention");
+
+        var timestamp = DateTimeOffset.UtcNow;
+        trends.Write("cycle", timestamp, cycleSeconds);
+        trends.Write("pressure", timestamp, airPressure);
 
         if (!dispatcher.IsAttached || token.IsCancellationRequested)
             return;

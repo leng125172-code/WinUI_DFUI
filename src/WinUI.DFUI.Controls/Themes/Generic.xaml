@@ -4,6 +4,23 @@
     xmlns:controls="using:WinUI.DFUI.Controls">
     <controls:OptionalVisibilityConverter x:Key="DfOptionalVisibility" />
 
+    <Style TargetType="controls:IndustrialTrendView">
+        <Setter Property="Background" Value="{ThemeResource DfSurface}"/><Setter Property="Foreground" Value="{ThemeResource DfInk}"/><Setter Property="BorderBrush" Value="{ThemeResource DfLine}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="PlotBrush" Value="{ThemeResource DfAccent}"/><Setter Property="FontFamily" Value="{ThemeResource DfUiFont}"/><Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="controls:IndustrialTrendView"><Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"><Grid RowSpacing="6"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <ContentPresenter Content="{TemplateBinding Header}"/>
+            <controls:IndustrialStateView x:Name="PART_State" Grid.Row="1" State="{TemplateBinding State}" Description="{TemplateBinding Description}" RetryCommand="{TemplateBinding RetryCommand}" Padding="8" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                <Grid RowSpacing="6"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="100"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <TextBlock Text="{TemplateBinding SummaryText}" FontFamily="{TemplateBinding FontFamily}" Foreground="{TemplateBinding Foreground}" TextWrapping="Wrap" AutomationProperties.AutomationId="TrendSummary"/>
+                    <Border Grid.Row="1" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="0,0,1,1" Background="Transparent"><Canvas x:Name="PART_Plot" MinHeight="80" Background="Transparent" AutomationProperties.AutomationId="TrendPlot" AutomationProperties.Name="Trend plot"/></Border>
+                    <Grid Grid.Row="2"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="{Binding Snapshot.From,RelativeSource={RelativeSource TemplatedParent}}" TextTrimming="CharacterEllipsis" FontFamily="{ThemeResource DfMetadataFont}"/><TextBlock Grid.Column="1" Text="{Binding Snapshot.To,RelativeSource={RelativeSource TemplatedParent}}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" FontFamily="{ThemeResource DfMetadataFont}"/></Grid>
+                    <ListView x:Name="PART_Samples" Grid.Row="3" ItemsSource="{TemplateBinding DataPoints}" SelectedItem="{Binding SelectedPoint,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}" SelectionMode="Single" HorizontalContentAlignment="Stretch" AutomationProperties.AutomationId="TrendSamples"><ListView.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" FontFamily="{ThemeResource DfUiFont}"/></DataTemplate></ListView.ItemTemplate></ListView>
+                    <TextBox Grid.Row="4" Text="{TemplateBinding SelectionText}" IsReadOnly="True" TextWrapping="Wrap" Style="{StaticResource DfTextBox}" AutomationProperties.AutomationId="TrendSelection"/>
+                </Grid>
+            </controls:IndustrialStateView>
+            <ContentPresenter Grid.Row="2" Content="{TemplateBinding Footer}"/>
+        </Grid></Border></ControlTemplate></Setter.Value></Setter>
+    </Style>
+
     <DataTemplate x:Key="DfLogEntryTemplate"><StackPanel Spacing="2" Padding="8,5">
         <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="{Binding Timestamp}" TextTrimming="CharacterEllipsis" FontFamily="{ThemeResource DfMetadataFont}"/><TextBlock Grid.Column="1" Text="{Binding Level}" FontWeight="SemiBold"/></Grid><TextBlock Text="{Binding Category}" TextTrimming="CharacterEllipsis"/>
         <TextBlock Text="{Binding Message}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" FontFamily="{ThemeResource DfUiFont}"/>

@@ -251,3 +251,52 @@ WinUI.DFUI.Alarms.IDfuiAlarmService.SetActive(string! key, bool active, long sou
 WinUI.DFUI.Alarms.IDfuiAlarmService.Acknowledge(System.Guid occurrenceId, string! actor) -> WinUI.DFUI.Alarms.DfuiAlarmAcknowledgeStatus
 WinUI.DFUI.Alarms.IDfuiAlarmService.Read() -> WinUI.DFUI.Alarms.DfuiAlarmSnapshot!
 static WinUI.DFUI.Alarms.DfuiAlarmRegistration.AddDfuiAlarms(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<WinUI.DFUI.Alarms.DfuiAlarmOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+
+WinUI.DFUI.Trends.DfuiTrendWriteStatus
+WinUI.DFUI.Trends.DfuiTrendDefinition
+WinUI.DFUI.Trends.DfuiTrendPoint
+WinUI.DFUI.Trends.DfuiTrendSnapshot
+WinUI.DFUI.Trends.DfuiTrendOptions
+WinUI.DFUI.Trends.IDfuiTrendStore
+WinUI.DFUI.Trends.DfuiTrendRegistration
+WinUI.DFUI.Trends.DfuiTrendVertex
+WinUI.DFUI.Trends.DfuiTrendPlot
+WinUI.DFUI.Trends.DfuiTrendWriteStatus.Accepted = 0 -> WinUI.DFUI.Trends.DfuiTrendWriteStatus
+WinUI.DFUI.Trends.DfuiTrendWriteStatus.Stale = 1 -> WinUI.DFUI.Trends.DfuiTrendWriteStatus
+WinUI.DFUI.Trends.DfuiTrendWriteStatus.UnknownSeries = 2 -> WinUI.DFUI.Trends.DfuiTrendWriteStatus
+WinUI.DFUI.Trends.DfuiTrendDefinition.DfuiTrendDefinition(string! key, string! title, string! unit) -> void
+WinUI.DFUI.Trends.DfuiTrendOptions.DfuiTrendOptions() -> void
+WinUI.DFUI.Trends.DfuiTrendDefinition.Key.get -> string!
+WinUI.DFUI.Trends.DfuiTrendDefinition.Title.get -> string!
+WinUI.DFUI.Trends.DfuiTrendDefinition.Unit.get -> string!
+WinUI.DFUI.Trends.DfuiTrendPoint.Sequence.get -> long
+WinUI.DFUI.Trends.DfuiTrendPoint.Timestamp.get -> System.DateTimeOffset
+WinUI.DFUI.Trends.DfuiTrendPoint.Value.get -> double?
+WinUI.DFUI.Trends.DfuiTrendSnapshot.Definition.get -> WinUI.DFUI.Trends.DfuiTrendDefinition!
+WinUI.DFUI.Trends.DfuiTrendSnapshot.Revision.get -> long
+WinUI.DFUI.Trends.DfuiTrendSnapshot.EvictedCount.get -> long
+WinUI.DFUI.Trends.DfuiTrendSnapshot.RetainedCount.get -> int
+WinUI.DFUI.Trends.DfuiTrendSnapshot.From.get -> System.DateTimeOffset
+WinUI.DFUI.Trends.DfuiTrendSnapshot.To.get -> System.DateTimeOffset
+WinUI.DFUI.Trends.DfuiTrendSnapshot.Points.get -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Trends.DfuiTrendPoint!>!
+WinUI.DFUI.Trends.DfuiTrendOptions.CapacityPerSeries.get -> int
+WinUI.DFUI.Trends.DfuiTrendOptions.CapacityPerSeries.set -> void
+WinUI.DFUI.Trends.DfuiTrendOptions.Retention.get -> System.TimeSpan
+WinUI.DFUI.Trends.DfuiTrendOptions.Retention.set -> void
+WinUI.DFUI.Trends.DfuiTrendOptions.Definitions.get -> System.Collections.Generic.IList<WinUI.DFUI.Trends.DfuiTrendDefinition!>!
+WinUI.DFUI.Trends.DfuiTrendVertex.Point.get -> WinUI.DFUI.Trends.DfuiTrendPoint!
+WinUI.DFUI.Trends.DfuiTrendVertex.X.get -> double
+WinUI.DFUI.Trends.DfuiTrendVertex.Y.get -> double
+WinUI.DFUI.Trends.DfuiTrendVertex.BreakBefore.get -> bool
+WinUI.DFUI.Trends.DfuiTrendPlot.Vertices.get -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Trends.DfuiTrendVertex!>!
+WinUI.DFUI.Trends.DfuiTrendPlot.Minimum.get -> double?
+WinUI.DFUI.Trends.DfuiTrendPlot.Maximum.get -> double?
+WinUI.DFUI.Trends.DfuiTrendPlot.GapCount.get -> int
+WinUI.DFUI.Trends.DfuiTrendPlot.ValidPointCount.get -> int
+WinUI.DFUI.Trends.DfuiTrendPlot.OmittedValueCount.get -> int
+override WinUI.DFUI.Trends.DfuiTrendPoint.ToString() -> string!
+WinUI.DFUI.Trends.IDfuiTrendStore.Write(string! key, System.DateTimeOffset timestamp, double? value) -> WinUI.DFUI.Trends.DfuiTrendWriteStatus
+WinUI.DFUI.Trends.IDfuiTrendStore.Read(string! key, System.DateTimeOffset from, System.DateTimeOffset to) -> WinUI.DFUI.Trends.DfuiTrendSnapshot!
+WinUI.DFUI.Trends.IDfuiTrendStore.ReadRecent(string! key, System.TimeSpan window) -> WinUI.DFUI.Trends.DfuiTrendSnapshot!
+static WinUI.DFUI.Trends.DfuiTrendRegistration.AddDfuiTrends(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<WinUI.DFUI.Trends.DfuiTrendOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static WinUI.DFUI.Trends.DfuiTrendPlot.Build(WinUI.DFUI.Trends.DfuiTrendSnapshot! snapshot, int maximumPoints = 1024) -> WinUI.DFUI.Trends.DfuiTrendPlot!

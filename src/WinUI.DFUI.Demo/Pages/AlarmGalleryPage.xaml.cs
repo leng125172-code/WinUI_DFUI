@@ -33,6 +33,7 @@ public sealed partial class AlarmGalleryPage : Page, IWorkbenchPage, IDfuiNaviga
     public void OnNavigatedTo(DfuiNavigationContext context) { _navigation = context.Navigation; BackButton.IsEnabled = _navigation.CanGoBack; }
     public void OnNavigatedFrom(DfuiNavigationContext context) { _navigation = null; _timer.Stop(); }
     public IndustrialViewState ToState(bool hasRows) => hasRows ? IndustrialViewState.Content : IndustrialViewState.Empty;
+    private void OnTrends(object sender, RoutedEventArgs args) => _ = _navigation?.NavigateAsync(WorkbenchRoutes.Trends);
     private void OnBack(object sender, RoutedEventArgs args) => _navigation?.GoBack();
     private bool CanAcknowledge(DfuiAlarmOccurrence? entry) => entry is { IsAcknowledged: false } && _auth.IsAuthenticated && !_auth.IsLocked && _auth.CurrentSession is not null;
     private void Acknowledge(DfuiAlarmOccurrence? entry)

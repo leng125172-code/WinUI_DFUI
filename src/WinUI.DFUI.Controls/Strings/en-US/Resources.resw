@@ -201,4 +201,6 @@
 <data name="DataTableName" xml:space="preserve"><value>Data table</value></data>
   <data name="LogCopy" xml:space="preserve"><value>Copy selected log</value></data>
   <data name="AlarmAcknowledge" xml:space="preserve"><value>Acknowledge selected alarm</value></data>
+  <data name="TrendEmpty" xml:space="preserve"><value>No trend samples</value></data>
+  <data name="TrendName" xml:space="preserve"><value>Trend viewer</value></data>
 </root>

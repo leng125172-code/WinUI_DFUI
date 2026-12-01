@@ -15,6 +15,8 @@ using WinUI.DFUI.Logging;
 using WinUI.DFUI.Demo.Logging;
 using WinUI.DFUI.Alarms;
 using WinUI.DFUI.Demo.Alarms;
+using WinUI.DFUI.Trends;
+using WinUI.DFUI.Demo.Trends;
 
 namespace WinUI.DFUI.Demo;
 
@@ -25,6 +27,8 @@ public sealed class WorkbenchModule : IDfuiModule
     {
         services.AddDfuiControls();
         services.AddDfuiLogBuffer();
+        services.AddDfuiTrends(options => { options.Definitions.Add(new("wave","演示波形","°C")); options.Definitions.Add(new("cycle","实时节拍","s")); options.Definitions.Add(new("pressure","实时气压","MPa")); });
+        services.AddDfuiPage<TrendGalleryPage, TrendGalleryViewModel>(WorkbenchRoutes.Trends, ServiceLifetime.Singleton);
         services.AddDfuiAlarms(options => { options.Capacity = 64; for(int i=0;i<128;i++) options.Definitions.Add(new($"ALM-{i:0000}", $"设备告警 ALM-{i:0000}", "装配线 A", (DfuiAlarmSeverity)(i % 3))); });
         services.AddDfuiPage<AlarmGalleryPage, AlarmGalleryViewModel>(WorkbenchRoutes.Alarms, ServiceLifetime.Singleton);
         services.AddDfuiPage<LogGalleryPage, LogGalleryViewModel>(WorkbenchRoutes.Logs, ServiceLifetime.Singleton);
