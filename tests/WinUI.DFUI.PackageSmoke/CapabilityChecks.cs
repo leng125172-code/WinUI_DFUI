@@ -140,6 +140,22 @@ public partial class App
         await WaitForCondition(() => invokeCount == 1, token);
         Require(invoked?.ExecutionId == handle.ExecutionId, "Task activation reported another execution.");
         checks.Add("native task row activation reports the authoritative execution identity");
+        var detailTasks = new CapabilityCountingTasks(tasks);
+        var detailMessages = new CapabilityMessages();
+        var detail = new WinUI.DFUI.Demo.Pages.TaskDetailViewModel(detailTasks, detailMessages);
+        var detailContext = new DfuiNavigationContext("detail", handle.ExecutionId, "tasks", Microsoft.UI.Xaml.Navigation.NavigationMode.New, null!);
+        detail.Activate(detailContext);
+        Require(detail.Snapshot?.ExecutionId == handle.ExecutionId && detailMessages.ActiveScopes == 1, "Detail failed to observe the requested execution.");
+        detailTasks.MissingExecution = handle.ExecutionId;
+        await WaitForCondition(() => detail.Snapshot is null, token);
+        Require(detail.RecordVisibility == Visibility.Collapsed && !string.IsNullOrEmpty(detail.Availability), "Evicted detail retained executable actions.");
+        checks.Add("execution detail reconciles missing history without receiving events");
+        detail.Deactivate(detailContext);
+        int detailReads = detailTasks.Reads;
+        await Task.Delay(1200, token);
+        Require(detailMessages.ActiveScopes == 0 && detailTasks.Reads == detailReads && !handle.Snapshot.CancellationRequested,
+            "Leaving execution details leaked observation or canceled host work.");
+        checks.Add("execution detail deactivation releases message scope and reconciliation timer");
         _lifecycle.WindowManager.PrimaryWindow!.Activate();
         await WaitForCondition(() => Descendants(panel).OfType<Button>().Any(item => item.Name == "PART_Cancel"), token);
         var focusedCancel = Descendants(panel).OfType<Button>().First(item => item.Name == "PART_Cancel");
@@ -236,12 +252,13 @@ public partial class App
     private sealed class CapabilityCountingTasks(IDfuiTaskService inner) : IDfuiTaskService
     {
         public int Reads;
+        public Guid? MissingExecution;
         public long DroppedEvents => inner.DroppedEvents;
         public long FailedEvents => inner.FailedEvents;
         public bool Cancel(Guid id) => inner.Cancel(id);
         public DfuiTaskHandle Enqueue(string id) => inner.Enqueue(id);
         public DfuiTaskHandle Retry(Guid id) => inner.Retry(id);
-        public DfuiTaskSnapshot? GetSnapshot(Guid id) => inner.GetSnapshot(id);
+        public DfuiTaskSnapshot? GetSnapshot(Guid id) { Reads++; return id == MissingExecution ? null : inner.GetSnapshot(id); }
         public IReadOnlyList<DfuiTaskSnapshot> GetSnapshots() { Reads++; return inner.GetSnapshots(); }
     }
     private sealed class CapabilityMessages : IDfuiMessageBus

@@ -19,6 +19,9 @@
   <PropertyGroup Condition="'$(SmokeControls)' == 'true'">
     <DefineConstants>$(DefineConstants);SMOKE_CONTROLS</DefineConstants>
   </PropertyGroup>
+  <ItemGroup Condition="'$(SmokeControls)' == 'true'">
+    <Compile Include="../../src/WinUI.DFUI.Demo/Pages/TaskDetailViewModel.cs" Link="TaskDetailViewModel.cs" />
+  </ItemGroup>
   <PropertyGroup Condition="'$(SmokeNoto)' == 'true'">
     <DefineConstants>$(DefineConstants);SMOKE_NOTO</DefineConstants>
   </PropertyGroup>
