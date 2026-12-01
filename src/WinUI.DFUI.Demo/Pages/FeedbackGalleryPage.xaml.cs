@@ -1,11 +1,17 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using WinUI.DFUI.Controls;
+using WinUI.DFUI.Hosting;
 
 namespace WinUI.DFUI.Demo.Pages;
 
-public sealed partial class FeedbackGalleryPage : Page, IWorkbenchPage
+public sealed partial class FeedbackGalleryPage : Page, IWorkbenchPage, IDfuiNavigationAware
 {
+    private IDfuiNavigationService? _navigation;
+    public void OnNavigatedTo(DfuiNavigationContext context) => _navigation = context.Navigation;
+    public void OnNavigatedFrom(DfuiNavigationContext context) => _navigation = null;
+    private async void OnOpenPopups(object sender, RoutedEventArgs args)
+    { if (_navigation is { } navigation) await navigation.NavigateAsync(WorkbenchRoutes.Popups, options: new(SelectionKey: WorkbenchRoutes.Feedback)); }
     public FeedbackGalleryPage() => InitializeComponent();
     public void SetViewportWidth(double width) => GalleryWrap.Padding = IWorkbenchPage.PaddingFor(width);
     private void OnRestoreNotices(object sender, RoutedEventArgs args)

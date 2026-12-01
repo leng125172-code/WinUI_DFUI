@@ -347,6 +347,65 @@
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 
+    <!-- Opt-in popup presets preserve native focus, scrolling, command and dismissal templates. -->
+    <Style x:Key="DfContentDialog" TargetType="ContentDialog" BasedOn="{StaticResource DefaultContentDialogStyle}">
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="Background" Value="{ThemeResource DfSurface}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource DfLineStrong}" />
+    </Style>
+    <Style x:Key="DfFlyoutPresenter" TargetType="FlyoutPresenter" BasedOn="{StaticResource DefaultFlyoutPresenterStyle}">
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="Background" Value="{ThemeResource DfSurface}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource DfLineStrong}" />
+    </Style>
+    <Style x:Key="DfMenuFlyoutPresenter" TargetType="MenuFlyoutPresenter" BasedOn="{StaticResource DefaultMenuFlyoutPresenterStyle}">
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="Background" Value="{ThemeResource DfSurface}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource DfLineStrong}" />
+    </Style>
+    <Style x:Key="DfMenuFlyoutItem" TargetType="MenuFlyoutItem" BasedOn="{StaticResource DefaultMenuFlyoutItemStyle}">
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
+        <Setter Property="CornerRadius" Value="2" />
+    </Style>
+    <Style x:Key="DfMenuFlyoutSubItem" TargetType="MenuFlyoutSubItem" BasedOn="{StaticResource DefaultMenuFlyoutSubItemStyle}">
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
+        <Setter Property="CornerRadius" Value="2" />
+    </Style>
+    <Style x:Key="DfToggleMenuFlyoutItem" TargetType="ToggleMenuFlyoutItem" BasedOn="{StaticResource DefaultToggleMenuFlyoutItemStyle}">
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
+        <Setter Property="CornerRadius" Value="2" />
+    </Style>
+    <Style x:Key="DfToolTip" TargetType="ToolTip" BasedOn="{StaticResource DefaultToolTipStyle}">
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="Background" Value="{ThemeResource DfSurface}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource DfLineStrong}" />
+    </Style>
+    <Style x:Key="DfMenuFlyoutSeparator" TargetType="MenuFlyoutSeparator">
+        <Setter Property="Background" Value="{ThemeResource DfLine}" />
+        <Setter Property="Padding" Value="{StaticResource MenuFlyoutSeparatorThemePadding}" />
+    </Style>
+    <DataTemplate x:Key="DfContentDialogTitleTemplate">
+        <TextBlock Text="{Binding}" FontFamily="{ThemeResource DfUiFont}" FontSize="22" FontWeight="SemiBold" Foreground="{ThemeResource DfInk}" TextWrapping="Wrap" />
+    </DataTemplate>
+
     <!-- Feedback preserves native severity, progress ranges and accent state resources. -->
     <Style x:Key="DfInfoBar" TargetType="InfoBar">
         <Setter Property="controls:NativeFeedback.RefreshInfoBarTheme" Value="True" />

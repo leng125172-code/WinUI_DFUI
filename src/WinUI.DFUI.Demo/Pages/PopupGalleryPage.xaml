@@ -1,0 +1,50 @@
+<Page x:Class="WinUI.DFUI.Demo.Pages.PopupGalleryPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:WinUI.DFUI.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled" AutomationProperties.AutomationId="PopupGalleryScroll">
+        <StackPanel x:Name="GalleryWrap" Padding="28,22,28,26" Spacing="16">
+            <controls:IndustrialSectionHeader Title="弹层与对话框" Code="POPUPS" Subtitle="原生焦点、键盘、关闭和命令行为。" TitleAutomationId="PopupGalleryTitle" />
+            <Button x:Name="BackButton" Content="返回反馈与状态" Click="OnBack" HorizontalAlignment="Left" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="PopupGalleryBack" />
+            <TextBlock Text="对话框" Style="{StaticResource DfSectionText}" />
+            <TextBlock Text="输入工位编号后允许保存；Escape 取消并返回原入口。" TextWrapping="Wrap" Style="{StaticResource DfBody}" />
+            <Button x:Name="DialogButton" Content="打开对话框" Click="OnDialog" HorizontalAlignment="Left" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="PopupOpenDialog" />
+            <TextBlock Text="内容浮层" Style="{StaticResource DfSectionText}" />
+            <Button x:Name="FlyoutButton" Content="编辑工位备注" HorizontalAlignment="Left" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="PopupOpenFlyout">
+                <Button.Flyout>
+                    <Flyout x:Name="EditorFlyout" FlyoutPresenterStyle="{StaticResource DfFlyoutPresenter}" Opening="OnFlyoutOpening">
+                        <StackPanel x:Name="FlyoutContent" Spacing="12" MinWidth="200">
+                            <TextBox Header="工位备注" Text="{Binding Note, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource DfTextBox}" AutomationProperties.AutomationId="PopupFlyoutEditor" />
+                            <Button Content="应用备注" Click="OnApplyNote" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="PopupApplyNote" />
+                        </StackPanel>
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
+            <TextBlock Text="菜单与提示" Style="{StaticResource DfSectionText}" />
+            <Button x:Name="MenuButton" Content="打开操作菜单" HorizontalAlignment="Left" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="PopupOpenMenu">
+                <Button.Flyout>
+                    <MenuFlyout x:Name="ActionMenu" MenuFlyoutPresenterStyle="{StaticResource DfMenuFlyoutPresenter}" Opening="OnMenuOpening">
+                        <MenuFlyoutItem Text="执行检查" Command="{Binding ApplyCommand}" Style="{StaticResource DfMenuFlyoutItem}" AutomationProperties.AutomationId="PopupMenuCommand" />
+                        <ToggleMenuFlyoutItem Text="模拟模式" IsChecked="{Binding Simulation, Mode=TwoWay}" Style="{StaticResource DfToggleMenuFlyoutItem}" AutomationProperties.AutomationId="PopupMenuToggle" />
+                        <MenuFlyoutSeparator Style="{StaticResource DfMenuFlyoutSeparator}" />
+                        <MenuFlyoutSubItem Text="更多操作" Style="{StaticResource DfMenuFlyoutSubItem}" AutomationProperties.AutomationId="PopupMenuSubmenu">
+                            <MenuFlyoutItem Text="子菜单检查" Command="{Binding ApplyCommand}" Style="{StaticResource DfMenuFlyoutItem}" AutomationProperties.AutomationId="PopupSubmenuCommand" />
+                        </MenuFlyoutSubItem>
+                        <MenuFlyoutItem Text="不可用操作" IsEnabled="False" Style="{StaticResource DfMenuFlyoutItem}" AutomationProperties.AutomationId="PopupDisabledMenuItem" />
+                    </MenuFlyout>
+                </Button.Flyout>
+            </Button>
+            <Button x:Name="ContextButton" Content="右键或 Shift+F10 打开上下文菜单" HorizontalAlignment="Left" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="PopupContextTarget">
+                <Button.ContextFlyout>
+                    <MenuFlyout x:Name="ContextMenu" MenuFlyoutPresenterStyle="{StaticResource DfMenuFlyoutPresenter}" Opening="OnMenuOpening">
+                        <MenuFlyoutItem Text="上下文检查" Command="{Binding ApplyCommand}" Style="{StaticResource DfMenuFlyoutItem}" AutomationProperties.AutomationId="PopupContextCommand" />
+                    </MenuFlyout>
+                </Button.ContextFlyout>
+            </Button>
+            <Button x:Name="TooltipButton" Content="显示或关闭提示" Click="OnTooltip" HorizontalAlignment="Left" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="PopupShowTooltip">
+                <ToolTipService.ToolTip><ToolTip x:Name="Hint" Content="工位编号用于区分设备记录。提示保持原生换行和宽度限制，不接管键盘焦点。" Style="{StaticResource DfToolTip}" AutomationProperties.AutomationId="PopupToolTip" /></ToolTipService.ToolTip>
+            </Button>
+            <TextBlock Text="{Binding Outcome}" TextWrapping="Wrap" Style="{StaticResource DfBody}" AutomationProperties.AutomationId="PopupOutcome" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>
