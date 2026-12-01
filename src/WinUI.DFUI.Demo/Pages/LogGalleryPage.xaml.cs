@@ -14,6 +14,7 @@ public sealed partial class LogGalleryPage : Page, IWorkbenchPage, IDfuiNavigati
     private readonly ILogger<LogGalleryPage> _logger;
     private readonly DispatcherQueueTimer _timer;
     private IDfuiNavigationService? _navigation;
+    private int _batch;
     public LogGalleryViewModel ViewModel { get; }
     public IRelayCommand<DfuiLogEntry> CopyCommand { get; }
     public LogGalleryPage(LogGalleryViewModel model, ILogger<LogGalleryPage> logger)
@@ -39,11 +40,11 @@ public sealed partial class LogGalleryPage : Page, IWorkbenchPage, IDfuiNavigati
     }
     private async void OnBurst(object sender, RoutedEventArgs args)
     {
-        BurstButton.IsEnabled = false; Operation.Text = "后台写入中…";
+        int batch = ++_batch; BurstButton.IsEnabled = false; Operation.Text = "后台写入中…";
         try
         {
             await Task.Run(() => { for(int i=0;i<10000;i++) _logger.Log(i % 3 == 2 ? LogLevel.Error : i % 3 == 1 ? LogLevel.Warning : LogLevel.Information, new EventId(i), i % 128 == 0 ? new InvalidOperationException("模拟设备通信异常\n详情保留换行") : null, "LOG-{Index:D5} 设备周期 {Cycle}", i, i); });
-            ViewModel.Refresh(); Operation.Text = "后台写入完成：10000 条。";
+            ViewModel.Refresh(); Operation.Text = $"后台写入完成：10000 条；批次 {batch}。";
         }
         catch (Exception error) { Operation.Text = "写入失败：" + error.Message; }
         finally { BurstButton.IsEnabled = true; }
