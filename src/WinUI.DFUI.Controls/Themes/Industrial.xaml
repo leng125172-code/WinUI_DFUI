@@ -347,6 +347,62 @@
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 
+    <!-- Explicit navigation/command presets retain native templates and state palettes. -->
+    <Style x:Key="DfTabView" TargetType="TabView" BasedOn="{StaticResource DefaultTabViewStyle}">
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
+    </Style>
+    <Style x:Key="DfBreadcrumbBarItem" TargetType="BreadcrumbBarItem" BasedOn="{StaticResource DefaultBreadcrumbBarItemStyle}">
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
+    </Style>
+    <Style x:Key="DfCommandBarOverflowPresenter" TargetType="CommandBarOverflowPresenter" BasedOn="{StaticResource DefaultCommandBarOverflowPresenterStyle}">
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
+        <Setter Property="Background" Value="{ThemeResource DfSurface}" />
+        <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource DfLineStrong}" />
+        <Setter Property="CornerRadius" Value="2" />
+    </Style>
+    <Style x:Key="DfCommandBar" TargetType="CommandBar" BasedOn="{StaticResource DefaultCommandBarStyle}">
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
+        <Setter Property="Background" Value="{ThemeResource DfSurface}" />
+        <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
+        <Setter Property="CommandBarOverflowPresenterStyle" Value="{StaticResource DfCommandBarOverflowPresenter}" />
+    </Style>
+    <Style x:Key="DfAppBarButton" TargetType="AppBarButton" BasedOn="{StaticResource DefaultAppBarButtonStyle}">
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
+    </Style>
+    <Style x:Key="DfAppBarToggleButton" TargetType="AppBarToggleButton" BasedOn="{StaticResource DefaultAppBarToggleButtonStyle}">
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
+    </Style>
+    <Style x:Key="DfAppBarSeparator" TargetType="AppBarSeparator" BasedOn="{StaticResource DefaultAppBarSeparatorStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource DfLine}" />
+    </Style>
+    <Style x:Key="DfTabViewItem" TargetType="TabViewItem">
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="UseSystemFocusVisuals" Value="{StaticResource UseSystemFocusVisuals}" />
+        <Setter Property="MinHeight" Value="{ThemeResource TabViewItemMinHeight}" />
+        <Setter Property="CornerRadius" Value="{ThemeResource OverlayCornerRadius}" />
+        <Setter Property="BorderThickness" Value="{ThemeResource TabViewItemBorderThickness}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource TabViewItemBorderBrush}" />
+        <Setter Property="Background" Value="{ThemeResource TabViewItemHeaderBackground}" />
+    </Style>
+    <Style x:Key="DfBreadcrumbBar" TargetType="BreadcrumbBar">
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="AutomationProperties.LandmarkType" Value="Navigation" />
+    </Style>
+    <Style x:Key="DfAppBarButtonOverflow" TargetType="AppBarButton" BasedOn="{StaticResource DfAppBarButton}">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Width" Value="NaN" />
+    </Style>
+    <Style x:Key="DfAppBarToggleButtonOverflow" TargetType="AppBarToggleButton" BasedOn="{StaticResource DfAppBarToggleButton}">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Width" Value="NaN" />
+    </Style>
+    <DataTemplate x:Key="DfBreadcrumbBarItemTemplate">
+        <BreadcrumbBarItem Content="{Binding}" Style="{StaticResource DfBreadcrumbBarItem}" />
+    </DataTemplate>
+
     <!-- Opt-in popup presets preserve native focus, scrolling, command and dismissal templates. -->
     <Style x:Key="DfContentDialog" TargetType="ContentDialog" BasedOn="{StaticResource DefaultContentDialogStyle}">
         <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />

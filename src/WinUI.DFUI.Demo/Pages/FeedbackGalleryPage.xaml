@@ -6,6 +6,7 @@
         <StackPanel x:Name="GalleryWrap" Padding="28,22,28,26" Spacing="16">
             <controls:IndustrialSectionHeader Title="反馈与状态" Code="FEEDBACK" Subtitle="查看消息、进度与加载状态，使用原生按钮重试。" TitleAutomationId="FeedbackGalleryTitle" />
             <Button Content="弹层与对话框" Click="OnOpenPopups" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Left" AutomationProperties.AutomationId="PopupGalleryOpen" />
+            <Button Content="导航与命令" Click="OnOpenNavigation" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Left" AutomationProperties.AutomationId="NavigationGalleryOpen" />
             <TextBlock Text="消息提示" Style="{StaticResource DfSectionText}" AutomationProperties.HeadingLevel="Level2" />
             <InfoBar x:Name="Information" IsOpen="True" Title="提示" Message="设备数据每秒更新。" Severity="Informational" Style="{StaticResource DfInfoBar}" AutomationProperties.AutomationId="FeedbackInformation" />
             <InfoBar x:Name="Success" IsOpen="True" Title="操作完成" Message="参数已保存。" Severity="Success" Style="{StaticResource DfInfoBar}" AutomationProperties.AutomationId="FeedbackSuccess" />
