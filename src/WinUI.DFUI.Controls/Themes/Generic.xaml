@@ -4,6 +4,37 @@
     xmlns:controls="using:WinUI.DFUI.Controls">
     <controls:OptionalVisibilityConverter x:Key="DfOptionalVisibility" />
 
+    <Style TargetType="controls:IndustrialFormField">
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}"/><Setter Property="Foreground" Value="{ThemeResource DfInk}"/>
+        <Setter Property="IsTabStop" Value="False"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="AutomationProperties.LiveSetting" Value="Polite"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="controls:IndustrialFormField">
+            <StackPanel Spacing="6">
+                <VisualStateManager.VisualStateGroups><VisualStateGroup x:Name="RequirementStates">
+                    <VisualState x:Name="Optional"/><VisualState x:Name="Required"><VisualState.Setters><Setter Target="PART_Required.Visibility" Value="Visible"/></VisualState.Setters></VisualState>
+                </VisualStateGroup></VisualStateManager.VisualStateGroups>
+                <StackPanel Orientation="Horizontal" Spacing="6"><TextBlock x:Name="PART_Label" Text="{TemplateBinding Label}" FontFamily="{TemplateBinding FontFamily}" Foreground="{TemplateBinding Foreground}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="PART_Required" Text="*" Visibility="Collapsed" FontFamily="{TemplateBinding FontFamily}" Foreground="{ThemeResource DfFault}" AutomationProperties.AccessibilityView="Raw"/>
+                </StackPanel>
+                <TextBlock Text="{TemplateBinding Description}" FontFamily="{TemplateBinding FontFamily}" Foreground="{ThemeResource DfQuiet}" TextWrapping="Wrap" Visibility="{Binding Description, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DfOptionalVisibility}}"/>
+                <ContentPresenter x:Name="PART_Editor" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                <TextBlock x:Name="PART_Error" Text="{TemplateBinding Error}" FontFamily="{TemplateBinding FontFamily}" Foreground="{ThemeResource DfFault}" TextWrapping="Wrap" Visibility="{Binding Error, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DfOptionalVisibility}}"/>
+            </StackPanel>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="controls:IndustrialValidationSummary">
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}"/><Setter Property="Foreground" Value="{ThemeResource DfInk}"/>
+        <Setter Property="Background" Value="{ThemeResource DfSurface}"/><Setter Property="BorderBrush" Value="{ThemeResource DfFault}"/><Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="IsTabStop" Value="False"/><Setter Property="AutomationProperties.LiveSetting" Value="Polite"/>
+        <Setter Property="ItemTemplate"><Setter.Value><DataTemplate><TextBlock Text="{Binding}" FontFamily="{ThemeResource DfUiFont}" TextWrapping="Wrap" Margin="6"/></DataTemplate></Setter.Value></Setter>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="controls:IndustrialValidationSummary">
+            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="12">
+                <StackPanel Spacing="6"><TextBlock Text="{TemplateBinding EffectiveTitle}" FontFamily="{TemplateBinding FontFamily}" Foreground="{TemplateBinding Foreground}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <ListView x:Name="PART_Errors" ItemsSource="{TemplateBinding ItemsSource}" ItemTemplate="{TemplateBinding ItemTemplate}" SelectionMode="None" IsItemClickEnabled="True" MaxHeight="200" FontFamily="{TemplateBinding FontFamily}" Foreground="{TemplateBinding Foreground}" Background="{TemplateBinding Background}" HorizontalContentAlignment="Stretch" AutomationProperties.AutomationId="ValidationErrors"/>
+                </StackPanel>
+            </Border>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
+
     <Style TargetType="controls:IndustrialTreeDetails">
         <Setter Property="Background" Value="{ThemeResource DfSurface}" />
         <Setter Property="Foreground" Value="{ThemeResource DfInk}" />

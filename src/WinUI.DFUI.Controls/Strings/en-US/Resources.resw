@@ -193,4 +193,6 @@
   <data name="PaginationBusy" xml:space="preserve"><value>Loading page</value></data>
   <data name="DataListName" xml:space="preserve"><value>Data list</value></data>
   <data name="TreeDetailsName" xml:space="preserve"><value>Hierarchy and details</value></data>
+  <data name="FormRequired" xml:space="preserve"><value>Required</value></data>
+  <data name="ValidationSummaryTitle" xml:space="preserve"><value>Review the following problems</value></data>
 </root>

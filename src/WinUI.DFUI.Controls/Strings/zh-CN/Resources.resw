@@ -193,4 +193,6 @@
   <data name="PaginationBusy" xml:space="preserve"><value>正在加载页面</value></data>
   <data name="DataListName" xml:space="preserve"><value>数据列表</value></data>
   <data name="TreeDetailsName" xml:space="preserve"><value>层级导航与详情</value></data>
+  <data name="FormRequired" xml:space="preserve"><value>必填</value></data>
+  <data name="ValidationSummaryTitle" xml:space="preserve"><value>请检查以下问题</value></data>
 </root>

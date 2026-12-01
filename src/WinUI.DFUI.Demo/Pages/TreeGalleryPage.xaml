@@ -3,7 +3,7 @@
     <Grid x:Name="GalleryWrap" Padding="28,22,28,26" RowSpacing="10">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
         <controls:IndustrialSectionHeader Title="层级导航与详情" Code="HIERARCHY" Subtitle="原生树、按需加载、折叠取消与独立详情请求。" TitleAutomationId="TreeGalleryTitle"/>
-        <Button x:Name="BackButton" Grid.Row="1" Content="返回数据列表" Click="OnBack" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Left" AutomationProperties.AutomationId="TreeGalleryBack"/>
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="10"><Button x:Name="BackButton" Content="返回数据列表" Click="OnBack" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Left" AutomationProperties.AutomationId="TreeGalleryBack"/><Button Content="表单与校验" Click="OnOpenForm" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="FormGalleryOpen"/></StackPanel>
         <controls:IndustrialTreeDetails Grid.Row="2" ItemsSource="{x:Bind ViewModel.Roots}" SelectedItem="{x:Bind ViewModel.SelectedItem, Mode=TwoWay}" NodeExpanding="OnExpanding" NodeCollapsed="OnCollapsed" AutomationProperties.AutomationId="DeviceHierarchy">
             <controls:IndustrialTreeDetails.Header><StackPanel Spacing="8">
                 <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>

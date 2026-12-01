@@ -214,3 +214,37 @@ WinUI.DFUI.Controls.IndustrialTreeDetails.NodeExpanding -> System.EventHandler<M
 WinUI.DFUI.Controls.IndustrialTreeDetails.NodeCollapsed -> System.EventHandler<Microsoft.UI.Xaml.Controls.TreeViewCollapsedEventArgs!>?
 override WinUI.DFUI.Controls.IndustrialTreeDetails.OnApplyTemplate() -> void
 override WinUI.DFUI.Controls.IndustrialTreeDetails.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+
+WinUI.DFUI.Controls.IndustrialFormField
+WinUI.DFUI.Controls.IndustrialFormField.IndustrialFormField() -> void
+static readonly WinUI.DFUI.Controls.IndustrialFormField.LabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialFormField.Label.get -> string!
+WinUI.DFUI.Controls.IndustrialFormField.Label.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialFormField.DescriptionProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialFormField.Description.get -> string!
+WinUI.DFUI.Controls.IndustrialFormField.Description.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialFormField.ErrorProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialFormField.Error.get -> string!
+WinUI.DFUI.Controls.IndustrialFormField.Error.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialFormField.IsRequiredProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialFormField.IsRequired.get -> bool
+WinUI.DFUI.Controls.IndustrialFormField.IsRequired.set -> void
+override WinUI.DFUI.Controls.IndustrialFormField.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialFormField.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+WinUI.DFUI.Controls.IndustrialValidationSummary
+WinUI.DFUI.Controls.IndustrialValidationSummary.IndustrialValidationSummary() -> void
+static readonly WinUI.DFUI.Controls.IndustrialValidationSummary.TitleProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialValidationSummary.Title.get -> string!
+WinUI.DFUI.Controls.IndustrialValidationSummary.Title.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialValidationSummary.EffectiveTitleProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialValidationSummary.EffectiveTitle.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialValidationSummary.ItemsSourceProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialValidationSummary.ItemsSource.get -> object?
+WinUI.DFUI.Controls.IndustrialValidationSummary.ItemsSource.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialValidationSummary.ItemTemplateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialValidationSummary.ItemTemplate.get -> Microsoft.UI.Xaml.DataTemplate?
+WinUI.DFUI.Controls.IndustrialValidationSummary.ItemTemplate.set -> void
+override WinUI.DFUI.Controls.IndustrialValidationSummary.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialValidationSummary.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+WinUI.DFUI.Controls.IndustrialFormField.FocusEditor() -> bool
+WinUI.DFUI.Controls.IndustrialValidationSummary.ErrorInvoked -> System.EventHandler<object!>?

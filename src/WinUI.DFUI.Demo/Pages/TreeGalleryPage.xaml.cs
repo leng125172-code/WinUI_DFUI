@@ -15,6 +15,7 @@ public sealed partial class TreeGalleryPage : Page, IWorkbenchPage, IDfuiNavigat
     public void OnNavigatedFrom(DfuiNavigationContext context) => _navigation = null;
     public IndustrialViewState ToViewState(DevicePageState state) => state switch
     { DevicePageState.Content => IndustrialViewState.Content, DevicePageState.Busy => IndustrialViewState.Busy, DevicePageState.Error => IndustrialViewState.Error, _ => IndustrialViewState.Empty };
+    private void OnOpenForm(object sender, RoutedEventArgs args) => _ = _navigation?.NavigateAsync(WorkbenchRoutes.Form);
     private void OnBack(object sender, RoutedEventArgs args) => _navigation?.GoBack();
     private async void OnExpanding(object sender, TreeViewExpandingEventArgs args) { if (args.Item is HierarchyItem item) await ViewModel.ExpandAsync(item); }
     private void OnCollapsed(object sender, TreeViewCollapsedEventArgs args) { if (args.Item is HierarchyItem item) ViewModel.Collapse(item); }
