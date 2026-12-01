@@ -85,7 +85,7 @@ public partial class App
         Mark("bound summary titles and consumer automation overrides remain authoritative");
         field.Width = 320; model.Label = "A long application-owned field label that must wrap inside a compact editor";
         await WaitForCondition(() => Part<TextBlock>(field, "PART_Label") is { } label && label.ActualWidth <= 320 && label.ActualHeight > 30, token);
-        Require(field.FocusEditor(), "Compact label layout broke editor focus"); field.ClearValue(WidthProperty); model.Label = "Device name";
+        Require(field.FocusEditor(), "Compact label layout broke editor focus"); field.ClearValue(FrameworkElement.WidthProperty); model.Label = "Device name";
         Mark("long field labels wrap within a 320-DIP presenter without losing editor focus");
         var originalSummary = summary.Template; var oldList = List();
         summary.Template = (ControlTemplate)XamlReader.Load("""
