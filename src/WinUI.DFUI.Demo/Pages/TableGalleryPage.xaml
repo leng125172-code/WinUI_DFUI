@@ -21,7 +21,7 @@
                 </Grid>
                 <TextBlock Text="{x:Bind ViewModel.Data.SelectionLabel, Mode=OneWay}" Style="{StaticResource DfBody}" AutomationProperties.AutomationId="TableSelection"/>
             </StackPanel></controls:IndustrialDataTable.Header>
-            <controls:IndustrialDataTable.Footer><StackPanel Padding="10" Spacing="6"><controls:IndustrialPagination PageIndex="{x:Bind ViewModel.Data.PageIndex, Mode=OneWay}" PageCount="{x:Bind ViewModel.Data.PageCount, Mode=OneWay}" IsBusy="{x:Bind ViewModel.Data.IsBusy, Mode=OneWay}" PageRequestedCommand="{x:Bind ViewModel.Data.RequestCommand}" AutomationProperties.AutomationId="TablePagination"/><TextBlock Text="{x:Bind ViewModel.Data.Status, Mode=OneWay}" Style="{StaticResource DfBody}" TextWrapping="Wrap" AutomationProperties.AutomationId="TableStatus"/></StackPanel></controls:IndustrialDataTable.Footer>
+            <controls:IndustrialDataTable.Footer><StackPanel Padding="10" Spacing="6"><controls:IndustrialPagination PageIndex="{x:Bind ViewModel.Data.PageIndex, Mode=OneWay}" PageCount="{x:Bind ViewModel.Data.PageCount, Mode=OneWay}" IsBusy="{x:Bind ViewModel.Data.IsBusy, Mode=OneWay}" RequestCommand="{x:Bind ViewModel.Data.RequestCommand}" AutomationProperties.AutomationId="TablePagination"/><TextBlock Text="{x:Bind ViewModel.Data.Status, Mode=OneWay}" Style="{StaticResource DfBody}" TextWrapping="Wrap" AutomationProperties.AutomationId="TableStatus"/></StackPanel></controls:IndustrialDataTable.Footer>
         </controls:IndustrialDataTable>
     </Grid>
 </Page>
