@@ -97,7 +97,7 @@ public partial class App : Application
 | `IndustrialSectionHeader` | 工业节标题，包含 `//` 微眉标、灰色 `↘` 箭头代码徽章、CMY 三色校准条、6×2 微点阵、粗体主标题与右侧 `Actions` 插槽。 |
 | `IndustrialMetricCard` | 锐利工业 KPI 指标卡，支持 `Title`、`IndexTag`、`Value`、`Unit`、`Subtitle`、`ShowAccent`、`Status` 与 `ValueAutomationId`。 |
 | `IndustrialStatusBadge` | 工业状态语义标签，提供 `Neutral`、`Ready`、`Attention`、`Fault` 四种状态并支持浅色、深色与高对比度主题。 |
-| `FeatureCarousel` | 左侧信号黄竖条幅 + `//` 元数据 + 左黄条深炭操作按钮 + 胶囊 `< 1/3 >` 切换器 + 分段进度条 + 媒体 HUD 帧，支持键盘左右方向键与窄窗堆叠。 |
+| `FeatureCarousel` | 主图在上，页码、标题和说明在下。圆形翻页按钮跨在主图下沿，宽窗显示右侧信号黄标记，支持键盘左右方向键。 |
 | Toolkit `SettingsCard` / `SettingsExpander` | 工业主题提供 `DfSettingsCardStyle` 与 `DfSettingsExpanderStyle`，支持键盘和 UI Automation。 |
 
 ### 将授权和业务条件用于同一个控件
@@ -144,7 +144,7 @@ public partial class App : Application
 
 登录模板可绑定品牌、扩展操作、主图地址和页脚。表单用 `PasswordLogin`、`VerificationCodeLogin`、`ScanLogin` 三个视觉状态，读取 `LoginMode`、`LockNotice`、`ErrorMessage`、`VerificationSecondsRemaining` 和 `CodeRequestText`。替换模板时，密码或动态码只在控件内部转交给对应输入部件，登录成功后清除。验证仍通过 `BindAuthService` 接入，生产扫描器使用 `SubmitScanAsync` 提交凭证。
 
-公告轮播可绑定 `ItemsSource`、`RibbonLabel`，通过 `ActiveItem` 和 `PositionText` 读取当前公告及页码。支持在 UI 线程更新的可观察集合，集合重排时按公告 ID 保持选中项。默认模板用 `ItemsRepeater` 展示 `Segments`，切换公告时复用已显示的指示段。自定义模板可以使用 `PART_PreviousButton`、`PART_NextButton`、`PART_DetailsButton` 和 `PART_Cover` 接入默认交互。
+公告轮播可绑定 `ItemsSource`、`RibbonLabel`，通过 `ActiveItem` 和 `PositionText` 读取当前公告及页码。支持在 UI 线程更新的可观察集合，集合重排时按公告 ID 保持选中项。默认模板用 `ItemsRepeater` 展示 `Segments`，切换公告时复用已显示的指示段。自定义模板可以使用 `PART_PreviousButton`、`PART_NextButton`、`PART_DetailsButton` 和 `PART_Cover` 接入默认交互。提供可选的 `PART_MediaStage` 容器可按控件宽度调整媒体区高度。
 
 ### 设置控件迁移与自定义模板
 
