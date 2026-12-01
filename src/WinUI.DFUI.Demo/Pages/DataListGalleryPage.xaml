@@ -26,7 +26,7 @@
             </controls:IndustrialDataList.Header>
             <controls:IndustrialDataList.ItemTemplate><DataTemplate x:DataType="data:DeviceListRow">
                 <Grid Padding="8" ColumnSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition Width="100"/><ColumnDefinition Width="*"/><ColumnDefinition Width="90"/></Grid.ColumnDefinitions>
-                    <TextBlock Text="{x:Bind Id}" Style="{StaticResource DfBody}"/><TextBlock Grid.Column="1" Text="{x:Bind Name}" Style="{StaticResource DfBody}" TextTrimming="CharacterEllipsis"/><TextBlock Grid.Column="2" Text="{x:Bind Area}" Style="{StaticResource DfBody}"/>
+                    <TextBlock Text="{x:Bind Id}" FontFamily="{ThemeResource DfUiFont}" FontSize="14"/><TextBlock Grid.Column="1" Text="{x:Bind Name}" FontFamily="{ThemeResource DfUiFont}" FontSize="14" TextTrimming="CharacterEllipsis"/><TextBlock Grid.Column="2" Text="{x:Bind Area}" FontFamily="{ThemeResource DfUiFont}" FontSize="14"/>
                 </Grid>
             </DataTemplate></controls:IndustrialDataList.ItemTemplate>
             <controls:IndustrialDataList.Footer><controls:IndustrialPagination PageIndex="{x:Bind ViewModel.PageIndex, Mode=OneWay}" PageCount="{x:Bind ViewModel.PageCount, Mode=OneWay}" IsBusy="{x:Bind ViewModel.IsBusy, Mode=OneWay}" RequestCommand="{x:Bind ViewModel.RequestCommand}" AutomationProperties.AutomationId="DataListPager" /></controls:IndustrialDataList.Footer>

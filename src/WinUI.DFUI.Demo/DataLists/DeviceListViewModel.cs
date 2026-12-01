@@ -123,6 +123,6 @@ public sealed class DemoDeviceListSource : IDeviceListSource
         var sorted = (query.Descending ? filtered.OrderByDescending(row => row.Id, StringComparer.Ordinal) : filtered.OrderBy(row => row.Id, StringComparer.Ordinal)).ToArray();
         int count = sorted.Length / query.PageSize + (sorted.Length % query.PageSize == 0 ? 0 : 1);
         int index = count == 0 ? 0 : Math.Min(query.PageIndex, count - 1);
-        return new DeviceListPage(index, sorted.Length, sorted.Skip(index * query.PageSize).Take(query.PageSize).ToArray());
+        return new DeviceListPage(index, sorted.Length, sorted.Skip(index * query.PageSize).Take(query.PageSize).Select(row => row with { }).ToArray());
     }, token);
 }

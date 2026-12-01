@@ -55,6 +55,11 @@ public partial class App
         checks.Add("ten thousand source rows realize a bounded number of containers in a finite viewport");
         Require(Descendants(list).OfType<ItemsStackPanel>().Any(), "Virtualizing items panel replaced");
         checks.Add("default list keeps its native virtualizing ItemsStackPanel");
+        list.ScrollIntoView(model.Rows[^1]);
+        await WaitForCondition(() => list.ContainerFromIndex(9999) is ListViewItem, token);
+        Require(Descendants(list).OfType<ListViewItem>().Count() < 250, "Far-end scrolling realized the entire source");
+        list.ScrollIntoView(model.Rows[0]); await WaitForCondition(() => list.ContainerFromIndex(0) is ListViewItem, token);
+        checks.Add("far-end rows become available while realized containers remain bounded");
         var first = (ListViewItem)list.ContainerFromIndex(0);
         ((ISelectionItemProvider)FrameworkElementAutomationPeer.CreatePeerForElement(first).GetPattern(PatternInterface.SelectionItem)).Select();
         await WaitForCondition(() => Equals(model.Selected, model.Rows[0]), token);
