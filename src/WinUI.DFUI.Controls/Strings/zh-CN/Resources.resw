@@ -185,4 +185,10 @@
   <data name="StateBusyTitle" xml:space="preserve"><value>正在加载</value></data>
   <data name="StateErrorTitle" xml:space="preserve"><value>加载失败</value></data>
   <data name="StateRetry" xml:space="preserve"><value>重试</value></data>
+  <data name="PaginationPrevious" xml:space="preserve"><value>上一页</value></data>
+  <data name="PaginationNext" xml:space="preserve"><value>下一页</value></data>
+  <data name="PaginationEmpty" xml:space="preserve"><value>没有页面</value></data>
+  <data name="PaginationInvalid" xml:space="preserve"><value>页码不可用</value></data>
+  <data name="PaginationPosition" xml:space="preserve"><value>第 {0} / {1} 页</value></data>
+  <data name="PaginationBusy" xml:space="preserve"><value>正在加载页面</value></data>
 </root>

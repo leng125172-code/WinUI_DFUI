@@ -6,6 +6,7 @@
         <StackPanel x:Name="GalleryWrap" Padding="28,22,28,26" Spacing="16">
             <controls:IndustrialSectionHeader Title="导航与命令" Code="NAVIGATION" Subtitle="原生标签页、路径导航、命令栏与溢出操作。" TitleAutomationId="NavigationGalleryTitle" />
             <Button x:Name="BackButton" Content="返回反馈与状态" Click="OnBack" HorizontalAlignment="Left" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="NavigationGalleryBack" />
+            <Button Content="分页与数据加载" Click="OnPagination" HorizontalAlignment="Left" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="PaginationGalleryOpen" />
             <BreadcrumbBar x:Name="PathBar" ItemsSource="{x:Bind ViewModel.Path}" Style="{StaticResource DfBreadcrumbBar}" ItemTemplate="{StaticResource DfBreadcrumbBarItemTemplate}" ItemClicked="OnPathClicked" AutomationProperties.AutomationId="NavigationPath" />
             <TextBlock Text="{x:Bind ViewModel.PathLabel, Mode=OneWay}" Style="{StaticResource DfBody}" AutomationProperties.AutomationId="NavigationPathLabel" />
             <Button Content="恢复路径" Click="OnResetPath" HorizontalAlignment="Left" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="NavigationResetPath" />

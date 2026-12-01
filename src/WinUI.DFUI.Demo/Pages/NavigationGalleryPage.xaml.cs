@@ -40,6 +40,8 @@ public sealed partial class NavigationGalleryPage : Page, IWorkbenchPage, IDfuiN
     public void SetViewportWidth(double width) => GalleryWrap.Padding = IWorkbenchPage.PaddingFor(width);
     public void OnNavigatedTo(DfuiNavigationContext context) { _navigation = context.Navigation; BackButton.IsEnabled = _navigation.CanGoBack; }
     public void OnNavigatedFrom(DfuiNavigationContext context) { Commands.IsOpen = false; _navigation = null; }
+    private async void OnPagination(object sender, RoutedEventArgs args)
+    { if (_navigation is not null) await _navigation.NavigateAsync(WorkbenchRoutes.Pagination, options: new(SelectionKey: WorkbenchRoutes.Feedback)); }
     private void OnBack(object sender, RoutedEventArgs args) => _navigation?.GoBack();
     private void OnAddTab(TabView sender, object args) => ViewModel.AddDocument();
     private void OnCloseTab(TabView sender, TabViewTabCloseRequestedEventArgs args)

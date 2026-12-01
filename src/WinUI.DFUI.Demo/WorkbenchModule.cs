@@ -7,6 +7,7 @@ using WinUI.DFUI.Security;
 using WinUI.DFUI.Storage;
 using WinUI.DFUI.Tasks;
 using WinUI.DFUI.Messaging;
+using WinUI.DFUI.Demo.Paging;
 
 namespace WinUI.DFUI.Demo;
 
@@ -35,6 +36,8 @@ public sealed class WorkbenchModule : IDfuiModule
         services.AddDfuiPage<FeedbackGalleryPage, FeedbackGalleryViewModel>(WorkbenchRoutes.Feedback, ServiceLifetime.Singleton);
         services.AddDfuiPage<PopupGalleryPage, PopupGalleryViewModel>(WorkbenchRoutes.Popups, ServiceLifetime.Singleton);
         services.AddDfuiPage<NavigationGalleryPage, NavigationGalleryViewModel>(WorkbenchRoutes.Navigation, ServiceLifetime.Singleton);
+        services.AddSingleton<IDevicePageSource, DemoDevicePageSource>();
+        services.AddDfuiPage<PaginationGalleryPage, PagedDevicesViewModel>(WorkbenchRoutes.Pagination, ServiceLifetime.Singleton);
         services.AddDfuiWindow<MainWindow>();
         services.AddDfuiWindow<TelemetryWindow>(ServiceLifetime.Transient);
     }

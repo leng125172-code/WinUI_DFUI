@@ -4,6 +4,29 @@
     xmlns:controls="using:WinUI.DFUI.Controls">
     <controls:OptionalVisibilityConverter x:Key="DfOptionalVisibility" />
 
+    <Style TargetType="controls:IndustrialPagination">
+        <Setter Property="Background" Value="{ThemeResource DfSurface}" />
+        <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource DfLine}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="10" />
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="AutomationProperties.LiveSetting" Value="Polite" />
+        <Setter Property="Template"><Setter.Value>
+            <ControlTemplate TargetType="controls:IndustrialPagination">
+                <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <Button x:Name="PART_Previous" Content="{TemplateBinding PreviousLabel}" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="PaginationPrevious" AutomationProperties.Name="{TemplateBinding PreviousLabel}" />
+                        <TextBlock Grid.Column="1" Text="{TemplateBinding StatusText}" FontFamily="{TemplateBinding FontFamily}" Foreground="{TemplateBinding Foreground}" TextAlignment="Center" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.AutomationId="PaginationStatus" />
+                        <Button x:Name="PART_Next" Grid.Column="2" Content="{TemplateBinding NextLabel}" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="PaginationNext" AutomationProperties.Name="{TemplateBinding NextLabel}" />
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter.Value></Setter>
+    </Style>
+
     <Style TargetType="controls:IndustrialStateView">
         <Setter Property="Background" Value="{ThemeResource DfSurface}" />
         <Setter Property="Foreground" Value="{ThemeResource DfInk}" />

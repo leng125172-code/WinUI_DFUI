@@ -262,3 +262,17 @@ Applications own tab collections, add/close policy, routing and command executio
 Use `DfAppBarButtonOverflow` / `DfAppBarToggleButtonOverflow` for secondary commands. Their Width is Auto and alignment Stretch. An explicit primary style overrides the native overflow container's implicit style, so dynamically moved commands need the matching variant when their native `IsInOverflow` state changes. On the pinned SDK, dynamic moves change the getter without notifying registered dependency-property callbacks. The Demo reads its own commands on `LayoutUpdated`, changes only mismatched styles, and removes the handler on unload. This avoids repeated layout invalidation and preserves the command/toggle bindings. `DfCommandBar` supplies its themed overflow presenter automatically. Do not overwrite a consuming application's style/width bindings in a generic callback.
 
 See [native tab ownership](https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/tab-view), [breadcrumb routing](https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/breadcrumbbar), and [native overflow state](https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.appbarbutton.isinoverflowproperty). Pagination/data loading remains a separate capability; these presets do not create or fetch pages of records.
+
+### Pagination and application-owned loading
+
+`IndustrialPagination` is a templated control. Bind `PageIndex` (zero-based), `PageCount` (0 for empty data), and `IsBusy` to your application. It never changes these bindings or starts a query. A native Previous/Next button requests an integer target through `RequestCommand`, or through `PageRequested` when no command is supplied. A present command always takes precedence, including when its `CanExecute` returns false. No recipient, busy/disabled state, an invalid index or an out-of-range target disables the action. Shrinking page counts does not silently coerce the application's page index. Set dependency properties and raise command availability changes on the UI thread.
+
+```xml
+<controls:IndustrialPagination PageIndex="{Binding PageIndex}"
+    PageCount="{Binding PageCount}" IsBusy="{Binding IsBusy}"
+    RequestCommand="{Binding RequestCommand}" />
+```
+
+The default template uses theme resources and native keyboard-focusable buttons. Replace `Template` freely; optional `PART_Previous` and `PART_Next` Button parts receive control-owned commands. Old parts lose those commands when a template is replaced. `StatusText`, `PreviousLabel`, `NextLabel`, `CanPrevious` and `CanNext` are derived presentation values. A group automation peer announces the localized current page or an empty/invalid range. `PageCount` is supplied by the app, so the control does not assume a record count, page size, query service or storage backend.
+
+The Demo's “分页与数据加载” page (entered from “导航与命令”) shows a local asynchronous device source, page-size reset, failure/retry, empty results, stale responses and leaving-page cancellation. Its UI-thread coordinator cancels superseded requests and checks a generation before applying success or failure, even when the source ignores cancellation. Only a successful latest result commits the page. This is consumer example code, not a public data-grid or network API.

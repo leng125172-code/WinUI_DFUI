@@ -18,6 +18,7 @@ internal static class WorkbenchRoutes
     public const string Feedback = nameof(Feedback);
     public const string Popups = nameof(Popups);
     public const string Navigation = nameof(Navigation);
+    public const string Pagination = nameof(Pagination);
 
     public static readonly DfuiNavigationOptions TopLevel = new(ResetHistory: true);
 }

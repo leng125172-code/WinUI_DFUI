@@ -120,3 +120,31 @@ WinUI.DFUI.Controls.NativeFeedback
 static readonly WinUI.DFUI.Controls.NativeFeedback.RefreshInfoBarThemeProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static WinUI.DFUI.Controls.NativeFeedback.GetRefreshInfoBarTheme(Microsoft.UI.Xaml.Controls.InfoBar! element) -> bool
 static WinUI.DFUI.Controls.NativeFeedback.SetRefreshInfoBarTheme(Microsoft.UI.Xaml.Controls.InfoBar! element, bool value) -> void
+
+WinUI.DFUI.Controls.IndustrialPagination
+WinUI.DFUI.Controls.IndustrialPagination.IndustrialPagination() -> void
+static readonly WinUI.DFUI.Controls.IndustrialPagination.PageIndexProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPagination.PageIndex.get -> int
+WinUI.DFUI.Controls.IndustrialPagination.PageIndex.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialPagination.PageCountProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPagination.PageCount.get -> int
+WinUI.DFUI.Controls.IndustrialPagination.PageCount.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialPagination.IsBusyProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPagination.IsBusy.get -> bool
+WinUI.DFUI.Controls.IndustrialPagination.IsBusy.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialPagination.RequestCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPagination.RequestCommand.get -> System.Windows.Input.ICommand?
+WinUI.DFUI.Controls.IndustrialPagination.RequestCommand.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialPagination.StatusTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPagination.StatusText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialPagination.PreviousLabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPagination.PreviousLabel.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialPagination.NextLabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPagination.NextLabel.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialPagination.CanPreviousProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPagination.CanPrevious.get -> bool
+static readonly WinUI.DFUI.Controls.IndustrialPagination.CanNextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPagination.CanNext.get -> bool
+WinUI.DFUI.Controls.IndustrialPagination.PageRequested -> System.EventHandler<int>?
+override WinUI.DFUI.Controls.IndustrialPagination.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialPagination.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
