@@ -15,8 +15,9 @@ public sealed class LogGalleryViewModel : ObservableObject, IDfuiViewModel
     private string _filter = "";
     private int _minimum;
     private bool _paused, _active = true, _applying;
-    public LogGalleryViewModel(IDfuiLogBuffer buffer) { _buffer = buffer; ClearCommand = new RelayCommand(Clear); Refresh(); }
+    public LogGalleryViewModel(IDfuiLogBuffer buffer) { _buffer = buffer; ClearCommand = new RelayCommand(Clear); ClearSelectionCommand = new RelayCommand(() => { _selected = null; OnPropertyChanged(nameof(Selected)); }); Refresh(); }
     public IRelayCommand ClearCommand { get; }
+    public IRelayCommand ClearSelectionCommand { get; }
     public IReadOnlyList<DfuiLogEntry> Rows => _rows;
     public DfuiLogEntry? Selected
     {
@@ -24,6 +25,7 @@ public sealed class LogGalleryViewModel : ObservableObject, IDfuiViewModel
         set
         {
             if (_applying) return;
+            // Source replacement can emit a transient null; explicit clearing has its own command.
             if (value is null && _selected is not null && Rows.Contains(_selected)) { OnPropertyChanged(); return; }
             if (value is not null && !Rows.Contains(value)) return;
             SetProperty(ref _selected, value);

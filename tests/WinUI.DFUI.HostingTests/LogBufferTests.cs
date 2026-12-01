@@ -69,7 +69,7 @@ public sealed class LogBufferTests
     [TestMethod]
     public void LogRetainedSelectionSurvivesRefreshButFilteredSelectionClears()
     {
-        using var p = Build(); var b = p.GetRequiredService<IDfuiLogBuffer>(); Write(b, "selected"); var vm = new LogGalleryViewModel(b); vm.Selected = vm.Rows[0]; var selected = vm.Selected; Write(b, "next"); vm.Refresh(); Assert.AreSame(selected, vm.Selected); vm.Selected = null; Assert.AreSame(selected, vm.Selected); vm.Filter = "next"; Assert.IsNull(vm.Selected);
+        using var p = Build(); var b = p.GetRequiredService<IDfuiLogBuffer>(); Write(b, "selected"); var vm = new LogGalleryViewModel(b); vm.Selected = vm.Rows[0]; var selected = vm.Selected; Write(b, "next"); vm.Refresh(); Assert.AreSame(selected, vm.Selected); vm.Selected = null; Assert.AreSame(selected, vm.Selected); vm.Filter = "next"; Assert.IsNull(vm.Selected); vm.Filter = ""; vm.Selected = vm.Rows[0]; vm.ClearSelectionCommand.Execute(null); Assert.IsNull(vm.Selected); Assert.AreEqual(2, vm.Rows.Count);
     }
     [TestMethod]
     public void LogUnchangedRevisionDoesNotReplaceTheNativeItemsSource()
