@@ -33,7 +33,8 @@ $hosting = Join-Path $root 'arm64-hosting/WinUI.DFUI.HostingTests.exe'
 $plainDriver = Join-Path $root 'arm64-hosting/e_sqlite3.dll'
 $sqlCipher = Join-Path $root 'arm64-sqlcipher/WinUI.DFUI.SqlCipherSmoke.exe'
 $encryptedDriver = Join-Path $root 'arm64-sqlcipher/e_sqlcipher.dll'
-foreach ($image in $hosting, $plainDriver, $sqlCipher, $encryptedDriver) {
+$runtimeTasks = Join-Path $root 'arm64-runtime-tasks/WinUI.DFUI.RuntimeTaskSmoke.exe'
+foreach ($image in $hosting, $plainDriver, $sqlCipher, $encryptedDriver, $runtimeTasks) {
     Assert-Arm64Image $image
 }
 if (![System.Runtime.InteropServices.RuntimeInformation]::IsOSPlatform([System.Runtime.InteropServices.OSPlatform]::Windows) -or
@@ -43,6 +44,16 @@ if (![System.Runtime.InteropServices.RuntimeInformation]::IsOSPlatform([System.R
 
 $output = [IO.Path]::GetFullPath($OutputDirectory)
 New-Item -ItemType Directory -Path $output -Force | Out-Null
+$taskLog = Join-Path $output 'runtime-tasks.log'
+$taskError = Join-Path $output 'runtime-tasks.stderr.log'
+$taskProcess = Start-Process -FilePath $runtimeTasks -ArgumentList '--require-native-arm64' -Wait -PassThru -NoNewWindow `
+    -RedirectStandardOutput $taskLog -RedirectStandardError $taskError
+if ($taskProcess.ExitCode -ne 0 -or
+    [IO.File]::ReadAllLines($taskLog) -cnotcontains 'DFUI runtime OS=Arm64 Process=Arm64 RID=win-arm64' -or
+    !([IO.File]::ReadAllLines($taskLog) -clike 'PASS runtime task package:*')) {
+    throw "The native runtime task package consumer failed. $(Get-Content $taskError -Raw)"
+}
+Get-Content -LiteralPath $taskLog
 $sqlLog = Join-Path $output 'sqlcipher.log'
 $sqlError = Join-Path $output 'sqlcipher.stderr.log'
 $sqlProcess = Start-Process -FilePath $sqlCipher -ArgumentList '--require-native-arm64' -Wait -PassThru -NoNewWindow `
@@ -78,4 +89,5 @@ if (!$counters -or [int]$counters.passed -lt $MinimumExpectedTests -or [int]$cou
     plaintextProviderSha256 = (Get-FileHash $plainDriver -Algorithm SHA256).Hash.ToLowerInvariant()
     sqlCipherAppHostSha256 = (Get-FileHash $sqlCipher -Algorithm SHA256).Hash.ToLowerInvariant()
     encryptedProviderSha256 = (Get-FileHash $encryptedDriver -Algorithm SHA256).Hash.ToLowerInvariant()
+    runtimeTaskAppHostSha256 = (Get-FileHash $runtimeTasks -Algorithm SHA256).Hash.ToLowerInvariant()
 } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $output 'verification.json') -Encoding utf8

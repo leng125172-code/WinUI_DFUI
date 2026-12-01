@@ -18,3 +18,64 @@ WinUI.DFUI.Modules.IDfuiModule
 WinUI.DFUI.Modules.IDfuiModule.ConfigureServices(Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> void
 WinUI.DFUI.Modules.DfuiModuleRegistration
 static WinUI.DFUI.Modules.DfuiModuleRegistration.AddDfuiModule<TModule>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+WinUI.DFUI.Tasks.DfuiTaskContext
+WinUI.DFUI.Tasks.DfuiTaskContext.CancellationToken.get -> System.Threading.CancellationToken
+WinUI.DFUI.Tasks.DfuiTaskContext.DefinitionId.get -> string!
+WinUI.DFUI.Tasks.DfuiTaskContext.ExecutionId.get -> System.Guid
+WinUI.DFUI.Tasks.DfuiTaskContext.ReportProgress(double progress, string? message = null) -> bool
+WinUI.DFUI.Tasks.DfuiTaskEvent
+WinUI.DFUI.Tasks.DfuiTaskEvent.Kind.get -> WinUI.DFUI.Tasks.DfuiTaskEventKind
+WinUI.DFUI.Tasks.DfuiTaskEvent.Snapshot.get -> WinUI.DFUI.Tasks.DfuiTaskSnapshot!
+WinUI.DFUI.Tasks.DfuiTaskEventKind
+WinUI.DFUI.Tasks.DfuiTaskEventKind.Canceled = 5 -> WinUI.DFUI.Tasks.DfuiTaskEventKind
+WinUI.DFUI.Tasks.DfuiTaskEventKind.Completed = 3 -> WinUI.DFUI.Tasks.DfuiTaskEventKind
+WinUI.DFUI.Tasks.DfuiTaskEventKind.Failed = 4 -> WinUI.DFUI.Tasks.DfuiTaskEventKind
+WinUI.DFUI.Tasks.DfuiTaskEventKind.Progress = 2 -> WinUI.DFUI.Tasks.DfuiTaskEventKind
+WinUI.DFUI.Tasks.DfuiTaskEventKind.Queued = 0 -> WinUI.DFUI.Tasks.DfuiTaskEventKind
+WinUI.DFUI.Tasks.DfuiTaskEventKind.Started = 1 -> WinUI.DFUI.Tasks.DfuiTaskEventKind
+WinUI.DFUI.Tasks.DfuiTaskHandle
+WinUI.DFUI.Tasks.DfuiTaskHandle.Completion.get -> System.Threading.Tasks.Task<WinUI.DFUI.Tasks.DfuiTaskSnapshot!>!
+WinUI.DFUI.Tasks.DfuiTaskHandle.ExecutionId.get -> System.Guid
+WinUI.DFUI.Tasks.DfuiTaskHandle.Snapshot.get -> WinUI.DFUI.Tasks.DfuiTaskSnapshot!
+WinUI.DFUI.Tasks.DfuiTaskOptions
+WinUI.DFUI.Tasks.DfuiTaskOptions.DfuiTaskOptions() -> void
+WinUI.DFUI.Tasks.DfuiTaskOptions.EventCapacity.get -> int
+WinUI.DFUI.Tasks.DfuiTaskOptions.EventCapacity.set -> void
+WinUI.DFUI.Tasks.DfuiTaskOptions.HistoryCapacity.get -> int
+WinUI.DFUI.Tasks.DfuiTaskOptions.HistoryCapacity.set -> void
+WinUI.DFUI.Tasks.DfuiTaskOptions.MaxConcurrency.get -> int
+WinUI.DFUI.Tasks.DfuiTaskOptions.MaxConcurrency.set -> void
+WinUI.DFUI.Tasks.DfuiTaskOptions.QueueCapacity.get -> int
+WinUI.DFUI.Tasks.DfuiTaskOptions.QueueCapacity.set -> void
+WinUI.DFUI.Tasks.DfuiTaskRegistration
+WinUI.DFUI.Tasks.DfuiTaskSnapshot
+WinUI.DFUI.Tasks.DfuiTaskSnapshot.CancellationRequested.get -> bool
+WinUI.DFUI.Tasks.DfuiTaskSnapshot.DefinitionId.get -> string!
+WinUI.DFUI.Tasks.DfuiTaskSnapshot.Error.get -> string?
+WinUI.DFUI.Tasks.DfuiTaskSnapshot.ExecutionId.get -> System.Guid
+WinUI.DFUI.Tasks.DfuiTaskSnapshot.FinishedAt.get -> System.DateTimeOffset?
+WinUI.DFUI.Tasks.DfuiTaskSnapshot.Message.get -> string?
+WinUI.DFUI.Tasks.DfuiTaskSnapshot.Progress.get -> double
+WinUI.DFUI.Tasks.DfuiTaskSnapshot.QueuedAt.get -> System.DateTimeOffset
+WinUI.DFUI.Tasks.DfuiTaskSnapshot.RetryOfExecutionId.get -> System.Guid?
+WinUI.DFUI.Tasks.DfuiTaskSnapshot.Revision.get -> long
+WinUI.DFUI.Tasks.DfuiTaskSnapshot.StartedAt.get -> System.DateTimeOffset?
+WinUI.DFUI.Tasks.DfuiTaskSnapshot.State.get -> WinUI.DFUI.Tasks.DfuiTaskState
+WinUI.DFUI.Tasks.DfuiTaskState
+WinUI.DFUI.Tasks.DfuiTaskState.Canceled = 4 -> WinUI.DFUI.Tasks.DfuiTaskState
+WinUI.DFUI.Tasks.DfuiTaskState.Failed = 3 -> WinUI.DFUI.Tasks.DfuiTaskState
+WinUI.DFUI.Tasks.DfuiTaskState.Queued = 0 -> WinUI.DFUI.Tasks.DfuiTaskState
+WinUI.DFUI.Tasks.DfuiTaskState.Running = 1 -> WinUI.DFUI.Tasks.DfuiTaskState
+WinUI.DFUI.Tasks.DfuiTaskState.Succeeded = 2 -> WinUI.DFUI.Tasks.DfuiTaskState
+WinUI.DFUI.Tasks.IDfuiTask
+WinUI.DFUI.Tasks.IDfuiTask.ExecuteAsync(WinUI.DFUI.Tasks.DfuiTaskContext! context) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Tasks.IDfuiTaskService
+WinUI.DFUI.Tasks.IDfuiTaskService.Cancel(System.Guid executionId) -> bool
+WinUI.DFUI.Tasks.IDfuiTaskService.DroppedEvents.get -> long
+WinUI.DFUI.Tasks.IDfuiTaskService.Enqueue(string! definitionId) -> WinUI.DFUI.Tasks.DfuiTaskHandle!
+WinUI.DFUI.Tasks.IDfuiTaskService.FailedEvents.get -> long
+WinUI.DFUI.Tasks.IDfuiTaskService.GetSnapshot(System.Guid executionId) -> WinUI.DFUI.Tasks.DfuiTaskSnapshot?
+WinUI.DFUI.Tasks.IDfuiTaskService.GetSnapshots() -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Tasks.DfuiTaskSnapshot!>!
+WinUI.DFUI.Tasks.IDfuiTaskService.Retry(System.Guid executionId) -> WinUI.DFUI.Tasks.DfuiTaskHandle!
+static WinUI.DFUI.Tasks.DfuiTaskRegistration.AddDfuiTask<TTask>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! definitionId, int maxConcurrency = 1) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static WinUI.DFUI.Tasks.DfuiTaskRegistration.AddDfuiTasks(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<WinUI.DFUI.Tasks.DfuiTaskOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

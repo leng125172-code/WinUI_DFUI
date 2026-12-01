@@ -1,0 +1,17 @@
+using WinUI.DFUI.Tasks;
+
+namespace WinUI.DFUI.Demo;
+
+/// <summary>A cancelable demonstration workload. It does not write or export production data.</summary>
+public sealed class DemoExportTask : IDfuiTask
+{
+    public async Task ExecuteAsync(DfuiTaskContext context)
+    {
+        for (int step = 0; step <= 20; step++)
+        {
+            context.CancellationToken.ThrowIfCancellationRequested();
+            context.ReportProgress(step / 20d, $"模拟导出 {step * 5}%");
+            await Task.Delay(100, context.CancellationToken).ConfigureAwait(false);
+        }
+    }
+}

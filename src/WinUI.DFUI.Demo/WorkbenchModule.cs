@@ -5,6 +5,7 @@ using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Modules;
 using WinUI.DFUI.Security;
 using WinUI.DFUI.Storage;
+using WinUI.DFUI.Tasks;
 
 namespace WinUI.DFUI.Demo;
 
@@ -18,6 +19,7 @@ public sealed class WorkbenchModule : IDfuiModule
         services.AddDfuiAuthenticator<DemoAuthenticator>();
         services.Configure<DfuiAuthorizationOptions>(options => options.Grant(DfuiRole.Engineer, "Recipe.Edit"));
         services.AddDfuiStartupTask<LineCatalog>();
+        services.AddDfuiTask<DemoExportTask>("demo.export");
         services.AddSingleton<LineTelemetryService>();
         services.AddHostedService(provider => provider.GetRequiredService<LineTelemetryService>());
         services.AddDfuiPage<OverviewPage, OverviewViewModel>(WorkbenchRoutes.Overview, ServiceLifetime.Singleton);

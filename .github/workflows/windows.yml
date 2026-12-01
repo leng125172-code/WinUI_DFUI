@@ -17,7 +17,7 @@ env:
   DOTNET_NOLOGO: '1'
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   DOTNET_DISABLE_GUI_ERRORS: '1'
-  DFUI_MINIMUM_HOSTING_TESTS: '88'
+  DFUI_MINIMUM_HOSTING_TESTS: '99'
 
 jobs:
   build-test-pack:
@@ -43,7 +43,15 @@ jobs:
           $sourceArgument = "-p:RestoreAdditionalProjectSources=$PWD/artifacts/nuget"
           dotnet publish src/WinUI.DFUI.Demo/WinUI.DFUI.Demo.csproj -c Release -p:Platform=ARM64 -p:DfuiFromPackage=true -r win-arm64 --self-contained false --artifacts-path artifacts/arm64-build -o artifacts/arm64-demo -warnaserror:CS8012 $sourceArgument
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet publish tests/WinUI.DFUI.RuntimeTaskSmoke/WinUI.DFUI.RuntimeTaskSmoke.csproj -c Release -p:Platform=ARM64 -r win-arm64 --self-contained false --artifacts-path artifacts/arm64-build -o artifacts/arm64-runtime-tasks -warnaserror:CS8012 $sourceArgument
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet publish tests/WinUI.DFUI.SqlCipherSmoke/WinUI.DFUI.SqlCipherSmoke.csproj -c Release -p:Platform=ARM64 -r win-arm64 --self-contained false --artifacts-path artifacts/arm64-build -o artifacts/arm64-sqlcipher -warnaserror:CS8012 $sourceArgument
+          exit $LASTEXITCODE
+      - name: Verify runtime task package consumer
+        run: |
+          dotnet publish tests/WinUI.DFUI.RuntimeTaskSmoke/WinUI.DFUI.RuntimeTaskSmoke.csproj -c Release -p:Platform=x64 "-p:RestoreAdditionalProjectSources=$PWD/artifacts/nuget" --self-contained false -o artifacts/runtime-task-consumer
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & ./artifacts/runtime-task-consumer/WinUI.DFUI.RuntimeTaskSmoke.exe
           exit $LASTEXITCODE
       - name: Verify encrypted storage package
         run: |
@@ -80,6 +88,7 @@ jobs:
           path: |
             artifacts/arm64-hosting/
             artifacts/arm64-sqlcipher/
+            artifacts/arm64-runtime-tasks/
           if-no-files-found: error
 
   test-native-arm64:

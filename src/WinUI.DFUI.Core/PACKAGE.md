@@ -1,6 +1,6 @@
 # WinUI.DFUI.Core
 
-在 WinUI 3 应用中使用 .NET Generic Host，管理窗口生命周期、UI 调度、启动任务、鉴权、JSON 偏好和主题模式。
+在 WinUI 3 应用中使用 .NET Generic Host，管理窗口生命周期、UI 调度、启动及运行期任务、跨页面通信、鉴权、JSON 偏好和主题模式。
 
 ```csharp
 using WinUI.DFUI.Hosting;
@@ -144,3 +144,64 @@ builder.Services.AddDfuiModule<LineModule>();
 ```
 
 模块类型位于 `WinUI.DFUI.Modules` 命名空间。`SubscribeAsync` 交付与同步订阅使用相同的频道及范围释放规则。发布可并发发生，不承诺多个发布之间的全局顺序，业务顺序要求由应用的状态版本或队列处理。
+
+## 运行期任务
+
+`WinUI.DFUI.Tasks` 管理页面切换后仍需运行的工作，与影响启动顺序的 `IDfuiStartupTask` 分别注册。每个宿主拥有独立的队列和执行历史，宿主启动后接受任务，停止后拒绝新任务。任务在线程池运行，每次执行创建独立异步 DI scope，并等待依赖释放后提交终态。
+
+```csharp
+using WinUI.DFUI.Tasks;
+
+builder.Services.AddDfuiTasks(options =>
+{
+    options.MaxConcurrency = 2;
+    options.QueueCapacity = 64;
+    options.HistoryCapacity = 100;
+    options.EventCapacity = 256;
+});
+builder.Services.AddDfuiTask<ExportTask>("reports.export", maxConcurrency: 1);
+
+public sealed class ExportTask(ReportRepository repository) : IDfuiTask
+{
+    public async Task ExecuteAsync(DfuiTaskContext context)
+    {
+        context.ReportProgress(0.1, "读取数据");
+        await repository.ExportAsync(context.CancellationToken).ConfigureAwait(false);
+        context.ReportProgress(0.9, "完成写入");
+    }
+}
+```
+
+`AddDfuiTask` 自动注册任务服务，相同定义 ID、任务类型和并发设置重复调用只生效一次，冲突在注册时抛错。默认值为全局并发 2、每定义并发 1、排队容量 64、终态历史 100、事件缓冲 256。排队容量不含正在运行的任务。调度器会跳过受自身并发上限限制的定义，让其他定义使用空闲全局槽位。队列满时 `Enqueue` 立即抛出 `InvalidOperationException`，未知定义抛出 `KeyNotFoundException`，均不会返回未受理的句柄。
+
+```csharp
+var tasks = host.Services.GetRequiredService<IDfuiTaskService>();
+var handle = tasks.Enqueue("reports.export");
+Guid executionId = handle.ExecutionId;
+// 页面离开只释放页面消息范围，保留 executionId 即可重新观察任务。
+var current = tasks.GetSnapshot(executionId);
+bool requested = tasks.Cancel(executionId);
+DfuiTaskSnapshot terminal = await handle.Completion;
+if (terminal.State is DfuiTaskState.Failed or DfuiTaskState.Canceled)
+{
+    var retry = tasks.Retry(executionId);
+    // retry.ExecutionId 是新 ID，RetryOfExecutionId 指向原执行。
+}
+```
+
+句柄的 `Completion` 始终返回终态快照，用 `State` 区分成功、失败、取消，业务异常写入 `Error` 和日志，不将 Completion 变成无人观察的故障 Task。进度须为 `[0,1]` 内的有限值且不能倒退，成功时归为 1。任务取消或结束后的迟到进度返回 `false`。取消排队任务立即释放队列容量；运行中取消先设置 `CancellationRequested` 并异步请求取消令牌，任务实际退出并释放依赖后才标记 `Canceled`。取消已被接受时，即便任务正常返回，也不会标成成功。没有请求取消却抛 `OperationCanceledException` 按失败处理。
+
+历史仅驻留当前进程，按终态完成顺序保留最近 `HistoryCapacity` 条，容量可以为零。活动任务持续可查询，已淘汰执行的 `GetSnapshot` 返回 null，`Retry` 抛出未知执行错误。调用方持有的句柄仍可读取自己的快照和完成结果。不要让长期服务保留不再需要的句柄或任务上下文。服务不持久化待执行队列，进程退出后不自动续跑。
+
+## 任务状态事件与关闭
+
+通过当前宿主的消息范围订阅 `DfuiTaskEvent`，默认频道，类型包含 Queued、Started、Progress、Completed、Failed、Canceled。`Snapshot` 携带执行 ID、定义 ID、重试来源、修订号、进度和时间戳。状态先提交，事件随后交付。事件在独立线程池事件泵中按提交顺序交付，界面订阅需显式选择 `UiThread`，并确保已附加 UI Dispatcher。
+
+```csharp
+pageMessages.Subscribe<DfuiTaskEvent>(notification => RefreshTask(notification.Snapshot),
+    delivery: DfuiMessageDelivery.UiThread);
+```
+
+事件是有界、尽力交付的变更提示。慢订阅者占满缓冲时，新事件被拒绝，`DroppedEvents` 增加并记录限频警告；任务执行和状态提交不等待订阅者。订阅者异常记录日志并增加 `FailedEvents`，不会改变任务结果，其余订阅者仍会处理本条消息。关闭期限届满时未交付的事件计入 `DroppedEvents`。页面进入时以及发现修订号跳跃或丢失计数变化时，应通过 `GetSnapshots()` 重新同步当前保留状态。
+
+`Host.StopAsync` 先拒绝新任务、取消排队工作，再请求取消活动任务并等待依赖释放，最后排空事件。等待期限由宿主停止令牌控制。期限届满会停止事件等待并向订阅者传递取消，任务本身若仍未退出，快照保持 Running 和 CancellationRequested，实际退出后才进入终态。此时后续事件可能被拒绝，状态仍由句柄反映。任务和异步订阅者应响应自己的取消令牌，宿主释放后继续使用其他服务不受保证。纯 `Dispose` 发出取消并停止事件交付，正常关闭应先等待 `StopAsync`。
