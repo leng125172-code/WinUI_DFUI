@@ -66,6 +66,18 @@
                     <controls:IndustrialStatusBadge x:Name="OperatorBadge" Label="未登录" Status="Neutral" VerticalAlignment="Center"
                                                     Visibility="Collapsed" AutomationProperties.AutomationId="OperatorBadge" />
                     <controls:IndustrialStatusBadge x:Name="SimulationStatus" Label="模拟数据" Status="Neutral" VerticalAlignment="Center" />
+                    <Button Content="通知" TitleBar.IsDragRegion="False" AutomationProperties.AutomationId="NotificationCenterButton">
+                        <Button.Flyout>
+                            <Flyout>
+                                <StackPanel Width="340" Spacing="10">
+                                    <TextBlock Text="通知中心" FontSize="18" FontWeight="SemiBold" />
+                                    <Button Content="启动模拟导出" Click="OnStartDemoExport" AutomationProperties.AutomationId="StartDemoExport" />
+                                    <controls:IndustrialNotificationCenter x:Name="NotificationCenter" Loaded="OnNotificationCenterLoaded"
+                                        MaxHeight="420" MinHeight="100" AutomationProperties.AutomationId="NotificationCenter" />
+                                </StackPanel>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
                     <Button x:Name="ReplayButton" Click="OnReplayStartup" ToolTipService.ToolTip="重新播放启动" IsEnabled="False"
                             AutomationProperties.AutomationId="ReplayStartup" AutomationProperties.Name="重新播放启动"
                             BorderBrush="{ThemeResource DfLineStrong}" BorderThickness="1" Background="{ThemeResource DfSurface}"

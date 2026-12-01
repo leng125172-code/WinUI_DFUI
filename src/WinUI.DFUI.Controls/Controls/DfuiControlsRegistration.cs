@@ -4,6 +4,7 @@ using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using WinUI.DFUI.Hosting;
+using WinUI.DFUI.Notifications;
 using Windows.UI;
 
 namespace WinUI.DFUI.Controls;
@@ -15,8 +16,10 @@ public static class DfuiControlsRegistration
     {
         ArgumentNullException.ThrowIfNull(services);
         services.AddWinUiDfui();
+        services.AddDfuiNotifications();
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IDfuiThemeContribution, IndustrialThemeContribution>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IDfuiWindowContribution, AccessWindowContribution>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IDfuiWindowContribution, NotificationWindowContribution>());
         return services;
     }
 }

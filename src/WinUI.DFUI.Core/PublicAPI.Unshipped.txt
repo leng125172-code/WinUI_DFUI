@@ -79,3 +79,89 @@ WinUI.DFUI.Tasks.IDfuiTaskService.GetSnapshots() -> System.Collections.Generic.I
 WinUI.DFUI.Tasks.IDfuiTaskService.Retry(System.Guid executionId) -> WinUI.DFUI.Tasks.DfuiTaskHandle!
 static WinUI.DFUI.Tasks.DfuiTaskRegistration.AddDfuiTask<TTask>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! definitionId, int maxConcurrency = 1) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static WinUI.DFUI.Tasks.DfuiTaskRegistration.AddDfuiTasks(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<WinUI.DFUI.Tasks.DfuiTaskOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+WinUI.DFUI.Notifications.DfuiNotification
+WinUI.DFUI.Notifications.DfuiNotification.Action.get -> System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task!>?
+WinUI.DFUI.Notifications.DfuiNotification.Action.init -> void
+WinUI.DFUI.Notifications.DfuiNotification.ActionLabel.get -> string?
+WinUI.DFUI.Notifications.DfuiNotification.ActionLabel.init -> void
+WinUI.DFUI.Notifications.DfuiNotification.CorrelationId.get -> System.Guid?
+WinUI.DFUI.Notifications.DfuiNotification.CorrelationId.init -> void
+WinUI.DFUI.Notifications.DfuiNotification.DfuiNotification() -> void
+WinUI.DFUI.Notifications.DfuiNotification.Duration.get -> System.TimeSpan?
+WinUI.DFUI.Notifications.DfuiNotification.Duration.init -> void
+WinUI.DFUI.Notifications.DfuiNotification.Message.get -> string!
+WinUI.DFUI.Notifications.DfuiNotification.Message.init -> void
+WinUI.DFUI.Notifications.DfuiNotification.Severity.get -> WinUI.DFUI.Notifications.DfuiNotificationSeverity
+WinUI.DFUI.Notifications.DfuiNotification.Severity.init -> void
+WinUI.DFUI.Notifications.DfuiNotification.Title.get -> string!
+WinUI.DFUI.Notifications.DfuiNotification.Title.init -> void
+WinUI.DFUI.Notifications.DfuiNotificationActionResult
+WinUI.DFUI.Notifications.DfuiNotificationActionResult.Canceled = 3 -> WinUI.DFUI.Notifications.DfuiNotificationActionResult
+WinUI.DFUI.Notifications.DfuiNotificationActionResult.Completed = 1 -> WinUI.DFUI.Notifications.DfuiNotificationActionResult
+WinUI.DFUI.Notifications.DfuiNotificationActionResult.Failed = 2 -> WinUI.DFUI.Notifications.DfuiNotificationActionResult
+WinUI.DFUI.Notifications.DfuiNotificationActionResult.NotAvailable = 0 -> WinUI.DFUI.Notifications.DfuiNotificationActionResult
+WinUI.DFUI.Notifications.DfuiNotificationOptions
+WinUI.DFUI.Notifications.DfuiNotificationOptions.DfuiNotificationOptions() -> void
+WinUI.DFUI.Notifications.DfuiNotificationOptions.ExpiryScanInterval.get -> System.TimeSpan
+WinUI.DFUI.Notifications.DfuiNotificationOptions.ExpiryScanInterval.set -> void
+WinUI.DFUI.Notifications.DfuiNotificationOptions.HistoryCapacity.get -> int
+WinUI.DFUI.Notifications.DfuiNotificationOptions.HistoryCapacity.set -> void
+WinUI.DFUI.Notifications.DfuiNotificationOptions.MaxVisible.get -> int
+WinUI.DFUI.Notifications.DfuiNotificationOptions.MaxVisible.set -> void
+WinUI.DFUI.Notifications.DfuiNotificationOptions.QueueCapacity.get -> int
+WinUI.DFUI.Notifications.DfuiNotificationOptions.QueueCapacity.set -> void
+WinUI.DFUI.Notifications.DfuiNotificationRegistration
+WinUI.DFUI.Notifications.DfuiNotificationResult
+WinUI.DFUI.Notifications.DfuiNotificationResult.NotificationId.get -> System.Guid?
+WinUI.DFUI.Notifications.DfuiNotificationResult.Status.get -> WinUI.DFUI.Notifications.DfuiNotificationStatus
+WinUI.DFUI.Notifications.DfuiNotificationSeverity
+WinUI.DFUI.Notifications.DfuiNotificationSeverity.Error = 3 -> WinUI.DFUI.Notifications.DfuiNotificationSeverity
+WinUI.DFUI.Notifications.DfuiNotificationSeverity.Information = 0 -> WinUI.DFUI.Notifications.DfuiNotificationSeverity
+WinUI.DFUI.Notifications.DfuiNotificationSeverity.Success = 1 -> WinUI.DFUI.Notifications.DfuiNotificationSeverity
+WinUI.DFUI.Notifications.DfuiNotificationSeverity.Warning = 2 -> WinUI.DFUI.Notifications.DfuiNotificationSeverity
+WinUI.DFUI.Notifications.DfuiNotificationSnapshot
+WinUI.DFUI.Notifications.DfuiNotificationSnapshot.ActionAvailable.get -> bool
+WinUI.DFUI.Notifications.DfuiNotificationSnapshot.ActionLabel.get -> string?
+WinUI.DFUI.Notifications.DfuiNotificationSnapshot.ClosedAt.get -> System.DateTimeOffset?
+WinUI.DFUI.Notifications.DfuiNotificationSnapshot.CorrelationId.get -> System.Guid?
+WinUI.DFUI.Notifications.DfuiNotificationSnapshot.CreatedAt.get -> System.DateTimeOffset
+WinUI.DFUI.Notifications.DfuiNotificationSnapshot.DisplayedAt.get -> System.DateTimeOffset?
+WinUI.DFUI.Notifications.DfuiNotificationSnapshot.Error.get -> string?
+WinUI.DFUI.Notifications.DfuiNotificationSnapshot.ExpiresAt.get -> System.DateTimeOffset?
+WinUI.DFUI.Notifications.DfuiNotificationSnapshot.Id.get -> System.Guid
+WinUI.DFUI.Notifications.DfuiNotificationSnapshot.IsOpen.get -> bool
+WinUI.DFUI.Notifications.DfuiNotificationSnapshot.Message.get -> string!
+WinUI.DFUI.Notifications.DfuiNotificationSnapshot.Revision.get -> long
+WinUI.DFUI.Notifications.DfuiNotificationSnapshot.Severity.get -> WinUI.DFUI.Notifications.DfuiNotificationSeverity
+WinUI.DFUI.Notifications.DfuiNotificationSnapshot.State.get -> WinUI.DFUI.Notifications.DfuiNotificationState
+WinUI.DFUI.Notifications.DfuiNotificationSnapshot.Title.get -> string!
+WinUI.DFUI.Notifications.DfuiNotificationSnapshot.WindowId.get -> string!
+WinUI.DFUI.Notifications.DfuiNotificationState
+WinUI.DFUI.Notifications.DfuiNotificationState.ActionCanceled = 7 -> WinUI.DFUI.Notifications.DfuiNotificationState
+WinUI.DFUI.Notifications.DfuiNotificationState.ActionCompleted = 5 -> WinUI.DFUI.Notifications.DfuiNotificationState
+WinUI.DFUI.Notifications.DfuiNotificationState.ActionFailed = 6 -> WinUI.DFUI.Notifications.DfuiNotificationState
+WinUI.DFUI.Notifications.DfuiNotificationState.ActionRunning = 2 -> WinUI.DFUI.Notifications.DfuiNotificationState
+WinUI.DFUI.Notifications.DfuiNotificationState.Dismissed = 3 -> WinUI.DFUI.Notifications.DfuiNotificationState
+WinUI.DFUI.Notifications.DfuiNotificationState.Expired = 4 -> WinUI.DFUI.Notifications.DfuiNotificationState
+WinUI.DFUI.Notifications.DfuiNotificationState.HostStopped = 9 -> WinUI.DFUI.Notifications.DfuiNotificationState
+WinUI.DFUI.Notifications.DfuiNotificationState.Queued = 0 -> WinUI.DFUI.Notifications.DfuiNotificationState
+WinUI.DFUI.Notifications.DfuiNotificationState.Visible = 1 -> WinUI.DFUI.Notifications.DfuiNotificationState
+WinUI.DFUI.Notifications.DfuiNotificationState.WindowClosed = 8 -> WinUI.DFUI.Notifications.DfuiNotificationState
+WinUI.DFUI.Notifications.DfuiNotificationStatus
+WinUI.DFUI.Notifications.DfuiNotificationStatus.Accepted = 0 -> WinUI.DFUI.Notifications.DfuiNotificationStatus
+WinUI.DFUI.Notifications.DfuiNotificationStatus.NoActiveWindow = 1 -> WinUI.DFUI.Notifications.DfuiNotificationStatus
+WinUI.DFUI.Notifications.DfuiNotificationStatus.QueueFull = 3 -> WinUI.DFUI.Notifications.DfuiNotificationStatus
+WinUI.DFUI.Notifications.DfuiNotificationStatus.Stopped = 4 -> WinUI.DFUI.Notifications.DfuiNotificationStatus
+WinUI.DFUI.Notifications.DfuiNotificationStatus.WindowUnavailable = 2 -> WinUI.DFUI.Notifications.DfuiNotificationStatus
+WinUI.DFUI.Notifications.IDfuiNotificationService
+WinUI.DFUI.Notifications.IDfuiNotificationService.AttachWindow(string! windowId, WinUI.DFUI.Hosting.IDfuiDispatcher! dispatcher) -> WinUI.DFUI.Notifications.IDfuiNotificationWindow!
+WinUI.DFUI.Notifications.IDfuiNotificationService.GetSnapshots(string? windowId = null) -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Notifications.DfuiNotificationSnapshot!>!
+WinUI.DFUI.Notifications.IDfuiNotificationService.Show(WinUI.DFUI.Notifications.DfuiNotification! notification, string? windowId = null) -> WinUI.DFUI.Notifications.DfuiNotificationResult!
+WinUI.DFUI.Notifications.IDfuiNotificationWindow
+WinUI.DFUI.Notifications.IDfuiNotificationWindow.Changed -> System.EventHandler?
+WinUI.DFUI.Notifications.IDfuiNotificationWindow.Dismiss(System.Guid notificationId) -> bool
+WinUI.DFUI.Notifications.IDfuiNotificationWindow.GetSnapshots() -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Notifications.DfuiNotificationSnapshot!>!
+WinUI.DFUI.Notifications.IDfuiNotificationWindow.InvokeActionAsync(System.Guid notificationId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<WinUI.DFUI.Notifications.DfuiNotificationActionResult>!
+WinUI.DFUI.Notifications.IDfuiNotificationWindow.SetActive(bool active) -> void
+WinUI.DFUI.Notifications.IDfuiNotificationWindow.WindowId.get -> string!
+static WinUI.DFUI.Notifications.DfuiNotificationRegistration.AddDfuiNotifications(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<WinUI.DFUI.Notifications.DfuiNotificationOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

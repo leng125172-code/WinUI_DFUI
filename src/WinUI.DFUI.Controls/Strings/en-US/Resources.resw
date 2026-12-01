@@ -159,4 +159,14 @@
   <data name="LoginSimulateScan.Content" xml:space="preserve">
     <value>Simulate terminal scan</value>
   </data>
+  <data name="NotificationQueued" xml:space="preserve"><value>Queued</value></data>
+  <data name="NotificationVisible" xml:space="preserve"><value>Active</value></data>
+  <data name="NotificationActionRunning" xml:space="preserve"><value>Action in progress</value></data>
+  <data name="NotificationDismissed" xml:space="preserve"><value>Dismissed</value></data>
+  <data name="NotificationExpired" xml:space="preserve"><value>Expired</value></data>
+  <data name="NotificationActionCompleted" xml:space="preserve"><value>Action completed</value></data>
+  <data name="NotificationActionFailed" xml:space="preserve"><value>Action failed</value></data>
+  <data name="NotificationActionCanceled" xml:space="preserve"><value>Action canceled</value></data>
+  <data name="NotificationWindowClosed" xml:space="preserve"><value>Window closed</value></data>
+  <data name="NotificationHostStopped" xml:space="preserve"><value>Application stopped</value></data>
 </root>

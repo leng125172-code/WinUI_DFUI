@@ -205,3 +205,34 @@ pageMessages.Subscribe<DfuiTaskEvent>(notification => RefreshTask(notification.S
 事件是有界、尽力交付的变更提示。慢订阅者占满缓冲时，新事件被拒绝，`DroppedEvents` 增加并记录限频警告；任务执行和状态提交不等待订阅者。订阅者异常记录日志并增加 `FailedEvents`，不会改变任务结果，其余订阅者仍会处理本条消息。关闭期限届满时未交付的事件计入 `DroppedEvents`。页面进入时以及发现修订号跳跃或丢失计数变化时，应通过 `GetSnapshots()` 重新同步当前保留状态。
 
 `Host.StopAsync` 先拒绝新任务、取消排队工作，再请求取消活动任务并等待依赖释放，最后排空事件。等待期限由宿主停止令牌控制。期限届满会停止事件等待并向订阅者传递取消，任务本身若仍未退出，快照保持 Running 和 CancellationRequested，实际退出后才进入终态。此时后续事件可能被拒绝，状态仍由句柄反映。任务和异步订阅者应响应自己的取消令牌，宿主释放后继续使用其他服务不受保证。纯 `Dispose` 发出取消并停止事件交付，正常关闭应先等待 `StopAsync`。
+
+## 窗口通知
+
+`WinUI.DFUI.Notifications` 提供每宿主独立的窗口通知。调用 `AddDfuiNotifications()` 注册服务，使用 Controls 时由 `AddDfuiControls()` 自动接入窗口登记、激活与关闭。通知在宿主启动后接受，停止后拒绝。后台代码不需要读取只允许 UI 访问的窗口集合。
+
+```csharp
+builder.Services.AddDfuiNotifications(options =>
+{
+    options.MaxVisible = 3;
+    options.QueueCapacity = 32;
+    options.HistoryCapacity = 100;
+});
+var result = notifications.Show(new DfuiNotification
+{
+    Title = "导出完成", Message = "报表已生成", Severity = DfuiNotificationSeverity.Success,
+    Duration = TimeSpan.FromSeconds(8), CorrelationId = executionId,
+    ActionLabel = "查看", Action = token => OpenReportAsync(token)
+});
+if (result.Status != DfuiNotificationStatus.Accepted)
+    logger.LogInformation("未显示通知：{Status}", result.Status);
+```
+
+不指定窗口时仅选择最近激活且尚未停用的窗口，全部窗口失活时返回 `NoActiveWindow`。传入明确的 windowId 时可向仍登记但非活动的窗口投递，不存在或已关闭则返回 `WindowUnavailable`，不会转发到其他窗口。每窗口默认最多 3 条活动通知与 32 条排队通知，排队满返回 `QueueFull`。拒绝结果没有通知 ID。历史以全宿主的终态完成顺序保留最近 100 条，可设为零，不持久化。
+
+排队通知进入 Visible 时才开始计算 Duration，null 表示一直保留到关闭。Duration 必须大于零且不超过 365 天。过期扫描默认每 100ms 一次，按注入的 `TimeProvider.GetUtcNow()` 判断到期。关闭或过期会释放活动槽位并提升下一条排队通知。`GetSnapshots(windowId)` 可从任意线程读取不可变快照，Revision 随状态增加。
+
+不使用 Controls 时，应用可通过 `AttachWindow(windowId, dispatcher)` 手动登记已附加的 UI Dispatcher，收到激活/失活时调用返回范围的 `SetActive(bool)`，关窗时 Dispose。范围仅允许关闭或执行自己窗口的通知；关闭范围后即使重新使用同一字符串 ID，旧范围也不能访问新窗口的通知。`Changed` 会合并高频刷新并在所属窗口的 Dispatcher 交付，订阅者错误记录日志，其余订阅者继续收到刷新。关闭范围会清空订阅、将未结束通知标成 WindowClosed，并请求取消操作。
+
+`InvokeActionAsync` 在所属窗口的 UI 线程开始执行 Action，重复调用返回 NotAvailable。Action 收到调用方与窗口生命周期关联的取消令牌。尚未开始的操作可在调用取消或窗口关闭时结束等待，不依赖窗口继续调度；迟到的 UI 回调不会执行 Action。已开始的操作仍被跟踪到实际退出，忽略取消的操作可能超过宿主停止期限。操作期间暂停通知超时，不允许 Dismiss；退出后记录 ActionCompleted、ActionFailed 或 ActionCanceled，异常写入 Error 和日志，结果通过返回枚举报告。
+
+宿主停止会拒绝新通知，关闭全部范围并将未结束通知标为 HostStopped，随后等待已开始操作与过期扫描结束，受停止令牌期限约束。HostStopped 描述通知所属宿主的关闭，不代表忽略取消的业务操作已完成。通知回调应响应取消令牌，正常退出应先等待 StopAsync，再释放宿主。

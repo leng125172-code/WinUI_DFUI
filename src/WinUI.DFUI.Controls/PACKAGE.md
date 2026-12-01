@@ -1,5 +1,21 @@
 # WinUI.DFUI.Controls
 
+## 通知中心
+
+`AddDfuiControls()` 自动注册窗口通知服务。框架登记窗口时为其原始根布局创建独立范围，激活与失活由原生 Window.Activated 同步，关闭及宿主清理时释放。
+
+```xml
+<controls:IndustrialNotificationCenter MaxHeight="420" />
+```
+
+通知中心默认从可视树查找当前管理窗口的通知范围。Flyout/Popup 或独立布局不在原根树中时，在 UI 线程显式设置 `center.WindowContext = DfuiNotifications.FindWindowContext(windowRoot)`。根布局整体替换后须重新提供范围，不自动重新登记窗口。通知包含 Information、Success、Warning、Error 严重程度，卡片基于原生 InfoBar 和 Button，显示排队、操作进行中、已关闭等中英文状态。
+
+`IndustrialNotificationCenter` 是可换 Template 的 Control，内部原生 ListView 展示快照。通过 `IncludeHistory=false` 过滤终态历史，保留排队和活动通知。绑定非 null 的 `ItemsSource` 时进入外部数据源模式并保留该绑定，清为 null 后恢复服务模式。模板使用只读展示属性 `PresentedItems`，内部源不覆盖外部 ItemsSource。`ItemTemplate` 可以替换，默认生成 `IndustrialNotificationCard`。离开窗口或移到无范围布局时解除订阅并清空内部显示。
+
+默认中心模板部件是 `PART_List`。默认卡片模板部件是 `PART_InfoBar`、`PART_Action` 与 `PART_Dismiss`，其中按钮为原生 Button。卡片可单独绑定 `Notification` 与 `WindowContext`。重套模板时会先解除旧按钮处理器，保留调用方提供的 WindowContext 与 Notification 绑定。`StatusText` 为本地化只读展示文字。配色使用原生 InfoBar 主题及 DfSurface、DfInk、DfLine、DfMuted 资源，业务样式可以覆盖这些资源或整个模板。
+
+preview.63 的通知服务已通过宿主与实际 NuGet 消费测试。控件模板已纳入 Windows 构建与 ARM64 包消费编译；新增控件在交互桌面的视觉、键盘、UI Automation、对比度与 DPI 验收仍在能力补全后续阶段进行。
+
 适用于 Windows App SDK 2.7 与 .NET 10 的原生 WinUI 3 工业自动化桌面 UI 控件与 `IHost` 托管库。视觉设计采用高对比纯白画布、深炭灰工业面板、信号黄 `#FFF044` 架构竖条与左黄条技术按钮、CMY 校准色带、微点阵与 `//` 技术元数据语汇。
 
 ## 安装与自动资源初始化

@@ -4,6 +4,53 @@
     xmlns:controls="using:WinUI.DFUI.Controls">
     <controls:OptionalVisibilityConverter x:Key="DfOptionalVisibility" />
 
+    <Style TargetType="controls:IndustrialNotificationCenter">
+        <Setter Property="Background" Value="{ThemeResource DfSurface}" />
+        <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource DfLine}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="ItemTemplate">
+            <Setter.Value><DataTemplate><controls:IndustrialNotificationCard Notification="{Binding}" /></DataTemplate></Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:IndustrialNotificationCenter">
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                        <ListView x:Name="PART_List" ItemsSource="{TemplateBinding PresentedItems}" ItemTemplate="{TemplateBinding ItemTemplate}"
+                                  SelectionMode="None" IsItemClickEnabled="False" HorizontalContentAlignment="Stretch"
+                                  AutomationProperties.Name="Notifications" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="controls:IndustrialNotificationCard">
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:IndustrialNotificationCard">
+                    <Grid ColumnSpacing="4" Margin="0,3" RowSpacing="3">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                        <InfoBar x:Name="PART_InfoBar" IsOpen="True" IsClosable="False" AutomationProperties.LiveSetting="Polite"
+                                 Title="{Binding Notification.Title, RelativeSource={RelativeSource TemplatedParent}}"
+                                 Message="{Binding Notification.Message, RelativeSource={RelativeSource TemplatedParent}}">
+                            <InfoBar.ActionButton>
+                                <Button x:Name="PART_Action" Content="{Binding Notification.ActionLabel, RelativeSource={RelativeSource TemplatedParent}}"
+                                        IsEnabled="{Binding Notification.ActionAvailable, RelativeSource={RelativeSource TemplatedParent}}"
+                                        Visibility="{Binding Notification.ActionLabel, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DfOptionalVisibility}}" />
+                            </InfoBar.ActionButton>
+                        </InfoBar>
+                        <Button Grid.Column="1" x:Name="PART_Dismiss" Content="&#x2715;" VerticalAlignment="Top"
+                                AutomationProperties.Name="Dismiss notification" ToolTipService.ToolTip="Dismiss notification"
+                                Visibility="{Binding Notification.IsOpen, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DfOptionalVisibility}}" />
+                        <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{TemplateBinding StatusText}" Foreground="{ThemeResource DfMuted}" FontSize="11" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style TargetType="controls:IndustrialSectionHeader">
         <Setter Property="Template">
             <Setter.Value>

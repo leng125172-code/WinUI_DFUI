@@ -1,1 +1,30 @@
 #nullable enable
+WinUI.DFUI.Controls.DfuiNotifications
+static WinUI.DFUI.Controls.DfuiNotifications.FindWindowContext(Microsoft.UI.Xaml.FrameworkElement! element) -> WinUI.DFUI.Notifications.IDfuiNotificationWindow?
+WinUI.DFUI.Controls.IndustrialNotificationCenter
+WinUI.DFUI.Controls.IndustrialNotificationCenter.IndustrialNotificationCenter() -> void
+static readonly WinUI.DFUI.Controls.IndustrialNotificationCenter.WindowContextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNotificationCenter.WindowContext.get -> WinUI.DFUI.Notifications.IDfuiNotificationWindow?
+WinUI.DFUI.Controls.IndustrialNotificationCenter.WindowContext.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialNotificationCenter.IncludeHistoryProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNotificationCenter.IncludeHistory.get -> bool
+WinUI.DFUI.Controls.IndustrialNotificationCenter.IncludeHistory.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialNotificationCenter.ItemsSourceProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNotificationCenter.ItemsSource.get -> object?
+WinUI.DFUI.Controls.IndustrialNotificationCenter.ItemsSource.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialNotificationCenter.ItemTemplateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNotificationCenter.ItemTemplate.get -> Microsoft.UI.Xaml.DataTemplate?
+WinUI.DFUI.Controls.IndustrialNotificationCenter.ItemTemplate.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialNotificationCenter.PresentedItemsProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNotificationCenter.PresentedItems.get -> object?
+WinUI.DFUI.Controls.IndustrialNotificationCard
+WinUI.DFUI.Controls.IndustrialNotificationCard.IndustrialNotificationCard() -> void
+static readonly WinUI.DFUI.Controls.IndustrialNotificationCard.NotificationProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNotificationCard.Notification.get -> WinUI.DFUI.Notifications.DfuiNotificationSnapshot?
+WinUI.DFUI.Controls.IndustrialNotificationCard.Notification.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialNotificationCard.WindowContextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNotificationCard.WindowContext.get -> WinUI.DFUI.Notifications.IDfuiNotificationWindow?
+WinUI.DFUI.Controls.IndustrialNotificationCard.WindowContext.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialNotificationCard.StatusTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNotificationCard.StatusText.get -> string!
+override WinUI.DFUI.Controls.IndustrialNotificationCard.OnApplyTemplate() -> void

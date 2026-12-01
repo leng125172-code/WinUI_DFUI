@@ -9,6 +9,7 @@ using WinUI.DFUI.Demo.Pages;
 using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Security;
 using WinUI.DFUI.Storage;
+using WinUI.DFUI.Tasks;
 using Windows.Graphics;
 
 namespace WinUI.DFUI.Demo;
@@ -21,6 +22,7 @@ public sealed partial class MainWindow : Window
     private readonly IDfuiConfigStore _configStore;
     private readonly LineTelemetryService _telemetry;
     private readonly ILogger<MainWindow> _logger;
+    private readonly IDfuiTaskService _runtimeTasks;
     private SettingsPage? _settingsPage;
     private bool _loading;
 
@@ -30,13 +32,15 @@ public sealed partial class MainWindow : Window
         IDfuiAuthService authService,
         IDfuiConfigStore configStore,
         LineTelemetryService telemetry,
-        ILogger<MainWindow> logger)
+        ILogger<MainWindow> logger,
+        IDfuiTaskService runtimeTasks)
     {
         _startupRunner = startupRunner;
         _authService = authService;
         _configStore = configStore;
         _telemetry = telemetry;
         _logger = logger;
+        _runtimeTasks = runtimeTasks;
         InitializeComponent();
         _navigation = navigation.Create(WorkspaceFrame);
         _navigation.Navigated += OnNavigationCompleted;
@@ -86,6 +90,18 @@ public sealed partial class MainWindow : Window
     private static extern uint GetDpiForWindow(nint window);
 
     public event Func<Task>? StartupRequested;
+
+    private void OnNotificationCenterLoaded(object sender, RoutedEventArgs args) =>
+        ((IndustrialNotificationCenter)sender).WindowContext = DfuiNotifications.FindWindowContext(Root);
+
+    private async void OnStartDemoExport(object sender, RoutedEventArgs args)
+    {
+        var button = (Button)sender;
+        button.IsEnabled = false;
+        try { await _runtimeTasks.Enqueue("demo.export").Completion; }
+        catch (Exception error) { _logger.LogWarning(error, "Could not start the simulated export."); }
+        finally { button.IsEnabled = true; }
+    }
 
     public async Task LoadAsync(CancellationToken token)
     {
