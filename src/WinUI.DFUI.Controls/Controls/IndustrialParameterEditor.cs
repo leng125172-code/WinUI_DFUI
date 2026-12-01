@@ -15,6 +15,7 @@ public class IndustrialParameterEditor : Control
     public static readonly DependencyProperty FooterProperty = DependencyProperty.Register(nameof(Footer), typeof(object), typeof(IndustrialParameterEditor), new PropertyMetadata(null));
     private ListView? _rows;
     private IndustrialValidationSummary? _summary;
+    private Dictionary<string,Button> _commands=[];
     private long _focusGeneration;
     private bool _loaded;
     public IndustrialParameterEditor()
@@ -29,11 +30,12 @@ public class IndustrialParameterEditor : Control
     private static void OnSessionChanged(DependencyObject owner, DependencyPropertyChangedEventArgs args) => ++((IndustrialParameterEditor)owner)._focusGeneration;
     protected override void OnApplyTemplate()
     {
-        ++_focusGeneration; Detach(); var commands = new[] { "PART_Read", "PART_Save", "PART_Reset", "PART_Cancel", "PART_Reload" }.Select(name => (Name: name, Button: GetTemplateChild(name) as Button)).ToArray(); var oldRows = _rows; var oldSummary = _summary; base.OnApplyTemplate();
+        ++_focusGeneration; Detach(); var commands = _commands; _commands=[]; var oldRows = _rows; var oldSummary = _summary; base.OnApplyTemplate();
         _rows = GetTemplateChild("PART_Parameters") as ListView; _summary = GetTemplateChild("PART_Validation") as IndustrialValidationSummary;
         if (oldRows is not null && !ReferenceEquals(oldRows, _rows)) { oldRows.ClearValue(ItemsControl.ItemsSourceProperty); oldRows.IsEnabled = false; }
         if (oldSummary is not null && !ReferenceEquals(oldSummary, _summary)) oldSummary.ClearValue(IndustrialValidationSummary.ItemsSourceProperty);
-        foreach (var part in commands) if (part.Button is {} button && !ReferenceEquals(button, GetTemplateChild(part.Name))) { button.ClearValue(Button.CommandProperty); button.IsEnabled = false; }
+        foreach (string name in new[] { "PART_Read", "PART_Save", "PART_Reset", "PART_Cancel", "PART_Reload" }) if (GetTemplateChild(name) is Button button) _commands.Add(name,button);
+        foreach (var part in commands) if (!_commands.TryGetValue(part.Key,out var current) || !ReferenceEquals(part.Value,current)) { part.Value.ClearValue(Button.CommandProperty); part.Value.IsEnabled = false; }
         Attach();
     }
     private void Attach() { Detach(); if (_loaded && _summary is not null) _summary.ErrorInvoked += OnError; }

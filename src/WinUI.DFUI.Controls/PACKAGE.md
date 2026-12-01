@@ -344,8 +344,8 @@ The registered Demo queries latest source-time windows at250ms. Pause freezes th
 The default PlotBrush uses the foreground (DfInk) role for readable curves on light and dark surfaces; applications may override PlotBrush.
 
 
-### Parameter editor (preview.78 work in progress)
+### Parameter editor
 
 `IndustrialParameterEditor.Session` binds an application-owned `DfuiParameterEditSession`. The replaceable default template composes native text editors, ToggleSwitch and ComboBox, labelled IndustrialFormField rows, a validation summary, command buttons and Header/Footer slots. Numeric/text drafts use invariant text and validated typed transport values. Only the applicable editor template is instantiated; read-only text stays selectable and permission-locked choices/toggles remain disabled.
 
-The control never writes on load/unload, never resets drafts on navigation and never disposes a shared session. The page owns `SetActive` and disposal. Replacing templates clears obsolete list/error sources and command bindings. Validation focus requests are invalidated on unload, source changes or retemplating. The initial implementation still requires independent package-consumer and desktop acceptance before this preview is published; source compilation alone is not that evidence.
+The control never writes on load/unload, never resets drafts on navigation and never disposes a shared session. The page owns `SetActive` and disposal. Replacing templates clears obsolete list/error sources and command bindings. Validation focus requests are invalidated on unload, source changes or retemplating. Independent package-consumer and desktop acceptance are recorded in the release verification; source compilation alone is not that evidence.
