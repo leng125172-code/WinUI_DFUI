@@ -18,6 +18,7 @@ public sealed partial class TrendGalleryPage:Page,IWorkbenchPage,IDfuiNavigation
     public void OnNavigatedTo(DfuiNavigationContext context){_navigation=context.Navigation;BackButton.IsEnabled=_navigation.CanGoBack;}
     public void OnNavigatedFrom(DfuiNavigationContext context){_navigation=null;_timer.Stop();}
     public IndustrialViewState ToState(bool hasSamples)=>hasSamples?IndustrialViewState.Content:IndustrialViewState.Empty;
+    private async void OnParameters(object sender,RoutedEventArgs args){if(_navigation is {} navigation)await navigation.NavigateAsync(WorkbenchRoutes.Parameters);}
     private void OnBack(object sender,RoutedEventArgs args)=>_navigation?.GoBack();
     private async void OnSeed(object sender,RoutedEventArgs args)
     {
