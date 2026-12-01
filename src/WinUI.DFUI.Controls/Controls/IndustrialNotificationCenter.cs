@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Media;
 using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Notifications;
 using WinUI.DFUI.Localization;
+using Windows.Foundation;
 
 namespace WinUI.DFUI.Controls;
 
@@ -29,13 +30,13 @@ public static class DfuiNotifications
 
 internal sealed class NotificationWindowContribution(IDfuiNotificationService notifications) : IDfuiWindowContribution
 {
-    private readonly Dictionary<Window, (IDfuiNotificationWindow Context, WindowActivatedEventHandler Activated)> _windows = [];
+    private readonly Dictionary<Window, (IDfuiNotificationWindow Context, TypedEventHandler<object, WindowActivatedEventArgs> Activated)> _windows = [];
     public void Attach(Window window, FrameworkElement root)
     {
         var dispatcher = new DfuiDispatcher();
         dispatcher.Attach(window.DispatcherQueue);
         var context = notifications.AttachWindow(Guid.NewGuid().ToString("N"), dispatcher);
-        WindowActivatedEventHandler activated = (_, args) => context.SetActive(args.WindowActivationState != WindowActivationState.Deactivated);
+        TypedEventHandler<object, WindowActivatedEventArgs> activated = (_, args) => context.SetActive(args.WindowActivationState != WindowActivationState.Deactivated);
         window.Activated += activated;
         _windows.Add(window, (context, activated));
         root.SetValue(DfuiNotifications.ContextProperty, context);
