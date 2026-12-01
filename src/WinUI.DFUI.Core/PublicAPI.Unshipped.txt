@@ -300,3 +300,127 @@ WinUI.DFUI.Trends.IDfuiTrendStore.Read(string! key, System.DateTimeOffset from, 
 WinUI.DFUI.Trends.IDfuiTrendStore.ReadRecent(string! key, System.TimeSpan window) -> WinUI.DFUI.Trends.DfuiTrendSnapshot!
 static WinUI.DFUI.Trends.DfuiTrendRegistration.AddDfuiTrends(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<WinUI.DFUI.Trends.DfuiTrendOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static WinUI.DFUI.Trends.DfuiTrendPlot.Build(WinUI.DFUI.Trends.DfuiTrendSnapshot! snapshot, int maximumPoints = 1024) -> WinUI.DFUI.Trends.DfuiTrendPlot!
+WinUI.DFUI.Parameters.DfuiParameterDefinition
+WinUI.DFUI.Parameters.DfuiParameterDefinition.DfuiParameterDefinition(string! key, string! label, WinUI.DFUI.Parameters.DfuiParameterKind kind, string! unit = "", decimal? minimum = null, decimal? maximum = null, decimal? step = null, System.Collections.Generic.IEnumerable<WinUI.DFUI.Parameters.DfuiParameterOption!>? options = null, bool isReadOnly = false, string! readOnlyReason = "") -> void
+WinUI.DFUI.Parameters.DfuiParameterDefinition.IsReadOnly.get -> bool
+WinUI.DFUI.Parameters.DfuiParameterDefinition.Key.get -> string!
+WinUI.DFUI.Parameters.DfuiParameterDefinition.Kind.get -> WinUI.DFUI.Parameters.DfuiParameterKind
+WinUI.DFUI.Parameters.DfuiParameterDefinition.Label.get -> string!
+WinUI.DFUI.Parameters.DfuiParameterDefinition.Maximum.get -> decimal?
+WinUI.DFUI.Parameters.DfuiParameterDefinition.Minimum.get -> decimal?
+WinUI.DFUI.Parameters.DfuiParameterDefinition.Options.get -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Parameters.DfuiParameterOption!>!
+WinUI.DFUI.Parameters.DfuiParameterDefinition.ReadOnlyReason.get -> string!
+WinUI.DFUI.Parameters.DfuiParameterDefinition.Step.get -> decimal?
+WinUI.DFUI.Parameters.DfuiParameterDefinition.Unit.get -> string!
+WinUI.DFUI.Parameters.DfuiParameterDefinition.Validate(WinUI.DFUI.Parameters.DfuiParameterValue! value) -> string!
+WinUI.DFUI.Parameters.DfuiParameterDraft
+WinUI.DFUI.Parameters.DfuiParameterDraft.BooleanValue.get -> bool
+WinUI.DFUI.Parameters.DfuiParameterDraft.BooleanValue.set -> void
+WinUI.DFUI.Parameters.DfuiParameterDraft.CanEdit.get -> bool
+WinUI.DFUI.Parameters.DfuiParameterDraft.ChoiceKey.get -> string!
+WinUI.DFUI.Parameters.DfuiParameterDraft.ChoiceKey.set -> void
+WinUI.DFUI.Parameters.DfuiParameterDraft.Definition.get -> WinUI.DFUI.Parameters.DfuiParameterDefinition!
+WinUI.DFUI.Parameters.DfuiParameterDraft.Description.get -> string!
+WinUI.DFUI.Parameters.DfuiParameterDraft.DfuiParameterDraft(WinUI.DFUI.Parameters.DfuiParameterDefinition! definition, WinUI.DFUI.Parameters.DfuiParameterValue! value) -> void
+WinUI.DFUI.Parameters.DfuiParameterDraft.Error.get -> string!
+WinUI.DFUI.Parameters.DfuiParameterDraft.IsTextReadOnly.get -> bool
+WinUI.DFUI.Parameters.DfuiParameterDraft.Text.get -> string!
+WinUI.DFUI.Parameters.DfuiParameterDraft.Text.set -> void
+WinUI.DFUI.Parameters.DfuiParameterDraft.TryGetValue(out WinUI.DFUI.Parameters.DfuiParameterValue? value, out string! error) -> bool
+WinUI.DFUI.Parameters.DfuiParameterDraft.UsesBoolean.get -> bool
+WinUI.DFUI.Parameters.DfuiParameterDraft.UsesChoice.get -> bool
+WinUI.DFUI.Parameters.DfuiParameterDraft.UsesText.get -> bool
+WinUI.DFUI.Parameters.DfuiParameterEditSession
+WinUI.DFUI.Parameters.DfuiParameterEditSession.Baseline.get -> WinUI.DFUI.Parameters.DfuiParameterSnapshot?
+WinUI.DFUI.Parameters.DfuiParameterEditSession.CanRead.get -> bool
+WinUI.DFUI.Parameters.DfuiParameterEditSession.CanSave.get -> bool
+WinUI.DFUI.Parameters.DfuiParameterEditSession.CancelCommand.get -> CommunityToolkit.Mvvm.Input.IRelayCommand!
+WinUI.DFUI.Parameters.DfuiParameterEditSession.CancelPending() -> void
+WinUI.DFUI.Parameters.DfuiParameterEditSession.DeviceId.get -> string!
+WinUI.DFUI.Parameters.DfuiParameterEditSession.DfuiParameterEditSession(WinUI.DFUI.Parameters.IDfuiParameterAdapter! adapter, string! deviceId, System.Func<bool>! canWrite, System.Func<string!>! actor) -> void
+WinUI.DFUI.Parameters.DfuiParameterEditSession.DiscardAndReadCommand.get -> CommunityToolkit.Mvvm.Input.IAsyncRelayCommand!
+WinUI.DFUI.Parameters.DfuiParameterEditSession.Dispose() -> void
+WinUI.DFUI.Parameters.DfuiParameterEditSession.Errors.get -> System.Collections.ObjectModel.ReadOnlyObservableCollection<WinUI.DFUI.Parameters.DfuiParameterIssue!>!
+WinUI.DFUI.Parameters.DfuiParameterEditSession.HasWriteAccess.get -> bool
+WinUI.DFUI.Parameters.DfuiParameterEditSession.IsBusy.get -> bool
+WinUI.DFUI.Parameters.DfuiParameterEditSession.IsDirty.get -> bool
+WinUI.DFUI.Parameters.DfuiParameterEditSession.NeedsReadback.get -> bool
+WinUI.DFUI.Parameters.DfuiParameterEditSession.ReadAsync(bool discardDraft = false) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Parameters.DfuiParameterEditSession.ReadCommand.get -> CommunityToolkit.Mvvm.Input.IAsyncRelayCommand!
+WinUI.DFUI.Parameters.DfuiParameterEditSession.RefreshAccess() -> void
+WinUI.DFUI.Parameters.DfuiParameterEditSession.ResetCommand.get -> CommunityToolkit.Mvvm.Input.IRelayCommand!
+WinUI.DFUI.Parameters.DfuiParameterEditSession.ResetDraft() -> void
+WinUI.DFUI.Parameters.DfuiParameterEditSession.Rows.get -> System.Collections.ObjectModel.ReadOnlyObservableCollection<WinUI.DFUI.Parameters.DfuiParameterDraft!>!
+WinUI.DFUI.Parameters.DfuiParameterEditSession.SaveAsync() -> System.Threading.Tasks.Task!
+WinUI.DFUI.Parameters.DfuiParameterEditSession.SaveCommand.get -> CommunityToolkit.Mvvm.Input.IAsyncRelayCommand!
+WinUI.DFUI.Parameters.DfuiParameterEditSession.SetActive(bool active) -> void
+WinUI.DFUI.Parameters.DfuiParameterEditSession.State.get -> WinUI.DFUI.Parameters.DfuiParameterEditState
+WinUI.DFUI.Parameters.DfuiParameterEditSession.Status.get -> string!
+WinUI.DFUI.Parameters.DfuiParameterEditState
+WinUI.DFUI.Parameters.DfuiParameterEditState.Applied = 3 -> WinUI.DFUI.Parameters.DfuiParameterEditState
+WinUI.DFUI.Parameters.DfuiParameterEditState.Conflict = 5 -> WinUI.DFUI.Parameters.DfuiParameterEditState
+WinUI.DFUI.Parameters.DfuiParameterEditState.Error = 4 -> WinUI.DFUI.Parameters.DfuiParameterEditState
+WinUI.DFUI.Parameters.DfuiParameterEditState.Idle = 0 -> WinUI.DFUI.Parameters.DfuiParameterEditState
+WinUI.DFUI.Parameters.DfuiParameterEditState.Reading = 1 -> WinUI.DFUI.Parameters.DfuiParameterEditState
+WinUI.DFUI.Parameters.DfuiParameterEditState.Saving = 2 -> WinUI.DFUI.Parameters.DfuiParameterEditState
+WinUI.DFUI.Parameters.DfuiParameterEditState.Unconfirmed = 6 -> WinUI.DFUI.Parameters.DfuiParameterEditState
+WinUI.DFUI.Parameters.DfuiParameterIssue
+WinUI.DFUI.Parameters.DfuiParameterIssue.DfuiParameterIssue(string! key, string! message) -> void
+WinUI.DFUI.Parameters.DfuiParameterIssue.Key.get -> string!
+WinUI.DFUI.Parameters.DfuiParameterIssue.Message.get -> string!
+WinUI.DFUI.Parameters.DfuiParameterKind
+WinUI.DFUI.Parameters.DfuiParameterKind.Boolean = 2 -> WinUI.DFUI.Parameters.DfuiParameterKind
+WinUI.DFUI.Parameters.DfuiParameterKind.Choice = 3 -> WinUI.DFUI.Parameters.DfuiParameterKind
+WinUI.DFUI.Parameters.DfuiParameterKind.Decimal = 1 -> WinUI.DFUI.Parameters.DfuiParameterKind
+WinUI.DFUI.Parameters.DfuiParameterKind.Integer = 0 -> WinUI.DFUI.Parameters.DfuiParameterKind
+WinUI.DFUI.Parameters.DfuiParameterKind.Text = 4 -> WinUI.DFUI.Parameters.DfuiParameterKind
+WinUI.DFUI.Parameters.DfuiParameterOption
+WinUI.DFUI.Parameters.DfuiParameterOption.DfuiParameterOption(string! key, string! label) -> void
+WinUI.DFUI.Parameters.DfuiParameterOption.Key.get -> string!
+WinUI.DFUI.Parameters.DfuiParameterOption.Label.get -> string!
+WinUI.DFUI.Parameters.DfuiParameterSnapshot
+WinUI.DFUI.Parameters.DfuiParameterSnapshot.Definitions.get -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Parameters.DfuiParameterDefinition!>!
+WinUI.DFUI.Parameters.DfuiParameterSnapshot.DeviceId.get -> string!
+WinUI.DFUI.Parameters.DfuiParameterSnapshot.DfuiParameterSnapshot(string! deviceId, long revision, System.Collections.Generic.IEnumerable<WinUI.DFUI.Parameters.DfuiParameterDefinition!>! definitions, System.Collections.Generic.IReadOnlyDictionary<string!, WinUI.DFUI.Parameters.DfuiParameterValue!>! values) -> void
+WinUI.DFUI.Parameters.DfuiParameterSnapshot.Revision.get -> long
+WinUI.DFUI.Parameters.DfuiParameterSnapshot.Values.get -> System.Collections.Generic.IReadOnlyDictionary<string!, WinUI.DFUI.Parameters.DfuiParameterValue!>!
+WinUI.DFUI.Parameters.DfuiParameterValue
+WinUI.DFUI.Parameters.DfuiParameterValue.BooleanValue.get -> bool?
+WinUI.DFUI.Parameters.DfuiParameterValue.Equals(WinUI.DFUI.Parameters.DfuiParameterValue? other) -> bool
+WinUI.DFUI.Parameters.DfuiParameterValue.Kind.get -> WinUI.DFUI.Parameters.DfuiParameterValueKind
+WinUI.DFUI.Parameters.DfuiParameterValue.NumericValue.get -> decimal?
+WinUI.DFUI.Parameters.DfuiParameterValue.TextValue.get -> string?
+WinUI.DFUI.Parameters.DfuiParameterValueKind
+WinUI.DFUI.Parameters.DfuiParameterValueKind.Boolean = 1 -> WinUI.DFUI.Parameters.DfuiParameterValueKind
+WinUI.DFUI.Parameters.DfuiParameterValueKind.Choice = 2 -> WinUI.DFUI.Parameters.DfuiParameterValueKind
+WinUI.DFUI.Parameters.DfuiParameterValueKind.Number = 0 -> WinUI.DFUI.Parameters.DfuiParameterValueKind
+WinUI.DFUI.Parameters.DfuiParameterValueKind.Text = 3 -> WinUI.DFUI.Parameters.DfuiParameterValueKind
+WinUI.DFUI.Parameters.DfuiParameterWriteRequest
+WinUI.DFUI.Parameters.DfuiParameterWriteRequest.Actor.get -> string!
+WinUI.DFUI.Parameters.DfuiParameterWriteRequest.Changes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, WinUI.DFUI.Parameters.DfuiParameterValue!>!
+WinUI.DFUI.Parameters.DfuiParameterWriteRequest.DeviceId.get -> string!
+WinUI.DFUI.Parameters.DfuiParameterWriteRequest.DfuiParameterWriteRequest(string! deviceId, long expectedRevision, System.Guid operationId, string! actor, System.Collections.Generic.IReadOnlyDictionary<string!, WinUI.DFUI.Parameters.DfuiParameterValue!>! changes) -> void
+WinUI.DFUI.Parameters.DfuiParameterWriteRequest.ExpectedRevision.get -> long
+WinUI.DFUI.Parameters.DfuiParameterWriteRequest.OperationId.get -> System.Guid
+WinUI.DFUI.Parameters.DfuiParameterWriteResult
+WinUI.DFUI.Parameters.DfuiParameterWriteResult.DfuiParameterWriteResult(WinUI.DFUI.Parameters.DfuiParameterWriteStatus status, WinUI.DFUI.Parameters.DfuiParameterSnapshot? snapshot = null, string! message = "") -> void
+WinUI.DFUI.Parameters.DfuiParameterWriteResult.Message.get -> string!
+WinUI.DFUI.Parameters.DfuiParameterWriteResult.Snapshot.get -> WinUI.DFUI.Parameters.DfuiParameterSnapshot?
+WinUI.DFUI.Parameters.DfuiParameterWriteResult.Status.get -> WinUI.DFUI.Parameters.DfuiParameterWriteStatus
+WinUI.DFUI.Parameters.DfuiParameterWriteStatus
+WinUI.DFUI.Parameters.DfuiParameterWriteStatus.Applied = 0 -> WinUI.DFUI.Parameters.DfuiParameterWriteStatus
+WinUI.DFUI.Parameters.DfuiParameterWriteStatus.Conflict = 1 -> WinUI.DFUI.Parameters.DfuiParameterWriteStatus
+WinUI.DFUI.Parameters.DfuiParameterWriteStatus.Indeterminate = 3 -> WinUI.DFUI.Parameters.DfuiParameterWriteStatus
+WinUI.DFUI.Parameters.DfuiParameterWriteStatus.Rejected = 2 -> WinUI.DFUI.Parameters.DfuiParameterWriteStatus
+WinUI.DFUI.Parameters.IDfuiParameterAdapter
+WinUI.DFUI.Parameters.IDfuiParameterAdapter.ReadAsync(string! deviceId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<WinUI.DFUI.Parameters.DfuiParameterSnapshot!>!
+WinUI.DFUI.Parameters.IDfuiParameterAdapter.WriteAsync(WinUI.DFUI.Parameters.DfuiParameterWriteRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<WinUI.DFUI.Parameters.DfuiParameterWriteResult!>!
+override WinUI.DFUI.Parameters.DfuiParameterIssue.ToString() -> string!
+override WinUI.DFUI.Parameters.DfuiParameterOption.ToString() -> string!
+override WinUI.DFUI.Parameters.DfuiParameterValue.Equals(object? obj) -> bool
+override WinUI.DFUI.Parameters.DfuiParameterValue.GetHashCode() -> int
+override WinUI.DFUI.Parameters.DfuiParameterValue.ToString() -> string!
+static WinUI.DFUI.Parameters.DfuiParameterValue.Boolean(bool value) -> WinUI.DFUI.Parameters.DfuiParameterValue!
+static WinUI.DFUI.Parameters.DfuiParameterValue.Choice(string! value) -> WinUI.DFUI.Parameters.DfuiParameterValue!
+static WinUI.DFUI.Parameters.DfuiParameterValue.Number(decimal value) -> WinUI.DFUI.Parameters.DfuiParameterValue!
+static WinUI.DFUI.Parameters.DfuiParameterValue.Text(string! value) -> WinUI.DFUI.Parameters.DfuiParameterValue!

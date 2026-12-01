@@ -342,3 +342,10 @@ Bind an immutable `Snapshot`, `SelectedPoint`, state/description/retry, and Head
 The registered Demo queries latest source-time windows at250ms. Pause freezes the window, statistics and selected sample while capture continues; resume reconciles retention. An explicit channel/window change queries a new frozen view even while paused, keeping the pause choice. Display-budget changes never modify raw samples. Leaving the route stops refresh. The existing IHost telemetry producer supplies live cycle/pressure channels alongside the independent SQLite queue. The synthetic channel injects10000 samples with explicit gaps and isolated extrema, plus controlled gap/value appends; it is labeled separately from live metrics. Actual high contrast/multiple DPI and screen-reader applications remain separate from logical layout and UIA checks.
 
 The default PlotBrush uses the foreground (DfInk) role for readable curves on light and dark surfaces; applications may override PlotBrush.
+
+
+### Parameter editor (preview.78 work in progress)
+
+`IndustrialParameterEditor.Session` binds an application-owned `DfuiParameterEditSession`. The replaceable default template composes native text editors, ToggleSwitch and ComboBox, labelled IndustrialFormField rows, a validation summary, command buttons and Header/Footer slots. Numeric/text drafts use invariant text and validated typed transport values. Only the applicable editor template is instantiated; read-only text stays selectable and permission-locked choices/toggles remain disabled.
+
+The control never writes on load/unload, never resets drafts on navigation and never disposes a shared session. The page owns `SetActive` and disposal. Replacing templates clears obsolete list/error sources and command bindings. Validation focus requests are invalidated on unload, source changes or retemplating. The initial implementation still requires independent package-consumer and desktop acceptance before this preview is published; source compilation alone is not that evidence.

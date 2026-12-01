@@ -203,4 +203,10 @@
   <data name="AlarmAcknowledge" xml:space="preserve"><value>Acknowledge selected alarm</value></data>
   <data name="TrendEmpty" xml:space="preserve"><value>No trend samples</value></data>
   <data name="TrendName" xml:space="preserve"><value>Trend viewer</value></data>
+<data name="ParameterEditorName" xml:space="preserve"><value>Device parameters</value></data>
+<data name="ParameterRead.Content" xml:space="preserve"><value>Read</value></data>
+<data name="ParameterSave.Content" xml:space="preserve"><value>Save</value></data>
+<data name="ParameterReset.Content" xml:space="preserve"><value>Reset draft</value></data>
+<data name="ParameterCancel.Content" xml:space="preserve"><value>Cancel wait</value></data>
+<data name="ParameterReload.Content" xml:space="preserve"><value>Discard draft and read back</value></data>
 </root>

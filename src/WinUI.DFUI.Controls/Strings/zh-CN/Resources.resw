@@ -203,4 +203,10 @@
   <data name="AlarmAcknowledge" xml:space="preserve"><value>确认所选告警</value></data>
   <data name="TrendEmpty" xml:space="preserve"><value>尚无趋势数据</value></data>
   <data name="TrendName" xml:space="preserve"><value>趋势视图</value></data>
+<data name="ParameterEditorName" xml:space="preserve"><value>设备参数</value></data>
+<data name="ParameterRead.Content" xml:space="preserve"><value>读取</value></data>
+<data name="ParameterSave.Content" xml:space="preserve"><value>保存</value></data>
+<data name="ParameterReset.Content" xml:space="preserve"><value>恢复草稿</value></data>
+<data name="ParameterCancel.Content" xml:space="preserve"><value>取消等待</value></data>
+<data name="ParameterReload.Content" xml:space="preserve"><value>放弃草稿并读回</value></data>
 </root>

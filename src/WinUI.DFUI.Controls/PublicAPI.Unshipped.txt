@@ -386,3 +386,16 @@ WinUI.DFUI.Controls.IndustrialTrendView.SummaryText.get -> string!
 static readonly WinUI.DFUI.Controls.IndustrialTrendView.SummaryTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
 WinUI.DFUI.Controls.IndustrialTrendView.SelectionText.get -> string!
 static readonly WinUI.DFUI.Controls.IndustrialTrendView.SelectionTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialParameterEditor
+WinUI.DFUI.Controls.IndustrialParameterEditor.IndustrialParameterEditor() -> void
+static readonly WinUI.DFUI.Controls.IndustrialParameterEditor.SessionProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialParameterEditor.Session.get -> WinUI.DFUI.Parameters.DfuiParameterEditSession?
+WinUI.DFUI.Controls.IndustrialParameterEditor.Session.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialParameterEditor.HeaderProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialParameterEditor.Header.get -> object?
+WinUI.DFUI.Controls.IndustrialParameterEditor.Header.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialParameterEditor.FooterProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialParameterEditor.Footer.get -> object?
+WinUI.DFUI.Controls.IndustrialParameterEditor.Footer.set -> void
+override WinUI.DFUI.Controls.IndustrialParameterEditor.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialParameterEditor.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!

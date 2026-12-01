@@ -262,3 +262,28 @@ This optional service is an in-memory application projection, not a persistent a
 `Read` returns immutable samples in an inclusive [from,to] window; unknown keys and nonpositive intervals fail explicitly. `ReadRecent` anchors its positive window (max7days) to the latest accepted sample, or to the clock for empty channels, clamping at DateTimeOffset.MinValue. Its snapshot reports full retained count separately from window samples. No interpolation at query boundaries is invented.
 
 `DfuiTrendPlot.Build(snapshot,maximumPoints)` produces normalized finite geometry under a4..10000 vertex limit. Buckets retain first/min/max/last indices in time order. Statistics cover every finite sample in the window; reduced vertices do not replace raw samples. Any omitted null between retained vertices sets BreakBefore, preventing a line across missing data. With many gaps some short segments can be omitted; GapCount and OmittedValueCount make this visible. Constant and extreme finite ranges use stable normalization. X coordinates use elapsed time, not index spacing. This is a linear, single-channel projection; applications own historical queries and alternate interpolation policies.
+
+
+### Device parameter contracts and UI-owned edit sessions
+
+`WinUI.DFUI.Parameters` provides immutable bounded definitions/snapshots, typed numeric (decimal), boolean, choice and text transport values, explicit source revisions and operation identities. Numeric bounds and steps are mandatory; integer definitions reject fractions. Decimal steps are relative to the minimum, without overflowing for extreme decimal ranges. Keys/labels/units and choice catalogs are bounded; snapshots copy and validate every value. Units are fixed metadata; no implicit conversion is performed.
+
+Applications implement `IDfuiParameterAdapter` and register it with their own DI composition. No default device writer or permissive authenticator is installed. The authoritative write endpoint must validate the current definition, read-only flags, identity, authorization and expected source revision atomically at the actual commit point. Source revisions are nonnegative monotonic integers per device, covering values AND schema changes. A network read followed by an unconditional write is not compare-and-swap.
+
+`DfuiParameterEditSession(adapter, deviceId, canWrite, actor)` is created/used on the owning UI context; its awaits intentionally resume there. The adapter performs asynchronous I/O/offloading and never raises UI callbacks. Permission evaluation fails closed; call `RefreshAccess` on the UI dispatcher after session/lock/permission changes. Authorization is checked before dispatch, and adapters must enforce it again at commit. Actor identity is captured in the immutable request, not inferred from whoever is logged in when it completes.
+
+Read first, edit `Rows`, then call `SaveAsync`. Only validated dirty fields are transmitted; known rejection retains retryable drafts. Applied requires a valid authoritative snapshot with a newer revision, including device normalization. Conflict retains the old baseline/draft and blocks writes until explicit readback. Exceptions, partial application, queued-but-not-confirmed outcomes and cancellation after dispatch are unconfirmed, never reported as rollback or successful application.
+
+There is at most one request in flight. Cancel/deactivate invalidates late UI replies and requests cancellation, but an ignored cancellation keeps read/save blocked until that adapter call settles: a read that races ahead of an unfinished write cannot prove the device is synchronized. After settlement, explicit `ReadAsync(true)` discards the draft and reconciles; ordinary reads never silently discard dirty fields. Reset restores only the last confirmed baseline and does not clear an unconfirmed outcome. Do not use this gate as a device-side transaction guarantee; applications own operation settlement/status across process termination and devices with non-atomic protocols.
+
+One session has one immutable device identity. Create a separate session for another device; `SetActive(false)` preserves drafts and cancels pending UI delivery. `Dispose` returns immediately, unsubscribes row events and rejects eventual UI replies while the original async operation observes exceptions and releases its cancellation source. It does not await a backend that ignores cancellation. Keep/observe asynchronous calls in the application lifetime.
+
+```csharp
+var session = new DfuiParameterEditSession(adapter, "line-a",
+    () => authorization.IsAuthorized(DfuiRole.Engineer, "Parameters.Write"),
+    () => auth.CurrentSession?.Account ?? "");
+await session.ReadAsync();
+// Bind an IndustrialParameterEditor.Session; the page owns activation/disposal.
+```
+
+No real PLC/network adapter or persistent parameter journal is implied by this contract. A local config save, audit enqueue and device application confirmation are different events.
