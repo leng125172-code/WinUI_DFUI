@@ -94,7 +94,7 @@ public sealed record DfuiAuditIntegrityReport(
 
 public interface IDfuiAuditStore
 {
-    /// <summary>Admits a record to the non-dropping audit queue. Flush confirms delivery to SQLite or reports a replayable failure.</summary>
+    /// <summary>Admits a record to the non-dropping in-memory audit queue. Flush confirms SQLite commit or reports a delivery failure.</summary>
     bool EnqueueAudit(string account, string role, string action, string target, string detail = "", DateTimeOffset? timestampUtc = null);
     Task<IReadOnlyList<DfuiAuditRecord>> QueryRecentAuditAsync(int limit = 50, CancellationToken cancellationToken = default);
     Task<DfuiAuditIntegrityReport> VerifyIntegrityAsync(CancellationToken cancellationToken = default);

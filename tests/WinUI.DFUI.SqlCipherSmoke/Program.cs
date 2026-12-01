@@ -75,6 +75,11 @@ try
         Require(lines is [var line] && line.StartsWith("dpapi-v1:", StringComparison.Ordinal)
             && !line.Contains(auditMarker, StringComparison.Ordinal), "The failed audit was not protected on disk.");
         Execute(connection, "DROP TRIGGER fixture_reject_audit;");
+        Execute(connection, """
+            CREATE TRIGGER fixture_require_full_audit BEFORE INSERT ON dfui_audit_log
+            WHEN (SELECT synchronous FROM pragma_synchronous) <> 2
+            BEGIN SELECT RAISE(ABORT, 'encrypted audit requires FULL'); END;
+            """);
         return (storage.DatabasePath, version, lines[0]);
     });
 
@@ -116,7 +121,7 @@ try
         Require(retained, "The key did not reopen the database.");
     }
     Require((await DfuiSqliteBenchmark.RunAsync(100)).RowCount == 100, "Diagnostics failed in the SQLCipher app.");
-    Console.WriteLine($"PASS SQLCipher {cipherVersion}: no key, wrong key, legacy database, keyed reads, encrypted WAL, DPAPI replay, deduplication and diagnostics");
+    Console.WriteLine($"PASS SQLCipher {cipherVersion}: no key, wrong key, legacy database, keyed reads, encrypted WAL, DPAPI replay at FULL synchronization, deduplication and diagnostics");
 }
 finally
 {

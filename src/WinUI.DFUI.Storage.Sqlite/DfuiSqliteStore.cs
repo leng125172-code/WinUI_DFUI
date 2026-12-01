@@ -34,8 +34,9 @@ internal sealed class CoreDfuiSqliteMigration : IDfuiSqliteMigration
 internal sealed class DfuiSqliteStore : IDfuiSqliteStore, IDfuiTelemetryStore, IDfuiAuditStore
 {
     private sealed record ConnectionTuning(int BusyTimeout, int CacheSize, long MmapSize);
+    private sealed record AppliedConnectionTuning(ConnectionTuning Tuning, bool FullAuditSync);
 
-    private static readonly ConditionalWeakTable<SQLitePCL.sqlite3, ConnectionTuning> TunedHandles = new();
+    private static readonly ConditionalWeakTable<SQLitePCL.sqlite3, AppliedConnectionTuning> TunedHandles = new();
     private readonly DfuiSqliteOptions _options;
     private readonly IServiceProvider _services;
     private readonly SqliteEncryptionRegistration? _encryption;
@@ -305,14 +306,15 @@ internal sealed class DfuiSqliteStore : IDfuiSqliteStore, IDfuiTelemetryStore, I
         _cipherPassword = password;
     }
 
-    private async Task<SqliteConnection> OpenConnectionCoreAsync(CancellationToken cancellationToken)
+    private async Task<SqliteConnection> OpenConnectionCoreAsync(CancellationToken cancellationToken, bool fullAuditSync = false)
     {
         if (!IsInitialized)
             await InitializeCoreAsync(cancellationToken).ConfigureAwait(false);
-        return await OpenConnectionInternalAsync(cancellationToken).ConfigureAwait(false);
+        return await OpenConnectionInternalAsync(cancellationToken, fullAuditSync: fullAuditSync).ConfigureAwait(false);
     }
 
-    private async Task<SqliteConnection> OpenConnectionInternalAsync(CancellationToken cancellationToken, bool external = false)
+    private async Task<SqliteConnection> OpenConnectionInternalAsync(
+        CancellationToken cancellationToken, bool external = false, bool fullAuditSync = false)
     {
         var conn = new SqliteConnection(external ? _externalConnectionString : _connectionString);
         try
@@ -322,21 +324,27 @@ internal sealed class DfuiSqliteStore : IDfuiSqliteStore, IDfuiTelemetryStore, I
             if (_cipherPassword is { } password)
                 ApplyCipherKey(conn, password);
             var handle = conn.Handle!;
-            if (!TunedHandles.TryGetValue(handle, out var applied) || applied != _tuning)
+            TunedHandles.TryGetValue(handle, out var applied);
+            bool applyConnectionTuning = applied?.Tuning != _tuning;
+            if (applyConnectionTuning || applied?.FullAuditSync != fullAuditSync)
             {
                 using var cmd = conn.CreateCommand();
-                cmd.CommandText = $"""
-                    PRAGMA busy_timeout = {_tuning.BusyTimeout};
-                    PRAGMA synchronous = NORMAL;
-                    PRAGMA temp_store = MEMORY;
-                    PRAGMA foreign_keys = ON;
-                    PRAGMA cache_size = -{_tuning.CacheSize};
-                    PRAGMA mmap_size = {_tuning.MmapSize};
-                    PRAGMA wal_autocheckpoint = 1000;
-                    """;
+                cmd.CommandText = fullAuditSync ? "PRAGMA synchronous = FULL;" : "PRAGMA synchronous = NORMAL;";
+                if (applyConnectionTuning)
+                {
+                    cmd.CommandText += $"""
+
+                        PRAGMA busy_timeout = {_tuning.BusyTimeout};
+                        PRAGMA temp_store = MEMORY;
+                        PRAGMA foreign_keys = ON;
+                        PRAGMA cache_size = -{_tuning.CacheSize};
+                        PRAGMA mmap_size = {_tuning.MmapSize};
+                        PRAGMA wal_autocheckpoint = 1000;
+                        """;
+                }
                 await cmd.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
                 if (!external)
-                    TunedHandles.AddOrUpdate(handle, _tuning);
+                    TunedHandles.AddOrUpdate(handle, new(_tuning, fullAuditSync));
             }
             return conn;
         }
@@ -735,7 +743,9 @@ internal sealed class DfuiSqliteStore : IDfuiSqliteStore, IDfuiTelemetryStore, I
         try
         {
             var watch = Stopwatch.StartNew();
-            using var conn = await OpenConnectionCoreAsync(cancellationToken).ConfigureAwait(false);
+            // WAL synchronizes every FULL commit. Use it for both queued and replayed audit rows.
+            bool containsAudit = batch.Any(static item => item.Audit is not null);
+            using var conn = await OpenConnectionCoreAsync(cancellationToken, fullAuditSync: containsAudit).ConfigureAwait(false);
             using var tx = (SqliteTransaction)await conn.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
 
             SqliteCommand? telemetryCmd = null;

@@ -818,6 +818,42 @@ public sealed class HostingTests
         Assert.IsTrue(!host.Services.GetRequiredService<IDfuiAuditStore>().EnqueueAudit("OPS", "Operator", "TooLate", "Shutdown"), "Closed queue did not report rejection.");
     }
 
+    [TestMethod(DisplayName = "SQLite uses FULL for queued and replayed audits and NORMAL for telemetry")]
+    public async Task DurableAuditSyncDoesNotChangeTelemetrySync()
+    {
+        using var host = CreateTestBuilder(sqlite: true).Build();
+        var store = host.Services.GetRequiredService<IDfuiSqliteStore>();
+        var audit = host.Services.GetRequiredService<IDfuiAuditStore>();
+        var telemetry = host.Services.GetRequiredService<IDfuiTelemetryStore>();
+        await store.InitializeAsync();
+        Assert.AreEqual("wal", (await store.GetStatsAsync()).JournalMode);
+        await RunSqlAsync(store, """
+            CREATE TRIGGER require_audit_full BEFORE INSERT ON dfui_audit_log
+            WHEN (SELECT synchronous FROM pragma_synchronous) <> 2
+            BEGIN SELECT RAISE(ABORT, 'audit requires FULL'); END;
+            CREATE TRIGGER require_telemetry_normal BEFORE INSERT ON dfui_telemetry_log
+            WHEN (SELECT synchronous FROM pragma_synchronous) <> 1
+            BEGIN SELECT RAISE(ABORT, 'telemetry requires NORMAL'); END;
+            """);
+        string recovery = Path.Combine(testDirectory, "dfui-deadletter.jsonl");
+        await File.WriteAllLinesAsync(recovery, [MakeAuditRecoveryRecord("replayed")]);
+
+        await host.StartAsync();
+        try
+        {
+            Assert.IsTrue(telemetry.EnqueueTelemetry("ST-01", "after-replay", 1));
+            await store.FlushAsync().WaitAsync(TimeSpan.FromSeconds(8));
+            Assert.IsTrue(audit.EnqueueAudit("OPS", "Operator", "Review", "queued"));
+            Assert.IsTrue(telemetry.EnqueueTelemetry("ST-01", "after-queued-audit", 2));
+            await store.FlushAsync().WaitAsync(TimeSpan.FromSeconds(8));
+            var audits = await audit.QueryRecentAuditAsync();
+            Assert.IsTrue(audits.Select(row => row.Target).Order().SequenceEqual(["queued", "replayed"]));
+            Assert.AreEqual(2L, (await store.GetStatsAsync()).TelemetryRowCount);
+            Assert.IsFalse(File.Exists(recovery));
+        }
+        finally { await host.StopAsync(); }
+    }
+
     [TestMethod(DisplayName = "Permanent audit write failure faults flush and durable replay inserts each record once")]
     public async Task FailedAuditFlushRecoversWithoutDuplicateRecords()
     {
