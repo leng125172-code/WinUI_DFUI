@@ -17,7 +17,7 @@ public sealed class LogBufferTests
         using var first = services.BuildServiceProvider(); using var second = services.BuildServiceProvider();
         Assert.AreEqual(1, first.GetServices<ILoggerProvider>().Count());
         var buffer = first.GetRequiredService<IDfuiLogBuffer>(); first.GetRequiredService<ILoggerFactory>().CreateLogger("source").LogWarning(new EventId(9), "message {Value}", 12);
-        var row = buffer.Read().Entries.Single(); Assert.AreEqual("message 12", row.Message); Assert.AreEqual("source", row.Category); Assert.AreEqual(9, row.EventId); Assert.AreEqual(7, buffer.Capacity); Assert.AreEqual(0, second.GetRequiredService<IDfuiLogBuffer>().Read().Entries.Count);
+        var row = buffer.Read().Entries.Single(); Assert.AreEqual("message 12", row.Message); Assert.AreEqual("[Warning] message 12", row.ToString()); Assert.AreEqual("source", row.Category); Assert.AreEqual(9, row.EventId); Assert.AreEqual(7, buffer.Capacity); Assert.AreEqual(0, second.GetRequiredService<IDfuiLogBuffer>().Read().Entries.Count);
     }
     [TestMethod]
     public async Task LogConcurrentProducersAndSnapshotsStayBoundedAndOrdered()

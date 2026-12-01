@@ -27,6 +27,7 @@ public sealed class DfuiLogEntry
     public string Message { get; }
     public string? Exception { get; }
     public bool IsTruncated { get; }
+    public override string ToString() => $"[{Level}] {Message}";
     public string Detail => $"{Timestamp:O} [{Level}] {Category} ({EventId})\n{Message}" + (Exception is null ? "" : "\n" + Exception);
 }
 

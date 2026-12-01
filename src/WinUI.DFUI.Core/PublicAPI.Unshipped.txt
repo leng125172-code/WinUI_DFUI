@@ -198,3 +198,4 @@ WinUI.DFUI.Logging.IDfuiLogBuffer.Clear() -> WinUI.DFUI.Logging.DfuiLogSnapshot!
 WinUI.DFUI.Logging.IDfuiLogBuffer.Read() -> WinUI.DFUI.Logging.DfuiLogSnapshot!
 WinUI.DFUI.Logging.IDfuiLogBuffer.Write(Microsoft.Extensions.Logging.LogLevel level, string! category, string! message, string? exception = null, int eventId = 0) -> bool
 static WinUI.DFUI.Logging.DfuiLogRegistration.AddDfuiLogBuffer(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<WinUI.DFUI.Logging.DfuiLogBufferOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+override WinUI.DFUI.Logging.DfuiLogEntry.ToString() -> string!
