@@ -90,3 +90,22 @@ if (navigation.CanGoBack)
 `NavigateAsync` 可以从后台线程调用，实际转换在 Frame 的 UI 线程运行。视图可用 `IDfuiNavigationAware` 接收进入和离开的回调，ViewModel 可用 `IDfuiViewModel` 订阅与释放当前页面需要的服务事件。原生返回栈保留最近 32 个条目和相应的视图状态。导航记录在当前进程中生效，页面共享跨窗口时请注册为瞬态。通过服务执行导航，每个服务与它的 Frame 同生命周期。窗口关闭时在 UI 线程释放服务。
 
 导航转换期间调用 `Dispose()` 会在当前转换结束时清理。转换已提交时，目标视图和 ViewModel 先收到进入与激活回调，再收到离开与停用回调，并在导航调用返回前释放。
+
+## 跨页面消息
+
+宿主默认注册独立的 `IMessenger` 与 `IDfuiMessageBus`，重复调用 `AddDfuiMessaging()` 保留同一份注册。消息按精确 CLR 类型和频道分发，默认频道为 `null` 或空字符串，频道名区分大小写。使用 `WinUI.DFUI.Messaging` 命名空间。
+
+在 ViewModel 的 `Activate` 中创建订阅范围，在 `Deactivate` 中释放。重复激活前释放旧范围。声明 `UiThread` 的处理器由当前宿主的 `IDfuiDispatcher` 交付，需要已经附加窗口。默认 `Caller` 在发布调用所在的线程同步处理。
+
+```csharp
+_messages = bus.CreateScope();
+_messages.Subscribe<DeviceStatusChanged>(message => Status = message.Status,
+    channel: "line-a", delivery: DfuiMessageDelivery.UiThread);
+await bus.PublishAsync(new DeviceStatusChanged("Running"), channel: "line-a");
+// 页面停用时
+_messages.Dispose();
+```
+
+`DeviceStatusChanged` 为应用定义的引用类型。`PublishAsync` 等待所有订阅的本次交付。某个处理器失败时，其他处理器仍会获得该消息，发布任务报告失败并记录日志。消息服务提供进程内的当前订阅分发，应用可用配置或业务服务保存需要在页面重新进入时读取的状态。宿主关闭后拒绝发布。
+
+释放范围会取消未来回调及尚未开始的 UI 回调。已执行中的处理器可继续完成。取消发布会在分发前和回调开始前检查取消标记，已完成处理器的副作用由调用方按业务需求处理。订阅范围应保持强引用到页面停用，底层弱引用 messenger 允许丢弃的范围被回收。通过 `IDfuiMessageBus` 发布到其管理的订阅。

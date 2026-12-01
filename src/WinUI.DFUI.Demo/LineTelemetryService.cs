@@ -2,8 +2,11 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Storage;
+using WinUI.DFUI.Messaging;
 
 namespace WinUI.DFUI.Demo;
+
+public sealed record LineHeartbeatMessage(long Count);
 
 /// <summary>
 /// Simulated industrial line telemetry <see cref="BackgroundService"/> managed by the .NET Generic Host (<see cref="IHost"/>).
@@ -11,6 +14,7 @@ namespace WinUI.DFUI.Demo;
 /// </summary>
 public sealed class LineTelemetryService(
     IDfuiDispatcher dispatcher,
+    IDfuiMessageBus messages,
     IDfuiTelemetryStore telemetryStore,
     ILogger<LineTelemetryService> logger) : BackgroundService
 {
@@ -61,6 +65,7 @@ public sealed class LineTelemetryService(
 
         try
         {
+            await messages.PublishAsync(new LineHeartbeatMessage(count), cancellationToken: token);
             await dispatcher.EnqueueAsync(() => HeartbeatUpdated?.Invoke(this, count));
         }
         catch (OperationCanceledException)

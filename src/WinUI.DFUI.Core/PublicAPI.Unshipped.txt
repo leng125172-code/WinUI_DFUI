@@ -1,1 +1,11 @@
 #nullable enable
+WinUI.DFUI.Messaging.DfuiMessageDelivery
+WinUI.DFUI.Messaging.DfuiMessageDelivery.Caller = 0 -> WinUI.DFUI.Messaging.DfuiMessageDelivery
+WinUI.DFUI.Messaging.DfuiMessageDelivery.UiThread = 1 -> WinUI.DFUI.Messaging.DfuiMessageDelivery
+WinUI.DFUI.Messaging.DfuiMessagingRegistration
+WinUI.DFUI.Messaging.IDfuiMessageBus
+WinUI.DFUI.Messaging.IDfuiMessageBus.CreateScope() -> WinUI.DFUI.Messaging.IDfuiMessageScope!
+WinUI.DFUI.Messaging.IDfuiMessageBus.PublishAsync<TMessage>(TMessage! message, string? channel = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Messaging.IDfuiMessageScope
+WinUI.DFUI.Messaging.IDfuiMessageScope.Subscribe<TMessage>(System.Action<TMessage!>! handler, string? channel = null, WinUI.DFUI.Messaging.DfuiMessageDelivery delivery = WinUI.DFUI.Messaging.DfuiMessageDelivery.Caller) -> void
+static WinUI.DFUI.Messaging.DfuiMessagingRegistration.AddDfuiMessaging(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

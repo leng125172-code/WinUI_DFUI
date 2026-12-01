@@ -12,6 +12,7 @@
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" PrivateAssets="all" />
     <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />
     <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
     <InternalsVisibleTo Include="WinUI.DFUI.Controls" />
     <InternalsVisibleTo Include="WinUI.DFUI.Storage.Sqlite" />
     <EmbeddedResource Include="Strings\en-US\Resources.resw" LogicalName="Dfui.Strings.en-US.resw" />

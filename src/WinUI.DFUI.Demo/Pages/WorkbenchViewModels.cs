@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Media.Imaging;
 using WinUI.DFUI.Controls;
 using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Security;
+using WinUI.DFUI.Messaging;
 
 namespace WinUI.DFUI.Demo.Pages;
 
@@ -36,9 +37,10 @@ public sealed class OverviewViewModel(LineCatalog catalog) : ObservableObject, I
     public void Deactivate(DfuiNavigationContext context) { }
 }
 
-public sealed class StationsViewModel(LineCatalog catalog, LineTelemetryService telemetry) : ObservableObject, IDfuiViewModel
+public sealed class StationsViewModel(LineCatalog catalog, LineTelemetryService telemetry, IDfuiMessageBus messages) : ObservableObject, IDfuiViewModel
 {
     private LineCatalogData? _data;
+    private IDfuiMessageScope? _messages;
     private string _telemetrySummary = "宿主遥测服务已连接 · 等待首次心跳";
 
     public IReadOnlyList<StationDisplay> Stations { get; private set; } = [];
@@ -57,12 +59,18 @@ public sealed class StationsViewModel(LineCatalog catalog, LineTelemetryService 
             OnPropertyChanged(nameof(Stations));
         }
 
-        telemetry.HeartbeatUpdated += OnHeartbeatUpdated;
+        _messages?.Dispose();
+        _messages = messages.CreateScope();
+        _messages.Subscribe<LineHeartbeatMessage>(message => OnHeartbeatUpdated(this, message.Count), delivery: DfuiMessageDelivery.UiThread);
         if (telemetry.HeartbeatCount is > 0 and var beat)
             OnHeartbeatUpdated(telemetry, beat);
     }
 
-    public void Deactivate(DfuiNavigationContext context) => telemetry.HeartbeatUpdated -= OnHeartbeatUpdated;
+    public void Deactivate(DfuiNavigationContext context)
+    {
+        _messages?.Dispose();
+        _messages = null;
+    }
 
     private void OnHeartbeatUpdated(object? sender, long beat) =>
         TelemetrySummary = $"IHost 遥测心跳 #{beat:D4} · 装配线 A 模拟连接正常";
