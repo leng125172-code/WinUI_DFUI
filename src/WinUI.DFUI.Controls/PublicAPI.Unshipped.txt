@@ -148,3 +148,33 @@ WinUI.DFUI.Controls.IndustrialPagination.CanNext.get -> bool
 WinUI.DFUI.Controls.IndustrialPagination.PageRequested -> System.EventHandler<int>?
 override WinUI.DFUI.Controls.IndustrialPagination.OnApplyTemplate() -> void
 override WinUI.DFUI.Controls.IndustrialPagination.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+
+WinUI.DFUI.Controls.IndustrialDataList
+WinUI.DFUI.Controls.IndustrialDataList.IndustrialDataList() -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataList.ItemsSourceProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataList.ItemsSource.get -> object?
+WinUI.DFUI.Controls.IndustrialDataList.ItemsSource.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataList.ItemTemplateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataList.ItemTemplate.get -> Microsoft.UI.Xaml.DataTemplate?
+WinUI.DFUI.Controls.IndustrialDataList.ItemTemplate.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataList.SelectedItemProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataList.SelectedItem.get -> object?
+WinUI.DFUI.Controls.IndustrialDataList.SelectedItem.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataList.StateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataList.State.get -> WinUI.DFUI.Controls.IndustrialViewState
+WinUI.DFUI.Controls.IndustrialDataList.State.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataList.DescriptionProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataList.Description.get -> string!
+WinUI.DFUI.Controls.IndustrialDataList.Description.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataList.RetryCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataList.RetryCommand.get -> System.Windows.Input.ICommand?
+WinUI.DFUI.Controls.IndustrialDataList.RetryCommand.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataList.HeaderProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataList.Header.get -> object?
+WinUI.DFUI.Controls.IndustrialDataList.Header.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataList.FooterProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataList.Footer.get -> object?
+WinUI.DFUI.Controls.IndustrialDataList.Footer.set -> void
+WinUI.DFUI.Controls.IndustrialDataList.ItemInvoked -> System.EventHandler<object!>?
+override WinUI.DFUI.Controls.IndustrialDataList.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialDataList.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!

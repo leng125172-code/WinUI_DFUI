@@ -191,4 +191,5 @@
   <data name="PaginationInvalid" xml:space="preserve"><value>页码不可用</value></data>
   <data name="PaginationPosition" xml:space="preserve"><value>第 {0} / {1} 页</value></data>
   <data name="PaginationBusy" xml:space="preserve"><value>正在加载页面</value></data>
+  <data name="DataListName" xml:space="preserve"><value>数据列表</value></data>
 </root>

@@ -276,3 +276,17 @@ See [native tab ownership](https://learn.microsoft.com/en-us/windows/apps/develo
 The default template uses theme resources and native keyboard-focusable buttons. Replace `Template` freely; optional `PART_Previous` and `PART_Next` Button parts receive control-owned commands. Old parts lose those commands when a template is replaced. `StatusText`, `PreviousLabel`, `NextLabel`, `CanPrevious` and `CanNext` are derived presentation values. A group automation peer announces the localized current page or an empty/invalid range. `PageCount` is supplied by the app, so the control does not assume a record count, page size, query service or storage backend.
 
 The Demo's “分页与数据加载” page (entered from “导航与命令”) shows a local asynchronous device source, page-size reset, failure/retry, empty results, stale responses and leaving-page cancellation. Its UI-thread coordinator cancels superseded requests and checks a generation before applying success or failure, even when the source ignores cancellation. Only a successful latest result commits the page. This is consumer example code, not a public data-grid or network API.
+
+### Data list with application-owned queries
+
+`IndustrialDataList` composes a native single-selection `ListView`, `IndustrialStateView`, and optional `Header`/`Footer` slots. Supply `ItemsSource`, `ItemTemplate`, two-way `SelectedItem`, `State`, `Description`, and `RetryCommand`. `ItemInvoked` forwards native row activation on the owning UI thread while loaded/enabled and in content state. The control does not execute sorting/filtering/queries or infer an empty/busy state from your source.
+
+Place the list in a finite-height Grid star row or give it Height/MaxHeight. Do not place an unconstrained list inside a vertical StackPanel/ScrollViewer: that defeats native UI virtualization. The default template preserves native ListView templates, single-selection, focus and ItemsStackPanel behavior. It has optional `PART_List` (ListView) and `PART_State` (IndustrialStateView) parts. Its selected-item link uses an explicit TwoWay templated-parent binding. Replaced list parts lose selection/source/template bindings and row event handlers; unloaded controls stop forwarding row events.
+
+```xml
+<controls:IndustrialDataList Grid.Row="1" ItemsSource="{Binding Rows}"
+    ItemTemplate="{StaticResource DeviceRowTemplate}" SelectedItem="{Binding SelectedRow, Mode=TwoWay}"
+    State="{Binding State}" Description="{Binding Status}" RetryCommand="{Binding RetryCommand}" />
+```
+
+The Demo's “数据列表” page, entered from “分页与数据加载”, filters/sorts/pages a local 10,000-device source away from the UI thread and uses `IndustrialPagination` in the footer. The example retains a selected device ID when it is hidden by paging/filtering, resolves that ID against refreshed rows, and uses an explicit Clear selection button to forget the key. This policy belongs to the example application. A 10,000-row mode demonstrates UI virtualization; it is not data virtualization or a performance guarantee for arbitrary remote sources. The component is a data list; resizable table columns and chart foundations remain separate work.

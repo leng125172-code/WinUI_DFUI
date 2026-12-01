@@ -76,6 +76,11 @@ public partial class App : Application
         try
         {
 #if SMOKE_CONTROLS
+            if (Environment.GetEnvironmentVariable("DFUI_SMOKE_DATA_LIST") == "true")
+            {
+                LaunchDataList(report);
+                return;
+            }
             if (Environment.GetEnvironmentVariable("DFUI_SMOKE_PAGINATION") == "true")
             {
                 LaunchPagination(report);

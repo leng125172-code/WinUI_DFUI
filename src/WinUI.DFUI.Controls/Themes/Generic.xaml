@@ -4,6 +4,30 @@
     xmlns:controls="using:WinUI.DFUI.Controls">
     <controls:OptionalVisibilityConverter x:Key="DfOptionalVisibility" />
 
+    <Style TargetType="controls:IndustrialDataList">
+        <Setter Property="Background" Value="{ThemeResource DfSurface}" />
+        <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource DfLine}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template"><Setter.Value>
+            <ControlTemplate TargetType="controls:IndustrialDataList">
+                <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                    <Grid RowSpacing="8">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <ContentPresenter Content="{TemplateBinding Header}" FontFamily="{TemplateBinding FontFamily}" />
+                        <controls:IndustrialStateView x:Name="PART_State" Grid.Row="1" State="{TemplateBinding State}" Description="{TemplateBinding Description}" RetryCommand="{TemplateBinding RetryCommand}" Padding="0" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                            <ListView x:Name="PART_List" ItemsSource="{TemplateBinding ItemsSource}" ItemTemplate="{TemplateBinding ItemTemplate}" SelectedItem="{Binding SelectedItem, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                SelectionMode="Single" IsItemClickEnabled="True" HorizontalContentAlignment="Stretch" FontFamily="{TemplateBinding FontFamily}" Background="{TemplateBinding Background}" Foreground="{TemplateBinding Foreground}" AutomationProperties.AutomationId="DataListRows" />
+                        </controls:IndustrialStateView>
+                        <ContentPresenter Grid.Row="2" Content="{TemplateBinding Footer}" FontFamily="{TemplateBinding FontFamily}" />
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter.Value></Setter>
+    </Style>
+
     <Style TargetType="controls:IndustrialPagination">
         <Setter Property="Background" Value="{ThemeResource DfSurface}" />
         <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
