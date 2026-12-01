@@ -24,7 +24,7 @@
             <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
                 <Grid RowSpacing="8"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                     <ContentPresenter Content="{TemplateBinding Header}"/>
-                    <ScrollViewer x:Name="PART_HorizontalScroll" Grid.Row="1" HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Auto" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled" VerticalContentAlignment="Stretch" AutomationProperties.AutomationId="TableHorizontalScroll">
+                    <ScrollViewer x:Name="PART_HorizontalScroll" Grid.Row="1" HorizontalContentAlignment="Left" HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Auto" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled" VerticalContentAlignment="Stretch" AutomationProperties.AutomationId="TableHorizontalScroll">
                         <Grid Width="{TemplateBinding TotalColumnWidth}"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                             <StackPanel x:Name="PART_Headers" Orientation="Horizontal" HorizontalAlignment="Left"/>
                             <controls:IndustrialStateView x:Name="PART_State" Grid.Row="1" State="{TemplateBinding State}" Description="{TemplateBinding Description}" RetryCommand="{TemplateBinding RetryCommand}" Padding="0" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">

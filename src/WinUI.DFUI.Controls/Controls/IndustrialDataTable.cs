@@ -95,7 +95,7 @@ public class IndustrialDataTable : Control
         {
             var grid = new Grid(); grid.ColumnDefinitions.Add(new() { Width = new(1, GridUnitType.Star) }); grid.ColumnDefinitions.Add(new() { Width = new(12) });
             grid.SetBinding(WidthProperty, new Binding { Source = column, Path = new(nameof(IndustrialTableColumn.Width)) });
-            var label = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis, FontWeight = Windows.UI.Text.FontWeights.SemiBold };
+            var label = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold };
             label.SetBinding(TextBlock.TextProperty, new Binding { Source = column, Path = new(nameof(IndustrialTableColumn.Header)) });
             var glyph = new TextBlock(); var content = new Grid { ColumnSpacing = 6 }; content.ColumnDefinitions.Add(new() { Width = new(1, GridUnitType.Star) }); content.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
             content.Children.Add(label); Grid.SetColumn(glyph, 1); content.Children.Add(glyph);
