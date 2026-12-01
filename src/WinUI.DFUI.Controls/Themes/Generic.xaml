@@ -4,6 +4,50 @@
     xmlns:controls="using:WinUI.DFUI.Controls">
     <controls:OptionalVisibilityConverter x:Key="DfOptionalVisibility" />
 
+    <Style TargetType="controls:IndustrialStateView">
+        <Setter Property="Background" Value="{ThemeResource DfSurface}" />
+        <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource DfLine}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="20" />
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="AutomationProperties.LiveSetting" Value="Polite" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:IndustrialStateView">
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+                        <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="ViewStates">
+                                    <VisualState x:Name="StateContent"><VisualState.Setters>
+                                        <Setter Target="PART_Content.Visibility" Value="Visible" />
+                                        <Setter Target="PART_State.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters></VisualState>
+                                    <VisualState x:Name="StateEmpty" />
+                                    <VisualState x:Name="StateBusy"><VisualState.Setters>
+                                        <Setter Target="PART_BusyRing.Visibility" Value="Visible" />
+                                    </VisualState.Setters></VisualState>
+                                    <VisualState x:Name="StateError"><VisualState.Setters>
+                                        <Setter Target="PART_Retry.Visibility" Value="Visible" />
+                                    </VisualState.Setters></VisualState>
+                                </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Grid>
+                            <ContentPresenter x:Name="PART_Content" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" Visibility="Collapsed" HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                            <StackPanel x:Name="PART_State" Spacing="10">
+                                <ProgressRing x:Name="PART_BusyRing" Style="{StaticResource DfProgressRing}" IsActive="{TemplateBinding IsBusy}" Visibility="Collapsed" HorizontalAlignment="Left" AutomationProperties.AutomationId="StateBusyIndicator" />
+                                <TextBlock x:Name="PART_Title" Text="{TemplateBinding EffectiveTitle}" FontFamily="{TemplateBinding FontFamily}" FontSize="22" FontWeight="SemiBold" Foreground="{TemplateBinding Foreground}" TextWrapping="Wrap" AutomationProperties.AutomationId="StateTitle" />
+                                <TextBlock Text="{TemplateBinding Description}" FontFamily="{TemplateBinding FontFamily}" Foreground="{ThemeResource DfQuiet}" TextWrapping="Wrap" Visibility="{Binding Description, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DfOptionalVisibility}}" />
+                                <Button x:Name="PART_Retry" Content="{TemplateBinding EffectiveRetryLabel}" Style="{StaticResource DfPlainButton}" Visibility="Collapsed" HorizontalAlignment="Left" AutomationProperties.AutomationId="StateRetry" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style TargetType="controls:IndustrialTaskPanel">
         <Setter Property="Background" Value="{ThemeResource DfSurface}" />
         <Setter Property="BorderBrush" Value="{ThemeResource DfLine}" />

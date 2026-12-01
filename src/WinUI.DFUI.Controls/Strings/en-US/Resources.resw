@@ -181,4 +181,8 @@
   <data name="TaskPanelName" xml:space="preserve"><value>Runtime tasks</value></data>
   <data name="TaskRetrySource" xml:space="preserve"><value>Retry of</value></data>
   <data name="NotificationCenterName" xml:space="preserve"><value>Notification center</value></data>
+  <data name="StateEmptyTitle" xml:space="preserve"><value>No data</value></data>
+  <data name="StateBusyTitle" xml:space="preserve"><value>Loading</value></data>
+  <data name="StateErrorTitle" xml:space="preserve"><value>Unable to load</value></data>
+  <data name="StateRetry" xml:space="preserve"><value>Retry</value></data>
 </root>

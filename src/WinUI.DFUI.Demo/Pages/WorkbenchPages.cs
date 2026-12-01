@@ -15,6 +15,7 @@ internal static class WorkbenchRoutes
     public const string Tasks = nameof(Tasks);
     public const string TaskDetail = nameof(TaskDetail);
     public const string Inputs = nameof(Inputs);
+    public const string Feedback = nameof(Feedback);
 
     public static readonly DfuiNavigationOptions TopLevel = new(ResetHistory: true);
 }

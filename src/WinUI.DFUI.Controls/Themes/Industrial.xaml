@@ -346,6 +346,43 @@
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 
+    <!-- Feedback preserves native severity, progress ranges and accent state resources. -->
+    <Style x:Key="DfInfoBar" TargetType="InfoBar">
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="CloseButtonStyle" Value="{StaticResource InfoBarCloseButtonStyle}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource InfoBarBorderBrush}" />
+        <Setter Property="BorderThickness" Value="{ThemeResource InfoBarBorderThickness}" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="AutomationProperties.LandmarkType" Value="Custom" />
+        <Setter Property="AutomationProperties.IsDialog" Value="True" />
+    </Style>
+    <Style x:Key="DfProgressBar" TargetType="ProgressBar">
+        <Setter Property="Foreground" Value="{ThemeResource ProgressBarForeground}" />
+        <Setter Property="Background" Value="{ThemeResource ProgressBarBackground}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource ProgressBarBorderBrush}" />
+        <Setter Property="BorderThickness" Value="{ThemeResource ProgressBarBorderThemeThickness}" />
+        <Setter Property="MinHeight" Value="4" />
+        <Setter Property="Maximum" Value="100" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style x:Key="DfProgressRing" TargetType="ProgressRing">
+        <Setter Property="Foreground" Value="{ThemeResource ProgressRingForegroundThemeBrush}" />
+        <Setter Property="Background" Value="{ThemeResource ProgressRingBackgroundThemeBrush}" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Width" Value="32" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="MinWidth" Value="16" />
+        <Setter Property="MinHeight" Value="16" />
+        <Setter Property="Maximum" Value="100" />
+    </Style>
+
     <!-- Opt-in native control presets. Templates and state resources stay owned by WinUI. -->
     <Style x:Key="DfTextBox" TargetType="TextBox" BasedOn="{StaticResource DefaultTextBoxStyle}">
         <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />

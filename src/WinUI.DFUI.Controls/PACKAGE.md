@@ -224,3 +224,13 @@ After `services.AddDfuiControls()`, opt in to `DfTextBox`, `DfPasswordBox`, `DfN
 Use normal native bindings and events: the presets do not own your values or register event handlers. The Demo's **输入与选择** page shows all thirteen presets, a two-column/single-column responsive layout, native suggestions and bound input values. Do not put production secrets in showcase models.
 
 A 320-DIP layout check is a logical sizing check. It does not replace actual per-monitor DPI testing; likewise, a HighContrast resource dictionary does not establish that the system high-contrast mode was exercised. Those acceptance results are reported separately.
+
+### Feedback presets and content states
+
+Opt in to `DfInfoBar`, `DfProgressBar`, and `DfProgressRing` on the corresponding native controls. They retain native templates, severity colors, paused/error states, progress ranges and automation; values and active/indeterminate flags remain application-owned.
+
+`IndustrialStateView` is a templated `ContentControl` with bindable `State` (`Empty`, `Busy`, `Error`, `Content`), `Title`, `Description`, `RetryLabel`, `IsRetryEnabled`, `RetryCommand`, and `RetryCommandParameter`. Blank titles and retry labels use packaged English/Chinese strings. Switching state preserves the content instance and its bindings. Its group automation peer exposes the effective title and description, accepts explicit automation overrides, and announces title changes as a polite live region by default. Applications may override `AutomationProperties.LiveSetting`.
+
+The consumer owns work, cancellation and state changes. Retry uses a native button, including `ICommand.CanExecute`, command parameter and keyboard behavior. Without a command, the UI-thread `RetryRequested` event is an alternative; it does not fire alongside a command. With neither action, retry is disabled. `IsRetryEnabled=False`, an unloaded control or a disabled parent prevents interaction. Busy animation stops on unload. No task is automatically started or cancelled by this control; the Demo shows cancellation when its page deactivates.
+
+Custom templates may read `EffectiveTitle`, `EffectiveRetryLabel`, `IsBusy` and `CanRetry`. Provide a native `Button` named `PART_Retry`; the control owns its command, parameter and enabled bindings and detaches the old button when templates change. The default template uses `StateEmpty`, `StateBusy`, `StateError`, and `StateContent` visual states and retains `PART_Content` while hiding it outside content mode.

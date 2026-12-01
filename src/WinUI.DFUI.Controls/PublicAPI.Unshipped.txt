@@ -76,3 +76,43 @@ WinUI.DFUI.Controls.IndustrialTaskCard.ExecutionRetried -> System.EventHandler<W
 override WinUI.DFUI.Controls.IndustrialTaskPanel.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
 override WinUI.DFUI.Controls.IndustrialTaskCard.OnApplyTemplate() -> void
 override WinUI.DFUI.Controls.IndustrialNotificationCenter.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+
+WinUI.DFUI.Controls.IndustrialViewState
+WinUI.DFUI.Controls.IndustrialViewState.Content = 0 -> WinUI.DFUI.Controls.IndustrialViewState
+WinUI.DFUI.Controls.IndustrialViewState.Empty = 1 -> WinUI.DFUI.Controls.IndustrialViewState
+WinUI.DFUI.Controls.IndustrialViewState.Busy = 2 -> WinUI.DFUI.Controls.IndustrialViewState
+WinUI.DFUI.Controls.IndustrialViewState.Error = 3 -> WinUI.DFUI.Controls.IndustrialViewState
+WinUI.DFUI.Controls.IndustrialStateView
+WinUI.DFUI.Controls.IndustrialStateView.IndustrialStateView() -> void
+static readonly WinUI.DFUI.Controls.IndustrialStateView.StateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStateView.State.get -> WinUI.DFUI.Controls.IndustrialViewState
+WinUI.DFUI.Controls.IndustrialStateView.State.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialStateView.TitleProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStateView.Title.get -> string!
+WinUI.DFUI.Controls.IndustrialStateView.Title.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialStateView.DescriptionProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStateView.Description.get -> string!
+WinUI.DFUI.Controls.IndustrialStateView.Description.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialStateView.RetryLabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStateView.RetryLabel.get -> string!
+WinUI.DFUI.Controls.IndustrialStateView.RetryLabel.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialStateView.IsRetryEnabledProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStateView.IsRetryEnabled.get -> bool
+WinUI.DFUI.Controls.IndustrialStateView.IsRetryEnabled.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialStateView.RetryCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStateView.RetryCommand.get -> System.Windows.Input.ICommand?
+WinUI.DFUI.Controls.IndustrialStateView.RetryCommand.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialStateView.RetryCommandParameterProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStateView.RetryCommandParameter.get -> object?
+WinUI.DFUI.Controls.IndustrialStateView.RetryCommandParameter.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialStateView.EffectiveTitleProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStateView.EffectiveTitle.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialStateView.EffectiveRetryLabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStateView.EffectiveRetryLabel.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialStateView.IsBusyProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStateView.IsBusy.get -> bool
+static readonly WinUI.DFUI.Controls.IndustrialStateView.CanRetryProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStateView.CanRetry.get -> bool
+WinUI.DFUI.Controls.IndustrialStateView.RetryRequested -> System.EventHandler?
+override WinUI.DFUI.Controls.IndustrialStateView.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialStateView.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
