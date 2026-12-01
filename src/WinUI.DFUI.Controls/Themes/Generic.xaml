@@ -12,9 +12,9 @@
                 <VisualStateManager.VisualStateGroups><VisualStateGroup x:Name="RequirementStates">
                     <VisualState x:Name="Optional"/><VisualState x:Name="Required"><VisualState.Setters><Setter Target="PART_Required.Visibility" Value="Visible"/></VisualState.Setters></VisualState>
                 </VisualStateGroup></VisualStateManager.VisualStateGroups>
-                <StackPanel Orientation="Horizontal" Spacing="6"><TextBlock x:Name="PART_Label" Text="{TemplateBinding Label}" FontFamily="{TemplateBinding FontFamily}" Foreground="{TemplateBinding Foreground}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                    <TextBlock x:Name="PART_Required" Text="*" Visibility="Collapsed" FontFamily="{TemplateBinding FontFamily}" Foreground="{ThemeResource DfFault}" AutomationProperties.AccessibilityView="Raw"/>
-                </StackPanel>
+                <Grid ColumnSpacing="6"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock x:Name="PART_Label" Text="{TemplateBinding Label}" FontFamily="{TemplateBinding FontFamily}" Foreground="{TemplateBinding Foreground}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="PART_Required" Grid.Column="1" Text="*" Visibility="Collapsed" FontFamily="{TemplateBinding FontFamily}" Foreground="{ThemeResource DfFault}" AutomationProperties.AccessibilityView="Raw"/>
+                </Grid>
                 <TextBlock Text="{TemplateBinding Description}" FontFamily="{TemplateBinding FontFamily}" Foreground="{ThemeResource DfQuiet}" TextWrapping="Wrap" Visibility="{Binding Description, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DfOptionalVisibility}}"/>
                 <ContentPresenter x:Name="PART_Editor" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"/>
                 <TextBlock x:Name="PART_Error" Text="{TemplateBinding Error}" FontFamily="{TemplateBinding FontFamily}" Foreground="{ThemeResource DfFault}" TextWrapping="Wrap" Visibility="{Binding Error, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DfOptionalVisibility}}"/>

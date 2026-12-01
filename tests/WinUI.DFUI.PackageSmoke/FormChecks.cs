@@ -36,6 +36,7 @@ public partial class App
         field.SetBinding(IndustrialFormField.LabelProperty, new Binding { Source = model, Path = new(nameof(FormModel.Label)) });
         field.SetBinding(IndustrialFormField.ErrorProperty, new Binding { Source = model, Path = new(nameof(FormModel.Error)) });
         field.SetBinding(IndustrialFormField.IsRequiredProperty, new Binding { Source = model, Path = new(nameof(FormModel.Required)) });
+        input.SetBinding(AutomationProperties.IsRequiredForFormProperty, new Binding { Source = model, Path = new(nameof(FormModel.Required)) });
         AutomationProperties.SetLabeledBy(input, field); root.Children.Add(field);
         var summary = new IndustrialValidationSummary { MaxHeight = 200 };
         summary.SetBinding(IndustrialValidationSummary.ItemsSourceProperty, new Binding { Source = model, Path = new(nameof(FormModel.Errors)) });
@@ -46,7 +47,7 @@ public partial class App
         Mark("form field preserves the native editor template and value binding");
         var peer = FrameworkElementAutomationPeer.CreatePeerForElement(field);
         Require(peer.GetAutomationControlType() == AutomationControlType.Group && peer.GetName() == model.Label && Part<TextBlock>(field, "PART_Required")?.Visibility == Visibility.Visible, "Field label or required marker missing");
-        Require(FrameworkElementAutomationPeer.CreatePeerForElement(input).GetLabeledBy()?.GetName() == model.Label, "Native editor lost label relationship");
+        Require(FrameworkElementAutomationPeer.CreatePeerForElement(input).GetLabeledBy()?.GetName() == model.Label && FrameworkElementAutomationPeer.CreatePeerForElement(input).IsRequiredForForm(), "Native editor lost label relationship");
         Mark("required label and native editor automation relationship remain available");
         model.Value = "From model"; await WaitForCondition(() => input.Text == model.Value, token); input.Text = "From input"; await WaitForCondition(() => model.Value == "From input", token);
         Mark("native editor and consumer remain synchronized through two-way binding");
@@ -56,7 +57,7 @@ public partial class App
         model.Error = ""; await WaitForCondition(() => Part<TextBlock>(field, "PART_Error")?.Visibility == Visibility.Collapsed, token);
         Require(peer.GetHelpText() == field.Description && field.GetBindingExpression(IndustrialFormField.ErrorProperty) is not null, "Clearing error lost description or binding");
         Mark("clearing a bound error restores description and keeps its binding");
-        model.Required = false; await WaitForCondition(() => Part<TextBlock>(field, "PART_Required")?.Visibility == Visibility.Collapsed, token); Require(peer.GetItemStatus() == "", "Optional field still reports required");
+        model.Required = false; await WaitForCondition(() => Part<TextBlock>(field, "PART_Required")?.Visibility == Visibility.Collapsed, token); Require(peer.GetItemStatus() == "" && !FrameworkElementAutomationPeer.CreatePeerForElement(input).IsRequiredForForm(), "Optional field still reports required");
         Mark("optional state clears the visual and accessible required indication");
         Require(field.FocusEditor() && ReferenceEquals(FocusManager.GetFocusedElement(root.XamlRoot), input), "Field did not focus the native editor");
         Mark("field focus helper reaches the enabled native editor");
@@ -82,6 +83,10 @@ public partial class App
         Require(FrameworkElementAutomationPeer.CreatePeerForElement(summary).GetName() == model.SummaryTitle, "Bound summary title not exposed");
         AutomationProperties.SetName(field, "Explicit field name"); Require(peer.GetName() == "Explicit field name", "Consumer automation name overwritten"); field.ClearValue(AutomationProperties.NameProperty);
         Mark("bound summary titles and consumer automation overrides remain authoritative");
+        field.Width = 320; model.Label = "A long application-owned field label that must wrap inside a compact editor";
+        await WaitForCondition(() => Part<TextBlock>(field, "PART_Label") is { } label && label.ActualWidth <= 320 && label.ActualHeight > 30, token);
+        Require(field.FocusEditor(), "Compact label layout broke editor focus"); field.ClearValue(WidthProperty); model.Label = "Device name";
+        Mark("long field labels wrap within a 320-DIP presenter without losing editor focus");
         var originalSummary = summary.Template; var oldList = List();
         summary.Template = (ControlTemplate)XamlReader.Load("""
             <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:WinUI.DFUI.Controls" TargetType="c:IndustrialValidationSummary"><ListView x:Name="PART_Errors" ItemsSource="{TemplateBinding ItemsSource}" ItemTemplate="{TemplateBinding ItemTemplate}" SelectionMode="None" IsItemClickEnabled="True"/></ControlTemplate>
