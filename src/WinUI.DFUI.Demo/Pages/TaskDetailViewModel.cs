@@ -18,6 +18,7 @@ public sealed class TaskDetailViewModel(IDfuiTaskService tasks, IDfuiMessageBus 
     public string ExecutionLabel => _execution == Guid.Empty ? "无效执行 ID" : _execution.ToString("D");
     public string Availability => Snapshot is null ? "记录不存在或已不在宿主保留的历史中。" : "";
     public Visibility RecordVisibility => Snapshot is null ? Visibility.Collapsed : Visibility.Visible;
+    public Visibility MissingVisibility => Snapshot is null ? Visibility.Visible : Visibility.Collapsed;
     public string QueuedAt => Format(Snapshot?.QueuedAt);
     public string StartedAt => Format(Snapshot?.StartedAt);
     public string FinishedAt => Format(Snapshot?.FinishedAt);
@@ -51,7 +52,7 @@ public sealed class TaskDetailViewModel(IDfuiTaskService tasks, IDfuiMessageBus 
         var snapshot = _execution == Guid.Empty ? null : tasks.GetSnapshot(_execution);
         if (!force && Snapshot?.ExecutionId == snapshot?.ExecutionId && Snapshot?.Revision == snapshot?.Revision) return;
         Snapshot = snapshot;
-        foreach (string name in new[] { nameof(Snapshot), nameof(ExecutionLabel), nameof(Availability), nameof(RecordVisibility), nameof(QueuedAt), nameof(StartedAt), nameof(FinishedAt), nameof(Error) })
+        foreach (string name in new[] { nameof(Snapshot), nameof(ExecutionLabel), nameof(Availability), nameof(RecordVisibility), nameof(MissingVisibility), nameof(QueuedAt), nameof(StartedAt), nameof(FinishedAt), nameof(Error) })
             OnPropertyChanged(name);
     }
 }

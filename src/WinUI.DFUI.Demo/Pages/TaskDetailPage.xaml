@@ -4,12 +4,13 @@
     xmlns:controls="using:WinUI.DFUI.Controls">
     <ScrollViewer HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
         <Grid x:Name="DetailWrap" Padding="28,22,28,26">
-            <StackPanel Spacing="14" MaxWidth="920" HorizontalAlignment="Left">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="920" /></Grid.ColumnDefinitions>
+            <StackPanel Spacing="14" HorizontalAlignment="Stretch">
                 <Button x:Name="BackButton" Content="返回" Click="OnBack" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="TaskDetailBack" />
                 <controls:IndustrialSectionHeader Title="执行详情" Code="EXECUTION" TitleAutomationId="TaskDetailTitle" />
                 <TextBlock Text="{Binding ExecutionLabel}" Style="{StaticResource DfMetadataText}" IsTextSelectionEnabled="True" AutomationProperties.AutomationId="TaskDetailId" />
-                <TextBlock Text="{Binding Availability}" Style="{StaticResource DfSecondaryText}" AutomationProperties.AutomationId="TaskDetailAvailability" />
-                <TextBlock x:Name="NavigationMessage" Style="{StaticResource DfSecondaryText}" />
+                <TextBlock Text="{Binding Availability}" Visibility="{Binding MissingVisibility}" Style="{StaticResource DfSecondaryText}" AutomationProperties.AutomationId="TaskDetailAvailability" />
+                <TextBlock x:Name="NavigationMessage" Visibility="Collapsed" Style="{StaticResource DfSecondaryText}" />
                 <StackPanel Spacing="14" Visibility="{Binding RecordVisibility}">
                     <controls:IndustrialTaskCard x:Name="TaskCard" Snapshot="{Binding Snapshot}" ExecutionRetried="OnExecutionRetried" MinWidth="260" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="TaskDetailCard" />
                     <Rectangle Height="1" Fill="{ThemeResource DfLine}" />

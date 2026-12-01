@@ -26,6 +26,9 @@ public sealed partial class TaskDetailPage : Page, IDfuiNavigationAware, IWorkbe
     {
         if (_route is not { } route) return;
         if (!await route.Navigation.NavigateAsync(WorkbenchRoutes.TaskDetail, execution.ExecutionId, new(SelectionKey: WorkbenchRoutes.Tasks)))
+        {
             NavigationMessage.Text = "新执行已创建，可从任务中心查看。";
+            NavigationMessage.Visibility = Visibility.Visible;
+        }
     }
 }
