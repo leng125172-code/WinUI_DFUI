@@ -49,6 +49,7 @@ public sealed class DfuiTaskSnapshot
     public DateTimeOffset QueuedAt { get; }
     public DateTimeOffset? StartedAt { get; }
     public DateTimeOffset? FinishedAt { get; }
+    public override string ToString() => DefinitionId;
 }
 
 /// <summary>Best-effort host-local notification. Query snapshots to recover from event overflow.</summary>

@@ -65,6 +65,7 @@ public sealed class DfuiNotificationSnapshot
     public string? Error { get; }
     public bool ActionAvailable { get; }
     public bool IsOpen => State is DfuiNotificationState.Queued or DfuiNotificationState.Visible or DfuiNotificationState.ActionRunning;
+    public override string ToString() => Title;
 }
 
 /// <summary>Owns a window registration. Changed is coalesced and delivered on its dispatcher.</summary>

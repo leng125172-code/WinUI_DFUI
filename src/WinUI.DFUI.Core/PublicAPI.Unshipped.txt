@@ -1,4 +1,6 @@
 #nullable enable
+override WinUI.DFUI.Tasks.DfuiTaskSnapshot.ToString() -> string!
+override WinUI.DFUI.Notifications.DfuiNotificationSnapshot.ToString() -> string!
 WinUI.DFUI.Messaging.DfuiMessageDelivery
 WinUI.DFUI.Messaging.DfuiMessageDelivery.Caller = 0 -> WinUI.DFUI.Messaging.DfuiMessageDelivery
 WinUI.DFUI.Messaging.DfuiMessageDelivery.UiThread = 1 -> WinUI.DFUI.Messaging.DfuiMessageDelivery
