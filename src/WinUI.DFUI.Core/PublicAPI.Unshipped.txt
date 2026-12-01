@@ -424,3 +424,4 @@ static WinUI.DFUI.Parameters.DfuiParameterValue.Boolean(bool value) -> WinUI.DFU
 static WinUI.DFUI.Parameters.DfuiParameterValue.Choice(string! value) -> WinUI.DFUI.Parameters.DfuiParameterValue!
 static WinUI.DFUI.Parameters.DfuiParameterValue.Number(decimal value) -> WinUI.DFUI.Parameters.DfuiParameterValue!
 static WinUI.DFUI.Parameters.DfuiParameterValue.Text(string! value) -> WinUI.DFUI.Parameters.DfuiParameterValue!
+WinUI.DFUI.Parameters.DfuiParameterEditSession.HasErrors.get -> bool

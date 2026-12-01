@@ -96,6 +96,7 @@ public sealed class DfuiParameterEditSession : ObservableObject, IDisposable
     public DfuiParameterEditState State => _state;
     public string Status => _status;
     public bool IsBusy => _busy;
+    public bool HasErrors => _errors.Count != 0;
     public bool NeedsReadback => _needsReadback;
     public bool HasWriteAccess { get { try { return !_disposed && _canWrite(); } catch { return false; } } }
     public bool CanRead => !_disposed && _active && !_busy;
@@ -111,7 +112,7 @@ public sealed class DfuiParameterEditSession : ObservableObject, IDisposable
     {
         if (_disposed) return;
         foreach (var row in _rows) row.CanEdit = _active && !_busy && HasWriteAccess && !row.Definition.IsReadOnly;
-        foreach (string property in new[] { nameof(Baseline), nameof(State), nameof(Status), nameof(IsBusy), nameof(NeedsReadback), nameof(HasWriteAccess), nameof(CanRead), nameof(CanSave), nameof(IsDirty) }) OnPropertyChanged(property);
+        foreach (string property in new[] { nameof(Baseline), nameof(State), nameof(Status), nameof(IsBusy), nameof(HasErrors), nameof(NeedsReadback), nameof(HasWriteAccess), nameof(CanRead), nameof(CanSave), nameof(IsDirty) }) OnPropertyChanged(property);
         ReadCommand.NotifyCanExecuteChanged(); DiscardAndReadCommand.NotifyCanExecuteChanged(); SaveCommand.NotifyCanExecuteChanged(); ResetCommand.NotifyCanExecuteChanged(); CancelCommand.NotifyCanExecuteChanged();
     }
     private void Set(DfuiParameterEditState state, string text) { _state = state; _status = text; Notify(); }
