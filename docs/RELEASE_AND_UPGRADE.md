@@ -6,6 +6,8 @@
 
 托管库以 AnyCPU 打包。应用用 `win-x64` 或 `win-arm64` 运行时标识选取原生 WinUI 与 SQLite 依赖。CI 用同一组包交叉发布 ARM64 Demo 和 SQLCipher 消费程序，将程序集架构不匹配作为构建错误。
 
+框架按 `Microsoft.Windows.SDK.NET.Ref` 10.0.26100.57 编译。这是 .NET SDK 10.0.404 使用的 Windows SDK 投影版本。维持该编译基线可以让使用已验证 SDK 的应用引用较新托管 CI 生成的包。
+
 在 GitHub Actions 手动运行 Windows 工作流并勾选 `verify_native_arm64` 后，`windows-11-arm` runner 会执行同次构建交叉发布的宿主测试和 SQLCipher 消费程序。脚本核对可执行文件与 SQLite 驱动的 PE 架构，并由 SQLCipher 进程报告操作系统及进程架构。运行结果保存在 `windows-arm64-runtime-results`，包括 TRX、日志和二进制哈希。WinUI Demo 的桌面交互使用 `Verify-Demo.ps1` 在 ARM64 桌面单独验收。
 
 ```powershell
