@@ -58,30 +58,39 @@ public static class NativeTabNavigation
         if (!ReferenceEquals(focus, tabs)) return;
         if (args.Key == VirtualKey.F4 && Down(VirtualKey.Shift)) return;
 
-        IEnumerable? source = tabs.TabItemsSource is null ? tabs.TabItems : tabs.TabItemsSource as IEnumerable;
-        if (source is null) return;
-        var items = source.Cast<object>().ToArray();
-        args.Handled = true; // One owner; the built-in accelerator must not execute a second action.
         if (args.Key == VirtualKey.Tab)
         {
+            // Never re-enumerate an application's lazy source in an input callback.
+            // Countable source collections share the native view's index contract.
+            int count = tabs.TabItemsSource switch
+            {
+                null => tabs.TabItems.Count,
+                ICollection collection => collection.Count,
+                ICollection<object> collection => collection.Count,
+                IReadOnlyCollection<object> collection => collection.Count,
+                _ => -1
+            };
+            if (count < 0) return; // Other source shapes retain the SDK's native navigation.
+            args.Handled = true;
             int direction = Down(VirtualKey.Shift) ? -1 : 1;
             int current = tabs.SelectedIndex;
-            int index = current >= 0 && current < items.Length ? current : direction > 0 ? -1 : 0;
-            for (int visited = 0; visited < items.Length; visited++)
+            int index = current >= 0 && current < count ? current : direction > 0 ? -1 : 0;
+            for (int visited = 0; visited < count; visited++)
             {
                 index += direction;
-                if (index < 0) index = items.Length - 1;
-                else if (index >= items.Length) index = 0;
+                if (index < 0) index = count - 1;
+                else if (index >= count) index = 0;
                 if (tabs.ContainerFromIndex(index) is TabViewItem { IsEnabled: true, Visibility: Visibility.Visible })
                 { tabs.SelectedIndex = index; break; }
             }
         }
         else
         {
+            args.Handled = true; // One owner; do not also invoke the native close accelerator.
             int index = tabs.SelectedIndex;
-            if (index < 0 || index >= items.Length || tabs.ContainerFromIndex(index) is not TabViewItem { IsEnabled: true, IsClosable: true, Visibility: Visibility.Visible }) return;
+            if (index < 0 || tabs.SelectedItem is not { } item || tabs.ContainerFromIndex(index) is not TabViewItem { IsEnabled: true, IsClosable: true, Visibility: Visibility.Visible }) return;
             var command = GetCloseCommand(tabs);
-            if (command?.CanExecute(items[index]) == true) command.Execute(items[index]);
+            if (command?.CanExecute(item) == true) command.Execute(item);
         }
     }
 }
