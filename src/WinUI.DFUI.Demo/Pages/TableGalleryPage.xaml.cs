@@ -13,7 +13,7 @@ public sealed partial class TableGalleryPage : Page, IWorkbenchPage, IDfuiNaviga
     public void OnNavigatedTo(DfuiNavigationContext context) { _navigation = context.Navigation; BackButton.IsEnabled = _navigation.CanGoBack; }
     public void OnNavigatedFrom(DfuiNavigationContext context) => _navigation = null;
     public IndustrialViewState ToViewState(DevicePageState state) => state switch { DevicePageState.Content => IndustrialViewState.Content, DevicePageState.Busy => IndustrialViewState.Busy, DevicePageState.Error => IndustrialViewState.Error, _ => IndustrialViewState.Empty };
-    private void OnLogs(object sender, RoutedEventArgs args) => _navigation?.Navigate(WorkbenchRoutes.Logs);
+    private void OnLogs(object sender, RoutedEventArgs args) => _ = _navigation?.NavigateAsync(WorkbenchRoutes.Logs);
     private void OnBack(object sender, RoutedEventArgs args) => _navigation?.GoBack();
     private async void OnSort(object sender, IndustrialTableSortRequest request) => await ViewModel.Data.ChangeColumnSortAsync(request.Key, request.Descending);
     private async void OnFailure(object sender, RoutedEventArgs args) => await ViewModel.Data.LoadAsync(ViewModel.Data.PageIndex, true);
