@@ -17,7 +17,7 @@
                 </DataTemplate></TabView.TabItemTemplate>
             </TabView>
             <Slider Header="命令栏可用宽度" Minimum="240" Maximum="760" StepFrequency="10" Value="{x:Bind ViewModel.BarWidth, Mode=TwoWay}" Style="{StaticResource DfSlider}" AutomationProperties.AutomationId="NavigationBarWidth" />
-            <CommandBar x:Name="Commands" Width="{x:Bind ViewModel.BarWidth, Mode=OneWay}" HorizontalAlignment="Left" Style="{StaticResource DfCommandBar}" DynamicOverflowItemsChanging="OnDynamicOverflow" AutomationProperties.AutomationId="NavigationCommands">
+            <CommandBar x:Name="Commands" Width="{x:Bind ViewModel.BarWidth, Mode=OneWay}" HorizontalAlignment="Left" Style="{StaticResource DfCommandBar}" AutomationProperties.AutomationId="NavigationCommands">
                 <CommandBar.PrimaryCommands>
                     <AppBarButton Label="执行" Icon="Accept" Style="{StaticResource DfAppBarButton}" Command="{x:Bind ViewModel.ExecuteCommand}" CommandParameter="primary" AutomationProperties.AutomationId="NavigationExecute" />
                     <AppBarToggleButton Label="自动" Icon="Play" Style="{StaticResource DfAppBarToggleButton}" IsChecked="{x:Bind ViewModel.AutoMode, Mode=TwoWay}" AutomationProperties.AutomationId="NavigationAuto" />

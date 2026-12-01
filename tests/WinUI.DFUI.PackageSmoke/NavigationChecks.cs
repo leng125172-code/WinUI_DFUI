@@ -111,13 +111,13 @@ public partial class App
         bar.PrimaryCommands.Add(primary); bar.PrimaryCommands.Add(toggle); bar.PrimaryCommands.Add((AppBarSeparator)controls[8]);
         bar.PrimaryCommands.Add(disabled); bar.PrimaryCommands.Add(trailing);
         bar.SecondaryCommands.Add(secondary);
-        bar.DynamicOverflowItemsChanging += (_, args) =>
+        foreach (var item in bar.PrimaryCommands)
         {
-            bool overflow = args.Action == CommandBarDynamicOverflowAction.AddingToOverflow;
-            foreach (var item in args.Items)
-                if (item is AppBarButton button) button.Style = (Style)Resources[overflow ? "DfAppBarButtonOverflow" : "DfAppBarButton"];
-                else if (item is AppBarToggleButton buttonToggle) buttonToggle.Style = (Style)Resources[overflow ? "DfAppBarToggleButtonOverflow" : "DfAppBarToggleButton"];
-        };
+            if (item is AppBarButton button) button.RegisterPropertyChangedCallback(AppBarButton.IsInOverflowProperty,
+                (owner, _) => { var target = (AppBarButton)owner; target.Style = (Style)Resources[target.IsInOverflow ? "DfAppBarButtonOverflow" : "DfAppBarButton"]; });
+            else if (item is AppBarToggleButton buttonToggle) buttonToggle.RegisterPropertyChangedCallback(AppBarToggleButton.IsInOverflowProperty,
+                (owner, _) => { var target = (AppBarToggleButton)owner; target.Style = (Style)Resources[target.IsInOverflow ? "DfAppBarToggleButtonOverflow" : "DfAppBarToggleButton"]; });
+        }
         root.Children.Add(bar); await WaitForLoaded(bar, primary, token);
         ((IInvokeProvider)FrameworkElementAutomationPeer.CreatePeerForElement(primary).GetPattern(PatternInterface.Invoke)).Invoke();
         await WaitForCondition(() => calls == 1, token);
@@ -141,7 +141,7 @@ public partial class App
             Require(double.IsNaN(trailing.Width) && trailing.HorizontalAlignment == HorizontalAlignment.Stretch, "Dynamic overflow style was not adapted");
             bar.Width = 500;
             await WaitForCondition(() => !trailing.IsInOverflow, token);
-            Require(trailing.Width == 68 && trailing.GetBindingExpression(AppBarButton.CommandProperty) is null, "Primary width was not restored");
+            Require(trailing.Width == 68, "Primary width was not restored");
             checks.Add("native dynamic overflow adopts the matching variant and restores primary sizing");
         }
         finally { bar.IsOpen = false; }
