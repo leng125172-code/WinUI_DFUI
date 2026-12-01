@@ -295,6 +295,8 @@ public sealed class NotificationTests
         Assert.ThrowsExactly<ArgumentException>(() => service.Show(new() { Title = "bad", Severity = (DfuiNotificationSeverity)99 }));
         using var bad = Build(configure: options => options.MaxVisible = 0);
         Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => bad.Services.GetRequiredService<IDfuiNotificationService>());
+        using var badInterval = Build(configure: options => options.ExpiryScanInterval = TimeSpan.FromTicks(1));
+        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => badInterval.Services.GetRequiredService<IDfuiNotificationService>());
     }
 
 #if WINDOWS

@@ -229,7 +229,7 @@ if (result.Status != DfuiNotificationStatus.Accepted)
 
 不指定窗口时仅选择最近激活且尚未停用的窗口，全部窗口失活时返回 `NoActiveWindow`。传入明确的 windowId 时可向仍登记但非活动的窗口投递，不存在或已关闭则返回 `WindowUnavailable`，不会转发到其他窗口。每窗口默认最多 3 条活动通知与 32 条排队通知，排队满返回 `QueueFull`。拒绝结果没有通知 ID。历史以全宿主的终态完成顺序保留最近 100 条，可设为零，不持久化。
 
-排队通知进入 Visible 时才开始计算 Duration，null 表示一直保留到关闭。Duration 必须大于零且不超过 365 天。过期扫描默认每 100ms 一次，按注入的 `TimeProvider.GetUtcNow()` 判断到期。关闭或过期会释放活动槽位并提升下一条排队通知。`GetSnapshots(windowId)` 可从任意线程读取不可变快照，Revision 随状态增加。
+排队通知进入 Visible 时才开始计算 Duration，null 表示一直保留到关闭。Duration 必须大于零且不超过 365 天。过期扫描默认每 100ms 一次，可配置范围为 1ms 至 1 分钟，按注入的 `TimeProvider.GetUtcNow()` 判断到期。关闭或过期会释放活动槽位并提升下一条排队通知。`GetSnapshots(windowId)` 可从任意线程读取不可变快照，Revision 随状态增加。
 
 不使用 Controls 时，应用可通过 `AttachWindow(windowId, dispatcher)` 手动登记已附加的 UI Dispatcher，收到激活/失活时调用返回范围的 `SetActive(bool)`，关窗时 Dispose。范围仅允许关闭或执行自己窗口的通知；关闭范围后即使重新使用同一字符串 ID，旧范围也不能访问新窗口的通知。`Changed` 会合并高频刷新并在所属窗口的 Dispatcher 交付，订阅者错误记录日志，其余订阅者继续收到刷新。关闭范围会清空订阅、将未结束通知标成 WindowClosed，并请求取消操作。
 

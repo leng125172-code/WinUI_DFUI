@@ -127,7 +127,7 @@ internal sealed class DfuiNotificationService : IDfuiNotificationService, IDispo
         _time = time; _logger = logger;
         var value = options.Value;
         if (value.MaxVisible < 1 || value.QueueCapacity < 0 || value.HistoryCapacity < 0 ||
-            value.ExpiryScanInterval <= TimeSpan.Zero || value.ExpiryScanInterval > TimeSpan.FromMinutes(1))
+            value.ExpiryScanInterval < TimeSpan.FromMilliseconds(1) || value.ExpiryScanInterval > TimeSpan.FromMinutes(1))
             throw new ArgumentOutOfRangeException(nameof(options));
         _options = new() { MaxVisible = value.MaxVisible, QueueCapacity = value.QueueCapacity,
             HistoryCapacity = value.HistoryCapacity, ExpiryScanInterval = value.ExpiryScanInterval };
