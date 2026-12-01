@@ -11,6 +11,7 @@ using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Markup;
 using Microsoft.UI.Xaml.Media;
 using WinUI.DFUI.Hosting;
+using WinUI.DFUI.Controls;
 using Windows.UI.ViewManagement;
 
 namespace WinUI.DFUI.PackageSmoke;
