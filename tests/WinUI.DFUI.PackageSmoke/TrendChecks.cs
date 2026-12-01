@@ -24,7 +24,7 @@ public partial class App
     }
     private async Task<(string[] Checks,int Realized)> VerifyTrends(StackPanel root,CancellationToken token)
     {
-        var checks=new List<string>();void Mark(string text){checks.Add(text);WriteReport(Path.Combine(Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!,"trends-progress.json"),checks.ToArray());}
+        var checks=new List<string>();void Mark(string text){checks.Add(text);WriteReport(System.IO.Path.Combine(Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!,"trends-progress.json"),checks.ToArray());}
         using var provider=new ServiceCollection().AddDfuiTrends(o=>{o.Definitions.Add(new("wave","Trend wave","°C"));o.Definitions.Add(new("gap","Missing samples","s"));}).BuildServiceProvider();
         var store=provider.GetRequiredService<IDfuiTrendStore>();var start=new DateTimeOffset(2026,12,2,0,0,0,TimeSpan.Zero);
         for(int i=0;i<10000;i++)store.Write("wave",start.AddMilliseconds(i*10),i%1000==500?null:i==4999?-1000:i==5000?1000:Math.Sin(i*.01));
