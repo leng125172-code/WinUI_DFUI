@@ -151,6 +151,8 @@ public class IndustrialTaskCard : Control
     {
         var card = (IndustrialTaskCard)sender;
         var snapshot = card.Snapshot;
+        if ((args.OldValue as DfuiTaskSnapshot)?.ExecutionId != snapshot?.ExecutionId)
+            card.SetValue(OperationMessageProperty, "");
         card.SetValue(StatusTextProperty, snapshot is null ? "" : ControlsText.Get(
             snapshot is { CancellationRequested: true, State: DfuiTaskState.Running } ? "TaskCanceling" : "Task" + snapshot.State));
         card.SetValue(CanCancelProperty, snapshot is { CancellationRequested: false, State: DfuiTaskState.Queued or DfuiTaskState.Running });

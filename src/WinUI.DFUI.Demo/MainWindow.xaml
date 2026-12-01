@@ -66,12 +66,12 @@
                     <controls:IndustrialStatusBadge x:Name="OperatorBadge" Label="未登录" Status="Neutral" VerticalAlignment="Center"
                                                     Visibility="Collapsed" AutomationProperties.AutomationId="OperatorBadge" />
                     <controls:IndustrialStatusBadge x:Name="SimulationStatus" Label="模拟数据" Status="Neutral" VerticalAlignment="Center" />
-                    <Button Content="通知" TitleBar.IsDragRegion="False" AutomationProperties.AutomationId="NotificationCenterButton">
+                    <Button Content="通知" Style="{StaticResource DfPlainButton}" Height="32" Padding="10,0" TitleBar.IsDragRegion="False" AutomationProperties.AutomationId="NotificationCenterButton">
                         <Button.Flyout>
                             <Flyout>
                                 <StackPanel Width="340" Spacing="10">
-                                    <TextBlock Text="通知中心" FontSize="18" FontWeight="SemiBold" />
-                                    <Button Content="启动模拟导出" Click="OnStartDemoExport" AutomationProperties.AutomationId="StartDemoExport" />
+                                    <TextBlock Text="通知中心" FontFamily="{ThemeResource DfUiFont}" FontSize="18" FontWeight="SemiBold" />
+                                    <Button Content="启动模拟导出" Style="{StaticResource DfPlainButton}" Click="OnStartDemoExport" AutomationProperties.AutomationId="StartDemoExport" />
                                     <controls:IndustrialNotificationCenter x:Name="NotificationCenter" Loaded="OnNotificationCenterLoaded"
                                         MaxHeight="420" MinHeight="100" AutomationProperties.AutomationId="NotificationCenter" />
                                 </StackPanel>

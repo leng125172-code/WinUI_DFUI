@@ -66,7 +66,7 @@ public class IndustrialNotificationCenter : Control
         typeof(DataTemplate), typeof(IndustrialNotificationCenter), new PropertyMetadata(null));
     private readonly ObservableCollection<DfuiNotificationSnapshot> _items = [];
     private IDfuiNotificationWindow? _scope;
-    internal IDfuiNotificationWindow? ActiveContext => _scope;
+    internal IDfuiNotificationWindow? ActiveContext => _scope ?? WindowContext ?? DfuiNotifications.FindWindowContext(this);
 
     public IndustrialNotificationCenter()
     {

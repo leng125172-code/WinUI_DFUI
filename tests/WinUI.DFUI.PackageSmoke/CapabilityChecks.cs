@@ -48,6 +48,10 @@ public partial class App
         await WaitForLoaded(center, center, token);
         var notice = notifications.Show(new() { Title = "Binding fixture", Duration = null }, scope.WindowId);
         await WaitForCondition(() => ((IEnumerable)center.PresentedItems!).Cast<object>().Any(), token);
+        var defaultItemTemplate = center.ItemTemplate;
+        center.ItemTemplate = (DataTemplate)XamlReader.Load("""
+            <DataTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"><TextBlock Text="{Binding}" /></DataTemplate>
+            """);
         var model = new CapabilityItems();
         center.SetBinding(IndustrialNotificationCenter.ItemsSourceProperty, new Binding { Source = model, Path = new PropertyPath(nameof(CapabilityItems.Items)) });
         var external = model.Items;
@@ -59,6 +63,7 @@ public partial class App
         await WaitForCondition(() => ReferenceEquals(center.PresentedItems, model.Items), token);
         checks.Add("external notification source binding survives configuration changes");
         center.ClearValue(IndustrialNotificationCenter.ItemsSourceProperty);
+        center.ItemTemplate = defaultItemTemplate;
         center.WindowContext = null;
         await WaitForCondition(() => ((IEnumerable)center.PresentedItems!).Cast<object>().Any(), token);
         var isolated = new StackPanel();
@@ -91,8 +96,18 @@ public partial class App
             <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"><Button x:Name="PART_Action" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Content="Replacement action" /></ControlTemplate>
             """);
         card.ApplyTemplate();
-        ((IInvokeProvider)new ButtonAutomationPeer(oldButton).GetPattern(PatternInterface.Invoke)).Invoke();
+        var oldClicked = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        RoutedEventHandler observeOldClick = (_, _) => oldClicked.TrySetResult();
+        oldButton.Click += observeOldClick;
+        try
+        {
+            ((IInvokeProvider)new ButtonAutomationPeer(oldButton).GetPattern(PatternInterface.Invoke)).Invoke();
+            await oldClicked.Task.WaitAsync(token);
+        }
+        finally { oldButton.Click -= observeOldClick; }
         Require(actionCalls == 0, "Old notification template button remained subscribed.");
+        Require(scope.GetSnapshots().Single(item => item.Id == action.NotificationId).State == DfuiNotificationState.Visible,
+            "Old template button started a notification action.");
         var newButton = Descendants(card).OfType<Button>().Single(item => item.Name == "PART_Action");
         ((IInvokeProvider)new ButtonAutomationPeer(newButton).GetPattern(PatternInterface.Invoke)).Invoke();
         await WaitForCondition(() => actionCalls == 1, token);
@@ -119,6 +134,18 @@ public partial class App
         await WaitForCondition(() => ((IEnumerable)panel.Items!).Cast<DfuiTaskSnapshot>().FirstOrDefault()?.ExecutionId == retry.ExecutionId, token);
         Require(retry.ExecutionId != handle.ExecutionId && retry.Snapshot.RetryOfExecutionId == handle.ExecutionId, "Retry identity was not preserved.");
         checks.Add("page leave preserves execution and reentry restores cancellation and independent retry");
+
+        var reused = new IndustrialTaskCard { Snapshot = handle.Snapshot };
+        root.Children.Add(reused);
+        await WaitForLoaded(reused, reused, token);
+        reused.ApplyTemplate();
+        var unavailableRetry = Descendants(reused).OfType<Button>().Single(item => item.Name == "PART_Retry");
+        ((IInvokeProvider)new ButtonAutomationPeer(unavailableRetry).GetPattern(PatternInterface.Invoke)).Invoke();
+        await WaitForCondition(() => !string.IsNullOrEmpty(reused.OperationMessage), token);
+        reused.Snapshot = retry.Snapshot;
+        Require(string.IsNullOrEmpty(reused.OperationMessage), "Reused task card retained another execution's error.");
+        root.Children.Remove(reused);
+        checks.Add("task card reuse clears the previous execution operation error");
 
         var counter = new CapabilityCountingTasks(tasks);
         var messages = new CapabilityMessages();
