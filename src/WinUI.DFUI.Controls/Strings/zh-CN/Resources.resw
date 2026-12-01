@@ -200,4 +200,5 @@
 <data name="TableDescending" xml:space="preserve"><value>降序</value></data>
 <data name="DataTableName" xml:space="preserve"><value>数据表格</value></data>
   <data name="LogCopy" xml:space="preserve"><value>复制所选日志</value></data>
+  <data name="AlarmAcknowledge" xml:space="preserve"><value>确认所选告警</value></data>
 </root>

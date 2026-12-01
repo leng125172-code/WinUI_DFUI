@@ -8,6 +8,29 @@
         <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="{Binding Timestamp}" TextTrimming="CharacterEllipsis" FontFamily="{ThemeResource DfMetadataFont}"/><TextBlock Grid.Column="1" Text="{Binding Level}" FontWeight="SemiBold"/></Grid><TextBlock Text="{Binding Category}" TextTrimming="CharacterEllipsis"/>
         <TextBlock Text="{Binding Message}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" FontFamily="{ThemeResource DfUiFont}"/>
     </StackPanel></DataTemplate>
+    <DataTemplate x:Key="DfAlarmEntryTemplate"><StackPanel Spacing="2" Padding="8,5">
+        <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="{Binding Definition.Title}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/><TextBlock Grid.Column="1" Text="{Binding Definition.Severity}"/></Grid>
+        <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="{Binding Definition.Key}" FontFamily="{ThemeResource DfMetadataFont}"/><TextBlock Grid.Column="1" Text="{Binding Definition.Source}" TextTrimming="CharacterEllipsis"/></Grid>
+        <TextBlock Text="{Binding StateText}" TextTrimming="CharacterEllipsis"/>
+    </StackPanel></DataTemplate>
+    <Style TargetType="controls:IndustrialAlarmList">
+        <Setter Property="Background" Value="{ThemeResource DfSurface}"/><Setter Property="Foreground" Value="{ThemeResource DfInk}"/><Setter Property="BorderBrush" Value="{ThemeResource DfLine}"/><Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}"/><Setter Property="IsTabStop" Value="False"/><Setter Property="ItemTemplate" Value="{StaticResource DfAlarmEntryTemplate}"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="controls:IndustrialAlarmList"><Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+            <Grid RowSpacing="8"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <ContentPresenter Content="{TemplateBinding Header}"/>
+                <controls:IndustrialStateView x:Name="PART_State" Grid.Row="1" State="{TemplateBinding State}" Description="{TemplateBinding Description}" RetryCommand="{TemplateBinding RetryCommand}" Padding="0" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                    <ListView x:Name="PART_List" ItemsSource="{TemplateBinding ItemsSource}" ItemTemplate="{TemplateBinding ItemTemplate}" SelectedItem="{Binding SelectedItem, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" SelectionMode="Single" IsItemClickEnabled="True" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled" FontFamily="{TemplateBinding FontFamily}" AutomationProperties.AutomationId="AlarmRows"/>
+                </controls:IndustrialStateView>
+                <Grid Grid.Row="2" Margin="8,0" RowSpacing="4"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <Button x:Name="PART_Acknowledge" Content="{TemplateBinding AcknowledgeLabel}" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Left" AutomationProperties.AutomationId="AlarmAcknowledge"/>
+                    <TextBox x:Name="PART_Detail" Grid.Row="1" Text="{TemplateBinding DetailText}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" Height="110" Style="{StaticResource DfTextBox}" AutomationProperties.AutomationId="AlarmDetail"/>
+                </Grid>
+                <ContentPresenter Grid.Row="3" Content="{TemplateBinding Footer}"/>
+            </Grid>
+        </Border></ControlTemplate></Setter.Value></Setter>
+    </Style>
+
     <Style TargetType="controls:IndustrialLogView">
         <Setter Property="Background" Value="{ThemeResource DfSurface}"/><Setter Property="Foreground" Value="{ThemeResource DfInk}"/><Setter Property="BorderBrush" Value="{ThemeResource DfLine}"/><Setter Property="BorderThickness" Value="1"/>
         <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}"/><Setter Property="IsTabStop" Value="False"/><Setter Property="ItemTemplate" Value="{StaticResource DfLogEntryTemplate}"/>

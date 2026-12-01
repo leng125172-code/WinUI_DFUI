@@ -337,3 +337,14 @@ WinUI.DFUI.Controls.IndustrialLogView.CopyLabel.get -> string!
 static readonly WinUI.DFUI.Controls.IndustrialLogView.CopyLabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
 WinUI.DFUI.Controls.IndustrialLogView.DetailText.get -> string!
 static readonly WinUI.DFUI.Controls.IndustrialLogView.DetailTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+
+WinUI.DFUI.Controls.IndustrialAlarmList
+WinUI.DFUI.Controls.IndustrialAlarmList.IndustrialAlarmList() -> void
+override WinUI.DFUI.Controls.IndustrialAlarmList.OnApplyTemplate() -> void
+WinUI.DFUI.Controls.IndustrialAlarmList.AcknowledgeCommand.get -> System.Windows.Input.ICommand?
+WinUI.DFUI.Controls.IndustrialAlarmList.AcknowledgeCommand.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialAlarmList.AcknowledgeCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmList.AcknowledgeLabel.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialAlarmList.AcknowledgeLabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmList.DetailText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialAlarmList.DetailTextProperty -> Microsoft.UI.Xaml.DependencyProperty!

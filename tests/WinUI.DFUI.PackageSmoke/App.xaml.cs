@@ -76,6 +76,7 @@ public partial class App : Application
         try
         {
 #if SMOKE_CONTROLS
+            if (Environment.GetEnvironmentVariable("DFUI_SMOKE_ALARMS") == "true") { LaunchAlarms(report); return; }
             if (Environment.GetEnvironmentVariable("DFUI_SMOKE_LOGS") == "true") { LaunchLogs(report); return; }
             if (Environment.GetEnvironmentVariable("DFUI_SMOKE_TABLE") == "true")
             {

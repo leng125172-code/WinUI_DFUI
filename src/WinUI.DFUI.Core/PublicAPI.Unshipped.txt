@@ -199,3 +199,55 @@ WinUI.DFUI.Logging.IDfuiLogBuffer.Read() -> WinUI.DFUI.Logging.DfuiLogSnapshot!
 WinUI.DFUI.Logging.IDfuiLogBuffer.Write(Microsoft.Extensions.Logging.LogLevel level, string! category, string! message, string? exception = null, int eventId = 0) -> bool
 static WinUI.DFUI.Logging.DfuiLogRegistration.AddDfuiLogBuffer(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<WinUI.DFUI.Logging.DfuiLogBufferOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 override WinUI.DFUI.Logging.DfuiLogEntry.ToString() -> string!
+
+WinUI.DFUI.Alarms.DfuiAlarmSeverity
+WinUI.DFUI.Alarms.DfuiAlarmUpdateStatus
+WinUI.DFUI.Alarms.DfuiAlarmAcknowledgeStatus
+WinUI.DFUI.Alarms.DfuiAlarmDefinition
+WinUI.DFUI.Alarms.DfuiAlarmOccurrence
+WinUI.DFUI.Alarms.DfuiAlarmSnapshot
+WinUI.DFUI.Alarms.DfuiAlarmOptions
+WinUI.DFUI.Alarms.IDfuiAlarmService
+WinUI.DFUI.Alarms.DfuiAlarmRegistration
+WinUI.DFUI.Alarms.DfuiAlarmSeverity.Warning = 0 -> WinUI.DFUI.Alarms.DfuiAlarmSeverity
+WinUI.DFUI.Alarms.DfuiAlarmSeverity.Error = 1 -> WinUI.DFUI.Alarms.DfuiAlarmSeverity
+WinUI.DFUI.Alarms.DfuiAlarmSeverity.Critical = 2 -> WinUI.DFUI.Alarms.DfuiAlarmSeverity
+WinUI.DFUI.Alarms.DfuiAlarmUpdateStatus.Applied = 0 -> WinUI.DFUI.Alarms.DfuiAlarmUpdateStatus
+WinUI.DFUI.Alarms.DfuiAlarmUpdateStatus.Unchanged = 1 -> WinUI.DFUI.Alarms.DfuiAlarmUpdateStatus
+WinUI.DFUI.Alarms.DfuiAlarmUpdateStatus.Stale = 2 -> WinUI.DFUI.Alarms.DfuiAlarmUpdateStatus
+WinUI.DFUI.Alarms.DfuiAlarmUpdateStatus.UnknownKey = 3 -> WinUI.DFUI.Alarms.DfuiAlarmUpdateStatus
+WinUI.DFUI.Alarms.DfuiAlarmUpdateStatus.CapacityExceeded = 4 -> WinUI.DFUI.Alarms.DfuiAlarmUpdateStatus
+WinUI.DFUI.Alarms.DfuiAlarmAcknowledgeStatus.Acknowledged = 0 -> WinUI.DFUI.Alarms.DfuiAlarmAcknowledgeStatus
+WinUI.DFUI.Alarms.DfuiAlarmAcknowledgeStatus.AlreadyAcknowledged = 1 -> WinUI.DFUI.Alarms.DfuiAlarmAcknowledgeStatus
+WinUI.DFUI.Alarms.DfuiAlarmAcknowledgeStatus.NotFound = 2 -> WinUI.DFUI.Alarms.DfuiAlarmAcknowledgeStatus
+WinUI.DFUI.Alarms.DfuiAlarmDefinition.DfuiAlarmDefinition(string! key, string! title, string! source, WinUI.DFUI.Alarms.DfuiAlarmSeverity severity = WinUI.DFUI.Alarms.DfuiAlarmSeverity.Error) -> void
+WinUI.DFUI.Alarms.DfuiAlarmOptions.DfuiAlarmOptions() -> void
+WinUI.DFUI.Alarms.DfuiAlarmDefinition.Key.get -> string!
+WinUI.DFUI.Alarms.DfuiAlarmDefinition.Title.get -> string!
+WinUI.DFUI.Alarms.DfuiAlarmDefinition.Source.get -> string!
+WinUI.DFUI.Alarms.DfuiAlarmDefinition.Severity.get -> WinUI.DFUI.Alarms.DfuiAlarmSeverity
+WinUI.DFUI.Alarms.DfuiAlarmOccurrence.Id.get -> System.Guid
+WinUI.DFUI.Alarms.DfuiAlarmOccurrence.Sequence.get -> long
+WinUI.DFUI.Alarms.DfuiAlarmOccurrence.Definition.get -> WinUI.DFUI.Alarms.DfuiAlarmDefinition!
+WinUI.DFUI.Alarms.DfuiAlarmOccurrence.RaisedAt.get -> System.DateTimeOffset
+WinUI.DFUI.Alarms.DfuiAlarmOccurrence.IsActive.get -> bool
+WinUI.DFUI.Alarms.DfuiAlarmOccurrence.RecoveredAt.get -> System.DateTimeOffset?
+WinUI.DFUI.Alarms.DfuiAlarmOccurrence.AcknowledgedAt.get -> System.DateTimeOffset?
+WinUI.DFUI.Alarms.DfuiAlarmOccurrence.AcknowledgedBy.get -> string?
+WinUI.DFUI.Alarms.DfuiAlarmOccurrence.IsAcknowledged.get -> bool
+WinUI.DFUI.Alarms.DfuiAlarmOccurrence.IsClosed.get -> bool
+WinUI.DFUI.Alarms.DfuiAlarmOccurrence.StateText.get -> string!
+WinUI.DFUI.Alarms.DfuiAlarmOccurrence.Detail.get -> string!
+WinUI.DFUI.Alarms.DfuiAlarmSnapshot.Revision.get -> long
+WinUI.DFUI.Alarms.DfuiAlarmSnapshot.EvictedCount.get -> long
+WinUI.DFUI.Alarms.DfuiAlarmSnapshot.RejectedCount.get -> long
+WinUI.DFUI.Alarms.DfuiAlarmSnapshot.Entries.get -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Alarms.DfuiAlarmOccurrence!>!
+WinUI.DFUI.Alarms.DfuiAlarmOptions.Capacity.get -> int
+WinUI.DFUI.Alarms.DfuiAlarmOptions.Capacity.set -> void
+WinUI.DFUI.Alarms.DfuiAlarmOptions.Definitions.get -> System.Collections.Generic.IList<WinUI.DFUI.Alarms.DfuiAlarmDefinition!>!
+WinUI.DFUI.Alarms.IDfuiAlarmService.Capacity.get -> int
+override WinUI.DFUI.Alarms.DfuiAlarmOccurrence.ToString() -> string!
+WinUI.DFUI.Alarms.IDfuiAlarmService.SetActive(string! key, bool active, long sourceRevision) -> WinUI.DFUI.Alarms.DfuiAlarmUpdateStatus
+WinUI.DFUI.Alarms.IDfuiAlarmService.Acknowledge(System.Guid occurrenceId, string! actor) -> WinUI.DFUI.Alarms.DfuiAlarmAcknowledgeStatus
+WinUI.DFUI.Alarms.IDfuiAlarmService.Read() -> WinUI.DFUI.Alarms.DfuiAlarmSnapshot!
+static WinUI.DFUI.Alarms.DfuiAlarmRegistration.AddDfuiAlarms(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<WinUI.DFUI.Alarms.DfuiAlarmOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

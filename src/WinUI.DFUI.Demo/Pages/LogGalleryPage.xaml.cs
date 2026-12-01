@@ -31,6 +31,7 @@ public sealed partial class LogGalleryPage : Page, IWorkbenchPage, IDfuiNavigati
     public void OnNavigatedTo(DfuiNavigationContext context) { _navigation = context.Navigation; BackButton.IsEnabled = _navigation.CanGoBack; }
     public void OnNavigatedFrom(DfuiNavigationContext context) { _navigation = null; _timer.Stop(); }
     public IndustrialViewState ToState(bool hasRows) => hasRows ? IndustrialViewState.Content : IndustrialViewState.Empty;
+    private void OnAlarms(object sender, RoutedEventArgs args) => _ = _navigation?.NavigateAsync(WorkbenchRoutes.Alarms);
     private void OnBack(object sender, RoutedEventArgs args) => _navigation?.GoBack();
     private void Copy(DfuiLogEntry? entry)
     {

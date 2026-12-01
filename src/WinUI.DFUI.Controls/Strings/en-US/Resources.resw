@@ -200,4 +200,5 @@
 <data name="TableDescending" xml:space="preserve"><value>descending</value></data>
 <data name="DataTableName" xml:space="preserve"><value>Data table</value></data>
   <data name="LogCopy" xml:space="preserve"><value>Copy selected log</value></data>
+  <data name="AlarmAcknowledge" xml:space="preserve"><value>Acknowledge selected alarm</value></data>
 </root>

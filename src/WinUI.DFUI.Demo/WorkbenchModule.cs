@@ -13,6 +13,8 @@ using WinUI.DFUI.Demo.Hierarchy;
 using WinUI.DFUI.Demo.Forms;
 using WinUI.DFUI.Logging;
 using WinUI.DFUI.Demo.Logging;
+using WinUI.DFUI.Alarms;
+using WinUI.DFUI.Demo.Alarms;
 
 namespace WinUI.DFUI.Demo;
 
@@ -23,6 +25,8 @@ public sealed class WorkbenchModule : IDfuiModule
     {
         services.AddDfuiControls();
         services.AddDfuiLogBuffer();
+        services.AddDfuiAlarms(options => { options.Capacity = 64; for(int i=0;i<128;i++) options.Definitions.Add(new($"ALM-{i:0000}", $"设备告警 ALM-{i:0000}", "装配线 A", (DfuiAlarmSeverity)(i % 3))); });
+        services.AddDfuiPage<AlarmGalleryPage, AlarmGalleryViewModel>(WorkbenchRoutes.Alarms, ServiceLifetime.Singleton);
         services.AddDfuiPage<LogGalleryPage, LogGalleryViewModel>(WorkbenchRoutes.Logs, ServiceLifetime.Singleton);
         services.AddDfuiSqliteTelemetry().AddDfuiSqliteAudit();
         services.AddDfuiAuthenticator<DemoAuthenticator>();
