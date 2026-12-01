@@ -180,7 +180,7 @@ public partial class App
         public async Task ExecuteAsync(DfuiTaskContext context)
         { state.Entered.TrySetResult(); await Task.Delay(Timeout.Infinite, context.CancellationToken); }
     }
-    [Bindable]
+    [Microsoft.UI.Xaml.Data.Bindable]
     public sealed class CapabilityItems : INotifyPropertyChanged
     {
         private object _items = new ObservableCollection<string> { "first" };
