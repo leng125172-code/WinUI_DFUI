@@ -58,7 +58,41 @@ public partial class App
             <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:c="using:WinUI.DFUI.Controls" TargetType="c:IndustrialTrendView"><TextBlock Text="Optional plot omitted"/></ControlTemplate>
             """);trend.ApplyTemplate();trend.Template=original;trend.ApplyTemplate();await WaitForCondition(()=>Lines().Length>0&&Samples().Items.Count==10000,token);Require(trend.GetBindingExpression(IndustrialTrendView.SnapshotProperty)is not null,"Template restore removed source binding");Mark("optional missing parts stay safe and default template restores bindings");
         var detached=Plot();root.Children.Remove(trend);await WaitForCondition(()=>!trend.IsLoaded&&!detached.Children.OfType<Polyline>().Any(),token);detached.Width=123;await Task.Delay(80,token);Require(!detached.Children.OfType<Polyline>().Any(),"Detached plot still handled resize");root.Children.Add(trend);await WaitForCondition(()=>trend.IsLoaded&&Lines().Length>0,token);Mark("unload detaches plot handlers and reload reconciles current geometry");
-        foreach(var mode in new[]{DfuiThemeMode.Dark,DfuiThemeMode.Light}){root.Children.Remove(trend);await WaitForCondition(()=>!trend.IsLoaded,token);_lifecycle.GetRequiredService<IDfuiThemeService>().SetTheme(mode);root.Children.Add(trend);await WaitForCondition(()=>trend.IsLoaded&&Samples().ContainerFromIndex(0)is ListViewItem&&trend.ActualTheme==(mode==DfuiThemeMode.Dark?ElementTheme.Dark:ElementTheme.Light),token);Require(BrushColor(trend.Background,"trend")==BrushColor(DfuiThemeResources.GetBrush(trend,"DfSurface"),"surface")&&BrushColor(trend.PlotBrush,"plot")==BrushColor(DfuiThemeResources.GetBrush(trend,"DfInk"),"ink")&&Lines().All(line=>ReferenceEquals(line.Stroke,trend.PlotBrush))&&BrushColor(Descendants(trend).OfType<TextBlock>().Single(t=>t.Text=="Trend header slot").Foreground,"header title")==BrushColor(trend.PlotBrush,"ink")&&BrushColor(Samples().Foreground,"samples")==BrushColor(trend.PlotBrush,"ink")&&BrushColor(Descendants((ListViewItem)Samples().ContainerFromIndex(0)).OfType<TextBlock>().First(t=>t.Text.StartsWith("#")).Foreground,"sample text")==BrushColor(trend.PlotBrush,"ink"),"Plot ignored theme or brush binding");Mark(mode+" cached trend title sample palette and vector bindings follow off-tree theme changes");}
+        static double Contrast(Microsoft.UI.Xaml.Media.Brush? foreground,Microsoft.UI.Xaml.Media.Brush? background)
+        {
+            var fg=foreground as Microsoft.UI.Xaml.Media.SolidColorBrush??throw new InvalidOperationException("Text foreground is not a solid brush");
+            var bg=background as Microsoft.UI.Xaml.Media.SolidColorBrush??throw new InvalidOperationException("Text background is not a solid brush");
+            Require(bg.Color.A==255&&bg.Opacity==1,"Contrast requires an opaque test surface");
+            double alpha=fg.Color.A/255d*fg.Opacity;
+            static double Linear(double v)=>v<=.04045?v/12.92:Math.Pow((v+.055)/1.055,2.4);
+            static double Luma(double r,double g,double b)=>.2126*Linear(r)+.7152*Linear(g)+.0722*Linear(b);
+            double blend(byte f,byte b)=>(f*alpha+b*(1-alpha))/255d;
+            double a=Luma(blend(fg.Color.R,bg.Color.R),blend(fg.Color.G,bg.Color.G),blend(fg.Color.B,bg.Color.B));
+            double b=Luma(bg.Color.R/255d,bg.Color.G/255d,bg.Color.B/255d);
+            return (Math.Max(a,b)+.05)/(Math.Min(a,b)+.05);
+        }
+        foreach(var mode in new[]{DfuiThemeMode.Dark,DfuiThemeMode.Light})
+        {
+            root.Children.Remove(trend);await WaitForCondition(()=>!trend.IsLoaded,token);
+            _lifecycle.GetRequiredService<IDfuiThemeService>().SetTheme(mode);root.Children.Add(trend);
+            await WaitForCondition(()=>trend.IsLoaded&&Samples().ContainerFromIndex(0)is ListViewItem&&trend.ActualTheme==(mode==DfuiThemeMode.Dark?ElementTheme.Dark:ElementTheme.Light),token);
+            await Task.Delay(80,token);
+            var ink=BrushColor(DfuiThemeResources.GetBrush(trend,"DfInk"),"ink");
+            void CheckPalette(string name,Microsoft.UI.Xaml.Media.Brush? brush,Windows.UI.Color expected){var actual=BrushColor(brush,name);Require(actual==expected,$"{mode} {name}: {actual}, expected {expected}");}
+            CheckPalette("surface",trend.Background,BrushColor(DfuiThemeResources.GetBrush(trend,"DfSurface"),"surface"));
+            CheckPalette("plot",trend.PlotBrush,ink);
+            Require(Lines().All(line=>ReferenceEquals(line.Stroke,trend.PlotBrush)),"Plot lost its brush binding");
+            CheckPalette("header title",Descendants(trend).OfType<TextBlock>().Single(t=>t.Text=="Trend header slot").Foreground,ink);
+            CheckPalette("sample list",Samples().Foreground,ink);
+            var sampleText=Descendants((ListViewItem)Samples().ContainerFromIndex(0)).OfType<TextBlock>().First(t=>t.Text.StartsWith("#"));
+            double sampleContrast=Contrast(sampleText.Foreground,trend.Background);
+            Require(sampleContrast>=4.5,$"{mode} sample text contrast {sampleContrast:F2} is below 4.5");
+            var detail=Descendants(trend).OfType<TextBox>().Single(t=>Microsoft.UI.Xaml.Automation.AutomationProperties.GetAutomationId(t)=="TrendSelection");
+            Require(!string.IsNullOrEmpty(detail.Text),"Theme checks require selected sample details");
+            double detailContrast=Contrast(detail.Foreground,detail.Background);
+            Require(detailContrast>=4.5,$"{mode} selected detail contrast {detailContrast:F2} is below 4.5");
+            Mark(mode+" cached trend title sample palette and vector bindings follow off-tree theme changes");
+        }
         Plot().Width=0;await WaitForCondition(()=>Plot().ActualWidth==0&&Lines().Length==0,token);Plot().ClearValue(FrameworkElement.WidthProperty);await WaitForCondition(()=>Lines().Length>0,token);Mark("zero-width plot safely clears geometry and restores after layout");
         store.Write("gap",start,null);store.Write("gap",start.AddSeconds(1),null);model.Snapshot=store.ReadRecent("gap",TimeSpan.FromMinutes(1));await WaitForCondition(()=>Lines().Length==0&&Samples().Items.Count==2,token);Require(trend.SummaryText.Contains("2 gaps"),"Gap-only window invented a curve");model.Snapshot=originalSnapshot;await WaitForCondition(()=>Lines().Length>0,token);Mark("gap-only windows report missing samples without drawing fabricated values");
         trend.IsEnabled=false;Require(!Samples().IsEnabled,"Disabled trend retained enabled data interaction");trend.IsEnabled=true;Mark("disabled trends retain disabled native sample semantics");
