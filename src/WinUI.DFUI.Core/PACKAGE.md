@@ -1,0 +1,92 @@
+# WinUI.DFUI.Core
+
+在 WinUI 3 应用中使用 .NET Generic Host，管理窗口生命周期、UI 调度、启动任务、鉴权、JSON 偏好和主题模式。
+
+```csharp
+using WinUI.DFUI.Hosting;
+
+var builder = DfuiHost.CreateApplicationBuilder(configure: options =>
+{
+    options.AppId = "Example.Workbench";
+    options.DisplayName = "工序台";
+});
+builder.Services.AddDfuiWindow<MainWindow>();
+var lifecycle = new DfuiHostLifecycle(builder.Build(), this);
+```
+
+在应用的 `OnLaunched` 中调用 `lifecycle.LaunchWindow<MainWindow>()`。有单实例需求时先调用 `await lifecycle.UseSingleInstance()`，收到 `false` 时释放当前生命周期并退出。需要鉴权时，通过 `builder.Services.AddDfuiAuthenticator<T>()` 注册应用自身的凭据校验器。
+
+主实例在创建主窗前可订阅 `ActivationRedirected`。主窗挂接后，框架在该窗口的 UI 线程交付启动期间排队的激活参数。某个订阅者抛出的异常会写入日志，当前激活仍交给其他订阅者。
+
+后台服务可调用 `IHostApplicationLifetime.StopApplication()` 请求退出。主窗已登记后，生命周期会在 WinUI 调度线程启动和关窗相同的关闭流程，关闭副窗、签出会话、停止后台服务，再关闭主窗。默认 Generic Host 策略下，要求停止宿主的后台服务故障也走这条路径。
+
+若 `ShutdownToken` 的取消回调抛出异常，宿主将异常写入日志，并继续关闭窗口、签出和排空后台写入。
+
+工序台控件和工业主题由 `WinUI.DFUI.Controls` 提供。数据库由 `WinUI.DFUI.Storage.Sqlite` 提供。
+
+## 事件与线程
+
+附加主窗口的 `IDfuiDispatcher` 后，内置鉴权的 `SessionChanged`、`LockStateChanged` 和 `SessionTransitioned`，以及配置的 `SettingsChanged` 会发往宿主 UI 线程。无窗口的宿主可在调用线程或工作线程收到通知。主题切换从 UI 线程调用，导航变更在所属 Frame 的 UI 线程通知。
+
+`SessionTransitioned` 按提交顺序交付身份变动，可用于审计。`SessionChanged` 和 `LockStateChanged` 提供给使用当前状态的界面。若订阅者在通知中立即锁定或签出，权限立即收回，后续订阅者只收到仍然有效的界面状态。关闭宿主时会等签出通知交付后再停止后台写入。
+
+启动任务默认在后台执行。只有真正操作 UI 的任务才声明 `RequiresUiThread`。任务通过 `DependsOn` 声明前置任务，通过 `Weight` 决定进度占比，进度回调在附加窗口时交给 UI Dispatcher。
+
+## 常用配置
+
+| 节 | 字段 | 默认值与用途 |
+| --- | --- | --- |
+| `Dfui` | `AppId`、`DisplayName` | 默认均为 `WinUI.DFUI`。应用标识使用稳定 ASCII，显示名可以本地化 |
+| `Dfui` | `ShutdownTimeout` | 5 秒，用于窗口关闭时等待宿主停止 |
+| `Dfui` | `DefaultTheme`、`AccentColor`、`AutoLoadThemeResources` | 默认浅色、信号黄与自动加载主题资源。已保存的偏好会在窗口显示前恢复 |
+| `DfuiStorage` | `DataDirectory`、`ConfigFileName` | 默认使用 MSIX 的 LocalFolder 或 `%LocalAppData%\<AppId>`，文件名为 `dfui-config.json` |
+| `DfuiStorage` | `AutoPersistPreferences`、`RememberLastSignedInAccount` | 默认启用。关闭账号记忆会清除保存在偏好文件中的账号 |
+| `DfuiAuth` | `MaxFailedAttempts`、`LockoutDuration` | 默认 5 次、1 分钟。次数设为 `0` 可关闭失败锁定 |
+| `DfuiAuth` | `IdleLockTimeout`、`SessionLifetime` | 默认 15 分钟、12 小时。对应字段采用 `Timeout.InfiniteTimeSpan` 可关闭其期限 |
+| `DfuiLogging` | `Enabled`、`MinimumLevel` | 文件日志默认启用，最低为 `Information` |
+| `DfuiLogging` | `MaximumFileBytes`、`RetainedFiles` | 单文件默认 5 MiB，保留 7 个文件 |
+
+## 在操作入口检查权限
+
+使用 `DfuiAuthorizationOptions.Grant` 为角色定义命名权限。权限名称区分大小写。授权适用于指定角色及更高角色，未配置的权限默认拒绝。需要按账号、班组或外部身份声明决定权限时，使用 `AddDfuiAuthorizationPolicy<T>()` 注册本地同步策略。会话不存在或处于锁定状态时，受保护操作均拒绝。
+
+```csharp
+using Microsoft.Extensions.DependencyInjection;
+using WinUI.DFUI.Security;
+
+builder.Services.Configure<DfuiAuthorizationOptions>(options =>
+{
+    options.Grant(DfuiRole.Operator, "Alarm.Ack");
+    options.Grant(DfuiRole.Engineer, "Recipe.Edit");
+});
+```
+
+在执行受保护操作前，调用从当前宿主注入的 `IDfuiAuthorizationService.IsAuthorized(DfuiRole.Engineer, "Recipe.Edit")`。同时传入角色和权限时，两项条件都须满足。
+
+## 应用主题与原生标题栏
+
+在窗口的 UI 线程使用 `IDfuiThemeService.SetTheme` 选择浅色、深色或跟随系统，使用 `SetAccentColor` 切换应用强调色。同一应用中的 XAML 窗口共享强调色。原生开关、复选框、进度条、滑块和下拉选中标记会同步更新。应用可通过 `ThemeResource` 使用 `SystemAccentColor` 及 `SystemAccentColorLight1` 至 `Light3`、`SystemAccentColorDark1` 至 `Dark3` 对应的资源。
+
+标题栏按钮沿用 WinUI 的 `AppWindowTitleBar`。在窗口根元素的资源中提供 `SolidColorBrush` 可以设置 `DfuiCaptionForeground`、`DfuiCaptionHoverForeground`、`DfuiCaptionPressedForeground`、`DfuiCaptionBackground`、`DfuiCaptionHoverBackground`、`DfuiCaptionPressedBackground`、`DfuiCaptionInactiveForeground` 和 `DfuiCaptionInactiveBackground`。需要按模式区分时，将画刷分别放在 `Light` 和 `Dark` 字典中。启用 Windows 对比度主题时，使用系统标题栏按钮颜色。
+
+## 使用 Frame 导航
+
+用 `AddDfuiPage<TPage, TViewModel>("route")` 注册视图。页面工厂会在创建视图时设置对应的 `DataContext`。窗口中的页面默认继承窗口的主题，需要单独纳入主题服务管理的元素可以显式调用 `IDfuiThemeService.RegisterElement`。
+
+```csharp
+builder.Services.AddDfuiPage<OverviewPage, OverviewViewModel>("Overview");
+builder.Services.AddDfuiPage<DetailPage, DetailViewModel>("Detail");
+```
+
+在每个窗口中把空的 `Frame` 交给 `IDfuiNavigationServiceFactory.Create(frame)`。推入详情时传入记录 ID，需要沿用来源的导航项时设置 `SelectionKey`。
+
+```csharp
+await navigation.NavigateAsync("Overview", options: new(ResetHistory: true));
+await navigation.NavigateAsync("Detail", recordId, new(SelectionKey: "Overview"));
+if (navigation.CanGoBack)
+    navigation.GoBack();
+```
+
+`NavigateAsync` 可以从后台线程调用，实际转换在 Frame 的 UI 线程运行。视图可用 `IDfuiNavigationAware` 接收进入和离开的回调，ViewModel 可用 `IDfuiViewModel` 订阅与释放当前页面需要的服务事件。原生返回栈保留最近 32 个条目和相应的视图状态。导航记录在当前进程中生效，页面共享跨窗口时请注册为瞬态。通过服务执行导航，每个服务与它的 Frame 同生命周期。窗口关闭时在 UI 线程释放服务。
+
+导航转换期间调用 `Dispose()` 会在当前转换结束时清理。转换已提交时，目标视图和 ViewModel 先收到进入与激活回调，再收到离开与停用回调，并在导航调用返回前释放。

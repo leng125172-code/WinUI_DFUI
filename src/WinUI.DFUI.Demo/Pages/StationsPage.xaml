@@ -1,0 +1,78 @@
+<Page
+    x:Class="WinUI.DFUI.Demo.Pages.StationsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:WinUI.DFUI.Controls"
+    xmlns:local="using:WinUI.DFUI.Demo">
+    <ScrollViewer x:Name="StationScroll" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollBarVisibility="Auto">
+        <Grid x:Name="StationWrap" Padding="28,22,28,26">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MaxWidth="1260" />
+            </Grid.ColumnDefinitions>
+            <StackPanel x:Name="StationContent" HorizontalAlignment="Stretch" Spacing="16">
+            <controls:IndustrialSectionHeader
+                Eyebrow="// AIC · TELEMETRY &amp; WORKCELL MONITOR"
+                Code="STATIONS"
+                Title="设备状态"
+                Subtitle="各工位实时模拟状态，由 .NET Generic Host 后台遥测服务持续监控。"
+                TitleAutomationId="StationsTitle" />
+
+            <!-- Endfield-inspired dark telemetry command strip -->
+            <Border Background="{ThemeResource DfPanel}" BorderBrush="{ThemeResource DfCharcoal}" BorderThickness="1" CornerRadius="2">
+                <Grid Padding="16,12" ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Rectangle Width="3" Fill="{ThemeResource DfAccent}" />
+                    <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock Text="[ LIVE · IHOST BACKGROUND SERVICE ]" Style="{StaticResource DfMicroTechText}"
+                                   Foreground="{ThemeResource DfAccent}" />
+                        <TextBlock x:Name="TelemetryReadout" Text="{Binding TelemetrySummary}"
+                                   Style="{StaticResource DfBody}" FontSize="13" Foreground="{ThemeResource DfRailText}"
+                                   AutomationProperties.AutomationId="TelemetryReadout" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                        <Rectangle Width="18" Height="4" Fill="{ThemeResource DfReady}" />
+                        <Rectangle Width="18" Height="4" Fill="{ThemeResource DfReady}" />
+                        <Rectangle Width="18" Height="4" Fill="{ThemeResource DfAccent}" />
+                        <Rectangle Width="18" Height="4" Fill="{ThemeResource DfLoaderLine}" />
+                        <Rectangle Width="18" Height="4" Fill="{ThemeResource DfFault}" />
+                        <Rectangle Width="18" Height="4" Fill="{ThemeResource DfLoaderLine}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <ItemsControl ItemsSource="{Binding Stations}" AutomationProperties.AutomationId="StationList">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="local:StationDisplay">
+                        <Border Margin="0,0,0,8" Padding="14,12" Background="{ThemeResource DfSurface}"
+                                BorderThickness="1" BorderBrush="{ThemeResource DfLine}" CornerRadius="2">
+                            <Grid ColumnSpacing="14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Background="{ThemeResource DfSubtleSurface}" BorderBrush="{ThemeResource DfLine}"
+                                        BorderThickness="1" CornerRadius="2" Padding="9,5" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Bind Code}" FontFamily="{StaticResource DfNumericFont}"
+                                               FontSize="12" FontWeight="Bold" Foreground="{ThemeResource DfInk}" />
+                                </Border>
+                                <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Bind Heading}" FontWeight="SemiBold" Style="{StaticResource DfBody}" />
+                                    <TextBlock Text="{x:Bind Detail}" FontSize="12" Style="{StaticResource DfSecondaryText}" />
+                                </StackPanel>
+                                <controls:IndustrialStatusBadge Grid.Column="2" VerticalAlignment="Center"
+                                                                Status="{x:Bind Status}" Label="{x:Bind Label}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</Page>

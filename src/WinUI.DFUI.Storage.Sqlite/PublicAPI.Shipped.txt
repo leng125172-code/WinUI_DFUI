@@ -1,0 +1,154 @@
+#nullable enable
+override WinUI.DFUI.Storage.DfuiAuditIntegrityReport.Equals(object? obj) -> bool
+override WinUI.DFUI.Storage.DfuiAuditIntegrityReport.GetHashCode() -> int
+override WinUI.DFUI.Storage.DfuiAuditIntegrityReport.ToString() -> string!
+override WinUI.DFUI.Storage.DfuiAuditRecord.Equals(object? obj) -> bool
+override WinUI.DFUI.Storage.DfuiAuditRecord.GetHashCode() -> int
+override WinUI.DFUI.Storage.DfuiAuditRecord.ToString() -> string!
+override WinUI.DFUI.Storage.DfuiSqliteStats.Equals(object? obj) -> bool
+override WinUI.DFUI.Storage.DfuiSqliteStats.GetHashCode() -> int
+override WinUI.DFUI.Storage.DfuiSqliteStats.ToString() -> string!
+override WinUI.DFUI.Storage.DfuiTelemetryRecord.Equals(object? obj) -> bool
+override WinUI.DFUI.Storage.DfuiTelemetryRecord.GetHashCode() -> int
+override WinUI.DFUI.Storage.DfuiTelemetryRecord.ToString() -> string!
+static WinUI.DFUI.Storage.DfuiAuditIntegrityReport.operator !=(WinUI.DFUI.Storage.DfuiAuditIntegrityReport? left, WinUI.DFUI.Storage.DfuiAuditIntegrityReport? right) -> bool
+static WinUI.DFUI.Storage.DfuiAuditIntegrityReport.operator ==(WinUI.DFUI.Storage.DfuiAuditIntegrityReport? left, WinUI.DFUI.Storage.DfuiAuditIntegrityReport? right) -> bool
+static WinUI.DFUI.Storage.DfuiAuditRecord.operator !=(WinUI.DFUI.Storage.DfuiAuditRecord? left, WinUI.DFUI.Storage.DfuiAuditRecord? right) -> bool
+static WinUI.DFUI.Storage.DfuiAuditRecord.operator ==(WinUI.DFUI.Storage.DfuiAuditRecord? left, WinUI.DFUI.Storage.DfuiAuditRecord? right) -> bool
+static WinUI.DFUI.Storage.DfuiSqliteRegistration.AddDfuiSqlite(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<WinUI.DFUI.Storage.DfuiSqliteOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static WinUI.DFUI.Storage.DfuiSqliteRegistration.AddDfuiSqlite(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<WinUI.DFUI.Storage.DfuiSqliteOptions!>? configure = null) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+static WinUI.DFUI.Storage.DfuiSqliteRegistration.AddDfuiSqliteAudit(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static WinUI.DFUI.Storage.DfuiSqliteRegistration.AddDfuiSqliteBatchWriter<TRecord, TWriter>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static WinUI.DFUI.Storage.DfuiSqliteRegistration.AddDfuiSqliteMigration<TMigration>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static WinUI.DFUI.Storage.DfuiSqliteRegistration.AddDfuiSqliteTelemetry(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static WinUI.DFUI.Storage.DfuiSqliteRegistration.ConfigureDfuiSqlite(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<WinUI.DFUI.Storage.DfuiSqliteOptions!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static WinUI.DFUI.Storage.DfuiSqliteStats.operator !=(WinUI.DFUI.Storage.DfuiSqliteStats? left, WinUI.DFUI.Storage.DfuiSqliteStats? right) -> bool
+static WinUI.DFUI.Storage.DfuiSqliteStats.operator ==(WinUI.DFUI.Storage.DfuiSqliteStats? left, WinUI.DFUI.Storage.DfuiSqliteStats? right) -> bool
+static WinUI.DFUI.Storage.DfuiTelemetryRecord.operator !=(WinUI.DFUI.Storage.DfuiTelemetryRecord? left, WinUI.DFUI.Storage.DfuiTelemetryRecord? right) -> bool
+static WinUI.DFUI.Storage.DfuiTelemetryRecord.operator ==(WinUI.DFUI.Storage.DfuiTelemetryRecord? left, WinUI.DFUI.Storage.DfuiTelemetryRecord? right) -> bool
+WinUI.DFUI.Storage.DfuiAuditIntegrityReport
+WinUI.DFUI.Storage.DfuiAuditIntegrityReport.<Clone>$() -> WinUI.DFUI.Storage.DfuiAuditIntegrityReport!
+WinUI.DFUI.Storage.DfuiAuditIntegrityReport.Deconstruct(out bool Enabled, out bool? IsValid, out long VerifiedRows, out long? FirstInvalidRowId, out string? TailHash, out bool GuardsPresent) -> void
+WinUI.DFUI.Storage.DfuiAuditIntegrityReport.DfuiAuditIntegrityReport(bool Enabled, bool? IsValid, long VerifiedRows, long? FirstInvalidRowId, string? TailHash, bool GuardsPresent) -> void
+WinUI.DFUI.Storage.DfuiAuditIntegrityReport.Enabled.get -> bool
+WinUI.DFUI.Storage.DfuiAuditIntegrityReport.Enabled.init -> void
+WinUI.DFUI.Storage.DfuiAuditIntegrityReport.Equals(WinUI.DFUI.Storage.DfuiAuditIntegrityReport? other) -> bool
+WinUI.DFUI.Storage.DfuiAuditIntegrityReport.FirstInvalidRowId.get -> long?
+WinUI.DFUI.Storage.DfuiAuditIntegrityReport.FirstInvalidRowId.init -> void
+WinUI.DFUI.Storage.DfuiAuditIntegrityReport.GuardsPresent.get -> bool
+WinUI.DFUI.Storage.DfuiAuditIntegrityReport.GuardsPresent.init -> void
+WinUI.DFUI.Storage.DfuiAuditIntegrityReport.IsValid.get -> bool?
+WinUI.DFUI.Storage.DfuiAuditIntegrityReport.IsValid.init -> void
+WinUI.DFUI.Storage.DfuiAuditIntegrityReport.TailHash.get -> string?
+WinUI.DFUI.Storage.DfuiAuditIntegrityReport.TailHash.init -> void
+WinUI.DFUI.Storage.DfuiAuditIntegrityReport.VerifiedRows.get -> long
+WinUI.DFUI.Storage.DfuiAuditIntegrityReport.VerifiedRows.init -> void
+WinUI.DFUI.Storage.DfuiAuditRecord
+WinUI.DFUI.Storage.DfuiAuditRecord.<Clone>$() -> WinUI.DFUI.Storage.DfuiAuditRecord!
+WinUI.DFUI.Storage.DfuiAuditRecord.Account.get -> string!
+WinUI.DFUI.Storage.DfuiAuditRecord.Account.init -> void
+WinUI.DFUI.Storage.DfuiAuditRecord.Action.get -> string!
+WinUI.DFUI.Storage.DfuiAuditRecord.Action.init -> void
+WinUI.DFUI.Storage.DfuiAuditRecord.Deconstruct(out long Id, out System.DateTimeOffset TimestampUtc, out string! Account, out string! Role, out string! Action, out string! Target, out string! Detail) -> void
+WinUI.DFUI.Storage.DfuiAuditRecord.Detail.get -> string!
+WinUI.DFUI.Storage.DfuiAuditRecord.Detail.init -> void
+WinUI.DFUI.Storage.DfuiAuditRecord.DfuiAuditRecord(long Id, System.DateTimeOffset TimestampUtc, string! Account, string! Role, string! Action, string! Target, string! Detail) -> void
+WinUI.DFUI.Storage.DfuiAuditRecord.Equals(WinUI.DFUI.Storage.DfuiAuditRecord? other) -> bool
+WinUI.DFUI.Storage.DfuiAuditRecord.Id.get -> long
+WinUI.DFUI.Storage.DfuiAuditRecord.Id.init -> void
+WinUI.DFUI.Storage.DfuiAuditRecord.Role.get -> string!
+WinUI.DFUI.Storage.DfuiAuditRecord.Role.init -> void
+WinUI.DFUI.Storage.DfuiAuditRecord.Target.get -> string!
+WinUI.DFUI.Storage.DfuiAuditRecord.Target.init -> void
+WinUI.DFUI.Storage.DfuiAuditRecord.TimestampUtc.get -> System.DateTimeOffset
+WinUI.DFUI.Storage.DfuiAuditRecord.TimestampUtc.init -> void
+WinUI.DFUI.Storage.DfuiSqliteOptions
+WinUI.DFUI.Storage.DfuiSqliteOptions.DatabaseFileName.get -> string!
+WinUI.DFUI.Storage.DfuiSqliteOptions.DatabaseFileName.set -> void
+WinUI.DFUI.Storage.DfuiSqliteOptions.DfuiSqliteOptions() -> void
+WinUI.DFUI.Storage.DfuiSqliteOptions.EnableAuditHashChain.get -> bool
+WinUI.DFUI.Storage.DfuiSqliteOptions.EnableAuditHashChain.set -> void
+WinUI.DFUI.Storage.DfuiSqliteOptions.SqliteBusyTimeoutMs.get -> int
+WinUI.DFUI.Storage.DfuiSqliteOptions.SqliteBusyTimeoutMs.set -> void
+WinUI.DFUI.Storage.DfuiSqliteOptions.SqliteCacheSizeKiB.get -> int
+WinUI.DFUI.Storage.DfuiSqliteOptions.SqliteCacheSizeKiB.set -> void
+WinUI.DFUI.Storage.DfuiSqliteOptions.SqliteMmapSizeBytes.get -> long
+WinUI.DFUI.Storage.DfuiSqliteOptions.SqliteMmapSizeBytes.set -> void
+WinUI.DFUI.Storage.DfuiSqliteOptions.TelemetryMaintenanceInterval.get -> System.TimeSpan
+WinUI.DFUI.Storage.DfuiSqliteOptions.TelemetryMaintenanceInterval.set -> void
+WinUI.DFUI.Storage.DfuiSqliteOptions.TelemetryRetention.get -> System.TimeSpan?
+WinUI.DFUI.Storage.DfuiSqliteOptions.TelemetryRetention.set -> void
+WinUI.DFUI.Storage.DfuiSqliteOptions.WriteBatchFlushInterval.get -> System.TimeSpan
+WinUI.DFUI.Storage.DfuiSqliteOptions.WriteBatchFlushInterval.set -> void
+WinUI.DFUI.Storage.DfuiSqliteOptions.WriteBatchMaxSize.get -> int
+WinUI.DFUI.Storage.DfuiSqliteOptions.WriteBatchMaxSize.set -> void
+WinUI.DFUI.Storage.DfuiSqliteOptions.WriteQueueCapacity.get -> int
+WinUI.DFUI.Storage.DfuiSqliteOptions.WriteQueueCapacity.set -> void
+WinUI.DFUI.Storage.DfuiSqliteRegistration
+WinUI.DFUI.Storage.DfuiSqliteStats
+WinUI.DFUI.Storage.DfuiSqliteStats.<Clone>$() -> WinUI.DFUI.Storage.DfuiSqliteStats!
+WinUI.DFUI.Storage.DfuiSqliteStats.AuditRowCount.get -> long
+WinUI.DFUI.Storage.DfuiSqliteStats.AuditRowCount.init -> void
+WinUI.DFUI.Storage.DfuiSqliteStats.DatabasePath.get -> string!
+WinUI.DFUI.Storage.DfuiSqliteStats.DatabasePath.init -> void
+WinUI.DFUI.Storage.DfuiSqliteStats.Deconstruct(out string! DatabasePath, out long FileSizeBytes, out string! JournalMode, out long TelemetryRowCount, out long AuditRowCount, out long TotalBatchesCommitted, out long TotalQueuedRowsWritten, out double LastFlushMilliseconds) -> void
+WinUI.DFUI.Storage.DfuiSqliteStats.DfuiSqliteStats(string! DatabasePath, long FileSizeBytes, string! JournalMode, long TelemetryRowCount, long AuditRowCount, long TotalBatchesCommitted, long TotalQueuedRowsWritten, double LastFlushMilliseconds) -> void
+WinUI.DFUI.Storage.DfuiSqliteStats.DroppedTelemetryCount.get -> long
+WinUI.DFUI.Storage.DfuiSqliteStats.DroppedTelemetryCount.init -> void
+WinUI.DFUI.Storage.DfuiSqliteStats.Equals(WinUI.DFUI.Storage.DfuiSqliteStats? other) -> bool
+WinUI.DFUI.Storage.DfuiSqliteStats.FileSizeBytes.get -> long
+WinUI.DFUI.Storage.DfuiSqliteStats.FileSizeBytes.init -> void
+WinUI.DFUI.Storage.DfuiSqliteStats.JournalMode.get -> string!
+WinUI.DFUI.Storage.DfuiSqliteStats.JournalMode.init -> void
+WinUI.DFUI.Storage.DfuiSqliteStats.LastFlushMilliseconds.get -> double
+WinUI.DFUI.Storage.DfuiSqliteStats.LastFlushMilliseconds.init -> void
+WinUI.DFUI.Storage.DfuiSqliteStats.TelemetryRowCount.get -> long
+WinUI.DFUI.Storage.DfuiSqliteStats.TelemetryRowCount.init -> void
+WinUI.DFUI.Storage.DfuiSqliteStats.TotalBatchesCommitted.get -> long
+WinUI.DFUI.Storage.DfuiSqliteStats.TotalBatchesCommitted.init -> void
+WinUI.DFUI.Storage.DfuiSqliteStats.TotalQueuedRowsWritten.get -> long
+WinUI.DFUI.Storage.DfuiSqliteStats.TotalQueuedRowsWritten.init -> void
+WinUI.DFUI.Storage.DfuiTelemetryRecord
+WinUI.DFUI.Storage.DfuiTelemetryRecord.<Clone>$() -> WinUI.DFUI.Storage.DfuiTelemetryRecord!
+WinUI.DFUI.Storage.DfuiTelemetryRecord.Deconstruct(out long Id, out System.DateTimeOffset TimestampUtc, out string! StationCode, out string! MetricName, out double MetricValue, out string! Unit, out string! Status) -> void
+WinUI.DFUI.Storage.DfuiTelemetryRecord.DfuiTelemetryRecord(long Id, System.DateTimeOffset TimestampUtc, string! StationCode, string! MetricName, double MetricValue, string! Unit, string! Status) -> void
+WinUI.DFUI.Storage.DfuiTelemetryRecord.Equals(WinUI.DFUI.Storage.DfuiTelemetryRecord? other) -> bool
+WinUI.DFUI.Storage.DfuiTelemetryRecord.Id.get -> long
+WinUI.DFUI.Storage.DfuiTelemetryRecord.Id.init -> void
+WinUI.DFUI.Storage.DfuiTelemetryRecord.MetricName.get -> string!
+WinUI.DFUI.Storage.DfuiTelemetryRecord.MetricName.init -> void
+WinUI.DFUI.Storage.DfuiTelemetryRecord.MetricValue.get -> double
+WinUI.DFUI.Storage.DfuiTelemetryRecord.MetricValue.init -> void
+WinUI.DFUI.Storage.DfuiTelemetryRecord.StationCode.get -> string!
+WinUI.DFUI.Storage.DfuiTelemetryRecord.StationCode.init -> void
+WinUI.DFUI.Storage.DfuiTelemetryRecord.Status.get -> string!
+WinUI.DFUI.Storage.DfuiTelemetryRecord.Status.init -> void
+WinUI.DFUI.Storage.DfuiTelemetryRecord.TimestampUtc.get -> System.DateTimeOffset
+WinUI.DFUI.Storage.DfuiTelemetryRecord.TimestampUtc.init -> void
+WinUI.DFUI.Storage.DfuiTelemetryRecord.Unit.get -> string!
+WinUI.DFUI.Storage.DfuiTelemetryRecord.Unit.init -> void
+WinUI.DFUI.Storage.IDfuiAuditStore
+WinUI.DFUI.Storage.IDfuiAuditStore.EnqueueAudit(string! account, string! role, string! action, string! target, string! detail = "", System.DateTimeOffset? timestampUtc = null) -> bool
+WinUI.DFUI.Storage.IDfuiAuditStore.QueryRecentAuditAsync(int limit = 50, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Storage.DfuiAuditRecord!>!>!
+WinUI.DFUI.Storage.IDfuiAuditStore.VerifyIntegrityAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<WinUI.DFUI.Storage.DfuiAuditIntegrityReport!>!
+WinUI.DFUI.Storage.IDfuiBatchWriter<T>
+WinUI.DFUI.Storage.IDfuiBatchWriter<T>.WriteAsync(Microsoft.Data.Sqlite.SqliteConnection! connection, Microsoft.Data.Sqlite.SqliteTransaction! transaction, System.Collections.Generic.IReadOnlyList<T>! records, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Storage.IDfuiSqliteMigration
+WinUI.DFUI.Storage.IDfuiSqliteMigration.ApplyAsync(Microsoft.Data.Sqlite.SqliteConnection! connection, Microsoft.Data.Sqlite.SqliteTransaction! transaction, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Storage.IDfuiSqliteMigration.Name.get -> string!
+WinUI.DFUI.Storage.IDfuiSqliteMigration.Version.get -> int
+WinUI.DFUI.Storage.IDfuiSqliteStore
+WinUI.DFUI.Storage.IDfuiSqliteStore.CheckpointAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Storage.IDfuiSqliteStore.DatabasePath.get -> string!
+WinUI.DFUI.Storage.IDfuiSqliteStore.EnqueueAsync<T>(T record, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<bool>
+WinUI.DFUI.Storage.IDfuiSqliteStore.FlushAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Storage.IDfuiSqliteStore.GetCacheAsync(string! key, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string?>!
+WinUI.DFUI.Storage.IDfuiSqliteStore.GetStatsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<WinUI.DFUI.Storage.DfuiSqliteStats!>!
+WinUI.DFUI.Storage.IDfuiSqliteStore.InitializeAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Storage.IDfuiSqliteStore.IsInitialized.get -> bool
+WinUI.DFUI.Storage.IDfuiSqliteStore.OpenConnectionAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Microsoft.Data.Sqlite.SqliteConnection!>!
+WinUI.DFUI.Storage.IDfuiSqliteStore.SetCacheAsync(string! key, string! valueJson, System.TimeSpan? timeToLive = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Storage.IDfuiTelemetryStore
+WinUI.DFUI.Storage.IDfuiTelemetryStore.DroppedTelemetryCount.get -> long
+WinUI.DFUI.Storage.IDfuiTelemetryStore.EnqueueTelemetry(string! stationCode, string! metricName, double metricValue, string! unit = "", string! status = "OK", System.DateTimeOffset? timestampUtc = null) -> bool
+WinUI.DFUI.Storage.IDfuiTelemetryStore.QueryRecentTelemetryAsync(string? stationCode = null, int limit = 50, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Storage.DfuiTelemetryRecord!>!>!

@@ -1,0 +1,1105 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:WinUI.DFUI.Controls">
+    <controls:OptionalVisibilityConverter x:Key="DfOptionalVisibility" />
+
+    <Style TargetType="controls:IndustrialSectionHeader">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:IndustrialSectionHeader">
+                    <Grid ColumnSpacing="14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="6">
+                            <!-- Micro eyebrow line -->
+                            <TextBlock Text="{TemplateBinding Eyebrow}" Style="{ThemeResource DfMicroTechText}" Visibility="{Binding Eyebrow, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DfOptionalVisibility}}" />
+                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <Border Background="{ThemeResource DfTagSurface}" Height="18" Padding="18,0,6,0" CornerRadius="1">
+                                    <TextBlock Text="↘" FontFamily="{StaticResource DfNumericFont}" FontSize="12" FontWeight="Bold"
+                                               Foreground="{ThemeResource DfInk}" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="{TemplateBinding Code}" FontFamily="{StaticResource DfNumericFont}" FontSize="13" FontWeight="SemiBold"
+                                           CharacterSpacing="80" Foreground="{ThemeResource DfInk}" VerticalAlignment="Center" />
+                                <!-- Mini CMY vertical calibration strip -->
+                                <StackPanel Visibility="{Binding ShowCalibrationMarks, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DfOptionalVisibility}}" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" Margin="6,0,0,0">
+                                    <Rectangle Width="3" Height="12" Fill="{ThemeResource DfSpecCyan}" />
+                                    <Rectangle Width="3" Height="12" Fill="{ThemeResource DfSpecMagenta}" />
+                                    <Rectangle Width="3" Height="12" Fill="{ThemeResource DfAccent}" />
+                                    <Rectangle Width="5" Height="12" Fill="{ThemeResource DfTagSurface}" />
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Bottom">
+                                <TextBlock Text="{TemplateBinding Title}" Style="{ThemeResource DfDisplayText}"
+                                           AutomationProperties.HeadingLevel="Level1" AutomationProperties.AutomationId="{TemplateBinding TitleAutomationId}" />
+                                <!-- 6x2 micro-dot calibration matrix -->
+                                <StackPanel Visibility="{Binding ShowCalibrationMarks, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DfOptionalVisibility}}" Spacing="2" VerticalAlignment="Center" Margin="0,4,0,0">
+                                    <StackPanel Orientation="Horizontal" Spacing="2">
+                                        <Rectangle Width="3" Height="3" Fill="{ThemeResource DfMuted}" />
+                                        <Rectangle Width="3" Height="3" Fill="{ThemeResource DfMuted}" />
+                                        <Rectangle Width="3" Height="3" Fill="{ThemeResource DfMuted}" />
+                                        <Rectangle Width="3" Height="3" Fill="{ThemeResource DfMuted}" />
+                                        <Rectangle Width="3" Height="3" Fill="{ThemeResource DfMuted}" />
+                                        <Rectangle Width="3" Height="3" Fill="{ThemeResource DfAccent}" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="2">
+                                        <Rectangle Width="3" Height="3" Fill="{ThemeResource DfLineStrong}" />
+                                        <Rectangle Width="3" Height="3" Fill="{ThemeResource DfLineStrong}" />
+                                        <Rectangle Width="3" Height="3" Fill="{ThemeResource DfLineStrong}" />
+                                        <Rectangle Width="3" Height="3" Fill="{ThemeResource DfMuted}" />
+                                        <Rectangle Width="3" Height="3" Fill="{ThemeResource DfMuted}" />
+                                        <Rectangle Width="3" Height="3" Fill="{ThemeResource DfInk}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </StackPanel>
+                            <TextBlock Text="{TemplateBinding Subtitle}" Style="{ThemeResource DfSecondaryText}" Visibility="{Binding Subtitle, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DfOptionalVisibility}}" />
+                        </StackPanel>
+                        <ContentPresenter Content="{TemplateBinding Actions}" Grid.Column="1" VerticalAlignment="Bottom" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="controls:IndustrialMetricCard">
+        <Setter Property="Background" Value="{ThemeResource DfSurface}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource DfLine}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:IndustrialMetricCard">
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="StatusStates">
+                                <VisualState x:Name="StatusNeutral" />
+                                <VisualState x:Name="StatusReady">
+                                    <VisualState.Setters>
+                                        <Setter Target="AccentBar.Fill" Value="{ThemeResource DfReady}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="StatusAttention">
+                                    <VisualState.Setters>
+                                        <Setter Target="AccentBar.Fill" Value="{ThemeResource DfAccent}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="StatusFault">
+                                    <VisualState.Setters>
+                                        <Setter Target="AccentBar.Fill" Value="{ThemeResource DfFault}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Rectangle x:Name="AccentBar" Grid.Column="0" Width="3" Fill="{ThemeResource DfInk}" Visibility="{Binding ShowAccent, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DfOptionalVisibility}}" />
+                            <Grid Grid.Column="1" Padding="14,11,14,12">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{TemplateBinding Title}" Style="{ThemeResource DfSecondaryText}" FontSize="12" FontWeight="Medium" />
+                                    <TextBlock Text="{TemplateBinding IndexTag}" Grid.Column="1" Style="{ThemeResource DfMicroTechText}" VerticalAlignment="Center" Visibility="{Binding IndexTag, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DfOptionalVisibility}}" />
+                                </Grid>
+                                <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="6" Margin="0,4,0,0" VerticalAlignment="Bottom">
+                                    <TextBlock Text="{TemplateBinding Value}" AutomationProperties.AutomationId="{TemplateBinding ValueAutomationId}" Style="{ThemeResource DfNumberText}" />
+                                    <TextBlock Text="{TemplateBinding Unit}" Style="{ThemeResource DfMetadataText}" VerticalAlignment="Bottom" Margin="0,0,0,5" Visibility="{Binding Unit, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DfOptionalVisibility}}" />
+                                </StackPanel>
+                                <TextBlock Text="{TemplateBinding Subtitle}" Grid.Row="2" Style="{ThemeResource DfMicroTechText}" Margin="0,4,0,0" Visibility="{Binding Subtitle, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DfOptionalVisibility}}" />
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="controls:IndustrialStatusBadge">
+        <Setter Property="Padding" Value="10,4" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="MinWidth" Value="68" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:IndustrialStatusBadge">
+                    <Border x:Name="Pill" Padding="{TemplateBinding Padding}" CornerRadius="{TemplateBinding CornerRadius}"
+                            Background="{ThemeResource DfNeutralSurface}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="StatusStates">
+                            <VisualState x:Name="StatusNeutral" />
+                            <VisualState x:Name="StatusReady">
+                                <VisualState.Setters>
+                                    <Setter Target="Pill.Background" Value="{ThemeResource DfReadySurface}" />
+                                    <Setter Target="Dot.Fill" Value="{ThemeResource DfReady}" />
+                                    <Setter Target="StatusText.Foreground" Value="{ThemeResource DfReady}" />
+                                </VisualState.Setters>
+                            </VisualState>
+                            <VisualState x:Name="StatusAttention">
+                                <VisualState.Setters>
+                                    <Setter Target="Pill.Background" Value="{ThemeResource DfAttentionSurface}" />
+                                    <Setter Target="Dot.Fill" Value="{ThemeResource DfAttention}" />
+                                    <Setter Target="StatusText.Foreground" Value="{ThemeResource DfAttention}" />
+                                </VisualState.Setters>
+                            </VisualState>
+                            <VisualState x:Name="StatusFault">
+                                <VisualState.Setters>
+                                    <Setter Target="Pill.Background" Value="{ThemeResource DfFaultSurface}" />
+                                    <Setter Target="Dot.Fill" Value="{ThemeResource DfFault}" />
+                                    <Setter Target="StatusText.Foreground" Value="{ThemeResource DfFault}" />
+                                </VisualState.Setters>
+                            </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <Rectangle x:Name="Dot" Fill="{ThemeResource DfNeutral}" Width="6" Height="6" VerticalAlignment="Center" />
+                            <TextBlock x:Name="StatusText" Text="{TemplateBinding Label}" Foreground="{ThemeResource DfNeutral}" Style="{ThemeResource DfBody}" FontSize="12" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="controls:IndustrialNavigationRailItem">
+        <Setter Property="Height" Value="52" />
+        <Setter Property="Padding" Value="19,0,10,0" />
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:IndustrialNavigationRailItem">
+                    <Grid Background="{TemplateBinding Background}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="HoverOverlay.Opacity" Value="0.06" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="HoverOverlay.Opacity" Value="0.12" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="NavigationContent.Opacity" Value="0.45" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="SelectionStates">
+                                <VisualState x:Name="Unselected" />
+                                <VisualState x:Name="Selected">
+                                    <VisualState.Setters>
+                                        <Setter Target="SelectionSurface.Visibility" Value="Visible" />
+                                        <Setter Target="SelectionMark.Visibility" Value="Visible" />
+                                        <Setter Target="GlyphIconElement.Foreground" Value="{ThemeResource DfRailSelectedIcon}" />
+                                        <Setter Target="GeometryIconElement.Fill" Value="{ThemeResource DfRailSelectedIcon}" />
+                                        <Setter Target="Label.Foreground" Value="{ThemeResource DfRailSelectedIcon}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="RailExpansionStates">
+                                <VisualState x:Name="Compact">
+                                    <VisualState.Setters>
+                                        <Setter Target="NavigationContent.Padding" Value="0" />
+                                        <Setter Target="NavigationContent.ColumnSpacing" Value="0" />
+                                        <Setter Target="IconColumn.Width" Value="*" />
+                                        <Setter Target="LabelColumn.Width" Value="0" />
+                                        <Setter Target="RowChrome.Margin" Value="4,1,7,1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Expanded">
+                                    <VisualState.Setters>
+                                        <Setter Target="Label.Visibility" Value="Visible" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="RailIconStates">
+                                <VisualState x:Name="GlyphIcon" />
+                                <VisualState x:Name="GeometryIcon">
+                                    <VisualState.Setters>
+                                        <Setter Target="GlyphIconElement.Visibility" Value="Collapsed" />
+                                        <Setter Target="GeometryIconElement.Visibility" Value="Visible" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Grid x:Name="RowChrome" Margin="4,1,5,1" IsHitTestVisible="False">
+                            <Border x:Name="SelectionSurface" Background="{ThemeResource DfRailSelection}"
+                                    CornerRadius="0,2,2,0" Visibility="Collapsed" />
+                            <Border x:Name="HoverOverlay" Background="{ThemeResource DfInk}" CornerRadius="0,2,2,0" Opacity="0" />
+                            <Rectangle x:Name="SelectionMark" Width="4" HorizontalAlignment="Left"
+                                       Fill="{ThemeResource DfRailSelectionMark}" Visibility="Collapsed" />
+                        </Grid>
+                        <Grid x:Name="NavigationContent" Padding="{TemplateBinding Padding}" ColumnSpacing="15">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition x:Name="IconColumn" Width="28" />
+                                <ColumnDefinition x:Name="LabelColumn" Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon x:Name="GlyphIconElement" Glyph="{TemplateBinding Glyph}" FontSize="23"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      Foreground="{ThemeResource DfRailMenuIcon}" />
+                            <Path x:Name="GeometryIconElement" Data="{TemplateBinding IconData}" Fill="{ThemeResource DfRailMenuIcon}"
+                                  Width="25" Height="25" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                  Visibility="Collapsed" AutomationProperties.AccessibilityView="Raw" />
+                            <TextBlock x:Name="Label" Grid.Column="1"
+                                       Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"
+                                       FontFamily="{TemplateBinding FontFamily}" FontSize="{TemplateBinding FontSize}"
+                                       FontWeight="{TemplateBinding FontWeight}"
+                                       Foreground="{ThemeResource DfInk}" HorizontalAlignment="Left" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                       Visibility="Collapsed" AutomationProperties.AutomationId="{TemplateBinding LabelAutomationId}" />
+                        </Grid>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="controls:IndustrialNavigationRail">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Background" Value="{ThemeResource DfRailSurface}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:IndustrialNavigationRail">
+                    <Grid>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="RailLayoutStates">
+                                <VisualState x:Name="Compact" />
+                                <VisualState x:Name="OverlayExpanded">
+                                    <VisualState.Setters>
+                                        <Setter Target="PART_OverlayShadow.Visibility" Value="Visible" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PinnedExpanded" />
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="RailChromeStates">
+                                <VisualState x:Name="CompactChrome" />
+                                <VisualState x:Name="ExpandedChrome">
+                                    <VisualState.Setters>
+                                        <Setter Target="PART_MenuList.Margin" Value="0,0,10,0" />
+                                        <Setter Target="PART_FooterChrome.Width" Value="Auto" />
+                                        <Setter Target="PART_FooterChrome.HorizontalAlignment" Value="Stretch" />
+                                        <Setter Target="PART_FooterChrome.Margin" Value="18,0,18,18" />
+                                        <Setter Target="PART_FooterChrome.CornerRadius" Value="4" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition x:Name="PART_RailSpacerColumn" Width="66" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Main content strictly fills the remaining column with zero transform drift -->
+                        <ContentPresenter Content="{TemplateBinding MainContent}" Grid.Column="1"
+                                          HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                          HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+
+                        <!-- Subtle drop edge shown only when hovering in overlay mode -->
+                        <Border x:Name="PART_OverlayShadow" Grid.Column="0" Grid.ColumnSpan="2"
+                                HorizontalAlignment="Left" Width="222" Visibility="Collapsed" IsHitTestVisible="False"
+                                Background="{ThemeResource DfRailOverlayShadow}" />
+
+                        <!-- Navigation rail pane: overlays Column 1 on hover, pushes Column 1 when pinned -->
+                        <Grid x:Name="PART_Pane" Grid.Column="0" Grid.ColumnSpan="2"
+                              Width="66" HorizontalAlignment="Left"
+                              Background="{TemplateBinding Background}"
+                              AutomationProperties.AutomationId="IndustrialNavigationPane">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <ContentPresenter Content="{TemplateBinding Brand}" HorizontalAlignment="Stretch" />
+                            <ScrollViewer Grid.Row="1" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Hidden"
+                                          VerticalScrollMode="Auto">
+                                <Grid>
+                                    <ContentPresenter Content="{TemplateBinding Items}" HorizontalAlignment="Stretch" />
+                                    <ItemsControl x:Name="PART_MenuList" ItemsSource="{Binding MenuItems, RelativeSource={RelativeSource TemplatedParent}}" HorizontalAlignment="Stretch" />
+                                </Grid>
+                            </ScrollViewer>
+                            <Grid Grid.Row="2">
+                                <ContentPresenter Content="{TemplateBinding Footer}" HorizontalAlignment="Stretch" />
+                                <Border x:Name="PART_FooterChrome" Background="{ThemeResource DfRailTools}" Padding="0,3"
+                                        Width="44" HorizontalAlignment="Center" Margin="0,0,0,18" CornerRadius="20">
+                                    <ItemsControl ItemsSource="{Binding FooterItems, RelativeSource={RelativeSource TemplatedParent}}" HorizontalAlignment="Stretch" />
+                                </Border>
+                            </Grid>
+                            <ContentPresenter Content="{TemplateBinding ActionTile}" Grid.Row="3" HorizontalAlignment="Stretch" />
+                            <Rectangle Grid.RowSpan="4" HorizontalAlignment="Right" Fill="{ThemeResource DfLine}"
+                                       Width="1" IsHitTestVisible="False" />
+                        </Grid>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="controls:StartupOverlay">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Background" Value="{ThemeResource DfLoader}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:StartupOverlay">
+                    <Grid x:Name="PART_Layer" Background="{TemplateBinding Background}"
+                          AutomationProperties.AutomationId="StartupOverlay">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="StartupStates">
+                                <VisualState x:Name="Loading" />
+                                <VisualState x:Name="Failed">
+                                    <VisualState.Setters>
+                                        <Setter Target="FailurePanel.Visibility" Value="Visible" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="RetryableFailure">
+                                    <VisualState.Setters>
+                                        <Setter Target="FailurePanel.Visibility" Value="Visible" />
+                                        <Setter Target="PART_RetryButton.Visibility" Value="Visible" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="RevealStates">
+                                <VisualState x:Name="AwaitingReveal" />
+                                <VisualState x:Name="Revealing">
+                                    <VisualState.Setters>
+                                        <Setter Target="PART_Sweep.Visibility" Value="Visible" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <!-- Subtle top-left Updating / Initializing micro label -->
+                        <TextBlock x:Uid="ms-resource:///WinUI.DFUI.Controls/Resources/StartupHeader" Style="{ThemeResource DfMicroTechText}"
+                                   Foreground="{ThemeResource DfLoaderHeader}" Margin="28,16,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
+
+                        <!-- Vertical progress rail on left edge -->
+                        <Rectangle Width="10" HorizontalAlignment="Left" Fill="{ThemeResource DfLoaderLine}" />
+                        <Rectangle x:Name="PART_ProgressFill" Width="10" HorizontalAlignment="Left" Fill="{ThemeResource DfAccent}" />
+
+                        <!-- Moving progress readout -->
+                        <StackPanel x:Name="PART_ProgressMarker" Margin="28,0,12,0" HorizontalAlignment="Left" VerticalAlignment="Top">
+                            <Rectangle Width="28" Height="2" HorizontalAlignment="Left" Fill="{ThemeResource DfAccent}" />
+                            <TextBlock x:Name="PART_ProgressLabel" Margin="0,4,0,0" Style="{ThemeResource DfNumberText}" FontSize="44"
+                                       Foreground="{ThemeResource DfAccent}" AutomationProperties.Name="0%"
+                                       AutomationProperties.AutomationId="ProgressValue">
+                                <Run x:Name="PART_ProgressNumber" Text="0" /><Run Text="%" FontSize="26" />
+                            </TextBlock>
+                            <TextBlock x:Name="PART_StageLabel" Style="{ThemeResource DfBody}" Foreground="{ThemeResource DfRailText}"
+                                       Text="{TemplateBinding Status}" AutomationProperties.AutomationId="StartupStatus" />
+                        </StackPanel>
+
+                        <!-- Workbench brand, startup status and retry panel -->
+                        <Border x:Name="PART_TitlePanel" Margin="150,45,60,55" MaxWidth="460" HorizontalAlignment="Right"
+                                VerticalAlignment="Center">
+                            <StackPanel Spacing="16">
+                                <ContentPresenter Content="{TemplateBinding BrandContent}" />
+                                <TextBlock Text="{TemplateBinding Heading}" FontSize="26"
+                                           Style="{ThemeResource DfDisplayText}" Foreground="{ThemeResource DfRailText}" />
+
+                                <!-- Startup indicator and dot matrix -->
+                                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" Margin="0,4,0,0">
+                                    <Path Data="M 0,0 L 12,0 L 6,10 Z" Fill="{ThemeResource DfAccent}" VerticalAlignment="Center" />
+                                    <StackPanel Spacing="3">
+                                        <TextBlock x:Uid="ms-resource:///WinUI.DFUI.Controls/Resources/StartupPipeline" Style="{ThemeResource DfMicroTechText}"
+                                                   Foreground="{ThemeResource DfLoaderDetails}" FontSize="9" />
+                                        <StackPanel Spacing="2">
+                                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                                <Rectangle Width="3" Height="3" Fill="{ThemeResource DfLoaderDot}" />
+                                                <Rectangle Width="3" Height="3" Fill="{ThemeResource DfLoaderDot}" />
+                                                <Rectangle Width="3" Height="3" Fill="{ThemeResource DfLoaderDot}" />
+                                                <Rectangle Width="3" Height="3" Fill="{ThemeResource DfLoaderDot}" />
+                                                <Rectangle Width="3" Height="3" Fill="{ThemeResource DfLoaderDot}" />
+                                                <Rectangle Width="3" Height="3" Fill="{ThemeResource DfAccent}" />
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                                <Rectangle Width="3" Height="3" Fill="{ThemeResource DfLoaderDotLow}" />
+                                                <Rectangle Width="3" Height="3" Fill="{ThemeResource DfLoaderDotLow}" />
+                                                <Rectangle Width="3" Height="3" Fill="{ThemeResource DfLoaderDotLow}" />
+                                                <Rectangle Width="3" Height="3" Fill="{ThemeResource DfLoaderDot}" />
+                                                <Rectangle Width="3" Height="3" Fill="{ThemeResource DfLoaderDot}" />
+                                                <Rectangle Width="3" Height="3" Fill="{ThemeResource DfLoaderDotHigh}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <!-- Brand divider -->
+                                <Rectangle Height="1" Fill="{ThemeResource DfLoaderLine}" />
+                                <TextBlock Text="{TemplateBinding Slogan}"
+                                           FontFamily="{ThemeResource DfNumericFont}" FontSize="11" CharacterSpacing="120"
+                                           Foreground="{ThemeResource DfLoaderSlogan}" />
+
+                                <!-- Failure + Retry Panel -->
+                                <StackPanel x:Name="FailurePanel" Visibility="Collapsed" Spacing="12" Margin="0,4,0,0">
+                                    <TextBlock x:Name="PART_FailureLabel" Style="{ThemeResource DfBody}" FontSize="15" Foreground="{ThemeResource DfRailText}"
+                                               Text="{TemplateBinding ErrorMessage}" AutomationProperties.AutomationId="StartupError" />
+                                    <Button x:Name="PART_RetryButton" x:Uid="ms-resource:///WinUI.DFUI.Controls/Resources/StartupRetry" Visibility="Collapsed" Style="{ThemeResource DfPrimaryButton}"
+                                            AutomationProperties.AutomationId="RetryStartup" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Full-screen Signal Yellow GPU Composition sweep -->
+                        <Rectangle x:Name="PART_Sweep" Fill="{ThemeResource DfAccent}" Visibility="Collapsed" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="controls:FeatureCarousel">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Background" Value="{ThemeResource DfSurface}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource DfLine}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:FeatureCarousel">
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="FeatureLayoutStates">
+                                <VisualState x:Name="Wide" />
+                                <VisualState x:Name="Narrow">
+                                    <VisualState.Setters>
+                                        <Setter Target="RibbonColumn.Width" Value="0" />
+                                        <Setter Target="AccentRibbon.Visibility" Value="Collapsed" />
+                                        <Setter Target="ImageColumn.Width" Value="0" />
+                                        <Setter Target="MediaPanel.(Grid.Row)" Value="1" />
+                                        <Setter Target="MediaPanel.(Grid.Column)" Value="0" />
+                                        <Setter Target="MediaPanel.(Grid.ColumnSpan)" Value="3" />
+                                        <Setter Target="MediaPanel.MinHeight" Value="155" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="FeatureMediaStates">
+                                <VisualState x:Name="MediaFallback" />
+                                <VisualState x:Name="MediaCover">
+                                    <VisualState.Setters>
+                                        <Setter Target="Fallback.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Grid ColumnSpacing="0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition x:Name="RibbonColumn" Width="40" />
+                                <ColumnDefinition x:Name="TextColumn" Width="5*" />
+                                <ColumnDefinition x:Name="ImageColumn" Width="6*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Grid x:Name="AccentRibbon" Grid.Row="0" Grid.Column="0" Background="{ThemeResource DfAccent}">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <StackPanel Padding="0,12,0,8" Spacing="4" HorizontalAlignment="Center">
+                                    <TextBlock x:Uid="ms-resource:///WinUI.DFUI.Controls/Resources/CarouselLatest" FontFamily="{ThemeResource DfUiFont}" FontSize="11" FontWeight="Bold"
+                                               Foreground="{ThemeResource DfOnAccent}" HorizontalAlignment="Center" />
+                                    <Rectangle Width="20" Height="1" Fill="{ThemeResource DfOnAccent}" Opacity="0.4" />
+                                </StackPanel>
+                                <Border Grid.Row="1" Width="7" HorizontalAlignment="Left" Margin="5,4,0,10" Background="{ThemeResource DfMediaStripe}" Opacity="0.88" />
+                                <Canvas Grid.Row="1" Width="40" Height="110" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,8">
+                                    <TextBlock Text="{TemplateBinding RibbonLabel}" FontFamily="{StaticResource DfNumericFont}"
+                                               FontSize="15" FontWeight="Bold" CharacterSpacing="120"
+                                               Foreground="{ThemeResource DfOnAccent}" Canvas.Left="29" Canvas.Top="14">
+                                        <TextBlock.RenderTransform>
+                                            <RotateTransform Angle="90" />
+                                        </TextBlock.RenderTransform>
+                                    </TextBlock>
+                                </Canvas>
+                                <StackPanel Grid.Row="2" Spacing="2" HorizontalAlignment="Center" Margin="0,0,0,10">
+                                    <Rectangle Width="14" Height="2" Fill="{ThemeResource DfOnAccent}" />
+                                    <Rectangle Width="14" Height="2" Fill="{ThemeResource DfOnAccent}" Opacity="0.35" />
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Editorial Copy & Controls Column -->
+                            <StackPanel x:Name="CopyPane" Grid.Row="0" Grid.Column="1" Padding="22,18,22,18" Spacing="10">
+                                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                    <TextBlock Text="//" FontFamily="{StaticResource DfNumericFont}" FontSize="12" FontWeight="Bold"
+                                               Foreground="{ThemeResource DfInk}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding ActiveItem.Metadata, RelativeSource={RelativeSource TemplatedParent}}" Style="{StaticResource DfMetadataText}" FontWeight="SemiBold"
+                                               VerticalAlignment="Center" AutomationProperties.AutomationId="FeatureMeta" />
+                                </StackPanel>
+                                <TextBlock Text="{TemplateBinding DisplayTitle}" Style="{StaticResource DfFeatureTitleText}"
+                                           AutomationProperties.AutomationId="FeatureTitle" />
+                                <Rectangle Height="1" Fill="{ThemeResource DfLine}" Margin="0,2,0,2" />
+                                <TextBlock Text="{Binding ActiveItem.Summary, RelativeSource={RelativeSource TemplatedParent}}" Style="{StaticResource DfSecondaryText}" FontSize="14"
+                                           AutomationProperties.AutomationId="FeatureSummary" />
+
+                                <StackPanel Orientation="Horizontal" Spacing="14" Margin="0,6,0,2" VerticalAlignment="Center">
+                                    <Border Background="{ThemeResource DfPillDark}" CornerRadius="22" Padding="4" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                            <Button x:Name="PART_PreviousButton" x:Uid="ms-resource:///WinUI.DFUI.Controls/Resources/CarouselPrevious" IsEnabled="{TemplateBinding CanNavigate}"
+                                                    Style="{StaticResource DfRoundButton}"
+                                                    AutomationProperties.AutomationId="PreviousFeature">
+                                                <FontIcon Glyph="&#xE76B;" FontSize="12" />
+                                            </Button>
+                                            <TextBlock Text="{TemplateBinding PositionText}" Style="{StaticResource DfNumberText}" FontSize="12"
+                                                       Foreground="{ThemeResource DfRailText}" MinWidth="44"
+                                                       TextAlignment="Center" VerticalAlignment="Center"
+                                                       AutomationProperties.AutomationId="FeaturePosition" />
+                                            <Button x:Name="PART_NextButton" x:Uid="ms-resource:///WinUI.DFUI.Controls/Resources/CarouselNext" IsEnabled="{TemplateBinding CanNavigate}"
+                                                    Style="{StaticResource DfRoundAccentButton}"
+                                                    AutomationProperties.AutomationId="NextFeature">
+                                                <FontIcon Glyph="&#xE76C;" FontSize="12" />
+                                            </Button>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Button x:Name="PART_DetailsButton" x:Uid="ms-resource:///WinUI.DFUI.Controls/Resources/CarouselDetails" IsEnabled="{TemplateBinding HasItem}"
+                                            Style="{StaticResource DfTechActionButton}" AutomationProperties.AutomationId="FeatureDetails" />
+                                </StackPanel>
+
+                                <ItemsRepeater x:Name="SegmentTrack" Margin="0,2,0,0"
+                                               ItemsSource="{Binding Segments, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <ItemsRepeater.Layout>
+                                        <StackLayout Orientation="Horizontal" Spacing="6" />
+                                    </ItemsRepeater.Layout>
+                                    <ItemsRepeater.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Width="{Binding Width}" Height="3" Background="{ThemeResource DfLine}">
+                                                <Rectangle Fill="{ThemeResource DfAccent}"
+                                                           Visibility="{Binding IsActive, Converter={StaticResource DfOptionalVisibility}}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsRepeater.ItemTemplate>
+                                </ItemsRepeater>
+                            </StackPanel>
+
+                            <!-- Media Showcase Panel -->
+                            <Grid x:Name="MediaPanel" Grid.Row="0" Grid.Column="2" MinHeight="230" Background="{ThemeResource DfPanel}">
+                                <Image x:Name="PART_Cover" Stretch="UniformToFill" AutomationProperties.AccessibilityView="Raw" />
+                                <Rectangle Width="4" HorizontalAlignment="Left" Fill="{ThemeResource DfAccent}" IsHitTestVisible="False" />
+                                <StackPanel x:Name="Fallback" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="18" Spacing="9">
+                                    <FontIcon Glyph="{Binding ActiveItem.Symbol, RelativeSource={RelativeSource TemplatedParent}, TargetNullValue=&#xE7C3;}" FontSize="36" Foreground="{ThemeResource DfAccent}" />
+                                    <TextBlock Text="{Binding ActiveItem.Id, RelativeSource={RelativeSource TemplatedParent}}" Style="{StaticResource DfNumberText}" Foreground="{ThemeResource DfRailText}" TextAlignment="Center" FontSize="20" />
+                                </StackPanel>
+                                <!-- Top-left [ REC ] HUD indicator -->
+                                <Border VerticalAlignment="Top" HorizontalAlignment="Left" Margin="14,10,0,0" Background="{ThemeResource DfMediaTag}" Padding="8,3" CornerRadius="1">
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <Ellipse Width="5" Height="5" Fill="{ThemeResource DfAccent}" VerticalAlignment="Center" />
+                                        <TextBlock Text="REC // FEED" FontFamily="{StaticResource DfNumericFont}" FontSize="10"
+                                                   CharacterSpacing="80" Foreground="{ThemeResource DfRailText}" />
+                                    </StackPanel>
+                                </Border>
+                                <!-- Bottom-right technical caption chip -->
+                                <Border VerticalAlignment="Bottom" HorizontalAlignment="Right" Background="{ThemeResource DfMediaCaption}"
+                                        BorderBrush="{ThemeResource DfAccent}" BorderThickness="2,0,0,0" Padding="11,6" Margin="12">
+                                    <TextBlock Text="{Binding ActiveItem.ImageCaption, RelativeSource={RelativeSource TemplatedParent}}" Foreground="{ThemeResource DfRailText}" Style="{StaticResource DfMetadataText}" FontSize="11" />
+                                </Border>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="controls:IndustrialLoginView">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="AutomationProperties.AutomationId" Value="IndustrialLoginView" />
+        <Setter Property="Background" Value="{ThemeResource DfCanvas}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:IndustrialLoginView">
+                    <Grid Background="{TemplateBinding Background}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="LoginModeStates">
+                                <VisualState x:Name="PasswordLogin" />
+                                <VisualState x:Name="VerificationCodeLogin">
+                                    <VisualState.Setters>
+                                        <Setter Target="PasswordFieldsPanel.Visibility" Value="Collapsed" />
+                                        <Setter Target="CodeFieldsPanel.Visibility" Value="Visible" />
+                                        <Setter Target="CodeTabIndicator.Visibility" Value="Visible" />
+                                        <Setter Target="PasswordTabIndicator.Visibility" Value="Collapsed" />
+                                        <Setter Target="PART_CodeTabButton.Foreground" Value="{ThemeResource DfInk}" />
+                                        <Setter Target="PART_CodeTabButton.FontWeight" Value="SemiBold" />
+                                        <Setter Target="PART_PasswordTabButton.Foreground" Value="{ThemeResource DfMuted}" />
+                                        <Setter Target="PART_PasswordTabButton.FontWeight" Value="Normal" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="ScanLogin">
+                                    <VisualState.Setters>
+                                        <Setter Target="PasswordFieldsPanel.Visibility" Value="Collapsed" />
+                                        <Setter Target="QrScanPanel.Visibility" Value="Visible" />
+                                        <Setter Target="TabHeaderGrid.Visibility" Value="Collapsed" />
+                                        <Setter Target="QrHeaderGrid.Visibility" Value="Visible" />
+                                        <Setter Target="SubmitActionPanel.Visibility" Value="Collapsed" />
+                                        <Setter Target="QrToggleIcon.Glyph" Value="&#xE7F4;" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="LoginLayoutStates">
+                                <VisualState x:Name="WideLogin" />
+                                <VisualState x:Name="NarrowLogin">
+                                    <VisualState.Setters>
+                                        <Setter Target="PART_HeroColumn.Width" Value="0" />
+                                        <Setter Target="HeroPanel.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="LoginHeroStates">
+                                <VisualState x:Name="DrawnHero" />
+                                <VisualState x:Name="ImageHero">
+                                    <VisualState.Setters>
+                                        <Setter Target="PART_HeroImageControl.Visibility" Value="Visible" />
+                                        <Setter Target="DarkHeroArt.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="LoginBrandStates">
+                                <VisualState x:Name="DefaultLoginBrand" />
+                                <VisualState x:Name="CustomLoginBrand">
+                                    <VisualState.Setters>
+                                        <Setter Target="DefaultBrand.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="LoginRequestStates">
+                                <VisualState x:Name="CodeReady" />
+                                <VisualState x:Name="CodeWaiting">
+                                    <VisualState.Setters>
+                                        <Setter Target="PART_SendCodeButton.IsEnabled" Value="False" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="LoginSubmissionStates">
+                                <VisualState x:Name="LoginReady" />
+                                <VisualState x:Name="LoginSubmitting">
+                                    <VisualState.Setters>
+                                        <Setter Target="PART_SubmitButton.IsEnabled" Value="False" />
+                                        <Setter Target="PART_SimulateScanButton.IsEnabled" Value="False" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="LoginSampleStates">
+                                <VisualState x:Name="ScanDemoHidden" />
+                                <VisualState x:Name="ScanDemoAvailable">
+                                    <VisualState.Setters>
+                                        <Setter Target="PART_SimulateScanButton.Visibility" Value="Visible" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="AccountFocusStates">
+                                <VisualState x:Name="AccountUnfocused" />
+                                <VisualState x:Name="AccountFocused">
+                                    <VisualState.Setters>
+                                        <Setter Target="AccountFieldBorder.BorderBrush" Value="{ThemeResource DfInk}" />
+                                        <Setter Target="AccountFieldIcon.Foreground" Value="{ThemeResource DfInk}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="PasswordFocusStates">
+                                <VisualState x:Name="PasswordUnfocused" />
+                                <VisualState x:Name="PasswordFocused">
+                                    <VisualState.Setters>
+                                        <Setter Target="PasswordFieldBorder.BorderBrush" Value="{ThemeResource DfInk}" />
+                                        <Setter Target="PasswordFieldIcon.Foreground" Value="{ThemeResource DfInk}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="CodeAccountFocusStates">
+                                <VisualState x:Name="CodeAccountUnfocused" />
+                                <VisualState x:Name="CodeAccountFocused">
+                                    <VisualState.Setters>
+                                        <Setter Target="CodeAccountBorder.BorderBrush" Value="{ThemeResource DfInk}" />
+                                        <Setter Target="CodeAccountIcon.Foreground" Value="{ThemeResource DfInk}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="CodeInputFocusStates">
+                                <VisualState x:Name="CodeInputUnfocused" />
+                                <VisualState x:Name="CodeInputFocused">
+                                    <VisualState.Setters>
+                                        <Setter Target="CodeInputBorder.BorderBrush" Value="{ThemeResource DfInk}" />
+                                        <Setter Target="CodeFieldIcon.Foreground" Value="{ThemeResource DfInk}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition x:Name="PART_HeroColumn" Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Left 50% Architectural Hero Panel -->
+                        <Grid x:Name="HeroPanel" Grid.Column="0" Background="{ThemeResource DfCanvas}">
+                            <!-- Subtle architectural grid overlay -->
+                            <Grid Opacity="0.35" IsHitTestVisible="False">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*" /><RowDefinition Height="*" /><RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <Rectangle Grid.Column="0" Grid.RowSpan="3" HorizontalAlignment="Right" Width="1" Fill="{ThemeResource DfLine}" />
+                                <Rectangle Grid.Column="1" Grid.RowSpan="3" HorizontalAlignment="Right" Width="1" Fill="{ThemeResource DfLine}" />
+                                <Rectangle Grid.Row="0" Grid.ColumnSpan="3" VerticalAlignment="Bottom" Height="1" Fill="{ThemeResource DfLine}" />
+                                <Rectangle Grid.Row="1" Grid.ColumnSpan="3" VerticalAlignment="Bottom" Height="1" Fill="{ThemeResource DfLine}" />
+                            </Grid>
+
+                            <!-- Light-mode Hero Artwork -->
+                            <Image x:Name="PART_HeroImageControl" Visibility="Collapsed" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   AutomationProperties.AccessibilityView="Raw" />
+
+                            <!-- Dark-mode architectural low-poly geometric vector backdrop (no harsh white box in Dark mode) -->
+                            <Grid x:Name="DarkHeroArt" IsHitTestVisible="False">
+                                <Viewbox Stretch="Uniform" Margin="32,48">
+                                    <Canvas Width="420" Height="560">
+                                        <Polygon Points="64,485 182,250 232,295" Fill="{ThemeResource DfLoginFacetA}" Stroke="{ThemeResource DfLoginEdgeA}" StrokeThickness="1" />
+                                        <Polygon Points="182,250 368,62 292,235" Fill="{ThemeResource DfLoginFacetB}" Stroke="{ThemeResource DfLoginEdgeB}" StrokeThickness="1" />
+                                        <Polygon Points="182,250 292,235 232,295" Fill="{ThemeResource DfLoginFacetC}" Stroke="{ThemeResource DfLoginEdgeC}" StrokeThickness="1" />
+                                        <Polygon Points="292,235 385,126 322,265" Fill="{ThemeResource DfLoginFacetD}" Stroke="{ThemeResource DfLoginEdgeD}" StrokeThickness="1" />
+                                        <Polygon Points="232,295 322,265 266,356" Fill="{ThemeResource DfLoginFacetE}" Stroke="{ThemeResource DfLoginEdgeE}" StrokeThickness="1" />
+                                        <Polygon Points="110,415 182,250 156,372" Fill="{ThemeResource DfLoginFacetF}" Stroke="{ThemeResource DfLoginEdgeF}" StrokeThickness="1" />
+                                        <Polygon Points="64,485 156,372 232,295" Fill="{ThemeResource DfLoginFacetG}" Stroke="{ThemeResource DfLoginEdgeG}" StrokeThickness="1" />
+                                        <Line X1="64" Y1="485" X2="368" Y2="62" Stroke="{ThemeResource DfAccent}" StrokeThickness="1.5" Opacity="0.7" />
+                                        <Ellipse Canvas.Left="178" Canvas.Top="246" Width="8" Height="8" Fill="{ThemeResource DfAccent}" />
+                                        <Rectangle Canvas.Left="58" Canvas.Top="480" Width="10" Height="10" Stroke="{ThemeResource DfLoginEdgeMark}" StrokeThickness="1" />
+                                    </Canvas>
+                                </Viewbox>
+                            </Grid>
+
+                            <!-- Soft vertical right-edge shadow separating Hero from Form Panel -->
+                            <Border HorizontalAlignment="Right" Width="22" IsHitTestVisible="False"
+                                    Background="{ThemeResource DfLoginHeroShadow}" />
+
+                            <!-- Bottom-left copyright / station tag -->
+                            <TextBlock x:Name="HeroFooterLabel" Text="{TemplateBinding HeroFooterText}"
+                                       Style="{StaticResource DfMicroTechText}" FontSize="11" CharacterSpacing="20"
+                                       HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="44,0,24,28" />
+                        </Grid>
+
+                        <!-- Right 50% 3x3 Architectural Hairline Grid Login Panel -->
+                        <Grid x:Name="FormPanel" Grid.Column="1" Background="{ThemeResource DfSurface}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition x:Name="LeftSpacerCol" Width="*" MinWidth="16" />
+                                <ColumnDefinition x:Name="PART_CenterCardCol" Width="468" />
+                                <ColumnDefinition x:Name="RightSpacerCol" Width="*" MinWidth="16" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="156" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="96" />
+                            </Grid.RowDefinitions>
+
+                            <!-- 3x3 Full-Bleed Architectural 1px Hairline Dividers -->
+                            <Rectangle Grid.Row="0" Grid.ColumnSpan="3" VerticalAlignment="Bottom" Height="1" Fill="{ThemeResource DfLine}" IsHitTestVisible="False" />
+                            <Rectangle Grid.Row="2" Grid.ColumnSpan="3" VerticalAlignment="Top" Height="1" Fill="{ThemeResource DfLine}" IsHitTestVisible="False" />
+                            <Rectangle Grid.Column="0" Grid.RowSpan="3" HorizontalAlignment="Right" Width="1" Fill="{ThemeResource DfLine}" IsHitTestVisible="False" />
+                            <Rectangle Grid.Column="2" Grid.RowSpan="3" HorizontalAlignment="Left" Width="1" Fill="{ThemeResource DfLine}" IsHitTestVisible="False" />
+
+                            <!-- Diagonal footer dividers -->
+                            <Path Grid.Row="2" Grid.Column="0" Data="M 0,1 L 1,0" Stretch="Fill"
+                                  Stroke="{ThemeResource DfLine}" StrokeThickness="1" IsHitTestVisible="False" />
+                            <Path Grid.Row="2" Grid.Column="2" Data="M 0,1 L 1,0" Stretch="Fill"
+                                  Stroke="{ThemeResource DfLine}" StrokeThickness="1" IsHitTestVisible="False" />
+
+                            <!-- Row 0, Col 1: Brand Header -->
+                            <Grid Grid.Row="0" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Grid>
+                                    <ContentPresenter Content="{TemplateBinding BrandContent}" />
+                                    <StackPanel x:Name="DefaultBrand" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+                                        <Border Width="52" Height="52" Background="{ThemeResource DfActionTileBg}" CornerRadius="1">
+                                            <Grid>
+                                                <Rectangle Height="3" VerticalAlignment="Top" Fill="{ThemeResource DfAccent}" />
+                                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="-2" Margin="0,2,0,0">
+                                                    <TextBlock Text="DF" FontFamily="{StaticResource DfNumericFont}" FontSize="18" FontWeight="Bold"
+                                                               Foreground="{ThemeResource DfActionTileFg}" HorizontalAlignment="Center" />
+                                                    <TextBlock Text="UI" FontFamily="{StaticResource DfNumericFont}" FontSize="11" FontWeight="Bold"
+                                                               CharacterSpacing="160" Foreground="{ThemeResource DfAccent}" HorizontalAlignment="Center" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                                            <TextBlock x:Name="BrandTitleText" Text="{TemplateBinding BrandTitle}" FontFamily="{ThemeResource DfUiFont}"
+                                                       FontSize="26" FontWeight="Bold" CharacterSpacing="-16"
+                                                       Foreground="{ThemeResource DfInk}" />
+                                            <TextBlock x:Name="BrandSubtitleText" Text="{TemplateBinding BrandSubtitle}"
+                                                       FontFamily="{StaticResource DfNumericFont}" FontSize="11" FontWeight="SemiBold"
+                                                       CharacterSpacing="140" Foreground="{ThemeResource DfQuiet}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Grid>
+                            </Grid>
+
+                            <!-- Row 1, Col 1: Main Login Form Cell -->
+                            <Grid Grid.Row="1" Grid.Column="1">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="66" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+
+                                <!-- Cell Header Bar: 45° Cut-Corner QR Toggle + Mode Tabs -->
+                                <Grid Grid.Row="0" BorderBrush="{ThemeResource DfLine}" BorderThickness="0,0,0,1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="66" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Top-Left 66x66 45° Diagonal Cut-Corner Mode Toggle -->
+                                    <Button x:Name="PART_QrModeToggle" x:Uid="ms-resource:///WinUI.DFUI.Controls/Resources/LoginQrToggle" Grid.Column="0" Padding="0"
+                                            Width="66" Height="66" Background="Transparent" BorderThickness="0" CornerRadius="0"
+                                            AutomationProperties.AutomationId="LoginQrToggle">
+                                        <Grid Width="66" Height="66">
+                                            <!-- 45° diagonal slash dividing corner -->
+                                            <Path Data="M 0,66 L 66,0" Stroke="{ThemeResource DfLine}" StrokeThickness="1" IsHitTestVisible="False" />
+                                            <FontIcon x:Name="QrToggleIcon" Glyph="&#xED14;" FontSize="22"
+                                                      Foreground="{ThemeResource DfQuiet}" HorizontalAlignment="Left" VerticalAlignment="Top"
+                                                      Margin="11,11,0,0" />
+                                        </Grid>
+                                    </Button>
+
+                                    <!-- Mode Tabs (Code / Password) -->
+                                    <Grid x:Name="TabHeaderGrid" Grid.Column="1" Margin="0,0,28,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid Grid.Column="0">
+                                            <Button x:Name="PART_CodeTabButton" x:Uid="ms-resource:///WinUI.DFUI.Controls/Resources/LoginCodeTab" Foreground="{ThemeResource DfMuted}"
+                                                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent"
+                                                    BorderThickness="0" CornerRadius="0" FontFamily="{ThemeResource DfUiFont}" FontSize="15"
+                                                    AutomationProperties.AutomationId="LoginTabCode" />
+                                            <Rectangle x:Name="CodeTabIndicator" Height="2" Width="96" VerticalAlignment="Bottom"
+                                                       HorizontalAlignment="Center" Fill="{ThemeResource DfAccent}" Visibility="Collapsed" />
+                                        </Grid>
+                                        <Grid Grid.Column="1">
+                                            <Button x:Name="PART_PasswordTabButton" x:Uid="ms-resource:///WinUI.DFUI.Controls/Resources/LoginPasswordTab" Foreground="{ThemeResource DfInk}" FontWeight="SemiBold"
+                                                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent"
+                                                    BorderThickness="0" CornerRadius="0" FontFamily="{ThemeResource DfUiFont}" FontSize="15"
+                                                    AutomationProperties.AutomationId="LoginTabPassword" />
+                                            <Rectangle x:Name="PasswordTabIndicator" Height="2" Width="96" VerticalAlignment="Bottom"
+                                                       HorizontalAlignment="Center" Fill="{ThemeResource DfAccent}" />
+                                        </Grid>
+                                    </Grid>
+
+                                    <!-- QR Mode Header with dark speech-bubble badge -->
+                                    <Grid x:Name="QrHeaderGrid" Grid.Column="1" Visibility="Collapsed">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="6,0,0,0">
+                                            <Border Background="{ThemeResource DfCharcoal}" CornerRadius="2" Padding="10,4">
+                                                <TextBlock x:Uid="ms-resource:///WinUI.DFUI.Controls/Resources/LoginPasswordMode" FontFamily="{ThemeResource DfUiFont}" FontSize="11"
+                                                           Foreground="{ThemeResource DfLoginBadgeInk}" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock x:Uid="ms-resource:///WinUI.DFUI.Controls/Resources/LoginQrHeading" FontFamily="{ThemeResource DfUiFont}" FontSize="16" FontWeight="SemiBold"
+                                                   Foreground="{ThemeResource DfInk}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   Margin="0,0,38,0" AutomationProperties.AutomationId="LoginQrHeading" />
+                                    </Grid>
+                                </Grid>
+
+                                <!-- Form Body -->
+                                <ScrollViewer Grid.Row="1" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled"
+                                              VerticalScrollBarVisibility="Auto">
+                                    <StackPanel Margin="34,26,34,22" MaxWidth="400" HorizontalAlignment="Stretch" Spacing="16">
+                                        <!-- Lock Banner (shown when locking an active session) -->
+                                        <Border x:Name="LockBanner" Visibility="{Binding LockNotice, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DfOptionalVisibility}}" Background="{ThemeResource DfSubtleSurface}"
+                                                BorderBrush="{ThemeResource DfAccent}" BorderThickness="3,0,0,0" Padding="12,8">
+                                            <TextBlock x:Name="LockBannerText" Text="{TemplateBinding LockNotice}" Style="{StaticResource DfSecondaryText}" FontSize="12" />
+                                        </Border>
+
+                                        <!-- Password Login Fields -->
+                                        <StackPanel x:Name="PasswordFieldsPanel" Spacing="16">
+                                            <Border x:Name="AccountFieldBorder" Height="50" Background="{ThemeResource DfSubtleSurface}"
+                                                    BorderBrush="Transparent" BorderThickness="0,0,0,2" CornerRadius="0">
+                                                <Grid ColumnSpacing="10" Padding="14,0,10,0">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <FontIcon x:Name="AccountFieldIcon" Glyph="&#xE77B;" FontSize="16"
+                                                              Foreground="{ThemeResource DfMuted}" VerticalAlignment="Center" />
+                                                    <TextBox x:Name="PART_AccountBox" x:Uid="ms-resource:///WinUI.DFUI.Controls/Resources/LoginAccount" Grid.Column="1"
+                                                             Background="Transparent" BorderThickness="0" VerticalAlignment="Center"
+                                                             FontFamily="{ThemeResource DfUiFont}" FontSize="14"
+                                                             AutomationProperties.AutomationId="LoginAccountBox" />
+                                                </Grid>
+                                            </Border>
+
+                                            <Border x:Name="PasswordFieldBorder" Height="50" Background="{ThemeResource DfSubtleSurface}"
+                                                    BorderBrush="Transparent" BorderThickness="0,0,0,2" CornerRadius="0">
+                                                <Grid ColumnSpacing="10" Padding="14,0,10,0">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <FontIcon x:Name="PasswordFieldIcon" Glyph="&#xE72E;" FontSize="16"
+                                                              Foreground="{ThemeResource DfMuted}" VerticalAlignment="Center" />
+                                                    <PasswordBox x:Name="PART_PasswordBox" x:Uid="ms-resource:///WinUI.DFUI.Controls/Resources/LoginPassword" Grid.Column="1"
+                                                                 Background="Transparent" BorderThickness="0" VerticalAlignment="Center"
+                                                                 FontFamily="{ThemeResource DfUiFont}" FontSize="14"
+                                                                 PasswordRevealMode="Peek"
+                                                                 AutomationProperties.AutomationId="LoginPasswordBox" />
+                                                </Grid>
+                                            </Border>
+                                        </StackPanel>
+
+                                        <!-- Verification Code Login Fields -->
+                                        <StackPanel x:Name="CodeFieldsPanel" Spacing="16" Visibility="Collapsed">
+                                            <Border x:Name="CodeAccountBorder" Height="50" Background="{ThemeResource DfSubtleSurface}"
+                                                    BorderBrush="Transparent" BorderThickness="0,0,0,2" CornerRadius="0">
+                                                <Grid ColumnSpacing="10" Padding="14,0,10,0">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <FontIcon x:Name="CodeAccountIcon" Glyph="&#xE77B;" FontSize="16"
+                                                              Foreground="{ThemeResource DfMuted}" VerticalAlignment="Center" />
+                                                    <TextBox x:Name="PART_CodeAccountBox" x:Uid="ms-resource:///WinUI.DFUI.Controls/Resources/LoginCodeAccount" Grid.Column="1"
+                                                             Background="Transparent" BorderThickness="0" VerticalAlignment="Center"
+                                                             FontFamily="{ThemeResource DfUiFont}" FontSize="14"
+                                                             AutomationProperties.AutomationId="LoginCodeAccountBox" />
+                                                </Grid>
+                                            </Border>
+
+                                            <Border x:Name="CodeInputBorder" Height="50" Background="{ThemeResource DfSubtleSurface}"
+                                                    BorderBrush="Transparent" BorderThickness="0,0,0,2" CornerRadius="0">
+                                                <Grid ColumnSpacing="8" Padding="14,0,8,0">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <FontIcon x:Name="CodeFieldIcon" Glyph="&#xE72E;" FontSize="16"
+                                                              Foreground="{ThemeResource DfMuted}" VerticalAlignment="Center" />
+                                                    <TextBox x:Name="PART_VerifyCodeBox" x:Uid="ms-resource:///WinUI.DFUI.Controls/Resources/LoginCode" Grid.Column="1"
+                                                             Background="Transparent" BorderThickness="0" VerticalAlignment="Center"
+                                                             FontFamily="{StaticResource DfNumericFont}" FontSize="14"
+                                                             AutomationProperties.AutomationId="LoginCodeBox" />
+                                                    <Rectangle Grid.Column="2" Width="1" Height="22" Fill="{ThemeResource DfLineStrong}" VerticalAlignment="Center" />
+                                                    <Button x:Name="PART_SendCodeButton" Grid.Column="3" Content="{TemplateBinding CodeRequestText}"
+                                                            Background="Transparent" BorderThickness="0" Padding="10,6"
+                                                            FontFamily="{ThemeResource DfUiFont}" FontSize="13" FontWeight="SemiBold"
+                                                            Foreground="{ThemeResource DfInk}"
+                                                            AutomationProperties.AutomationId="LoginSendCodeButton" />
+                                                </Grid>
+                                            </Border>
+
+                                            <TextBlock x:Name="CodeHintText" Text="{TemplateBinding CodeHint}" Style="{StaticResource DfMicroTechText}" FontSize="11"
+                                                       Visibility="{Binding CodeHint, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DfOptionalVisibility}}" AutomationProperties.AutomationId="LoginCodeHint" />
+                                        </StackPanel>
+
+                                        <!-- QR / Badge Scan Panel -->
+                                        <StackPanel x:Name="QrScanPanel" Spacing="16" HorizontalAlignment="Center" Visibility="Collapsed" Margin="0,6,0,0">
+                                            <!-- Framed crisp vector QR code matrix -->
+                                            <Border Width="188" Height="188" Background="{ThemeResource DfLoginCardPaper}" BorderBrush="{ThemeResource DfLineStrong}"
+                                                    BorderThickness="1" CornerRadius="4" Padding="14" HorizontalAlignment="Center">
+                                                <Viewbox Stretch="Uniform">
+                                                    <Canvas Width="21" Height="21">
+                                                        <!-- Finder pattern TL -->
+                                                        <Rectangle Canvas.Left="0" Canvas.Top="0" Width="7" Height="7" Fill="{ThemeResource DfLoginCardInk}" />
+                                                        <Rectangle Canvas.Left="1" Canvas.Top="1" Width="5" Height="5" Fill="{ThemeResource DfLoginCardPaper}" />
+                                                        <Rectangle Canvas.Left="2" Canvas.Top="2" Width="3" Height="3" Fill="{ThemeResource DfLoginCardInk}" />
+                                                        <!-- Finder pattern TR -->
+                                                        <Rectangle Canvas.Left="14" Canvas.Top="0" Width="7" Height="7" Fill="{ThemeResource DfLoginCardInk}" />
+                                                        <Rectangle Canvas.Left="15" Canvas.Top="1" Width="5" Height="5" Fill="{ThemeResource DfLoginCardPaper}" />
+                                                        <Rectangle Canvas.Left="16" Canvas.Top="2" Width="3" Height="3" Fill="{ThemeResource DfLoginCardInk}" />
+                                                        <!-- Finder pattern BL -->
+                                                        <Rectangle Canvas.Left="0" Canvas.Top="14" Width="7" Height="7" Fill="{ThemeResource DfLoginCardInk}" />
+                                                        <Rectangle Canvas.Left="1" Canvas.Top="15" Width="5" Height="5" Fill="{ThemeResource DfLoginCardPaper}" />
+                                                        <Rectangle Canvas.Left="2" Canvas.Top="16" Width="3" Height="3" Fill="{ThemeResource DfLoginCardInk}" />
+                                                        <!-- Deterministic industrial QR payload modules -->
+                                                        <Rectangle Canvas.Left="9" Canvas.Top="1" Width="2" Height="2" Fill="{ThemeResource DfLoginCardInk}" />
+                                                        <Rectangle Canvas.Left="11" Canvas.Top="3" Width="2" Height="2" Fill="{ThemeResource DfLoginCardInk}" />
+                                                        <Rectangle Canvas.Left="8" Canvas.Top="5" Width="3" Height="2" Fill="{ThemeResource DfLoginCardInk}" />
+                                                        <Rectangle Canvas.Left="1" Canvas.Top="9" Width="3" Height="2" Fill="{ThemeResource DfLoginCardInk}" />
+                                                        <Rectangle Canvas.Left="5" Canvas.Top="8" Width="2" Height="4" Fill="{ThemeResource DfLoginCardInk}" />
+                                                        <Rectangle Canvas.Left="9" Canvas.Top="9" Width="3" Height="3" Fill="{ThemeResource DfLoginCardInk}" />
+                                                        <Rectangle Canvas.Left="14" Canvas.Top="9" Width="2" Height="3" Fill="{ThemeResource DfLoginCardInk}" />
+                                                        <Rectangle Canvas.Left="18" Canvas.Top="9" Width="3" Height="2" Fill="{ThemeResource DfLoginCardInk}" />
+                                                        <Rectangle Canvas.Left="8" Canvas.Top="14" Width="2" Height="3" Fill="{ThemeResource DfLoginCardInk}" />
+                                                        <Rectangle Canvas.Left="11" Canvas.Top="13" Width="4" Height="2" Fill="{ThemeResource DfLoginCardInk}" />
+                                                        <Rectangle Canvas.Left="16" Canvas.Top="14" Width="3" Height="3" Fill="{ThemeResource DfLoginCardInk}" />
+                                                        <Rectangle Canvas.Left="10" Canvas.Top="17" Width="3" Height="4" Fill="{ThemeResource DfLoginCardInk}" />
+                                                        <Rectangle Canvas.Left="14" Canvas.Top="18" Width="2" Height="3" Fill="{ThemeResource DfLoginCardInk}" />
+                                                        <Rectangle Canvas.Left="18" Canvas.Top="18" Width="3" Height="3" Fill="{ThemeResource DfLoginCardInk}" />
+                                                    </Canvas>
+                                                </Viewbox>
+                                            </Border>
+
+                                            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <TextBlock x:Uid="ms-resource:///WinUI.DFUI.Controls/Resources/LoginScanDevices" Style="{StaticResource DfSecondaryText}" FontSize="12" VerticalAlignment="Center" />
+                                                <Border Background="{ThemeResource DfSubtleSurface}" BorderBrush="{ThemeResource DfLine}" BorderThickness="1" CornerRadius="2" Padding="7,3">
+                                                    <TextBlock x:Uid="ms-resource:///WinUI.DFUI.Controls/Resources/LoginMesTerminal" Style="{StaticResource DfMicroTechText}" Foreground="{ThemeResource DfInk}" />
+                                                </Border>
+                                                <Border Background="{ThemeResource DfSubtleSurface}" BorderBrush="{ThemeResource DfLine}" BorderThickness="1" CornerRadius="2" Padding="7,3">
+                                                    <TextBlock x:Uid="ms-resource:///WinUI.DFUI.Controls/Resources/LoginLinePda" Style="{StaticResource DfMicroTechText}" Foreground="{ThemeResource DfInk}" />
+                                                </Border>
+                                                <Border Background="{ThemeResource DfSubtleSurface}" BorderBrush="{ThemeResource DfLine}" BorderThickness="1" CornerRadius="2" Padding="7,3">
+                                                    <TextBlock x:Uid="ms-resource:///WinUI.DFUI.Controls/Resources/LoginNfcBadge" Style="{StaticResource DfMicroTechText}" Foreground="{ThemeResource DfInk}" />
+                                                </Border>
+                                            </StackPanel>
+
+                                            <Button x:Name="PART_SimulateScanButton" x:Uid="ms-resource:///WinUI.DFUI.Controls/Resources/LoginSimulateScan" Visibility="Collapsed"
+                                                    Style="{StaticResource DfTechActionButton}" HorizontalAlignment="Center"
+                                                    AutomationProperties.AutomationId="LoginSimulateScanButton" />
+                                            <TextBlock Text="{TemplateBinding ErrorMessage}" Style="{ThemeResource DfBody}" FontSize="13"
+                                                       Foreground="{ThemeResource DfFault}" TextAlignment="Center"
+                                                       Visibility="{Binding ErrorMessage, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DfOptionalVisibility}}"
+                                                       AutomationProperties.AutomationId="LoginScanErrorText" />
+                                        </StackPanel>
+
+                                        <!-- Agreement Checkbox + Submit Button (Code & Password modes) -->
+                                        <StackPanel x:Name="SubmitActionPanel" Spacing="16">
+                                            <CheckBox x:Name="PART_AgreementCheck" MinWidth="0" Padding="8,0,0,0"
+                                                      AutomationProperties.AutomationId="LoginAgreementCheck"
+                                                      AutomationProperties.Name="{Binding AgreementText, RelativeSource={RelativeSource TemplatedParent}}">
+                                                <TextBlock x:Name="AgreementLabel" Style="{StaticResource DfSecondaryText}" FontSize="12" LineHeight="18"
+                                                           Text="{TemplateBinding AgreementText}" TextWrapping="Wrap" />
+                                            </CheckBox>
+
+                                            <TextBlock x:Name="ErrorLabel" Text="{TemplateBinding ErrorMessage}" Style="{StaticResource DfBody}" FontSize="13"
+                                                       Foreground="{ThemeResource DfFault}" Visibility="{Binding ErrorMessage, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DfOptionalVisibility}}"
+                                                       AutomationProperties.AutomationId="LoginErrorText" />
+
+                                            <Button x:Name="PART_SubmitButton" Content="{TemplateBinding SubmitText}"
+                                                    Style="{StaticResource DfLoginSubmitButton}"
+                                                    AutomationProperties.AutomationId="LoginSubmitButton" />
+                                        </StackPanel>
+
+                                        <!-- Optional Demo Quick-Fill / Extra Actions Slot -->
+                                        <ContentPresenter Content="{TemplateBinding ExtraActions}" />
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </Grid>
+
+                            <!-- Row 2, Col 1: Two-Line Architectural Footer -->
+                            <StackPanel Grid.Row="2" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="6">
+                                <TextBlock x:Name="SupportLabel" Text="{TemplateBinding SupportText}" Style="{StaticResource DfSecondaryText}"
+                                           FontSize="12" HorizontalAlignment="Center" />
+                                <TextBlock x:Name="FormFooterLabel" Text="{TemplateBinding FormFooterText}"
+                                           Style="{StaticResource DfMicroTechText}" FontSize="10" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

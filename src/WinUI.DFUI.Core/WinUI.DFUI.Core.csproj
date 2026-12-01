@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Version>$(DfuiPackageVersion)</Version>
+    <RootNamespace>WinUI.DFUI</RootNamespace>
+    <Authors>WinUI默认UI</Authors>
+    <Description>WinUI 3 Generic Host lifecycle, dispatch, authentication, theme and JSON preferences for industrial desktop applications.</Description>
+    <PackageTags>WinUI3;industrial;automation;IHost;GenericHost</PackageTags>
+    <PackageReadmeFile>PACKAGE.md</PackageReadmeFile>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <InternalsVisibleTo Include="WinUI.DFUI.Controls" />
+    <InternalsVisibleTo Include="WinUI.DFUI.Storage.Sqlite" />
+    <EmbeddedResource Include="Strings\en-US\Resources.resw" LogicalName="Dfui.Strings.en-US.resw" />
+    <EmbeddedResource Include="Strings\zh-CN\Resources.resw" LogicalName="Dfui.Strings.zh-CN.resw" />
+    <None Update="PACKAGE.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+  <Import Project="NormalizeFrameChecksum.targets" />
+</Project>

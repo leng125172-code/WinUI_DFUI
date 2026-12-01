@@ -1,0 +1,278 @@
+#nullable enable
+~WinUI.DFUI.Controls.WinUI_DFUI_Controls_XamlTypeInfo.XamlMetaDataProvider.GetXamlType(string fullName) -> Microsoft.UI.Xaml.Markup.IXamlType
+~WinUI.DFUI.Controls.WinUI_DFUI_Controls_XamlTypeInfo.XamlMetaDataProvider.GetXamlType(System.Type type) -> Microsoft.UI.Xaml.Markup.IXamlType
+~WinUI.DFUI.Controls.WinUI_DFUI_Controls_XamlTypeInfo.XamlMetaDataProvider.GetXmlnsDefinitions() -> Microsoft.UI.Xaml.Markup.XmlnsDefinition[]
+override WinUI.DFUI.Controls.FeatureCarousel.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.FeatureCarousel.OnKeyDown(Microsoft.UI.Xaml.Input.KeyRoutedEventArgs! args) -> void
+override WinUI.DFUI.Controls.FeatureItem.Equals(object? obj) -> bool
+override WinUI.DFUI.Controls.FeatureItem.GetHashCode() -> int
+override WinUI.DFUI.Controls.FeatureItem.ToString() -> string!
+override WinUI.DFUI.Controls.IndustrialLoginView.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialMetricCard.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialNavigationRail.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialNavigationRailItem.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialStatusBadge.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialStatusBadge.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+override WinUI.DFUI.Controls.StartupOverlay.OnApplyTemplate() -> void
+static readonly WinUI.DFUI.Controls.Access.IsAuthorizedProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.Access.RequiredPermissionProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.Access.RequiredRoleProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.Access.UnauthorizedModeProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.FeatureCarousel.ActiveItemProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.FeatureCarousel.CanNavigateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.FeatureCarousel.DisplayTitleProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.FeatureCarousel.HasItemProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.FeatureCarousel.ItemsSourceProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.FeatureCarousel.PositionTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.FeatureCarousel.RibbonLabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialLoginView.AgreementRequiredMessageProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialLoginView.AgreementTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialLoginView.BrandContentProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialLoginView.BrandSubtitleProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialLoginView.BrandTitleProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialLoginView.CodeHintProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialLoginView.CodeRequestTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialLoginView.ErrorMessageProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialLoginView.ExtraActionsProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialLoginView.FormFooterTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialLoginView.HeroFooterTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialLoginView.HeroImageSourceProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialLoginView.LockNoticeProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialLoginView.LoginModeProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialLoginView.SubmitTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialLoginView.SupportTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialLoginView.VerificationSecondsRemainingProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialMetricCard.IndexTagProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialMetricCard.ShowAccentProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialMetricCard.StatusProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialMetricCard.SubtitleProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialMetricCard.TitleProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialMetricCard.UnitProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialMetricCard.ValueAutomationIdProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialMetricCard.ValueProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialNavigationRail.ActionTileProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialNavigationRail.BrandProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialNavigationRail.CompactWidthProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialNavigationRail.ExpandedWidthProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialNavigationRail.FooterProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialNavigationRail.IsExpandedProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialNavigationRail.IsPinnedProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialNavigationRail.ItemsProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialNavigationRail.MainContentProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialNavigationRail.SelectedItemProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialNavigationRail.SelectedItemStatusTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialNavigationRailItem.GlyphProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialNavigationRailItem.IconDataProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialNavigationRailItem.LabelAutomationIdProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialNavigationRailItem.RouteKeyProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialSectionHeader.ActionsProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialSectionHeader.CodeProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialSectionHeader.EyebrowProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialSectionHeader.ShowCalibrationMarksProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialSectionHeader.SubtitleProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialSectionHeader.TitleAutomationIdProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialSectionHeader.TitleProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialStatusBadge.LabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.IndustrialStatusBadge.StatusProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.StartupOverlay.BrandContentProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.StartupOverlay.ErrorMessageProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.StartupOverlay.HeadingProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.StartupOverlay.ProgressProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.StartupOverlay.SloganProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.StartupOverlay.StatusProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static WinUI.DFUI.Controls.Access.GetIsAuthorized(Microsoft.UI.Xaml.DependencyObject! element) -> bool
+static WinUI.DFUI.Controls.Access.GetRequiredPermission(Microsoft.UI.Xaml.DependencyObject! element) -> string?
+static WinUI.DFUI.Controls.Access.GetRequiredRole(Microsoft.UI.Xaml.DependencyObject! element) -> WinUI.DFUI.Security.DfuiRole
+static WinUI.DFUI.Controls.Access.GetUnauthorizedMode(Microsoft.UI.Xaml.DependencyObject! element) -> WinUI.DFUI.Controls.DfuiUnauthorizedMode
+static WinUI.DFUI.Controls.Access.SetRequiredPermission(Microsoft.UI.Xaml.DependencyObject! element, string? value) -> void
+static WinUI.DFUI.Controls.Access.SetRequiredRole(Microsoft.UI.Xaml.DependencyObject! element, WinUI.DFUI.Security.DfuiRole value) -> void
+static WinUI.DFUI.Controls.Access.SetUnauthorizedMode(Microsoft.UI.Xaml.DependencyObject! element, WinUI.DFUI.Controls.DfuiUnauthorizedMode value) -> void
+static WinUI.DFUI.Controls.DfuiControlsRegistration.AddDfuiControls(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static WinUI.DFUI.Controls.FeatureItem.operator !=(WinUI.DFUI.Controls.FeatureItem? left, WinUI.DFUI.Controls.FeatureItem? right) -> bool
+static WinUI.DFUI.Controls.FeatureItem.operator ==(WinUI.DFUI.Controls.FeatureItem? left, WinUI.DFUI.Controls.FeatureItem? right) -> bool
+WinUI.DFUI.Controls.Access
+WinUI.DFUI.Controls.DfuiControlsRegistration
+WinUI.DFUI.Controls.DfuiUnauthorizedMode
+WinUI.DFUI.Controls.DfuiUnauthorizedMode.Collapse = 1 -> WinUI.DFUI.Controls.DfuiUnauthorizedMode
+WinUI.DFUI.Controls.DfuiUnauthorizedMode.Disable = 0 -> WinUI.DFUI.Controls.DfuiUnauthorizedMode
+WinUI.DFUI.Controls.FeatureCarousel
+WinUI.DFUI.Controls.FeatureCarousel.ActiveItem.get -> WinUI.DFUI.Controls.FeatureItem?
+WinUI.DFUI.Controls.FeatureCarousel.CanNavigate.get -> bool
+WinUI.DFUI.Controls.FeatureCarousel.DisplayTitle.get -> string!
+WinUI.DFUI.Controls.FeatureCarousel.FeatureCarousel() -> void
+WinUI.DFUI.Controls.FeatureCarousel.HasItem.get -> bool
+WinUI.DFUI.Controls.FeatureCarousel.ItemInvoked -> System.EventHandler<WinUI.DFUI.Controls.FeatureItem!>?
+WinUI.DFUI.Controls.FeatureCarousel.ItemsSource.get -> System.Collections.Generic.IEnumerable<WinUI.DFUI.Controls.FeatureItem!>?
+WinUI.DFUI.Controls.FeatureCarousel.ItemsSource.set -> void
+WinUI.DFUI.Controls.FeatureCarousel.PositionText.get -> string!
+WinUI.DFUI.Controls.FeatureCarousel.RibbonLabel.get -> string!
+WinUI.DFUI.Controls.FeatureCarousel.RibbonLabel.set -> void
+WinUI.DFUI.Controls.FeatureCarousel.Segments.get -> System.Collections.ObjectModel.ReadOnlyObservableCollection<WinUI.DFUI.Controls.FeatureCarouselSegment!>!
+WinUI.DFUI.Controls.FeatureCarousel.SetItems(System.Collections.Generic.IEnumerable<WinUI.DFUI.Controls.FeatureItem!>! items) -> void
+WinUI.DFUI.Controls.FeatureCarouselSegment
+WinUI.DFUI.Controls.FeatureCarouselSegment.FeatureCarouselSegment() -> void
+WinUI.DFUI.Controls.FeatureCarouselSegment.IsActive.get -> bool
+WinUI.DFUI.Controls.FeatureCarouselSegment.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler?
+WinUI.DFUI.Controls.FeatureCarouselSegment.Width.get -> double
+WinUI.DFUI.Controls.FeatureItem
+WinUI.DFUI.Controls.FeatureItem.<Clone>$() -> WinUI.DFUI.Controls.FeatureItem!
+WinUI.DFUI.Controls.FeatureItem.Deconstruct(out string! Id, out string! Title, out string! Metadata, out string! Summary, out System.Uri? Image, out string! ImageCaption, out string! Symbol) -> void
+WinUI.DFUI.Controls.FeatureItem.Equals(WinUI.DFUI.Controls.FeatureItem? other) -> bool
+WinUI.DFUI.Controls.FeatureItem.FeatureItem(string! Id, string! Title, string! Metadata, string! Summary, System.Uri? Image = null, string! ImageCaption = "", string! Symbol = "") -> void
+WinUI.DFUI.Controls.FeatureItem.Id.get -> string!
+WinUI.DFUI.Controls.FeatureItem.Id.init -> void
+WinUI.DFUI.Controls.FeatureItem.Image.get -> System.Uri?
+WinUI.DFUI.Controls.FeatureItem.Image.init -> void
+WinUI.DFUI.Controls.FeatureItem.ImageCaption.get -> string!
+WinUI.DFUI.Controls.FeatureItem.ImageCaption.init -> void
+WinUI.DFUI.Controls.FeatureItem.Metadata.get -> string!
+WinUI.DFUI.Controls.FeatureItem.Metadata.init -> void
+WinUI.DFUI.Controls.FeatureItem.Summary.get -> string!
+WinUI.DFUI.Controls.FeatureItem.Summary.init -> void
+WinUI.DFUI.Controls.FeatureItem.Symbol.get -> string!
+WinUI.DFUI.Controls.FeatureItem.Symbol.init -> void
+WinUI.DFUI.Controls.FeatureItem.Title.get -> string!
+WinUI.DFUI.Controls.FeatureItem.Title.init -> void
+WinUI.DFUI.Controls.IndustrialLoginView
+WinUI.DFUI.Controls.IndustrialLoginView.AgreementRequiredMessage.get -> string!
+WinUI.DFUI.Controls.IndustrialLoginView.AgreementRequiredMessage.set -> void
+WinUI.DFUI.Controls.IndustrialLoginView.AgreementText.get -> string!
+WinUI.DFUI.Controls.IndustrialLoginView.AgreementText.set -> void
+WinUI.DFUI.Controls.IndustrialLoginView.Authenticated -> System.EventHandler<WinUI.DFUI.Security.DfuiUserSession!>?
+WinUI.DFUI.Controls.IndustrialLoginView.BindAuthService(WinUI.DFUI.Security.IDfuiAuthService! authService) -> void
+WinUI.DFUI.Controls.IndustrialLoginView.BrandContent.get -> Microsoft.UI.Xaml.UIElement?
+WinUI.DFUI.Controls.IndustrialLoginView.BrandContent.set -> void
+WinUI.DFUI.Controls.IndustrialLoginView.BrandSubtitle.get -> string!
+WinUI.DFUI.Controls.IndustrialLoginView.BrandSubtitle.set -> void
+WinUI.DFUI.Controls.IndustrialLoginView.BrandTitle.get -> string!
+WinUI.DFUI.Controls.IndustrialLoginView.BrandTitle.set -> void
+WinUI.DFUI.Controls.IndustrialLoginView.CodeHint.get -> string!
+WinUI.DFUI.Controls.IndustrialLoginView.CodeRequestText.get -> string!
+WinUI.DFUI.Controls.IndustrialLoginView.DemoScanRequest.get -> WinUI.DFUI.Security.DfuiLoginRequest?
+WinUI.DFUI.Controls.IndustrialLoginView.DemoScanRequest.set -> void
+WinUI.DFUI.Controls.IndustrialLoginView.DemoVerificationCodeHint.get -> string?
+WinUI.DFUI.Controls.IndustrialLoginView.DemoVerificationCodeHint.set -> void
+WinUI.DFUI.Controls.IndustrialLoginView.ErrorMessage.get -> string!
+WinUI.DFUI.Controls.IndustrialLoginView.ExtraActions.get -> Microsoft.UI.Xaml.UIElement?
+WinUI.DFUI.Controls.IndustrialLoginView.ExtraActions.set -> void
+WinUI.DFUI.Controls.IndustrialLoginView.FillCredentials(string! account, string! secret, WinUI.DFUI.Security.DfuiLoginKind kind = WinUI.DFUI.Security.DfuiLoginKind.Password, bool acceptAgreement = true) -> void
+WinUI.DFUI.Controls.IndustrialLoginView.FormFooterText.get -> string!
+WinUI.DFUI.Controls.IndustrialLoginView.FormFooterText.set -> void
+WinUI.DFUI.Controls.IndustrialLoginView.HeroFooterText.get -> string!
+WinUI.DFUI.Controls.IndustrialLoginView.HeroFooterText.set -> void
+WinUI.DFUI.Controls.IndustrialLoginView.HeroImageSource.get -> System.Uri?
+WinUI.DFUI.Controls.IndustrialLoginView.HeroImageSource.set -> void
+WinUI.DFUI.Controls.IndustrialLoginView.IndustrialLoginView() -> void
+WinUI.DFUI.Controls.IndustrialLoginView.LockNotice.get -> string!
+WinUI.DFUI.Controls.IndustrialLoginView.LoginMode.get -> WinUI.DFUI.Security.DfuiLoginKind
+WinUI.DFUI.Controls.IndustrialLoginView.PrepareForSignIn(string? lockNotice = null) -> void
+WinUI.DFUI.Controls.IndustrialLoginView.SetMode(WinUI.DFUI.Security.DfuiLoginKind kind) -> void
+WinUI.DFUI.Controls.IndustrialLoginView.SubmitScanAsync(string! identifier, string! credential) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Controls.IndustrialLoginView.SubmitText.get -> string!
+WinUI.DFUI.Controls.IndustrialLoginView.SupportText.get -> string!
+WinUI.DFUI.Controls.IndustrialLoginView.SupportText.set -> void
+WinUI.DFUI.Controls.IndustrialLoginView.VerificationCodeRequested -> System.EventHandler<string!>?
+WinUI.DFUI.Controls.IndustrialLoginView.VerificationSecondsRemaining.get -> int
+WinUI.DFUI.Controls.IndustrialMetricCard
+WinUI.DFUI.Controls.IndustrialMetricCard.IndexTag.get -> string!
+WinUI.DFUI.Controls.IndustrialMetricCard.IndexTag.set -> void
+WinUI.DFUI.Controls.IndustrialMetricCard.IndustrialMetricCard() -> void
+WinUI.DFUI.Controls.IndustrialMetricCard.ShowAccent.get -> bool
+WinUI.DFUI.Controls.IndustrialMetricCard.ShowAccent.set -> void
+WinUI.DFUI.Controls.IndustrialMetricCard.Status.get -> WinUI.DFUI.Controls.IndustrialStatus
+WinUI.DFUI.Controls.IndustrialMetricCard.Status.set -> void
+WinUI.DFUI.Controls.IndustrialMetricCard.Subtitle.get -> string!
+WinUI.DFUI.Controls.IndustrialMetricCard.Subtitle.set -> void
+WinUI.DFUI.Controls.IndustrialMetricCard.Title.get -> string!
+WinUI.DFUI.Controls.IndustrialMetricCard.Title.set -> void
+WinUI.DFUI.Controls.IndustrialMetricCard.Unit.get -> string!
+WinUI.DFUI.Controls.IndustrialMetricCard.Unit.set -> void
+WinUI.DFUI.Controls.IndustrialMetricCard.Value.get -> string!
+WinUI.DFUI.Controls.IndustrialMetricCard.Value.set -> void
+WinUI.DFUI.Controls.IndustrialMetricCard.ValueAutomationId.get -> string!
+WinUI.DFUI.Controls.IndustrialMetricCard.ValueAutomationId.set -> void
+WinUI.DFUI.Controls.IndustrialNavigationRail
+WinUI.DFUI.Controls.IndustrialNavigationRail.ActionTile.get -> Microsoft.UI.Xaml.UIElement?
+WinUI.DFUI.Controls.IndustrialNavigationRail.ActionTile.set -> void
+WinUI.DFUI.Controls.IndustrialNavigationRail.BindNavigation(WinUI.DFUI.Hosting.IDfuiNavigationService? navigation) -> void
+WinUI.DFUI.Controls.IndustrialNavigationRail.Brand.get -> Microsoft.UI.Xaml.UIElement?
+WinUI.DFUI.Controls.IndustrialNavigationRail.Brand.set -> void
+WinUI.DFUI.Controls.IndustrialNavigationRail.CompactWidth.get -> double
+WinUI.DFUI.Controls.IndustrialNavigationRail.CompactWidth.set -> void
+WinUI.DFUI.Controls.IndustrialNavigationRail.ExpandedWidth.get -> double
+WinUI.DFUI.Controls.IndustrialNavigationRail.ExpandedWidth.set -> void
+WinUI.DFUI.Controls.IndustrialNavigationRail.ExpansionChanged -> System.EventHandler<bool>?
+WinUI.DFUI.Controls.IndustrialNavigationRail.Footer.get -> Microsoft.UI.Xaml.UIElement?
+WinUI.DFUI.Controls.IndustrialNavigationRail.Footer.set -> void
+WinUI.DFUI.Controls.IndustrialNavigationRail.FooterItems.get -> System.Collections.ObjectModel.ObservableCollection<Microsoft.UI.Xaml.FrameworkElement!>!
+WinUI.DFUI.Controls.IndustrialNavigationRail.IndustrialNavigationRail() -> void
+WinUI.DFUI.Controls.IndustrialNavigationRail.IsExpanded.get -> bool
+WinUI.DFUI.Controls.IndustrialNavigationRail.IsPinned.get -> bool
+WinUI.DFUI.Controls.IndustrialNavigationRail.ItemInvoked -> System.EventHandler<Microsoft.UI.Xaml.Controls.Button!>?
+WinUI.DFUI.Controls.IndustrialNavigationRail.Items.get -> Microsoft.UI.Xaml.UIElement?
+WinUI.DFUI.Controls.IndustrialNavigationRail.Items.set -> void
+WinUI.DFUI.Controls.IndustrialNavigationRail.MainContent.get -> Microsoft.UI.Xaml.UIElement?
+WinUI.DFUI.Controls.IndustrialNavigationRail.MainContent.set -> void
+WinUI.DFUI.Controls.IndustrialNavigationRail.MenuItems.get -> System.Collections.ObjectModel.ObservableCollection<WinUI.DFUI.Controls.IndustrialNavigationRailItem!>!
+WinUI.DFUI.Controls.IndustrialNavigationRail.PinnedChanged -> System.EventHandler<bool>?
+WinUI.DFUI.Controls.IndustrialNavigationRail.SelectedItem.get -> WinUI.DFUI.Controls.IndustrialNavigationRailItem?
+WinUI.DFUI.Controls.IndustrialNavigationRail.SelectedItem.set -> void
+WinUI.DFUI.Controls.IndustrialNavigationRail.SelectedItemStatusText.get -> string!
+WinUI.DFUI.Controls.IndustrialNavigationRail.SelectedItemStatusText.set -> void
+WinUI.DFUI.Controls.IndustrialNavigationRail.SetPinned(bool pinned) -> void
+WinUI.DFUI.Controls.IndustrialNavigationRail.TogglePinned() -> void
+WinUI.DFUI.Controls.IndustrialNavigationRailItem
+WinUI.DFUI.Controls.IndustrialNavigationRailItem.Glyph.get -> string!
+WinUI.DFUI.Controls.IndustrialNavigationRailItem.Glyph.set -> void
+WinUI.DFUI.Controls.IndustrialNavigationRailItem.IconData.get -> Microsoft.UI.Xaml.Media.Geometry?
+WinUI.DFUI.Controls.IndustrialNavigationRailItem.IconData.set -> void
+WinUI.DFUI.Controls.IndustrialNavigationRailItem.IndustrialNavigationRailItem() -> void
+WinUI.DFUI.Controls.IndustrialNavigationRailItem.LabelAutomationId.get -> string!
+WinUI.DFUI.Controls.IndustrialNavigationRailItem.LabelAutomationId.set -> void
+WinUI.DFUI.Controls.IndustrialNavigationRailItem.RouteKey.get -> string?
+WinUI.DFUI.Controls.IndustrialNavigationRailItem.RouteKey.set -> void
+WinUI.DFUI.Controls.IndustrialSectionHeader
+WinUI.DFUI.Controls.IndustrialSectionHeader.Actions.get -> object?
+WinUI.DFUI.Controls.IndustrialSectionHeader.Actions.set -> void
+WinUI.DFUI.Controls.IndustrialSectionHeader.Code.get -> string!
+WinUI.DFUI.Controls.IndustrialSectionHeader.Code.set -> void
+WinUI.DFUI.Controls.IndustrialSectionHeader.Eyebrow.get -> string!
+WinUI.DFUI.Controls.IndustrialSectionHeader.Eyebrow.set -> void
+WinUI.DFUI.Controls.IndustrialSectionHeader.IndustrialSectionHeader() -> void
+WinUI.DFUI.Controls.IndustrialSectionHeader.ShowCalibrationMarks.get -> bool
+WinUI.DFUI.Controls.IndustrialSectionHeader.ShowCalibrationMarks.set -> void
+WinUI.DFUI.Controls.IndustrialSectionHeader.Subtitle.get -> string!
+WinUI.DFUI.Controls.IndustrialSectionHeader.Subtitle.set -> void
+WinUI.DFUI.Controls.IndustrialSectionHeader.Title.get -> string!
+WinUI.DFUI.Controls.IndustrialSectionHeader.Title.set -> void
+WinUI.DFUI.Controls.IndustrialSectionHeader.TitleAutomationId.get -> string!
+WinUI.DFUI.Controls.IndustrialSectionHeader.TitleAutomationId.set -> void
+WinUI.DFUI.Controls.IndustrialStatus
+WinUI.DFUI.Controls.IndustrialStatus.Attention = 2 -> WinUI.DFUI.Controls.IndustrialStatus
+WinUI.DFUI.Controls.IndustrialStatus.Fault = 3 -> WinUI.DFUI.Controls.IndustrialStatus
+WinUI.DFUI.Controls.IndustrialStatus.Neutral = 0 -> WinUI.DFUI.Controls.IndustrialStatus
+WinUI.DFUI.Controls.IndustrialStatus.Ready = 1 -> WinUI.DFUI.Controls.IndustrialStatus
+WinUI.DFUI.Controls.IndustrialStatusBadge
+WinUI.DFUI.Controls.IndustrialStatusBadge.IndustrialStatusBadge() -> void
+WinUI.DFUI.Controls.IndustrialStatusBadge.Label.get -> string!
+WinUI.DFUI.Controls.IndustrialStatusBadge.Label.set -> void
+WinUI.DFUI.Controls.IndustrialStatusBadge.Status.get -> WinUI.DFUI.Controls.IndustrialStatus
+WinUI.DFUI.Controls.IndustrialStatusBadge.Status.set -> void
+WinUI.DFUI.Controls.StartupOverlay
+WinUI.DFUI.Controls.StartupOverlay.Begin(string! status) -> void
+WinUI.DFUI.Controls.StartupOverlay.BrandContent.get -> Microsoft.UI.Xaml.UIElement?
+WinUI.DFUI.Controls.StartupOverlay.BrandContent.set -> void
+WinUI.DFUI.Controls.StartupOverlay.ErrorMessage.get -> string!
+WinUI.DFUI.Controls.StartupOverlay.Heading.get -> string!
+WinUI.DFUI.Controls.StartupOverlay.Heading.set -> void
+WinUI.DFUI.Controls.StartupOverlay.Progress.get -> double
+WinUI.DFUI.Controls.StartupOverlay.Report(double progress, string! status) -> void
+WinUI.DFUI.Controls.StartupOverlay.RetryRequested -> System.EventHandler?
+WinUI.DFUI.Controls.StartupOverlay.RevealAsync(System.Threading.CancellationToken token = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Controls.StartupOverlay.ShowError(string! message, bool retryable = true) -> void
+WinUI.DFUI.Controls.StartupOverlay.Slogan.get -> string!
+WinUI.DFUI.Controls.StartupOverlay.Slogan.set -> void
+WinUI.DFUI.Controls.StartupOverlay.StartupOverlay() -> void
+WinUI.DFUI.Controls.StartupOverlay.Status.get -> string!
+WinUI.DFUI.Controls.WinUI_DFUI_Controls_XamlTypeInfo.XamlMetaDataProvider
+WinUI.DFUI.Controls.WinUI_DFUI_Controls_XamlTypeInfo.XamlMetaDataProvider.XamlMetaDataProvider() -> void

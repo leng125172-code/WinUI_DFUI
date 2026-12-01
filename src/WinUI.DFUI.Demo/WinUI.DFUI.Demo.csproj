@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <RuntimeIdentifier Condition="'$(Platform)' == 'ARM64' and '$(RuntimeIdentifier)' == ''">win-arm64</RuntimeIdentifier>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Runtime" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <ProjectReference Include="..\WinUI.DFUI.Controls\WinUI.DFUI.Controls.csproj" Condition="'$(DfuiFromPackage)' != 'true'" />
+    <PackageReference Include="WinUI.DFUI.Controls" Condition="'$(DfuiFromPackage)' == 'true'" />
+    <PackageReference Include="WinUI.DFUI.Fonts.NotoSansSC" Condition="'$(DfuiFromPackage)' == 'true' and '$(DfuiDemoUseNotoSansSC)' != 'false'" />
+    <ProjectReference Include="..\WinUI.DFUI.Storage.Sqlite\WinUI.DFUI.Storage.Sqlite.csproj" Condition="'$(DfuiFromPackage)' != 'true'" />
+    <PackageReference Include="WinUI.DFUI.Storage.Sqlite" Condition="'$(DfuiFromPackage)' == 'true'" />
+    <ProjectReference Include="..\WinUI.DFUI.Diagnostics\WinUI.DFUI.Diagnostics.csproj" Condition="'$(DfuiFromPackage)' != 'true'" />
+    <PackageReference Include="WinUI.DFUI.Diagnostics" Condition="'$(DfuiFromPackage)' == 'true'" />
+    <Content Include="Assets\**\*;appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="PublishCompiledAppResources" AfterTargets="ComputeFilesToPublish">
+    <ItemGroup>
+      <_DfuiAppResources Include="$(TargetDir)$(AssemblyName).pri" Condition="Exists('$(TargetDir)$(AssemblyName).pri')" />
+      <_DfuiAppResources Include="$(TargetDir)**\*.xbf" />
+      <ResolvedFileToPublish Include="@(_DfuiAppResources)" Exclude="@(ResolvedFileToPublish)">
+        <RelativePath>%(RecursiveDir)%(Filename)%(Extension)</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+  <Import Project="..\WinUI.DFUI.Controls\buildTransitive\WinUI.DFUI.Controls.targets" Condition="'$(DfuiFromPackage)' != 'true'" />
+  <Import Project="..\WinUI.DFUI.Fonts.NotoSansSC\buildTransitive\WinUI.DFUI.Fonts.NotoSansSC.targets"
+          Condition="'$(DfuiFromPackage)' != 'true' and '$(DfuiDemoUseNotoSansSC)' != 'false'" />
+</Project>

@@ -1,0 +1,80 @@
+<Page
+    x:Class="WinUI.DFUI.Demo.Pages.OverviewPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:WinUI.DFUI.Controls"
+    xmlns:local="using:WinUI.DFUI.Demo">
+    <ScrollViewer x:Name="OverviewScroll" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollBarVisibility="Auto" AutomationProperties.AutomationId="OverviewScroll">
+        <Grid x:Name="OverviewWrap" Padding="28,22,28,26">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MaxWidth="1260" />
+            </Grid.ColumnDefinitions>
+            <StackPanel x:Name="OverviewContent" HorizontalAlignment="Stretch" Spacing="18">
+            <controls:IndustrialSectionHeader
+                Eyebrow="// LINE-A WORKBENCH · INDUSTRIAL AUTOMATION"
+                Code="OVERVIEW"
+                Title="生产总览"
+                Subtitle="查看装配线的设备状态与近期交接事项。"
+                TitleAutomationId="OverviewTitle">
+                <controls:IndustrialSectionHeader.Actions>
+                    <controls:IndustrialStatusBadge x:Name="HostStatusBadge" Label="IHost 运行中" Status="Ready"
+                                                    AutomationProperties.AutomationId="HostStatusBadge" />
+                </controls:IndustrialSectionHeader.Actions>
+            </controls:IndustrialSectionHeader>
+
+            <Rectangle Height="1" Fill="{ThemeResource DfLine}" />
+
+            <!-- KPI Metrics Row -->
+            <Grid ColumnSpacing="12" RowSpacing="10">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition x:Name="MetricCol2" Width="*" />
+                    <ColumnDefinition x:Name="MetricCol3" Width="*" />
+                </Grid.ColumnDefinitions>
+                <controls:IndustrialMetricCard Grid.Column="0" Value="{Binding Total}"
+                                               Title="设备总数" IndexTag="SYS.01" Unit="STATIONS"
+                                               ShowAccent="True" Status="Neutral"
+                                               ValueAutomationId="TotalStationMetric" />
+                <controls:IndustrialMetricCard x:Name="MetricTwo" Grid.Column="1" Value="{Binding Active}"
+                                               Title="运行中" IndexTag="SYS.02" Unit="ACTIVE"
+                                               ShowAccent="True" Status="Ready"
+                                               ValueAutomationId="RunningStationMetric" />
+                <controls:IndustrialMetricCard x:Name="MetricThree" Grid.Column="2" Value="{Binding Alerts}"
+                                               Title="待关注及故障" IndexTag="SYS.03" Unit="ALERTS"
+                                               ShowAccent="True" Status="Attention"
+                                               ValueAutomationId="AlertStationMetric" />
+            </Grid>
+
+            <!-- Notice Section Subheader -->
+            <Grid ColumnSpacing="10" Margin="0,4,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="3">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Border Background="{ThemeResource DfTagSurface}" Height="16" Padding="14,0,5,0" CornerRadius="1">
+                            <TextBlock Text="↘" FontFamily="{StaticResource DfNumericFont}" FontSize="11" FontWeight="Bold"
+                                       Foreground="{ThemeResource DfInk}" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="NOTICE" FontFamily="{StaticResource DfNumericFont}" FontSize="11" FontWeight="SemiBold"
+                                   CharacterSpacing="80" Foreground="{ThemeResource DfQuiet}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Text="精选公告" Style="{StaticResource DfSectionText}" AutomationProperties.HeadingLevel="Level2" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="全部公告" Click="OnAllNotices" Style="{StaticResource DfTechActionButton}"
+                        VerticalAlignment="Bottom" AutomationProperties.AutomationId="AllNotices" />
+            </Grid>
+
+            <!-- Endfield-inspired Featured Carousel -->
+            <controls:FeatureCarousel ItemsSource="{Binding Featured}" RibbonLabel="NOTICE" ItemInvoked="OnFeatureInvoked" />
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</Page>

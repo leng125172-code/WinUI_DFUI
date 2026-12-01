@@ -1,0 +1,44 @@
+<Project>
+  <UsingTask TaskName="NormalizeDfuiFrameChecksum" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <GeneratedFiles ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <FrameXaml ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System" />
+      <Using Namespace="System.IO" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var frameUri = new Uri(FrameXaml);
+        var absolutePragma = "#pragma checksum \"" + FrameXaml + "\"";
+        foreach (var generated in GeneratedFiles)
+        {
+            var path = generated.GetMetadata("FullPath");
+            if (!File.Exists(path))
+                continue;
+
+            var content = File.ReadAllText(path);
+            if (!content.Contains(absolutePragma))
+                continue;
+
+            var directory = new Uri(Path.GetDirectoryName(path) + Path.DirectorySeparatorChar);
+            var relativeFrame = directory.MakeRelativeUri(frameUri);
+            if (relativeFrame.IsAbsoluteUri)
+                continue;
+
+            var relativePragma = "#pragma checksum \"" + Uri.UnescapeDataString(relativeFrame.OriginalString) + "\"";
+            File.WriteAllText(path, content.Replace(absolutePragma, relativePragma));
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <!-- WinUI writes the checkout path into both generated source files for this Frame page. -->
+  <Target Name="NormalizeDfuiFrameChecksumForDeterministicBuild" AfterTargets="MarkupCompilePass2"
+          Condition="'$(ContinuousIntegrationBuild)' == 'true' and '$(DesignTimeBuild)' != 'true'">
+    <ItemGroup>
+      <_DfuiFrameGenerated Include="$(XamlGeneratedOutputPath)Hosting\DfuiFramePage.g.cs;$(XamlGeneratedOutputPath)Hosting\DfuiFramePage.g.i.cs" />
+    </ItemGroup>
+    <NormalizeDfuiFrameChecksum GeneratedFiles="@(_DfuiFrameGenerated)" FrameXaml="$(MSBuildProjectDirectory)\Hosting\DfuiFramePage.xaml" />
+  </Target>
+</Project>

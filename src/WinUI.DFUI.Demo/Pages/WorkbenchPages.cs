@@ -1,0 +1,40 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using WinUI.DFUI.Hosting;
+
+namespace WinUI.DFUI.Demo.Pages;
+
+internal static class WorkbenchRoutes
+{
+    public const string Overview = nameof(Overview);
+    public const string Stations = nameof(Stations);
+    public const string Notices = nameof(Notices);
+    public const string Detail = nameof(Detail);
+    public const string Settings = nameof(Settings);
+
+    public static readonly DfuiNavigationOptions TopLevel = new(ResetHistory: true);
+}
+
+internal interface IWorkbenchPage
+{
+    void SetViewportWidth(double width);
+
+    public static Thickness PaddingFor(double width) => width < 850
+        ? new Thickness(14, 18, 14, 18)
+        : new Thickness(28, 22, 28, 26);
+}
+
+internal static class WorkbenchFocus
+{
+    public static void Restore(FrameworkElement page, Control? target)
+    {
+        if (target is null)
+            return;
+        page.DispatcherQueue.TryEnqueue(() =>
+        {
+            if (page.IsLoaded)
+                target.Focus(FocusState.Programmatic);
+        });
+    }
+}

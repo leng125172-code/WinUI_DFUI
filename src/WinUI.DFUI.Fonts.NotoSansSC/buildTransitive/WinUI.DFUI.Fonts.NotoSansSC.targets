@@ -1,0 +1,11 @@
+<Project>
+  <ItemGroup Condition="'$(UseWinUI)' == 'true' and '$(OutputType)' == 'WinExe'">
+    <_DfuiNotoSansSCSource Include="$(MSBuildThisFileDirectory)../assets/NotoSansSC*" />
+    <Content Include="@(_DfuiNotoSansSCSource)">
+      <Link>Assets/Dfui/Fonts/%(Filename)%(Extension)</Link>
+      <TargetPath>Assets/Dfui/Fonts/%(Filename)%(Extension)</TargetPath>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+</Project>

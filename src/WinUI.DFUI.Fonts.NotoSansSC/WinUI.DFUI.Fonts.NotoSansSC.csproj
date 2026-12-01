@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Version>$(DfuiPackageVersion)</Version>
+    <UseWinUI>false</UseWinUI>
+    <Authors>WinUI默认UI</Authors>
+    <Description>Optional Noto Sans SC typography for WinUI.DFUI.Controls.</Description>
+    <PackageLicenseFile>assets/NotoSansSC-OFL.txt</PackageLicenseFile>
+    <PackageReadmeFile>PACKAGE.md</PackageReadmeFile>
+    <IsPackable>true</IsPackable>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Update="assets\NotoSansSC.ttf" Pack="true" PackagePath="assets/NotoSansSC.ttf" />
+    <None Update="assets\NotoSansSC-OFL.txt" Pack="true" PackagePath="assets/NotoSansSC-OFL.txt" />
+    <None Update="buildTransitive\WinUI.DFUI.Fonts.NotoSansSC.targets" Pack="true" PackagePath="buildTransitive/WinUI.DFUI.Fonts.NotoSansSC.targets" />
+    <None Update="_._" Pack="true" PackagePath="lib/$(TargetFramework)/" />
+    <None Update="PACKAGE.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

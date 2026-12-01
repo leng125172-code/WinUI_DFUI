@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Version>$(DfuiPackageVersion)</Version>
+    <Authors>WinUI默认UI</Authors>
+    <Description>Industrial WinUI 3 controls, theme, startup transition, navigation rail and login views for WinUI.DFUI.Core.</Description>
+    <PackageTags>WinUI3;industrial;automation;HMI;XAML;IHost;GenericHost</PackageTags>
+    <PackageReadmeFile>PACKAGE.md</PackageReadmeFile>
+    <IsPackable>true</IsPackable>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);PackFontAssets</TargetsForTfmSpecificBuildOutput>
+    <AllowedOutputExtensionsInPackageBuildOutputFolder>$(AllowedOutputExtensionsInPackageBuildOutputFolder);.ttf;.txt</AllowedOutputExtensionsInPackageBuildOutputFolder>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />
+    <ProjectReference Include="..\WinUI.DFUI.Core\WinUI.DFUI.Core.csproj" />
+    <EmbeddedResource Include="Strings\en-US\Resources.resw" LogicalName="Dfui.Strings.en-US.resw" />
+    <EmbeddedResource Include="Strings\zh-CN\Resources.resw" LogicalName="Dfui.Strings.zh-CN.resw" />
+    <Content Include="Assets\Fonts\*.ttf;Assets\Fonts\*-OFL.txt" Pack="false"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="buildTransitive\WinUI.DFUI.Controls.targets" Pack="true" PackagePath="buildTransitive/WinUI.DFUI.Controls.targets" />
+    <None Update="PACKAGE.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+  <Target Name="PackFontAssets">
+    <ItemGroup>
+      <_DfuiFontAsset Include="$(MSBuildProjectDirectory)\Assets\Fonts\*.ttf;$(MSBuildProjectDirectory)\Assets\Fonts\*-OFL.txt" />
+      <BuildOutputInPackage Include="@(_DfuiFontAsset)">
+        <TargetPath>$(AssemblyName)\Assets\Fonts\%(_DfuiFontAsset.Filename)%(_DfuiFontAsset.Extension)</TargetPath>
+      </BuildOutputInPackage>
+    </ItemGroup>
+  </Target>
+</Project>

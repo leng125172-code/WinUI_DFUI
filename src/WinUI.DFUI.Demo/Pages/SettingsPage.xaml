@@ -1,0 +1,264 @@
+<Page
+    x:Class="WinUI.DFUI.Demo.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:WinUI.DFUI.Controls"
+    xmlns:toolkit="using:CommunityToolkit.WinUI.Controls">
+    <ScrollViewer x:Name="SettingsScroll" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollBarVisibility="Auto" AutomationProperties.AutomationId="SettingsScroll">
+        <Grid x:Name="SettingsWrap" Padding="28,22,28,26">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MaxWidth="1060" />
+            </Grid.ColumnDefinitions>
+            <StackPanel HorizontalAlignment="Stretch" Spacing="20">
+                <controls:IndustrialSectionHeader
+                    Eyebrow="// SYSTEM · APPEARANCE &amp; HOST"
+                    Code="SETTINGS"
+                    Title="应用设置"
+                    Subtitle="通过 DI 注入页面并自动同步全局主题、主题色与 IHost 托管运行状态。"
+                    TitleAutomationId="SettingsTitle" />
+
+                <Rectangle Height="1" Fill="{ThemeResource DfLine}" />
+
+                <!-- Group 1: Appearance & Global Accent Color -->
+                <StackPanel Spacing="8">
+                    <TextBlock Text="外观与主题" Style="{StaticResource DfSectionText}" FontSize="17" />
+                    <toolkit:SettingsCard Style="{StaticResource DfSettingsCardStyle}"
+                        Header="应用主题"
+                        Description="由 App.xaml.cs 统一初始化，支持浅色、深炭黑 HUD 深色与系统主题实时切换">
+                        <toolkit:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE790;" FontSize="16" />
+                        </toolkit:SettingsCard.HeaderIcon>
+                        <toolkit:SettingsCard.Content>
+                            <ComboBox x:Name="ThemeSelector" Style="{StaticResource DfFilterComboBox}"
+                                      MinWidth="140" SelectedIndex="0" SelectionChanged="OnThemeChanged"
+                                      AutomationProperties.AutomationId="ThemeSelector"
+                                      AutomationProperties.Name="应用主题">
+                                <x:String>浅色</x:String>
+                                <x:String>深色</x:String>
+                                <x:String>跟随系统</x:String>
+                            </ComboBox>
+                        </toolkit:SettingsCard.Content>
+                    </toolkit:SettingsCard>
+
+                    <toolkit:SettingsCard Style="{StaticResource DfSettingsCardStyle}"
+                        Header="全局主题色"
+                        Description="实时更新全局强调色（按钮黄条、竖幅、选中图标、转场色与自动对比度前景）">
+                        <toolkit:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE2B1;" FontSize="16" />
+                        </toolkit:SettingsCard.HeaderIcon>
+                        <toolkit:SettingsCard.Content>
+                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <Button x:Name="AccentYellow" Tag="Yellow" Click="OnAccentClicked" Width="30" Height="30" Padding="0" CornerRadius="2"
+                                        Background="#FFF044" BorderBrush="{ThemeResource DfInk}" BorderThickness="2"
+                                        ToolTipService.ToolTip="终末地信号黄 (#FFF044)"
+                                        AutomationProperties.Name="信号黄" AutomationProperties.AutomationId="AccentYellow" />
+                                <Button x:Name="AccentOrange" Tag="Orange" Click="OnAccentClicked" Width="30" Height="30" Padding="0" CornerRadius="2"
+                                        Background="#FF8A1C" BorderBrush="{ThemeResource DfLineStrong}" BorderThickness="1"
+                                        ToolTipService.ToolTip="工业安全橙 (#FF8A1C)"
+                                        AutomationProperties.Name="安全橙" AutomationProperties.AutomationId="AccentOrange" />
+                                <Button x:Name="AccentCyan" Tag="Cyan" Click="OnAccentClicked" Width="30" Height="30" Padding="0" CornerRadius="2"
+                                        Background="#00D9F5" BorderBrush="{ThemeResource DfLineStrong}" BorderThickness="1"
+                                        ToolTipService.ToolTip="协议青 (#00D9F5)"
+                                        AutomationProperties.Name="协议青" AutomationProperties.AutomationId="AccentCyan" />
+                                <Button x:Name="AccentGreen" Tag="Green" Click="OnAccentClicked" Width="30" Height="30" Padding="0" CornerRadius="2"
+                                        Background="#22D37A" BorderBrush="{ThemeResource DfLineStrong}" BorderThickness="1"
+                                        ToolTipService.ToolTip="精密翠绿 (#22D37A)"
+                                        AutomationProperties.Name="精密翠绿" AutomationProperties.AutomationId="AccentGreen" />
+                                <Button x:Name="AccentBlue" Tag="Blue" Click="OnAccentClicked" Width="30" Height="30" Padding="0" CornerRadius="2"
+                                        Background="#4C8DFF" BorderBrush="{ThemeResource DfLineStrong}" BorderThickness="1"
+                                        ToolTipService.ToolTip="工程钴蓝 (#4C8DFF)"
+                                        AutomationProperties.Name="工程钴蓝" AutomationProperties.AutomationId="AccentBlue" />
+                            </StackPanel>
+                        </toolkit:SettingsCard.Content>
+                    </toolkit:SettingsCard>
+
+                    <toolkit:SettingsCard Style="{StaticResource DfSettingsCardStyle}"
+                        Header="固定展开左侧导航轨"
+                        Description="开启后左侧工业导航轨固定显示文字，关闭时自动切换为窄图标轨与悬停浮层展开">
+                        <toolkit:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE8A0;" FontSize="16" />
+                        </toolkit:SettingsCard.HeaderIcon>
+                        <toolkit:SettingsCard.Content>
+                            <ToggleSwitch x:Name="PinRailSwitch" OnContent="已固定" OffContent="悬停模式"
+                                          Toggled="OnPinRailToggled"
+                                          AutomationProperties.AutomationId="PinRailSwitch" />
+                        </toolkit:SettingsCard.Content>
+                    </toolkit:SettingsCard>
+                </StackPanel>
+
+                <!-- Group 2: Operator Session & Role-Based Permissions -->
+                <StackPanel Spacing="8">
+                    <TextBlock Text="操作员与权限控制" Style="{StaticResource DfSectionText}" FontSize="17" />
+                    <toolkit:SettingsCard Style="{StaticResource DfSettingsCardStyle}"
+                        Header="当前已登录操作员"
+                        Description="通过 IDfuiAuthService 管理工业通行证会话与工作台锁屏">
+                        <toolkit:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE77B;" FontSize="16" />
+                        </toolkit:SettingsCard.HeaderIcon>
+                        <toolkit:SettingsCard.Content>
+                            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding OperatorSummary}" Style="{StaticResource DfMetadataText}"
+                                           VerticalAlignment="Center" AutomationProperties.AutomationId="SettingsSessionSummary" />
+                                <Button Content="锁屏 / 切换账号" Click="OnLockClick" Style="{StaticResource DfPlainButton}"
+                                        AutomationProperties.AutomationId="SettingsLockButton" />
+                            </StackPanel>
+                        </toolkit:SettingsCard.Content>
+                    </toolkit:SettingsCard>
+                    <toolkit:SettingsCard Style="{StaticResource DfSettingsCardStyle}"
+                        Header="工程师工艺参数校准"
+                        Description="需要 Recipe.Edit 权限，并已收到产线遥测心跳。">
+                        <toolkit:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE72E;" FontSize="16" />
+                        </toolkit:SettingsCard.HeaderIcon>
+                        <toolkit:SettingsCard.Content>
+                            <Button x:Name="EngineerParamButton" Content="校准产线参数" Click="OnEngineerCalibrateClick"
+                                    Style="{StaticResource DfTechActionButton}"
+                                    IsEnabled="{Binding CanCalibrateLine}"
+                                    controls:Access.RequiredRole="Engineer"
+                                    controls:Access.RequiredPermission="Recipe.Edit"
+                                    controls:Access.UnauthorizedMode="Disable"
+                                    AutomationProperties.AutomationId="EngineerParamButton" />
+                        </toolkit:SettingsCard.Content>
+                    </toolkit:SettingsCard>
+                </StackPanel>
+
+                <!-- Group 3: Local Config Store & High-Performance SQLite -->
+                <StackPanel Spacing="8">
+                    <TextBlock Text="配置存储与本地 SQLite 数据库" Style="{StaticResource DfSectionText}" FontSize="17" />
+                    <toolkit:SettingsCard Style="{StaticResource DfSettingsCardStyle}"
+                        Header="原子 JSON 配置文件存储"
+                        Description="采用临时文件 WriteThrough + 原子替换与 .bak 自动备份，防止工业断电损坏配置">
+                        <toolkit:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE74E;" FontSize="16" />
+                        </toolkit:SettingsCard.HeaderIcon>
+                        <toolkit:SettingsCard.Content>
+                            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                <TextBlock x:Name="ConfigStatusText" Text="自动保存已启用" Style="{StaticResource DfMetadataText}"
+                                           VerticalAlignment="Center" AutomationProperties.AutomationId="ConfigStatusText" />
+                                <Button Content="立即保存" Click="OnSaveConfigClick" Style="{StaticResource DfPlainButton}"
+                                        AutomationProperties.AutomationId="SaveConfigButton" />
+                            </StackPanel>
+                        </toolkit:SettingsCard.Content>
+                    </toolkit:SettingsCard>
+                    <toolkit:SettingsCard Style="{StaticResource DfSettingsCardStyle}"
+                        Header="高性能本地 SQLite（WAL + 批量事务写入）"
+                        Description="Channel 异步队列批量提交，支持高吞吐遥测/审计落盘与零 UI 线程阻塞">
+                        <toolkit:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE8F1;" FontSize="16" />
+                        </toolkit:SettingsCard.HeaderIcon>
+                        <toolkit:SettingsCard.Content>
+                            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                <TextBlock x:Name="SqliteStatsText" Text="WAL · 读取中..." Style="{StaticResource DfMetadataText}"
+                                           VerticalAlignment="Center" AutomationProperties.AutomationId="SqliteStatsText" />
+                                <Button x:Name="SqliteBenchmarkButton" Content="5,000 条写入压测" Click="OnSqliteBenchmarkClick"
+                                        Style="{StaticResource DfTechActionButton}"
+                                        AutomationProperties.AutomationId="SqliteBenchmarkButton" />
+                            </StackPanel>
+                        </toolkit:SettingsCard.Content>
+                    </toolkit:SettingsCard>
+                    <toolkit:SettingsExpander Style="{StaticResource DfSettingsExpanderStyle}"
+                        AutomationProperties.AutomationId="AuditLogExpander"
+                        Header="本地 SQLite 审计与存储路径"
+                        Description="实时查询 dfui_audit_log 表与本地文件路径">
+                        <toolkit:SettingsExpander.HeaderIcon>
+                            <FontIcon Glyph="&#xE81C;" FontSize="16" />
+                        </toolkit:SettingsExpander.HeaderIcon>
+                        <toolkit:SettingsExpander.Content>
+                            <Button Content="刷新记录" Click="OnRefreshStorageClick" Style="{StaticResource DfPlainButton}"
+                                    MinHeight="32" Padding="10,4" FontSize="12"
+                                    AutomationProperties.AutomationId="RefreshStorageButton" />
+                        </toolkit:SettingsExpander.Content>
+                        <toolkit:SettingsExpander.ItemsHeader>
+                            <Border Background="{ThemeResource DfSubtleSurface}" Padding="18,14">
+                                <StackPanel Spacing="8">
+                                    <TextBlock x:Name="ConfigPathLabel" Style="{StaticResource DfMicroTechText}" FontSize="11" TextWrapping="Wrap" />
+                                    <TextBlock x:Name="SqlitePathLabel" Style="{StaticResource DfMicroTechText}" FontSize="11" TextWrapping="Wrap" />
+                                    <Rectangle Height="1" Fill="{ThemeResource DfLine}" />
+                                    <TextBlock x:Name="AuditPreviewText" Text="暂无审计记录" Style="{StaticResource DfBody}" FontSize="12"
+                                               AutomationProperties.AutomationId="AuditPreviewText" />
+                                </StackPanel>
+                            </Border>
+                        </toolkit:SettingsExpander.ItemsHeader>
+                    </toolkit:SettingsExpander>
+                </StackPanel>
+
+                <!-- Group 4: IHost & Startup -->
+                <StackPanel Spacing="8">
+                    <TextBlock Text="宿主与启动" Style="{StaticResource DfSectionText}" FontSize="17" />
+                    <toolkit:SettingsCard Style="{StaticResource DfSettingsCardStyle}"
+                        Header="IHost 泛型宿主与后台遥测"
+                        Description="基于 Microsoft.Extensions.Hosting 管理配置、DI 注入、启动管道与后台服务生命周期">
+                        <toolkit:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE950;" FontSize="16" />
+                        </toolkit:SettingsCard.HeaderIcon>
+                        <toolkit:SettingsCard.Content>
+                            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding TelemetrySummary}" AutomationProperties.AutomationId="SettingsTelemetrySummary" Style="{StaticResource DfMetadataText}" VerticalAlignment="Center" />
+                                <controls:IndustrialStatusBadge Label="IHost 在线" Status="Ready" />
+                            </StackPanel>
+                        </toolkit:SettingsCard.Content>
+                    </toolkit:SettingsCard>
+                    <toolkit:SettingsCard Style="{StaticResource DfSettingsCardStyle}" Header="设备看板"
+                                          Description="在独立窗口显示同一宿主的实时心跳"
+                                          IsClickEnabled="True" Click="OnOpenTelemetryWindow"
+                                          AutomationProperties.AutomationId="OpenTelemetryWindow">
+                        <toolkit:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE8A7;" FontSize="16" />
+                        </toolkit:SettingsCard.HeaderIcon>
+                    </toolkit:SettingsCard>
+                    <toolkit:SettingsCard Style="{StaticResource DfSettingsCardStyle}"
+                        Header="重新播放启动转场"
+                        Description="重新运行 IDfuiStartupRunner 阶段加载与全局强调色 Composition 右扫动画">
+                        <toolkit:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE72C;" FontSize="16" />
+                        </toolkit:SettingsCard.HeaderIcon>
+                        <toolkit:SettingsCard.Content>
+                            <Button Content="重播启动" Click="OnReplayClick" Style="{StaticResource DfTechActionButton}" />
+                        </toolkit:SettingsCard.Content>
+                    </toolkit:SettingsCard>
+                </StackPanel>
+
+                <!-- Group 3: About Expander -->
+                <StackPanel Spacing="8">
+                    <TextBlock Text="关于" Style="{StaticResource DfSectionText}" FontSize="17" />
+                    <toolkit:SettingsExpander Style="{StaticResource DfSettingsExpanderStyle}"
+                        AutomationProperties.AutomationId="AboutExpander"
+                        Header="工序台 · WinUI.DFUI"
+                        Description="面向工业自动化 Windows 桌面的原生 WinUI 3 控件库与 IHost 托管框架"
+                        IsExpanded="True">
+                        <toolkit:SettingsExpander.HeaderIcon>
+                            <FontIcon Glyph="&#xE946;" FontSize="16" />
+                        </toolkit:SettingsExpander.HeaderIcon>
+                        <toolkit:SettingsExpander.Content>
+                            <controls:IndustrialStatusBadge x:Name="VersionBadge" Label="v1.0.0" Status="Neutral" />
+                        </toolkit:SettingsExpander.Content>
+                        <toolkit:SettingsExpander.ItemsHeader>
+                            <Border Background="{ThemeResource DfSubtleSurface}" Padding="18,14">
+                                <StackPanel Spacing="10">
+                                    <Grid ColumnSpacing="16">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="150" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <TextBlock Text="运行框架" Style="{StaticResource DfSecondaryText}" FontSize="13" />
+                                        <TextBlock Grid.Column="1" Text=".NET 10 · Windows App SDK 2.7.0 · Microsoft.Extensions.Hosting 10.0.15" Style="{StaticResource DfMetadataText}" />
+                                    </Grid>
+                                    <Rectangle Height="1" Fill="{ThemeResource DfLine}" />
+                                    <Grid ColumnSpacing="16">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="150" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <TextBlock Text="自动主题与页面注入" Style="{StaticResource DfSecondaryText}" FontSize="13" />
+                                        <TextBlock Grid.Column="1" Text="本页面和视图模型由 IHost DI 创建，主题由窗口继承。" Style="{StaticResource DfBody}" FontSize="13" />
+                                    </Grid>
+                                    <Rectangle Height="1" Fill="{ThemeResource DfLine}" />
+                                    <Grid ColumnSpacing="16">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="150" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <TextBlock Text="内置开源字体" Style="{StaticResource DfSecondaryText}" FontSize="13" />
+                                        <TextBlock Grid.Column="1" Text="可选 Noto Sans SC · Manrope · Space Grotesk（SIL OFL 1.1）" Style="{StaticResource DfMetadataText}" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </toolkit:SettingsExpander.ItemsHeader>
+                    </toolkit:SettingsExpander>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</Page>

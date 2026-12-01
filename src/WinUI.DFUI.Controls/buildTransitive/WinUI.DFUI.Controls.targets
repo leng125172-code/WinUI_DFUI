@@ -1,0 +1,11 @@
+<Project>
+  <Target Name="PublishDfuiFontAssets" AfterTargets="ComputeFilesToPublish" Condition="'$(UseWinUI)' == 'true'">
+    <ItemGroup>
+      <_DfuiPublishedFontAsset Include="$(TargetDir)WinUI.DFUI.Controls\Assets\Fonts\*.ttf;$(TargetDir)WinUI.DFUI.Controls\Assets\Fonts\*-OFL.txt" />
+      <ResolvedFileToPublish Include="@(_DfuiPublishedFontAsset)" Exclude="@(ResolvedFileToPublish)">
+        <RelativePath>WinUI.DFUI.Controls\Assets\Fonts\%(_DfuiPublishedFontAsset.Filename)%(_DfuiPublishedFontAsset.Extension)</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+</Project>

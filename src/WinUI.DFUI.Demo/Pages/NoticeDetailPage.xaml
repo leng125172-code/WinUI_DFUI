@@ -1,0 +1,38 @@
+<Page
+    x:Class="WinUI.DFUI.Demo.Pages.NoticeDetailPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:WinUI.DFUI.Controls"
+    xmlns:local="using:WinUI.DFUI.Demo">
+    <ScrollViewer x:Name="DetailScroll" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollBarVisibility="Auto">
+        <Grid x:Name="DetailWrap" Padding="28,22,28,26">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MaxWidth="920" />
+            </Grid.ColumnDefinitions>
+            <StackPanel x:Name="DetailContent" HorizontalAlignment="Stretch" Spacing="15">
+            <Button x:Name="BackButton" Content="返回" Click="OnBack" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="NoticeBack" />
+            <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="//" FontFamily="{StaticResource DfNumericFont}" FontSize="12" FontWeight="Bold" Foreground="{ThemeResource DfInk}" />
+                <TextBlock Text="{Binding Meta}" Style="{StaticResource DfMetadataText}" />
+            </StackPanel>
+            <TextBlock Text="{Binding Title}" Style="{StaticResource DfDisplayText}" FontSize="32"
+                       AutomationProperties.AutomationId="NoticeDetailTitle" AutomationProperties.HeadingLevel="Level1" />
+            <Rectangle Height="1" Fill="{ThemeResource DfLine}" />
+            <TextBlock Text="{Binding Summary}" Style="{StaticResource DfSecondaryText}" FontSize="16" />
+            <Grid HorizontalAlignment="Left" Visibility="{Binding ImageVisibility}">
+                <Image Source="{Binding Image}" MaxHeight="340" HorizontalAlignment="Left" Stretch="UniformToFill"
+                       AutomationProperties.Name="工位示意图" />
+                <Rectangle Width="4" HorizontalAlignment="Left" Fill="{ThemeResource DfAccent}" IsHitTestVisible="False" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Paragraphs}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                        <TextBlock Text="{x:Bind}" Margin="0,0,0,14" FontSize="15" LineHeight="28" Style="{StaticResource DfBody}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</Page>

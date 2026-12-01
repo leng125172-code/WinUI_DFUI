@@ -1,0 +1,2 @@
+#nullable enable
+static WinUI.DFUI.Storage.DfuiSqliteRegistration.AddDfuiSqliteEncryption(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Func<System.IServiceProvider!, string!>! getPassword) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

@@ -1,0 +1,21 @@
+#nullable enable
+override WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult.Equals(object? obj) -> bool
+override WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult.GetHashCode() -> int
+override WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult.ToString() -> string!
+static WinUI.DFUI.Diagnostics.DfuiSqliteBenchmark.RunAsync(int rowCount = 5000, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult!>!
+static WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult.operator !=(WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult? left, WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult? right) -> bool
+static WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult.operator ==(WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult? left, WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult? right) -> bool
+WinUI.DFUI.Diagnostics.DfuiSqliteBenchmark
+WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult
+WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult.<Clone>$() -> WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult!
+WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult.Deconstruct(out int RowCount, out double ElapsedMilliseconds, out double RowsPerSecond, out string! JournalMode) -> void
+WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult.DfuiSqliteBenchmarkResult(int RowCount, double ElapsedMilliseconds, double RowsPerSecond, string! JournalMode) -> void
+WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult.ElapsedMilliseconds.get -> double
+WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult.ElapsedMilliseconds.init -> void
+WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult.Equals(WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult? other) -> bool
+WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult.JournalMode.get -> string!
+WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult.JournalMode.init -> void
+WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult.RowCount.get -> int
+WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult.RowCount.init -> void
+WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult.RowsPerSecond.get -> double
+WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult.RowsPerSecond.init -> void

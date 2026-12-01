@@ -1,0 +1,10 @@
+<Project>
+  <Target Name="ValidateDfuiSqlCipherProvider" BeforeTargets="ResolvePackageAssets" Condition="Exists('$(ProjectAssetsFile)')">
+    <PropertyGroup>
+      <_DfuiCompetingSqliteBundles>$([System.Text.RegularExpressions.Regex]::IsMatch($([System.IO.File]::ReadAllText('$(ProjectAssetsFile)')), '(?i)&quot;(WinUI\.DFUI\.Storage\.Sqlite|SQLitePCLRaw\.bundle_(?!e_sqlcipher/)[^/&quot;]+|Microsoft\.Data\.Sqlite)/'))</_DfuiCompetingSqliteBundles>
+    </PropertyGroup>
+    <Error Condition="'$(_DfuiCompetingSqliteBundles)' == 'True'"
+           Code="DFUISQL001"
+           Text="Use WinUI.DFUI.Storage.Sqlite.SqlCipher with Microsoft.Data.Sqlite.Core and a single SQLCipher bundle. Remove the default SQLite storage package or competing SQLite bundles." />
+  </Target>
+</Project>

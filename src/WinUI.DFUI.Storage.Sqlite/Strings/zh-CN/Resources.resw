@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="SqliteLoading" xml:space="preserve">
+    <value>正在初始化 SQLite 存储</value>
+  </data>
+  <data name="SqliteReady" xml:space="preserve">
+    <value>SQLite 存储已就绪</value>
+  </data>
+  <data name="AuditReady" xml:space="preserve">
+    <value>审计记录已就绪</value>
+  </data>
+  <data name="AuditSessionExpired" xml:space="preserve">
+    <value>会话已过期</value>
+  </data>
+  <data name="AuditSignedOut" xml:space="preserve">
+    <value>会话已退出</value>
+  </data>
+  <data name="AuditWorkbenchLocked" xml:space="preserve">
+    <value>工作台已锁定</value>
+  </data>
+</root>

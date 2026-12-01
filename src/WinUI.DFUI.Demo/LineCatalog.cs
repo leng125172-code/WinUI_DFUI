@@ -1,0 +1,63 @@
+using System.Text.Json;
+using Microsoft.Extensions.Options;
+using WinUI.DFUI.Hosting;
+
+namespace WinUI.DFUI.Demo;
+
+public sealed class DemoOptions
+{
+    public int StagePreviewMilliseconds { get; set; }
+    public bool SimulateFirstLoadFailure { get; set; }
+}
+
+public sealed record LineCatalogData(Station[] Stations, Notice[] Notices);
+public sealed record Station(string Code, string Name, string Detail, StationState State);
+public enum StationState { Offline, Running, Attention, Fault, Idle }
+public sealed record Notice(string Id, string Category, string Title, string Summary, string[] Paragraphs,
+    string Date, bool Featured, string? Image)
+{
+    public string Meta => $"{Category}  /  {Date}";
+}
+
+public sealed class LineCatalog(IOptions<DemoOptions> options) : IDfuiStartupTask
+{
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter<StationState>() }
+    };
+    private bool _failureSimulated;
+
+    public string Name => "LineCatalog";
+    public int Order => 10;
+    public LineCatalogData? Current { get; private set; }
+
+    public async Task ExecuteAsync(IProgress<DfuiStartupProgress> progress, CancellationToken cancellationToken)
+    {
+        Current = await LoadAsync((value, status) => progress.Report(new DfuiStartupProgress(value, status)), cancellationToken);
+    }
+
+    public async Task<LineCatalogData> LoadAsync(Action<double, string> report, CancellationToken token)
+    {
+        var delay = TimeSpan.FromMilliseconds(Math.Clamp(options.Value.StagePreviewMilliseconds, 0, 1_500));
+        report(0.12, "正在读取工作区配置");
+        await Task.Delay(delay, token);
+        await using var source = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "Assets", "line-data.json"));
+        report(0.44, "正在读取设备和公告");
+        var data = await JsonSerializer.DeserializeAsync<LineCatalogData>(source, JsonOptions, token);
+        await Task.Delay(delay, token);
+        if (options.Value.SimulateFirstLoadFailure && !_failureSimulated)
+        {
+            _failureSimulated = true;
+            throw new IOException("模拟读取失败");
+        }
+        if (data is null || data.Stations is not { Length: > 0 } || data.Notices is not { Length: > 0 } ||
+            !data.Notices.Any(notice => notice.Featured))
+        {
+            throw new InvalidDataException("设备或精选公告数据缺失。");
+        }
+        report(0.78, "正在准备工作台");
+        await Task.Delay(delay, token);
+        Current = data;
+        return data;
+    }
+}

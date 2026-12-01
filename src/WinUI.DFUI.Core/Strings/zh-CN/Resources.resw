@@ -1,0 +1,45 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="StartupReady" xml:space="preserve">
+    <value>工作台已就绪</value>
+  </data>
+  <data name="SettingsLoading" xml:space="preserve">
+    <value>正在加载本地配置文件</value>
+  </data>
+  <data name="SettingsReady" xml:space="preserve">
+    <value>本地配置已就绪</value>
+  </data>
+  <data name="AuthNotConfigured" xml:space="preserve">
+    <value>登录服务尚未配置。</value>
+  </data>
+  <data name="AuthInProgress" xml:space="preserve">
+    <value>正在验证登录，请稍候。</value>
+  </data>
+  <data name="AuthClosing" xml:space="preserve">
+    <value>工作台正在关闭。</value>
+  </data>
+  <data name="AuthLockedOut" xml:space="preserve">
+    <value>尝试次数过多，请稍后重试。</value>
+  </data>
+  <data name="AuthUnavailable" xml:space="preserve">
+    <value>登录服务暂时无法验证凭证，请重试。</value>
+  </data>
+  <data name="AuthRequestExpired" xml:space="preserve">
+    <value>登录请求已失效，请重试。</value>
+  </data>
+  <data name="AuthInvalidCredentials" xml:space="preserve">
+    <value>登录凭证无效。</value>
+  </data>
+</root>

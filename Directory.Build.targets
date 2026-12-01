@@ -1,0 +1,31 @@
+<Project>
+  <PropertyGroup Condition="'$(IsPackable)' == 'true'">
+    <PackageIcon>icon.png</PackageIcon>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <PackageLicenseExpression Condition="'$(PackageLicenseFile)' == '' and '$(PackageLicenseExpression)' == ''">AGPL-3.0-only</PackageLicenseExpression>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(IsPackable)' == 'true'">
+    <None Include="$(MSBuildThisFileDirectory)assets\PackageIcon.png" Pack="true" PackagePath="icon.png" />
+  </ItemGroup>
+
+  <PropertyGroup Condition="'$(IsPackable)' == 'true' and '$(IncludeBuildOutput)' != 'false'">
+    <!-- The consumer's runtime identifier chooses the native WinUI and SQLite binaries. -->
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugType>portable</DebugType>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <WarningsAsErrors>$(WarningsAsErrors);CA2007;RS0016;RS0017;RS0024</WarningsAsErrors>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <!-- Baselines keep the ~ signatures of WinUI-generated interfaces with oblivious types. -->
+    <NoWarn Condition="'$(UseWinUI)' == 'true'">$(NoWarn);RS0041</NoWarn>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(IsPackable)' == 'true' and '$(IncludeBuildOutput)' != 'false'">
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+    <GlobalAnalyzerConfigFiles Include="$(MSBuildThisFileDirectory)tools\LibraryAnalyzers.globalconfig" />
+  </ItemGroup>
+  <Target Name="RequireDfuiApiBaseline" BeforeTargets="CoreCompile"
+          Condition="'$(IsPackable)' == 'true' and '$(IncludeBuildOutput)' != 'false'">
+    <Error Condition="!Exists('$(MSBuildProjectDirectory)\PublicAPI.Shipped.txt') or !Exists('$(MSBuildProjectDirectory)\PublicAPI.Unshipped.txt')"
+           Text="Both PublicAPI.Shipped.txt and PublicAPI.Unshipped.txt are required." />
+  </Target>
+</Project>

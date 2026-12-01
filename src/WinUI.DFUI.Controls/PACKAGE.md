@@ -1,0 +1,171 @@
+# WinUI.DFUI.Controls
+
+适用于 Windows App SDK 2.7 与 .NET 10 的原生 WinUI 3 工业自动化桌面 UI 控件与 `IHost` 托管库。视觉设计采用高对比纯白画布、深炭灰工业面板、信号黄 `#FFF044` 架构竖条与左黄条技术按钮、CMY 校准色带、微点阵与 `//` 技术元数据语汇。
+
+## 安装与自动资源初始化
+
+在 WinUI 3 应用中引用 `WinUI.DFUI.Controls`，NuGet 会一并还原 `WinUI.DFUI.Core`。SQLite 存储和 Noto Sans SC 中文字体各有独立包。
+
+在构建宿主前调用 `builder.Services.AddDfuiControls()`。生命周期会在创建窗口前合并工业主题。为自定义初始化而手动合并时，字典 URI 是 `ms-appx:///WinUI.DFUI.Controls/Themes/Industrial.xaml`。
+
+```csharp
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.UI.Xaml;
+using WinUI.DFUI.Controls;
+using WinUI.DFUI.Hosting;
+
+public partial class App : Application
+{
+    private readonly DfuiHostLifecycle _lifecycle;
+
+    public IHost Host => _lifecycle.Host;
+
+    public static T GetService<T>() where T : notnull =>
+        ((App)Current)._lifecycle.GetRequiredService<T>();
+
+    public App()
+    {
+        InitializeComponent();
+
+        var builder = DfuiHost.CreateApplicationBuilder(configure: options =>
+        {
+            options.AppId = "Line.Workbench";
+            options.DisplayName = "工序台";
+            options.DefaultTheme = DfuiThemeMode.Light;          // Light / Dark / System
+            options.AccentColor = DfuiAccentPresets.SignalYellow; // 支持任意全局主题色
+            options.AutoLoadThemeResources = true;                // 自动加载 Industrial.xaml
+        });
+
+        builder.Services.AddDfuiControls();
+        builder.Services.AddDfuiAuthenticator<MyIndustrialAuthenticator>();
+        builder.Services.AddDfuiStartupTask<MyLineCatalogTask>();
+        builder.Services.AddHostedService<MyTelemetryBackgroundService>();
+        builder.Services.AddDfuiPage<SettingsPage>("Settings", ServiceLifetime.Singleton);
+        builder.Services.AddDfuiWindow<MainWindow>();
+
+        _lifecycle = new DfuiHostLifecycle(builder.Build(), this);
+    }
+
+    protected override void OnLaunched(LaunchActivatedEventArgs args)
+    {
+        _lifecycle.InitializeResources(this);
+        var mainWindow = _lifecycle.GetRequiredService<MainWindow>();
+        _lifecycle.LaunchWindow(
+            mainWindow,
+            onWindowStarted: (window, token) => window.LoadAsync(token),
+            onHostStartFailed: (window, _) => window.ReportHostFailure());
+        mainWindow.StartupRequested += _lifecycle.RunStartupAsync;
+    }
+}
+```
+
+### 托管层核心 API（`WinUI.DFUI.Hosting`）
+
+| 类型 / 扩展 | 用途 |
+| --- | --- |
+| `DfuiHost.CreateApplicationBuilder` | 以 `AppContext.BaseDirectory` 作为 `ContentRootPath` 创建 `HostApplicationBuilder`，自动注册 DFUI 服务并配置 `DefaultTheme`、`AccentColor` 与 `AutoLoadThemeResources`。 |
+| `AddWinUiDfui` / `AddDfuiWindow<T>` / `AddDfuiPage<T>` / `AddDfuiStartupTask<T>` | 注册主窗口、DI 注入页面与有序启动任务。 |
+| `DfuiHostLifecycle` | 传入 `MainWindow`（或泛型解析）自动完成资源加载、窗体主题与原生 `TitleBar` 按钮配色初始化、`IDfuiDispatcher` 绑定、`IHost.StartAsync` 及关闭时优雅停止释放。 |
+| `IDfuiPageFactory` / `IDfuiNavigationServiceFactory` | 从 DI 创建页面和 ViewModel，为窗口的 Frame 提供按键导航、返回和页面生命周期。 |
+| `IDfuiThemeService` / `DfuiAccentPresets` | 统一管理全局明暗主题（`SetTheme`）与全局主题色（`SetAccentColor` 原地更新工业主题字典画刷与前景色）。 |
+| `IDfuiDispatcher` | 供 `BackgroundService` / `IHostedService` 将遥测、报警与设备状态安全投递到 WinUI UI 线程。 |
+| `IDfuiStartupTask` / `IDfuiStartupRunner` | 将多阶段初始化按 `Order` 串行编排，并将单调进度 `0.0–1.0` 推送到 `StartupOverlay`。 |
+| `IDfuiAuthService` / `IDfuiAuthenticator` / `AddDfuiAuthenticator<T>` | 管理工业操作员会话（`Operator` / `Engineer` / `Administrator`）、登录校验、工作台锁屏与注销。 |
+| `IDfuiConfigStore` / `ConfigureDfuiStorage` | 崩溃安全的原子 JSON 配置持久化（`WriteThrough` 临时文件 + 原子替换 + `.bak` 自动恢复），自动记忆主题与主题色并支持 `GetSection<T>` / `SetSectionAsync<T>` 自定义业务配置段。 |
+| `IDfuiWindowManager` | 在主窗的 UI 线程创建并跟踪副窗。关副窗时宿主继续运行，关主窗时先关闭副窗，再排空并释放宿主。 |
+
+## 鉴权、配置与 SQLite 接入
+
+- 在创建登录界面前调用 `AddDfuiAuthenticator<T>()`，并通过 `IndustrialLoginView.BindAuthService` 绑定宿主的鉴权服务。读卡器或扫码器将读到的凭证交给 `SubmitScanAsync`。演示的扫码按钮和验证码提示是可选配置。
+- `DfuiAuth` 配置节包含 `MaxFailedAttempts`（默认 5 次，0 关闭）、`LockoutDuration`（默认 1 分钟）、`IdleLockTimeout`（默认 15 分钟）与 `SessionLifetime`（默认 12 小时）。时间使用 .NET `TimeSpan` 格式，空闲与会话时限可设 `-00:00:00.0010000` 表示无限。失败计数覆盖同一工作台的登录方式，宿主通过窗口内输入记录活动。
+- 在宿主窗口绑定后，内置鉴权的 `SessionChanged`、`LockStateChanged`、`SessionTransitioned` 和配置更新的 `SettingsChanged` 都由 UI 线程通知。无窗口时，订阅方可在调用线程或线程池收到通知。后台调用同步的 `Lock()` / `SignOut()` 会排队，使用对应事件观察结果。
+- 引用 `WinUI.DFUI.Storage.Sqlite` 并调用 `builder.AddDfuiSqlite()` 后，`IDfuiSqliteStore` 的数据库操作在后台执行。调用 `OpenConnectionAsync` 后自行执行的 SQLite 命令由调用方负责调度。遥测队列达到 `WriteQueueCapacity` 时会淘汰最早的遥测记录，累计数见 `DroppedTelemetryCount`。
+- 通过 `builder.Services.AddDfuiSqliteTelemetry().AddDfuiSqliteAudit()` 按需启用内置模块。单独启用 SQLite 也可注册 `IDfuiBatchWriter<T>`，保存自定义结构。启用审计后，`EnqueueAudit` 返回 `true` 表示已进入内存队列。需要确认数据库提交时，等待 `FlushAsync`。重试仍失败的审计追加到数据目录下的 `dfui-deadletter.jsonl`，下次启动自动回放，这种情况下 `FlushAsync` 会报告失败。宿主关闭时先结束当前会话并记录注销操作，再停止队列接收并排空。数据库提交受阻时，关闭期限到达后会写入恢复文件以保留剩余记录。
+- 自定义迁移须使用唯一的版本号，框架占用版本 `1`。迁移中的命令使用传入的连接和事务，迁移与应用记录在同一事务提交。多个模块可重复注册 DFUI 和同一个迁移类型。
+
+## 工业自动化 UI 控件（`WinUI.DFUI.Controls`）
+
+在页面声明 `xmlns:controls="using:WinUI.DFUI.Controls"` 后可直接使用：
+
+| 控件 | 用途 |
+| --- | --- |
+| `IndustrialLoginView` | 50/50 工业网格分屏登录与锁屏控件，支持账号密码、动态验证码（含 60s 倒计时）与 45° 切角扫码/工卡三种模式，适配浅色/深色与全局主题色。 |
+| `Access`（附加属性） | 可声明 `RequiredRole`、`RequiredPermission` 或同时声明两项。使用所在窗口的宿主会话按授权切换禁用或折叠状态。 |
+| `StartupOverlay` | 深炭工业启动遮罩，含左侧竖向信号黄进度轨、三角/微点阵 HUD 装饰、错误与重试面板以及 GPU Composition 向右黄扫转场（`Begin` / `Report` / `RevealAsync` / `ShowError` / `RetryRequested`）。 |
+| `IndustrialNavigationRail` | 可替换模板的双列导航侧栏，可绑定宽度及内容。鼠标悬停时浮层展开，固定时推开主工作区。Demo 使用 80 DIP 窄轨与 236 DIP 展开宽度，在较矮窗口中收紧品牌区与底部操作区的间距。 |
+| `IndustrialSectionHeader` | 工业节标题，包含 `//` 微眉标、灰色 `↘` 箭头代码徽章、CMY 三色校准条、6×2 微点阵、粗体主标题与右侧 `Actions` 插槽。 |
+| `IndustrialMetricCard` | 锐利工业 KPI 指标卡，支持 `Title`、`IndexTag`、`Value`、`Unit`、`Subtitle`、`ShowAccent`、`Status` 与 `ValueAutomationId`。 |
+| `IndustrialStatusBadge` | 工业状态语义标签，提供 `Neutral`、`Ready`、`Attention`、`Fault` 四种状态并支持浅色、深色与高对比度主题。 |
+| `FeatureCarousel` | 左侧信号黄竖条幅 + `//` 元数据 + 左黄条深炭操作按钮 + 胶囊 `< 1/3 >` 切换器 + 分段进度条 + 媒体 HUD 帧，支持键盘左右方向键与窄窗堆叠。 |
+| Toolkit `SettingsCard` / `SettingsExpander` | 工业主题提供 `DfSettingsCardStyle` 与 `DfSettingsExpanderStyle`，支持键盘和 UI Automation。 |
+
+### 将授权和业务条件用于同一个控件
+
+```xaml
+<Button Content="校准产线参数"
+        IsEnabled="{Binding CanCalibrateLine}"
+        controls:Access.RequiredRole="Engineer"
+        controls:Access.RequiredPermission="Recipe.Edit" />
+```
+
+按钮需要同时满足 `CanCalibrateLine`、角色和操作权限。登录、锁屏、重新认证和注销会更新授权。拒绝时，`Disable` 禁用控件并阻止指针命中，`Collapse` 折叠元素。恢复授权后，原有绑定提供当前的启用、命中和可见状态。透明度继续使用应用样式或绑定。可通过 `Access.IsAuthorized` 读取控件的授权状态。
+
+角色映射和操作入口的权限检查见 [Core 接入说明](../WinUI.DFUI.Core/PACKAGE.md#在操作入口检查权限)。
+
+### 界面语言与应用文案
+
+控件、Core 和 SQLite 包提供 `zh-CN` 与 `en-US` 字符串。WinUI 会依据应用语言从 PRI 读取模板标题、占位文字和无障碍名称。程序提示也从同一份资源目录读取。需要指定语言时，在 WinUI `App` 构造函数中先设置 `Microsoft.Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride`，再调用 `InitializeComponent()`。变更应用语言后重新启动进程，让模板和控件默认值一起重新载入。
+
+```xaml
+<controls:IndustrialLoginView BrandTitle="装配线 A 认证"
+                              AgreementText="{Binding SiteAgreement}"
+                              AgreementRequiredMessage="{Binding AgreementRequiredNotice}"
+                              SupportText="{Binding SupportContact}" />
+```
+
+同意说明同时用于复选框的无障碍名称。应用也可以设置 `BrandSubtitle`、`BrandContent`、`HeroFooterText`、`FormFooterText` 以及 `StartupOverlay.Slogan`。应用自己的业务文字使用应用资源维护。
+
+### 侧栏连接导航
+
+在 `IndustrialNavigationRail.MenuItems` 中声明 `IndustrialNavigationRailItem`，通过 `RouteKey` 对应已注册的页面。把窗口的导航服务交给 `BindNavigation(navigation)` 即可处理点击与选中态。进入详情页时沿用来源的 `SelectionKey`，侧栏会继续高亮对应栏目。可以通过 `FooterItems` 放置操作按钮或分隔线，通过 `ItemInvoked` 监听调用。旧的 `Items` 与 `Footer` 仍可用于完全自定义的内容。
+
+导航项使用 `Glyph` 显示字体图标。设置 `IconData` 可为同一导航项提供自定义矢量轮廓，默认模板会沿用选中和主题状态的前景色。
+
+通过数据绑定提供 `Brand`、`Items`、`Footer`、`ActionTile`、`MainContent`、`CompactWidth` 与 `ExpandedWidth`。替换 `ControlTemplate` 时，可保留 `PART_Pane` 接收悬停交互，保留 `PART_RailSpacerColumn` 让固定侧栏为工作区预留宽度。默认模板使用 `Compact`、`OverlayExpanded`、`PinnedExpanded` 三个布局状态。用 `SetPinned` 或 `TogglePinned` 改变固定状态，用 `IsPinned` 和 `IsExpanded` 绑定当前状态。
+
+### 替换启动遮罩模板
+
+可绑定 `BrandContent`、`Heading`、`Slogan`。模板可以读取 `Progress`（0–1）、`Status` 与 `ErrorMessage`，通过 `Loading`、`Failed`、`RetryableFailure` 显示启动状态。提供 `PART_RetryButton` 将按钮点击传递给 `RetryRequested`。向右扫出使用 `PART_Layer`、`PART_Sweep` 和 `Revealing` 状态。缺少动画部件时，`RevealAsync` 会直接结束遮罩。
+
+`Report` 即时更新 `Progress`、百分比文字和无障碍读数。默认模板的 `PART_ProgressFill` 与 `PART_ProgressMarker` 随同一个 Composition 标量平滑移动，并在完成右扫前到达百分之百。Windows 关闭动画时直接到达目标。旧模板也可以继续使用 `PART_ProgressScale` 或 `PART_MarkerOffset`，对应变换直接反映报告值。
+
+### 登录与公告轮播模板
+
+登录模板可绑定品牌、扩展操作、主图地址和页脚。表单用 `PasswordLogin`、`VerificationCodeLogin`、`ScanLogin` 三个视觉状态，读取 `LoginMode`、`LockNotice`、`ErrorMessage`、`VerificationSecondsRemaining` 和 `CodeRequestText`。替换模板时，密码或动态码只在控件内部转交给对应输入部件，登录成功后清除。验证仍通过 `BindAuthService` 接入，生产扫描器使用 `SubmitScanAsync` 提交凭证。
+
+公告轮播可绑定 `ItemsSource`、`RibbonLabel`，通过 `ActiveItem` 和 `PositionText` 读取当前公告及页码。支持在 UI 线程更新的可观察集合，集合重排时按公告 ID 保持选中项。默认模板用 `ItemsRepeater` 展示 `Segments`，切换公告时复用已显示的指示段。自定义模板可以使用 `PART_PreviousButton`、`PART_NextButton`、`PART_DetailsButton` 和 `PART_Cover` 接入默认交互。
+
+### 设置控件迁移与自定义模板
+
+设置页使用 `CommunityToolkit.WinUI.Controls.SettingsControls`。将旧设置卡片和折叠卡片替换为 Toolkit 的 `SettingsCard`、`SettingsExpander`，并为它们指定相应工业样式。把旧 `ActionContent` 迁移到 `Content`，折叠内容迁移到 `ItemsHeader`、`Items` 或 `ItemsSource`。为 `HeaderIcon` 提供 `FontIcon`、`SymbolIcon` 或其它 `IconElement`。可点击的卡片用 `IsClickEnabled="True"` 和 `Click` 或 `Command`。
+
+```xaml
+<toolkit:SettingsCard xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
+                      Style="{StaticResource DfSettingsCardStyle}"
+                      Header="设备看板" IsClickEnabled="True"
+                      Command="{Binding OpenDashboardCommand}">
+    <toolkit:SettingsCard.HeaderIcon>
+        <FontIcon Glyph="&#xE8A7;" />
+    </toolkit:SettingsCard.HeaderIcon>
+</toolkit:SettingsCard>
+```
+
+`IndustrialMetricCard`、`IndustrialStatusBadge` 和 `IndustrialSectionHeader` 的默认模板位于 `Themes/Generic.xaml`。应用可设置 `Template` 或通过样式替换模板。节标题的 `Actions` 支持数据绑定及 XAML 内容。为指标和状态模板复用现有状态时，定义 `StatusNeutral`、`StatusReady`、`StatusAttention`、`StatusFault` 四个视觉状态。
+
+## 主题与样式资源（`Themes/Industrial.xaml`）
+
+- **明暗主题字典**：提供 `Default`（高对比纯白浅色）、`Dark`（深炭黑 HUD 深色 + 信号黄高亮）与 `HighContrast` 三套主题。
+- **按钮与交互样式**：`DfTechActionButton`（深炭灰底 + 左侧内嵌信号黄竖条）、`DfRailActionTileButton`（侧栏底部高对比 CTA 按钮，悬停/按下防反白）、`DfPrimaryButton`、`DfPlainButton`、`DfRoundButton`、`DfRoundAccentButton`、`DfRailButton`、`DfFilterComboBox`、`DfTitleBar`。
+- **排版字阶**：`DfDisplayText`、`DfSectionText`、`DfFeatureTitleText`、`DfBody`、`DfSecondaryText`、`DfMetadataText`、`DfMicroTechText`、`DfNumberText`。
+- **字体**。控件包含 `Manrope`（日期与拉丁元数据）和 `Space Grotesk`（数字、进度与技术编号），按 SIL OFL 1.1 分发。中文标题和正文默认使用 Microsoft YaHei UI。安装 `WinUI.DFUI.Fonts.NotoSansSC` 后使用随应用发布的 Noto Sans SC。

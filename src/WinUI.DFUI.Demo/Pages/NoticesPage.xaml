@@ -1,0 +1,70 @@
+<Page
+    x:Class="WinUI.DFUI.Demo.Pages.NoticesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:WinUI.DFUI.Controls"
+    xmlns:local="using:WinUI.DFUI.Demo">
+    <ScrollViewer x:Name="NoticesScroll" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollBarVisibility="Auto"
+                  AutomationProperties.AutomationId="NoticesScroll">
+        <Grid x:Name="NoticesWrap" Padding="28,22,28,26">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MaxWidth="1260" />
+            </Grid.ColumnDefinitions>
+            <StackPanel x:Name="NoticesContent" HorizontalAlignment="Stretch" Spacing="16">
+            <controls:IndustrialSectionHeader
+                Eyebrow="// ARCHIVE · SHIFT HANDOVER LOGS"
+                Code="NOTICE"
+                Title="公告归档"
+                TitleAutomationId="NoticesTitle" />
+
+            <Rectangle Height="1" Fill="{ThemeResource DfLine}" />
+
+            <StackPanel Orientation="Horizontal" Spacing="14">
+                <ComboBox x:Name="CategoryFilter" Header="公告分类" Style="{StaticResource DfFilterComboBox}" SelectedItem="{Binding Category, Mode=TwoWay}" MinWidth="150" SelectionChanged="OnCategoryChanged"
+                          AutomationProperties.AutomationId="NoticeCategory">
+                    <x:String>全部</x:String>
+                    <x:String>维护</x:String>
+                    <x:String>质量</x:String>
+                    <x:String>生产</x:String>
+                </ComboBox>
+                <TextBlock Text="{Binding CountLabel}" VerticalAlignment="Bottom" Margin="0,0,0,7" Style="{StaticResource DfMetadataText}"
+                           AutomationProperties.AutomationId="NoticeCount" />
+            </StackPanel>
+
+            <ListView ItemsSource="{Binding Filtered}" SelectionMode="None" IsItemClickEnabled="True" ItemClick="OnNoticeClicked"
+                      ScrollViewer.VerticalScrollMode="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                      AutomationProperties.AutomationId="NoticeList" AutomationProperties.Name="公告列表">
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="Padding" Value="0,3" />
+                    </Style>
+                </ListView.ItemContainerStyle>
+                <ListView.ItemTemplate>
+                    <DataTemplate x:DataType="local:Notice">
+                        <Border Padding="15,12" Background="{ThemeResource DfSurface}" BorderBrush="{ThemeResource DfLine}" BorderThickness="1" CornerRadius="2">
+                            <Grid ColumnSpacing="10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Rectangle Width="3" Fill="{ThemeResource DfAccent}" VerticalAlignment="Stretch" Margin="0,2,0,2" />
+                                <StackPanel Grid.Column="1" Spacing="3">
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <TextBlock Text="//" FontFamily="{StaticResource DfNumericFont}" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource DfInk}" />
+                                        <TextBlock Text="{x:Bind Meta}" Style="{StaticResource DfMetadataText}" />
+                                    </StackPanel>
+                                    <TextBlock Text="{x:Bind Title}" FontSize="16" FontWeight="SemiBold" Style="{StaticResource DfBody}" />
+                                </StackPanel>
+                                <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="13" Foreground="{ThemeResource DfQuiet}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</Page>

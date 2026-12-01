@@ -1,0 +1,58 @@
+# 打包与 2.0 升级
+
+## 构建与包元数据
+
+所有包共用 [Directory.Build.props](../Directory.Build.props) 中的 `DfuiPackageVersion`。Windows CI 在 Release 构建中检查公开 API，运行 MSTest，并生成 NuGet 包、代码符号包和 TRX 测试报告。Noto Sans SC 包随附字体及 OFL 授权文件。CI 另外构建可选的 SQLCipher 包及其符号包，启动独立的 NuGet 消费程序，并验证驱动冲突检查。
+
+托管库以 AnyCPU 打包。应用用 `win-x64` 或 `win-arm64` 运行时标识选取原生 WinUI 与 SQLite 依赖。CI 用同一组包交叉发布 ARM64 Demo 和 SQLCipher 消费程序，将程序集架构不匹配作为构建错误。
+
+在 GitHub Actions 手动运行 Windows 工作流并勾选 `verify_native_arm64` 后，`windows-11-arm` runner 会执行同次构建交叉发布的宿主测试和 SQLCipher 消费程序。脚本核对可执行文件与 SQLite 驱动的 PE 架构，并由 SQLCipher 进程报告操作系统及进程架构。运行结果保存在 `windows-arm64-runtime-results`，包括 TRX、日志和二进制哈希。WinUI Demo 的桌面交互使用 `Verify-Demo.ps1` 在 ARM64 桌面单独验收。
+
+```powershell
+dotnet build WinUI.DFUI.slnx -c Release -p:Platform=x64
+dotnet test --project tests/WinUI.DFUI.HostingTests/WinUI.DFUI.HostingTests.csproj -c Release --no-build -p:Platform=x64 --report-trx --results-directory artifacts/test-results
+dotnet pack WinUI.DFUI.slnx -c Release --no-build -p:Platform=x64 -o artifacts/nuget
+dotnet pack src/WinUI.DFUI.Storage.Sqlite/WinUI.DFUI.Storage.Sqlite.csproj -c Release -p:Platform=x64 -p:DfuiSqlCipher=true --artifacts-path artifacts/sqlcipher-build -o artifacts/nuget
+```
+
+在 Windows 11 测试机的管理员 Windows PowerShell 中，可以用当前构建的 NuGet 包验证真实 MSIX 存储路径。将 Windows SDK 的 x64 `MakeAppx.exe` 放入 `PATH`，或用 `-MakeAppx` 传入可执行文件路径。
+
+```powershell
+.\tools\Verify-Msix.ps1 -Feed .\artifacts\nuget -OutputPath .\artifacts\msix-storage.json
+```
+
+脚本临时安装带有唯一身份的测试包，验证默认 `LocalFolder` 和显式 `DataDirectory` 两种设置。第二次启动会读取第一次写入的偏好、缓存、审计记录和文件日志。报告写入指定位置后，脚本移除测试包。
+
+代码包使用 portable PDB 和确定性编译。发布构建使用已提交且配置远端的 Git 检出，由 .NET SDK 生成 Source Link 映射，并将仓库信息写入 NuGet 清单。构建环境可使用 `ContinuousIntegrationBuild=true` 启用 CI 路径规范化。代码包的许可证表达式为 `AGPL-3.0-only`。Noto Sans SC 包通过其 NuGet 清单指向包内的 SIL Open Font License 1.1 文件。[框架许可证全文](../LICENSE)
+
+`PublicAPI.Shipped.txt` 保存已确定的公开合同。修改公开签名前先评估消费方与 XAML 兼容性，新增签名写入对应项目的 `PublicAPI.Unshipped.txt`，发布时移入 `Shipped`。编译会检查缺少的签名、无对应实现的签名以及基线的格式错误。
+
+## 1.x 和早期 2.0 预览升级
+
+| 原用法 | 新用法 |
+| --- | --- |
+| 引用 `WinUI.DFUI` 单包 | 总是使用 Core。按需要追加 Controls、Storage.Sqlite、Fonts.NotoSansSC 或 Diagnostics。使用控件时调用 `builder.Services.AddDfuiControls()` |
+| `using WinUI.DFUI.Hosting` 获取鉴权类型 | 为凭据、会话、角色、命名权限和策略添加 `using WinUI.DFUI.Security`。托管、调度和导航仍使用 `WinUI.DFUI.Hosting` |
+| `host.GetRequiredUiService<T>()` 与 `host.GetUiService<T>()` | 使用 `host.Services.GetRequiredService<T>()` 与 `host.Services.GetService<T>()`，并导入 `Microsoft.Extensions.DependencyInjection` |
+| 用应用名推导数据目录 | 用 `Dfui:AppId` 保存稳定的 ASCII 标识，用 `Dfui:DisplayName` 提供显示名。已有数据可先把 `DfuiStorage:DataDirectory` 设为原路径 |
+| 修改 `IDfuiConfigStore.Current` | 用 `Snapshot` 读已提交状态，用 `UpdateAsync` 修改。业务配置通过 `AddDfuiWritableOptions<T>()` 叠加本地设置 |
+| 使用内置 SQLite、审计或遥测 | 显式安装并注册 `AddDfuiSqlite()`，按需注册审计和遥测。查询和写入通过对应模块服务 |
+| 选用加密存储 | 引用 `WinUI.DFUI.Storage.Sqlite.SqlCipher`，注册 `AddDfuiSqliteEncryption()`，并按 SQLite 包文档迁移已有明文数据库。加密审计恢复文件由创建文件的 Windows 用户重放 |
+| 在生产存储上运行压测 | 调用 Diagnostics 的 `DfuiSqliteBenchmark.RunAsync()`，在隔离的临时 SQLite 库中压测 |
+| 手动刷新设置控件颜色或在主窗管理全部页面 | 使用 Toolkit 设置样式和 DFUI 模板。用 `AddDfuiPage<TPage,TViewModel>()` 注册页面，通过每个 Frame 的导航服务切换 |
+
+配置迁移按 `IDfuiConfigMigration.FromVersion` 逐版本执行。每一步在 `Apply(JsonObject)` 中修改 JSON 文档，交由存储服务提交。SQLite 迁移用唯一的版本号，核心模块占用版本 `1`。在 `ApplyAsync` 中为每条命令使用迁移传入的连接和事务，框架会将迁移与版本记录一起提交。升级现有数据库前准备对应版本的备份。
+
+JSON 偏好中的 `schemaVersion` 只能出现一次，字段名匹配忽略大小写。遇到重复版本字段或迁移结果无法绑定到设置类型时，读取会报告 `InvalidDataException`，错误文件可保留用于修正和重试。主配置的原始 JSON 无法解析时，仍可从有效备份恢复。
+
+关闭 `DfuiStorage:RememberLastSignedInAccount` 时，加载会先检查需要保留的备份版本，并清理主配置和备份中的账号字段。迁移即使删除了账号字段，也会检查磁盘上的原始记录，避免把旧账号随主文件轮换进备份。备份版本有冲突时，先修正或恢复一份受支持的备份，再重试加载。
+
+`AdditionalProperties` 用于保留主配置中的额外顶层字段。通过 `UpdateAsync` 写入时，框架会拒绝与已定义偏好重名的扩展键，匹配忽略大小写。应用自己的选项可以通过 `SetSectionAsync` 或 `IDfuiWritableOptions<T>` 写入自定义节。
+
+主窗口启动后的 `DfuiHostLifecycle.DisposeAsync()` 会走完整关闭流程，与 `CloseAsync()` 共享关闭任务。窗口模块的 `Detach` 在 UI 线程上执行，早于依赖容器释放。尚未启动窗口的实例仍可直接处置宿主资源。
+
+通过 `CloseAsync()` 关闭时，DFUI 会保留异常监控到主窗口关闭调用结束。启用滚动文件日志时，容器处置和最终关窗阶段的托管异常仍可同步写入应用数据目录的 `logs/`，沿用 `DfuiLogging` 的开关、级别和保留设置。
+
+从 1.x 升级时，可以用 `DfuiStorage:DataDirectory` 指向已有数据目录。新版会读取旧偏好、缓存和日志，并沿用旧表的行号分配规则与应用自定义视图。新建日志表使用 `INTEGER PRIMARY KEY`。配置的保留周期也适用于已有遥测。启用审计哈希链时，已有审计记录会使用原行号补建哈希链。
+
+有关最小接入、线程约定和配置项，见 [Core](../src/WinUI.DFUI.Core/PACKAGE.md)、[Controls](../src/WinUI.DFUI.Controls/PACKAGE.md) 和 [SQLite](../src/WinUI.DFUI.Storage.Sqlite/PACKAGE.md) 的包文档。

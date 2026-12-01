@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Version>$(DfuiPackageVersion)</Version>
+    <UseWinUI>false</UseWinUI>
+    <IsPackable>true</IsPackable>
+    <Authors>WinUI默认UI</Authors>
+    <Description>Opt-in SQLite WAL storage with typed background writes, telemetry and durable audit modules for WinUI.DFUI.</Description>
+    <PackageReadmeFile>PACKAGE.md</PackageReadmeFile>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(DfuiSqlCipher)' == 'true'">
+    <PackageId>WinUI.DFUI.Storage.Sqlite.SqlCipher</PackageId>
+    <Description>Opt-in SQLCipher storage with encrypted audit recovery for WinUI.DFUI.</Description>
+    <DefineConstants>$(DefineConstants);DFUI_SQLCIPHER</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Condition="'$(DfuiSqlCipher)' != 'true'" />
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Condition="'$(DfuiSqlCipher)' == 'true'" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlcipher" Condition="'$(DfuiSqlCipher)' == 'true'" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" PrivateAssets="all" />
+    <ProjectReference Include="..\WinUI.DFUI.Core\WinUI.DFUI.Core.csproj" />
+    <EmbeddedResource Include="Strings\en-US\Resources.resw" LogicalName="Dfui.Strings.en-US.resw" />
+    <EmbeddedResource Include="Strings\zh-CN\Resources.resw" LogicalName="Dfui.Strings.zh-CN.resw" />
+    <None Update="PACKAGE.md" Pack="true" PackagePath="\" />
+    <None Update="buildTransitive\WinUI.DFUI.Storage.Sqlite.SqlCipher.targets" Pack="true"
+          PackagePath="buildTransitive/WinUI.DFUI.Storage.Sqlite.SqlCipher.targets" Condition="'$(DfuiSqlCipher)' == 'true'" />
+  </ItemGroup>
+</Project>

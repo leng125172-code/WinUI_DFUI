@@ -1,0 +1,112 @@
+name: Windows
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      verify_native_arm64:
+        description: Run the native Windows ARM64 hosting and SQLCipher checks
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: '1'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_DISABLE_GUI_ERRORS: '1'
+  DFUI_MINIMUM_HOSTING_TESTS: '78'
+
+jobs:
+  build-test-pack:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build and check public API
+        run: dotnet build WinUI.DFUI.slnx -c Release -p:Platform=x64
+      - name: Run hosting tests
+        run: dotnet test --project tests/WinUI.DFUI.HostingTests/WinUI.DFUI.HostingTests.csproj -c Release --no-build -p:Platform=x64 --report-trx --results-directory artifacts/test-results --minimum-expected-tests $env:DFUI_MINIMUM_HOSTING_TESTS
+      - name: Pack NuGet and symbols
+        run: dotnet pack WinUI.DFUI.slnx -c Release --no-build -p:Platform=x64 -o artifacts/nuget
+      - name: Pack optional SQLCipher variant
+        run: dotnet pack src/WinUI.DFUI.Storage.Sqlite/WinUI.DFUI.Storage.Sqlite.csproj -c Release -p:Platform=x64 -p:DfuiSqlCipher=true --artifacts-path artifacts/sqlcipher-build -o artifacts/nuget
+      - name: Cross-publish ARM64 consumers from the same NuGet packages
+        run: |
+          $sourceArgument = "-p:RestoreAdditionalProjectSources=$PWD/artifacts/nuget"
+          dotnet publish src/WinUI.DFUI.Demo/WinUI.DFUI.Demo.csproj -c Release -p:Platform=ARM64 -p:DfuiFromPackage=true -r win-arm64 --self-contained false --artifacts-path artifacts/arm64-build -o artifacts/arm64-demo -warnaserror:CS8012 $sourceArgument
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet publish tests/WinUI.DFUI.SqlCipherSmoke/WinUI.DFUI.SqlCipherSmoke.csproj -c Release -p:Platform=ARM64 -r win-arm64 --self-contained false --artifacts-path artifacts/arm64-build -o artifacts/arm64-sqlcipher -warnaserror:CS8012 $sourceArgument
+          exit $LASTEXITCODE
+      - name: Verify encrypted storage package
+        run: |
+          dotnet publish tests/WinUI.DFUI.SqlCipherSmoke/WinUI.DFUI.SqlCipherSmoke.csproj -c Release -p:Platform=x64 "-p:RestoreAdditionalProjectSources=$PWD/artifacts/nuget" --self-contained false -o artifacts/sqlcipher-consumer
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & ./artifacts/sqlcipher-consumer/WinUI.DFUI.SqlCipherSmoke.exe
+          exit $LASTEXITCODE
+      - name: Reject conflicting SQLite packages
+        run: |
+          $probe = dotnet build tests/WinUI.DFUI.SqlCipherSmoke/WinUI.DFUI.SqlCipherSmoke.csproj -c Release -p:Platform=x64 -p:DfuiSqlCipherConflictProbe=true "-p:RestoreAdditionalProjectSources=$PWD/artifacts/nuget" --verbosity quiet
+          $code = $LASTEXITCODE
+          $probe | Write-Output
+          if ($code -eq 0 -or -not ($probe -match '\berror DFUISQL001:')) { throw 'Expected the conflicting SQLite package guard.' }
+          exit 0
+      - name: Save test report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-x64-test-results
+          path: artifacts/test-results/*.trx
+      - name: Save packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-x64-nuget
+          path: artifacts/nuget/*
+          if-no-files-found: error
+      - name: Publish the ARM64 hosting test runner
+        if: github.event_name == 'workflow_dispatch' && inputs.verify_native_arm64
+        run: dotnet publish tests/WinUI.DFUI.HostingTests/WinUI.DFUI.HostingTests.csproj -c Release -p:Platform=ARM64 -r win-arm64 --self-contained false --artifacts-path artifacts/arm64-build -o artifacts/arm64-hosting -warnaserror:CS8012
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'workflow_dispatch' && inputs.verify_native_arm64
+        with:
+          name: windows-arm64-probes
+          path: |
+            artifacts/arm64-hosting/
+            artifacts/arm64-sqlcipher/
+          if-no-files-found: error
+
+  test-native-arm64:
+    if: github.event_name == 'workflow_dispatch' && inputs.verify_native_arm64
+    needs: build-test-pack
+    runs-on: windows-11-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+          architecture: arm64
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows-arm64-probes
+          path: artifacts/arm64-probes
+      - name: Run the published binaries on Windows ARM64
+        run: >-
+          ./tools/Verify-Arm64Runtime.ps1
+          -ProbeDirectory artifacts/arm64-probes
+          -OutputDirectory artifacts/arm64-runtime-results
+          -MinimumExpectedTests $env:DFUI_MINIMUM_HOSTING_TESTS
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: windows-arm64-runtime-results
+          path: artifacts/arm64-runtime-results/*

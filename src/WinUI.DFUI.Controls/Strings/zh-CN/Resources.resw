@@ -1,0 +1,162 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="StartupName" xml:space="preserve">
+    <value>启动进度</value>
+  </data>
+  <data name="StartupHeading" xml:space="preserve">
+    <value>正在准备工作台</value>
+  </data>
+  <data name="StartupSlogan" xml:space="preserve">
+    <value>工业工作台</value>
+  </data>
+  <data name="StartupStatus" xml:space="preserve">
+    <value>正在启动</value>
+  </data>
+  <data name="StartupInterrupted" xml:space="preserve">
+    <value>加载已中断</value>
+  </data>
+  <data name="StartupHeader.Text" xml:space="preserve">
+    <value>初始化 // DFUI 宿主</value>
+  </data>
+  <data name="StartupPipeline.Text" xml:space="preserve">
+    <value>工业自动化 // 宿主启动流程</value>
+  </data>
+  <data name="StartupRetry.Content" xml:space="preserve">
+    <value>重试</value>
+  </data>
+  <data name="CarouselName" xml:space="preserve">
+    <value>精选公告</value>
+  </data>
+  <data name="CarouselEmpty" xml:space="preserve">
+    <value>暂无精选公告</value>
+  </data>
+  <data name="CarouselRibbon" xml:space="preserve">
+    <value>公告</value>
+  </data>
+  <data name="CarouselLatest.Text" xml:space="preserve">
+    <value>最新</value>
+  </data>
+  <data name="CarouselPrevious.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>上一条</value>
+  </data>
+  <data name="CarouselNext.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>下一条</value>
+  </data>
+  <data name="CarouselDetails.Content" xml:space="preserve">
+    <value>查看详情</value>
+  </data>
+  <data name="RailSelection" xml:space="preserve">
+    <value>已选中</value>
+  </data>
+  <data name="LoginName" xml:space="preserve">
+    <value>工业通行证登录</value>
+  </data>
+  <data name="LoginBrandTitle" xml:space="preserve">
+    <value>工序台通行证</value>
+  </data>
+  <data name="LoginBrandSubtitle" xml:space="preserve">
+    <value>DFUI 工业通行证</value>
+  </data>
+  <data name="LoginHeroFooter" xml:space="preserve">
+    <value>© 2026 WinUI.DFUI 工业工作台</value>
+  </data>
+  <data name="LoginFormFooter" xml:space="preserve">
+    <value>WinUI.DFUI 工业访问</value>
+  </data>
+  <data name="LoginSupport" xml:space="preserve">
+    <value>操作规程   |   安全规范   |   运维支持</value>
+  </data>
+  <data name="LoginAgreement" xml:space="preserve">
+    <value>我同意《工业终端操作规程》《设备安全联锁协议》和《操作审计记录规范》</value>
+  </data>
+  <data name="LoginAgreementRequired" xml:space="preserve">
+    <value>请先勾选同意工业终端操作规程与设备安全联锁协议。</value>
+  </data>
+  <data name="LoginGetCode" xml:space="preserve">
+    <value>获取验证码</value>
+  </data>
+  <data name="LoginCodeCooldown" xml:space="preserve">
+    <value>{0} 秒后重试</value>
+  </data>
+  <data name="LoginCodeAccountRequired" xml:space="preserve">
+    <value>请先输入工号或手机号再获取验证码。</value>
+  </data>
+  <data name="LoginAccountRequired" xml:space="preserve">
+    <value>请输入工号或账号。</value>
+  </data>
+  <data name="LoginMobileRequired" xml:space="preserve">
+    <value>请输入工号或手机号。</value>
+  </data>
+  <data name="LoginPasswordRequired" xml:space="preserve">
+    <value>请输入密码。</value>
+  </data>
+  <data name="LoginCodeRequired" xml:space="preserve">
+    <value>请输入动态验证码。</value>
+  </data>
+  <data name="LoginAuthFailed" xml:space="preserve">
+    <value>账号或凭证校验失败，请重试。</value>
+  </data>
+  <data name="LoginSubmit" xml:space="preserve">
+    <value>登录</value>
+  </data>
+  <data name="LoginVerifyAndSubmit" xml:space="preserve">
+    <value>验证并登录</value>
+  </data>
+  <data name="LoginQrToggle.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>切换扫码 / 账号登录</value>
+  </data>
+  <data name="LoginQrToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>切换扫码登录</value>
+  </data>
+  <data name="LoginCodeTab.Content" xml:space="preserve">
+    <value>验证码登录</value>
+  </data>
+  <data name="LoginPasswordTab.Content" xml:space="preserve">
+    <value>账号密码登录</value>
+  </data>
+  <data name="LoginPasswordMode.Text" xml:space="preserve">
+    <value>账号密码登录</value>
+  </data>
+  <data name="LoginQrHeading.Text" xml:space="preserve">
+    <value>扫码 / 工卡登录</value>
+  </data>
+  <data name="LoginAccount.PlaceholderText" xml:space="preserve">
+    <value>请输入工号 / 账号</value>
+  </data>
+  <data name="LoginPassword.PlaceholderText" xml:space="preserve">
+    <value>请输入密码</value>
+  </data>
+  <data name="LoginCodeAccount.PlaceholderText" xml:space="preserve">
+    <value>请输入工号或手机号</value>
+  </data>
+  <data name="LoginCode.PlaceholderText" xml:space="preserve">
+    <value>请输入动态验证码</value>
+  </data>
+  <data name="LoginScanDevices.Text" xml:space="preserve">
+    <value>支持终端</value>
+  </data>
+  <data name="LoginMesTerminal.Text" xml:space="preserve">
+    <value>MES 终端</value>
+  </data>
+  <data name="LoginLinePda.Text" xml:space="preserve">
+    <value>产线 PDA</value>
+  </data>
+  <data name="LoginNfcBadge.Text" xml:space="preserve">
+    <value>NFC 工牌</value>
+  </data>
+  <data name="LoginSimulateScan.Content" xml:space="preserve">
+    <value>模拟终端扫码授权</value>
+  </data>
+</root>

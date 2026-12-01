@@ -1,0 +1,162 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="StartupName" xml:space="preserve">
+    <value>Startup progress</value>
+  </data>
+  <data name="StartupHeading" xml:space="preserve">
+    <value>Preparing the workbench</value>
+  </data>
+  <data name="StartupSlogan" xml:space="preserve">
+    <value>INDUSTRIAL WORKBENCH</value>
+  </data>
+  <data name="StartupStatus" xml:space="preserve">
+    <value>Starting</value>
+  </data>
+  <data name="StartupInterrupted" xml:space="preserve">
+    <value>Startup interrupted</value>
+  </data>
+  <data name="StartupHeader.Text" xml:space="preserve">
+    <value>INITIALIZING // DFUI HOST</value>
+  </data>
+  <data name="StartupPipeline.Text" xml:space="preserve">
+    <value>INDUSTRIAL AUTOMATION // HOST PIPELINE</value>
+  </data>
+  <data name="StartupRetry.Content" xml:space="preserve">
+    <value>Retry</value>
+  </data>
+  <data name="CarouselName" xml:space="preserve">
+    <value>Featured notices</value>
+  </data>
+  <data name="CarouselEmpty" xml:space="preserve">
+    <value>No featured notices</value>
+  </data>
+  <data name="CarouselRibbon" xml:space="preserve">
+    <value>NOTICES</value>
+  </data>
+  <data name="CarouselLatest.Text" xml:space="preserve">
+    <value>LATEST</value>
+  </data>
+  <data name="CarouselPrevious.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Previous notice</value>
+  </data>
+  <data name="CarouselNext.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Next notice</value>
+  </data>
+  <data name="CarouselDetails.Content" xml:space="preserve">
+    <value>View details</value>
+  </data>
+  <data name="RailSelection" xml:space="preserve">
+    <value>Selected</value>
+  </data>
+  <data name="LoginName" xml:space="preserve">
+    <value>Industrial sign-in</value>
+  </data>
+  <data name="LoginBrandTitle" xml:space="preserve">
+    <value>Workbench sign-in</value>
+  </data>
+  <data name="LoginBrandSubtitle" xml:space="preserve">
+    <value>DFUI INDUSTRIAL PASSPORT</value>
+  </data>
+  <data name="LoginHeroFooter" xml:space="preserve">
+    <value>© 2026 WinUI.DFUI Industrial Workbench</value>
+  </data>
+  <data name="LoginFormFooter" xml:space="preserve">
+    <value>WinUI.DFUI Industrial Access</value>
+  </data>
+  <data name="LoginSupport" xml:space="preserve">
+    <value>Procedures   |   Safety   |   Support</value>
+  </data>
+  <data name="LoginAgreement" xml:space="preserve">
+    <value>I agree to the Terminal Operating Procedures, Equipment Safety Interlock Agreement, and Audit Log Policy.</value>
+  </data>
+  <data name="LoginAgreementRequired" xml:space="preserve">
+    <value>Please accept the terms before signing in.</value>
+  </data>
+  <data name="LoginGetCode" xml:space="preserve">
+    <value>Get code</value>
+  </data>
+  <data name="LoginCodeCooldown" xml:space="preserve">
+    <value>Retry in {0}s</value>
+  </data>
+  <data name="LoginCodeAccountRequired" xml:space="preserve">
+    <value>Enter your employee ID or mobile number to request a code.</value>
+  </data>
+  <data name="LoginAccountRequired" xml:space="preserve">
+    <value>Enter your employee ID or username.</value>
+  </data>
+  <data name="LoginMobileRequired" xml:space="preserve">
+    <value>Enter your employee ID or mobile number.</value>
+  </data>
+  <data name="LoginPasswordRequired" xml:space="preserve">
+    <value>Enter your password.</value>
+  </data>
+  <data name="LoginCodeRequired" xml:space="preserve">
+    <value>Enter the verification code.</value>
+  </data>
+  <data name="LoginAuthFailed" xml:space="preserve">
+    <value>Could not verify your account or credentials. Try again.</value>
+  </data>
+  <data name="LoginSubmit" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="LoginVerifyAndSubmit" xml:space="preserve">
+    <value>Verify and sign in</value>
+  </data>
+  <data name="LoginQrToggle.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Switch between scan and account sign-in</value>
+  </data>
+  <data name="LoginQrToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Switch scan sign-in</value>
+  </data>
+  <data name="LoginCodeTab.Content" xml:space="preserve">
+    <value>Sign in with a code</value>
+  </data>
+  <data name="LoginPasswordTab.Content" xml:space="preserve">
+    <value>Sign in with a password</value>
+  </data>
+  <data name="LoginPasswordMode.Text" xml:space="preserve">
+    <value>Password sign-in</value>
+  </data>
+  <data name="LoginQrHeading.Text" xml:space="preserve">
+    <value>Scan a QR code or badge</value>
+  </data>
+  <data name="LoginAccount.PlaceholderText" xml:space="preserve">
+    <value>Employee ID or username</value>
+  </data>
+  <data name="LoginPassword.PlaceholderText" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="LoginCodeAccount.PlaceholderText" xml:space="preserve">
+    <value>Employee ID or mobile number</value>
+  </data>
+  <data name="LoginCode.PlaceholderText" xml:space="preserve">
+    <value>Verification code</value>
+  </data>
+  <data name="LoginScanDevices.Text" xml:space="preserve">
+    <value>Supported devices</value>
+  </data>
+  <data name="LoginMesTerminal.Text" xml:space="preserve">
+    <value>MES terminal</value>
+  </data>
+  <data name="LoginLinePda.Text" xml:space="preserve">
+    <value>Line PDA</value>
+  </data>
+  <data name="LoginNfcBadge.Text" xml:space="preserve">
+    <value>NFC badge</value>
+  </data>
+  <data name="LoginSimulateScan.Content" xml:space="preserve">
+    <value>Simulate terminal scan</value>
+  </data>
+</root>

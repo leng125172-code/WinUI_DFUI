@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <RuntimeIdentifier Condition="'$(Platform)' == 'ARM64' and '$(RuntimeIdentifier)' == ''">win-arm64</RuntimeIdentifier>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Runtime" />
+    <PackageReference Include="WinUI.DFUI.Core" Condition="'$(SmokeControls)' != 'true'" />
+    <PackageReference Include="WinUI.DFUI.Controls" Condition="'$(SmokeControls)' == 'true'" />
+    <PackageReference Include="WinUI.DFUI.Fonts.NotoSansSC" Condition="'$(SmokeNoto)' == 'true'" />
+    <PackageReference Include="WinUI.DFUI.Storage.Sqlite" Condition="'$(SmokeSqlite)' == 'true'" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(SmokeControls)' == 'true'">
+    <DefineConstants>$(DefineConstants);SMOKE_CONTROLS</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(SmokeNoto)' == 'true'">
+    <DefineConstants>$(DefineConstants);SMOKE_NOTO</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(SmokeSqlite)' == 'true'">
+    <DefineConstants>$(DefineConstants);SMOKE_SQLITE</DefineConstants>
+  </PropertyGroup>
+  <Target Name="PublishCompiledSmokeResources" AfterTargets="ComputeFilesToPublish">
+    <ItemGroup>
+      <_DfuiSmokeResources Include="$(TargetDir)$(AssemblyName).pri;$(TargetDir)**\*.xbf" />
+      <ResolvedFileToPublish Include="@(_DfuiSmokeResources)" Exclude="@(ResolvedFileToPublish)">
+        <RelativePath>%(RecursiveDir)%(Filename)%(Extension)</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+</Project>

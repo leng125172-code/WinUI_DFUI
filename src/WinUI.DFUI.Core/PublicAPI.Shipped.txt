@@ -1,0 +1,385 @@
+#nullable enable
+~WinUI.DFUI.Hosting.DfuiFramePage.Connect(int connectionId, object target) -> void
+~WinUI.DFUI.Hosting.DfuiFramePage.GetBindingConnector(int connectionId, object target) -> Microsoft.UI.Xaml.Markup.IComponentConnector
+~WinUI.DFUI.WinUI_DFUI_Core_XamlTypeInfo.XamlMetaDataProvider.GetXamlType(string fullName) -> Microsoft.UI.Xaml.Markup.IXamlType
+~WinUI.DFUI.WinUI_DFUI_Core_XamlTypeInfo.XamlMetaDataProvider.GetXamlType(System.Type type) -> Microsoft.UI.Xaml.Markup.IXamlType
+~WinUI.DFUI.WinUI_DFUI_Core_XamlTypeInfo.XamlMetaDataProvider.GetXmlnsDefinitions() -> Microsoft.UI.Xaml.Markup.XmlnsDefinition[]
+override WinUI.DFUI.Hosting.DfuiNavigationContext.Equals(object? obj) -> bool
+override WinUI.DFUI.Hosting.DfuiNavigationContext.GetHashCode() -> int
+override WinUI.DFUI.Hosting.DfuiNavigationContext.ToString() -> string!
+override WinUI.DFUI.Hosting.DfuiNavigationOptions.Equals(object? obj) -> bool
+override WinUI.DFUI.Hosting.DfuiNavigationOptions.GetHashCode() -> int
+override WinUI.DFUI.Hosting.DfuiNavigationOptions.ToString() -> string!
+override WinUI.DFUI.Hosting.DfuiStartupProgress.Equals(object? obj) -> bool
+override WinUI.DFUI.Hosting.DfuiStartupProgress.GetHashCode() -> int
+override WinUI.DFUI.Hosting.DfuiStartupProgress.ToString() -> string!
+override WinUI.DFUI.Security.DfuiLoginRequest.Equals(object? obj) -> bool
+override WinUI.DFUI.Security.DfuiLoginRequest.GetHashCode() -> int
+override WinUI.DFUI.Security.DfuiLoginRequest.ToString() -> string!
+override WinUI.DFUI.Security.DfuiLoginResult.Equals(object? obj) -> bool
+override WinUI.DFUI.Security.DfuiLoginResult.GetHashCode() -> int
+override WinUI.DFUI.Security.DfuiLoginResult.ToString() -> string!
+override WinUI.DFUI.Security.DfuiSessionChangedEventArgs.Equals(object? obj) -> bool
+override WinUI.DFUI.Security.DfuiSessionChangedEventArgs.GetHashCode() -> int
+override WinUI.DFUI.Security.DfuiSessionChangedEventArgs.ToString() -> string!
+override WinUI.DFUI.Security.DfuiUserSession.Equals(object? obj) -> bool
+override WinUI.DFUI.Security.DfuiUserSession.GetHashCode() -> int
+override WinUI.DFUI.Security.DfuiUserSession.ToString() -> string!
+override WinUI.DFUI.Storage.DfuiAppSettingsSnapshot.Equals(object? obj) -> bool
+override WinUI.DFUI.Storage.DfuiAppSettingsSnapshot.GetHashCode() -> int
+override WinUI.DFUI.Storage.DfuiAppSettingsSnapshot.ToString() -> string!
+static WinUI.DFUI.Hosting.DfuiAccentPresets.CobaltBlue.get -> Windows.UI.Color
+static WinUI.DFUI.Hosting.DfuiAccentPresets.PrecisionGreen.get -> Windows.UI.Color
+static WinUI.DFUI.Hosting.DfuiAccentPresets.ProtocolCyan.get -> Windows.UI.Color
+static WinUI.DFUI.Hosting.DfuiAccentPresets.SafetyOrange.get -> Windows.UI.Color
+static WinUI.DFUI.Hosting.DfuiAccentPresets.SignalYellow.get -> Windows.UI.Color
+static WinUI.DFUI.Hosting.DfuiHost.CreateApplicationBuilder(string![]? args = null, System.Action<WinUI.DFUI.Hosting.DfuiHostOptions!>? configure = null) -> Microsoft.Extensions.Hosting.HostApplicationBuilder!
+static WinUI.DFUI.Hosting.DfuiHostExtensions.AddDfuiAuthenticator<TAuthenticator>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static WinUI.DFUI.Hosting.DfuiHostExtensions.AddDfuiAuthorizationPolicy<TPolicy>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static WinUI.DFUI.Hosting.DfuiHostExtensions.AddDfuiConfigMigration<TMigration>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static WinUI.DFUI.Hosting.DfuiHostExtensions.AddDfuiPage<TPage, TViewModel>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string? key = null, Microsoft.Extensions.DependencyInjection.ServiceLifetime lifetime = Microsoft.Extensions.DependencyInjection.ServiceLifetime.Transient) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static WinUI.DFUI.Hosting.DfuiHostExtensions.AddDfuiPage<TPage>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string? key = null, Microsoft.Extensions.DependencyInjection.ServiceLifetime lifetime = Microsoft.Extensions.DependencyInjection.ServiceLifetime.Transient) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static WinUI.DFUI.Hosting.DfuiHostExtensions.AddDfuiStartupTask<TTask>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static WinUI.DFUI.Hosting.DfuiHostExtensions.AddDfuiWindow<TWindow>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static WinUI.DFUI.Hosting.DfuiHostExtensions.AddDfuiWindow<TWindow>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.DependencyInjection.ServiceLifetime lifetime) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static WinUI.DFUI.Hosting.DfuiHostExtensions.AddDfuiWritableOptions<T>(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, string! section) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+static WinUI.DFUI.Hosting.DfuiHostExtensions.AddWinUiDfui(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<WinUI.DFUI.Hosting.DfuiHostOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static WinUI.DFUI.Hosting.DfuiHostExtensions.AddWinUiDfui(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<WinUI.DFUI.Hosting.DfuiHostOptions!>? configure = null) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+static WinUI.DFUI.Hosting.DfuiHostExtensions.ConfigureDfuiStorage(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<WinUI.DFUI.Storage.DfuiStorageOptions!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static WinUI.DFUI.Hosting.DfuiNavigationContext.operator !=(WinUI.DFUI.Hosting.DfuiNavigationContext? left, WinUI.DFUI.Hosting.DfuiNavigationContext? right) -> bool
+static WinUI.DFUI.Hosting.DfuiNavigationContext.operator ==(WinUI.DFUI.Hosting.DfuiNavigationContext? left, WinUI.DFUI.Hosting.DfuiNavigationContext? right) -> bool
+static WinUI.DFUI.Hosting.DfuiNavigationOptions.operator !=(WinUI.DFUI.Hosting.DfuiNavigationOptions? left, WinUI.DFUI.Hosting.DfuiNavigationOptions? right) -> bool
+static WinUI.DFUI.Hosting.DfuiNavigationOptions.operator ==(WinUI.DFUI.Hosting.DfuiNavigationOptions? left, WinUI.DFUI.Hosting.DfuiNavigationOptions? right) -> bool
+static WinUI.DFUI.Hosting.DfuiStartupProgress.operator !=(WinUI.DFUI.Hosting.DfuiStartupProgress? left, WinUI.DFUI.Hosting.DfuiStartupProgress? right) -> bool
+static WinUI.DFUI.Hosting.DfuiStartupProgress.operator ==(WinUI.DFUI.Hosting.DfuiStartupProgress? left, WinUI.DFUI.Hosting.DfuiStartupProgress? right) -> bool
+static WinUI.DFUI.Hosting.DfuiThemeResources.GetBrush(Microsoft.UI.Xaml.FrameworkElement! element, string! key) -> Microsoft.UI.Xaml.Media.Brush?
+static WinUI.DFUI.Security.DfuiLoginRequest.operator !=(WinUI.DFUI.Security.DfuiLoginRequest? left, WinUI.DFUI.Security.DfuiLoginRequest? right) -> bool
+static WinUI.DFUI.Security.DfuiLoginRequest.operator ==(WinUI.DFUI.Security.DfuiLoginRequest? left, WinUI.DFUI.Security.DfuiLoginRequest? right) -> bool
+static WinUI.DFUI.Security.DfuiLoginResult.Failure(string! message) -> WinUI.DFUI.Security.DfuiLoginResult!
+static WinUI.DFUI.Security.DfuiLoginResult.operator !=(WinUI.DFUI.Security.DfuiLoginResult? left, WinUI.DFUI.Security.DfuiLoginResult? right) -> bool
+static WinUI.DFUI.Security.DfuiLoginResult.operator ==(WinUI.DFUI.Security.DfuiLoginResult? left, WinUI.DFUI.Security.DfuiLoginResult? right) -> bool
+static WinUI.DFUI.Security.DfuiLoginResult.Success(WinUI.DFUI.Security.DfuiUserSession! session) -> WinUI.DFUI.Security.DfuiLoginResult!
+static WinUI.DFUI.Security.DfuiSessionChangedEventArgs.operator !=(WinUI.DFUI.Security.DfuiSessionChangedEventArgs? left, WinUI.DFUI.Security.DfuiSessionChangedEventArgs? right) -> bool
+static WinUI.DFUI.Security.DfuiSessionChangedEventArgs.operator ==(WinUI.DFUI.Security.DfuiSessionChangedEventArgs? left, WinUI.DFUI.Security.DfuiSessionChangedEventArgs? right) -> bool
+static WinUI.DFUI.Security.DfuiUserSession.operator !=(WinUI.DFUI.Security.DfuiUserSession? left, WinUI.DFUI.Security.DfuiUserSession? right) -> bool
+static WinUI.DFUI.Security.DfuiUserSession.operator ==(WinUI.DFUI.Security.DfuiUserSession? left, WinUI.DFUI.Security.DfuiUserSession? right) -> bool
+static WinUI.DFUI.Storage.DfuiAppSettings.ToHex(Windows.UI.Color color) -> string!
+static WinUI.DFUI.Storage.DfuiAppSettings.TryParseHex(string? hex, out Windows.UI.Color color) -> bool
+static WinUI.DFUI.Storage.DfuiAppSettingsSnapshot.operator !=(WinUI.DFUI.Storage.DfuiAppSettingsSnapshot? left, WinUI.DFUI.Storage.DfuiAppSettingsSnapshot? right) -> bool
+static WinUI.DFUI.Storage.DfuiAppSettingsSnapshot.operator ==(WinUI.DFUI.Storage.DfuiAppSettingsSnapshot? left, WinUI.DFUI.Storage.DfuiAppSettingsSnapshot? right) -> bool
+WinUI.DFUI.Hosting.DfuiAccentPresets
+WinUI.DFUI.Hosting.DfuiFileLoggingOptions
+WinUI.DFUI.Hosting.DfuiFileLoggingOptions.DfuiFileLoggingOptions() -> void
+WinUI.DFUI.Hosting.DfuiFileLoggingOptions.Enabled.get -> bool
+WinUI.DFUI.Hosting.DfuiFileLoggingOptions.Enabled.set -> void
+WinUI.DFUI.Hosting.DfuiFileLoggingOptions.MaximumFileBytes.get -> long
+WinUI.DFUI.Hosting.DfuiFileLoggingOptions.MaximumFileBytes.set -> void
+WinUI.DFUI.Hosting.DfuiFileLoggingOptions.MinimumLevel.get -> Microsoft.Extensions.Logging.LogLevel
+WinUI.DFUI.Hosting.DfuiFileLoggingOptions.MinimumLevel.set -> void
+WinUI.DFUI.Hosting.DfuiFileLoggingOptions.RetainedFiles.get -> int
+WinUI.DFUI.Hosting.DfuiFileLoggingOptions.RetainedFiles.set -> void
+WinUI.DFUI.Hosting.DfuiFramePage
+WinUI.DFUI.Hosting.DfuiFramePage.DfuiFramePage() -> void
+WinUI.DFUI.Hosting.DfuiFramePage.InitializeComponent() -> void
+WinUI.DFUI.Hosting.DfuiHost
+WinUI.DFUI.Hosting.DfuiHostExtensions
+WinUI.DFUI.Hosting.DfuiHostLifecycle
+WinUI.DFUI.Hosting.DfuiHostLifecycle.ActivationRedirected -> System.EventHandler<Microsoft.Windows.AppLifecycle.AppActivationArguments!>?
+WinUI.DFUI.Hosting.DfuiHostLifecycle.CloseAsync() -> System.Threading.Tasks.Task!
+WinUI.DFUI.Hosting.DfuiHostLifecycle.DfuiHostLifecycle(Microsoft.Extensions.Hosting.IHost! host, Microsoft.UI.Xaml.Application? application = null) -> void
+WinUI.DFUI.Hosting.DfuiHostLifecycle.DisposeAsync() -> System.Threading.Tasks.ValueTask
+WinUI.DFUI.Hosting.DfuiHostLifecycle.GetRequiredService<T>() -> T
+WinUI.DFUI.Hosting.DfuiHostLifecycle.GetService<T>() -> T?
+WinUI.DFUI.Hosting.DfuiHostLifecycle.Host.get -> Microsoft.Extensions.Hosting.IHost!
+WinUI.DFUI.Hosting.DfuiHostLifecycle.InitializeResources(Microsoft.UI.Xaml.Application? application = null) -> WinUI.DFUI.Hosting.DfuiHostLifecycle!
+WinUI.DFUI.Hosting.DfuiHostLifecycle.IsHostStarted.get -> bool
+WinUI.DFUI.Hosting.DfuiHostLifecycle.LaunchWindow<TWindow>(System.Func<TWindow!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>? onWindowStarted = null, System.Action<TWindow!, System.Exception!>? onHostStartFailed = null) -> TWindow!
+WinUI.DFUI.Hosting.DfuiHostLifecycle.LaunchWindow<TWindow>(TWindow! window, System.Func<TWindow!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>? onWindowStarted = null, System.Action<TWindow!, System.Exception!>? onHostStartFailed = null) -> TWindow!
+WinUI.DFUI.Hosting.DfuiHostLifecycle.MainWindow.get -> Microsoft.UI.Xaml.Window?
+WinUI.DFUI.Hosting.DfuiHostLifecycle.RunStartupAsync() -> System.Threading.Tasks.Task!
+WinUI.DFUI.Hosting.DfuiHostLifecycle.ShutdownToken.get -> System.Threading.CancellationToken
+WinUI.DFUI.Hosting.DfuiHostLifecycle.ThemeService.get -> WinUI.DFUI.Hosting.IDfuiThemeService!
+WinUI.DFUI.Hosting.DfuiHostLifecycle.UseAccentColor(Windows.UI.Color accentColor) -> WinUI.DFUI.Hosting.DfuiHostLifecycle!
+WinUI.DFUI.Hosting.DfuiHostLifecycle.UseFatalErrorPage(System.Func<System.Exception!, Microsoft.UI.Xaml.UIElement!>! showPage) -> WinUI.DFUI.Hosting.DfuiHostLifecycle!
+WinUI.DFUI.Hosting.DfuiHostLifecycle.UseSingleInstance(string? key = null) -> System.Threading.Tasks.Task<bool>!
+WinUI.DFUI.Hosting.DfuiHostLifecycle.UseTheme(WinUI.DFUI.Hosting.DfuiThemeMode mode) -> WinUI.DFUI.Hosting.DfuiHostLifecycle!
+WinUI.DFUI.Hosting.DfuiHostLifecycle.WindowManager.get -> WinUI.DFUI.Hosting.IDfuiWindowManager!
+WinUI.DFUI.Hosting.DfuiHostOptions
+WinUI.DFUI.Hosting.DfuiHostOptions.AccentColor.get -> Windows.UI.Color?
+WinUI.DFUI.Hosting.DfuiHostOptions.AccentColor.set -> void
+WinUI.DFUI.Hosting.DfuiHostOptions.AppId.get -> string!
+WinUI.DFUI.Hosting.DfuiHostOptions.AppId.set -> void
+WinUI.DFUI.Hosting.DfuiHostOptions.ApplicationName.get -> string!
+WinUI.DFUI.Hosting.DfuiHostOptions.ApplicationName.set -> void
+WinUI.DFUI.Hosting.DfuiHostOptions.AutoLoadThemeResources.get -> bool
+WinUI.DFUI.Hosting.DfuiHostOptions.AutoLoadThemeResources.set -> void
+WinUI.DFUI.Hosting.DfuiHostOptions.DefaultTheme.get -> WinUI.DFUI.Hosting.DfuiThemeMode
+WinUI.DFUI.Hosting.DfuiHostOptions.DefaultTheme.set -> void
+WinUI.DFUI.Hosting.DfuiHostOptions.DfuiHostOptions() -> void
+WinUI.DFUI.Hosting.DfuiHostOptions.DisplayName.get -> string!
+WinUI.DFUI.Hosting.DfuiHostOptions.DisplayName.set -> void
+WinUI.DFUI.Hosting.DfuiHostOptions.IdleLockTimeout.get -> System.TimeSpan?
+WinUI.DFUI.Hosting.DfuiHostOptions.IdleLockTimeout.set -> void
+WinUI.DFUI.Hosting.DfuiHostOptions.ShutdownTimeout.get -> System.TimeSpan
+WinUI.DFUI.Hosting.DfuiHostOptions.ShutdownTimeout.set -> void
+WinUI.DFUI.Hosting.DfuiNavigationContext
+WinUI.DFUI.Hosting.DfuiNavigationContext.<Clone>$() -> WinUI.DFUI.Hosting.DfuiNavigationContext!
+WinUI.DFUI.Hosting.DfuiNavigationContext.Deconstruct(out string! Key, out object? Parameter, out string! SelectionKey, out Microsoft.UI.Xaml.Navigation.NavigationMode Mode, out WinUI.DFUI.Hosting.IDfuiNavigationService! Navigation) -> void
+WinUI.DFUI.Hosting.DfuiNavigationContext.DfuiNavigationContext(string! Key, object? Parameter, string! SelectionKey, Microsoft.UI.Xaml.Navigation.NavigationMode Mode, WinUI.DFUI.Hosting.IDfuiNavigationService! Navigation) -> void
+WinUI.DFUI.Hosting.DfuiNavigationContext.Equals(WinUI.DFUI.Hosting.DfuiNavigationContext? other) -> bool
+WinUI.DFUI.Hosting.DfuiNavigationContext.Key.get -> string!
+WinUI.DFUI.Hosting.DfuiNavigationContext.Key.init -> void
+WinUI.DFUI.Hosting.DfuiNavigationContext.Mode.get -> Microsoft.UI.Xaml.Navigation.NavigationMode
+WinUI.DFUI.Hosting.DfuiNavigationContext.Mode.init -> void
+WinUI.DFUI.Hosting.DfuiNavigationContext.Navigation.get -> WinUI.DFUI.Hosting.IDfuiNavigationService!
+WinUI.DFUI.Hosting.DfuiNavigationContext.Navigation.init -> void
+WinUI.DFUI.Hosting.DfuiNavigationContext.Parameter.get -> object?
+WinUI.DFUI.Hosting.DfuiNavigationContext.Parameter.init -> void
+WinUI.DFUI.Hosting.DfuiNavigationContext.SelectionKey.get -> string!
+WinUI.DFUI.Hosting.DfuiNavigationContext.SelectionKey.init -> void
+WinUI.DFUI.Hosting.DfuiNavigationOptions
+WinUI.DFUI.Hosting.DfuiNavigationOptions.<Clone>$() -> WinUI.DFUI.Hosting.DfuiNavigationOptions!
+WinUI.DFUI.Hosting.DfuiNavigationOptions.Deconstruct(out bool ResetHistory, out string? SelectionKey) -> void
+WinUI.DFUI.Hosting.DfuiNavigationOptions.DfuiNavigationOptions(bool ResetHistory = false, string? SelectionKey = null) -> void
+WinUI.DFUI.Hosting.DfuiNavigationOptions.Equals(WinUI.DFUI.Hosting.DfuiNavigationOptions? other) -> bool
+WinUI.DFUI.Hosting.DfuiNavigationOptions.ResetHistory.get -> bool
+WinUI.DFUI.Hosting.DfuiNavigationOptions.ResetHistory.init -> void
+WinUI.DFUI.Hosting.DfuiNavigationOptions.SelectionKey.get -> string?
+WinUI.DFUI.Hosting.DfuiNavigationOptions.SelectionKey.init -> void
+WinUI.DFUI.Hosting.DfuiStartupProgress
+WinUI.DFUI.Hosting.DfuiStartupProgress.<Clone>$() -> WinUI.DFUI.Hosting.DfuiStartupProgress!
+WinUI.DFUI.Hosting.DfuiStartupProgress.Deconstruct(out double Progress, out string! Status) -> void
+WinUI.DFUI.Hosting.DfuiStartupProgress.DfuiStartupProgress(double Progress, string! Status) -> void
+WinUI.DFUI.Hosting.DfuiStartupProgress.Equals(WinUI.DFUI.Hosting.DfuiStartupProgress? other) -> bool
+WinUI.DFUI.Hosting.DfuiStartupProgress.Progress.get -> double
+WinUI.DFUI.Hosting.DfuiStartupProgress.Progress.init -> void
+WinUI.DFUI.Hosting.DfuiStartupProgress.Status.get -> string!
+WinUI.DFUI.Hosting.DfuiStartupProgress.Status.init -> void
+WinUI.DFUI.Hosting.DfuiThemeMode
+WinUI.DFUI.Hosting.DfuiThemeMode.Dark = 2 -> WinUI.DFUI.Hosting.DfuiThemeMode
+WinUI.DFUI.Hosting.DfuiThemeMode.Light = 1 -> WinUI.DFUI.Hosting.DfuiThemeMode
+WinUI.DFUI.Hosting.DfuiThemeMode.System = 0 -> WinUI.DFUI.Hosting.DfuiThemeMode
+WinUI.DFUI.Hosting.DfuiThemeResources
+WinUI.DFUI.Hosting.IDfuiDispatcher
+WinUI.DFUI.Hosting.IDfuiDispatcher.Attach(Microsoft.UI.Dispatching.DispatcherQueue! dispatcherQueue) -> void
+WinUI.DFUI.Hosting.IDfuiDispatcher.EnqueueAsync(System.Action! action, Microsoft.UI.Dispatching.DispatcherQueuePriority priority = Microsoft.UI.Dispatching.DispatcherQueuePriority.Normal) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Hosting.IDfuiDispatcher.EnqueueAsync(System.Func<System.Threading.Tasks.Task!>! action, Microsoft.UI.Dispatching.DispatcherQueuePriority priority = Microsoft.UI.Dispatching.DispatcherQueuePriority.Normal) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Hosting.IDfuiDispatcher.EnqueueAsync<T>(System.Func<T>! function, Microsoft.UI.Dispatching.DispatcherQueuePriority priority = Microsoft.UI.Dispatching.DispatcherQueuePriority.Normal) -> System.Threading.Tasks.Task<T>!
+WinUI.DFUI.Hosting.IDfuiDispatcher.HasThreadAccess.get -> bool
+WinUI.DFUI.Hosting.IDfuiDispatcher.IsAttached.get -> bool
+WinUI.DFUI.Hosting.IDfuiNavigationAware
+WinUI.DFUI.Hosting.IDfuiNavigationAware.OnNavigatedFrom(WinUI.DFUI.Hosting.DfuiNavigationContext! context) -> void
+WinUI.DFUI.Hosting.IDfuiNavigationAware.OnNavigatedTo(WinUI.DFUI.Hosting.DfuiNavigationContext! context) -> void
+WinUI.DFUI.Hosting.IDfuiNavigationService
+WinUI.DFUI.Hosting.IDfuiNavigationService.CanGoBack.get -> bool
+WinUI.DFUI.Hosting.IDfuiNavigationService.Current.get -> WinUI.DFUI.Hosting.DfuiNavigationContext?
+WinUI.DFUI.Hosting.IDfuiNavigationService.CurrentView.get -> Microsoft.UI.Xaml.FrameworkElement?
+WinUI.DFUI.Hosting.IDfuiNavigationService.GoBack() -> bool
+WinUI.DFUI.Hosting.IDfuiNavigationService.NavigateAsync(string! key, object? parameter = null, WinUI.DFUI.Hosting.DfuiNavigationOptions? options = null) -> System.Threading.Tasks.Task<bool>!
+WinUI.DFUI.Hosting.IDfuiNavigationService.Navigated -> System.EventHandler<WinUI.DFUI.Hosting.DfuiNavigationContext!>?
+WinUI.DFUI.Hosting.IDfuiNavigationServiceFactory
+WinUI.DFUI.Hosting.IDfuiNavigationServiceFactory.Create(Microsoft.UI.Xaml.Controls.Frame! frame) -> WinUI.DFUI.Hosting.IDfuiNavigationService!
+WinUI.DFUI.Hosting.IDfuiPageFactory
+WinUI.DFUI.Hosting.IDfuiPageFactory.CreatePage(string! key) -> Microsoft.UI.Xaml.FrameworkElement!
+WinUI.DFUI.Hosting.IDfuiPageFactory.CreatePage(System.Type! pageType) -> Microsoft.UI.Xaml.FrameworkElement!
+WinUI.DFUI.Hosting.IDfuiPageFactory.CreatePage<TPage>() -> TPage!
+WinUI.DFUI.Hosting.IDfuiPageRegistry
+WinUI.DFUI.Hosting.IDfuiPageRegistry.GetPageType(string! key) -> System.Type!
+WinUI.DFUI.Hosting.IDfuiPageRegistry.Register(string! key, System.Type! pageType) -> void
+WinUI.DFUI.Hosting.IDfuiPageRegistry.TryGetPageType(string! key, out System.Type? pageType) -> bool
+WinUI.DFUI.Hosting.IDfuiStartupRunner
+WinUI.DFUI.Hosting.IDfuiStartupRunner.RunAsync(System.Action<double, string!>! reportProgress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Hosting.IDfuiStartupTask
+WinUI.DFUI.Hosting.IDfuiStartupTask.DependsOn.get -> System.Collections.Generic.IReadOnlyList<string!>!
+WinUI.DFUI.Hosting.IDfuiStartupTask.ExecuteAsync(System.IProgress<WinUI.DFUI.Hosting.DfuiStartupProgress!>! progress, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Hosting.IDfuiStartupTask.Name.get -> string!
+WinUI.DFUI.Hosting.IDfuiStartupTask.Order.get -> int
+WinUI.DFUI.Hosting.IDfuiStartupTask.RequiresUiThread.get -> bool
+WinUI.DFUI.Hosting.IDfuiStartupTask.Weight.get -> double
+WinUI.DFUI.Hosting.IDfuiThemeContribution
+WinUI.DFUI.Hosting.IDfuiThemeContribution.ApplyResources(Microsoft.UI.Xaml.ResourceDictionary! resources, Windows.UI.Color accent) -> void
+WinUI.DFUI.Hosting.IDfuiThemeService
+WinUI.DFUI.Hosting.IDfuiThemeService.AccentColor.get -> Windows.UI.Color
+WinUI.DFUI.Hosting.IDfuiThemeService.AccentColorChanged -> System.EventHandler<Windows.UI.Color>?
+WinUI.DFUI.Hosting.IDfuiThemeService.ActualTheme.get -> Microsoft.UI.Xaml.ElementTheme
+WinUI.DFUI.Hosting.IDfuiThemeService.AttachWindow(Microsoft.UI.Xaml.Window! window, Microsoft.UI.Xaml.FrameworkElement? root = null) -> void
+WinUI.DFUI.Hosting.IDfuiThemeService.CurrentMode.get -> WinUI.DFUI.Hosting.DfuiThemeMode
+WinUI.DFUI.Hosting.IDfuiThemeService.DetachWindow(Microsoft.UI.Xaml.Window! window, Microsoft.UI.Xaml.FrameworkElement? root = null) -> void
+WinUI.DFUI.Hosting.IDfuiThemeService.EnsureResourcesLoaded(Microsoft.UI.Xaml.Application? application = null) -> void
+WinUI.DFUI.Hosting.IDfuiThemeService.RegisterElement(Microsoft.UI.Xaml.FrameworkElement! element) -> void
+WinUI.DFUI.Hosting.IDfuiThemeService.SetAccentColor(Windows.UI.Color accentColor) -> void
+WinUI.DFUI.Hosting.IDfuiThemeService.SetTheme(WinUI.DFUI.Hosting.DfuiThemeMode mode) -> void
+WinUI.DFUI.Hosting.IDfuiThemeService.ThemeChanged -> System.EventHandler<Microsoft.UI.Xaml.ElementTheme>?
+WinUI.DFUI.Hosting.IDfuiViewModel
+WinUI.DFUI.Hosting.IDfuiViewModel.Activate(WinUI.DFUI.Hosting.DfuiNavigationContext! context) -> void
+WinUI.DFUI.Hosting.IDfuiViewModel.Deactivate(WinUI.DFUI.Hosting.DfuiNavigationContext! context) -> void
+WinUI.DFUI.Hosting.IDfuiWindowContribution
+WinUI.DFUI.Hosting.IDfuiWindowContribution.Attach(Microsoft.UI.Xaml.Window! window, Microsoft.UI.Xaml.FrameworkElement! root) -> void
+WinUI.DFUI.Hosting.IDfuiWindowContribution.Detach(Microsoft.UI.Xaml.Window! window, Microsoft.UI.Xaml.FrameworkElement! root) -> void
+WinUI.DFUI.Hosting.IDfuiWindowManager
+WinUI.DFUI.Hosting.IDfuiWindowManager.OpenSecondary(Microsoft.UI.Xaml.Window! window) -> void
+WinUI.DFUI.Hosting.IDfuiWindowManager.OpenSecondary<TWindow>() -> TWindow!
+WinUI.DFUI.Hosting.IDfuiWindowManager.PrimaryWindow.get -> Microsoft.UI.Xaml.Window?
+WinUI.DFUI.Hosting.IDfuiWindowManager.Windows.get -> System.Collections.Generic.IReadOnlyList<Microsoft.UI.Xaml.Window!>!
+WinUI.DFUI.Security.DfuiAuthOptions
+WinUI.DFUI.Security.DfuiAuthOptions.DfuiAuthOptions() -> void
+WinUI.DFUI.Security.DfuiAuthOptions.IdleLockTimeout.get -> System.TimeSpan
+WinUI.DFUI.Security.DfuiAuthOptions.IdleLockTimeout.set -> void
+WinUI.DFUI.Security.DfuiAuthOptions.LockoutDuration.get -> System.TimeSpan
+WinUI.DFUI.Security.DfuiAuthOptions.LockoutDuration.set -> void
+WinUI.DFUI.Security.DfuiAuthOptions.MaxFailedAttempts.get -> int
+WinUI.DFUI.Security.DfuiAuthOptions.MaxFailedAttempts.set -> void
+WinUI.DFUI.Security.DfuiAuthOptions.SessionLifetime.get -> System.TimeSpan
+WinUI.DFUI.Security.DfuiAuthOptions.SessionLifetime.set -> void
+WinUI.DFUI.Security.DfuiAuthorizationOptions
+WinUI.DFUI.Security.DfuiAuthorizationOptions.DfuiAuthorizationOptions() -> void
+WinUI.DFUI.Security.DfuiAuthorizationOptions.Grant(WinUI.DFUI.Security.DfuiRole minimumRole, params string![]! permissions) -> void
+WinUI.DFUI.Security.DfuiLoginKind
+WinUI.DFUI.Security.DfuiLoginKind.Password = 0 -> WinUI.DFUI.Security.DfuiLoginKind
+WinUI.DFUI.Security.DfuiLoginKind.QrScan = 2 -> WinUI.DFUI.Security.DfuiLoginKind
+WinUI.DFUI.Security.DfuiLoginKind.VerificationCode = 1 -> WinUI.DFUI.Security.DfuiLoginKind
+WinUI.DFUI.Security.DfuiLoginRequest
+WinUI.DFUI.Security.DfuiLoginRequest.<Clone>$() -> WinUI.DFUI.Security.DfuiLoginRequest!
+WinUI.DFUI.Security.DfuiLoginRequest.Deconstruct(out WinUI.DFUI.Security.DfuiLoginKind Kind, out string! Identifier, out string! SecretOrCode) -> void
+WinUI.DFUI.Security.DfuiLoginRequest.DfuiLoginRequest(WinUI.DFUI.Security.DfuiLoginKind Kind, string! Identifier, string! SecretOrCode) -> void
+WinUI.DFUI.Security.DfuiLoginRequest.Equals(WinUI.DFUI.Security.DfuiLoginRequest? other) -> bool
+WinUI.DFUI.Security.DfuiLoginRequest.Identifier.get -> string!
+WinUI.DFUI.Security.DfuiLoginRequest.Identifier.init -> void
+WinUI.DFUI.Security.DfuiLoginRequest.Kind.get -> WinUI.DFUI.Security.DfuiLoginKind
+WinUI.DFUI.Security.DfuiLoginRequest.Kind.init -> void
+WinUI.DFUI.Security.DfuiLoginRequest.SecretOrCode.get -> string!
+WinUI.DFUI.Security.DfuiLoginRequest.SecretOrCode.init -> void
+WinUI.DFUI.Security.DfuiLoginResult
+WinUI.DFUI.Security.DfuiLoginResult.<Clone>$() -> WinUI.DFUI.Security.DfuiLoginResult!
+WinUI.DFUI.Security.DfuiLoginResult.Deconstruct(out bool Succeeded, out WinUI.DFUI.Security.DfuiUserSession? Session, out string? ErrorMessage) -> void
+WinUI.DFUI.Security.DfuiLoginResult.DfuiLoginResult(bool Succeeded, WinUI.DFUI.Security.DfuiUserSession? Session = null, string? ErrorMessage = null) -> void
+WinUI.DFUI.Security.DfuiLoginResult.Equals(WinUI.DFUI.Security.DfuiLoginResult? other) -> bool
+WinUI.DFUI.Security.DfuiLoginResult.ErrorMessage.get -> string?
+WinUI.DFUI.Security.DfuiLoginResult.ErrorMessage.init -> void
+WinUI.DFUI.Security.DfuiLoginResult.Session.get -> WinUI.DFUI.Security.DfuiUserSession?
+WinUI.DFUI.Security.DfuiLoginResult.Session.init -> void
+WinUI.DFUI.Security.DfuiLoginResult.Succeeded.get -> bool
+WinUI.DFUI.Security.DfuiLoginResult.Succeeded.init -> void
+WinUI.DFUI.Security.DfuiRole
+WinUI.DFUI.Security.DfuiRole.Administrator = 3 -> WinUI.DFUI.Security.DfuiRole
+WinUI.DFUI.Security.DfuiRole.Engineer = 2 -> WinUI.DFUI.Security.DfuiRole
+WinUI.DFUI.Security.DfuiRole.None = 0 -> WinUI.DFUI.Security.DfuiRole
+WinUI.DFUI.Security.DfuiRole.Operator = 1 -> WinUI.DFUI.Security.DfuiRole
+WinUI.DFUI.Security.DfuiSessionChangedEventArgs
+WinUI.DFUI.Security.DfuiSessionChangedEventArgs.<Clone>$() -> WinUI.DFUI.Security.DfuiSessionChangedEventArgs!
+WinUI.DFUI.Security.DfuiSessionChangedEventArgs.Current.get -> WinUI.DFUI.Security.DfuiUserSession?
+WinUI.DFUI.Security.DfuiSessionChangedEventArgs.Current.init -> void
+WinUI.DFUI.Security.DfuiSessionChangedEventArgs.Deconstruct(out WinUI.DFUI.Security.DfuiUserSession? Previous, out WinUI.DFUI.Security.DfuiUserSession? Current, out WinUI.DFUI.Security.DfuiSessionChangeReason Reason) -> void
+WinUI.DFUI.Security.DfuiSessionChangedEventArgs.DfuiSessionChangedEventArgs(WinUI.DFUI.Security.DfuiUserSession? Previous, WinUI.DFUI.Security.DfuiUserSession? Current, WinUI.DFUI.Security.DfuiSessionChangeReason Reason) -> void
+WinUI.DFUI.Security.DfuiSessionChangedEventArgs.Equals(WinUI.DFUI.Security.DfuiSessionChangedEventArgs? other) -> bool
+WinUI.DFUI.Security.DfuiSessionChangedEventArgs.Previous.get -> WinUI.DFUI.Security.DfuiUserSession?
+WinUI.DFUI.Security.DfuiSessionChangedEventArgs.Previous.init -> void
+WinUI.DFUI.Security.DfuiSessionChangedEventArgs.Reason.get -> WinUI.DFUI.Security.DfuiSessionChangeReason
+WinUI.DFUI.Security.DfuiSessionChangedEventArgs.Reason.init -> void
+WinUI.DFUI.Security.DfuiSessionChangeReason
+WinUI.DFUI.Security.DfuiSessionChangeReason.Expired = 2 -> WinUI.DFUI.Security.DfuiSessionChangeReason
+WinUI.DFUI.Security.DfuiSessionChangeReason.SignIn = 0 -> WinUI.DFUI.Security.DfuiSessionChangeReason
+WinUI.DFUI.Security.DfuiSessionChangeReason.SignOut = 1 -> WinUI.DFUI.Security.DfuiSessionChangeReason
+WinUI.DFUI.Security.DfuiUserSession
+WinUI.DFUI.Security.DfuiUserSession.<Clone>$() -> WinUI.DFUI.Security.DfuiUserSession!
+WinUI.DFUI.Security.DfuiUserSession.Account.get -> string!
+WinUI.DFUI.Security.DfuiUserSession.Account.init -> void
+WinUI.DFUI.Security.DfuiUserSession.Deconstruct(out string! Account, out string! DisplayName, out WinUI.DFUI.Security.DfuiRole Role, out string! Shift, out System.DateTimeOffset SignedInAt) -> void
+WinUI.DFUI.Security.DfuiUserSession.DfuiUserSession(string! Account, string! DisplayName, WinUI.DFUI.Security.DfuiRole Role, string! Shift, System.DateTimeOffset SignedInAt) -> void
+WinUI.DFUI.Security.DfuiUserSession.DisplayName.get -> string!
+WinUI.DFUI.Security.DfuiUserSession.DisplayName.init -> void
+WinUI.DFUI.Security.DfuiUserSession.Equals(WinUI.DFUI.Security.DfuiUserSession? other) -> bool
+WinUI.DFUI.Security.DfuiUserSession.Role.get -> WinUI.DFUI.Security.DfuiRole
+WinUI.DFUI.Security.DfuiUserSession.Role.init -> void
+WinUI.DFUI.Security.DfuiUserSession.Shift.get -> string!
+WinUI.DFUI.Security.DfuiUserSession.Shift.init -> void
+WinUI.DFUI.Security.DfuiUserSession.SignedInAt.get -> System.DateTimeOffset
+WinUI.DFUI.Security.DfuiUserSession.SignedInAt.init -> void
+WinUI.DFUI.Security.IDfuiAuthenticator
+WinUI.DFUI.Security.IDfuiAuthenticator.AuthenticateAsync(WinUI.DFUI.Security.DfuiLoginRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<WinUI.DFUI.Security.DfuiLoginResult!>!
+WinUI.DFUI.Security.IDfuiAuthorizationPolicy
+WinUI.DFUI.Security.IDfuiAuthorizationPolicy.Allows(WinUI.DFUI.Security.DfuiUserSession! session, string! permission) -> bool
+WinUI.DFUI.Security.IDfuiAuthorizationService
+WinUI.DFUI.Security.IDfuiAuthorizationService.IsAuthorized(WinUI.DFUI.Security.DfuiRole requiredRole = WinUI.DFUI.Security.DfuiRole.None, string? requiredPermission = null) -> bool
+WinUI.DFUI.Security.IDfuiAuthService
+WinUI.DFUI.Security.IDfuiAuthService.CurrentSession.get -> WinUI.DFUI.Security.DfuiUserSession?
+WinUI.DFUI.Security.IDfuiAuthService.HasRole(WinUI.DFUI.Security.DfuiRole requiredRole) -> bool
+WinUI.DFUI.Security.IDfuiAuthService.IsAuthenticated.get -> bool
+WinUI.DFUI.Security.IDfuiAuthService.IsLocked.get -> bool
+WinUI.DFUI.Security.IDfuiAuthService.Lock() -> void
+WinUI.DFUI.Security.IDfuiAuthService.LockStateChanged -> System.EventHandler<bool>?
+WinUI.DFUI.Security.IDfuiAuthService.SessionChanged -> System.EventHandler<WinUI.DFUI.Security.DfuiUserSession?>?
+WinUI.DFUI.Security.IDfuiAuthService.SignInAsync(WinUI.DFUI.Security.DfuiLoginRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<WinUI.DFUI.Security.DfuiLoginResult!>!
+WinUI.DFUI.Security.IDfuiAuthService.SignOut() -> void
+WinUI.DFUI.Security.IDfuiSessionActivity
+WinUI.DFUI.Security.IDfuiSessionActivity.RecordActivity() -> void
+WinUI.DFUI.Security.IDfuiSessionTransitions
+WinUI.DFUI.Security.IDfuiSessionTransitions.SessionTransitioned -> System.EventHandler<WinUI.DFUI.Security.DfuiSessionChangedEventArgs!>?
+WinUI.DFUI.Storage.DfuiAppSettings
+WinUI.DFUI.Storage.DfuiAppSettings.AccentColorHex.get -> string!
+WinUI.DFUI.Storage.DfuiAppSettings.AccentColorHex.set -> void
+WinUI.DFUI.Storage.DfuiAppSettings.AdditionalProperties.get -> System.Collections.Generic.Dictionary<string!, System.Text.Json.JsonElement>!
+WinUI.DFUI.Storage.DfuiAppSettings.AdditionalProperties.set -> void
+WinUI.DFUI.Storage.DfuiAppSettings.CustomSections.get -> System.Collections.Generic.Dictionary<string!, System.Text.Json.JsonElement>!
+WinUI.DFUI.Storage.DfuiAppSettings.CustomSections.set -> void
+WinUI.DFUI.Storage.DfuiAppSettings.DfuiAppSettings() -> void
+WinUI.DFUI.Storage.DfuiAppSettings.IsNavigationRailPinned.get -> bool
+WinUI.DFUI.Storage.DfuiAppSettings.IsNavigationRailPinned.set -> void
+WinUI.DFUI.Storage.DfuiAppSettings.LastSignedInAccount.get -> string?
+WinUI.DFUI.Storage.DfuiAppSettings.LastSignedInAccount.set -> void
+WinUI.DFUI.Storage.DfuiAppSettings.ParseAccentColor(Windows.UI.Color fallback) -> Windows.UI.Color
+WinUI.DFUI.Storage.DfuiAppSettings.SchemaVersion.get -> int
+WinUI.DFUI.Storage.DfuiAppSettings.SchemaVersion.set -> void
+WinUI.DFUI.Storage.DfuiAppSettings.ThemeMode.get -> WinUI.DFUI.Hosting.DfuiThemeMode
+WinUI.DFUI.Storage.DfuiAppSettings.ThemeMode.set -> void
+WinUI.DFUI.Storage.DfuiAppSettingsSnapshot
+WinUI.DFUI.Storage.DfuiAppSettingsSnapshot.<Clone>$() -> WinUI.DFUI.Storage.DfuiAppSettingsSnapshot!
+WinUI.DFUI.Storage.DfuiAppSettingsSnapshot.AccentColorHex.get -> string!
+WinUI.DFUI.Storage.DfuiAppSettingsSnapshot.AccentColorHex.init -> void
+WinUI.DFUI.Storage.DfuiAppSettingsSnapshot.AdditionalProperties.get -> System.Collections.Immutable.ImmutableDictionary<string!, System.Text.Json.JsonElement>!
+WinUI.DFUI.Storage.DfuiAppSettingsSnapshot.AdditionalProperties.init -> void
+WinUI.DFUI.Storage.DfuiAppSettingsSnapshot.CustomSections.get -> System.Collections.Immutable.ImmutableDictionary<string!, System.Text.Json.JsonElement>!
+WinUI.DFUI.Storage.DfuiAppSettingsSnapshot.CustomSections.init -> void
+WinUI.DFUI.Storage.DfuiAppSettingsSnapshot.Deconstruct(out int SchemaVersion, out WinUI.DFUI.Hosting.DfuiThemeMode ThemeMode, out string! AccentColorHex, out bool IsNavigationRailPinned, out string? LastSignedInAccount, out System.Collections.Immutable.ImmutableDictionary<string!, System.Text.Json.JsonElement>! CustomSections, out System.Collections.Immutable.ImmutableDictionary<string!, System.Text.Json.JsonElement>! AdditionalProperties) -> void
+WinUI.DFUI.Storage.DfuiAppSettingsSnapshot.DfuiAppSettingsSnapshot(int SchemaVersion, WinUI.DFUI.Hosting.DfuiThemeMode ThemeMode, string! AccentColorHex, bool IsNavigationRailPinned, string? LastSignedInAccount, System.Collections.Immutable.ImmutableDictionary<string!, System.Text.Json.JsonElement>! CustomSections, System.Collections.Immutable.ImmutableDictionary<string!, System.Text.Json.JsonElement>! AdditionalProperties) -> void
+WinUI.DFUI.Storage.DfuiAppSettingsSnapshot.Equals(WinUI.DFUI.Storage.DfuiAppSettingsSnapshot? other) -> bool
+WinUI.DFUI.Storage.DfuiAppSettingsSnapshot.IsNavigationRailPinned.get -> bool
+WinUI.DFUI.Storage.DfuiAppSettingsSnapshot.IsNavigationRailPinned.init -> void
+WinUI.DFUI.Storage.DfuiAppSettingsSnapshot.LastSignedInAccount.get -> string?
+WinUI.DFUI.Storage.DfuiAppSettingsSnapshot.LastSignedInAccount.init -> void
+WinUI.DFUI.Storage.DfuiAppSettingsSnapshot.SchemaVersion.get -> int
+WinUI.DFUI.Storage.DfuiAppSettingsSnapshot.SchemaVersion.init -> void
+WinUI.DFUI.Storage.DfuiAppSettingsSnapshot.ThemeMode.get -> WinUI.DFUI.Hosting.DfuiThemeMode
+WinUI.DFUI.Storage.DfuiAppSettingsSnapshot.ThemeMode.init -> void
+WinUI.DFUI.Storage.DfuiStorageOptions
+WinUI.DFUI.Storage.DfuiStorageOptions.ApplicationFolderName.get -> string!
+WinUI.DFUI.Storage.DfuiStorageOptions.ApplicationFolderName.set -> void
+WinUI.DFUI.Storage.DfuiStorageOptions.AutoPersistPreferences.get -> bool
+WinUI.DFUI.Storage.DfuiStorageOptions.AutoPersistPreferences.set -> void
+WinUI.DFUI.Storage.DfuiStorageOptions.ConfigFileName.get -> string!
+WinUI.DFUI.Storage.DfuiStorageOptions.ConfigFileName.set -> void
+WinUI.DFUI.Storage.DfuiStorageOptions.DataDirectory.get -> string!
+WinUI.DFUI.Storage.DfuiStorageOptions.DataDirectory.set -> void
+WinUI.DFUI.Storage.DfuiStorageOptions.DfuiStorageOptions() -> void
+WinUI.DFUI.Storage.DfuiStorageOptions.RememberLastSignedInAccount.get -> bool
+WinUI.DFUI.Storage.DfuiStorageOptions.RememberLastSignedInAccount.set -> void
+WinUI.DFUI.Storage.DfuiStorageOptions.ResolveApplicationDataDirectory(WinUI.DFUI.Hosting.DfuiHostOptions! host) -> string!
+WinUI.DFUI.Storage.DfuiStorageOptions.ResolveDataDirectory(string! fallbackAppName) -> string!
+WinUI.DFUI.Storage.IDfuiConfigMigration
+WinUI.DFUI.Storage.IDfuiConfigMigration.Apply(System.Text.Json.Nodes.JsonObject! settings) -> void
+WinUI.DFUI.Storage.IDfuiConfigMigration.FromVersion.get -> int
+WinUI.DFUI.Storage.IDfuiConfigStore
+WinUI.DFUI.Storage.IDfuiConfigStore.Current.get -> WinUI.DFUI.Storage.DfuiAppSettings!
+WinUI.DFUI.Storage.IDfuiConfigStore.FilePath.get -> string!
+WinUI.DFUI.Storage.IDfuiConfigStore.GetSection<T>(string! key, T defaultValue) -> T
+WinUI.DFUI.Storage.IDfuiConfigStore.LoadAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<WinUI.DFUI.Storage.DfuiAppSettings!>!
+WinUI.DFUI.Storage.IDfuiConfigStore.SaveAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Storage.IDfuiConfigStore.SetSectionAsync<T>(string! key, T value, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Storage.IDfuiConfigStore.SettingsChanged -> System.EventHandler<WinUI.DFUI.Storage.DfuiAppSettings!>?
+WinUI.DFUI.Storage.IDfuiConfigStore.Snapshot.get -> WinUI.DFUI.Storage.DfuiAppSettingsSnapshot!
+WinUI.DFUI.Storage.IDfuiConfigStore.UpdateAsync(System.Action<WinUI.DFUI.Storage.DfuiAppSettings!>! mutate, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Storage.IDfuiWritableOptions<T>
+WinUI.DFUI.Storage.IDfuiWritableOptions<T>.UpdateAsync(System.Action<T!>! update, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Storage.IDfuiWritableOptions<T>.Value.get -> T!
+WinUI.DFUI.WinUI_DFUI_Core_XamlTypeInfo.XamlMetaDataProvider
+WinUI.DFUI.WinUI_DFUI_Core_XamlTypeInfo.XamlMetaDataProvider.XamlMetaDataProvider() -> void
