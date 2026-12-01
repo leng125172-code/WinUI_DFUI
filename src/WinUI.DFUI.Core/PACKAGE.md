@@ -287,3 +287,5 @@ await session.ReadAsync();
 ```
 
 No real PLC/network adapter or persistent parameter journal is implied by this contract. A local config save, audit enqueue and device application confirmation are different events.
+
+An adapter task completing is not itself a device queue barrier. Reconciliation reads MUST fence previously submitted operations (for example via authoritative operation-status/sequence confirmation); if this cannot be established, ReadAsync must fail and leave the session unconfirmed. A plain current-value read racing a remote queue is insufficient. Policy/actor delegates should be pure local-state accessors. Same-revision values and semantic schema are immutable; Applied must retain submitted field kinds/units, otherwise the client treats the confirmation as unconfirmed.

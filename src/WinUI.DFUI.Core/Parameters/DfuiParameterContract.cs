@@ -26,7 +26,7 @@ public sealed class DfuiParameterValue : IEquatable<DfuiParameterValue>
     public bool Equals(DfuiParameterValue? other) => other is not null && Kind == other.Kind && NumericValue == other.NumericValue && BooleanValue == other.BooleanValue && TextValue == other.TextValue;
     public override bool Equals(object? obj) => obj is DfuiParameterValue other && Equals(other);
     public override int GetHashCode() => HashCode.Combine(Kind, NumericValue, BooleanValue, TextValue);
-    public override string ToString() => NumericValue?.ToString("G29", System.Globalization.CultureInfo.InvariantCulture) ?? BooleanValue?.ToString() ?? TextValue ?? "";
+    public override string ToString() => NumericValue?.ToString("0.############################", System.Globalization.CultureInfo.InvariantCulture) ?? BooleanValue?.ToString() ?? TextValue ?? "";
 }
 
 [Bindable]
@@ -156,6 +156,7 @@ public sealed class DfuiParameterWriteResult
 /// <summary>Application-owned device boundary. Implement authorization and atomic revision checks at the actual commit point.</summary>
 public interface IDfuiParameterAdapter
 {
+    /// <summary>Reconciliation must fence prior queued writes. If their final ordering is unknown, fail the read rather than claim synchronization.</summary>
     Task<DfuiParameterSnapshot> ReadAsync(string deviceId, CancellationToken cancellationToken);
     Task<DfuiParameterWriteResult> WriteAsync(DfuiParameterWriteRequest request, CancellationToken cancellationToken);
 }

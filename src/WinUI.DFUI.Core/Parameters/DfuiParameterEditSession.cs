@@ -75,7 +75,7 @@ public sealed class DfuiParameterEditSession : ObservableObject, IDisposable
     private DfuiParameterSnapshot? _baseline;
     private CancellationTokenSource? _request;
     private long _generation;
-    private bool _active = true, _busy, _writing, _needsReadback, _disposed;
+    private bool _active = true, _busy, _writing, _dispatched, _needsReadback, _disposed;
     private DfuiParameterEditState _state;
     private string _status = "Read the device before editing.";
     public DfuiParameterEditSession(IDfuiParameterAdapter adapter, string deviceId, Func<bool> canWrite, Func<string> actor)
@@ -129,18 +129,29 @@ public sealed class DfuiParameterEditSession : ObservableObject, IDisposable
     private void Edited(object? sender, PropertyChangedEventArgs args)
     {
         if (args.PropertyName is not (nameof(DfuiParameterDraft.Text) or nameof(DfuiParameterDraft.BooleanValue) or nameof(DfuiParameterDraft.ChoiceKey))) return;
-        if (_busy) CancelPending();
+        ++_generation; if (_busy) CancelPending();
         ClearErrors(); if (!_needsReadback) Set(DfuiParameterEditState.Idle, "Draft changed; device baseline retained."); else Notify();
     }
     private bool Current(long generation, CancellationTokenSource request) => !_disposed && _active && generation == _generation && !request.IsCancellationRequested;
     private CancellationTokenSource Begin(bool writing)
-    { var request = new CancellationTokenSource(); _request = request; _busy = true; _writing = writing; ++_generation; return request; }
+    { var request = new CancellationTokenSource(); _request = request; _busy = true; _writing = writing; _dispatched = false; ++_generation; return request; }
     private void Finish(CancellationTokenSource request)
-    { if (ReferenceEquals(_request, request)) { _request = null; _busy = false; _writing = false; } request.Dispose(); Notify(); }
+    { if (ReferenceEquals(_request, request)) { _request = null; _busy = false; _writing = false; _dispatched = false; } request.Dispose(); Notify(); }
     private void VerifySnapshot(DfuiParameterSnapshot snapshot)
     {
         if (snapshot.DeviceId != DeviceId || (_baseline is not null && snapshot.Revision < _baseline.Revision))
             throw new InvalidDataException("Device identity or source revision moved backwards.");
+        if (_baseline is {} old && snapshot.Revision == old.Revision)
+        {
+            if (snapshot.Values.Count != old.Values.Count || old.Values.Any(p => !snapshot.Values.TryGetValue(p.Key,out var value) || !p.Value.Equals(value)))
+                throw new InvalidDataException("Device values changed without a new source revision.");
+            foreach (var before in old.Definitions)
+            {
+                var after = snapshot.Definitions.Single(d => d.Key == before.Key);
+                if (before.Kind != after.Kind || before.Unit != after.Unit || before.IsReadOnly != after.IsReadOnly || before.Minimum != after.Minimum || before.Maximum != after.Maximum || before.Step != after.Step || !before.Options.Select(x=>x.Key).SequenceEqual(after.Options.Select(x=>x.Key)))
+                    throw new InvalidDataException("Device schema changed without a new source revision.");
+            }
+        }
     }
     public async Task ReadAsync(bool discardDraft = false)
     {
@@ -149,6 +160,7 @@ public sealed class DfuiParameterEditSession : ObservableObject, IDisposable
         var request = Begin(false); long generation = _generation; Set(DfuiParameterEditState.Reading, "Reading device…");
         try
         {
+            if (!Current(generation, request)) return;
             var snapshot = await _adapter.ReadAsync(DeviceId, request.Token).ConfigureAwait(true);
             if (!Current(generation, request)) return;
             VerifySnapshot(snapshot); Replace(snapshot); _needsReadback = false; Set(DfuiParameterEditState.Idle, $"Read device revision {snapshot.Revision}.");
@@ -160,6 +172,7 @@ public sealed class DfuiParameterEditSession : ObservableObject, IDisposable
     public async Task SaveAsync()
     {
         if (!CanSave) { RefreshAccess(); return; }
+        long draftGeneration = _generation;
         ClearErrors(); var changes = new Dictionary<string, DfuiParameterValue>(StringComparer.Ordinal);
         foreach (var row in _rows)
         {
@@ -175,9 +188,15 @@ public sealed class DfuiParameterEditSession : ObservableObject, IDisposable
         DfuiParameterWriteRequest payload;
         try { if (!HasWriteAccess) { RefreshAccess(); return; } payload = new(DeviceId, _baseline!.Revision, Guid.NewGuid(), _actor(), changes); }
         catch (Exception error) { Set(DfuiParameterEditState.Error, "Write was not dispatched: " + error.Message); return; }
+        if (_disposed || !_active || _generation != draftGeneration) return;
         var request = Begin(true); long generation = _generation; Set(DfuiParameterEditState.Saving, "Waiting for device confirmation…");
         try
         {
+            if (!Current(generation, request)) return;
+            bool authorized = HasWriteAccess;
+            if (!Current(generation, request)) return;
+            if (!authorized) { Set(DfuiParameterEditState.Error, "Write was not dispatched: permission changed."); return; }
+            _dispatched = true;
             var result = await _adapter.WriteAsync(payload, request.Token).ConfigureAwait(true);
             if (!Current(generation, request)) return;
             switch (result.Status)
@@ -185,6 +204,12 @@ public sealed class DfuiParameterEditSession : ObservableObject, IDisposable
                 case DfuiParameterWriteStatus.Applied:
                     var snapshot = result.Snapshot!; VerifySnapshot(snapshot);
                     if (snapshot.Revision <= payload.ExpectedRevision) throw new InvalidDataException("Applied confirmation did not advance the device revision.");
+                    foreach (var key in payload.Changes.Keys)
+                    {
+                        var before = _baseline!.Definitions.Single(d => d.Key == key);
+                        var after = snapshot.Definitions.SingleOrDefault(d => d.Key == key);
+                        if (after is null || before.Kind != after.Kind || before.Unit != after.Unit) throw new InvalidDataException("Applied confirmation omitted or changed a submitted field.");
+                    }
                     Replace(snapshot); _needsReadback = false; Set(DfuiParameterEditState.Applied, $"Device confirmed revision {snapshot.Revision}."); break;
                 case DfuiParameterWriteStatus.Rejected:
                     Set(DfuiParameterEditState.Error, "Device rejected changes; draft retained. " + result.Message); break;
@@ -209,8 +234,8 @@ public sealed class DfuiParameterEditSession : ObservableObject, IDisposable
     {
         if (_disposed || !_busy) return;
         ++_generation;
-        if (_writing) { _needsReadback = true; Set(DfuiParameterEditState.Unconfirmed, "Write cancellation requested; device may have applied it. Await settlement, then read back."); }
-        else Set(DfuiParameterEditState.Idle, "Read cancellation requested; existing draft retained.");
+        if (_writing && _dispatched) { _needsReadback = true; Set(DfuiParameterEditState.Unconfirmed, "Write cancellation requested; device may have applied it. Await settlement, then read back."); }
+        else Set(DfuiParameterEditState.Idle, _writing ? "Write canceled before dispatch; device adapter was not called." : "Read cancellation requested; existing draft retained.");
         _request?.Cancel();
     }
     public void SetActive(bool active)
