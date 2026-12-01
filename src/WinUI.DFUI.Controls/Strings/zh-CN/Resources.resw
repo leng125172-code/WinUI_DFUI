@@ -195,4 +195,8 @@
   <data name="TreeDetailsName" xml:space="preserve"><value>层级导航与详情</value></data>
   <data name="FormRequired" xml:space="preserve"><value>必填</value></data>
   <data name="ValidationSummaryTitle" xml:space="preserve"><value>请检查以下问题</value></data>
+<data name="TableResize" xml:space="preserve"><value>调整列宽</value></data>
+<data name="TableAscending" xml:space="preserve"><value>升序</value></data>
+<data name="TableDescending" xml:space="preserve"><value>降序</value></data>
+<data name="DataTableName" xml:space="preserve"><value>数据表格</value></data>
 </root>

@@ -6,7 +6,7 @@ using WinUI.DFUI.Hosting;
 namespace WinUI.DFUI.Demo.DataLists;
 public sealed record DeviceListRow(string Id, string Name, string Area)
 { public override string ToString() => $"{Id} · {Name} · {Area}"; }
-public sealed record DeviceListQuery(string Filter, bool Descending, int PageIndex, int PageSize, bool Fail = false);
+public sealed record DeviceListQuery(string Filter, bool Descending, int PageIndex, int PageSize, bool Fail = false, string SortKey = "Id");
 public sealed record DeviceListPage(int PageIndex, int TotalCount, IReadOnlyList<DeviceListRow> Rows);
 public interface IDeviceListSource { Task<DeviceListPage> QueryAsync(DeviceListQuery query, CancellationToken cancellationToken); }
 
@@ -17,6 +17,7 @@ public sealed class DeviceListViewModel : ObservableObject, IDfuiViewModel
     private CancellationTokenSource? _request;
     private long _generation;
     private bool _active = true, _descending, _applying;
+    private string _sortKey = "Id";
     private string _filter = "", _status = "等待设备查询。";
     private int _pageIndex, _pageSize = 25, _totalCount, _requestedIndex;
     private string? _selectedId;
@@ -36,6 +37,8 @@ public sealed class DeviceListViewModel : ObservableObject, IDfuiViewModel
     public IRelayCommand RetryCommand { get; }
     public IRelayCommand ClearSelectionCommand { get; }
     public string Filter { get => _filter; set => SetProperty(ref _filter, value); }
+    public string SortKey => _sortKey;
+    public bool SortDescending => _descending;
     public int SortSelection { get => _descending ? 1 : 0; set { if (value is 0 or 1 && value != SortSelection) _ = ChangeSortAsync(value == 1); } }
     public int SizeSelection { get => PageSize == 25 ? 0 : PageSize == 100 ? 1 : 2; set { if (value is >= 0 and <= 2 && value != SizeSelection) _ = ChangeSizeAsync(value == 0 ? 25 : value == 1 ? 100 : 10000); } }
     public int PageIndex { get => _pageIndex; private set => SetProperty(ref _pageIndex, value); }
@@ -71,7 +74,7 @@ public sealed class DeviceListViewModel : ObservableObject, IDfuiViewModel
         long generation = ++_generation;
         var previous = _request; var current = new CancellationTokenSource(); _request = current; previous?.Cancel();
         _requestedIndex = index;
-        var query = new DeviceListQuery(Filter.Trim(), _descending, index, PageSize, fail);
+        var query = new DeviceListQuery(Filter.Trim(), _descending, index, PageSize, fail, _sortKey);
         State = DevicePageState.Busy; Status = "正在查询设备。";
         try
         {
@@ -99,7 +102,12 @@ public sealed class DeviceListViewModel : ObservableObject, IDfuiViewModel
     }
     public Task RetryAsync() => LoadAsync(_requestedIndex);
     public Task ChangeSortAsync(bool descending)
-    { _descending = descending; OnPropertyChanged(nameof(SortSelection)); return LoadAsync(0); }
+    => ChangeColumnSortAsync("Id", descending);
+    public Task ChangeColumnSortAsync(string key, bool descending)
+    {
+        if (key is not ("Id" or "Name" or "Area")) throw new ArgumentOutOfRangeException(nameof(key));
+        _sortKey = key; _descending = descending; OnPropertyChanged(nameof(SortKey)); OnPropertyChanged(nameof(SortDescending)); OnPropertyChanged(nameof(SortSelection)); return LoadAsync(0);
+    }
     public Task ChangeSizeAsync(int size)
     {
         if (size is not (25 or 100 or 10000)) throw new ArgumentOutOfRangeException(nameof(size));
@@ -120,7 +128,8 @@ public sealed class DemoDeviceListSource : IDeviceListSource
         await Task.Delay(150, token);
         if (query.Fail) throw new IOException("模拟设备列表查询失败，请重试。");
         var filtered = _rows.Where(row => row.Id.Contains(query.Filter, StringComparison.OrdinalIgnoreCase) || row.Name.Contains(query.Filter, StringComparison.OrdinalIgnoreCase) || row.Area.Contains(query.Filter, StringComparison.OrdinalIgnoreCase));
-        var sorted = (query.Descending ? filtered.OrderByDescending(row => row.Id, StringComparer.Ordinal) : filtered.OrderBy(row => row.Id, StringComparer.Ordinal)).ToArray();
+        Func<DeviceListRow, string> key = query.SortKey switch { "Id" => row => row.Id, "Name" => row => row.Name, "Area" => row => row.Area, _ => throw new ArgumentOutOfRangeException(nameof(query.SortKey)) };
+        var sorted = (query.Descending ? filtered.OrderByDescending(key, StringComparer.Ordinal) : filtered.OrderBy(key, StringComparer.Ordinal)).ThenBy(row => row.Id, StringComparer.Ordinal).ToArray();
         int count = sorted.Length / query.PageSize + (sorted.Length % query.PageSize == 0 ? 0 : 1);
         int index = count == 0 ? 0 : Math.Min(query.PageIndex, count - 1);
         return new DeviceListPage(index, sorted.Length, sorted.Skip(index * query.PageSize).Take(query.PageSize).Select(row => row with { }).ToArray());

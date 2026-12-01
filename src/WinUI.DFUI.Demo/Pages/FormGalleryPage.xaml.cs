@@ -13,6 +13,7 @@ public sealed partial class FormGalleryPage : Page, IWorkbenchPage, IDfuiNavigat
     public void OnNavigatedTo(DfuiNavigationContext context) { _navigation = context.Navigation; BackButton.IsEnabled = _navigation.CanGoBack; }
     public void OnNavigatedFrom(DfuiNavigationContext context) { _navigation = null; ++_focusGeneration; }
     public Visibility Visible(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
+    private void OnOpenTable(object sender, RoutedEventArgs args) => _ = _navigation?.NavigateAsync(WorkbenchRoutes.Table);
     private void OnBack(object sender, RoutedEventArgs args) => _navigation?.GoBack();
     private async void OnSave(object sender, RoutedEventArgs args)
     {

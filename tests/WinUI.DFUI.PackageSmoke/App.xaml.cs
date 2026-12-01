@@ -76,6 +76,11 @@ public partial class App : Application
         try
         {
 #if SMOKE_CONTROLS
+            if (Environment.GetEnvironmentVariable("DFUI_SMOKE_TABLE") == "true")
+            {
+                LaunchTable(report);
+                return;
+            }
             if (Environment.GetEnvironmentVariable("DFUI_SMOKE_FORM") == "true")
             {
                 LaunchForm(report);

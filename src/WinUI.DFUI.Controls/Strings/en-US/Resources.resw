@@ -195,4 +195,8 @@
   <data name="TreeDetailsName" xml:space="preserve"><value>Hierarchy and details</value></data>
   <data name="FormRequired" xml:space="preserve"><value>Required</value></data>
   <data name="ValidationSummaryTitle" xml:space="preserve"><value>Review the following problems</value></data>
+<data name="TableResize" xml:space="preserve"><value>Resize column</value></data>
+<data name="TableAscending" xml:space="preserve"><value>ascending</value></data>
+<data name="TableDescending" xml:space="preserve"><value>descending</value></data>
+<data name="DataTableName" xml:space="preserve"><value>Data table</value></data>
 </root>

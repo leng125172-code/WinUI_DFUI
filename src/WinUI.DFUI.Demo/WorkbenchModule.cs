@@ -45,6 +45,7 @@ public sealed class WorkbenchModule : IDfuiModule
         services.AddDfuiPage<DataListGalleryPage, DeviceListViewModel>(WorkbenchRoutes.DataList, ServiceLifetime.Singleton);
         services.AddSingleton<IHierarchySource, DemoHierarchySource>();
         services.AddSingleton<IDeviceSettingsStore, DemoDeviceSettingsStore>();
+        services.AddDfuiPage<TableGalleryPage, TableGalleryViewModel>(WorkbenchRoutes.Table, ServiceLifetime.Singleton);
         services.AddDfuiPage<FormGalleryPage, DeviceFormViewModel>(WorkbenchRoutes.Form, ServiceLifetime.Singleton);
         services.AddDfuiPage<TreeGalleryPage, HierarchyViewModel>(WorkbenchRoutes.Tree, ServiceLifetime.Singleton);
         services.AddDfuiWindow<MainWindow>();

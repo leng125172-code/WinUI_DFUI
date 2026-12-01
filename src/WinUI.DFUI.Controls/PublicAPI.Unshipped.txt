@@ -248,3 +248,80 @@ override WinUI.DFUI.Controls.IndustrialValidationSummary.OnApplyTemplate() -> vo
 override WinUI.DFUI.Controls.IndustrialValidationSummary.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
 WinUI.DFUI.Controls.IndustrialFormField.FocusEditor() -> bool
 WinUI.DFUI.Controls.IndustrialValidationSummary.ErrorInvoked -> System.EventHandler<object!>?
+
+WinUI.DFUI.Controls.IndustrialTableColumn
+WinUI.DFUI.Controls.IndustrialTableColumn.IndustrialTableColumn() -> void
+WinUI.DFUI.Controls.IndustrialTableColumn.Key.get -> string!
+WinUI.DFUI.Controls.IndustrialTableColumn.Key.set -> void
+WinUI.DFUI.Controls.IndustrialTableColumn.Header.get -> string!
+WinUI.DFUI.Controls.IndustrialTableColumn.Header.set -> void
+WinUI.DFUI.Controls.IndustrialTableColumn.Width.get -> double
+WinUI.DFUI.Controls.IndustrialTableColumn.Width.set -> void
+WinUI.DFUI.Controls.IndustrialTableColumn.MinimumWidth.get -> double
+WinUI.DFUI.Controls.IndustrialTableColumn.MinimumWidth.set -> void
+WinUI.DFUI.Controls.IndustrialTableColumn.MaximumWidth.get -> double
+WinUI.DFUI.Controls.IndustrialTableColumn.MaximumWidth.set -> void
+WinUI.DFUI.Controls.IndustrialTableColumn.CanSort.get -> bool
+WinUI.DFUI.Controls.IndustrialTableColumn.CanSort.set -> void
+WinUI.DFUI.Controls.IndustrialTableColumn.CanResize.get -> bool
+WinUI.DFUI.Controls.IndustrialTableColumn.CanResize.set -> void
+WinUI.DFUI.Controls.IndustrialTableColumn.CellTemplate.get -> Microsoft.UI.Xaml.DataTemplate?
+WinUI.DFUI.Controls.IndustrialTableColumn.CellTemplate.set -> void
+WinUI.DFUI.Controls.IndustrialTableSortRequest
+WinUI.DFUI.Controls.IndustrialTableSortRequest.IndustrialTableSortRequest(string! key, bool descending) -> void
+WinUI.DFUI.Controls.IndustrialTableSortRequest.Key.get -> string!
+WinUI.DFUI.Controls.IndustrialTableSortRequest.Descending.get -> bool
+WinUI.DFUI.Controls.IndustrialColumnResizeGrip
+WinUI.DFUI.Controls.IndustrialColumnResizeGrip.IndustrialColumnResizeGrip() -> void
+static readonly WinUI.DFUI.Controls.IndustrialColumnResizeGrip.ColumnProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialColumnResizeGrip.Column.get -> WinUI.DFUI.Controls.IndustrialTableColumn?
+WinUI.DFUI.Controls.IndustrialColumnResizeGrip.Column.set -> void
+override WinUI.DFUI.Controls.IndustrialColumnResizeGrip.OnKeyDown(Microsoft.UI.Xaml.Input.KeyRoutedEventArgs! args) -> void
+override WinUI.DFUI.Controls.IndustrialColumnResizeGrip.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+WinUI.DFUI.Controls.IndustrialTableRow
+WinUI.DFUI.Controls.IndustrialTableRow.IndustrialTableRow() -> void
+static readonly WinUI.DFUI.Controls.IndustrialTableRow.ItemProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTableRow.Item.get -> object?
+WinUI.DFUI.Controls.IndustrialTableRow.Item.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTableRow.ColumnsProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTableRow.Columns.get -> System.Collections.ObjectModel.ObservableCollection<WinUI.DFUI.Controls.IndustrialTableColumn!>?
+WinUI.DFUI.Controls.IndustrialTableRow.Columns.set -> void
+override WinUI.DFUI.Controls.IndustrialTableRow.OnApplyTemplate() -> void
+WinUI.DFUI.Controls.IndustrialDataTable
+WinUI.DFUI.Controls.IndustrialDataTable.IndustrialDataTable() -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataTable.ColumnsProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataTable.Columns.get -> System.Collections.ObjectModel.ObservableCollection<WinUI.DFUI.Controls.IndustrialTableColumn!>?
+WinUI.DFUI.Controls.IndustrialDataTable.Columns.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataTable.ItemsSourceProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataTable.ItemsSource.get -> object?
+WinUI.DFUI.Controls.IndustrialDataTable.ItemsSource.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataTable.SelectedItemProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataTable.SelectedItem.get -> object?
+WinUI.DFUI.Controls.IndustrialDataTable.SelectedItem.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataTable.StateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataTable.State.get -> WinUI.DFUI.Controls.IndustrialViewState
+WinUI.DFUI.Controls.IndustrialDataTable.State.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataTable.DescriptionProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataTable.Description.get -> string!
+WinUI.DFUI.Controls.IndustrialDataTable.Description.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataTable.RetryCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataTable.RetryCommand.get -> System.Windows.Input.ICommand?
+WinUI.DFUI.Controls.IndustrialDataTable.RetryCommand.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataTable.HeaderProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataTable.Header.get -> object?
+WinUI.DFUI.Controls.IndustrialDataTable.Header.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataTable.FooterProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataTable.Footer.get -> object?
+WinUI.DFUI.Controls.IndustrialDataTable.Footer.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataTable.SortKeyProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataTable.SortKey.get -> string!
+WinUI.DFUI.Controls.IndustrialDataTable.SortKey.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataTable.IsSortDescendingProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataTable.IsSortDescending.get -> bool
+WinUI.DFUI.Controls.IndustrialDataTable.IsSortDescending.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataTable.TotalColumnWidthProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataTable.TotalColumnWidth.get -> double
+override WinUI.DFUI.Controls.IndustrialDataTable.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialDataTable.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+WinUI.DFUI.Controls.IndustrialDataTable.SortRequested -> System.EventHandler<WinUI.DFUI.Controls.IndustrialTableSortRequest!>?
+WinUI.DFUI.Controls.IndustrialDataTable.ItemInvoked -> System.EventHandler<object!>?

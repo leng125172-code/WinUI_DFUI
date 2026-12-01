@@ -4,6 +4,42 @@
     xmlns:controls="using:WinUI.DFUI.Controls">
     <controls:OptionalVisibilityConverter x:Key="DfOptionalVisibility" />
 
+    <Style TargetType="controls:IndustrialColumnResizeGrip">
+        <Setter Property="IsTabStop" Value="True"/><Setter Property="MinWidth" Value="12"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="controls:IndustrialColumnResizeGrip">
+            <Border Background="{ThemeResource DfLine}" Margin="4,6" MinHeight="26"><TextBlock Text="⋮" Foreground="{ThemeResource DfInk}" FontFamily="{ThemeResource DfUiFont}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="controls:IndustrialTableRow">
+        <Setter Property="IsTabStop" Value="False"/><Setter Property="FontFamily" Value="{ThemeResource DfUiFont}"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="controls:IndustrialTableRow"><StackPanel x:Name="PART_Cells" Orientation="Horizontal"/></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="DfTableRowContainer" TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+        <Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="0"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    </Style>
+    <Style TargetType="controls:IndustrialDataTable">
+        <Setter Property="Background" Value="{ThemeResource DfSurface}"/><Setter Property="Foreground" Value="{ThemeResource DfInk}"/><Setter Property="BorderBrush" Value="{ThemeResource DfLine}"/><Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}"/><Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="controls:IndustrialDataTable">
+            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                <Grid RowSpacing="8"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <ContentPresenter Content="{TemplateBinding Header}"/>
+                    <ScrollViewer x:Name="PART_HorizontalScroll" Grid.Row="1" HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Auto" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled" VerticalContentAlignment="Stretch" AutomationProperties.AutomationId="TableHorizontalScroll">
+                        <Grid Width="{TemplateBinding TotalColumnWidth}"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                            <StackPanel x:Name="PART_Headers" Orientation="Horizontal" HorizontalAlignment="Left"/>
+                            <controls:IndustrialStateView x:Name="PART_State" Grid.Row="1" State="{TemplateBinding State}" Description="{TemplateBinding Description}" RetryCommand="{TemplateBinding RetryCommand}" Padding="0" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                                <ListView x:Name="PART_List" ItemsSource="{TemplateBinding ItemsSource}" SelectedItem="{Binding SelectedItem, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" SelectionMode="Single" IsItemClickEnabled="True" ItemContainerStyle="{StaticResource DfTableRowContainer}" Padding="0" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollMode="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled" FontFamily="{TemplateBinding FontFamily}" AutomationProperties.AutomationId="TableRows">
+                                    <ListView.ItemTemplate><DataTemplate><controls:IndustrialTableRow Item="{Binding}"/></DataTemplate></ListView.ItemTemplate>
+                                </ListView>
+                            </controls:IndustrialStateView>
+                        </Grid>
+                    </ScrollViewer>
+                    <ContentPresenter Grid.Row="2" Content="{TemplateBinding Footer}"/>
+                </Grid>
+            </Border>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
+
     <Style TargetType="controls:IndustrialFormField">
         <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}"/><Setter Property="Foreground" Value="{ThemeResource DfInk}"/>
         <Setter Property="IsTabStop" Value="False"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="AutomationProperties.LiveSetting" Value="Polite"/>
