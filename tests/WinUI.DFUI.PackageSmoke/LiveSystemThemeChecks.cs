@@ -22,6 +22,7 @@ public partial class App
     {
         _lifecycle.InitializeResources(this);
         string folder=Path.GetDirectoryName(report)!;
+        bool dpiMode=Environment.GetEnvironmentVariable("DFUI_SMOKE_LIVE_DPI")=="true";
         var root=new StackPanel{Width=760,Spacing=8};
         var status=new TextBlock{Text="Live system theme waiting",FontSize=20};
         var model=new NativeInputModel{Text="Retained device draft"};
@@ -61,7 +62,7 @@ public partial class App
         window.SetTitleBar((TitleBar)frame.FindName("LiveTitleBar"));
         var phases=new List<object>();var allFailures=new List<string>();
         var timer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(80)};
-        string last="";bool busy=false;Guid identity=Guid.NewGuid();int actualThemeEvents=0,preferenceEvents=0,baselinePreferenceEvents=0;
+        string last="";bool busy=false;Guid identity=Guid.NewGuid();int actualThemeEvents=0,preferenceEvents=0,baselinePreferenceEvents=0,rootChanges=0,baselineRootChanges=0;
         root.ActualThemeChanged+=(_,_)=>actualThemeEvents++;
         var theme=_lifecycle.GetRequiredService<IDfuiThemeService>();
         EventHandler<ElementTheme> themePreference=(_,_)=>preferenceEvents++;
@@ -85,7 +86,7 @@ public partial class App
                 else
                 {
                     await Task.Delay(500);
-                    if(command=="night")
+                    if(command=="night"||(dpiMode&&command=="scaled"))
                     {
                         bornCheck=new CheckBox{Style=(Style)Resources["DfCheckBox"],Content="Created during HC",IsChecked=true};
                         bornToggle=new ToggleSwitch{Style=(Style)Resources["DfToggleSwitch"],IsOn=true};
@@ -119,6 +120,7 @@ public partial class App
                 Require(theme.AccentColor==DfuiAccentPresets.SignalYellow,"The fixed bright-accent fixture requires SignalYellow.");
                 theme.ThemeChanged+=themePreference;theme.AccentColorChanged+=accentPreference;
                 await WaitForCondition(()=>notice.IsLoaded&&trend.IsLoaded&&cached.IsLoaded,token);
+                root.XamlRoot.Changed+=(_,_)=>rootChanges++;
                 await Task.Delay(300,token);
                 Capture("baseline",ReadColors());
                 timer.Start();
@@ -153,6 +155,9 @@ public partial class App
                 ["disabledInk"]=Describe(disabled.Foreground),["disabledSurface"]=Describe(disabled.Background),
                 ["plot"]=Describe(trend.PlotBrush),["surface"]=Describe(trend.Background),
                 ["plotLayout"]=new{Samples=trend.DataPoints.Count,Width=Part<Canvas>(trend,"PART_Plot")?.ActualWidth,Height=Part<Canvas>(trend,"PART_Plot")?.ActualHeight,Lines=Descendants(trend).OfType<Polyline>().Count()},
+                ["layout"]=new{EditorWidth=editor.ActualWidth,EditorHeight=editor.ActualHeight,RootWidth=root.ActualWidth,FrameWidth=frame.ActualWidth,
+                    TitleBarWidth=((TitleBar)frame.FindName("LiveTitleBar")).ActualWidth,TitleBarHeight=((TitleBar)frame.FindName("LiveTitleBar")).ActualHeight,
+                    Scale=root.XamlRoot.RasterizationScale,RootChanges=rootChanges},
                 ["systemHighlight"]=ui.UIElementColor(UIElementType.Highlight).ToString(),
                 ["systemHighlightText"]=ui.UIElementColor(UIElementType.HighlightText).ToString(),
                 ["systemWindow"]=ui.UIElementColor(UIElementType.Window).ToString(),
@@ -162,7 +167,7 @@ public partial class App
         }
         void Capture(string phase,Dictionary<string,object?> before)
         {
-            if(phase=="baseline")baselinePreferenceEvents=preferenceEvents;
+            if(phase=="baseline"){baselinePreferenceEvents=preferenceEvents;baselineRootChanges=rootChanges;}
             var checks=new Dictionary<string,bool>();var accessibility=new AccessibilitySettings();bool high=accessibility.HighContrast;
             void Check(string name,bool passed){checks[name]=passed;if(!passed)allFailures.Add(phase+": "+name);}
             bool Matches(Brush? brush,FrameworkElement owner,string key)=>brush is SolidColorBrush actual
@@ -170,6 +175,17 @@ public partial class App
             Check("actual system contrast matches external phase",high==(phase is "night" or "desert"
                 ||phase=="baseline"&&Environment.GetEnvironmentVariable("DFUI_SMOKE_LIVE_START_HC")=="true"));
             Check("application theme remains explicitly dark",theme.CurrentMode==DfuiThemeMode.Dark&&frame.RequestedTheme==ElementTheme.Dark);
+            if(dpiMode)
+            {
+                double scale=root.XamlRoot.RasterizationScale,expected=phase=="scaled"?1.25:1;
+                Check("actual XamlRoot scale matches the external system change",Math.Abs(scale-expected)<.001);
+                Check("DIP editor size survives physical-pixel rounding",Math.Abs((editor.ActualWidth-760)*scale)<=.51
+                    &&Math.Abs((editor.ActualHeight-36)*scale)<=.51&&Math.Abs((root.ActualWidth-760)*scale)<=.51);
+                var nativeTitle=(TitleBar)frame.FindName("LiveTitleBar");
+                Check("native TitleBar remains inside the current viewport",nativeTitle.ActualWidth>0&&nativeTitle.ActualHeight>0
+                    &&nativeTitle.ActualWidth<=frame.ActualWidth+.51/scale);
+                if(phase!="baseline")Check("XamlRoot reports a change without replacing the view",rootChanges>baselineRootChanges);
+            }
             Check("OS changes do not emit application preference events",preferenceEvents==baselinePreferenceEvents);
             Check("loaded editor binding and value retained",ReferenceEquals(originalBinding,editor.GetBindingExpression(TextBox.TextProperty))&&editor.Text==model.Text);
             Check("cached editor binding and value retained",ReferenceEquals(originalCachedBinding,cachedEditor.GetBindingExpression(TextBox.TextProperty))&&cachedEditor.Text==model.Text&&cached.IsLoaded);
@@ -191,7 +207,7 @@ public partial class App
             Check("toggled native fill follows current role",SelectionFill(Part<Rectangle>(toggle,"SwitchKnobBounds")?.Fill));
             Check("slider native fill follows current role",SelectionFill(Part<Rectangle>(slider,"HorizontalDecreaseRect")?.Fill));
             if(bornCheck is not null)
-                Check("controls created during HC follow current role after every transition",
+                Check(dpiMode?"controls created at the new scale retain native selection fills":"controls created during HC follow current role after every transition",
                     SelectionFill(Part<Rectangle>(bornCheck,"NormalRectangle")?.Fill)&&SelectionFill(Part<Rectangle>(bornToggle!,"SwitchKnobBounds")?.Fill)&&SelectionFill(Part<Rectangle>(bornSlider!,"HorizontalDecreaseRect")?.Fill));
             Check("native selection and disabled states retained",check.IsChecked==true&&toggle.IsOn&&slider.Value==60&&!disabled.IsEnabled);
             Check("trend snapshot identity and plot palette retained",ReferenceEquals(trend.Snapshot,snapshot)&&Matches(trend.PlotBrush,trend,"DfInk"));
@@ -201,7 +217,7 @@ public partial class App
             Check("caption colors follow active system ownership",high?caption.Values.All(x=>x is null):caption.All(x=>x.Value is string actual&&DfuiThemeResources.GetBrush(scroll,x.Key)is SolidColorBrush expected&&actual==expected.Color.ToString()));
             var expectedRoles=new Dictionary<string,object?>();
             foreach(var key in new[]{"DfInk","DfSurface","InfoBarErrorSeverityBackgroundBrush","CheckBoxCheckBackgroundFillChecked","ToggleSwitchFillOn","SliderTrackValueFill"})expectedRoles[key]=Describe(DfuiThemeResources.GetBrush(editor,key));
-            var value=new{Result=checks.Values.All(x=>x)?"PASS":"FAIL",Phase=phase,Identity=identity,ProcessId=Environment.ProcessId,SystemHighContrast=high,Scheme=accessibility.HighContrastScheme,ActualThemeEvents=actualThemeEvents,PreferenceEvents=preferenceEvents,RasterizationScale=root.XamlRoot.RasterizationScale,Checks=checks,BeforeReattach=before,AfterReattach=ReadColors(),ResolvedResources=expectedRoles,ExpectedSelectedFill=selectionColor.ToString()};
+            var value=new{Result=checks.Values.All(x=>x)?"PASS":"FAIL",Phase=phase,Identity=identity,ProcessId=Environment.ProcessId,SystemHighContrast=high,Scheme=accessibility.HighContrastScheme,ActualThemeEvents=actualThemeEvents,PreferenceEvents=preferenceEvents,RasterizationScale=root.XamlRoot.RasterizationScale,Checks=checks,BeforeReattach=before,AfterReattach=ReadColors(),ResolvedResources=expectedRoles,ExpectedSelectedFill=selectionColor.ToString(),DpiMode=dpiMode,XamlRootChanges=rootChanges};
             phases.Add(value);WriteReport(Path.Combine(folder,phase+".json"),value);status.Text="Live phase: "+phase;
         }
         static object? Describe(Brush? brush)=>brush is SolidColorBrush solid?new{Color=solid.Color.ToString(),solid.Opacity}:null;
