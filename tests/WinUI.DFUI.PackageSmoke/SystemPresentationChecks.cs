@@ -36,9 +36,11 @@ public partial class App
         {
             var bar=Descendants(surface).OfType<InfoBar>().FirstOrDefault(b=>b.IsOpen)??throw new Exception("Loaded native notification InfoBar missing");
             var nativeBg=BrushColor(Part<Border>(bar,"ContentRoot")?.Background,"native notification background");
-            var nativeInk=BrushColor(Part<TextBlock>(bar,"Title")?.Foreground,"native notification title");
-            nativeNotice=FeedbackContrast(nativeBg,nativeInk)>=4.5&&(!hc||(nativeBg==ui.UIElementColor(UIElementType.Window)&&nativeInk==ui.UIElementColor(UIElementType.WindowText)));
-            noticeData=new{bar.Title,Severity=bar.Severity.ToString(),bar.IsOpen,Background=nativeBg.ToString(),Foreground=nativeInk.ToString()};
+            var title=Part<TextBlock>(bar,"Title");
+            var nativeInk=BrushColor(title?.Foreground,"native notification title");
+            double nativeContrast=RenderedSystemContrast(title);
+            nativeNotice=nativeContrast>=4.5&&(!hc||(nativeBg==ui.UIElementColor(UIElementType.Window)&&nativeInk==ui.UIElementColor(UIElementType.WindowText)));
+            noticeData=new{bar.Title,Severity=bar.Severity.ToString(),bar.IsOpen,Background=nativeBg.ToString(),Foreground=nativeInk.ToString(),Contrast=nativeContrast};
         }
         if(inkOwner is IndustrialTaskCard task)
         {
@@ -55,6 +57,24 @@ public partial class App
             Texts=texts.Select(t=>new{t.Name,t.Text,Color=BrushColor(t.Foreground,"rendered text").ToString()}).ToArray()};
         SystemPalettes.Add(entry);WriteReport(Path.Combine(Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!,"system-palettes.json"),SystemPalettes.ToArray());
         Require(roles&&system&&readable&&border&&nativeNotice,label+" actual palette/template failed system presentation checks");
+    }
+    private static double RenderedSystemContrast(TextBlock? text)
+    {
+        if(text?.Foreground is not SolidColorBrush ink||text.Opacity!=1)return 0;
+        var layers=new List<SolidColorBrush>();DependencyObject? node=VisualTreeHelper.GetParent(text);bool opaque=false;
+        while(node is not null)
+        {
+            if(node is FrameworkElement element&&element.Opacity!=1)return 0;
+            Brush? brush=node is Border b?b.Background:node is Panel p?p.Background:null;
+            if(brush is SolidColorBrush solid&&solid.Color.A>0&&solid.Opacity>0)
+            {layers.Add(solid);if(solid.Color.A==255&&solid.Opacity==1){opaque=true;break;}}
+            node=VisualTreeHelper.GetParent(node);
+        }
+        if(!opaque)return 0;
+        static double[] Over(SolidColorBrush fg,double[] bg){double a=fg.Color.A/255d*fg.Opacity;return[fg.Color.R/255d*a+bg[0]*(1-a),fg.Color.G/255d*a+bg[1]*(1-a),fg.Color.B/255d*a+bg[2]*(1-a)];}
+        double[] surface=[0,0,0];for(int i=layers.Count-1;i>=0;i--)surface=Over(layers[i],surface);double[] foreground=Over(ink,surface);
+        static double L(double[] c){static double F(double v)=>v<=.04045?v/12.92:Math.Pow((v+.055)/1.055,2.4);return .2126*F(c[0])+.7152*F(c[1])+.0722*F(c[2]);}
+        double x=L(surface),y=L(foreground);return(Math.Max(x,y)+.05)/(Math.Min(x,y)+.05);
     }
 }
 #endif
