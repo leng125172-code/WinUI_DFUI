@@ -46,7 +46,18 @@ public partial class App : Application
         var logger = _lifecycle.GetRequiredService<ILogger<App>>();
         try
         {
-            if (!await _lifecycle.UseSingleInstance())
+            string? instanceKey = null;
+#if DFUI_DEMO_ACCEPTANCE
+            // Acceptance builds use their own activation namespace so an interactive test
+            // cannot redirect activation to the user's retained ordinary Demo.
+            if (Environment.GetEnvironmentVariable("DFUI_DEMO_ACCEPTANCE_INSTANCE_KEY") is { } testKey)
+            {
+                if (!Guid.TryParseExact(testKey, "N", out var identity))
+                    throw new ArgumentException("The acceptance instance key must be a GUID in N format.");
+                instanceKey = "WinUI.DFUI.Demo.Acceptance." + identity.ToString("N");
+            }
+#endif
+            if (!await _lifecycle.UseSingleInstance(instanceKey))
             {
                 await _lifecycle.DisposeAsync();
                 Exit();
