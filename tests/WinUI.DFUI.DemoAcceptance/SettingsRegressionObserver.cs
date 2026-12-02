@@ -54,22 +54,35 @@ internal static class SettingsRegressionObserver
             double last = 0;
             var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
             timer.Tick += (_, _) => { double now = watch.Elapsed.TotalMilliseconds; intervals.Add(now - last); last = now; };
+            var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var completed = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+            long subscription = button.RegisterPropertyChangedCallback(Control.IsEnabledProperty, (_, _) =>
+            {
+                if (!button.IsEnabled) entered.TrySetResult();
+                else if (entered.Task.IsCompleted) completed.TrySetResult(status.Text);
+            });
             timer.Start();
             try
             {
                 var peer = new ButtonAutomationPeer(button);
                 ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)).Invoke();
-                checks["Actual benchmark button enters running state"] = !button.IsEnabled;
-                while (!button.IsEnabled && watch.Elapsed < TimeSpan.FromSeconds(30)) await Task.Delay(5);
-                checks["Actual benchmark completes with full operation timing"] = button.IsEnabled && status.Text.Contains("ms", StringComparison.Ordinal);
-                samples["buttonResult"] = status.Text;
+                await entered.Task.WaitAsync(TimeSpan.FromSeconds(30));
+                checks["Actual benchmark button enters running state"] = true;
+                string result = await completed.Task.WaitAsync(TimeSpan.FromSeconds(30));
+                checks["Actual benchmark completes with full operation timing"] = button.IsEnabled && result.Contains("ms", StringComparison.Ordinal)
+                    && (result.Contains("total", StringComparison.Ordinal) || result.Contains("全程", StringComparison.Ordinal));
+                samples["buttonResult"] = result;
                 samples["buttonWallMs"] = watch.Elapsed.TotalMilliseconds;
                 // Extend real SQL work (without delays inside it) so the UI heartbeat has observable work to overlap.
                 int pulseStart = intervals.Count;
                 for (int run = 0; run < 3; run++) await DfuiSqliteBenchmark.RunAsync(200_000);
                 checks["UI heartbeat runs during extended actual SQL writes"] = intervals.Count > pulseStart;
             }
-            finally { timer.Stop(); }
+            finally
+            {
+                timer.Stop();
+                button.UnregisterPropertyChangedCallback(Control.IsEnabledProperty, subscription);
+            }
             samples["heartbeatCount"] = intervals.Count;
             samples["maxHeartbeatGapMs"] = intervals.Count > 0 ? intervals.Max() : 0;
             checks["No dispatcher stall above 250 ms during SQL"] = intervals.Count > 0 && intervals.Max() < 250;

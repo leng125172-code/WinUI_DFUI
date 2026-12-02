@@ -37,8 +37,8 @@ public sealed class SqliteBenchmarkTests
         }
         finally
         {
-            if (writes is not null) await writes;
-            await controller.ShutdownQueueAsync();
+            try { if (writes is not null) await writes; }
+            finally { await controller.ShutdownQueueAsync(); }
         }
     }
 
