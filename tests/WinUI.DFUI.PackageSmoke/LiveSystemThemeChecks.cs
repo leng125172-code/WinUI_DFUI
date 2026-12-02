@@ -46,7 +46,7 @@ public partial class App
         var store=temporary.GetRequiredService<IDfuiTrendStore>();var start=new DateTimeOffset(2026,12,2,0,0,0,TimeSpan.Zero);
         for(int i=0;i<5;i++)store.Write("live",start.AddSeconds(i),i);
         var snapshot=store.Read("live",start.AddSeconds(-1),start.AddSeconds(5));
-        var trend=new IndustrialTrendView{Height=260,Snapshot=snapshot};
+        var trend=new IndustrialTrendView{Height=260,Snapshot=snapshot,State=IndustrialViewState.Content};
         root.Children.Add(status);root.Children.Add(trend);root.Children.Add(editor);root.Children.Add(disabled);root.Children.Add(selectors);
         root.Children.Add(notice);root.Children.Add(cached);
         var scroll=new ScrollViewer{Content=root,Padding=new Thickness(20)};
