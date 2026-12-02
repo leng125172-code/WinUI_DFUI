@@ -10,6 +10,10 @@
 
 在 WinUI 3 应用中使用 .NET Generic Host，管理窗口生命周期、UI 调度、启动及运行期任务、跨页面通信、鉴权、JSON 偏好和主题模式。
 
+商业能力开发候选还提供 `IDfuiReAuthService.VerifyAsync`：在当前页面验证另一位复核人的密码、角色和命名权限，不替换操作员会话，并复用同一窗口弹窗队列。凭证验证、审计及提交等待均在后台执行；操作员变化、窗口关闭、拒绝或取消均不得放行。
+
+应用必须提供确认审计提交的 `IDfuiReAuthAuditSink`；启用可选 SQLite 包的 `AddDfuiSqliteAudit()` 会自动注册适配器，检查入队并等待 `FlushAsync`。没有确认接收器或提交失败时返回 `AuditFailed`，普通日志不能代替提交确认。已形成的拒绝决定不会因页面取消而跳过审计。`DfuiReAuthOptions` 配置复核次数限制、暂停时间和独立审计期限；调用方取消仍使用标准取消异常。密码不进入结果或审计 DTO。
+
 ```csharp
 using WinUI.DFUI.Hosting;
 

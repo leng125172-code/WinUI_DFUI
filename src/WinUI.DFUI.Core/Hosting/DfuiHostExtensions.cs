@@ -84,6 +84,7 @@ public static class DfuiHostExtensions
         services.TryAddSingleton<IDfuiDispatcher, DfuiDispatcher>();
         services.AddDfuiMessaging();
         services.AddDfuiDialogs();
+        services.AddDfuiReAuth();
         services.TryAddSingleton<IDfuiStartupRunner, DfuiStartupRunner>();
         services.TryAddSingleton<IDfuiThemeService, DfuiThemeService>();
         services.TryAddSingleton<DfuiWindowManager>();

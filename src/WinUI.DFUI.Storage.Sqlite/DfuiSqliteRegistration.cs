@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using WinUI.DFUI.Hosting;
+using WinUI.DFUI.Security;
 
 namespace WinUI.DFUI.Storage;
 
@@ -75,6 +76,7 @@ public static class DfuiSqliteRegistration
         services.AddDfuiSqlite();
         services.TryAddSingleton(new SqliteAuditModule());
         services.TryAddSingleton<IDfuiAuditStore>(provider => provider.GetRequiredService<DfuiSqliteStore>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IDfuiReAuthAuditSink, DfuiSqliteReAuthAuditSink>());
         services.AddDfuiStartupTask<DfuiAuditSessionTask>();
         return services;
     }

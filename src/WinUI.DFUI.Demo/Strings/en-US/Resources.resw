@@ -38,4 +38,17 @@
 <data name="SettingsSqliteRunning" xml:space="preserve"><value>Writing to a temporary database…</value></data>
 <data name="SettingsSqliteResult" xml:space="preserve"><value>{0} · {1:N0} rows · transaction {2:F1} ms / total {3:F1} ms</value></data>
 <data name="SettingsSqliteFailed" xml:space="preserve"><value>Storage benchmark failed</value></data>
+<data name="InteractionReAuth.Content" xml:space="preserve"><value>Review a simulated hazardous operation</value></data>
+<data name="ReAuthTitle" xml:space="preserve"><value>Review recipe application</value></data>
+<data name="ReAuthMessage" xml:space="preserve"><value>This simulated action requires a different engineer with Recipe.Edit. Demo reviewer: ENG-02, password: 123456. The active operator stays signed in.</value></data>
+<data name="ReAuthOutcome" xml:space="preserve"><value>{0} · Operator: {1} · Reviewer: {2}</value></data>
+<data name="ReAuthApproved" xml:space="preserve"><value>Review approved; simulated action permitted</value></data>
+<data name="ReAuthDenied" xml:space="preserve"><value>Review denied</value></data>
+<data name="ReAuthDismissed" xml:space="preserve"><value>Review canceled</value></data>
+<data name="ReAuthQueueFull" xml:space="preserve"><value>Window interaction queue full</value></data>
+<data name="ReAuthWindowClosed" xml:space="preserve"><value>Window unavailable</value></data>
+<data name="ReAuthSessionChanged" xml:space="preserve"><value>Operator changed or locked; review invalidated</value></data>
+<data name="ReAuthUnavailable" xml:space="preserve"><value>Review unavailable</value></data>
+<data name="ReAuthAuditFailed" xml:space="preserve"><value>Audit could not be confirmed; action blocked</value></data>
+<data name="ReAuthLockedOut" xml:space="preserve"><value>Reviewer verification temporarily paused</value></data>
 </root>

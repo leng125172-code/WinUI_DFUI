@@ -508,3 +508,87 @@ WinUI.DFUI.Dialogs.IDfuiDialogWindow.RunBusyAsync(WinUI.DFUI.Dialogs.DfuiBusyReq
 WinUI.DFUI.Dialogs.IDfuiInteractionPresenter
 WinUI.DFUI.Dialogs.IDfuiInteractionPresenter.PickAsync(WinUI.DFUI.Dialogs.DfuiFilePickerRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<WinUI.DFUI.Dialogs.DfuiFilePickerResult!>!
 WinUI.DFUI.Dialogs.IDfuiInteractionPresenter.RunBusyAsync(WinUI.DFUI.Dialogs.DfuiBusyRequest! request, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task!>! operation, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<WinUI.DFUI.Dialogs.DfuiDialogStatus>!
+WinUI.DFUI.Security.DfuiReAuthAuditRecord
+WinUI.DFUI.Security.DfuiReAuthAuditRecord.<Clone>$() -> WinUI.DFUI.Security.DfuiReAuthAuditRecord!
+WinUI.DFUI.Security.DfuiReAuthAuditRecord.Action.get -> string!
+WinUI.DFUI.Security.DfuiReAuthAuditRecord.Action.init -> void
+WinUI.DFUI.Security.DfuiReAuthAuditRecord.AttemptId.get -> System.Guid
+WinUI.DFUI.Security.DfuiReAuthAuditRecord.AttemptId.init -> void
+WinUI.DFUI.Security.DfuiReAuthAuditRecord.ClaimedReviewer.get -> string!
+WinUI.DFUI.Security.DfuiReAuthAuditRecord.ClaimedReviewer.init -> void
+WinUI.DFUI.Security.DfuiReAuthAuditRecord.Deconstruct(out System.Guid AttemptId, out System.DateTimeOffset TimestampUtc, out WinUI.DFUI.Security.DfuiUserSession? Operator, out WinUI.DFUI.Security.DfuiUserSession? Reviewer, out string! ClaimedReviewer, out string! Action, out string! Target, out WinUI.DFUI.Security.DfuiReAuthStatus Status) -> void
+WinUI.DFUI.Security.DfuiReAuthAuditRecord.DfuiReAuthAuditRecord(System.Guid AttemptId, System.DateTimeOffset TimestampUtc, WinUI.DFUI.Security.DfuiUserSession? Operator, WinUI.DFUI.Security.DfuiUserSession? Reviewer, string! ClaimedReviewer, string! Action, string! Target, WinUI.DFUI.Security.DfuiReAuthStatus Status) -> void
+WinUI.DFUI.Security.DfuiReAuthAuditRecord.Equals(WinUI.DFUI.Security.DfuiReAuthAuditRecord? other) -> bool
+WinUI.DFUI.Security.DfuiReAuthAuditRecord.Operator.get -> WinUI.DFUI.Security.DfuiUserSession?
+WinUI.DFUI.Security.DfuiReAuthAuditRecord.Operator.init -> void
+WinUI.DFUI.Security.DfuiReAuthAuditRecord.Reviewer.get -> WinUI.DFUI.Security.DfuiUserSession?
+WinUI.DFUI.Security.DfuiReAuthAuditRecord.Reviewer.init -> void
+WinUI.DFUI.Security.DfuiReAuthAuditRecord.Status.get -> WinUI.DFUI.Security.DfuiReAuthStatus
+WinUI.DFUI.Security.DfuiReAuthAuditRecord.Status.init -> void
+WinUI.DFUI.Security.DfuiReAuthAuditRecord.Target.get -> string!
+WinUI.DFUI.Security.DfuiReAuthAuditRecord.Target.init -> void
+WinUI.DFUI.Security.DfuiReAuthAuditRecord.TimestampUtc.get -> System.DateTimeOffset
+WinUI.DFUI.Security.DfuiReAuthAuditRecord.TimestampUtc.init -> void
+WinUI.DFUI.Security.DfuiReAuthOptions
+WinUI.DFUI.Security.DfuiReAuthOptions.DfuiReAuthOptions() -> void
+WinUI.DFUI.Security.DfuiReAuthOptions.LockoutDuration.get -> System.TimeSpan
+WinUI.DFUI.Security.DfuiReAuthOptions.LockoutDuration.set -> void
+WinUI.DFUI.Security.DfuiReAuthOptions.MaxFailedAttempts.get -> int
+WinUI.DFUI.Security.DfuiReAuthOptions.MaxFailedAttempts.set -> void
+WinUI.DFUI.Security.DfuiReAuthRegistration
+WinUI.DFUI.Security.DfuiReAuthRequest
+WinUI.DFUI.Security.DfuiReAuthRequest.Action.get -> string!
+WinUI.DFUI.Security.DfuiReAuthRequest.Action.init -> void
+WinUI.DFUI.Security.DfuiReAuthRequest.DfuiReAuthRequest() -> void
+WinUI.DFUI.Security.DfuiReAuthRequest.Message.get -> string!
+WinUI.DFUI.Security.DfuiReAuthRequest.Message.init -> void
+WinUI.DFUI.Security.DfuiReAuthRequest.RequiredPermission.get -> string?
+WinUI.DFUI.Security.DfuiReAuthRequest.RequiredPermission.init -> void
+WinUI.DFUI.Security.DfuiReAuthRequest.RequiredRole.get -> WinUI.DFUI.Security.DfuiRole
+WinUI.DFUI.Security.DfuiReAuthRequest.RequiredRole.init -> void
+WinUI.DFUI.Security.DfuiReAuthRequest.Target.get -> string!
+WinUI.DFUI.Security.DfuiReAuthRequest.Target.init -> void
+WinUI.DFUI.Security.DfuiReAuthRequest.Title.get -> string!
+WinUI.DFUI.Security.DfuiReAuthRequest.Title.init -> void
+WinUI.DFUI.Security.DfuiReAuthResult
+WinUI.DFUI.Security.DfuiReAuthResult.<Clone>$() -> WinUI.DFUI.Security.DfuiReAuthResult!
+WinUI.DFUI.Security.DfuiReAuthResult.Deconstruct(out WinUI.DFUI.Security.DfuiReAuthStatus Status, out WinUI.DFUI.Security.DfuiUserSession? Operator, out WinUI.DFUI.Security.DfuiUserSession? Reviewer) -> void
+WinUI.DFUI.Security.DfuiReAuthResult.DfuiReAuthResult(WinUI.DFUI.Security.DfuiReAuthStatus Status, WinUI.DFUI.Security.DfuiUserSession? Operator = null, WinUI.DFUI.Security.DfuiUserSession? Reviewer = null) -> void
+WinUI.DFUI.Security.DfuiReAuthResult.Equals(WinUI.DFUI.Security.DfuiReAuthResult? other) -> bool
+WinUI.DFUI.Security.DfuiReAuthResult.Operator.get -> WinUI.DFUI.Security.DfuiUserSession?
+WinUI.DFUI.Security.DfuiReAuthResult.Operator.init -> void
+WinUI.DFUI.Security.DfuiReAuthResult.Reviewer.get -> WinUI.DFUI.Security.DfuiUserSession?
+WinUI.DFUI.Security.DfuiReAuthResult.Reviewer.init -> void
+WinUI.DFUI.Security.DfuiReAuthResult.Status.get -> WinUI.DFUI.Security.DfuiReAuthStatus
+WinUI.DFUI.Security.DfuiReAuthResult.Status.init -> void
+WinUI.DFUI.Security.DfuiReAuthStatus
+WinUI.DFUI.Security.DfuiReAuthStatus.Approved = 0 -> WinUI.DFUI.Security.DfuiReAuthStatus
+WinUI.DFUI.Security.DfuiReAuthStatus.AuditFailed = 7 -> WinUI.DFUI.Security.DfuiReAuthStatus
+WinUI.DFUI.Security.DfuiReAuthStatus.Denied = 1 -> WinUI.DFUI.Security.DfuiReAuthStatus
+WinUI.DFUI.Security.DfuiReAuthStatus.Dismissed = 2 -> WinUI.DFUI.Security.DfuiReAuthStatus
+WinUI.DFUI.Security.DfuiReAuthStatus.LockedOut = 8 -> WinUI.DFUI.Security.DfuiReAuthStatus
+WinUI.DFUI.Security.DfuiReAuthStatus.QueueFull = 3 -> WinUI.DFUI.Security.DfuiReAuthStatus
+WinUI.DFUI.Security.DfuiReAuthStatus.SessionChanged = 5 -> WinUI.DFUI.Security.DfuiReAuthStatus
+WinUI.DFUI.Security.DfuiReAuthStatus.Unavailable = 6 -> WinUI.DFUI.Security.DfuiReAuthStatus
+WinUI.DFUI.Security.DfuiReAuthStatus.WindowClosed = 4 -> WinUI.DFUI.Security.DfuiReAuthStatus
+WinUI.DFUI.Security.IDfuiReAuthAuditSink
+WinUI.DFUI.Security.IDfuiReAuthAuditSink.RecordAsync(WinUI.DFUI.Security.DfuiReAuthAuditRecord! record, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Security.IDfuiReAuthPresenter
+WinUI.DFUI.Security.IDfuiReAuthPresenter.ShowReAuthAsync(WinUI.DFUI.Security.DfuiReAuthRequest! request, System.Func<WinUI.DFUI.Security.DfuiLoginRequest!, System.Threading.CancellationToken, System.Threading.Tasks.Task<WinUI.DFUI.Security.DfuiReAuthResult!>!>! verify, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<WinUI.DFUI.Security.DfuiReAuthResult!>!
+WinUI.DFUI.Security.IDfuiReAuthService
+WinUI.DFUI.Security.IDfuiReAuthService.VerifyAsync(string! windowId, WinUI.DFUI.Security.DfuiReAuthRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<WinUI.DFUI.Security.DfuiReAuthResult!>!
+WinUI.DFUI.Security.IDfuiSessionRevision
+WinUI.DFUI.Security.IDfuiSessionRevision.Revision.get -> long
+override WinUI.DFUI.Security.DfuiReAuthAuditRecord.Equals(object? obj) -> bool
+override WinUI.DFUI.Security.DfuiReAuthAuditRecord.GetHashCode() -> int
+override WinUI.DFUI.Security.DfuiReAuthAuditRecord.ToString() -> string!
+override WinUI.DFUI.Security.DfuiReAuthResult.Equals(object? obj) -> bool
+override WinUI.DFUI.Security.DfuiReAuthResult.GetHashCode() -> int
+override WinUI.DFUI.Security.DfuiReAuthResult.ToString() -> string!
+static WinUI.DFUI.Security.DfuiReAuthAuditRecord.operator !=(WinUI.DFUI.Security.DfuiReAuthAuditRecord? left, WinUI.DFUI.Security.DfuiReAuthAuditRecord? right) -> bool
+static WinUI.DFUI.Security.DfuiReAuthAuditRecord.operator ==(WinUI.DFUI.Security.DfuiReAuthAuditRecord? left, WinUI.DFUI.Security.DfuiReAuthAuditRecord? right) -> bool
+static WinUI.DFUI.Security.DfuiReAuthRegistration.AddDfuiReAuth(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static WinUI.DFUI.Security.DfuiReAuthResult.operator !=(WinUI.DFUI.Security.DfuiReAuthResult? left, WinUI.DFUI.Security.DfuiReAuthResult? right) -> bool
+static WinUI.DFUI.Security.DfuiReAuthResult.operator ==(WinUI.DFUI.Security.DfuiReAuthResult? left, WinUI.DFUI.Security.DfuiReAuthResult? right) -> bool
+WinUI.DFUI.Security.DfuiReAuthOptions.AuditTimeout.get -> System.TimeSpan
+WinUI.DFUI.Security.DfuiReAuthOptions.AuditTimeout.set -> void

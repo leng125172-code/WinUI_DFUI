@@ -121,7 +121,7 @@ internal sealed class DfuiAuthService(
     IDfuiDispatcher dispatcher,
     IOptions<DfuiAuthOptions> options,
     TimeProvider clock,
-    ILogger<DfuiAuthService> logger) : IDfuiAuthService, IDfuiSessionTransitions, IDfuiSessionActivity, IDisposable
+    ILogger<DfuiAuthService> logger) : IDfuiAuthService, IDfuiSessionTransitions, IDfuiSessionActivity, IDfuiSessionRevision, IDisposable
 {
     private sealed record AuthState(DfuiUserSession? Session, bool Locked, long Started, long LastActivity)
     {
@@ -139,8 +139,11 @@ internal sealed class DfuiAuthService(
     private TimeSpan _lockoutDuration;
     private long _lockoutStart;
     private long _requestVersion;
+    private long _sessionRevision;
     private bool _disposed;
     private bool _closing;
+
+    public long Revision => Volatile.Read(ref _sessionRevision);
 
     public DfuiUserSession? CurrentSession
     {
@@ -194,6 +197,7 @@ internal sealed class DfuiAuthService(
                 if (_lockoutDuration > TimeSpan.Zero && clock.GetElapsedTime(_lockoutStart) < _lockoutDuration)
                     return DfuiLoginResult.Failure(DfuiStringCatalog.Core.Get("AuthLockedOut"));
                 version = Interlocked.Increment(ref _requestVersion);
+                Interlocked.Increment(ref _sessionRevision);
             }
 
             DfuiLoginResult result;
@@ -266,6 +270,7 @@ internal sealed class DfuiAuthService(
 
         long now = clock.GetTimestamp();
         Volatile.Write(ref _state, new AuthState(session, false, now, now));
+        Interlocked.Increment(ref _sessionRevision);
         SchedulePolicyCheck(now);
         logger.LogInformation("DFUI user {Account} ({Role}) signed in via {Kind}", session.Account, session.Role, request.Kind);
         DeliverSessionChange(new(previous.Session, session, DfuiSessionChangeReason.SignIn), previous.Locked ? false : null);
@@ -279,6 +284,7 @@ internal sealed class DfuiAuthService(
     public void Lock()
     {
         Interlocked.Increment(ref _requestVersion);
+        Interlocked.Increment(ref _sessionRevision);
         DispatchCommand(() =>
         {
             lock (_transitionLock)
@@ -294,6 +300,7 @@ internal sealed class DfuiAuthService(
     public void SignOut()
     {
         Interlocked.Increment(ref _requestVersion);
+        Interlocked.Increment(ref _sessionRevision);
         DispatchCommand(() =>
         {
             lock (_transitionLock)
@@ -316,6 +323,7 @@ internal sealed class DfuiAuthService(
                 return Task.CompletedTask;
             _closing = true;
             Interlocked.Increment(ref _requestVersion);
+            Interlocked.Increment(ref _sessionRevision);
             var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             Publish(EndSession(DfuiSessionChangeReason.SignOut));
             Publish(() => completion.TrySetResult());
@@ -342,6 +350,7 @@ internal sealed class DfuiAuthService(
         if (previous.Locked)
             return;
         Volatile.Write(ref _state, previous with { Locked = true });
+        Interlocked.Increment(ref _sessionRevision);
         logger.LogInformation("DFUI workbench locked for account {Account}", previous.Session?.Account);
         Publish(() => DeliverLockChange(true));
     }
@@ -352,6 +361,7 @@ internal sealed class DfuiAuthService(
         if (previous.Session is null)
             return null;
         Volatile.Write(ref _state, AuthState.SignedOut);
+        Interlocked.Increment(ref _sessionRevision);
         logger.LogInformation("DFUI session ended for {Account}: {Reason}", previous.Session.Account, reason);
         return () => DeliverSessionChange(new(previous.Session, null, reason), previous.Locked ? null : true);
     }
@@ -467,6 +477,7 @@ internal sealed class DfuiAuthService(
         lock (_transitionLock)
         {
             _disposed = true;
+            Interlocked.Increment(ref _sessionRevision);
             _policyTimer?.Dispose();
         }
     }

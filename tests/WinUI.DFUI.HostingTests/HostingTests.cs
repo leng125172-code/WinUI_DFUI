@@ -767,15 +767,20 @@ public sealed class HostingTests
         Assert.IsTrue(!(await auth.SignInAsync(request with { Kind = DfuiLoginKind.QrScan })).Succeeded, "Switching login modes bypassed lockout.");
         clock.Advance(TimeSpan.FromSeconds(10));
         Assert.IsTrue((await auth.SignInAsync(request)).Succeeded, "Sign-in did not recover after the lockout.");
+        var revisions = (IDfuiSessionRevision)auth;
+        long signedInRevision = revisions.Revision;
         clock.Advance(TimeSpan.FromSeconds(4));
         ((IDfuiSessionActivity)auth).RecordActivity();
         clock.Advance(TimeSpan.FromSeconds(4));
         Assert.IsTrue(auth.HasRole(DfuiRole.Operator), "Recent operator input did not postpone inactivity lock.");
         clock.Advance(TimeSpan.FromSeconds(2));
         Assert.IsTrue(auth.IsLocked && auth.IsAuthenticated && !auth.HasRole(DfuiRole.Operator), "Idle lock did not preserve identity and remove privileges.");
+        Assert.IsTrue(revisions.Revision > signedInRevision, "The applied idle lock did not invalidate outstanding reviews.");
+        long lockedRevision = revisions.Revision;
         clock.Advance(TimeSpan.FromSeconds(3));
         Assert.IsTrue(!auth.IsAuthenticated && last is { Previous.Account: "OP-01", Reason: DfuiSessionChangeReason.Expired },
             "Expiry did not report the prior account.");
+        Assert.IsTrue(revisions.Revision > lockedRevision, "Session expiry did not invalidate outstanding reviews.");
     }
 
     [TestMethod(DisplayName = "Telemetry pressure drops only telemetry; flush controls and shutdown audits survive")]

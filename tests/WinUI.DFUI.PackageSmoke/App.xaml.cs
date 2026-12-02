@@ -59,6 +59,8 @@ public partial class App : Application
 #endif
 #if SMOKE_CONTROLS
         builder.Services.AddDfuiControls().AddDfuiControls();
+        builder.Services.AddSingleton<SmokeReviewAudit>();
+        builder.Services.AddSingleton<IDfuiReAuthAuditSink>(provider => provider.GetRequiredService<SmokeReviewAudit>());
         if (Environment.GetEnvironmentVariable("DFUI_SMOKE_CAPABILITIES") == "true")
         {
             builder.Services.AddSingleton<CapabilityState>();
@@ -1344,8 +1346,14 @@ internal sealed class ShutdownProbeService(IHostApplicationLifetime lifetime
 
 public sealed class SmokeAuthenticator : IDfuiAuthenticator
 {
-    public Task<DfuiLoginResult> AuthenticateAsync(DfuiLoginRequest request, CancellationToken cancellationToken = default) =>
-        Task.FromResult(DfuiLoginResult.Success(new(request.Identifier, request.Identifier, DfuiRole.Engineer, "Fixture", DateTimeOffset.UtcNow)));
+    public async Task<DfuiLoginResult> AuthenticateAsync(DfuiLoginRequest request, CancellationToken cancellationToken = default)
+    {
+        if (request.Identifier == "ReviewWait") await Task.Delay(Timeout.Infinite, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        return request.SecretOrCode == "fixture"
+            ? DfuiLoginResult.Success(new(request.Identifier, request.Identifier, DfuiRole.Engineer, "Fixture", DateTimeOffset.UtcNow))
+            : DfuiLoginResult.Failure("Fixture credentials rejected");
+    }
 }
 
 

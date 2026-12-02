@@ -95,6 +95,7 @@ public partial class App
             Require((await afterBackground).Status == DfuiDialogStatus.Dismissed, "Background cancellation blocked the following dialog");
             checks.Add("background cancellation dispatches native dismissal without a WinRT delegate cast or callback exception");
             await VerifyBusyService(root, context, checks, stop.Token);
+            await VerifyReAuthService(root, context, checks, stop.Token);
         }
         finally { stop.Cancel(); }
     }

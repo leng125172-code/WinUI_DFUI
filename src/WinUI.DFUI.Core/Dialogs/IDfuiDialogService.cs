@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Logging;
 using WinUI.DFUI.Hosting;
+using WinUI.DFUI.Security;
 
 namespace WinUI.DFUI.Dialogs;
 
@@ -130,7 +131,7 @@ internal sealed class DfuiDialogService(IOptions<DfuiDialogOptions> options, ILo
     }
 
     private sealed class WindowQueue(DfuiDialogService owner, string id, IDfuiDispatcher dispatcher,
-        IDfuiDialogPresenter presenter, int capacity) : IDfuiDialogWindow
+        IDfuiDialogPresenter presenter, int capacity) : IDfuiDialogWindow, IDfuiReAuthQueue
     {
         private readonly object _gate = new();
         private readonly LinkedList<Entry> _waiting = [];
@@ -141,6 +142,11 @@ internal sealed class DfuiDialogService(IOptions<DfuiDialogOptions> options, ILo
         private Entry? _active;
         private bool _running, _disposed, _cancelIssued;
         public string WindowId => id;
+
+        public Task<DfuiReAuthResult> EnqueueReAuthAsync(DfuiReAuthRequest request,
+            Func<DfuiLoginRequest, CancellationToken, Task<DfuiReAuthResult>> verify, CancellationToken cancellationToken)
+            => Enqueue(new Entry<DfuiReAuthResult>((presenter, token) => DfuiReAuthOperation.PresentAsync(presenter, request, verify, token, owner._logger),
+                static status => new(status == DfuiDialogStatus.QueueFull ? DfuiReAuthStatus.QueueFull : DfuiReAuthStatus.WindowClosed), cancellationToken));
 
         public Task<DfuiDialogResult> ShowAsync(DfuiDialogRequest request, CancellationToken cancellationToken = default)
         {

@@ -4,6 +4,7 @@ using WinUI.DFUI.Controls;
 using WinUI.DFUI.Demo.Localization;
 using WinUI.DFUI.Dialogs;
 using WinUI.DFUI.Hosting;
+using WinUI.DFUI.Security;
 
 namespace WinUI.DFUI.Demo.Pages;
 
@@ -58,7 +59,17 @@ public sealed partial class InteractionGalleryPage : Page, IWorkbenchPage, IDfui
         try
         {
             string result;
-            if (action is "confirm" or "text" or "number")
+            if (action == "review")
+            {
+                var response = await App.GetService<IDfuiReAuthService>().VerifyAsync(context.WindowId, new()
+                {
+                    Title = DemoText.Get("ReAuthTitle"), Message = DemoText.Get("ReAuthMessage"),
+                    Action = "Recipe.Apply", Target = "ST-01", RequiredRole = DfuiRole.Engineer, RequiredPermission = "Recipe.Edit"
+                }, page.Token);
+                result = string.Format(System.Globalization.CultureInfo.CurrentCulture, DemoText.Get("ReAuthOutcome"),
+                    DemoText.Get("ReAuth" + response.Status), response.Operator?.Account ?? "—", response.Reviewer?.Account ?? "—");
+            }
+            else if (action is "confirm" or "text" or "number")
             {
                 var response = await context.ShowAsync(new() { Kind = action == "text" ? DfuiDialogKind.TextInput : action == "number" ? DfuiDialogKind.NumberInput : DfuiDialogKind.Confirmation,
                     Title = DemoText.Get("InteractionInputTitle"), Message = DemoText.Get("InteractionInputMessage"), IsDangerous = action == "confirm",

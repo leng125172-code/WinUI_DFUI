@@ -38,4 +38,17 @@
 <data name="SettingsSqliteRunning" xml:space="preserve"><value>正在后台写入临时数据库…</value></data>
 <data name="SettingsSqliteResult" xml:space="preserve"><value>{0} · {1:N0} 行 · 事务 {2:F1} ms / 全程 {3:F1} ms</value></data>
 <data name="SettingsSqliteFailed" xml:space="preserve"><value>存储压测失败</value></data>
+<data name="InteractionReAuth.Content" xml:space="preserve"><value>高危模拟操作 · 双人复核</value></data>
+<data name="ReAuthTitle" xml:space="preserve"><value>复核配方应用</value></data>
+<data name="ReAuthMessage" xml:space="preserve"><value>此模拟动作需要另一位具有 Recipe.Edit 权限的工程师复核。演示复核人：ENG-02，密码：123456。当前操作员保持登录。</value></data>
+<data name="ReAuthOutcome" xml:space="preserve"><value>{0} · 操作员：{1} · 复核人：{2}</value></data>
+<data name="ReAuthApproved" xml:space="preserve"><value>复核通过，模拟动作获准</value></data>
+<data name="ReAuthDenied" xml:space="preserve"><value>复核拒绝</value></data>
+<data name="ReAuthDismissed" xml:space="preserve"><value>复核取消</value></data>
+<data name="ReAuthQueueFull" xml:space="preserve"><value>窗口交互队列已满</value></data>
+<data name="ReAuthWindowClosed" xml:space="preserve"><value>窗口不可用</value></data>
+<data name="ReAuthSessionChanged" xml:space="preserve"><value>操作员已变化或锁定，复核失效</value></data>
+<data name="ReAuthUnavailable" xml:space="preserve"><value>暂时无法复核</value></data>
+<data name="ReAuthAuditFailed" xml:space="preserve"><value>审计未确认，操作已阻止</value></data>
+<data name="ReAuthLockedOut" xml:space="preserve"><value>复核验证暂时锁定</value></data>
 </root>

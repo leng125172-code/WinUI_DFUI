@@ -213,4 +213,9 @@
 <data name="DialogCancel" xml:space="preserve"><value>Cancel</value></data>
 <data name="DialogDangerWarning" xml:space="preserve"><value>Review this operation before confirming.</value></data>
 <data name="DialogFiles" xml:space="preserve"><value>Files</value></data>
+<data name="ReAuthAccount" xml:space="preserve"><value>Reviewer account</value></data>
+<data name="ReAuthSecret" xml:space="preserve"><value>Reviewer password</value></data>
+<data name="ReAuthVerifying" xml:space="preserve"><value>Verifying reviewer</value></data>
+<data name="ReAuthWarning" xml:space="preserve"><value>A different authorized reviewer must confirm this operation.</value></data>
+<data name="ReAuthVerify" xml:space="preserve"><value>Verify</value></data>
 </root>
