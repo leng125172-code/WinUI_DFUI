@@ -204,6 +204,43 @@ public sealed class DfuiHostLifecycle : IAsyncDisposable
         return LaunchWindow(window, onWindowStarted, onHostStartFailed);
     }
 
+    /// <summary>Loads placement preferences in the background before creating and activating the primary window.</summary>
+    public async Task<TWindow> LaunchWindowAsync<TWindow>(
+        Func<TWindow, CancellationToken, Task>? onWindowStarted = null,
+        Action<TWindow, Exception>? onHostStartFailed = null,
+        CancellationToken cancellationToken = default) where TWindow : Window
+    {
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
+        var queue = DispatcherQueue.GetForCurrentThread()
+            ?? throw new InvalidOperationException("Launch DFUI windows on their owning WinUI thread.");
+        // Use the same built-in attachment manager as the existing launch path.
+        if (Host.Services.GetService<DfuiWindowManager>() is { } manager)
+        {
+            try { await manager.LoadPlacementsAsync(cancellationToken).ConfigureAwait(false); }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                _logger.LogWarning(error, "DFUI will launch with default window bounds because layout preferences could not be loaded");
+            }
+        }
+        var completion = new TaskCompletionSource<TWindow>(TaskCreationOptions.RunContinuationsAsynchronously);
+        void Launch()
+        {
+            try
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                _shutdownToken.ThrowIfCancellationRequested();
+                completion.TrySetResult(LaunchWindow(onWindowStarted, onHostStartFailed));
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { completion.TrySetCanceled(cancellationToken); }
+            catch (Exception error) { completion.TrySetException(error); }
+        }
+        if (queue.HasThreadAccess)
+            Launch();
+        else if (!queue.TryEnqueue(Launch))
+            completion.TrySetException(new InvalidOperationException("The primary window dispatcher is unavailable."));
+        return await completion.Task.ConfigureAwait(false);
+    }
+
     /// <summary>
     /// Attaches an existing/passed-in <paramref name="window"/> instance, automatically initializes DFUI resources &amp; theme,
     /// activates the window, starts <see cref="IHost"/>, and wires graceful shutdown.
@@ -239,6 +276,7 @@ public sealed class DfuiHostLifecycle : IAsyncDisposable
         window.AppWindow.Closing += OnWindowClosing;
         var dispatcherQueue = window.DispatcherQueue;
         _hostStoppingRegistration = _hostStoppingToken.Register(() => ScheduleHostShutdown(dispatcherQueue));
+        _windows?.PrepareActivation(window);
         window.Activate();
         _instance?.Attach(window);
         _ = RunStartupAsync();
@@ -337,6 +375,11 @@ public sealed class DfuiHostLifecycle : IAsyncDisposable
                 ?? TimeSpan.FromSeconds(5);
 
             _windows?.CloseSecondaryWindows();
+            if (_windows is { } placementWindows)
+            {
+                try { await placementWindows.SavePlacementsBeforeShutdownAsync(timeout).ConfigureAwait(true); }
+                catch (Exception error) { _logger.LogWarning(error, "DFUI could not persist the final window placements"); }
+            }
             if (_window is { } primary)
                 _windows?.DetachInput(primary);
             await SignOutBeforeShutdownAsync().ConfigureAwait(true);

@@ -70,7 +70,7 @@ public partial class App : Application
                 logger.LogInformation("Primary workbench received a redirected activation of kind {Kind} with {ArgumentLength} argument characters",
                     activation.Kind, argumentLength);
             };
-            var mainWindow = _lifecycle.LaunchWindow<MainWindow>(
+            var mainWindow = await _lifecycle.LaunchWindowAsync<MainWindow>(
                 onWindowStarted: (window, token) => window.LoadAsync(token),
                 onHostStartFailed: (window, _) => window.ReportHostFailure());
 #if DFUI_DEMO_ACCEPTANCE

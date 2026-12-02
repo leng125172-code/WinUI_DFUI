@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
 using WinUI.DFUI.Security;
@@ -17,6 +18,18 @@ public interface IDfuiWindowManager
 
     /// <summary>Attaches an existing window to the same host and activates it.</summary>
     void OpenSecondary(Window window);
+
+    /// <summary>Loads saved placements off the UI thread. Await before creating/activating windows.</summary>
+    Task LoadPlacementsAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+    /// <summary>Captures attached windows on the UI thread and waits for accepted background writes.</summary>
+    Task SavePlacementsAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+    /// <summary>Reactivates the same keyed window, or resolves a new window with that persistent identity.</summary>
+    TWindow OpenSecondary<TWindow>(string key) where TWindow : Window => throw new NotSupportedException("This window manager does not support persistent window keys.");
+
+    /// <summary>Tracks a stable, case-sensitive identity. A key cannot belong to another attached window.</summary>
+    void OpenSecondary(Window window, string key) => throw new NotSupportedException("This window manager does not support persistent window keys.");
 }
 
 /// <summary>Contributes window-scoped behavior from an optional framework module.</summary>
@@ -31,9 +44,12 @@ internal sealed class DfuiWindowManager(
     IDfuiThemeService theme,
     IDfuiAuthService auth,
     IEnumerable<IDfuiWindowContribution> contributions,
+    DfuiWindowPlacementStore placements,
+    IOptions<DfuiWindowPlacementOptions> placementOptions,
     ILogger<DfuiWindowManager> logger) : IDfuiWindowManager
 {
     private readonly Dictionary<Window, Attachment> _windows = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<string, Window> _keys = new(StringComparer.Ordinal);
     private readonly IDfuiWindowContribution[] _contributions = contributions.ToArray();
     private readonly IDfuiSessionActivity? _activity = auth as IDfuiSessionActivity;
     private bool _closing;
@@ -62,26 +78,92 @@ internal sealed class DfuiWindowManager(
         VerifySecondaryAllowed();
         if (!ReferenceEquals(window, PrimaryWindow))
             Track(window);
+        PrepareActivation(window);
         window.Activate();
+    }
+
+    public TWindow OpenSecondary<TWindow>(string key) where TWindow : Window
+    {
+        DfuiWindowPlacementOptions.ValidateKey(key);
+        VerifySecondaryAllowed();
+        VerifyPlacementKeyAllowed(key);
+        if (_keys.TryGetValue(key, out var existing))
+        {
+            if (existing is not TWindow typed)
+                throw new InvalidOperationException("The window key already belongs to a different window type.");
+            PrepareActivation(typed);
+            typed.Activate();
+            return typed;
+        }
+        var window = services.GetRequiredService<TWindow>();
+        OpenSecondary(window, key);
+        return window;
+    }
+
+    public void OpenSecondary(Window window, string key)
+    {
+        ArgumentNullException.ThrowIfNull(window);
+        DfuiWindowPlacementOptions.ValidateKey(key);
+        VerifySecondaryAllowed();
+        if (ReferenceEquals(window, PrimaryWindow))
+            throw new InvalidOperationException("The primary window cannot be opened as a keyed secondary window.");
+        VerifyPlacementKeyAllowed(key);
+        Track(window, key);
+        PrepareActivation(window);
+        window.Activate();
+    }
+
+    internal void PrepareActivation(Window window)
+    {
+        if (_windows.TryGetValue(window, out var attachment))
+            attachment.Placement?.PrepareActivation();
+    }
+
+    public Task LoadPlacementsAsync(CancellationToken cancellationToken = default) => placements.LoadAsync(cancellationToken);
+
+    public Task SavePlacementsAsync(CancellationToken cancellationToken = default)
+    {
+        VerifyUiThread();
+        foreach (var attachment in _windows.Values)
+            attachment.Placement?.Capture();
+        return placements.FlushAsync(cancellationToken);
+    }
+
+    internal Task SavePlacementsBeforeShutdownAsync(TimeSpan timeout)
+    {
+        VerifyUiThread();
+        foreach (var attachment in _windows.Values)
+        {
+            attachment.Placement?.Capture();
+            attachment.Placement?.Dispose();
+        }
+        return placements.StopAsync(timeout);
     }
 
     public void AttachPrimary(Window window)
     {
         if (_closing || PrimaryWindow is not null)
             throw new InvalidOperationException("A DFUI host can have only one primary window.");
-        Track(window);
+        Track(window, placementOptions.Value.PrimaryWindowKey);
         PrimaryWindow = window;
     }
 
-    private void Track(Window window)
+    private void Track(Window window, string? key = null)
     {
-        if (_windows.ContainsKey(window))
+        if (_windows.TryGetValue(window, out var tracked))
+        {
+            if (key is not null && tracked.Key != key)
+                throw new InvalidOperationException("An attached window cannot change its placement key.");
             return;
+        }
+        if (key is not null && _keys.ContainsKey(key))
+            throw new InvalidOperationException("The window key is already attached.");
         if (!window.DispatcherQueue.HasThreadAccess)
             throw new InvalidOperationException("DFUI windows must be opened on the host's UI thread.");
 
         var root = window.Content as FrameworkElement;
         var attachment = new Attachment(root, _activity);
+        attachment.Key = key;
         theme.AttachWindow(window, root);
         try
         {
@@ -94,8 +176,18 @@ internal sealed class DfuiWindowManager(
                 }
                 attachment.AttachInput();
             }
+            // Legacy synchronous launch never waits for IO and must not replace an
+            // unobserved saved layout with a constructor's default rectangle.
+            if (key is not null && placements.Enabled && placements.IsLoaded)
+                attachment.Placement = new DfuiWindowPlacementAttachment(window, placements.Get(key), value =>
+                {
+                    try { placements.Queue(key, value); }
+                    catch (ObjectDisposedException error) { logger.LogWarning(error, "DFUI placement capture arrived after host disposal"); }
+                });
             window.Closed += OnWindowClosed;
             _windows.Add(window, attachment);
+            if (key is not null)
+                _keys.Add(key, window);
         }
         catch
         {
@@ -110,7 +202,11 @@ internal sealed class DfuiWindowManager(
         _closing = true;
         foreach (var window in _windows.Keys.Where(window => !ReferenceEquals(window, PrimaryWindow)).ToArray())
         {
-            try { window.Close(); }
+            try
+            {
+                _windows[window].Placement?.Capture();
+                window.Close();
+            }
             catch (Exception error) { logger.LogWarning(error, "Could not close a DFUI secondary window"); }
         }
     }
@@ -142,6 +238,8 @@ internal sealed class DfuiWindowManager(
     {
         if (!_windows.Remove(window, out var attachment))
             return;
+        if (attachment.Key is { } key)
+            _keys.Remove(key);
         if (ReferenceEquals(window, PrimaryWindow))
             PrimaryWindow = null;
         Detach(window, attachment);
@@ -150,6 +248,7 @@ internal sealed class DfuiWindowManager(
     private void Detach(Window window, Attachment attachment)
     {
         window.Closed -= OnWindowClosed;
+        attachment.Placement?.Dispose();
         attachment.DetachInput();
         if (attachment.Root is { } root)
         {
@@ -169,6 +268,12 @@ internal sealed class DfuiWindowManager(
             throw new InvalidOperationException("The DFUI primary window must be open before opening a secondary window.");
     }
 
+    private void VerifyPlacementKeyAllowed(string key)
+    {
+        if (key == placementOptions.Value.PrimaryWindowKey)
+            throw new InvalidOperationException("The primary window key is reserved.");
+    }
+
     private void VerifyUiThread()
     {
         if (PrimaryWindow is { } window && !window.DispatcherQueue.HasThreadAccess)
@@ -180,6 +285,8 @@ internal sealed class DfuiWindowManager(
         private PointerEventHandler? _pointer;
         private KeyEventHandler? _keyboard;
         public FrameworkElement? Root => root;
+        public string? Key { get; set; }
+        public DfuiWindowPlacementAttachment? Placement { get; set; }
         public List<IDfuiWindowContribution> Applied { get; } = [];
 
         public void AttachInput()

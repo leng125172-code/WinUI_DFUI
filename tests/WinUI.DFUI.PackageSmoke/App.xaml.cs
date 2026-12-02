@@ -43,8 +43,12 @@ public partial class App : Application
         var builder = DfuiHost.CreateApplicationBuilder(configure: options => options.AppId = "WinUI.DFUI.PackageSmoke." + name);
         string data = Path.Combine(Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, name);
         builder.Services.ConfigureDfuiStorage(options => options.DataDirectory = data);
+        if (Environment.GetEnvironmentVariable("DFUI_SMOKE_PLACEMENT") == "true")
+            builder.Services.Configure<DfuiWindowPlacementOptions>(options => options.SaveDelay = TimeSpan.FromSeconds(30));
         builder.Services.AddDfuiAuthenticator<SmokeAuthenticator>();
         builder.Services.AddSingleton<NavigationProbeLog>();
+        builder.Services.AddDfuiWindow<PlacementProbeWindow>();
+        builder.Services.AddDfuiWindow<PlacementChildWindow>(ServiceLifetime.Transient);
         builder.Services.AddDfuiPage<NavigationProbePage, NavigationProbeViewModel>("List", ServiceLifetime.Singleton);
         builder.Services.AddDfuiPage<NavigationProbeDetailPage, NavigationProbeDetailViewModel>("Detail");
         if (_shutdownMode is not null)
@@ -77,6 +81,11 @@ public partial class App : Application
         string report = Path.Combine(Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, "result.json");
         try
         {
+            if (Environment.GetEnvironmentVariable("DFUI_SMOKE_PLACEMENT") == "true")
+            {
+                await LaunchPlacements(report);
+                return;
+            }
 #if SMOKE_CONTROLS
             if (Environment.GetEnvironmentVariable("DFUI_SMOKE_LIVE_SYSTEM_THEME") == "true"
                 || Environment.GetEnvironmentVariable("DFUI_SMOKE_LIVE_DPI") == "true") { LaunchLiveSystemTheme(report); return; }

@@ -23,7 +23,7 @@ public sealed partial class OverviewPage : Page, IDfuiNavigationAware, IWorkbenc
         RuntimeTasks.MessageBus = messages;
     }
 
-    private void OnOpenTelemetry(object sender, RoutedEventArgs args) => _windows.OpenSecondary<TelemetryWindow>();
+    private void OnOpenTelemetry(object sender, RoutedEventArgs args) => _windows.OpenSecondary<TelemetryWindow>("telemetry");
 
     public void SetViewportWidth(double width)
     {

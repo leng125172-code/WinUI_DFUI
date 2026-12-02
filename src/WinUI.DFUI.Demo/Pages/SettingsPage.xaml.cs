@@ -259,7 +259,7 @@ public sealed partial class SettingsPage : Page, IWorkbenchPage
     private void OnOpenTelemetryWindow(object sender, RoutedEventArgs args)
     {
         if (_authService.HasRole(DfuiRole.Operator))
-            _windows.OpenSecondary<TelemetryWindow>();
+            _windows.OpenSecondary<TelemetryWindow>("telemetry");
     }
 
     private void OnReplayClick(object sender, RoutedEventArgs args) =>

@@ -66,6 +66,7 @@ public static class DfuiHostExtensions
             services.AddOptions<DfuiHostOptions>();
 
         services.AddOptions<DfuiStorageOptions>();
+        services.AddOptions<DfuiWindowPlacementOptions>();
         if (services.Any(descriptor => descriptor.ServiceType == typeof(DfuiServicesRegistration)))
             return services;
         services.AddSingleton(new DfuiServicesRegistration());
@@ -88,6 +89,7 @@ public static class DfuiHostExtensions
         services.TryAddSingleton<IDfuiStartupRunner, DfuiStartupRunner>();
         services.TryAddSingleton<IDfuiThemeService, DfuiThemeService>();
         services.TryAddSingleton<DfuiWindowManager>();
+        services.TryAddSingleton<DfuiWindowPlacementStore>();
         services.TryAddSingleton<IDfuiWindowManager>(provider => provider.GetRequiredService<DfuiWindowManager>());
         services.TryAddSingleton<IDfuiAuthenticator, DefaultDfuiAuthenticator>();
         services.TryAddSingleton<IDfuiAuthService, DfuiAuthService>();

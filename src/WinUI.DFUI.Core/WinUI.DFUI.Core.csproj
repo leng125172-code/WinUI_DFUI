@@ -15,6 +15,7 @@
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <InternalsVisibleTo Include="WinUI.DFUI.Controls" />
     <InternalsVisibleTo Include="WinUI.DFUI.Storage.Sqlite" />
+    <InternalsVisibleTo Include="WinUI.DFUI.HostingTests" />
     <EmbeddedResource Include="Strings\en-US\Resources.resw" LogicalName="Dfui.Strings.en-US.resw" />
     <EmbeddedResource Include="Strings\zh-CN\Resources.resw" LogicalName="Dfui.Strings.zh-CN.resw" />
     <None Update="PACKAGE.md" Pack="true" PackagePath="\" />

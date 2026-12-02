@@ -176,8 +176,13 @@ internal sealed class DfuiJsonConfigStore : IDfuiConfigStore, IDisposable
 
     internal DfuiAppSettingsSnapshot ReadStartupSnapshot()
     {
-        if (StartupSnapshotRead)
+        // Async window launch already loaded preferences away from the UI thread.
+        // Do not synchronously reopen the same files when initializing theme resources.
+        if (StartupSnapshotRead || Volatile.Read(ref _loaded))
+        {
+            StartupSnapshotRead = true;
             return Snapshot;
+        }
         var source = TryReadAsync(_filePath, CancellationToken.None).GetAwaiter().GetResult()
             ?? TryReadAsync(_backupPath, CancellationToken.None).GetAwaiter().GetResult();
         if (source is not null)

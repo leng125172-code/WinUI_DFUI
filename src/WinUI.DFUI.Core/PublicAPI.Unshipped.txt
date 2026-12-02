@@ -627,3 +627,16 @@ static WinUI.DFUI.Hosting.DfuiWindowPlacement.operator ==(WinUI.DFUI.Hosting.Dfu
 static WinUI.DFUI.Hosting.DfuiWindowPlacementGeometry.Clamp(WinUI.DFUI.Hosting.DfuiWindowPlacement! placement, System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Hosting.DfuiWindowBounds>! workAreas) -> WinUI.DFUI.Hosting.DfuiWindowPlacement!
 ~override WinUI.DFUI.Hosting.DfuiWindowBounds.Equals(object obj) -> bool
 ~override WinUI.DFUI.Hosting.DfuiWindowBounds.ToString() -> string
+WinUI.DFUI.Hosting.DfuiWindowPlacementOptions
+WinUI.DFUI.Hosting.DfuiWindowPlacementOptions.DfuiWindowPlacementOptions() -> void
+WinUI.DFUI.Hosting.DfuiWindowPlacementOptions.Enabled.get -> bool
+WinUI.DFUI.Hosting.DfuiWindowPlacementOptions.Enabled.set -> void
+WinUI.DFUI.Hosting.DfuiWindowPlacementOptions.PrimaryWindowKey.get -> string!
+WinUI.DFUI.Hosting.DfuiWindowPlacementOptions.PrimaryWindowKey.set -> void
+WinUI.DFUI.Hosting.DfuiWindowPlacementOptions.SaveDelay.get -> System.TimeSpan
+WinUI.DFUI.Hosting.DfuiWindowPlacementOptions.SaveDelay.set -> void
+WinUI.DFUI.Hosting.IDfuiWindowManager.LoadPlacementsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Hosting.IDfuiWindowManager.SavePlacementsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Hosting.IDfuiWindowManager.OpenSecondary<TWindow>(string! key) -> TWindow!
+WinUI.DFUI.Hosting.IDfuiWindowManager.OpenSecondary(Microsoft.UI.Xaml.Window! window, string! key) -> void
+WinUI.DFUI.Hosting.DfuiHostLifecycle.LaunchWindowAsync<TWindow>(System.Func<TWindow!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>? onWindowStarted = null, System.Action<TWindow!, System.Exception!>? onHostStartFailed = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TWindow!>!
