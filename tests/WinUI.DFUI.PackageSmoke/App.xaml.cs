@@ -76,6 +76,7 @@ public partial class App : Application
         try
         {
 #if SMOKE_CONTROLS
+            if (Environment.GetEnvironmentVariable("DFUI_SMOKE_LIVE_SYSTEM_THEME") == "true") { LaunchLiveSystemTheme(report); return; }
             if (Environment.GetEnvironmentVariable("DFUI_SMOKE_TAB_SHORTCUTS") == "true") { LaunchTabShortcuts(report); return; }
             if (Environment.GetEnvironmentVariable("DFUI_SMOKE_PARAMETERS") == "true") { LaunchParameters(report); return; }
             if (Environment.GetEnvironmentVariable("DFUI_SMOKE_TRENDS") == "true") { LaunchTrends(report); return; }

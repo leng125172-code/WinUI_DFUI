@@ -3,6 +3,7 @@ using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Windows.UI;
+using Windows.UI.ViewManagement;
 
 namespace WinUI.DFUI.Hosting;
 
@@ -12,12 +13,15 @@ internal sealed class DfuiNativeAccentResources
     private static readonly ConditionalWeakTable<ResourceDictionary, DfuiNativeAccentResources> Palettes = new();
     private readonly AccentTheme _light = new(isDark: false);
     private readonly AccentTheme _dark = new(isDark: true);
+    private readonly AccentTheme _highContrast = new(isDark: false);
+    private readonly UISettings _systemColors = new();
 
     private DfuiNativeAccentResources(ResourceDictionary resources)
     {
         var accent = new ResourceDictionary();
         accent.ThemeDictionaries.Add("Light", _light.Resources);
         accent.ThemeDictionaries.Add("Dark", _dark.Resources);
+        accent.ThemeDictionaries.Add("HighContrast", _highContrast.Resources);
         resources.MergedDictionaries.Add(accent);
     }
 
@@ -29,6 +33,16 @@ internal sealed class DfuiNativeAccentResources
         var opaque = Color.FromArgb(255, color.R, color.G, color.B);
         _light.Update(opaque);
         _dark.Update(opaque);
+        var highlight = _systemColors.UIElementColor(UIElementType.Highlight);
+        var highlightText = _systemColors.UIElementColor(UIElementType.HighlightText);
+        _highContrast.UpdateHighContrast(highlight, highlightText);
+        if (DfuiThemeResources.IsHighContrast)
+        {
+            // Realized native states retain StaticResource brush aliases. Update
+            // those stable objects too, then restore the app palette on HC exit.
+            _light.UpdateHighContrast(highlight, highlightText);
+            _dark.UpdateHighContrast(highlight, highlightText);
+        }
     }
 
     private sealed class AccentTheme
@@ -98,6 +112,20 @@ internal sealed class DfuiNativeAccentResources
             SetPair(_fill, _ink, fill);
             SetPair(_hover, _hoverInk, Blend(fill, midway, 0.12));
             SetPair(_pressed, _pressedInk, Blend(fill, midway, 0.22));
+        }
+
+        public void UpdateHighContrast(Color highlight, Color highlightText)
+        {
+            Resources["SystemAccentColor"] = highlight;
+            for (int shade = 1; shade <= 3; shade++)
+            {
+                Resources[$"SystemAccentColorLight{shade}"] = highlight;
+                Resources[$"SystemAccentColorDark{shade}"] = highlight;
+            }
+            foreach (var brush in new[] { _fill, _hover, _pressed })
+                brush.Color = highlight;
+            foreach (var brush in new[] { _ink, _hoverInk, _pressedInk })
+                brush.Color = highlightText;
         }
 
         private void Add(SolidColorBrush brush, params string[] keys)

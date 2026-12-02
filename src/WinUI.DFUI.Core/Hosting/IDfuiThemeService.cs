@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Windows.UI;
+using Windows.UI.ViewManagement;
 
 namespace WinUI.DFUI.Hosting;
 
@@ -67,7 +68,7 @@ public interface IDfuiThemeContribution
     void ApplyResources(ResourceDictionary resources, Color accent);
 }
 
-internal sealed class DfuiThemeService : IDfuiThemeService
+internal sealed class DfuiThemeService : IDfuiThemeService, IDisposable
 {
     private readonly List<WeakReference<Window>> _windows = [];
     private readonly ConditionalWeakTable<Window, FrameworkElement> _windowRoots = new();
@@ -83,6 +84,11 @@ internal sealed class DfuiThemeService : IDfuiThemeService
     private DfuiThemeMode _mode;
     private Color _accentColor;
     private ElementTheme _actualTheme = ElementTheme.Light;
+    private AccessibilitySettings? _systemAccessibility;
+    private UISettings? _systemColors;
+    private int _systemPaletteQueued;
+    private int _disposed;
+    private readonly object _systemObservationGate = new();
 
     public DfuiThemeService(IOptions<DfuiHostOptions> options, IEnumerable<IDfuiThemeContribution> contributions)
     {
@@ -101,6 +107,7 @@ internal sealed class DfuiThemeService : IDfuiThemeService
 
     public void EnsureResourcesLoaded(Application? application = null)
     {
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
         VerifyUiThread();
         var app = application ?? Application.Current;
         if (app?.Resources is not { } resources)
@@ -119,6 +126,55 @@ internal sealed class DfuiThemeService : IDfuiThemeService
         _resources = resources;
         _nativeAccent = DfuiNativeAccentResources.GetOrCreate(resources);
         ApplyAccentResources(resources);
+        ObserveSystemColors();
+    }
+
+    private void ObserveSystemColors()
+    {
+        lock (_systemObservationGate)
+        {
+            if (_systemAccessibility is not null || Volatile.Read(ref _disposed) != 0)
+                return;
+            _systemAccessibility = new AccessibilitySettings();
+            _systemColors = new UISettings();
+            _systemAccessibility.HighContrastChanged += OnHighContrastChanged;
+            _systemColors.ColorValuesChanged += OnSystemColorsChanged;
+        }
+    }
+
+    private void OnHighContrastChanged(AccessibilitySettings sender, object args) => QueueSystemPalette();
+    private void OnSystemColorsChanged(UISettings sender, object args) => QueueSystemPalette();
+
+    private void QueueSystemPalette()
+    {
+        if (Volatile.Read(ref _disposed) != 0 || Volatile.Read(ref _uiQueue) is not { } queue
+            || Interlocked.Exchange(ref _systemPaletteQueued, 1) != 0)
+            return;
+        if (!queue.TryEnqueue(() =>
+        {
+            Volatile.Write(ref _systemPaletteQueued, 0);
+            if (Volatile.Read(ref _disposed) != 0)
+                return;
+            // OS callbacks may arrive off-thread and in bursts. Read the current
+            // palette on our UI queue; do not change the user's mode or emit the
+            // preference events that persist application theme choices.
+            _nativeAccent?.Update(_accentColor);
+            PruneAndVisit(_windows, window => UpdateWindowCaptionColors(window, GetWindowRoot(window)));
+        }))
+            Volatile.Write(ref _systemPaletteQueued, 0);
+    }
+
+    public void Dispose()
+    {
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
+            return;
+        lock (_systemObservationGate)
+        {
+            if (_systemAccessibility is { } accessibility)
+                accessibility.HighContrastChanged -= OnHighContrastChanged;
+            if (_systemColors is { } colors)
+                colors.ColorValuesChanged -= OnSystemColorsChanged;
+        }
     }
 
     private void ApplyAccentResources(ResourceDictionary resources)
