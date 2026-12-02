@@ -7,5 +7,5 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "按能力补全计划完成跨页面消息、运行期任务、通知服务及控件展示，并逐阶段测试发布。"
+  "nextStep": "以 preview.81 为基线，依次完成商业能力目标的阶段 A、阶段 B 与双架构、真实包消费和 Win11 桌面验收，最后转正 2.0.0 并合入 main。"
 }

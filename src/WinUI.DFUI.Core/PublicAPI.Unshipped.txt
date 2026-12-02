@@ -425,3 +425,51 @@ static WinUI.DFUI.Parameters.DfuiParameterValue.Choice(string! value) -> WinUI.D
 static WinUI.DFUI.Parameters.DfuiParameterValue.Number(decimal value) -> WinUI.DFUI.Parameters.DfuiParameterValue!
 static WinUI.DFUI.Parameters.DfuiParameterValue.Text(string! value) -> WinUI.DFUI.Parameters.DfuiParameterValue!
 WinUI.DFUI.Parameters.DfuiParameterEditSession.HasErrors.get -> bool
+WinUI.DFUI.Dialogs.DfuiDialogKind
+WinUI.DFUI.Dialogs.DfuiDialogKind.Confirmation = 0 -> WinUI.DFUI.Dialogs.DfuiDialogKind
+WinUI.DFUI.Dialogs.DfuiDialogKind.NumberInput = 2 -> WinUI.DFUI.Dialogs.DfuiDialogKind
+WinUI.DFUI.Dialogs.DfuiDialogKind.TextInput = 1 -> WinUI.DFUI.Dialogs.DfuiDialogKind
+WinUI.DFUI.Dialogs.DfuiDialogOptions
+WinUI.DFUI.Dialogs.DfuiDialogOptions.DfuiDialogOptions() -> void
+WinUI.DFUI.Dialogs.DfuiDialogOptions.QueueCapacity.get -> int
+WinUI.DFUI.Dialogs.DfuiDialogOptions.QueueCapacity.set -> void
+WinUI.DFUI.Dialogs.DfuiDialogRegistration
+WinUI.DFUI.Dialogs.DfuiDialogRequest
+WinUI.DFUI.Dialogs.DfuiDialogRequest.DfuiDialogRequest() -> void
+WinUI.DFUI.Dialogs.DfuiDialogRequest.InitialNumber.get -> double
+WinUI.DFUI.Dialogs.DfuiDialogRequest.InitialNumber.init -> void
+WinUI.DFUI.Dialogs.DfuiDialogRequest.InitialText.get -> string!
+WinUI.DFUI.Dialogs.DfuiDialogRequest.InitialText.init -> void
+WinUI.DFUI.Dialogs.DfuiDialogRequest.IsDangerous.get -> bool
+WinUI.DFUI.Dialogs.DfuiDialogRequest.IsDangerous.init -> void
+WinUI.DFUI.Dialogs.DfuiDialogRequest.Kind.get -> WinUI.DFUI.Dialogs.DfuiDialogKind
+WinUI.DFUI.Dialogs.DfuiDialogRequest.Kind.init -> void
+WinUI.DFUI.Dialogs.DfuiDialogRequest.MaxLength.get -> int
+WinUI.DFUI.Dialogs.DfuiDialogRequest.MaxLength.init -> void
+WinUI.DFUI.Dialogs.DfuiDialogRequest.Maximum.get -> double
+WinUI.DFUI.Dialogs.DfuiDialogRequest.Maximum.init -> void
+WinUI.DFUI.Dialogs.DfuiDialogRequest.Message.get -> string!
+WinUI.DFUI.Dialogs.DfuiDialogRequest.Message.init -> void
+WinUI.DFUI.Dialogs.DfuiDialogRequest.Minimum.get -> double
+WinUI.DFUI.Dialogs.DfuiDialogRequest.Minimum.init -> void
+WinUI.DFUI.Dialogs.DfuiDialogRequest.Title.get -> string!
+WinUI.DFUI.Dialogs.DfuiDialogRequest.Title.init -> void
+WinUI.DFUI.Dialogs.DfuiDialogResult
+WinUI.DFUI.Dialogs.DfuiDialogResult.DfuiDialogResult(WinUI.DFUI.Dialogs.DfuiDialogStatus status, string? text = null, double? number = null) -> void
+WinUI.DFUI.Dialogs.DfuiDialogResult.Number.get -> double?
+WinUI.DFUI.Dialogs.DfuiDialogResult.Status.get -> WinUI.DFUI.Dialogs.DfuiDialogStatus
+WinUI.DFUI.Dialogs.DfuiDialogResult.Text.get -> string?
+WinUI.DFUI.Dialogs.DfuiDialogStatus
+WinUI.DFUI.Dialogs.DfuiDialogStatus.Accepted = 0 -> WinUI.DFUI.Dialogs.DfuiDialogStatus
+WinUI.DFUI.Dialogs.DfuiDialogStatus.Dismissed = 1 -> WinUI.DFUI.Dialogs.DfuiDialogStatus
+WinUI.DFUI.Dialogs.DfuiDialogStatus.QueueFull = 2 -> WinUI.DFUI.Dialogs.DfuiDialogStatus
+WinUI.DFUI.Dialogs.DfuiDialogStatus.WindowClosed = 3 -> WinUI.DFUI.Dialogs.DfuiDialogStatus
+WinUI.DFUI.Dialogs.IDfuiDialogPresenter
+WinUI.DFUI.Dialogs.IDfuiDialogPresenter.ShowAsync(WinUI.DFUI.Dialogs.DfuiDialogRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<WinUI.DFUI.Dialogs.DfuiDialogResult!>!
+WinUI.DFUI.Dialogs.IDfuiDialogService
+WinUI.DFUI.Dialogs.IDfuiDialogService.AttachWindow(string! windowId, WinUI.DFUI.Hosting.IDfuiDispatcher! dispatcher, WinUI.DFUI.Dialogs.IDfuiDialogPresenter! presenter) -> WinUI.DFUI.Dialogs.IDfuiDialogWindow!
+WinUI.DFUI.Dialogs.IDfuiDialogService.FindWindow(string! windowId) -> WinUI.DFUI.Dialogs.IDfuiDialogWindow?
+WinUI.DFUI.Dialogs.IDfuiDialogWindow
+WinUI.DFUI.Dialogs.IDfuiDialogWindow.ShowAsync(WinUI.DFUI.Dialogs.DfuiDialogRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<WinUI.DFUI.Dialogs.DfuiDialogResult!>!
+WinUI.DFUI.Dialogs.IDfuiDialogWindow.WindowId.get -> string!
+static WinUI.DFUI.Dialogs.DfuiDialogRegistration.AddDfuiDialogs(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<WinUI.DFUI.Dialogs.DfuiDialogOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

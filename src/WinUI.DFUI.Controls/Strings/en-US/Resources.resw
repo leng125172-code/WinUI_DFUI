@@ -209,4 +209,7 @@
 <data name="ParameterReset.Content" xml:space="preserve"><value>Reset draft</value></data>
 <data name="ParameterCancel.Content" xml:space="preserve"><value>Cancel wait</value></data>
 <data name="ParameterReload.Content" xml:space="preserve"><value>Discard draft and read back</value></data>
+<data name="DialogAccept" xml:space="preserve"><value>Confirm</value></data>
+<data name="DialogCancel" xml:space="preserve"><value>Cancel</value></data>
+<data name="DialogDangerWarning" xml:space="preserve"><value>Review this operation before confirming.</value></data>
 </root>

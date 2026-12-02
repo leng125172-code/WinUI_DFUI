@@ -1,4 +1,6 @@
 #nullable enable
+WinUI.DFUI.Controls.DfuiDialogs
+static WinUI.DFUI.Controls.DfuiDialogs.FindWindowContext(Microsoft.UI.Xaml.FrameworkElement! element) -> WinUI.DFUI.Dialogs.IDfuiDialogWindow?
 WinUI.DFUI.Controls.IndustrialTaskItem
 WinUI.DFUI.Controls.IndustrialTaskItem.Snapshot.get -> WinUI.DFUI.Tasks.DfuiTaskSnapshot!
 WinUI.DFUI.Controls.IndustrialTaskItem.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler?

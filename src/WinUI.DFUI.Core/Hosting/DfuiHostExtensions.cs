@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml;
 using WinUI.DFUI.Storage;
 using WinUI.DFUI.Security;
 using WinUI.DFUI.Messaging;
+using WinUI.DFUI.Dialogs;
 
 namespace WinUI.DFUI.Hosting;
 
@@ -82,6 +83,7 @@ public static class DfuiHostExtensions
         services.TryAddEnumerable(ServiceDescriptor.Singleton<ILoggerProvider, DfuiFileLoggerProvider>());
         services.TryAddSingleton<IDfuiDispatcher, DfuiDispatcher>();
         services.AddDfuiMessaging();
+        services.AddDfuiDialogs();
         services.TryAddSingleton<IDfuiStartupRunner, DfuiStartupRunner>();
         services.TryAddSingleton<IDfuiThemeService, DfuiThemeService>();
         services.TryAddSingleton<DfuiWindowManager>();

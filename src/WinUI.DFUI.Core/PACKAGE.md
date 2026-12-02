@@ -1,5 +1,9 @@
 # WinUI.DFUI.Core
 
+商业能力开发候选提供窗口弹窗队列（尚未完成阶段 A 验收）。`AddWinUiDfui` 自动注册 `IDfuiDialogService`；独立使用可调用 `AddDfuiDialogs`。每个窗口通过 `AttachWindow` 提供自己的 `IDfuiDispatcher` 和 `IDfuiDialogPresenter`，得到可释放的 `IDfuiDialogWindow`。Controls 会自动完成托管窗口的附加与释放。
+
+`ShowAsync` 支持确认、文本和数值请求；同窗口按 FIFO 等待前一弹窗实际关闭，不同窗口独立。排队容量默认 32，满时明确返回 `QueueFull`，没有丢弃旧请求。调用方取消使用标准取消异常；窗口关闭返回 `WindowClosed`，解除排队取消监听并清除窗口 presenter / dispatcher 引用。自定义 presenter 须在所属 dispatcher 上响应取消，关闭原生弹窗后再完成任务。所有原生模态弹窗应走同一队列；业务自行直接 `ContentDialog.ShowAsync` 无法纳入这项串行保证。
+
 在 WinUI 3 应用中使用 .NET Generic Host，管理窗口生命周期、UI 调度、启动及运行期任务、跨页面通信、鉴权、JSON 偏好和主题模式。
 
 ```csharp

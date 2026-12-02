@@ -169,6 +169,7 @@ public partial class App
             checks.Add("native tooltip wraps within 320 DIP and exposes its peer without stealing focus");
         }
         finally { tip.IsOpen = false; }
+        await VerifyDialogService(root, checks, token);
         theme.SetTheme(DfuiThemeMode.Light);
         return checks.ToArray();
     }
