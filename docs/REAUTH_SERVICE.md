@@ -73,4 +73,4 @@ if (result.Status == DfuiReAuthStatus.Approved)
 
 真实包消费者新增原生密码框、危险默认取消、即时主题、双人批准/拒绝、混合队列和验证期间取消检查。Demo 在已有窗口交互页加入“高危模拟操作 · 双人复核”，复用该页面，未重复实现基线控件。
 
-上述为本地开发候选包的验收。最终 CI x64/原生 ARM64、同源 CI 包复验、Demo 交互桌面和阶段 A 全量高对比度/DPI 门禁尚须逐项完成；本记录不是阶段 A 或 `2.0.0` GA 完成声明。
+最终源 `dc5866d` 已通过双架构 CI：Windows x64 与原生 ARM64 各 `283/283`。同一 CI 的真实 NuGet 原生消费者 `35/35`、验收 Demo 与独立普通 Demo 的复核交互均通过；两种 Demo 的六次决策均以只读 SQLite 连接核对实际持久化双身份审计。详见 [`COMMERCIAL_REAUTH_ACCEPTANCE.md`](COMMERCIAL_REAUTH_ACCEPTANCE.md)。阶段 A 全量高对比度/DPI 门禁尚待完成；本记录不是阶段 A 或 `2.0.0` GA 完成声明。
