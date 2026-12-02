@@ -165,8 +165,7 @@
                             <FontIcon Glyph="&#xE81C;" FontSize="16" />
                         </toolkit:SettingsExpander.HeaderIcon>
                         <toolkit:SettingsExpander.Content>
-                            <Button Content="刷新记录" Click="OnRefreshStorageClick" Style="{StaticResource DfPlainButton}"
-                                    MinHeight="32" Padding="10,4" FontSize="12"
+                            <Button Content="刷新记录" Click="OnRefreshStorageClick" Style="{StaticResource DfCompactButton}"
                                     AutomationProperties.AutomationId="RefreshStorageButton" />
                         </toolkit:SettingsExpander.Content>
                         <toolkit:SettingsExpander.ItemsHeader>

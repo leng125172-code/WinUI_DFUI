@@ -945,6 +945,13 @@
         <Setter Property="Padding" Value="15,8" />
     </Style>
 
+    <!-- Compact toolbar and secondary actions keep native Button behavior. -->
+    <Style x:Key="DfCompactButton" TargetType="Button" BasedOn="{StaticResource DfPlainButton}">
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Padding" Value="10,4" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
     <!-- Navigation Rail Item Button -->
     <Style x:Key="DfRailButton" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
         <Setter Property="Background" Value="Transparent" />

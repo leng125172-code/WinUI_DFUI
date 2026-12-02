@@ -21,7 +21,22 @@ internal static class SettingsRegressionObserver
         var all = Descendants(window.Content).OfType<FrameworkElement>().ToArray();
         checks["About footer and label are absent"] = !all.Any(x => AutomationProperties.GetAutomationId(x) is "RailAbout" or "RailAboutLabel");
         T Find<T>(string id) where T : FrameworkElement => all.OfType<T>().Single(x => AutomationProperties.GetAutomationId(x) == id);
-        if (command.StartsWith("settings-colors", StringComparison.Ordinal))
+        if (command.StartsWith("settings-metrics", StringComparison.Ordinal))
+        {
+            var notification = Find<Button>("NotificationCenterButton");
+            var replay = Find<Button>("ReplayStartup");
+            checks["title bar actions have matching compact heights"] = Math.Abs(notification.ActualHeight - replay.ActualHeight) < 0.1
+                && Math.Abs(notification.ActualHeight - 32) < 0.1;
+            samples["notification"] = new { notification.ActualHeight, notification.ActualWidth, notification.MinHeight };
+            samples["replay"] = new { replay.ActualHeight, replay.ActualWidth, replay.MinHeight };
+            foreach (string id in new[] { "AccentYellow", "AccentOrange", "AccentCyan", "AccentGreen", "AccentBlue" })
+            {
+                var swatch = Find<Button>(id);
+                checks[id + " renders within its requested square"] = Math.Abs(swatch.ActualWidth - 30) < 0.1 && Math.Abs(swatch.ActualHeight - 30) < 0.1;
+                samples[id] = new { swatch.ActualWidth, swatch.ActualHeight, swatch.MinWidth, swatch.MinHeight };
+            }
+        }
+        else if (command.StartsWith("settings-colors", StringComparison.Ordinal))
         {
             string[] ids = ["AccentYellow", "AccentOrange", "AccentCyan", "AccentGreen", "AccentBlue"];
             foreach (string id in ids)

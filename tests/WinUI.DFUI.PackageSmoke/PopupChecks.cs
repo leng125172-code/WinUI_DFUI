@@ -39,6 +39,19 @@ public partial class App
     {
         await WaitForLoaded(root, anchor, token);
         var checks = new List<string>();
+        var compact = new Button { Content = "Compact toolbar action", Style = (Style)Resources["DfCompactButton"], Height = 32 };
+        var standard = new Button { Content = "Standard action", Style = (Style)Resources["DfPlainButton"], Height = 32 };
+        root.Children.Add(compact); root.Children.Add(standard);
+        await WaitForLoaded(compact, compact, token);
+        root.UpdateLayout();
+        Require(Math.Abs(compact.ActualHeight - 32) < 0.1 && standard.ActualHeight >= 38,
+            "Compact Button must fit its 32 DIP toolbar slot without changing standard Button density.");
+        checks.Add("compact toolbar button fits its slot while standard actions retain their minimum height");
+        var compactPeer = FrameworkElementAutomationPeer.CreatePeerForElement(compact);
+        Require(compactPeer.GetPattern(PatternInterface.Invoke) is IInvokeProvider && compact.Focus(FocusState.Keyboard),
+            "Compact Button lost native invocation or keyboard focus.");
+        checks.Add("compact button preserves native invocation and keyboard focus");
+        root.Children.Remove(compact); root.Children.Remove(standard);
         Control[] controls = [new ContentDialog(), new FlyoutPresenter(), new MenuFlyoutPresenter(), new MenuFlyoutItem(),
             new MenuFlyoutSubItem(), new ToggleMenuFlyoutItem(), new MenuFlyoutSeparator(), new ToolTip()];
         foreach (var control in controls)

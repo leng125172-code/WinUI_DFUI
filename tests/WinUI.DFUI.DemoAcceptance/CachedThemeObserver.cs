@@ -34,6 +34,11 @@ internal static class CachedThemeObserver
             {
                 var frame=Descendants(window.Content).OfType<Frame>().Single(f=>AutomationProperties.GetAutomationId(f)=="WorkspaceFrame");
                 var navigation=App.GetService<IDfuiNavigationServiceFactory>().Create(frame);
+                if (command == "interactions-cancel-reentry")
+                {
+                    Write(command, await InteractionLifecycleObserver.ObserveAsync(window, navigation));
+                    return;
+                }
                 if (command.StartsWith("settings-", StringComparison.Ordinal))
                 {
                     Write(command, await SettingsRegressionObserver.ObserveAsync(command, window, navigation.CurrentView));

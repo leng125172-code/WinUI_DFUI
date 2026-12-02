@@ -66,7 +66,7 @@
                     <controls:IndustrialStatusBadge x:Name="OperatorBadge" Label="未登录" Status="Neutral" VerticalAlignment="Center"
                                                     Visibility="Collapsed" AutomationProperties.AutomationId="OperatorBadge" />
                     <controls:IndustrialStatusBadge x:Name="SimulationStatus" Label="模拟数据" Status="Neutral" VerticalAlignment="Center" />
-                    <Button Content="通知" Style="{StaticResource DfPlainButton}" Height="32" Padding="10,0" TitleBar.IsDragRegion="False" AutomationProperties.AutomationId="NotificationCenterButton">
+                    <Button Content="通知" Style="{StaticResource DfCompactButton}" Height="32" Padding="10,0" TitleBar.IsDragRegion="False" AutomationProperties.AutomationId="NotificationCenterButton">
                         <Button.Flyout>
                             <Flyout>
                                 <StackPanel Width="340" Spacing="10">
@@ -224,13 +224,13 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <Button Grid.Column="0" Content="操作员 OP-01" Tag="OP-01" Click="OnQuickFillAccount"
-                                Style="{StaticResource DfPlainButton}" MinHeight="32" Padding="6,4" FontSize="12"
+                                Style="{StaticResource DfCompactButton}" Padding="6,4"
                                 HorizontalAlignment="Stretch" AutomationProperties.AutomationId="QuickFillOperator" />
                         <Button Grid.Column="1" Content="工程师 ENG-02" Tag="ENG-02" Click="OnQuickFillAccount"
-                                Style="{StaticResource DfPlainButton}" MinHeight="32" Padding="6,4" FontSize="12"
+                                Style="{StaticResource DfCompactButton}" Padding="6,4"
                                 HorizontalAlignment="Stretch" AutomationProperties.AutomationId="QuickFillEngineer" />
                         <Button Grid.Column="2" Content="管理员 ADM-01" Tag="ADM-01" Click="OnQuickFillAccount"
-                                Style="{StaticResource DfPlainButton}" MinHeight="32" Padding="6,4" FontSize="12"
+                                Style="{StaticResource DfCompactButton}" Padding="6,4"
                                 HorizontalAlignment="Stretch" AutomationProperties.AutomationId="QuickFillAdmin" />
                     </Grid>
                 </StackPanel>
