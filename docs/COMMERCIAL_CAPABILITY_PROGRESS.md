@@ -17,6 +17,8 @@
 - 开启中的弹窗跟随窗口主题变化，关闭时解除主题监听。
 - 新增 `HostingTests/DialogTests.cs` 的 13 项回归；同源逻辑通过 Linux 辅助运行器，0 警告、0 错误。该辅助运行器不代替 Windows 单元测试与桌面验收。
 - `PackageSmoke/DialogChecks.cs` 补充真实包消费者原生弹窗队列、危险确认、输入校验、取消和即时主题检查，纳入已有弹层回归入口；是否通过以实际 Windows 运行报告为准。
+- 源提交 `a289ac1` 已通过双架构 CI：Windows x64 与原生 ARM64 各 245/245。Win11 x64 独立 NuGet 消费者的 23 项原生弹层检查通过，包含 7 项新弹窗服务检查，正常关闭退出码为 0。
+- 首轮真实包发现的取消回调封送异常已修复：取消经 `IDfuiDispatcher` 和托管闭包执行原生关闭，并覆盖 UI 及后台线程取消。详见 [`COMMERCIAL_DIALOGS_ACCEPTANCE.md`](COMMERCIAL_DIALOGS_ACCEPTANCE.md)。本批仅完成弹窗基础能力，不代表 A1.1 或阶段 A 全部验收完成。
 
 ## 阶段 A 剩余交付
 
