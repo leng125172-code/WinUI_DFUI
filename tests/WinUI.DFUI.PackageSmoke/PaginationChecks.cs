@@ -21,6 +21,7 @@ public partial class App
         var root = new StackPanel { Width = 640, Spacing = 14 };
         var title = new TextBlock { Text = "Pagination checks running" }; root.Children.Add(title);
         var window = new Window { Title = "DFUI Pagination Package Smoke", Content = new ScrollViewer { Content = root, Padding = new Thickness(20) } };
+        PrepareSystemAcceptance(window);
         _lifecycle.LaunchWindow(window, onWindowStarted: async (_, token) =>
         {
             try
@@ -107,6 +108,7 @@ public partial class App
             _lifecycle.GetRequiredService<IDfuiThemeService>().SetTheme(mode);
             await WaitForCondition(() => pager.ActualTheme == (mode == DfuiThemeMode.Dark ? ElementTheme.Dark : ElementTheme.Light), token);
             Require(BrushColor(pager.Background, "pager") == BrushColor(DfuiThemeResources.GetBrush(pager, "DfSurface"), "surface"), "Pager palette changed");
+            await CaptureSystemPalette(pager, mode+" pagination");
             checks.Add(mode + " pagination palette uses theme resources");
         }
         pager.Width = 320; await Task.Delay(100, token); pager.UpdateLayout();

@@ -19,6 +19,7 @@ public partial class App
         _lifecycle.InitializeResources(this);
         var root = new StackPanel { Width = 640, Spacing = 12 }; var title = new TextBlock { Text = "Data list checks running" }; root.Children.Add(title);
         var window = new Window { Title = "DFUI Data List Package Smoke", Content = new ScrollViewer { Content = root, Padding = new Thickness(20) } };
+        PrepareSystemAcceptance(window);
         _lifecycle.LaunchWindow(window, onWindowStarted: async (_, token) =>
         {
             try
@@ -115,6 +116,7 @@ public partial class App
             _lifecycle.GetRequiredService<IDfuiThemeService>().SetTheme(mode);
             await WaitForCondition(() => control.ActualTheme == (mode == DfuiThemeMode.Dark ? ElementTheme.Dark : ElementTheme.Light), token);
             Require(BrushColor(control.Background, "list") == BrushColor(DfuiThemeResources.GetBrush(control, "DfSurface"), "surface"), "List palette changed");
+            await CaptureSystemPalette(control, mode+" data-list");
             checks.Add(mode + " data-list palette uses theme resources");
         }
         control.Width = 320; await Task.Delay(100, token); control.UpdateLayout();

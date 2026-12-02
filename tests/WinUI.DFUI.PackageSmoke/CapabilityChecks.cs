@@ -1,5 +1,6 @@
 #if SMOKE_CONTROLS
 using System.Collections;
+using Windows.UI.ViewManagement;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using Microsoft.Extensions.DependencyInjection;
@@ -26,13 +27,15 @@ public partial class App
         var status = new TextBlock { Text = "Running capability checks" };
         root.Children.Add(status);
         var window = new Window { Title = "DFUI Capability Package Smoke", Content = root };
+        PrepareSystemAcceptance(window);
         _lifecycle.LaunchWindow(window, onWindowStarted: async (_, token) =>
         {
             try
             {
+                await WaitForCondition(() => root.IsLoaded,token);
                 var checks = await VerifyCapabilities(root, token);
                 status.Text = "CAPABILITIES PASSED";
-                WriteReport(report, new { Result = "PASS", Checks = checks, RasterizationScale = root.XamlRoot.RasterizationScale });
+                WriteReport(report, new { Result = "PASS", Checks = checks, RasterizationScale = root.XamlRoot.RasterizationScale, SystemHighContrast = new AccessibilitySettings().HighContrast });
             }
             catch (Exception error) { status.Text = "CAPABILITIES FAILED"; WriteReport(report, new { Result = "FAIL", Error = error.ToString() }); }
         });
@@ -221,8 +224,12 @@ public partial class App
         var theme = _lifecycle.GetRequiredService<IDfuiThemeService>();
         theme.SetTheme(DfuiThemeMode.Dark);
         await WaitForCondition(() => center.ActualTheme == ElementTheme.Dark && panel.ActualTheme == ElementTheme.Dark, token);
+        await CaptureSystemPalette(center,"Dark notifications");
+        await CaptureSystemPalette(panel,"Dark tasks",Descendants(panel).OfType<IndustrialTaskCard>().First());
         theme.SetTheme(DfuiThemeMode.Light);
         await WaitForCondition(() => center.ActualTheme == ElementTheme.Light && panel.ActualTheme == ElementTheme.Light, token);
+        await CaptureSystemPalette(center,"Light notifications");
+        await CaptureSystemPalette(panel,"Light tasks",Descendants(panel).OfType<IndustrialTaskCard>().First());
         checks.Add("notification and task controls follow live dark and light theme changes");
         tasks.Cancel(retry.ExecutionId);
         await retry.Completion.WaitAsync(token);

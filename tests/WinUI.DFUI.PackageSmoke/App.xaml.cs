@@ -1241,6 +1241,17 @@ public partial class App : Application
     }
     private static void WriteReport(string path, object result)
     {
+#if SMOKE_CONTROLS
+        if(SystemAcceptance && JsonSerializer.SerializeToNode(result) is System.Text.Json.Nodes.JsonObject value
+            && value["Result"]?.GetValue<string>()=="PASS"
+            && ((App)Current)._lifecycle.WindowManager.PrimaryWindow?.Content is FrameworkElement root)
+        {
+            value["SystemObservation"]=JsonSerializer.SerializeToNode(new{HighContrast=new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast,
+                Scheme=new Windows.UI.ViewManagement.AccessibilitySettings().HighContrastScheme,Scale=root.XamlRoot.RasterizationScale,
+                ActualTheme=root.ActualTheme.ToString(),ProcessId=Environment.ProcessId});
+            result=value;
+        }
+#endif
         string temporary = path + ".tmp";
         File.WriteAllText(temporary, JsonSerializer.Serialize(result));
         File.Move(temporary, path, overwrite: true);

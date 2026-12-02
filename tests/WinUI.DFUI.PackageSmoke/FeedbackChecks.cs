@@ -23,6 +23,7 @@ public partial class App
         var status = new TextBlock { Text = "Feedback package checks running" };
         root.Children.Add(status);
         var window = new Window { Title = "DFUI Feedback Package Smoke", Content = new ScrollViewer { Content = root, Padding = new Thickness(20) } };
+        PrepareSystemAcceptance(window);
         _lifecycle.LaunchWindow(window, onWindowStarted: async (_, token) =>
         {
             try
@@ -141,6 +142,7 @@ public partial class App
             File.AppendAllText(Path.Combine(Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, "feedback-colors.txt"),
                 $"{mode} actual={notice.ActualTheme} background={background} foreground={foreground} resource={BrushColor(DfuiThemeResources.GetBrush(notice, "InfoBarErrorSeverityBackgroundBrush"), "semantic brush")}\n");
             Require(FeedbackContrast(background, foreground) >= 4.5, "InfoBar contrast failed in " + mode);
+            await CaptureSystemPalette(state,mode+" feedback");
             checks.Add(mode + " InfoBar text retains at least 4.5:1 contrast on its severity background");
         }
         checks.Add("light and dark theme switches preserve the state binding");
@@ -170,7 +172,9 @@ public partial class App
             var lightBackground = BrushColor(Part<Border>(lightNotice, "ContentRoot")?.Background, "light subtree background");
             var darkBackground = BrushColor(Part<Border>(darkNotice, "ContentRoot")?.Background, "dark subtree background");
             Require(lightNotice.ActualTheme == ElementTheme.Light && darkNotice.ActualTheme == ElementTheme.Dark
-                && lightBackground != darkBackground
+                && (new AccessibilitySettings().HighContrast
+                    ? lightBackground == new UISettings().UIElementColor(UIElementType.Window) && darkBackground == new UISettings().UIElementColor(UIElementType.Window)
+                    : lightBackground != darkBackground)
                 && FeedbackContrast(lightBackground, BrushColor(Part<TextBlock>(lightNotice, "Title")?.Foreground, "light title")) >= 4.5
                 && FeedbackContrast(darkBackground, BrushColor(Part<TextBlock>(darkNotice, "Title")?.Foreground, "dark title")) >= 4.5,
                 "Mixed-theme native notices changed one another's shared brush colors");

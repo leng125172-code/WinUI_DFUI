@@ -18,6 +18,7 @@ public partial class App
     {
         _lifecycle.InitializeResources(this); var root = new StackPanel { Width = 640, Spacing = 12 }; var title = new TextBlock { Text = "Table checks running" }; root.Children.Add(title);
         var window = new Window { Title = "DFUI Table Package Smoke", Content = new ScrollViewer { Content = root, Padding = new Thickness(20) } };
+        PrepareSystemAcceptance(window);
         _lifecycle.LaunchWindow(window, onWindowStarted: async (_, token) =>
         {
             try { var result = await VerifyTable(root, token); title.Text = "TABLE PASSED"; WriteReport(report, new { Result = "PASS", Checks = result.Checks, SourceItems = 10000, InitialRealizedContainers = result.Realized, RasterizationScale = root.XamlRoot.RasterizationScale, SystemHighContrast = new AccessibilitySettings().HighContrast }); }
@@ -136,6 +137,7 @@ public partial class App
         {
             _lifecycle.GetRequiredService<IDfuiThemeService>().SetTheme(mode); await WaitForCondition(() => table.ActualTheme == (mode == DfuiThemeMode.Dark ? ElementTheme.Dark : ElementTheme.Light), token);
             Require(BrushColor(table.Background, "table") == BrushColor(DfuiThemeResources.GetBrush(table, "DfSurface"), "surface"), "Table lost theme palette");
+            await CaptureSystemPalette(table, mode+" table");
             Mark(mode + " table palette uses theme resources");
         }
         table.IsEnabled = false; Require(!View()!.IsEnabled && ((IRangeValueProvider)FrameworkElementAutomationPeer.CreatePeerForElement(Grip()).GetPattern(PatternInterface.RangeValue)).IsReadOnly, "Disabled table retained enabled interactions"); table.IsEnabled = true;

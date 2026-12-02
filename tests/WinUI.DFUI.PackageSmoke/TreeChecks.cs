@@ -19,6 +19,7 @@ public partial class App
         _lifecycle.InitializeResources(this);
         var root = new StackPanel { Width = 700, Spacing = 12 }; var title = new TextBlock { Text = "Hierarchy checks running" }; root.Children.Add(title);
         var window = new Window { Title = "DFUI Tree Package Smoke", Content = new ScrollViewer { Content = root, Padding = new Thickness(20) } };
+        PrepareSystemAcceptance(window);
         _lifecycle.LaunchWindow(window, onWindowStarted: async (_, token) =>
         {
             try
@@ -105,6 +106,7 @@ public partial class App
             _lifecycle.GetRequiredService<IDfuiThemeService>().SetTheme(mode);
             await WaitForCondition(() => control.ActualTheme == (mode == DfuiThemeMode.Dark ? ElementTheme.Dark : ElementTheme.Light), token);
             Require(BrushColor(control.Background, "tree") == BrushColor(DfuiThemeResources.GetBrush(control, "DfSurface"), "surface"), "Tree palette changed");
+            await CaptureSystemPalette(control, mode+" tree");
             Mark(mode + " tree/details palette uses theme resources");
         }
         tree = Tree()!; tree.Collapse(tree.RootNodes[0]); await Task.Delay(80, token); before = expanded;

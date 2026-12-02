@@ -20,6 +20,7 @@ public partial class App
         _lifecycle.InitializeResources(this);
         var root = new StackPanel { Width = 640, Spacing = 12 }; var title = new TextBlock { Text = "Form checks running" }; root.Children.Add(title);
         var window = new Window { Title = "DFUI Form Package Smoke", Content = new ScrollViewer { Content = root, Padding = new Thickness(20) } };
+        PrepareSystemAcceptance(window);
         _lifecycle.LaunchWindow(window, onWindowStarted: async (_, token) =>
         {
             try { var checks = await VerifyForm(root, token); title.Text = "FORM PASSED"; WriteReport(report, new { Result = "PASS", Checks = checks, RasterizationScale = root.XamlRoot.RasterizationScale, SystemHighContrast = new AccessibilitySettings().HighContrast }); }
@@ -126,6 +127,7 @@ public partial class App
             _lifecycle.GetRequiredService<IDfuiThemeService>().SetTheme(mode);
             await WaitForCondition(() => field.ActualTheme == (mode == DfuiThemeMode.Dark ? ElementTheme.Dark : ElementTheme.Light), token);
             Require(BrushColor(field.Foreground, "field") == BrushColor(DfuiThemeResources.GetBrush(field, "DfInk"), "ink") && BrushColor(summary.Background, "summary") == BrushColor(DfuiThemeResources.GetBrush(summary, "DfSurface"), "surface"), "Form palette lost theme roles");
+            await CaptureSystemPalette(summary, mode+" form",field);
             Mark(mode + " form field and summary use theme resources");
         }
         root.Children.Remove(summary); root.Children.Remove(field); await WaitForCondition(() => !summary.IsLoaded && !field.IsLoaded, token); await Task.Delay(100, token); Require(!field.FocusEditor(), "Unloaded editor accepted focus");
