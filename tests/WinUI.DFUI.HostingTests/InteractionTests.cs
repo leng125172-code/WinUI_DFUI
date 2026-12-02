@@ -186,6 +186,50 @@ public sealed class InteractionTests
     }
 
     [TestMethod]
+    public async Task PresentationFailureCancelsAlreadyStartedWorkAndRestoresTheQueue()
+    {
+        using var dispatcher = new UiDispatcher(); using var host = Build();
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var window = host.GetRequiredService<IDfuiDialogService>().AttachWindow("failed", dispatcher, new FailedPresenter(started.Task));
+        bool stopped = false;
+        var pending = window.RunBusyAsync(Busy(), async token =>
+        {
+            started.TrySetResult();
+            try { await Task.Delay(Timeout.Infinite, token); } finally { stopped = true; }
+        });
+        await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => pending.WaitAsync(TimeSpan.FromSeconds(5)));
+        Assert.IsTrue(stopped);
+        Assert.AreEqual(DfuiDialogStatus.Dismissed, (await window.ShowAsync(Confirm())).Status);
+    }
+
+    [TestMethod]
+    public async Task AThrowingCancellationCallbackCannotPreventOtherWindowsFromClosing()
+    {
+        using var dispatcher = new UiDispatcher(); using var host = Build(); var presenter = new Presenter();
+        var service = host.GetRequiredService<IDfuiDialogService>();
+        using var firstWindow = service.AttachWindow("first", dispatcher, presenter);
+        using var secondWindow = service.AttachWindow("second", dispatcher, presenter);
+        var firstStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var first = firstWindow.RunBusyAsync(Busy(), async token =>
+        {
+            using var registration = token.Register(() => throw new InvalidOperationException("bad user cancellation callback"));
+            firstStarted.TrySetResult(); await Task.Delay(Timeout.Infinite, token);
+        });
+        var firstCall = await Next(presenter); await firstStarted.Task;
+        var secondStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var second = secondWindow.RunBusyAsync(Busy(), token => { secondStarted.TrySetResult(); return Task.Delay(Timeout.Infinite, token); });
+        var secondCall = await Next(presenter); await secondStarted.Task;
+        try
+        {
+            host.Dispose();
+            Assert.AreEqual(DfuiDialogStatus.WindowClosed, await first.WaitAsync(TimeSpan.FromSeconds(5)));
+            Assert.AreEqual(DfuiDialogStatus.WindowClosed, await second.WaitAsync(TimeSpan.FromSeconds(5)));
+            Assert.IsTrue(secondCall.Cancellation.IsCancellationRequested);
+        }
+        finally { firstCall.Close(); secondCall.Close(); }
+    }
+
+    [TestMethod]
     public async Task CanceledQueuedBusyReleasesTheCapturedWorkOwner()
     {
         using var dispatcher = new UiDispatcher(); using var host = Build(); var presenter = new Presenter();
@@ -252,6 +296,12 @@ public sealed class InteractionTests
         public Task<DfuiFilePickerResult> PickAsync(DfuiFilePickerRequest request, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<DfuiDialogStatus> RunBusyAsync(DfuiBusyRequest request, Func<CancellationToken, Task> operation, CancellationToken cancellationToken)
         { if (start) _ = operation(cancellationToken); return Task.FromResult(DfuiDialogStatus.Accepted); }
+    }
+    private sealed class FailedPresenter(Task started) : LegacyPresenter, IDfuiInteractionPresenter
+    {
+        public Task<DfuiFilePickerResult> PickAsync(DfuiFilePickerRequest request, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public async Task<DfuiDialogStatus> RunBusyAsync(DfuiBusyRequest request, Func<CancellationToken, Task> operation, CancellationToken cancellationToken)
+        { _ = operation(cancellationToken); await started; throw new InvalidOperationException("presenter failed after opening"); }
     }
     private sealed class UiContext(BlockingCollection<Action> queue) : SynchronizationContext
     {

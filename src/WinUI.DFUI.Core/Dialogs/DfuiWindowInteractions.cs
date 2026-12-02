@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Logging;
+
 namespace WinUI.DFUI.Dialogs;
 
 public enum DfuiFilePickerKind { OpenFile, SaveFile, Folder }
@@ -68,15 +70,16 @@ public interface IDfuiInteractionPresenter : IDfuiDialogPresenter
 internal static class DfuiBusyOperation
 {
     public static async Task<DfuiDialogStatus> PresentAsync(IDfuiDialogPresenter presenter, DfuiBusyRequest request,
-        Func<CancellationToken, Task> operation, CancellationToken cancellationToken)
+        Func<CancellationToken, Task> operation, CancellationToken cancellationToken, ILogger logger)
     {
         if (presenter is not IDfuiInteractionPresenter interactions)
             throw new NotSupportedException("The window presenter does not support busy operations.");
         Task? work = null;
+        using var presentationFailed = new CancellationTokenSource();
         int started = 0;
         async Task Run(CancellationToken userCancellation)
         {
-            using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, userCancellation);
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, userCancellation, presentationFailed.Token);
             await Task.Run(() => operation(linked.Token), linked.Token).ConfigureAwait(false);
         }
         Task Start(CancellationToken userCancellation)
@@ -88,10 +91,16 @@ internal static class DfuiBusyOperation
         DfuiDialogStatus status = DfuiDialogStatus.Dismissed;
         Exception? presentationError = null;
         try { status = await interactions.RunBusyAsync(request, Start, cancellationToken).ConfigureAwait(true); }
-        catch (Exception error) { presentationError = error; }
+        catch (Exception error)
+        {
+            presentationError = error;
+            try { presentationFailed.Cancel(); }
+            catch (AggregateException failure) { logger.LogWarning(failure, "A busy operation cancellation callback failed after presentation failure"); }
+        }
         if (work is not null)
         {
             try { await work.ConfigureAwait(true); }
+            catch (OperationCanceledException) when (presentationError is not null) { }
             catch (OperationCanceledException) when (presentationError is null && status == DfuiDialogStatus.Dismissed && !cancellationToken.IsCancellationRequested) { }
         }
         if (presentationError is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(presentationError).Throw();

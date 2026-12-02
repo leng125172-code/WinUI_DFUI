@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Logging;
 using WinUI.DFUI.Hosting;
 
 namespace WinUI.DFUI.Dialogs;
@@ -67,14 +68,16 @@ public static class DfuiDialogRegistration
     {
         ArgumentNullException.ThrowIfNull(services);
         services.AddOptions<DfuiDialogOptions>();
+        services.AddLogging();
         if (configure is not null) services.Configure(configure);
         services.TryAddSingleton<IDfuiDialogService, DfuiDialogService>();
         return services;
     }
 }
 
-internal sealed class DfuiDialogService(IOptions<DfuiDialogOptions> options) : IDfuiDialogService, IDisposable
+internal sealed class DfuiDialogService(IOptions<DfuiDialogOptions> options, ILogger<DfuiDialogService> logger) : IDfuiDialogService, IDisposable
 {
+    private readonly ILogger<DfuiDialogService> _logger = logger;
     private readonly object _gate = new();
     private readonly Dictionary<string, WindowQueue> _windows = new(StringComparer.Ordinal);
     private readonly int _capacity = options.Value.QueueCapacity >= 1
@@ -113,7 +116,11 @@ internal sealed class DfuiDialogService(IOptions<DfuiDialogOptions> options) : I
             windows = [.. _windows.Values];
             _windows.Clear();
         }
-        foreach (var window in windows) window.Dispose();
+        foreach (var window in windows)
+        {
+            try { window.Dispose(); }
+            catch (Exception error) { _logger.LogWarning(error, "Could not release dialog window {WindowId}", window.WindowId); }
+        }
     }
 
     private void Remove(WindowQueue window)
@@ -156,7 +163,7 @@ internal sealed class DfuiDialogService(IOptions<DfuiDialogOptions> options) : I
             ArgumentNullException.ThrowIfNull(request);
             ArgumentNullException.ThrowIfNull(operation);
             if (string.IsNullOrWhiteSpace(request.Title) || request.Message is null) throw new ArgumentException("The busy request is invalid.", nameof(request));
-            return Enqueue(new Entry<DfuiDialogStatus>((presenter, token) => DfuiBusyOperation.PresentAsync(presenter, request, operation, token),
+            return Enqueue(new Entry<DfuiDialogStatus>((presenter, token) => DfuiBusyOperation.PresentAsync(presenter, request, operation, token, owner._logger),
                 static status => status, cancellationToken));
         }
 
@@ -284,6 +291,7 @@ internal sealed class DfuiDialogService(IOptions<DfuiDialogOptions> options) : I
             owner.Remove(this);
             // Callbacks can enqueue UI work, so cancellation must run outside our queue lock.
             try { _closing.Cancel(); }
+            catch (AggregateException error) { owner._logger.LogWarning(error, "A dialog operation cancellation callback failed in {WindowId}", WindowId); }
             finally
             {
                 // Complete only after cancellation has propagated to the presenter. Otherwise
