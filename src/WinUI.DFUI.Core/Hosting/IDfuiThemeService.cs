@@ -1,12 +1,13 @@
 using System.Runtime.CompilerServices;
 using Microsoft.Extensions.Options;
 using Microsoft.UI.Dispatching;
+using Microsoft.UI.System;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Windows.UI;
-using Windows.UI.ViewManagement;
+using Windows.Foundation;
 
 namespace WinUI.DFUI.Hosting;
 
@@ -72,6 +73,8 @@ internal sealed class DfuiThemeService : IDfuiThemeService, IDisposable
 {
     private readonly List<WeakReference<Window>> _windows = [];
     private readonly ConditionalWeakTable<Window, FrameworkElement> _windowRoots = new();
+    private readonly ConditionalWeakTable<Window, TypedEventHandler<FrameworkElement, object>> _rootHandlers = new();
+    private readonly ConditionalWeakTable<Window, ThemeSettings> _windowThemes = new();
     private readonly List<WeakReference<FrameworkElement>> _elements = [];
     private readonly DfuiHostOptions _options;
     private readonly IDfuiThemeContribution[] _contributions;
@@ -84,11 +87,8 @@ internal sealed class DfuiThemeService : IDfuiThemeService, IDisposable
     private DfuiThemeMode _mode;
     private Color _accentColor;
     private ElementTheme _actualTheme = ElementTheme.Light;
-    private AccessibilitySettings? _systemAccessibility;
-    private UISettings? _systemColors;
     private int _systemPaletteQueued;
     private int _disposed;
-    private readonly object _systemObservationGate = new();
 
     public DfuiThemeService(IOptions<DfuiHostOptions> options, IEnumerable<IDfuiThemeContribution> contributions)
     {
@@ -126,34 +126,20 @@ internal sealed class DfuiThemeService : IDfuiThemeService, IDisposable
         _resources = resources;
         _nativeAccent = DfuiNativeAccentResources.GetOrCreate(resources);
         ApplyAccentResources(resources);
-        ObserveSystemColors();
     }
 
-    private void ObserveSystemColors()
+    private void ObserveWindowTheme(Window window)
     {
-        lock (_systemObservationGate)
-        {
-            if (_systemColors is not null || Volatile.Read(ref _disposed) != 0)
-                return;
-            _systemColors = new UISettings();
-            _systemColors.ColorValuesChanged += OnSystemColorsChanged;
-            try
-            {
-                var accessibility = new AccessibilitySettings();
-                accessibility.HighContrastChanged += OnHighContrastChanged;
-                _systemAccessibility = accessibility;
-            }
-            catch (System.Runtime.InteropServices.COMException error) when ((uint)error.HResult == 0x80070490)
-            {
-                // This event requires a CoreWindow on some desktop runtimes.
-                // ColorValuesChanged remains the supported Win32 palette source.
-                System.Diagnostics.Trace.TraceInformation("HighContrastChanged is unavailable; observing desktop system colors.");
-            }
-        }
+        if (Volatile.Read(ref _disposed) != 0 || _windowThemes.TryGetValue(window, out _))
+            return;
+        // Desktop theme notifications belong to a live top-level WindowId.
+        // The legacy UWP UISettings/AccessibilitySettings events need CoreWindow.
+        var settings = ThemeSettings.CreateForWindowId(window.AppWindow.Id);
+        settings.Changed += OnWindowThemeChanged;
+        _windowThemes.Add(window, settings);
     }
 
-    private void OnHighContrastChanged(AccessibilitySettings sender, object args) => QueueSystemPalette();
-    private void OnSystemColorsChanged(UISettings sender, object args) => QueueSystemPalette();
+    private void OnWindowThemeChanged(ThemeSettings sender, object args) => QueueSystemPalette();
 
     private void QueueSystemPalette()
     {
@@ -178,13 +164,25 @@ internal sealed class DfuiThemeService : IDfuiThemeService, IDisposable
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0)
             return;
-        lock (_systemObservationGate)
+        if (Volatile.Read(ref _uiQueue) is { } queue)
         {
-            if (_systemAccessibility is { } accessibility)
-                accessibility.HighContrastChanged -= OnHighContrastChanged;
-            if (_systemColors is { } colors)
-                colors.ColorValuesChanged -= OnSystemColorsChanged;
+            if (queue.HasThreadAccess)
+                ClearSubscriptions();
+            else
+                queue.TryEnqueue(ClearSubscriptions);
         }
+    }
+
+    private void ClearSubscriptions()
+    {
+        foreach (var reference in _windows.ToArray())
+            if (reference.TryGetTarget(out var window))
+                DetachWindow(window);
+        _windowThemes.Clear();
+        _windowRoots.Clear();
+        _rootHandlers.Clear();
+        _windows.Clear();
+        _elements.Clear();
     }
 
     private void ApplyAccentResources(ResourceDictionary resources)
@@ -197,6 +195,7 @@ internal sealed class DfuiThemeService : IDfuiThemeService, IDisposable
     public void AttachWindow(Window window, FrameworkElement? root = null)
     {
         ArgumentNullException.ThrowIfNull(window);
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
         BindUiThread(window.DispatcherQueue);
         if (_options.AutoLoadThemeResources)
             EnsureResourcesLoaded();
@@ -205,19 +204,29 @@ internal sealed class DfuiThemeService : IDfuiThemeService, IDisposable
         var targetRoot = root ?? window.Content as FrameworkElement;
         if (_windowRoots.TryGetValue(window, out var previous))
         {
-            previous.ActualThemeChanged -= OnRootActualThemeChanged;
+            if (_rootHandlers.TryGetValue(window, out var oldHandler))
+                previous.ActualThemeChanged -= oldHandler;
             _windowRoots.Remove(window);
+            _rootHandlers.Remove(window);
         }
         if (targetRoot is not null)
         {
             targetRoot.RequestedTheme = ToElementTheme(_mode);
             _windowRoots.Add(window, targetRoot);
-            targetRoot.ActualThemeChanged += OnRootActualThemeChanged;
+            var weakOwner = new WeakReference<DfuiThemeService>(this);
+            TypedEventHandler<FrameworkElement, object> handler = (sender, args) =>
+            {
+                if (weakOwner.TryGetTarget(out var owner))
+                    owner.OnRootActualThemeChanged(sender, args);
+            };
+            _rootHandlers.Add(window, handler);
+            targetRoot.ActualThemeChanged += handler;
             _actualTheme = targetRoot.ActualTheme;
         }
 
+        _nativeAccent?.Update(_accentColor);
         UpdateWindowCaptionColors(window, targetRoot);
-        ObserveSystemColors();
+        ObserveWindowTheme(window);
     }
 
     public void DetachWindow(Window window, FrameworkElement? root = null)
@@ -226,8 +235,15 @@ internal sealed class DfuiThemeService : IDfuiThemeService, IDisposable
         _windows.RemoveAll(reference => !reference.TryGetTarget(out var value) || ReferenceEquals(value, window));
         if (_windowRoots.TryGetValue(window, out var original))
         {
-            original.ActualThemeChanged -= OnRootActualThemeChanged;
+            if (_rootHandlers.TryGetValue(window, out var handler))
+                original.ActualThemeChanged -= handler;
             _windowRoots.Remove(window);
+            _rootHandlers.Remove(window);
+        }
+        if (_windowThemes.TryGetValue(window, out var settings))
+        {
+            settings.Changed -= OnWindowThemeChanged;
+            _windowThemes.Remove(window);
         }
     }
 
