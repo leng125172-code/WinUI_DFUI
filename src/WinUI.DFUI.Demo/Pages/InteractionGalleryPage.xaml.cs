@@ -11,12 +11,18 @@ public sealed partial class InteractionGalleryPage : Page, IWorkbenchPage, IDfui
 {
     private IDfuiNavigationService? _navigation;
     private CancellationTokenSource? _page;
+    private bool _working;
+    private void SetWorking(bool working)
+    {
+        _working = working;
+        foreach (var button in Actions.Children.OfType<Button>()) button.IsEnabled = !working;
+    }
     public InteractionGalleryPage() { InitializeComponent(); Outcome.Text = DemoText.Get("InteractionReady"); }
     public void SetViewportWidth(double width) => GalleryWrap.Padding = IWorkbenchPage.PaddingFor(width);
     public void OnNavigatedTo(DfuiNavigationContext context)
     {
         _page?.Cancel(); _page?.Dispose(); _page = new(); _navigation = context.Navigation;
-        Actions.IsEnabled = true; BackButton.IsEnabled = _navigation.CanGoBack;
+        SetWorking(false); BackButton.IsEnabled = _navigation.CanGoBack;
     }
     public void OnNavigatedFrom(DfuiNavigationContext context)
     {
@@ -26,10 +32,12 @@ public sealed partial class InteractionGalleryPage : Page, IWorkbenchPage, IDfui
     private static string Status(DfuiDialogStatus status) => DemoText.Get("Interaction" + status);
     private async void OnAction(object sender, RoutedEventArgs args)
     {
-        if (_page is not { IsCancellationRequested: false } page || !Actions.IsEnabled || sender is not Button { Tag: string action }) return;
+        var page = _page;
+        if (page is null || page.IsCancellationRequested || _working) return;
+        if (sender is not Button { Tag: string action }) return;
         var context = DfuiDialogs.FindWindowContext(this);
         if (context is null) { Outcome.Text = DemoText.Get("InteractionNoWindow"); return; }
-        Actions.IsEnabled = false;
+        SetWorking(true);
         try
         {
             string result;
@@ -67,6 +75,6 @@ public sealed partial class InteractionGalleryPage : Page, IWorkbenchPage, IDfui
         }
         catch (OperationCanceledException) { if (ReferenceEquals(_page, page)) Outcome.Text = DemoText.Get("InteractionDismissed"); }
         catch (Exception error) { if (ReferenceEquals(_page, page)) Outcome.Text = DemoText.Get("InteractionFailed") + ": " + error.Message; }
-        finally { if (ReferenceEquals(_page, page)) Actions.IsEnabled = true; }
+        finally { if (ReferenceEquals(_page, page)) SetWorking(false); }
     }
 }
