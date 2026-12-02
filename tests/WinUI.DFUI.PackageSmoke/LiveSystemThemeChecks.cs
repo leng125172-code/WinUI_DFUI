@@ -159,7 +159,8 @@ public partial class App
             void Check(string name,bool passed){checks[name]=passed;if(!passed)allFailures.Add(phase+": "+name);}
             bool Matches(Brush? brush,FrameworkElement owner,string key)=>brush is SolidColorBrush actual
                 &&DfuiThemeResources.GetBrush(owner,key)is SolidColorBrush expected&&actual.Color==expected.Color&&actual.Opacity==expected.Opacity;
-            Check("actual system contrast matches external phase",high==(phase is "night" or "desert"));
+            Check("actual system contrast matches external phase",high==(phase is "night" or "desert"
+                ||phase=="baseline"&&Environment.GetEnvironmentVariable("DFUI_SMOKE_LIVE_START_HC")=="true"));
             Check("application theme remains explicitly dark",theme.CurrentMode==DfuiThemeMode.Dark&&scroll.RequestedTheme==ElementTheme.Dark);
             Check("OS changes do not emit application preference events",preferenceEvents==baselinePreferenceEvents);
             Check("loaded editor binding and value retained",ReferenceEquals(originalBinding,editor.GetBindingExpression(TextBox.TextProperty))&&editor.Text==model.Text);
