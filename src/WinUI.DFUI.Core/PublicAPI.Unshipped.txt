@@ -473,3 +473,38 @@ WinUI.DFUI.Dialogs.IDfuiDialogWindow
 WinUI.DFUI.Dialogs.IDfuiDialogWindow.ShowAsync(WinUI.DFUI.Dialogs.DfuiDialogRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<WinUI.DFUI.Dialogs.DfuiDialogResult!>!
 WinUI.DFUI.Dialogs.IDfuiDialogWindow.WindowId.get -> string!
 static WinUI.DFUI.Dialogs.DfuiDialogRegistration.AddDfuiDialogs(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<WinUI.DFUI.Dialogs.DfuiDialogOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+WinUI.DFUI.Dialogs.DfuiBusyRequest
+WinUI.DFUI.Dialogs.DfuiBusyRequest.AllowCancellation.get -> bool
+WinUI.DFUI.Dialogs.DfuiBusyRequest.AllowCancellation.init -> void
+WinUI.DFUI.Dialogs.DfuiBusyRequest.DfuiBusyRequest() -> void
+WinUI.DFUI.Dialogs.DfuiBusyRequest.Message.get -> string!
+WinUI.DFUI.Dialogs.DfuiBusyRequest.Message.init -> void
+WinUI.DFUI.Dialogs.DfuiBusyRequest.Title.get -> string!
+WinUI.DFUI.Dialogs.DfuiBusyRequest.Title.init -> void
+WinUI.DFUI.Dialogs.DfuiFilePickerKind
+WinUI.DFUI.Dialogs.DfuiFilePickerKind.Folder = 2 -> WinUI.DFUI.Dialogs.DfuiFilePickerKind
+WinUI.DFUI.Dialogs.DfuiFilePickerKind.OpenFile = 0 -> WinUI.DFUI.Dialogs.DfuiFilePickerKind
+WinUI.DFUI.Dialogs.DfuiFilePickerKind.SaveFile = 1 -> WinUI.DFUI.Dialogs.DfuiFilePickerKind
+WinUI.DFUI.Dialogs.DfuiFilePickerRequest
+WinUI.DFUI.Dialogs.DfuiFilePickerRequest.AllowMultiple.get -> bool
+WinUI.DFUI.Dialogs.DfuiFilePickerRequest.AllowMultiple.init -> void
+WinUI.DFUI.Dialogs.DfuiFilePickerRequest.CommitButtonText.get -> string!
+WinUI.DFUI.Dialogs.DfuiFilePickerRequest.CommitButtonText.init -> void
+WinUI.DFUI.Dialogs.DfuiFilePickerRequest.DfuiFilePickerRequest() -> void
+WinUI.DFUI.Dialogs.DfuiFilePickerRequest.Extensions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+WinUI.DFUI.Dialogs.DfuiFilePickerRequest.Extensions.init -> void
+WinUI.DFUI.Dialogs.DfuiFilePickerRequest.FileTypeDescription.get -> string!
+WinUI.DFUI.Dialogs.DfuiFilePickerRequest.FileTypeDescription.init -> void
+WinUI.DFUI.Dialogs.DfuiFilePickerRequest.Kind.get -> WinUI.DFUI.Dialogs.DfuiFilePickerKind
+WinUI.DFUI.Dialogs.DfuiFilePickerRequest.Kind.init -> void
+WinUI.DFUI.Dialogs.DfuiFilePickerRequest.SuggestedFileName.get -> string!
+WinUI.DFUI.Dialogs.DfuiFilePickerRequest.SuggestedFileName.init -> void
+WinUI.DFUI.Dialogs.DfuiFilePickerResult
+WinUI.DFUI.Dialogs.DfuiFilePickerResult.DfuiFilePickerResult(WinUI.DFUI.Dialogs.DfuiDialogStatus status, System.Collections.Generic.IReadOnlyList<string!>? paths = null) -> void
+WinUI.DFUI.Dialogs.DfuiFilePickerResult.Paths.get -> System.Collections.Generic.IReadOnlyList<string!>!
+WinUI.DFUI.Dialogs.DfuiFilePickerResult.Status.get -> WinUI.DFUI.Dialogs.DfuiDialogStatus
+WinUI.DFUI.Dialogs.IDfuiDialogWindow.PickAsync(WinUI.DFUI.Dialogs.DfuiFilePickerRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<WinUI.DFUI.Dialogs.DfuiFilePickerResult!>!
+WinUI.DFUI.Dialogs.IDfuiDialogWindow.RunBusyAsync(WinUI.DFUI.Dialogs.DfuiBusyRequest! request, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task!>! operation, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<WinUI.DFUI.Dialogs.DfuiDialogStatus>!
+WinUI.DFUI.Dialogs.IDfuiInteractionPresenter
+WinUI.DFUI.Dialogs.IDfuiInteractionPresenter.PickAsync(WinUI.DFUI.Dialogs.DfuiFilePickerRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<WinUI.DFUI.Dialogs.DfuiFilePickerResult!>!
+WinUI.DFUI.Dialogs.IDfuiInteractionPresenter.RunBusyAsync(WinUI.DFUI.Dialogs.DfuiBusyRequest! request, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task!>! operation, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<WinUI.DFUI.Dialogs.DfuiDialogStatus>!

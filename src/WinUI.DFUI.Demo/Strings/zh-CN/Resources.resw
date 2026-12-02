@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+<resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+<resheader name="version"><value>2.0</value></resheader>
+<resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+<resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+<data name="InteractionHeader.Title" xml:space="preserve"><value>窗口交互服务</value></data>
+<data name="InteractionHeader.Subtitle" xml:space="preserve"><value>确认、选择文件和后台加载共用窗口队列。</value></data>
+<data name="InteractionGalleryOpen.Content" xml:space="preserve"><value>窗口交互服务</value></data>
+<data name="InteractionBack.Content" xml:space="preserve"><value>返回反馈与状态</value></data>
+<data name="InteractionDescription.Text" xml:space="preserve"><value>文件选择器自动关联当前窗口。加载任务在后台运行，取消后等待任务结束再关闭遮罩。</value></data>
+<data name="InteractionConfirm.Content" xml:space="preserve"><value>危险操作确认</value></data>
+<data name="InteractionText.Content" xml:space="preserve"><value>文本输入</value></data>
+<data name="InteractionNumber.Content" xml:space="preserve"><value>数值输入</value></data>
+<data name="InteractionOpen.Content" xml:space="preserve"><value>打开文件</value></data>
+<data name="InteractionSave.Content" xml:space="preserve"><value>选择保存位置</value></data>
+<data name="InteractionFolder.Content" xml:space="preserve"><value>选择目录</value></data>
+<data name="InteractionBusy.Content" xml:space="preserve"><value>加载成功</value></data>
+<data name="InteractionFailure.Content" xml:space="preserve"><value>加载失败</value></data>
+<data name="InteractionCancel.Content" xml:space="preserve"><value>取消加载</value></data>
+<data name="InteractionMixed.Content" xml:space="preserve"><value>混合排队</value></data>
+<data name="InteractionOutcome.Header" xml:space="preserve"><value>最近结果</value></data>
+<data name="InteractionReady" xml:space="preserve"><value>请选择要验证的交互。</value></data>
+<data name="InteractionNoWindow" xml:space="preserve"><value>当前窗口交互上下文不可用。</value></data>
+<data name="InteractionInputTitle" xml:space="preserve"><value>核对工位数据</value></data>
+<data name="InteractionInputMessage" xml:space="preserve"><value>请核对目标工位；数值范围为 0 至 100。</value></data>
+<data name="InteractionMixedMessage" xml:space="preserve"><value>确认结束后依次显示目录选择器与后台加载遮罩。</value></data>
+<data name="InteractionBusyTitle" xml:space="preserve"><value>读取工位快照</value></data>
+<data name="InteractionBusyMessage" xml:space="preserve"><value>正在后台模拟读取，取消后等待任务响应。</value></data>
+<data name="InteractionSimulatedFailure" xml:space="preserve"><value>模拟工位读取失败。</value></data>
+<data name="InteractionFailed" xml:space="preserve"><value>失败</value></data>
+<data name="InteractionAccepted" xml:space="preserve"><value>已完成</value></data>
+<data name="InteractionDismissed" xml:space="preserve"><value>已取消</value></data>
+<data name="InteractionQueueFull" xml:space="preserve"><value>队列已满</value></data>
+<data name="InteractionWindowClosed" xml:space="preserve"><value>窗口已关闭</value></data>
+</root>

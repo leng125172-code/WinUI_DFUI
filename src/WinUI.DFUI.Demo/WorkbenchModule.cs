@@ -53,6 +53,7 @@ public sealed class WorkbenchModule : IDfuiModule
         services.AddDfuiPage<InputGalleryPage, InputGalleryViewModel>(WorkbenchRoutes.Inputs, ServiceLifetime.Singleton);
         services.AddDfuiPage<FeedbackGalleryPage, FeedbackGalleryViewModel>(WorkbenchRoutes.Feedback, ServiceLifetime.Singleton);
         services.AddDfuiPage<PopupGalleryPage, PopupGalleryViewModel>(WorkbenchRoutes.Popups, ServiceLifetime.Singleton);
+        services.AddDfuiPage<InteractionGalleryPage>(WorkbenchRoutes.Interactions, ServiceLifetime.Singleton);
         services.AddDfuiPage<NavigationGalleryPage, NavigationGalleryViewModel>(WorkbenchRoutes.Navigation, ServiceLifetime.Singleton);
         services.AddSingleton<IDevicePageSource, DemoDevicePageSource>();
         services.AddDfuiPage<PaginationGalleryPage, PagedDevicesViewModel>(WorkbenchRoutes.Pagination, ServiceLifetime.Singleton);

@@ -212,4 +212,5 @@
 <data name="DialogAccept" xml:space="preserve"><value>Confirm</value></data>
 <data name="DialogCancel" xml:space="preserve"><value>Cancel</value></data>
 <data name="DialogDangerWarning" xml:space="preserve"><value>Review this operation before confirming.</value></data>
+<data name="DialogFiles" xml:space="preserve"><value>Files</value></data>
 </root>

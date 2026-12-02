@@ -212,4 +212,5 @@
 <data name="DialogAccept" xml:space="preserve"><value>确认</value></data>
 <data name="DialogCancel" xml:space="preserve"><value>取消</value></data>
 <data name="DialogDangerWarning" xml:space="preserve"><value>请核对操作内容后再确认。</value></data>
+<data name="DialogFiles" xml:space="preserve"><value>文件</value></data>
 </root>

@@ -17,6 +17,7 @@ internal static class WorkbenchRoutes
     public const string Inputs = nameof(Inputs);
     public const string Feedback = nameof(Feedback);
     public const string Popups = nameof(Popups);
+    public const string Interactions = nameof(Interactions);
     public const string Navigation = nameof(Navigation);
     public const string Pagination = nameof(Pagination);
     public const string DataList = nameof(DataList);

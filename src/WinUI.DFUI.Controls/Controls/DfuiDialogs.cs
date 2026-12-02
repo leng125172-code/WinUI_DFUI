@@ -34,7 +34,8 @@ internal sealed class DialogWindowContribution(IDfuiDialogService dialogs, ILogg
     {
         var dispatcher = new DfuiDispatcher();
         dispatcher.Attach(window.DispatcherQueue);
-        var context = dialogs.AttachWindow(Guid.NewGuid().ToString("N"), dispatcher, new NativeDialogPresenter(root, dispatcher, logger));
+        var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(window);
+        var context = dialogs.AttachWindow(Guid.NewGuid().ToString("N"), dispatcher, new NativeDialogPresenter(root, dispatcher, logger, hwnd));
         root.SetValue(DfuiDialogs.ContextProperty, context);
     }
 
@@ -46,7 +47,7 @@ internal sealed class DialogWindowContribution(IDfuiDialogService dialogs, ILogg
     }
 }
 
-internal sealed class NativeDialogPresenter(FrameworkElement root, IDfuiDispatcher dispatcher, ILogger logger) : IDfuiDialogPresenter
+internal sealed partial class NativeDialogPresenter(FrameworkElement root, IDfuiDispatcher dispatcher, ILogger logger, nint hwnd) : IDfuiInteractionPresenter
 {
     public async Task<DfuiDialogResult> ShowAsync(DfuiDialogRequest request, CancellationToken cancellationToken)
     {
@@ -121,12 +122,15 @@ internal sealed class NativeDialogPresenter(FrameworkElement root, IDfuiDispatch
     }
 
     private void Dismiss(ContentDialog dialog)
+        => Dispatch(() => dialog.Hide());
+
+    private void Dispatch(Action action)
     {
         try
         {
             // Use the host bridge and a managed closure. Passing a WinRT instance method
             // directly as DispatcherQueueHandler can attempt to unwrap it as a COM delegate.
-            var pending = dispatcher.EnqueueAsync(() => dialog.Hide());
+            var pending = dispatcher.EnqueueAsync(action);
             _ = pending.ContinueWith(task => logger.LogWarning(task.Exception, "The window dialog could not be dismissed"),
                 CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
                 TaskScheduler.Default);

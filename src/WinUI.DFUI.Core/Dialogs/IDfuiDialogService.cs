@@ -49,6 +49,10 @@ public interface IDfuiDialogWindow : IDisposable
 {
     string WindowId { get; }
     Task<DfuiDialogResult> ShowAsync(DfuiDialogRequest request, CancellationToken cancellationToken = default);
+    Task<DfuiFilePickerResult> PickAsync(DfuiFilePickerRequest request, CancellationToken cancellationToken = default);
+    /// <summary>Runs user work on the thread pool after the busy dialog opens. Work must
+    /// cooperate with cancellation. Success, failure and cancellation all await native closure.</summary>
+    Task<DfuiDialogStatus> RunBusyAsync(DfuiBusyRequest request, Func<CancellationToken, Task> operation, CancellationToken cancellationToken = default);
 }
 
 public interface IDfuiDialogService
@@ -134,13 +138,40 @@ internal sealed class DfuiDialogService(IOptions<DfuiDialogOptions> options) : I
         public Task<DfuiDialogResult> ShowAsync(DfuiDialogRequest request, CancellationToken cancellationToken = default)
         {
             Validate(request);
+            return Enqueue(new Entry<DfuiDialogResult>((presenter, token) => presenter.ShowAsync(request, token),
+                static status => new(status), cancellationToken));
+        }
+
+        public Task<DfuiFilePickerResult> PickAsync(DfuiFilePickerRequest request, CancellationToken cancellationToken = default)
+        {
+            ArgumentNullException.ThrowIfNull(request);
+            var captured = request.Capture();
+            return Enqueue(new Entry<DfuiFilePickerResult>((presenter, token) => presenter is IDfuiInteractionPresenter interactions
+                ? interactions.PickAsync(captured, token)
+                : throw new NotSupportedException("The window presenter does not support file pickers."), static status => new(status), cancellationToken));
+        }
+
+        public Task<DfuiDialogStatus> RunBusyAsync(DfuiBusyRequest request, Func<CancellationToken, Task> operation, CancellationToken cancellationToken = default)
+        {
+            ArgumentNullException.ThrowIfNull(request);
+            ArgumentNullException.ThrowIfNull(operation);
+            if (string.IsNullOrWhiteSpace(request.Title) || request.Message is null) throw new ArgumentException("The busy request is invalid.", nameof(request));
+            return Enqueue(new Entry<DfuiDialogStatus>((presenter, token) => DfuiBusyOperation.PresentAsync(presenter, request, operation, token),
+                static status => status, cancellationToken));
+        }
+
+        private Task<T> Enqueue<T>(Entry<T> entry)
+        {
+            var cancellationToken = entry.Cancellation;
             cancellationToken.ThrowIfCancellationRequested();
-            Entry entry;
             lock (_gate)
             {
-                if (_disposed) return Task.FromResult(new DfuiDialogResult(DfuiDialogStatus.WindowClosed));
-                if (_waiting.Count >= capacity) return Task.FromResult(new DfuiDialogResult(DfuiDialogStatus.QueueFull));
-                entry = new(request, cancellationToken);
+                if (_disposed || _waiting.Count >= capacity)
+                {
+                    entry.CompleteStatus(_disposed ? DfuiDialogStatus.WindowClosed : DfuiDialogStatus.QueueFull);
+                    entry.ReleasePayload();
+                    return entry.Completion.Task;
+                }
                 entry.Node = _waiting.AddLast(entry);
                 entry.Registration = cancellationToken.Register(() => CancelWaiting(entry));
                 // Register can synchronously invoke its callback before assignment.
@@ -162,8 +193,9 @@ internal sealed class DfuiDialogService(IOptions<DfuiDialogOptions> options) : I
                 _waiting.Remove(entry.Node);
                 entry.Node = null;
             }
-            entry.Completion.TrySetCanceled(entry.Cancellation);
+            entry.Cancel();
             entry.Registration.Dispose();
+            entry.ReleasePayload();
         }
 
         private async Task DrainAsync()
@@ -189,13 +221,12 @@ internal sealed class DfuiDialogService(IOptions<DfuiDialogOptions> options) : I
                     var presentationToken = linked.Token;
                     try
                     {
-                        DfuiDialogResult? result = null;
                         // Never abandon this await on cancellation: native dismissal must finish
                         // before the next request enters ContentDialog.ShowAsync.
                         var presentation = owningDispatcher.EnqueueAsync(async () =>
                         {
                             presentationToken.ThrowIfCancellationRequested();
-                            result = await owningPresenter.ShowAsync(entry.Request, presentationToken).ConfigureAwait(true);
+                            await entry.PresentAsync(owningPresenter, presentationToken).ConfigureAwait(true);
                         });
                         // Closing a window must also release the pump if its dispatcher has
                         // stopped accepting callbacks. Observe a late native failure separately.
@@ -205,17 +236,18 @@ internal sealed class DfuiDialogService(IOptions<DfuiDialogOptions> options) : I
                             throw new OperationCanceledException(presentationToken);
                         await presentation.ConfigureAwait(false);
                         presentationToken.ThrowIfCancellationRequested();
-                        entry.Completion.TrySetResult(result ?? throw new InvalidOperationException("The dialog presenter returned no result."));
+                        entry.Complete();
                     }
                     catch (OperationCanceledException) when (_closing.IsCancellationRequested || entry.Cancellation.IsCancellationRequested)
                     {
-                        if (_closing.IsCancellationRequested) entry.Completion.TrySetResult(new(DfuiDialogStatus.WindowClosed));
-                        else entry.Completion.TrySetCanceled(entry.Cancellation);
+                        if (_closing.IsCancellationRequested) entry.CompleteStatus(DfuiDialogStatus.WindowClosed);
+                        else entry.Cancel();
                     }
-                    catch (Exception error) { entry.Completion.TrySetException(error); }
+                    catch (Exception error) { entry.Fail(error); }
                     finally
                     {
                         entry.Registration.Dispose();
+                        entry.ReleasePayload();
                         lock (_gate) _active = null;
                     }
                 }
@@ -247,7 +279,7 @@ internal sealed class DfuiDialogService(IOptions<DfuiDialogOptions> options) : I
                 waiting = [.. _waiting];
                 _waiting.Clear();
                 foreach (var entry in waiting) entry.Node = null;
-                _active?.Completion.TrySetResult(new(DfuiDialogStatus.WindowClosed));
+                _active?.CompleteStatus(DfuiDialogStatus.WindowClosed);
             }
             owner.Remove(this);
             // Callbacks can enqueue UI work, so cancellation must run outside our queue lock.
@@ -259,8 +291,9 @@ internal sealed class DfuiDialogService(IOptions<DfuiDialogOptions> options) : I
                 _closed.TrySetResult();
                 foreach (var entry in waiting)
                 {
-                    entry.Completion.TrySetResult(new(DfuiDialogStatus.WindowClosed));
+                    entry.CompleteStatus(DfuiDialogStatus.WindowClosed);
                     entry.Registration.Dispose();
+                    entry.ReleasePayload();
                 }
                 lock (_gate)
                 {
@@ -280,13 +313,36 @@ internal sealed class DfuiDialogService(IOptions<DfuiDialogOptions> options) : I
                 throw new ArgumentException("The dialog request is invalid.", nameof(request));
         }
 
-        private sealed class Entry(DfuiDialogRequest request, CancellationToken cancellation)
+        private abstract class Entry(CancellationToken cancellation)
         {
-            public DfuiDialogRequest Request { get; } = request;
             public CancellationToken Cancellation { get; } = cancellation;
-            public TaskCompletionSource<DfuiDialogResult> Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
             public LinkedListNode<Entry>? Node { get; set; }
             public CancellationTokenRegistration Registration { get; set; }
+            public abstract Task PresentAsync(IDfuiDialogPresenter presenter, CancellationToken token);
+            public abstract void Complete();
+            public abstract void CompleteStatus(DfuiDialogStatus status);
+            public abstract void Cancel();
+            public abstract void Fail(Exception error);
+            public abstract void ReleasePayload();
+        }
+
+        private sealed class Entry<T>(Func<IDfuiDialogPresenter, CancellationToken, Task<T>> presentation,
+            Func<DfuiDialogStatus, T> statusResult, CancellationToken cancellation) : Entry(cancellation)
+        {
+            private Func<IDfuiDialogPresenter, CancellationToken, Task<T>>? _presentation = presentation;
+            private T? _result;
+            public TaskCompletionSource<T> Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            public override async Task PresentAsync(IDfuiDialogPresenter presenter, CancellationToken token)
+            {
+                var show = _presentation ?? throw new ObjectDisposedException(nameof(IDfuiDialogWindow));
+                _result = await show(presenter, token).ConfigureAwait(true);
+                if (_result is null) throw new InvalidOperationException("The dialog presenter returned no result.");
+            }
+            public override void Complete() => Completion.TrySetResult(_result!);
+            public override void CompleteStatus(DfuiDialogStatus status) => Completion.TrySetResult(statusResult(status));
+            public override void Cancel() => Completion.TrySetCanceled(Cancellation);
+            public override void Fail(Exception error) => Completion.TrySetException(error);
+            public override void ReleasePayload() { _presentation = null; _result = default; }
         }
     }
 }

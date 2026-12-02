@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+<resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+<resheader name="version"><value>2.0</value></resheader>
+<resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+<resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+<data name="InteractionHeader.Title" xml:space="preserve"><value>Window interactions</value></data>
+<data name="InteractionHeader.Subtitle" xml:space="preserve"><value>One window queue for dialogs, file pickers and background work.</value></data>
+<data name="InteractionGalleryOpen.Content" xml:space="preserve"><value>Window interaction services</value></data>
+<data name="InteractionBack.Content" xml:space="preserve"><value>Back to feedback</value></data>
+<data name="InteractionDescription.Text" xml:space="preserve"><value>File pickers belong to this window. Busy work runs in the background; cancel keeps the modal surface open until work stops.</value></data>
+<data name="InteractionConfirm.Content" xml:space="preserve"><value>Danger review</value></data>
+<data name="InteractionText.Content" xml:space="preserve"><value>Text input</value></data>
+<data name="InteractionNumber.Content" xml:space="preserve"><value>Numeric input</value></data>
+<data name="InteractionOpen.Content" xml:space="preserve"><value>Open file</value></data>
+<data name="InteractionSave.Content" xml:space="preserve"><value>Save location</value></data>
+<data name="InteractionFolder.Content" xml:space="preserve"><value>Choose folder</value></data>
+<data name="InteractionBusy.Content" xml:space="preserve"><value>Busy success</value></data>
+<data name="InteractionFailure.Content" xml:space="preserve"><value>Busy failure</value></data>
+<data name="InteractionCancel.Content" xml:space="preserve"><value>Cancelable work</value></data>
+<data name="InteractionMixed.Content" xml:space="preserve"><value>Mixed queue</value></data>
+<data name="InteractionOutcome.Header" xml:space="preserve"><value>Last result</value></data>
+<data name="InteractionReady" xml:space="preserve"><value>Ready. Select an interaction.</value></data>
+<data name="InteractionNoWindow" xml:space="preserve"><value>The window context is unavailable.</value></data>
+<data name="InteractionInputTitle" xml:space="preserve"><value>Review station data</value></data>
+<data name="InteractionInputMessage" xml:space="preserve"><value>Review the target station. Numeric values must be between 0 and 100.</value></data>
+<data name="InteractionMixedMessage" xml:space="preserve"><value>This confirmation is followed by a folder picker and background work.</value></data>
+<data name="InteractionBusyTitle" xml:space="preserve"><value>Read station snapshot</value></data>
+<data name="InteractionBusyMessage" xml:space="preserve"><value>Simulated background work. Cancel waits for the operation to acknowledge.</value></data>
+<data name="InteractionSimulatedFailure" xml:space="preserve"><value>The simulated station read failed.</value></data>
+<data name="InteractionFailed" xml:space="preserve"><value>Failed</value></data>
+<data name="InteractionAccepted" xml:space="preserve"><value>Completed</value></data>
+<data name="InteractionDismissed" xml:space="preserve"><value>Canceled</value></data>
+<data name="InteractionQueueFull" xml:space="preserve"><value>Queue full</value></data>
+<data name="InteractionWindowClosed" xml:space="preserve"><value>Window closed</value></data>
+</root>

@@ -15,6 +15,8 @@
     <Compile Include="../../tests/WinUI.DFUI.DemoAcceptance/CachedThemeObserver.cs" Link="CachedThemeObserver.cs" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Strings\en-US\Resources.resw" LogicalName="Dfui.Demo.en-US.resw" />
+    <EmbeddedResource Include="Strings\zh-CN\Resources.resw" LogicalName="Dfui.Demo.zh-CN.resw" />
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" PrivateAssets="all" />
     <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />
