@@ -62,6 +62,9 @@ public partial class App : Application
             var mainWindow = _lifecycle.LaunchWindow<MainWindow>(
                 onWindowStarted: (window, token) => window.LoadAsync(token),
                 onHostStartFailed: (window, _) => window.ReportHostFailure());
+#if DFUI_DEMO_ACCEPTANCE
+            CachedThemeObserver.Attach(mainWindow);
+#endif
             mainWindow.StartupRequested -= _lifecycle.RunStartupAsync;
             mainWindow.StartupRequested += _lifecycle.RunStartupAsync;
         }

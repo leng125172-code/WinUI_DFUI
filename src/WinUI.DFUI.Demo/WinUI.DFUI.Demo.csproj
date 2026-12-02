@@ -8,6 +8,12 @@
     <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(DfuiDemoAcceptance)' == 'true'">
+    <DefineConstants>$(DefineConstants);DFUI_DEMO_ACCEPTANCE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(DfuiDemoAcceptance)' == 'true'">
+    <Compile Include="../../tests/WinUI.DFUI.DemoAcceptance/CachedThemeObserver.cs" Link="CachedThemeObserver.cs" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" PrivateAssets="all" />

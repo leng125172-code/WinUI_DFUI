@@ -57,6 +57,10 @@ jobs:
         run: |
           dotnet publish tests/WinUI.DFUI.PackageSmoke/WinUI.DFUI.PackageSmoke.csproj -c Release -p:Platform=x64 -p:SmokeControls=true "-p:RestoreAdditionalProjectSources=$PWD/artifacts/nuget" --self-contained false -o artifacts/capability-consumer
           exit $LASTEXITCODE
+      - name: Compile the opt-in cached Demo route observer
+        run: |
+          dotnet publish src/WinUI.DFUI.Demo/WinUI.DFUI.Demo.csproj -c Release -p:Platform=x64 -p:DfuiFromPackage=true -p:DfuiDemoAcceptance=true "-p:RestoreAdditionalProjectSources=$PWD/artifacts/nuget" --self-contained false --artifacts-path artifacts/cached-demo-build -o artifacts/cached-demo
+          exit $LASTEXITCODE
       - name: Verify encrypted storage package
         run: |
           dotnet publish tests/WinUI.DFUI.SqlCipherSmoke/WinUI.DFUI.SqlCipherSmoke.csproj -c Release -p:Platform=x64 "-p:RestoreAdditionalProjectSources=$PWD/artifacts/nuget" --self-contained false -o artifacts/sqlcipher-consumer
