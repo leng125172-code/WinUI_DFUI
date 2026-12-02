@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Logging;
 using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Security;
+using WinUI.DFUI.Shortcuts;
 
 namespace WinUI.DFUI.Dialogs;
 
@@ -76,9 +77,16 @@ public static class DfuiDialogRegistration
     }
 }
 
-internal sealed class DfuiDialogService(IOptions<DfuiDialogOptions> options, ILogger<DfuiDialogService> logger) : IDfuiDialogService, IDisposable
+internal sealed class DfuiDialogService(IOptions<DfuiDialogOptions> options, ILogger<DfuiDialogService> logger,
+    IDfuiShortcutService? shortcuts = null) : IDfuiDialogService, IDisposable
 {
     private readonly ILogger<DfuiDialogService> _logger = logger;
+    private readonly IDfuiShortcutService? _shortcuts = shortcuts;
+    private IDisposable? SuppressShortcuts(string windowId)
+    {
+        try { return _shortcuts?.FindWindow(windowId)?.Suppress(); }
+        catch (ObjectDisposedException) { return null; }
+    }
     private readonly object _gate = new();
     private readonly Dictionary<string, WindowQueue> _windows = new(StringComparer.Ordinal);
     private readonly int _capacity = options.Value.QueueCapacity >= 1
@@ -239,6 +247,7 @@ internal sealed class DfuiDialogService(IOptions<DfuiDialogOptions> options, ILo
                         var presentation = owningDispatcher.EnqueueAsync(async () =>
                         {
                             presentationToken.ThrowIfCancellationRequested();
+                            using var suppression = owner.SuppressShortcuts(id);
                             await entry.PresentAsync(owningPresenter, presentationToken).ConfigureAwait(true);
                         });
                         // Closing a window must also release the pump if its dispatcher has

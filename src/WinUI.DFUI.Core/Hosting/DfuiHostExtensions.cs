@@ -8,6 +8,7 @@ using WinUI.DFUI.Storage;
 using WinUI.DFUI.Security;
 using WinUI.DFUI.Messaging;
 using WinUI.DFUI.Dialogs;
+using WinUI.DFUI.Shortcuts;
 
 namespace WinUI.DFUI.Hosting;
 
@@ -85,6 +86,7 @@ public static class DfuiHostExtensions
         services.TryAddSingleton<IDfuiDispatcher, DfuiDispatcher>();
         services.AddDfuiMessaging();
         services.AddDfuiDialogs();
+        services.AddDfuiShortcuts();
         services.AddDfuiReAuth();
         services.TryAddSingleton<IDfuiStartupRunner, DfuiStartupRunner>();
         services.TryAddSingleton<IDfuiThemeService, DfuiThemeService>();

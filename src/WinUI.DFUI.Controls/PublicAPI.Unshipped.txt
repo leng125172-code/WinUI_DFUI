@@ -408,3 +408,6 @@ static WinUI.DFUI.Controls.NativeTabNavigation.GetIsEnabled(Microsoft.UI.Xaml.Co
 static WinUI.DFUI.Controls.NativeTabNavigation.SetIsEnabled(Microsoft.UI.Xaml.Controls.TabView! element, bool value) -> void
 static WinUI.DFUI.Controls.NativeTabNavigation.GetCloseCommand(Microsoft.UI.Xaml.Controls.TabView! element) -> System.Windows.Input.ICommand?
 static WinUI.DFUI.Controls.NativeTabNavigation.SetCloseCommand(Microsoft.UI.Xaml.Controls.TabView! element, System.Windows.Input.ICommand? value) -> void
+WinUI.DFUI.Controls.DfuiShortcuts
+static WinUI.DFUI.Controls.DfuiShortcuts.CreatePageScope(Microsoft.UI.Xaml.FrameworkElement! owner) -> WinUI.DFUI.Shortcuts.IDfuiShortcutScope!
+static WinUI.DFUI.Controls.DfuiShortcuts.FindWindowContext(Microsoft.UI.Xaml.FrameworkElement! element) -> WinUI.DFUI.Shortcuts.IDfuiShortcutWindow?

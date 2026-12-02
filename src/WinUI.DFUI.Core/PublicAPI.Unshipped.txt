@@ -640,3 +640,45 @@ WinUI.DFUI.Hosting.IDfuiWindowManager.SavePlacementsAsync(System.Threading.Cance
 WinUI.DFUI.Hosting.IDfuiWindowManager.OpenSecondary<TWindow>(string! key) -> TWindow!
 WinUI.DFUI.Hosting.IDfuiWindowManager.OpenSecondary(Microsoft.UI.Xaml.Window! window, string! key) -> void
 WinUI.DFUI.Hosting.DfuiHostLifecycle.LaunchWindowAsync<TWindow>(System.Func<TWindow!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>? onWindowStarted = null, System.Action<TWindow!, System.Exception!>? onHostStartFailed = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TWindow!>!
+WinUI.DFUI.Shortcuts.DfuiShortcutGesture
+WinUI.DFUI.Shortcuts.DfuiShortcutGesture.Deconstruct(out Windows.System.VirtualKey Key, out Windows.System.VirtualKeyModifiers Modifiers) -> void
+WinUI.DFUI.Shortcuts.DfuiShortcutGesture.DfuiShortcutGesture() -> void
+WinUI.DFUI.Shortcuts.DfuiShortcutGesture.DfuiShortcutGesture(Windows.System.VirtualKey Key, Windows.System.VirtualKeyModifiers Modifiers = Windows.System.VirtualKeyModifiers.None) -> void
+WinUI.DFUI.Shortcuts.DfuiShortcutGesture.Equals(WinUI.DFUI.Shortcuts.DfuiShortcutGesture other) -> bool
+WinUI.DFUI.Shortcuts.DfuiShortcutGesture.Key.get -> Windows.System.VirtualKey
+WinUI.DFUI.Shortcuts.DfuiShortcutGesture.Key.init -> void
+WinUI.DFUI.Shortcuts.DfuiShortcutGesture.Modifiers.get -> Windows.System.VirtualKeyModifiers
+WinUI.DFUI.Shortcuts.DfuiShortcutGesture.Modifiers.init -> void
+WinUI.DFUI.Shortcuts.DfuiShortcutOptions
+WinUI.DFUI.Shortcuts.DfuiShortcutOptions.AllowInTextInput.get -> bool
+WinUI.DFUI.Shortcuts.DfuiShortcutOptions.AllowInTextInput.init -> void
+WinUI.DFUI.Shortcuts.DfuiShortcutOptions.DfuiShortcutOptions() -> void
+WinUI.DFUI.Shortcuts.DfuiShortcutRegistration
+WinUI.DFUI.Shortcuts.DfuiShortcutStatus
+WinUI.DFUI.Shortcuts.DfuiShortcutStatus.Busy = 3 -> WinUI.DFUI.Shortcuts.DfuiShortcutStatus
+WinUI.DFUI.Shortcuts.DfuiShortcutStatus.Cancelled = 6 -> WinUI.DFUI.Shortcuts.DfuiShortcutStatus
+WinUI.DFUI.Shortcuts.DfuiShortcutStatus.Disabled = 2 -> WinUI.DFUI.Shortcuts.DfuiShortcutStatus
+WinUI.DFUI.Shortcuts.DfuiShortcutStatus.Executed = 0 -> WinUI.DFUI.Shortcuts.DfuiShortcutStatus
+WinUI.DFUI.Shortcuts.DfuiShortcutStatus.Failed = 7 -> WinUI.DFUI.Shortcuts.DfuiShortcutStatus
+WinUI.DFUI.Shortcuts.DfuiShortcutStatus.NotFound = 1 -> WinUI.DFUI.Shortcuts.DfuiShortcutStatus
+WinUI.DFUI.Shortcuts.DfuiShortcutStatus.Suppressed = 4 -> WinUI.DFUI.Shortcuts.DfuiShortcutStatus
+WinUI.DFUI.Shortcuts.DfuiShortcutStatus.WindowClosed = 5 -> WinUI.DFUI.Shortcuts.DfuiShortcutStatus
+WinUI.DFUI.Shortcuts.IDfuiShortcutInputRouter
+WinUI.DFUI.Shortcuts.IDfuiShortcutInputRouter.TryInvokeOnUi(WinUI.DFUI.Shortcuts.DfuiShortcutGesture gesture, bool textInput, out System.Threading.Tasks.Task<WinUI.DFUI.Shortcuts.DfuiShortcutStatus>! execution) -> bool
+WinUI.DFUI.Shortcuts.IDfuiShortcutScope
+WinUI.DFUI.Shortcuts.IDfuiShortcutScope.Register(WinUI.DFUI.Shortcuts.DfuiShortcutGesture gesture, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task!>! execute, System.Func<bool>? canExecute = null, WinUI.DFUI.Shortcuts.DfuiShortcutOptions? options = null) -> System.IDisposable!
+WinUI.DFUI.Shortcuts.IDfuiShortcutService
+WinUI.DFUI.Shortcuts.IDfuiShortcutService.AttachWindow(string! windowId, WinUI.DFUI.Hosting.IDfuiDispatcher! dispatcher) -> WinUI.DFUI.Shortcuts.IDfuiShortcutWindow!
+WinUI.DFUI.Shortcuts.IDfuiShortcutService.FindWindow(string! windowId) -> WinUI.DFUI.Shortcuts.IDfuiShortcutWindow?
+WinUI.DFUI.Shortcuts.IDfuiShortcutService.Stop() -> void
+WinUI.DFUI.Shortcuts.IDfuiShortcutWindow
+WinUI.DFUI.Shortcuts.IDfuiShortcutWindow.CreateScope() -> WinUI.DFUI.Shortcuts.IDfuiShortcutScope!
+WinUI.DFUI.Shortcuts.IDfuiShortcutWindow.InvokeAsync(WinUI.DFUI.Shortcuts.DfuiShortcutGesture gesture, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<WinUI.DFUI.Shortcuts.DfuiShortcutStatus>!
+WinUI.DFUI.Shortcuts.IDfuiShortcutWindow.Suppress() -> System.IDisposable!
+WinUI.DFUI.Shortcuts.IDfuiShortcutWindow.WindowId.get -> string!
+override WinUI.DFUI.Shortcuts.DfuiShortcutGesture.GetHashCode() -> int
+static WinUI.DFUI.Shortcuts.DfuiShortcutGesture.operator !=(WinUI.DFUI.Shortcuts.DfuiShortcutGesture left, WinUI.DFUI.Shortcuts.DfuiShortcutGesture right) -> bool
+static WinUI.DFUI.Shortcuts.DfuiShortcutGesture.operator ==(WinUI.DFUI.Shortcuts.DfuiShortcutGesture left, WinUI.DFUI.Shortcuts.DfuiShortcutGesture right) -> bool
+static WinUI.DFUI.Shortcuts.DfuiShortcutRegistration.AddDfuiShortcuts(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+~override WinUI.DFUI.Shortcuts.DfuiShortcutGesture.Equals(object obj) -> bool
+~override WinUI.DFUI.Shortcuts.DfuiShortcutGesture.ToString() -> string

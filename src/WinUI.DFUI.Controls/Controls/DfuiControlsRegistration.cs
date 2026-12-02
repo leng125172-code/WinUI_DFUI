@@ -21,6 +21,7 @@ public static class DfuiControlsRegistration
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IDfuiWindowContribution, AccessWindowContribution>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IDfuiWindowContribution, NotificationWindowContribution>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IDfuiWindowContribution, DialogWindowContribution>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IDfuiWindowContribution, ShortcutWindowContribution>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IDfuiWindowContribution, TaskPanelWindowContribution>());
         return services;
     }

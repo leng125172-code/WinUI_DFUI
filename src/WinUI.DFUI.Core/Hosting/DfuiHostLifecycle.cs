@@ -10,6 +10,7 @@ using Microsoft.Windows.AppLifecycle;
 using WinUI.DFUI.Storage;
 using Windows.UI;
 using WinUI.DFUI.Security;
+using WinUI.DFUI.Shortcuts;
 
 namespace WinUI.DFUI.Hosting;
 
@@ -374,6 +375,8 @@ public sealed class DfuiHostLifecycle : IAsyncDisposable
             var timeout = Host.Services.GetService<IOptions<DfuiHostOptions>>()?.Value.ShutdownTimeout
                 ?? TimeSpan.FromSeconds(5);
 
+            try { Host.Services.GetService<IDfuiShortcutService>()?.Stop(); }
+            catch (Exception error) { _logger.LogWarning(error, "DFUI could not stop window shortcuts"); }
             _windows?.CloseSecondaryWindows();
             if (_windows is { } placementWindows)
             {
