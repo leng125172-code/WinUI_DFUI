@@ -74,7 +74,8 @@ internal sealed class DfuiThemeService : IDfuiThemeService, IDisposable
     private readonly List<WeakReference<Window>> _windows = [];
     private readonly ConditionalWeakTable<Window, FrameworkElement> _windowRoots = new();
     private readonly ConditionalWeakTable<Window, TypedEventHandler<FrameworkElement, object>> _rootHandlers = new();
-    private readonly ConditionalWeakTable<Window, ThemeSettings> _windowThemes = new();
+    private sealed record ThemeSubscription(ThemeSettings Settings, TypedEventHandler<ThemeSettings, object> Handler);
+    private readonly ConditionalWeakTable<Window, ThemeSubscription> _windowThemes = new();
     private readonly List<WeakReference<FrameworkElement>> _elements = [];
     private readonly DfuiHostOptions _options;
     private readonly IDfuiThemeContribution[] _contributions;
@@ -135,11 +136,15 @@ internal sealed class DfuiThemeService : IDfuiThemeService, IDisposable
         // Desktop theme notifications belong to a live top-level WindowId.
         // The legacy UWP UISettings/AccessibilitySettings events need CoreWindow.
         var settings = ThemeSettings.CreateForWindowId(window.AppWindow.Id);
-        settings.Changed += OnWindowThemeChanged;
-        _windowThemes.Add(window, settings);
+        var weakOwner = new WeakReference<DfuiThemeService>(this);
+        TypedEventHandler<ThemeSettings, object> handler = (_, _) =>
+        {
+            if (weakOwner.TryGetTarget(out var owner))
+                owner.QueueSystemPalette();
+        };
+        settings.Changed += handler;
+        _windowThemes.Add(window, new ThemeSubscription(settings, handler));
     }
-
-    private void OnWindowThemeChanged(ThemeSettings sender, object args) => QueueSystemPalette();
 
     private void QueueSystemPalette()
     {
@@ -242,7 +247,7 @@ internal sealed class DfuiThemeService : IDfuiThemeService, IDisposable
         }
         if (_windowThemes.TryGetValue(window, out var settings))
         {
-            settings.Changed -= OnWindowThemeChanged;
+            settings.Settings.Changed -= settings.Handler;
             _windowThemes.Remove(window);
         }
     }
