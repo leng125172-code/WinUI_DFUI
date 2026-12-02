@@ -351,3 +351,12 @@ The default PlotBrush uses the foreground (DfInk) role for readable curves on li
 `IndustrialParameterEditor.Session` binds an application-owned `DfuiParameterEditSession`. The replaceable default template composes native text editors, ToggleSwitch and ComboBox, labelled IndustrialFormField rows, a validation summary, command buttons and Header/Footer slots. Numeric/text drafts use invariant text and validated typed transport values. Only the applicable editor template is instantiated; read-only text stays selectable and permission-locked choices/toggles remain disabled.
 
 The control never writes on load/unload, never resets drafts on navigation and never disposes a shared session. The page owns `SetActive` and disposal. Replacing templates clears obsolete list/error sources and command bindings. Validation focus requests are invalidated on unload, source changes or retemplating. Independent package-consumer and desktop acceptance are recorded in the release verification; source compilation alone is not that evidence.
+
+
+### Functional secondary text contrast (preview.81)
+
+Task execution IDs, retry-source captions and notification status labels use
+`DfQuiet` in the default templates. These labels identify and explain operations;
+they remain readable small text on both standard surfaces and retain system
+WindowText ownership in high contrast. The shared decorative/disabled muted
+role is unchanged. No public API or execution/notification contract changes.

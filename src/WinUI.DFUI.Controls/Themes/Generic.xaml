@@ -310,11 +310,11 @@
                             <TextBlock Text="{Binding Snapshot.DefinitionId, RelativeSource={RelativeSource TemplatedParent}}" FontWeight="SemiBold" />
                             <TextBlock Grid.Column="1" Text="{TemplateBinding StatusText}" AutomationProperties.AutomationId="TaskState" />
                         </Grid>
-                        <TextBlock Text="{Binding Snapshot.ExecutionId, RelativeSource={RelativeSource TemplatedParent}}" FontSize="11" Foreground="{ThemeResource DfMuted}"
+                        <TextBlock Text="{Binding Snapshot.ExecutionId, RelativeSource={RelativeSource TemplatedParent}}" FontSize="11" Foreground="{ThemeResource DfQuiet}"
                                    IsTextSelectionEnabled="True" AutomationProperties.AutomationId="TaskExecutionId" />
                         <ProgressBar Minimum="0" Maximum="1" Value="{Binding Snapshot.Progress, RelativeSource={RelativeSource TemplatedParent}}" AutomationProperties.AutomationId="TaskProgress" />
                         <TextBlock Text="{Binding Snapshot.Message, RelativeSource={RelativeSource TemplatedParent}}" TextWrapping="Wrap" FontSize="12" />
-                        <TextBlock Text="{TemplateBinding RetrySourceText}" FontSize="11" Foreground="{ThemeResource DfMuted}"
+                        <TextBlock Text="{TemplateBinding RetrySourceText}" FontSize="11" Foreground="{ThemeResource DfQuiet}"
                                    AutomationProperties.AutomationId="TaskRetrySource" Visibility="{Binding RetrySourceText, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DfOptionalVisibility}}" />
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <Button x:Name="PART_Cancel" IsEnabled="{TemplateBinding CanCancel}" AutomationProperties.AutomationId="CancelTask" />
@@ -370,7 +370,7 @@
                         <Button Grid.Column="1" x:Name="PART_Dismiss" Content="&#x2715;" VerticalAlignment="Top"
                                 AutomationProperties.Name="Dismiss notification" ToolTipService.ToolTip="Dismiss notification"
                                 Visibility="{Binding Notification.IsOpen, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DfOptionalVisibility}}" />
-                        <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{TemplateBinding StatusText}" Foreground="{ThemeResource DfMuted}" FontSize="11" />
+                        <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{TemplateBinding StatusText}" Foreground="{ThemeResource DfQuiet}" FontSize="11" />
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>

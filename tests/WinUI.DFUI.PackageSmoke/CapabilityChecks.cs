@@ -224,12 +224,17 @@ public partial class App
         var theme = _lifecycle.GetRequiredService<IDfuiThemeService>();
         theme.SetTheme(DfuiThemeMode.Dark);
         await WaitForCondition(() => center.ActualTheme == ElementTheme.Dark && panel.ActualTheme == ElementTheme.Dark, token);
+        if(SystemAcceptance)
+        {
+            Part<ListView>(panel,"PART_List")!.ScrollIntoView(((IEnumerable)panel.Items!).Cast<IndustrialTaskItem>().Single(i=>i.Snapshot.ExecutionId==retry.ExecutionId));
+            await Task.Delay(200,token);
+        }
         await CaptureSystemPalette(center,"Dark notifications");
-        await CaptureSystemPalette(panel,"Dark tasks",Descendants(panel).OfType<IndustrialTaskCard>().First());
+        await CaptureSystemPalette(panel,"Dark tasks",Descendants(panel).OfType<IndustrialTaskCard>().First(c=>c.Snapshot?.ExecutionId==retry.ExecutionId));
         theme.SetTheme(DfuiThemeMode.Light);
         await WaitForCondition(() => center.ActualTheme == ElementTheme.Light && panel.ActualTheme == ElementTheme.Light, token);
         await CaptureSystemPalette(center,"Light notifications");
-        await CaptureSystemPalette(panel,"Light tasks",Descendants(panel).OfType<IndustrialTaskCard>().First());
+        await CaptureSystemPalette(panel,"Light tasks",Descendants(panel).OfType<IndustrialTaskCard>().First(c=>c.Snapshot?.ExecutionId==retry.ExecutionId));
         checks.Add("notification and task controls follow live dark and light theme changes");
         tasks.Cancel(retry.ExecutionId);
         await retry.Completion.WaitAsync(token);
