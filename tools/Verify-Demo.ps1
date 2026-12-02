@@ -414,7 +414,7 @@ function Test-NavigationRail {
     $navLabelLeft = (ById 'OverviewNavLabel').Current.BoundingRectangle.Left
     $labelOffsets = [ordered]@{}
     foreach ($id in @('RailBrandText', 'StationNavLabel', 'NoticeNavLabel', 'SettingsNavLabel',
-                      'RailReplayLabel', 'RailLockLabel', 'RailAboutLabel', 'RailActionLabel')) {
+                      'RailReplayLabel', 'RailLockLabel', 'RailActionLabel')) {
         $label = ById $id
         if (!(On-Screen $label)) { throw "The expanded rail label $id is missing." }
         $offset = ($label.Current.BoundingRectangle.Left - $navLabelLeft) / $dpi
@@ -453,7 +453,7 @@ function Test-NavigationRail {
     if ((On-Screen (ById 'RailPinButton')) -or (On-Screen (ById 'RailPinLabel'))) {
         throw 'The rail contains a second pin control.'
     }
-    if (!(On-Screen (ById 'RailReplay')) -or !(On-Screen (ById 'RailAbout'))) { throw 'Rail utility controls missing.' }
+    if (!(On-Screen (ById 'RailReplay')) -or !(On-Screen (ById 'RailLock'))) { throw 'Rail utility controls missing.' }
     Click-At (ById 'AllNotices')
     Wait-ForText 'NoticesTitle' '公告归档'
     Wait-ForText 'OverviewNavLabel' '生产总览'
@@ -495,7 +495,7 @@ function Test-NavigationRail {
             $shortNav = (ById 'OverviewNav').Current.BoundingRectangle
             $shortAction = (ById 'RailActionTile').Current.BoundingRectangle
             if ([math]::Abs($shortNav.Height / $dpi - 44) -gt 2) { throw 'Short-window navigation rows did not shrink to 44 DIP.' }
-            if (($compactNav.Top - $shortNav.Top) -lt 40 * $dpi -or !(On-Screen (ById 'SettingsNav')) -or !(On-Screen (ById 'RailAbout'))) {
+            if (($compactNav.Top - $shortNav.Top) -lt 40 * $dpi -or !(On-Screen (ById 'SettingsNav')) -or !(On-Screen (ById 'RailLock'))) {
                 throw 'The short rail did not make space for its navigation and utility groups.'
             }
             Move-Cursor ([int]($shortNav.Left + $shortNav.Width / 2)) ([int]($shortNav.Top + $shortNav.Height / 2))

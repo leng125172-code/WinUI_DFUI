@@ -33,4 +33,9 @@
 <data name="InteractionDismissed" xml:space="preserve"><value>Canceled</value></data>
 <data name="InteractionQueueFull" xml:space="preserve"><value>Queue full</value></data>
 <data name="InteractionWindowClosed" xml:space="preserve"><value>Window closed</value></data>
+<data name="SettingsSqliteCard.Header" xml:space="preserve"><value>SQLite background writes (WAL + batched transactions)</value></data>
+<data name="SettingsSqliteCard.Description" xml:space="preserve"><value>Telemetry and audit writes use a background queue. This benchmark uses a separate temporary database.</value></data>
+<data name="SettingsSqliteRunning" xml:space="preserve"><value>Writing to a temporary database…</value></data>
+<data name="SettingsSqliteResult" xml:space="preserve"><value>{0} · {1:N0} rows · transaction {2:F1} ms / total {3:F1} ms</value></data>
+<data name="SettingsSqliteFailed" xml:space="preserve"><value>Storage benchmark failed</value></data>
 </root>

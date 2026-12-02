@@ -364,6 +364,7 @@ public sealed class HostingTests
             var bench = await DfuiSqliteBenchmark.RunAsync(5_000);
             Console.WriteLine($"      [SQLite Bench] {bench.RowCount:N0} rows in {bench.ElapsedMilliseconds:F2} ms ({bench.RowsPerSecond:N0} rows/s, {bench.JournalMode})");
             Assert.IsTrue(bench.RowCount == 5_000 && bench.RowsPerSecond > 10_000, $"Benchmark too slow: {bench.RowsPerSecond:N0} rows/s");
+            Assert.IsTrue(bench.TotalElapsedMilliseconds >= bench.ElapsedMilliseconds, "Whole-operation timing must include setup and cleanup.");
 
             await host.StopAsync();
             SqliteConnection.ClearAllPools();

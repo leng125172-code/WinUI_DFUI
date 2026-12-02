@@ -33,4 +33,9 @@
 <data name="InteractionDismissed" xml:space="preserve"><value>已取消</value></data>
 <data name="InteractionQueueFull" xml:space="preserve"><value>队列已满</value></data>
 <data name="InteractionWindowClosed" xml:space="preserve"><value>窗口已关闭</value></data>
+<data name="SettingsSqliteCard.Header" xml:space="preserve"><value>SQLite 后台写入（WAL + 批量事务）</value></data>
+<data name="SettingsSqliteCard.Description" xml:space="preserve"><value>遥测与审计通过后台队列落盘；压测使用独立临时数据库。</value></data>
+<data name="SettingsSqliteRunning" xml:space="preserve"><value>正在后台写入临时数据库…</value></data>
+<data name="SettingsSqliteResult" xml:space="preserve"><value>{0} · {1:N0} 行 · 事务 {2:F1} ms / 全程 {3:F1} ms</value></data>
+<data name="SettingsSqliteFailed" xml:space="preserve"><value>存储压测失败</value></data>
 </root>

@@ -5,13 +5,22 @@ using SQLitePCL;
 namespace WinUI.DFUI.Diagnostics;
 
 public sealed record DfuiSqliteBenchmarkResult(
-    int RowCount, double ElapsedMilliseconds, double RowsPerSecond, string JournalMode);
+    int RowCount, double ElapsedMilliseconds, double RowsPerSecond, string JournalMode)
+{
+    /// <summary>Full background operation, including database initialization, disposal and cleanup.</summary>
+    public double TotalElapsedMilliseconds { get; init; }
+}
 
 public static class DfuiSqliteBenchmark
 {
     /// <summary>Measures a prepared transaction in a private temporary WAL database.</summary>
     public static Task<DfuiSqliteBenchmarkResult> RunAsync(int rowCount = 5_000, CancellationToken cancellationToken = default) =>
-        Task.Run(() => RunCore(Math.Clamp(rowCount, 100, 200_000), cancellationToken), cancellationToken);
+        Task.Run(() =>
+        {
+            var total = Stopwatch.StartNew();
+            var result = RunCore(Math.Clamp(rowCount, 100, 200_000), cancellationToken);
+            return result with { TotalElapsedMilliseconds = total.Elapsed.TotalMilliseconds };
+        }, cancellationToken);
 
     private static DfuiSqliteBenchmarkResult RunCore(int count, CancellationToken cancellationToken)
     {

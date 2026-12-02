@@ -20,7 +20,6 @@ public sealed partial class MainWindow : Window
     private readonly IDfuiNavigationService _navigation;
     private readonly IDfuiAuthService _authService;
     private readonly IDfuiConfigStore _configStore;
-    private readonly LineTelemetryService _telemetry;
     private readonly ILogger<MainWindow> _logger;
     private readonly IDfuiTaskService _runtimeTasks;
     private SettingsPage? _settingsPage;
@@ -31,14 +30,12 @@ public sealed partial class MainWindow : Window
         IDfuiNavigationServiceFactory navigation,
         IDfuiAuthService authService,
         IDfuiConfigStore configStore,
-        LineTelemetryService telemetry,
         ILogger<MainWindow> logger,
         IDfuiTaskService runtimeTasks)
     {
         _startupRunner = startupRunner;
         _authService = authService;
         _configStore = configStore;
-        _telemetry = telemetry;
         _logger = logger;
         _runtimeTasks = runtimeTasks;
         InitializeComponent();
@@ -266,7 +263,7 @@ public sealed partial class MainWindow : Window
     {
         var visibility = VisibilityOf(expanded);
         RailBrandText.Visibility = visibility;
-        RailReplayLabel.Visibility = RailLockLabel.Visibility = RailAboutLabel.Visibility = visibility;
+        RailReplayLabel.Visibility = RailLockLabel.Visibility = visibility;
         RailActionExpanded.Visibility = visibility;
         RailActionCompact.Visibility = VisibilityOf(!expanded);
         UpdateRailToolTips(expanded);
@@ -300,25 +297,10 @@ public sealed partial class MainWindow : Window
             item.Height = shortRail ? 44 : 52;
         RailBrand.Height = shortRail ? 62 : 108;
         RailBrand.Margin = new Thickness(15, shortRail ? 16 : 22, 10, 0);
-        RailReplayButton.Height = RailLockButton.Height = RailAboutButton.Height = shortRail ? 32 : 38;
+        RailReplayButton.Height = RailLockButton.Height = shortRail ? 32 : 38;
         var inset = expanded ? 18 : 16;
         RailActionTile.Margin = new Thickness(inset, 0, inset, shortRail ? 12 : 22);
         RailActionTile.Height = expanded ? 44 : shortRail ? 76 : 96;
-    }
-
-    private async void OnAbout(object sender, RoutedEventArgs args)
-    {
-        var version = typeof(IndustrialNavigationRail).Assembly.GetName().Version?.ToString(3);
-        var user = _authService.CurrentSession is { } s ? $"{s.DisplayName} ({s.Account} · {DemoAuthenticator.RoleLabel(s.Role)})" : "未登录";
-        var dialog = new ContentDialog
-        {
-            XamlRoot = Root.XamlRoot,
-            RequestedTheme = Root.ActualTheme,
-            Title = "关于工序台",
-            Content = $"WinUI.DFUI {version} (IHost 托管架构)\n当前操作员：{user}\n后台遥测心跳：#{_telemetry.HeartbeatCount}\n设备状态与公告取自本地模拟数据。",
-            CloseButtonText = "关闭"
-        };
-        await dialog.ShowAsync();
     }
 
     private void OnRootSizeChanged(object sender, SizeChangedEventArgs args)

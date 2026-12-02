@@ -13,6 +13,7 @@
   </PropertyGroup>
   <ItemGroup Condition="'$(DfuiDemoAcceptance)' == 'true'">
     <Compile Include="../../tests/WinUI.DFUI.DemoAcceptance/CachedThemeObserver.cs" Link="CachedThemeObserver.cs" />
+    <Compile Include="../../tests/WinUI.DFUI.DemoAcceptance/SettingsRegressionObserver.cs" Link="SettingsRegressionObserver.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Strings\en-US\Resources.resw" LogicalName="Dfui.Demo.en-US.resw" />

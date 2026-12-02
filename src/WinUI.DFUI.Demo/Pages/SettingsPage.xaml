@@ -50,23 +50,23 @@
                         <toolkit:SettingsCard.Content>
                             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                                 <Button x:Name="AccentYellow" Tag="Yellow" Click="OnAccentClicked" Width="30" Height="30" Padding="0" CornerRadius="2"
-                                        Background="#FFF044" BorderBrush="{ThemeResource DfInk}" BorderThickness="2"
+                                        Style="{StaticResource DfAccentSwatchButton}" Background="{ThemeResource DfPresetSignalYellow}" BorderBrush="{ThemeResource DfInk}" BorderThickness="2"
                                         ToolTipService.ToolTip="终末地信号黄 (#FFF044)"
                                         AutomationProperties.Name="信号黄" AutomationProperties.AutomationId="AccentYellow" />
                                 <Button x:Name="AccentOrange" Tag="Orange" Click="OnAccentClicked" Width="30" Height="30" Padding="0" CornerRadius="2"
-                                        Background="#FF8A1C" BorderBrush="{ThemeResource DfLineStrong}" BorderThickness="1"
+                                        Style="{StaticResource DfAccentSwatchButton}" Background="{ThemeResource DfPresetSafetyOrange}" BorderBrush="{ThemeResource DfLineStrong}" BorderThickness="1"
                                         ToolTipService.ToolTip="工业安全橙 (#FF8A1C)"
                                         AutomationProperties.Name="安全橙" AutomationProperties.AutomationId="AccentOrange" />
                                 <Button x:Name="AccentCyan" Tag="Cyan" Click="OnAccentClicked" Width="30" Height="30" Padding="0" CornerRadius="2"
-                                        Background="#00D9F5" BorderBrush="{ThemeResource DfLineStrong}" BorderThickness="1"
+                                        Style="{StaticResource DfAccentSwatchButton}" Background="{ThemeResource DfPresetProtocolCyan}" BorderBrush="{ThemeResource DfLineStrong}" BorderThickness="1"
                                         ToolTipService.ToolTip="协议青 (#00D9F5)"
                                         AutomationProperties.Name="协议青" AutomationProperties.AutomationId="AccentCyan" />
                                 <Button x:Name="AccentGreen" Tag="Green" Click="OnAccentClicked" Width="30" Height="30" Padding="0" CornerRadius="2"
-                                        Background="#22D37A" BorderBrush="{ThemeResource DfLineStrong}" BorderThickness="1"
+                                        Style="{StaticResource DfAccentSwatchButton}" Background="{ThemeResource DfPresetPrecisionGreen}" BorderBrush="{ThemeResource DfLineStrong}" BorderThickness="1"
                                         ToolTipService.ToolTip="精密翠绿 (#22D37A)"
                                         AutomationProperties.Name="精密翠绿" AutomationProperties.AutomationId="AccentGreen" />
                                 <Button x:Name="AccentBlue" Tag="Blue" Click="OnAccentClicked" Width="30" Height="30" Padding="0" CornerRadius="2"
-                                        Background="#4C8DFF" BorderBrush="{ThemeResource DfLineStrong}" BorderThickness="1"
+                                        Style="{StaticResource DfAccentSwatchButton}" Background="{ThemeResource DfPresetCobaltBlue}" BorderBrush="{ThemeResource DfLineStrong}" BorderThickness="1"
                                         ToolTipService.ToolTip="工程钴蓝 (#4C8DFF)"
                                         AutomationProperties.Name="工程钴蓝" AutomationProperties.AutomationId="AccentBlue" />
                             </StackPanel>
@@ -142,14 +142,14 @@
                         </toolkit:SettingsCard.Content>
                     </toolkit:SettingsCard>
                     <toolkit:SettingsCard Style="{StaticResource DfSettingsCardStyle}"
-                        Header="高性能本地 SQLite（WAL + 批量事务写入）"
-                        Description="Channel 异步队列批量提交，支持高吞吐遥测/审计落盘与零 UI 线程阻塞">
+                        x:Uid="SettingsSqliteCard">
                         <toolkit:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE8F1;" FontSize="16" />
                         </toolkit:SettingsCard.HeaderIcon>
                         <toolkit:SettingsCard.Content>
                             <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                                <TextBlock x:Name="SqliteStatsText" Text="WAL · 读取中..." Style="{StaticResource DfMetadataText}"
+                                <ProgressRing x:Name="SqliteBenchmarkProgress" Width="18" Height="18" IsActive="False" Visibility="Collapsed" />
+                                <TextBlock x:Name="SqliteStatsText" MaxWidth="390" TextWrapping="Wrap" Text="WAL · 读取中..." Style="{StaticResource DfMetadataText}"
                                            VerticalAlignment="Center" AutomationProperties.AutomationId="SqliteStatsText" />
                                 <Button x:Name="SqliteBenchmarkButton" Content="5,000 条写入压测" Click="OnSqliteBenchmarkClick"
                                         Style="{StaticResource DfTechActionButton}"

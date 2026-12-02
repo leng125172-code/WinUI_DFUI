@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using WinUI.DFUI.Controls;
 using WinUI.DFUI.Diagnostics;
+using WinUI.DFUI.Demo.Localization;
 using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Security;
 using WinUI.DFUI.Storage;
@@ -25,6 +26,8 @@ public sealed partial class SettingsPage : Page, IWorkbenchPage
     private readonly IDfuiWindowManager _windows;
     private readonly ILogger<SettingsPage> _logger;
     private bool _syncing;
+    private bool _benchmarkRunning;
+    private int _storageDisplayVersion;
 
     public SettingsPage(
         IDfuiThemeService themeService,
@@ -176,23 +179,46 @@ public sealed partial class SettingsPage : Page, IWorkbenchPage
 
     private async void OnSqliteBenchmarkClick(object sender, RoutedEventArgs args)
     {
+        if (_benchmarkRunning) return;
+        _benchmarkRunning = true;
+        _storageDisplayVersion++;
         SqliteBenchmarkButton.IsEnabled = false;
+        SqliteBenchmarkProgress.Visibility = Visibility.Visible;
+        SqliteBenchmarkProgress.IsActive = true;
+        SqliteStatsText.Text = DemoText.Get("SettingsSqliteRunning");
+        var account = _authService.CurrentSession?.Account ?? "system";
+        var role = _authService.CurrentSession?.Role.ToString() ?? "None";
         try
         {
-            var result = await DfuiSqliteBenchmark.RunAsync(5_000);
-            SqliteStatsText.Text = $"{result.JournalMode.ToUpperInvariant()} · {result.RowCount:N0} 行 / {result.ElapsedMilliseconds:F1} ms ({result.RowsPerSecond:N0} rows/s)";
-            var acct = _authService.CurrentSession?.Account ?? "system";
-            var role = _authService.CurrentSession?.Role.ToString() ?? "None";
-            _auditStore.EnqueueAudit(acct, role, "SqliteBenchmark", "TemporaryDatabase",
-                $"{result.RowCount} rows in {result.ElapsedMilliseconds:F1} ms ({result.RowsPerSecond:N0} rows/s)");
+            // Keep audit submission and synchronous file logging off the UI thread too.
+            var result = await Task.Run(async () =>
+            {
+                try
+                {
+                    var measured = await DfuiSqliteBenchmark.RunAsync(5_000).ConfigureAwait(false);
+                    _auditStore.EnqueueAudit(account, role, "SqliteBenchmark", "TemporaryDatabase",
+                        $"{measured.RowCount} rows; transaction {measured.ElapsedMilliseconds:F1} ms; total {measured.TotalElapsedMilliseconds:F1} ms");
+                    return measured;
+                }
+                catch (Exception error)
+                {
+                    _logger.LogError(error, "Workbench SQLite benchmark failed");
+                    throw;
+                }
+            });
+            SqliteStatsText.Text = string.Format(System.Globalization.CultureInfo.CurrentCulture,
+                DemoText.Get("SettingsSqliteResult"), result.JournalMode.ToUpperInvariant(), result.RowCount,
+                result.ElapsedMilliseconds, result.TotalElapsedMilliseconds);
         }
-        catch (Exception error)
+        catch (Exception)
         {
-            _logger.LogError(error, "Workbench SQLite benchmark failed");
-            SqliteStatsText.Text = "存储压测失败";
+            SqliteStatsText.Text = DemoText.Get("SettingsSqliteFailed");
         }
         finally
         {
+            _benchmarkRunning = false;
+            SqliteBenchmarkProgress.IsActive = false;
+            SqliteBenchmarkProgress.Visibility = Visibility.Collapsed;
             SqliteBenchmarkButton.IsEnabled = true;
         }
     }
@@ -201,12 +227,14 @@ public sealed partial class SettingsPage : Page, IWorkbenchPage
 
     private async Task RefreshStorageStatsAsync()
     {
+        int displayVersion = _storageDisplayVersion;
         try
         {
             await _sqliteStore.FlushAsync();
             var stats = await _sqliteStore.GetStatsAsync();
             double sizeKb = stats.FileSizeBytes / 1024.0;
-            SqliteStatsText.Text = $"{stats.JournalMode.ToUpperInvariant()} · 遥测 {stats.TelemetryRowCount} 条 · 审计 {stats.AuditRowCount} 条 · {sizeKb:F0} KB";
+            if (!_benchmarkRunning && displayVersion == _storageDisplayVersion)
+                SqliteStatsText.Text = $"{stats.JournalMode.ToUpperInvariant()} · 遥测 {stats.TelemetryRowCount} 条 · 审计 {stats.AuditRowCount} 条 · {sizeKb:F0} KB";
 
             var audits = await _auditStore.QueryRecentAuditAsync(5);
             AuditPreviewText.Text = audits.Count == 0
@@ -217,7 +245,8 @@ public sealed partial class SettingsPage : Page, IWorkbenchPage
         catch (Exception error)
         {
             _logger.LogWarning(error, "Could not refresh workbench storage statistics");
-            SqliteStatsText.Text = "存储统计不可用";
+            if (!_benchmarkRunning && displayVersion == _storageDisplayVersion)
+                SqliteStatsText.Text = "存储统计不可用";
         }
     }
 

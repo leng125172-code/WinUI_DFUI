@@ -1,0 +1,86 @@
+using System.Diagnostics;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Automation.Provider;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+using WinUI.DFUI.Demo.Pages;
+using WinUI.DFUI.Diagnostics;
+
+namespace WinUI.DFUI.Demo;
+
+// Compiled only into the explicitly opted-in acceptance build.
+internal static class SettingsRegressionObserver
+{
+    internal static async Task<object> ObserveAsync(string command, MainWindow window, object? current)
+    {
+        if (current is not SettingsPage page) throw new InvalidOperationException("Settings must be the actual displayed route.");
+        var checks = new Dictionary<string, bool>();
+        var samples = new Dictionary<string, object>();
+        var all = Descendants(window.Content).OfType<FrameworkElement>().ToArray();
+        checks["About footer and label are absent"] = !all.Any(x => AutomationProperties.GetAutomationId(x) is "RailAbout" or "RailAboutLabel");
+        T Find<T>(string id) where T : FrameworkElement => all.OfType<T>().Single(x => AutomationProperties.GetAutomationId(x) == id);
+        if (command.StartsWith("settings-colors", StringComparison.Ordinal))
+        {
+            string[] ids = ["AccentYellow", "AccentOrange", "AccentCyan", "AccentGreen", "AccentBlue"];
+            foreach (string id in ids)
+            {
+                var button = Find<Button>(id);
+                button.ApplyTemplate();
+                var border = Descendants(button).OfType<Border>().Single(b => b.Name == "SwatchSurface");
+                var expected = ((SolidColorBrush)button.Background).Color;
+                foreach (string state in new[] { "Normal", "PointerOver", "Pressed" })
+                {
+                    bool transitioned = VisualStateManager.GoToState(button, state, false);
+                    await Task.Delay(30);
+                    checks[id + " " + state + " preserves rendered preset"] = transitioned && border.Background is SolidColorBrush brush && brush.Color == expected;
+                }
+                button.IsEnabled = false;
+                await Task.Delay(30);
+                checks[id + " disabled remains recognizable"] = border.Opacity < 1 && border.Background is SolidColorBrush disabled && disabled.Color == expected;
+                button.IsEnabled = true;
+                VisualStateManager.GoToState(button, "Normal", false);
+                checks[id + " keyboard focus"] = button.Focus(FocusState.Keyboard);
+                samples[id] = expected.ToString();
+            }
+        }
+        else if (command.StartsWith("settings-benchmark", StringComparison.Ordinal))
+        {
+            var button = Find<Button>("SqliteBenchmarkButton");
+            var status = Find<TextBlock>("SqliteStatsText");
+            var intervals = new List<double>();
+            var watch = Stopwatch.StartNew();
+            double last = 0;
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
+            timer.Tick += (_, _) => { double now = watch.Elapsed.TotalMilliseconds; intervals.Add(now - last); last = now; };
+            timer.Start();
+            try
+            {
+                var peer = new ButtonAutomationPeer(button);
+                ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)).Invoke();
+                checks["Actual benchmark button enters running state"] = !button.IsEnabled;
+                while (!button.IsEnabled && watch.Elapsed < TimeSpan.FromSeconds(30)) await Task.Delay(5);
+                checks["Actual benchmark completes with full operation timing"] = button.IsEnabled && status.Text.Contains("ms", StringComparison.Ordinal);
+                samples["buttonResult"] = status.Text;
+                samples["buttonWallMs"] = watch.Elapsed.TotalMilliseconds;
+                // Extend real SQL work (without delays inside it) so the UI heartbeat has observable work to overlap.
+                int pulseStart = intervals.Count;
+                for (int run = 0; run < 3; run++) await DfuiSqliteBenchmark.RunAsync(200_000);
+                checks["UI heartbeat runs during extended actual SQL writes"] = intervals.Count > pulseStart;
+            }
+            finally { timer.Stop(); }
+            samples["heartbeatCount"] = intervals.Count;
+            samples["maxHeartbeatGapMs"] = intervals.Count > 0 ? intervals.Max() : 0;
+            checks["No dispatcher stall above 250 ms during SQL"] = intervals.Count > 0 && intervals.Max() < 250;
+        }
+        else throw new ArgumentException("Unknown settings observation command.", nameof(command));
+        return new { Result = checks.Values.All(x => x) ? "PASS" : "FAIL", ProcessId = Environment.ProcessId, Command = command, Checks = checks, Samples = samples, Theme = page.ActualTheme.ToString() };
+    }
+    private static IEnumerable<DependencyObject> Descendants(DependencyObject root)
+    {
+        yield return root;
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+            foreach (var child in Descendants(VisualTreeHelper.GetChild(root, i))) yield return child;
+    }
+}

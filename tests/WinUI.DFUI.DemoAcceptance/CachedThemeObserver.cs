@@ -34,6 +34,11 @@ internal static class CachedThemeObserver
             {
                 var frame=Descendants(window.Content).OfType<Frame>().Single(f=>AutomationProperties.GetAutomationId(f)=="WorkspaceFrame");
                 var navigation=App.GetService<IDfuiNavigationServiceFactory>().Create(frame);
+                if (command.StartsWith("settings-", StringComparison.Ordinal))
+                {
+                    Write(command, await SettingsRegressionObserver.ObserveAsync(command, window, navigation.CurrentView));
+                    return;
+                }
                 string kind=command.Split('-')[0];bool input=kind=="inputs";
                 var checks=new Dictionary<string,bool>();var colors=new Dictionary<string,object?>();
                 var theme=App.GetService<IDfuiThemeService>();

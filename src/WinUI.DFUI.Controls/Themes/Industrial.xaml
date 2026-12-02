@@ -887,6 +887,51 @@
         </Setter>
     </Style>
 
+    <!-- Preset data colors must retain their identity in every interaction state. -->
+    <SolidColorBrush x:Key="DfPresetSignalYellow" Color="#FFF044" />
+    <SolidColorBrush x:Key="DfPresetSafetyOrange" Color="#FF8A1C" />
+    <SolidColorBrush x:Key="DfPresetProtocolCyan" Color="#00D9F5" />
+    <SolidColorBrush x:Key="DfPresetPrecisionGreen" Color="#22D37A" />
+    <SolidColorBrush x:Key="DfPresetCobaltBlue" Color="#4C8DFF" />
+    <Style x:Key="DfAccentSwatchButton" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="SwatchSurface" Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="SwatchSurface.BorderBrush" Value="{ThemeResource DfInk}" />
+                                        <Setter Target="SwatchSurface.BorderThickness" Value="2" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="SwatchSurface.BorderBrush" Value="{ThemeResource DfInk}" />
+                                        <Setter Target="SwatchSurface.BorderThickness" Value="3" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="SwatchSurface.Opacity" Value="0.45" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Sharp Industrial Outline Button -->
     <Style x:Key="DfPlainButton" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
         <Setter Property="Background" Value="{ThemeResource DfSurface}" />

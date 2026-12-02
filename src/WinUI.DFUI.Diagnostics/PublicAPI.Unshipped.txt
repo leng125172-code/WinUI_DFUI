@@ -1,1 +1,3 @@
 #nullable enable
+WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult.TotalElapsedMilliseconds.get -> double
+WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult.TotalElapsedMilliseconds.init -> void
