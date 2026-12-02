@@ -118,7 +118,19 @@ public partial class App
             """); table.ApplyTemplate(); table.Template = original; table.ApplyTemplate(); await WaitForCondition(() => CellFor("Id") is { IsLoaded: true }, token); Require(table.GetBindingExpression(IndustrialDataTable.SelectedItemProperty) is not null, "Optional template lost selection binding");
         Mark("missing parts remain safe and default templates restore data bindings");
         var explicitRow = Row()!; model.ExplicitColumns = table.Columns; explicitRow.SetBinding(IndustrialTableRow.ColumnsProperty, new Binding { Source = model, Path = new(nameof(TableModel.ExplicitColumns)) });
-        var unloadedGrip = Grip(); root.Children.Remove(table); await WaitForCondition(() => !table.IsLoaded, token); await Task.Delay(100, token); Require(((IRangeValueProvider)FrameworkElementAutomationPeer.CreatePeerForElement(unloadedGrip).GetPattern(PatternInterface.RangeValue)).IsReadOnly, "Unloaded grip still accepts writes"); Require(explicitRow.GetBindingExpression(IndustrialTableRow.ColumnsProperty) is not null && ReferenceEquals(explicitRow.Columns, model.ExplicitColumns), "Unloading cleared a consumer replacement column binding"); id.Width = 310; root.Children.Add(table); await WaitForCondition(() => CellFor("Id") is { IsLoaded: true } cell && cell.ActualWidth == 310, token); before = sorts; InvokeSort(); await WaitForCondition(() => sorts == before + 1, token);
+        var unloadedGrip = Grip(); root.Children.Remove(table); await WaitForCondition(() => !table.IsLoaded, token); await Task.Delay(100, token); Require(((IRangeValueProvider)FrameworkElementAutomationPeer.CreatePeerForElement(unloadedGrip).GetPattern(PatternInterface.RangeValue)).IsReadOnly, "Unloaded grip still accepts writes"); Require(explicitRow.GetBindingExpression(IndustrialTableRow.ColumnsProperty) is not null && ReferenceEquals(explicitRow.Columns, model.ExplicitColumns), "Unloading cleared a consumer replacement column binding"); id.Width = 310; root.Children.Add(table);
+        // Fractional monitor scales round the arranged size to physical pixels.
+        // Keep the model and binding exact; allow at most half a pixel in layout.
+        await WaitForCondition(() => CellFor("Id") is { IsLoaded: true } cell
+            && id.Width == 310 && cell.Width == id.Width && cell.GetBindingExpression(FrameworkElement.WidthProperty) is not null
+            && Math.Abs((cell.ActualWidth - id.Width) * root.XamlRoot.RasterizationScale) <= 0.51, token,
+            () => $"Reloaded table cell loaded={CellFor("Id")?.IsLoaded}, width={CellFor("Id")?.Width}, actual={CellFor("Id")?.ActualWidth}, model={id.Width}, scale={root.XamlRoot.RasterizationScale}");
+        File.WriteAllText(Path.Combine(Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, "table-reload-width.json"),
+            System.Text.Json.JsonSerializer.Serialize(new { RequestedWidth = id.Width, CellWidth = CellFor("Id")!.Width,
+                ActualWidth = CellFor("Id")!.ActualWidth, Scale = root.XamlRoot.RasterizationScale,
+                PhysicalPixelError = Math.Abs((CellFor("Id")!.ActualWidth - id.Width) * root.XamlRoot.RasterizationScale),
+                HasWidthBinding = CellFor("Id")!.GetBindingExpression(FrameworkElement.WidthProperty) is not null }));
+        before = sorts; InvokeSort(); await WaitForCondition(() => sorts == before + 1, token);
         Mark("unload releases interactions and reload reconciles one header subscription and latest widths");
         foreach (var mode in new[] { DfuiThemeMode.Dark, DfuiThemeMode.Light })
         {
