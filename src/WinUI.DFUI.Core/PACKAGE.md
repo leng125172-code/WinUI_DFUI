@@ -301,3 +301,6 @@ await session.ReadAsync();
 No real PLC/network adapter or persistent parameter journal is implied by this contract. A local config save, audit enqueue and device application confirmation are different events.
 
 An adapter task completing is not itself a device queue barrier. Reconciliation reads MUST fence previously submitted operations (for example via authoritative operation-status/sequence confirmation); if this cannot be established, ReadAsync must fail and leave the session unconfirmed. A plain current-value read racing a remote queue is insufficient. Policy/actor delegates should be pure local-state accessors. Same-revision values and semantic schema are immutable; Applied must retain submitted field kinds/units, otherwise the client treats the confirmation as unconfirmed.
+
+
+窗口布局开发候选提供 `LaunchWindowAsync<TWindow>()`、按稳定 Key 的副窗恢复及关闭排空，复用配置原子更新并保持原同步启动行为。接入和验证范围见仓库 `docs/WINDOW_PLACEMENT.md`；窗口快捷键与阶段 A 完整门禁仍在开发中，API 尚未转正。
