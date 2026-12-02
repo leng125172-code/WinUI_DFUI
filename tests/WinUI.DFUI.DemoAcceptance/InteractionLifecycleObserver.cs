@@ -16,6 +16,7 @@ internal static class InteractionLifecycleObserver
         if (navigation.CurrentView is not InteractionGalleryPage original)
             throw new InvalidOperationException("The interaction page must be displayed.");
         var scopeField = typeof(InteractionGalleryPage).GetField("_page", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        var operation = original.AcceptancePendingAction ?? throw new InvalidOperationException("A real page action must be running.");
         var oldScope = (CancellationTokenSource)scopeField.GetValue(original)!;
         var oldToken = oldScope.Token; // Capture before OnNavigatedFrom disposes the source.
         var outcome = Descendants(original).OfType<TextBox>().Single(x => AutomationProperties.GetAutomationId(x) == "InteractionOutcome");
@@ -31,6 +32,8 @@ internal static class InteractionLifecycleObserver
         checks["return creates an independent active cancellation scope"] = !ReferenceEquals(oldScope, newScope) && !newScope.IsCancellationRequested;
         var deadline = DateTime.UtcNow.AddSeconds(5);
         while (BusyOpen(window) && DateTime.UtcNow < deadline) await Task.Delay(20);
+        await operation.WaitAsync(TimeSpan.FromSeconds(5));
+        checks["old page action has actually completed"] = operation.IsCompletedSuccessfully;
         checks["old modal finishes closing after page cancellation"] = !BusyOpen(window);
         checks["late cancellation does not overwrite the new page outcome"] = outcome.Text == previousOutcome;
         checks["new page actions are enabled after old work finishes"] = Descendants(original).OfType<Button>()

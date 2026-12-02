@@ -30,7 +30,24 @@ public sealed partial class InteractionGalleryPage : Page, IWorkbenchPage, IDfui
     }
     private void OnBack(object sender, RoutedEventArgs args) => _navigation?.GoBack();
     private static string Status(DfuiDialogStatus status) => DemoText.Get("Interaction" + status);
+#if DFUI_DEMO_ACCEPTANCE
+    internal Task? AcceptancePendingAction { get; private set; }
+#endif
     private async void OnAction(object sender, RoutedEventArgs args)
+    {
+        var operation = RunActionAsync(sender);
+#if DFUI_DEMO_ACCEPTANCE
+        AcceptancePendingAction = operation;
+#endif
+        try { await operation; }
+        finally
+        {
+#if DFUI_DEMO_ACCEPTANCE
+            if (ReferenceEquals(AcceptancePendingAction, operation)) AcceptancePendingAction = null;
+#endif
+        }
+    }
+    private async Task RunActionAsync(object sender)
     {
         var page = _page;
         if (page is null || page.IsCancellationRequested || _working) return;
