@@ -82,6 +82,18 @@ public partial class App
             dialog.Hide();
             Require((await following).Status == DfuiDialogStatus.Dismissed, "Canceled dialog did not release its queue after native close");
             checks.Add("active cancellation waits for native dismissal then opens the next request");
+
+            using var backgroundCancel = CancellationTokenSource.CreateLinkedTokenSource(token);
+            var background = context.ShowAsync(new() { Title = "Service background cancel" }, backgroundCancel.Token);
+            await Visible("Service background cancel");
+            var afterBackground = context.ShowAsync(new() { Title = "Service after background cancel" }, stop.Token);
+            await Task.Run(backgroundCancel.Cancel, token);
+            try { await background; throw new InvalidOperationException("Expected background cancellation"); }
+            catch (OperationCanceledException) when (backgroundCancel.IsCancellationRequested) { }
+            dialog = await Visible("Service after background cancel");
+            dialog.Hide();
+            Require((await afterBackground).Status == DfuiDialogStatus.Dismissed, "Background cancellation blocked the following dialog");
+            checks.Add("background cancellation dispatches native dismissal without a WinRT delegate cast or callback exception");
         }
         finally { stop.Cancel(); }
     }

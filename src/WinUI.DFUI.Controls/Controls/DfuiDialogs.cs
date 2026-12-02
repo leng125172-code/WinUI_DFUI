@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -27,13 +28,13 @@ public static class DfuiDialogs
     }
 }
 
-internal sealed class DialogWindowContribution(IDfuiDialogService dialogs) : IDfuiWindowContribution
+internal sealed class DialogWindowContribution(IDfuiDialogService dialogs, ILogger<DialogWindowContribution> logger) : IDfuiWindowContribution
 {
     public void Attach(Window window, FrameworkElement root)
     {
         var dispatcher = new DfuiDispatcher();
         dispatcher.Attach(window.DispatcherQueue);
-        var context = dialogs.AttachWindow(Guid.NewGuid().ToString("N"), dispatcher, new NativeDialogPresenter(root));
+        var context = dialogs.AttachWindow(Guid.NewGuid().ToString("N"), dispatcher, new NativeDialogPresenter(root, dispatcher, logger));
         root.SetValue(DfuiDialogs.ContextProperty, context);
     }
 
@@ -45,7 +46,7 @@ internal sealed class DialogWindowContribution(IDfuiDialogService dialogs) : IDf
     }
 }
 
-internal sealed class NativeDialogPresenter(FrameworkElement root) : IDfuiDialogPresenter
+internal sealed class NativeDialogPresenter(FrameworkElement root, IDfuiDispatcher dispatcher, ILogger logger) : IDfuiDialogPresenter
 {
     public async Task<DfuiDialogResult> ShowAsync(DfuiDialogRequest request, CancellationToken cancellationToken)
     {
@@ -109,7 +110,7 @@ internal sealed class NativeDialogPresenter(FrameworkElement root) : IDfuiDialog
         {
             var shown = dialog.ShowAsync();
             // Cancellation dismisses on the owning dispatcher, then awaits native Closed.
-            using var registration = cancellationToken.Register(() => root.DispatcherQueue.TryEnqueue(dialog.Hide));
+            using var registration = cancellationToken.Register(() => Dismiss(dialog));
             var result = await shown.AsTask().ConfigureAwait(true);
             cancellationToken.ThrowIfCancellationRequested();
             return result == ContentDialogResult.Primary
@@ -117,6 +118,25 @@ internal sealed class NativeDialogPresenter(FrameworkElement root) : IDfuiDialog
                 : new(DfuiDialogStatus.Dismissed);
         }
         finally { root.ActualThemeChanged -= UpdateTheme; }
+    }
+
+    private void Dismiss(ContentDialog dialog)
+    {
+        try
+        {
+            // Use the host bridge and a managed closure. Passing a WinRT instance method
+            // directly as DispatcherQueueHandler can attempt to unwrap it as a COM delegate.
+            var pending = dispatcher.EnqueueAsync(() => dialog.Hide());
+            _ = pending.ContinueWith(task => logger.LogWarning(task.Exception, "The window dialog could not be dismissed"),
+                CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
+                TaskScheduler.Default);
+        }
+        catch (Exception error)
+        {
+            // Cancellation callbacks must not throw through CancellationTokenSource.Cancel
+            // and prevent other window-owned operations from receiving shutdown.
+            logger.LogWarning(error, "The window dispatcher is unavailable while dismissing a dialog");
+        }
     }
 
     private void ApplyStyle(FrameworkElement element, string key)
