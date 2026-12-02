@@ -50,7 +50,15 @@ public partial class App
         root.Children.Add(status);root.Children.Add(trend);root.Children.Add(editor);root.Children.Add(disabled);root.Children.Add(selectors);
         root.Children.Add(notice);root.Children.Add(cached);
         var scroll=new ScrollViewer{Content=root,Padding=new Thickness(20)};
-        var window=new Window{Title="DFUI Live System Theme",Content=scroll};
+        var frame=(Grid)Microsoft.UI.Xaml.Markup.XamlReader.Load("""
+            <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="{ThemeResource DfCanvas}">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                <TitleBar x:Name="LiveTitleBar" Title="DFUI Live System Theme"/>
+            </Grid>
+            """);
+        Grid.SetRow(scroll,1);frame.Children.Add(scroll);
+        var window=new Window{Title="DFUI Live System Theme",Content=frame,ExtendsContentIntoTitleBar=true};
+        window.SetTitleBar((TitleBar)frame.FindName("LiveTitleBar"));
         var phases=new List<object>();var allFailures=new List<string>();
         var timer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(80)};
         string last="";bool busy=false;Guid identity=Guid.NewGuid();int actualThemeEvents=0,preferenceEvents=0,baselinePreferenceEvents=0;
@@ -149,7 +157,7 @@ public partial class App
                 ["systemHighlightText"]=ui.UIElementColor(UIElementType.HighlightText).ToString(),
                 ["systemWindow"]=ui.UIElementColor(UIElementType.Window).ToString(),
                 ["systemWindowText"]=ui.UIElementColor(UIElementType.WindowText).ToString(),
-                ["actualTheme"]=root.ActualTheme.ToString(),["requestedTheme"]=scroll.RequestedTheme.ToString()
+                ["actualTheme"]=root.ActualTheme.ToString(),["requestedTheme"]=frame.RequestedTheme.ToString()
             };
         }
         void Capture(string phase,Dictionary<string,object?> before)
@@ -161,7 +169,7 @@ public partial class App
                 &&DfuiThemeResources.GetBrush(owner,key)is SolidColorBrush expected&&actual.Color==expected.Color&&actual.Opacity==expected.Opacity;
             Check("actual system contrast matches external phase",high==(phase is "night" or "desert"
                 ||phase=="baseline"&&Environment.GetEnvironmentVariable("DFUI_SMOKE_LIVE_START_HC")=="true"));
-            Check("application theme remains explicitly dark",theme.CurrentMode==DfuiThemeMode.Dark&&scroll.RequestedTheme==ElementTheme.Dark);
+            Check("application theme remains explicitly dark",theme.CurrentMode==DfuiThemeMode.Dark&&frame.RequestedTheme==ElementTheme.Dark);
             Check("OS changes do not emit application preference events",preferenceEvents==baselinePreferenceEvents);
             Check("loaded editor binding and value retained",ReferenceEquals(originalBinding,editor.GetBindingExpression(TextBox.TextProperty))&&editor.Text==model.Text);
             Check("cached editor binding and value retained",ReferenceEquals(originalCachedBinding,cachedEditor.GetBindingExpression(TextBox.TextProperty))&&cachedEditor.Text==model.Text&&cached.IsLoaded);
