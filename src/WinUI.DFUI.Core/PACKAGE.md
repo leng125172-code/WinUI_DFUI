@@ -4,6 +4,10 @@
 
 `ShowAsync` 支持确认、文本和数值请求；同窗口按 FIFO 等待前一弹窗实际关闭，不同窗口独立。排队容量默认 32，满时明确返回 `QueueFull`，没有丢弃旧请求。调用方取消使用标准取消异常；窗口关闭返回 `WindowClosed`，解除排队取消监听并清除窗口 presenter / dispatcher 引用。自定义 presenter 须在所属 dispatcher 上响应取消，关闭原生弹窗后再完成任务。所有原生模态弹窗应走同一队列；业务自行直接 `ContentDialog.ShowAsync` 无法纳入这项串行保证。
 
+`PickAsync` 使用 `DfuiFilePickerRequest` 描述 OpenFile、SaveFile 或 Folder，请求的扩展名集合在入队时复制。SaveFile 必须提供实际扩展名，例如 `[".json"]`。返回的 `Paths` 为只读快照；原生取消为 `Dismissed`，窗口关闭为 `WindowClosed`。Controls 自动初始化所属窗口 HWND，业务代码使用 `DfuiDialogs.FindWindowContext(page)` 获取上下文。
+
+`RunBusyAsync` 与确认框、选择器共用一条队列。工作委托在后台线程运行，必须响应传入的取消令牌；成功、失败和取消都等待任务结束及原生遮罩关闭。用户取消返回 `Dismissed`，调用方取消抛取消异常。窗口关闭会取消工作，并完成所有排队请求。自定义 presenter 可选择实现 `IDfuiInteractionPresenter`；旧的仅确认框 presenter 继续支持 `ShowAsync`，其他操作明确抛 `NotSupportedException`。呈现失败会取消已启动的工作并等待退出，再传播错误；单个窗口的取消回调故障会被记录，并继续释放其他窗口。
+
 在 WinUI 3 应用中使用 .NET Generic Host，管理窗口生命周期、UI 调度、启动及运行期任务、跨页面通信、鉴权、JSON 偏好和主题模式。
 
 ```csharp
