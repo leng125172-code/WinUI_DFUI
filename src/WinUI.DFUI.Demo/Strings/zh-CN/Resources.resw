@@ -51,4 +51,5 @@
 <data name="ReAuthUnavailable" xml:space="preserve"><value>暂时无法复核</value></data>
 <data name="ReAuthAuditFailed" xml:space="preserve"><value>审计未确认，操作已阻止</value></data>
 <data name="ReAuthLockedOut" xml:space="preserve"><value>复核验证暂时锁定</value></data>
+  <data name="InteractionShortcutDescription.Text" xml:space="preserve"><value>Ctrl+F8 打开危险操作确认。仅在本页可用；编辑文本、弹窗打开或操作执行中时不会触发。</value></data>
 </root>

@@ -40,4 +40,8 @@ Core 范围支持跨线程注销。页面辅助范围先清理 Core 注册，再
 - 覆盖范围冲突与重建、执行资格、谓词重入、异步忙碌、调用/范围取消、排队后换页、原子注销、停机及委托回收。弹窗测试覆盖取消至实际呈现关闭期间的暂停，以及呈现失败后的恢复。
 - 首轮测试编译中 WinRT/WinUI 的 Dispatcher 同名引用已修正为明确别名；原失败日志保留。
 
-待完成：真实 NuGet 消费者的窗口输入路由、文本编辑/TabView/模态组合键、页面离开与回访、多个真实窗口、Demo 集成、双架构 CI，以及阶段 A 的完整系统主题和 DPI 矩阵。PublicAPI 仍保留在 Unshipped。
+- 产品提交 `65f1ded` 的完整 CI [46908061199](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/46908061199) 全绿：Windows x64 与原生 ARM64 各 **342/342**，实际 TRX 无失败、无跳过。
+- 同一次 CI 产出的真实 NuGet 包在 Win11 x64 通过六组实际键盘检查：窗口执行资格、编辑器保护/显式允许、缓存页面切换、原有 TabView 快捷键、框架模态暂停至关闭、多窗口隔离与释放。
+- 现有 Demo 交互页通过 Ctrl+F8 打开原有危险确认框；真实输入、编辑器保护、离开/返回与正常关闭均已验收。新增说明使用中英文 RESW，没有新增控件或独立页面。
+
+详见 [`COMMERCIAL_SHORTCUTS_ACCEPTANCE.md`](COMMERCIAL_SHORTCUTS_ACCEPTANCE.md)。本次桌面为 100% 缩放、高对比度关闭；阶段 A 的完整系统主题和 DPI 矩阵仍待完成。Demo/消费者集成提交的双架构 CI 需另外记录，不能把产品提交的 CI 当作新增消费者源码的 CI。PublicAPI 仍保留在 Unshipped。

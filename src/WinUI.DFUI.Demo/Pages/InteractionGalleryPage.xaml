@@ -7,10 +7,11 @@
             <controls:IndustrialSectionHeader x:Uid="InteractionHeader" Code="INTERACTIONS" TitleAutomationId="InteractionGalleryTitle" />
             <Button x:Uid="InteractionBack" x:Name="BackButton" Click="OnBack" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Left" AutomationProperties.AutomationId="InteractionGalleryBack" />
             <TextBlock x:Uid="InteractionDescription" TextWrapping="Wrap" Style="{StaticResource DfBody}" />
+            <TextBlock x:Uid="InteractionShortcutDescription" TextWrapping="Wrap" Style="{StaticResource DfBody}" AutomationProperties.AutomationId="InteractionShortcutDescription" />
             <Grid x:Name="Actions" ColumnSpacing="12" RowSpacing="10" MaxWidth="620" HorizontalAlignment="Stretch">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                <Button Grid.Row="0" Grid.Column="0" x:Uid="InteractionConfirm" Tag="confirm" Click="OnAction" HorizontalAlignment="Stretch" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="InteractionConfirm" />
+                <Button Grid.Row="0" Grid.Column="0" x:Name="ConfirmButton" x:Uid="InteractionConfirm" Tag="confirm" Click="OnAction" HorizontalAlignment="Stretch" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="InteractionConfirm" />
                 <Button Grid.Row="0" Grid.Column="1" x:Uid="InteractionText" Tag="text" Click="OnAction" HorizontalAlignment="Stretch" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="InteractionText" />
                 <Button Grid.Row="1" Grid.Column="0" x:Uid="InteractionNumber" Tag="number" Click="OnAction" HorizontalAlignment="Stretch" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="InteractionNumber" />
                 <Button Grid.Row="1" Grid.Column="1" x:Uid="InteractionOpen" Tag="open" Click="OnAction" HorizontalAlignment="Stretch" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="InteractionOpen" />

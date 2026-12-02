@@ -51,4 +51,5 @@
 <data name="ReAuthUnavailable" xml:space="preserve"><value>Review unavailable</value></data>
 <data name="ReAuthAuditFailed" xml:space="preserve"><value>Audit could not be confirmed; action blocked</value></data>
 <data name="ReAuthLockedOut" xml:space="preserve"><value>Reviewer verification temporarily paused</value></data>
+  <data name="InteractionShortcutDescription.Text" xml:space="preserve"><value>Ctrl+F8 opens the dangerous-action confirmation on this page. Text editing, open dialogs and running actions keep their own input.</value></data>
 </root>

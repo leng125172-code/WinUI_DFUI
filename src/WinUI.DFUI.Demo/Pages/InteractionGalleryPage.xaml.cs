@@ -5,6 +5,8 @@ using WinUI.DFUI.Demo.Localization;
 using WinUI.DFUI.Dialogs;
 using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Security;
+using WinUI.DFUI.Shortcuts;
+using Windows.System;
 
 namespace WinUI.DFUI.Demo.Pages;
 
@@ -13,12 +15,23 @@ public sealed partial class InteractionGalleryPage : Page, IWorkbenchPage, IDfui
     private IDfuiNavigationService? _navigation;
     private CancellationTokenSource? _page;
     private bool _working;
+    private IDfuiShortcutScope? _shortcuts;
     private void SetWorking(bool working)
     {
         _working = working;
         foreach (var button in Actions.Children.OfType<Button>()) button.IsEnabled = !working;
     }
-    public InteractionGalleryPage() { InitializeComponent(); Outcome.Text = DemoText.Get("InteractionReady"); }
+    public InteractionGalleryPage()
+    {
+        InitializeComponent(); Outcome.Text = DemoText.Get("InteractionReady");
+        Loaded += (_, _) =>
+        {
+            _shortcuts?.Dispose(); _shortcuts = DfuiShortcuts.CreatePageScope(this);
+            _shortcuts.Register(new(VirtualKey.F8, VirtualKeyModifiers.Control), _ => RunActionAsync(ConfirmButton),
+                () => !_working && _page is { IsCancellationRequested: false });
+        };
+        Unloaded += (_, _) => { _shortcuts?.Dispose(); _shortcuts = null; };
+    }
     public void SetViewportWidth(double width) => GalleryWrap.Padding = IWorkbenchPage.PaddingFor(width);
     public void OnNavigatedTo(DfuiNavigationContext context)
     {
@@ -27,6 +40,7 @@ public sealed partial class InteractionGalleryPage : Page, IWorkbenchPage, IDfui
     }
     public void OnNavigatedFrom(DfuiNavigationContext context)
     {
+        _shortcuts?.Dispose(); _shortcuts = null;
         _navigation = null; var previous = _page; _page = null; previous?.Cancel(); previous?.Dispose();
     }
     private void OnBack(object sender, RoutedEventArgs args) => _navigation?.GoBack();

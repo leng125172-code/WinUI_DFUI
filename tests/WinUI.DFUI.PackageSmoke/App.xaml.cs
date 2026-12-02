@@ -63,6 +63,11 @@ public partial class App : Application
 #endif
 #if SMOKE_CONTROLS
         builder.Services.AddDfuiControls().AddDfuiControls();
+        if (Environment.GetEnvironmentVariable("DFUI_SMOKE_SHORTCUTS") == "true")
+        {
+            builder.Services.AddDfuiPage<ShortcutPageA, ShortcutProbeViewModel>("ShortcutA", ServiceLifetime.Singleton);
+            builder.Services.AddDfuiPage<ShortcutPageB, ShortcutProbeViewModel>("ShortcutB", ServiceLifetime.Singleton);
+        }
         builder.Services.AddSingleton<SmokeReviewAudit>();
         builder.Services.AddSingleton<IDfuiReAuthAuditSink>(provider => provider.GetRequiredService<SmokeReviewAudit>());
         if (Environment.GetEnvironmentVariable("DFUI_SMOKE_CAPABILITIES") == "true")
@@ -87,6 +92,7 @@ public partial class App : Application
                 return;
             }
 #if SMOKE_CONTROLS
+            if (Environment.GetEnvironmentVariable("DFUI_SMOKE_SHORTCUTS") == "true") { LaunchShortcuts(report); return; }
             if (Environment.GetEnvironmentVariable("DFUI_SMOKE_LIVE_SYSTEM_THEME") == "true"
                 || Environment.GetEnvironmentVariable("DFUI_SMOKE_LIVE_DPI") == "true") { LaunchLiveSystemTheme(report); return; }
             if (Environment.GetEnvironmentVariable("DFUI_SMOKE_TAB_SHORTCUTS") == "true") { LaunchTabShortcuts(report); return; }
