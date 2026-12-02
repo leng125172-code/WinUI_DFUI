@@ -592,3 +592,38 @@ static WinUI.DFUI.Security.DfuiReAuthResult.operator !=(WinUI.DFUI.Security.Dfui
 static WinUI.DFUI.Security.DfuiReAuthResult.operator ==(WinUI.DFUI.Security.DfuiReAuthResult? left, WinUI.DFUI.Security.DfuiReAuthResult? right) -> bool
 WinUI.DFUI.Security.DfuiReAuthOptions.AuditTimeout.get -> System.TimeSpan
 WinUI.DFUI.Security.DfuiReAuthOptions.AuditTimeout.set -> void
+WinUI.DFUI.Hosting.DfuiWindowBounds
+WinUI.DFUI.Hosting.DfuiWindowBounds.Deconstruct(out int X, out int Y, out int Width, out int Height) -> void
+WinUI.DFUI.Hosting.DfuiWindowBounds.DfuiWindowBounds() -> void
+WinUI.DFUI.Hosting.DfuiWindowBounds.DfuiWindowBounds(int X, int Y, int Width, int Height) -> void
+WinUI.DFUI.Hosting.DfuiWindowBounds.Equals(WinUI.DFUI.Hosting.DfuiWindowBounds other) -> bool
+WinUI.DFUI.Hosting.DfuiWindowBounds.Height.get -> int
+WinUI.DFUI.Hosting.DfuiWindowBounds.Height.init -> void
+WinUI.DFUI.Hosting.DfuiWindowBounds.IsValid.get -> bool
+WinUI.DFUI.Hosting.DfuiWindowBounds.Width.get -> int
+WinUI.DFUI.Hosting.DfuiWindowBounds.Width.init -> void
+WinUI.DFUI.Hosting.DfuiWindowBounds.X.get -> int
+WinUI.DFUI.Hosting.DfuiWindowBounds.X.init -> void
+WinUI.DFUI.Hosting.DfuiWindowBounds.Y.get -> int
+WinUI.DFUI.Hosting.DfuiWindowBounds.Y.init -> void
+WinUI.DFUI.Hosting.DfuiWindowPlacement
+WinUI.DFUI.Hosting.DfuiWindowPlacement.<Clone>$() -> WinUI.DFUI.Hosting.DfuiWindowPlacement!
+WinUI.DFUI.Hosting.DfuiWindowPlacement.Deconstruct(out WinUI.DFUI.Hosting.DfuiWindowBounds NormalBounds, out bool IsMaximized) -> void
+WinUI.DFUI.Hosting.DfuiWindowPlacement.DfuiWindowPlacement(WinUI.DFUI.Hosting.DfuiWindowBounds NormalBounds, bool IsMaximized) -> void
+WinUI.DFUI.Hosting.DfuiWindowPlacement.Equals(WinUI.DFUI.Hosting.DfuiWindowPlacement? other) -> bool
+WinUI.DFUI.Hosting.DfuiWindowPlacement.IsMaximized.get -> bool
+WinUI.DFUI.Hosting.DfuiWindowPlacement.IsMaximized.init -> void
+WinUI.DFUI.Hosting.DfuiWindowPlacement.NormalBounds.get -> WinUI.DFUI.Hosting.DfuiWindowBounds
+WinUI.DFUI.Hosting.DfuiWindowPlacement.NormalBounds.init -> void
+WinUI.DFUI.Hosting.DfuiWindowPlacementGeometry
+override WinUI.DFUI.Hosting.DfuiWindowBounds.GetHashCode() -> int
+override WinUI.DFUI.Hosting.DfuiWindowPlacement.Equals(object? obj) -> bool
+override WinUI.DFUI.Hosting.DfuiWindowPlacement.GetHashCode() -> int
+override WinUI.DFUI.Hosting.DfuiWindowPlacement.ToString() -> string!
+static WinUI.DFUI.Hosting.DfuiWindowBounds.operator !=(WinUI.DFUI.Hosting.DfuiWindowBounds left, WinUI.DFUI.Hosting.DfuiWindowBounds right) -> bool
+static WinUI.DFUI.Hosting.DfuiWindowBounds.operator ==(WinUI.DFUI.Hosting.DfuiWindowBounds left, WinUI.DFUI.Hosting.DfuiWindowBounds right) -> bool
+static WinUI.DFUI.Hosting.DfuiWindowPlacement.operator !=(WinUI.DFUI.Hosting.DfuiWindowPlacement? left, WinUI.DFUI.Hosting.DfuiWindowPlacement? right) -> bool
+static WinUI.DFUI.Hosting.DfuiWindowPlacement.operator ==(WinUI.DFUI.Hosting.DfuiWindowPlacement? left, WinUI.DFUI.Hosting.DfuiWindowPlacement? right) -> bool
+static WinUI.DFUI.Hosting.DfuiWindowPlacementGeometry.Clamp(WinUI.DFUI.Hosting.DfuiWindowPlacement! placement, System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Hosting.DfuiWindowBounds>! workAreas) -> WinUI.DFUI.Hosting.DfuiWindowPlacement!
+~override WinUI.DFUI.Hosting.DfuiWindowBounds.Equals(object obj) -> bool
+~override WinUI.DFUI.Hosting.DfuiWindowBounds.ToString() -> string
