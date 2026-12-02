@@ -133,12 +133,22 @@ internal sealed class DfuiThemeService : IDfuiThemeService, IDisposable
     {
         lock (_systemObservationGate)
         {
-            if (_systemAccessibility is not null || Volatile.Read(ref _disposed) != 0)
+            if (_systemColors is not null || Volatile.Read(ref _disposed) != 0)
                 return;
-            _systemAccessibility = new AccessibilitySettings();
             _systemColors = new UISettings();
-            _systemAccessibility.HighContrastChanged += OnHighContrastChanged;
             _systemColors.ColorValuesChanged += OnSystemColorsChanged;
+            try
+            {
+                var accessibility = new AccessibilitySettings();
+                accessibility.HighContrastChanged += OnHighContrastChanged;
+                _systemAccessibility = accessibility;
+            }
+            catch (System.Runtime.InteropServices.COMException error) when ((uint)error.HResult == 0x80070490)
+            {
+                // This event requires a CoreWindow on some desktop runtimes.
+                // ColorValuesChanged remains the supported Win32 palette source.
+                System.Diagnostics.Trace.TraceInformation("HighContrastChanged is unavailable; observing desktop system colors.");
+            }
         }
     }
 
@@ -207,6 +217,7 @@ internal sealed class DfuiThemeService : IDfuiThemeService, IDisposable
         }
 
         UpdateWindowCaptionColors(window, targetRoot);
+        ObserveSystemColors();
     }
 
     public void DetachWindow(Window window, FrameworkElement? root = null)
@@ -278,7 +289,7 @@ internal sealed class DfuiThemeService : IDfuiThemeService, IDisposable
 
     private void OnRootActualThemeChanged(FrameworkElement sender, object args)
     {
-        if (_refreshingPalette || _settingTheme)
+        if (Volatile.Read(ref _disposed) != 0 || _refreshingPalette || _settingTheme)
             return;
         _actualTheme = sender.ActualTheme;
         PruneAndVisit(_windows, window => UpdateWindowCaptionColors(window, GetWindowRoot(window)));

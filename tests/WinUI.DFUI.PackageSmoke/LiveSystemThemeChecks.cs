@@ -39,6 +39,7 @@ public partial class App
         var toggle=new ToggleSwitch{Style=(Style)Resources["DfToggleSwitch"],IsOn=true};
         var slider=new Slider{Style=(Style)Resources["DfSlider"],Value=60,MinWidth=220};
         var selectors=new StackPanel{Orientation=Orientation.Horizontal,Spacing=24};
+        CheckBox? bornCheck=null;ToggleSwitch? bornToggle=null;Slider? bornSlider=null;
         selectors.Children.Add(check);selectors.Children.Add(toggle);selectors.Children.Add(slider);
         var cached=new StackPanel{Spacing=6};cached.Children.Add(cachedEditor);cached.Children.Add(cachedNotice);
         using var temporary=new ServiceCollection().AddDfuiTrends(o=>o.Definitions.Add(new("live","Live curve","s"))).BuildServiceProvider();
@@ -46,13 +47,13 @@ public partial class App
         for(int i=0;i<5;i++)store.Write("live",start.AddSeconds(i),i);
         var snapshot=store.Read("live",start.AddSeconds(-1),start.AddSeconds(5));
         var trend=new IndustrialTrendView{Height=260,Snapshot=snapshot};
-        root.Children.Add(status);root.Children.Add(editor);root.Children.Add(disabled);root.Children.Add(selectors);
-        root.Children.Add(notice);root.Children.Add(cached);root.Children.Add(trend);
+        root.Children.Add(status);root.Children.Add(trend);root.Children.Add(editor);root.Children.Add(disabled);root.Children.Add(selectors);
+        root.Children.Add(notice);root.Children.Add(cached);
         var scroll=new ScrollViewer{Content=root,Padding=new Thickness(20)};
         var window=new Window{Title="DFUI Live System Theme",Content=scroll};
         var phases=new List<object>();var allFailures=new List<string>();
         var timer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(80)};
-        string last="";bool busy=false;Guid identity=Guid.NewGuid();int actualThemeEvents=0,preferenceEvents=0;
+        string last="";bool busy=false;Guid identity=Guid.NewGuid();int actualThemeEvents=0,preferenceEvents=0,baselinePreferenceEvents=0;
         root.ActualThemeChanged+=(_,_)=>actualThemeEvents++;
         var theme=_lifecycle.GetRequiredService<IDfuiThemeService>();
         EventHandler<ElementTheme> themePreference=(_,_)=>preferenceEvents++;
@@ -76,8 +77,18 @@ public partial class App
                 else
                 {
                     await Task.Delay(500);
+                    if(command=="night")
+                    {
+                        bornCheck=new CheckBox{Style=(Style)Resources["DfCheckBox"],Content="Created during HC",IsChecked=true};
+                        bornToggle=new ToggleSwitch{Style=(Style)Resources["DfToggleSwitch"],IsOn=true};
+                        bornSlider=new Slider{Style=(Style)Resources["DfSlider"],Value=60,MinWidth=220};
+                        var added=new StackPanel{Orientation=Orientation.Horizontal,Spacing=24};
+                        added.Children.Add(bornCheck);added.Children.Add(bornToggle);added.Children.Add(bornSlider);root.Children.Add(added);
+                        await WaitForCondition(()=>bornCheck.IsLoaded&&bornToggle.IsLoaded&&bornSlider.IsLoaded,CancellationToken.None);
+                        await Task.Delay(200);
+                    }
                     var before=ReadColors();
-                    root.Children.Insert(root.Children.IndexOf(trend),cached);
+                    root.Children.Add(cached);
                     await WaitForCondition(()=>cached.IsLoaded,CancellationToken.None);
                     await Task.Delay(300);
                     Capture(command,before);
@@ -128,8 +139,12 @@ public partial class App
                 ["checkFill"]=Describe(Part<Rectangle>(check,"NormalRectangle")?.Fill),
                 ["toggleFill"]=Describe(Part<Rectangle>(toggle,"SwitchKnobBounds")?.Fill),
                 ["sliderFill"]=Describe(Part<Rectangle>(slider,"HorizontalDecreaseRect")?.Fill),
+                ["bornCheckFill"]=bornCheck is null?null:Describe(Part<Rectangle>(bornCheck,"NormalRectangle")?.Fill),
+                ["bornToggleFill"]=bornToggle is null?null:Describe(Part<Rectangle>(bornToggle,"SwitchKnobBounds")?.Fill),
+                ["bornSliderFill"]=bornSlider is null?null:Describe(Part<Rectangle>(bornSlider,"HorizontalDecreaseRect")?.Fill),
                 ["disabledInk"]=Describe(disabled.Foreground),["disabledSurface"]=Describe(disabled.Background),
                 ["plot"]=Describe(trend.PlotBrush),["surface"]=Describe(trend.Background),
+                ["plotLayout"]=new{Samples=trend.DataPoints.Count,Width=Part<Canvas>(trend,"PART_Plot")?.ActualWidth,Height=Part<Canvas>(trend,"PART_Plot")?.ActualHeight,Lines=Descendants(trend).OfType<Polyline>().Count()},
                 ["systemHighlight"]=ui.UIElementColor(UIElementType.Highlight).ToString(),
                 ["systemHighlightText"]=ui.UIElementColor(UIElementType.HighlightText).ToString(),
                 ["systemWindow"]=ui.UIElementColor(UIElementType.Window).ToString(),
@@ -139,13 +154,14 @@ public partial class App
         }
         void Capture(string phase,Dictionary<string,object?> before)
         {
+            if(phase=="baseline")baselinePreferenceEvents=preferenceEvents;
             var checks=new Dictionary<string,bool>();var accessibility=new AccessibilitySettings();bool high=accessibility.HighContrast;
             void Check(string name,bool passed){checks[name]=passed;if(!passed)allFailures.Add(phase+": "+name);}
             bool Matches(Brush? brush,FrameworkElement owner,string key)=>brush is SolidColorBrush actual
                 &&DfuiThemeResources.GetBrush(owner,key)is SolidColorBrush expected&&actual.Color==expected.Color&&actual.Opacity==expected.Opacity;
             Check("actual system contrast matches external phase",high==(phase is "night" or "desert"));
             Check("application theme remains explicitly dark",theme.CurrentMode==DfuiThemeMode.Dark&&scroll.RequestedTheme==ElementTheme.Dark);
-            Check("OS changes do not emit application preference events",preferenceEvents==0);
+            Check("OS changes do not emit application preference events",preferenceEvents==baselinePreferenceEvents);
             Check("loaded editor binding and value retained",ReferenceEquals(originalBinding,editor.GetBindingExpression(TextBox.TextProperty))&&editor.Text==model.Text);
             Check("cached editor binding and value retained",ReferenceEquals(originalCachedBinding,cachedEditor.GetBindingExpression(TextBox.TextProperty))&&cachedEditor.Text==model.Text&&cached.IsLoaded);
             Check("loaded editor follows current ink",Matches(editor.Foreground,editor,"DfInk"));
@@ -165,6 +181,9 @@ public partial class App
             Check("checked native fill follows current role",SelectionFill(Part<Rectangle>(check,"NormalRectangle")?.Fill));
             Check("toggled native fill follows current role",SelectionFill(Part<Rectangle>(toggle,"SwitchKnobBounds")?.Fill));
             Check("slider native fill follows current role",SelectionFill(Part<Rectangle>(slider,"HorizontalDecreaseRect")?.Fill));
+            if(bornCheck is not null)
+                Check("controls created during HC follow current role after every transition",
+                    SelectionFill(Part<Rectangle>(bornCheck,"NormalRectangle")?.Fill)&&SelectionFill(Part<Rectangle>(bornToggle!,"SwitchKnobBounds")?.Fill)&&SelectionFill(Part<Rectangle>(bornSlider!,"HorizontalDecreaseRect")?.Fill));
             Check("native selection and disabled states retained",check.IsChecked==true&&toggle.IsOn&&slider.Value==60&&!disabled.IsEnabled);
             Check("trend snapshot identity and plot palette retained",ReferenceEquals(trend.Snapshot,snapshot)&&Matches(trend.PlotBrush,trend,"DfInk"));
             var lines=Descendants(trend).OfType<Polyline>().ToArray();
