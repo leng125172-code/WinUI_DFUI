@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "控件实验室候选已接入24组35控件；Windows534/534和真实NuGet76项自动检查通过。继续键鼠/剪贴板与C#片段、普通Demo入口、HC/DPI及双架构CI，随后长稳基准和B2/2.0.0/main。",
+  "nextStep": "控件实验室73份实际C#示例编译、真实NuGet76项检查及普通Demo键盘/两种复制/窄窗口通过。继续实验室深色、HC/DPI与最终同源双架构CI，随后长稳基准和B2/2.0.0/main。",
   "repositoryVisibility": "public"
 }

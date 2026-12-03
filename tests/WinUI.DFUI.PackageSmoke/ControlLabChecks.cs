@@ -40,6 +40,7 @@ public partial class App
         var auth = services.GetRequiredService<IDfuiAuthService>();
         Require((await auth.SignInAsync(new(DfuiLoginKind.Password, "OP-01", "123456"), token)).Succeeded, "Demo sign-in failed");
         using var navigation = services.GetRequiredService<IDfuiNavigationServiceFactory>().Create(frame);
+        var entrySession = auth.CurrentSession;
         await navigation.NavigateAsync("ControlLab");
         var page = (ControlLabPage)navigation.CurrentView!;
         T Element<T>(string name) where T : FrameworkElement => (T)page.FindName(name);
@@ -47,6 +48,7 @@ public partial class App
         var states = Element<ComboBox>("State");
         var host = Element<ContentControl>("PreviewHost");
         var checks = new List<string>();
+        var snippets = new List<object>();
         static bool HasItems(object? source) => source is System.Collections.IEnumerable items && items.Cast<object>().Any();
         void Mark(string value)
         {
@@ -54,6 +56,17 @@ public partial class App
             WriteReport(Path.Combine(Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, "lab-progress.json"), checks.ToArray());
         }
         await WaitForCondition(() => page.IsLoaded && host.Content is FrameworkElement { IsLoaded: true }, token);
+        await Task.Delay(300, token);
+        Require(ReferenceEquals(entrySession, auth.CurrentSession), "Opening the lab unexpectedly signed in again");
+        var labScroll = Element<ScrollViewer>("LabScroll");
+        Require(labScroll.VerticalOffset < 0.5 && SearchIsVisible(), $"Entry hid the search: offset={labScroll.VerticalOffset}");
+        bool SearchIsVisible()
+        {
+            var search = Element<TextBox>("Search");
+            var point = search.TransformToVisual(labScroll).TransformPoint(new Windows.Foundation.Point());
+            return point.Y >= -0.5 && point.Y + search.ActualHeight <= labScroll.ActualHeight + 0.5;
+        }
+        Require(Element<Grid>("Selectors").RowDefinitions.Count == (Element<Grid>("Selectors").ActualWidth < 650 ? 6 : 2), "Unused selector rows retain layout gaps");
         Require(examples.Items.Count == ControlLabCatalog.Examples.Count, "Gallery coverage differs from catalog");
         foreach (var example in ControlLabCatalog.Examples)
         {
@@ -76,7 +89,9 @@ public partial class App
                 string xaml = Element<TextBox>("XamlCode").Text;
                 Require(XElement.Parse(xaml).Name.LocalName == preview.GetType().Name, "Copied markup differs from preview root");
                 Require(XamlReader.Load(xaml) is FrameworkElement, $"Copied markup cannot load: {example.Id}/{state}");
-                Require(Element<TextBox>("CSharpCode").Text.Contains(xaml, StringComparison.Ordinal), "C# sample omits actual preview markup");
+                string csharp = Element<TextBox>("CSharpCode").Text;
+                Require(csharp.Contains(xaml, StringComparison.Ordinal), "C# sample omits actual preview markup");
+                snippets.Add(new { example.Id, State = state, Xaml = xaml, CSharp = csharp });
                 if (state is "Busy" or "Empty" or "Error")
                 {
                     IndustrialViewState actual = preview switch
@@ -96,10 +111,21 @@ public partial class App
                 Mark(example.Id + "/" + state);
             }
         }
+        WriteReport(Path.Combine(Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, "lab-snippets.json"), snippets);
         var search = Element<TextBox>("Search");
         search.Text = "industrialcolumnresizegrip";
         await WaitForCondition(() => examples.Items.Count == 1 && ((ControlLabExample)((ComboBoxItem)examples.SelectedItem).Tag).Id == "table", token);
         Require(examples.Items.Count == 1 && ((ControlLabExample)((ComboBoxItem)examples.SelectedItem).Tag).Id == "table", "Template-part search failed");
+        labScroll.ChangeView(null, double.MaxValue, null, true);
+        await Task.Delay(150, token);
+        double codeOffset = labScroll.VerticalOffset;
+        Require(codeOffset > 0, "Code-tab scroll regression needs an overflowing viewport");
+        Element<TabView>("CodeTabs").SelectedIndex = 1;
+        await Task.Delay(200, token);
+        Require(Math.Abs(labScroll.VerticalOffset - codeOffset) < 1, "Selecting C# moved the outer page");
+        Element<TabView>("CodeTabs").SelectedIndex = 0;
+        await Task.Delay(200, token);
+        Require(Math.Abs(labScroll.VerticalOffset - codeOffset) < 1, "Selecting XAML moved the outer page");
         search.Text = "not-a-control";
         await WaitForCondition(() => examples.Items.Count == 0 && host.Content is null, token);
         Require(examples.Items.Count == 0 && host.Content is null && !Element<Button>("CopyXaml").IsEnabled, "Empty search retains stale preview or copy");
@@ -122,6 +148,9 @@ public partial class App
         roles.SelectedIndex = 1;
         await WaitForCondition(() => auth.CurrentSession?.Role == DfuiRole.Engineer && roles.IsEnabled && Access.GetIsAuthorized(Element<Button>("ProtectedAction")), token);
         Require(Element<Button>("ProtectedAction").IsEnabled, "Engineer permission did not update");
+        roles.SelectedIndex = 2;
+        await WaitForCondition(() => auth.CurrentSession?.Role == DfuiRole.Administrator && roles.IsEnabled && Access.GetIsAuthorized(Element<Button>("ProtectedAction")), token);
+        Require(Element<Button>("ProtectedAction").IsEnabled, "Administrator permission did not update");
         roles.SelectedIndex = 0;
         await WaitForCondition(() => auth.CurrentSession?.Role == DfuiRole.Operator && roles.IsEnabled && !Access.GetIsAuthorized(Element<Button>("ProtectedAction")), token);
         Require(!Element<Button>("ProtectedAction").IsEnabled, "Operator retains engineer permission");

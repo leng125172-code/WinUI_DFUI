@@ -34,6 +34,9 @@
     <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/Strings/zh-CN/Resources.resw" LogicalName="Dfui.Demo.zh-CN.resw" />
     <Compile Include="../../src/WinUI.DFUI.Demo/Pages/TaskDetailViewModel.cs" Link="TaskDetailViewModel.cs" />
   </ItemGroup>
+  <ItemGroup Condition="'$(SmokeControls)' == 'true' and '$(DfuiLabSnippetsDirectory)' != ''">
+    <Compile Include="$(DfuiLabSnippetsDirectory)/*.cs" Link="CompiledLab/%(Filename)%(Extension)" />
+  </ItemGroup>
   <PropertyGroup Condition="'$(SmokeNoto)' == 'true'">
     <DefineConstants>$(DefineConstants);SMOKE_NOTO</DefineConstants>
   </PropertyGroup>

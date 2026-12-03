@@ -6,7 +6,7 @@
         <c:IndustrialPageLayout.Header>
             <c:IndustrialSectionHeader x:Name="Heading" TitleAutomationId="ControlLabTitle" />
         </c:IndustrialPageLayout.Header>
-        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled" AutomationProperties.AutomationId="ControlLabScroll">
+        <ScrollViewer x:Name="LabScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled" AutomationProperties.AutomationId="ControlLabScroll">
             <StackPanel Spacing="16">
                 <TextBox x:Name="Search" TextChanged="OnSearch" Style="{StaticResource DfTextBox}" AutomationProperties.AutomationId="ControlLabSearch" />
                 <Grid x:Name="Selectors" ColumnSpacing="12" RowSpacing="12" SizeChanged="OnSelectorsSizeChanged">
@@ -28,7 +28,7 @@
                     <Button x:Name="OpenTopic" Click="OnOpenTopic" HorizontalAlignment="Left" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="ControlLabOpenTopic" />
                 </StackPanel>
                 <TextBlock x:Name="Operation" TextWrapping="Wrap" Style="{StaticResource DfBody}" AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="ControlLabOperation" />
-                <TabView IsAddTabButtonVisible="False" CanDragTabs="False" CanReorderTabs="False">
+                <TabView x:Name="CodeTabs" BringIntoViewRequested="OnCodeTabBringIntoViewRequested" SelectionChanged="OnCodeTabSelectionChanged" IsAddTabButtonVisible="False" CanDragTabs="False" CanReorderTabs="False">
                     <TabViewItem x:Name="XamlTab" IsClosable="False">
                         <StackPanel Spacing="8" Padding="0,12,0,0">
                             <Button x:Name="CopyXaml" Click="OnCopyXaml" HorizontalAlignment="Left" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="ControlLabCopyXaml" />

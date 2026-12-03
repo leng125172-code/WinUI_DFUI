@@ -57,6 +57,14 @@ public sealed partial class ControlLabPage : Page, IDfuiNavigationAware
         if (_lifetime is not null) return;
         _lifetime = new(); Role.IsEnabled = true; _themes.ThemeChanged += OnThemeChanged; _themes.AccentColorChanged += OnAccentChanged; _auth.SessionChanged += OnSessionChanged;
         SynchronizeOptions(); RebuildStates();
+        var lifetime = _lifetime;
+        // Native TabView may bring its initially selected tab into view after layout.
+        // Entry focus belongs to the lab's search, rather than a code tab below the fold.
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        {
+            if (IsLoaded && ReferenceEquals(_lifetime, lifetime))
+            { Search.Focus(FocusState.Programmatic); LabScroll.ChangeView(null, 0, null, true); }
+        });
     }
     private void OnUnloaded(object sender, RoutedEventArgs args) => Deactivate();
     private void Deactivate()
@@ -146,6 +154,7 @@ public sealed partial class ControlLabPage : Page, IDfuiNavigationAware
     private async void OnRole(object sender, SelectionChangedEventArgs args)
     {
         if (_syncing || _lifetime is null || Role.SelectedIndex < 0) return;
+        if ((Role.SelectedItem as ComboBoxItem)?.Tag is DfuiRole selectedRole && _auth.CurrentSession?.Role == selectedRole) return;
         var lifetime = _lifetime;
         string identifier = Role.SelectedIndex == 0 ? "OP-01" : Role.SelectedIndex == 1 ? "ENG-02" : "ADM-01";
         Role.IsEnabled = false;
@@ -178,19 +187,45 @@ public sealed partial class ControlLabPage : Page, IDfuiNavigationAware
         try { await _navigation.NavigateAsync(example.Route, options: new(SelectionKey: WorkbenchRoutes.ControlLab)); }
         catch (Exception error) { _logger.LogError(error, "Control lab topic navigation failed"); if (IsLoaded) Operation.Text = T("LabPreviewFailed"); }
     }
-    private void OnCopyXaml(object sender, RoutedEventArgs args) => Copy(XamlCode.Text);
-    private void OnCopyCSharp(object sender, RoutedEventArgs args) => Copy(CSharpCode.Text);
+    private void OnCopyXaml(object sender, RoutedEventArgs args) { FocusCopyAction(CopyXaml); Copy(XamlCode.Text); }
+    private void OnCopyCSharp(object sender, RoutedEventArgs args) { FocusCopyAction(CopyCSharp); Copy(CSharpCode.Text); }
+    private static void FocusCopyAction(Button button)
+    {
+        // UI Automation Invoke does not move keyboard focus as a pointer click does.
+        // Keep subsequent live-region layout updates anchored to the invoked action.
+        if (button.FocusState == FocusState.Unfocused) button.Focus(FocusState.Programmatic);
+    }
     private void Copy(string text)
     {
         if (_preview is null || string.IsNullOrEmpty(text)) return;
         try { var data = new DataPackage(); data.SetText(text); Clipboard.SetContent(data); Operation.Text = T("LabCopied"); }
         catch (Exception error) { _logger.LogWarning(error, "Control lab clipboard failed"); Operation.Text = T("LabCopyFailed"); }
     }
+    private void OnCodeTabSelectionChanged(object sender, SelectionChangedEventArgs args)
+    {
+        if (!IsLoaded || _lifetime is not { } lifetime) return;
+        double offset = LabScroll.VerticalOffset;
+        if (CodeTabs.SelectedItem is TabViewItem tab) tab.Focus(FocusState.Programmatic);
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        {
+            if (IsLoaded && ReferenceEquals(_lifetime, lifetime)) LabScroll.ChangeView(null, offset, null, true);
+        });
+    }
+    private void OnCodeTabBringIntoViewRequested(UIElement sender, BringIntoViewRequestedEventArgs args)
+    {
+        // The native tab strip keeps its selected header visible itself. Do not let
+        // that horizontal request reposition the surrounding vertical page.
+        for (DependencyObject? element = args.TargetElement; element is not null && !ReferenceEquals(element, CodeTabs);
+             element = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(element))
+            if (element is TabViewItem or ListViewBase) { args.Handled = true; break; }
+    }
     private void OnSelectorsSizeChanged(object sender, SizeChangedEventArgs args)
     {
         bool compact = args.NewSize.Width < 650;
         if (_compact == compact) return;
         _compact = compact;
+        Selectors.RowDefinitions.Clear();
+        for (int row = 0; row < (compact ? 6 : 2); row++) Selectors.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         FrameworkElement[] selectors = [Category, Example, State, Theme, Accent, Role];
         for (int i = 0; i < selectors.Length; i++)
         { Grid.SetRow(selectors[i], compact ? i : i / 3); Grid.SetColumn(selectors[i], compact ? 0 : i % 3); Grid.SetColumnSpan(selectors[i], compact ? 3 : 1); }
