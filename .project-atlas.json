@@ -7,5 +7,5 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "A1.4 故障诊断包已通过双架构及真实桌面验收，下一项为 A2.1 告警横幅；随后完成 A2、阶段 A 全量主题/DPI、阶段 B 与 2.0.0 GA。"
+  "nextStep": "A2.1 告警横幅已通过双架构及真实桌面验收并更新体验版；依序完成 A2.2 防误触确认、其余 A2、阶段 A 全量主题/DPI、阶段 B 与 2.0.0 GA。"
 }
