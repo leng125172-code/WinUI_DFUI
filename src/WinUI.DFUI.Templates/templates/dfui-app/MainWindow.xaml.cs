@@ -23,7 +23,14 @@ public sealed partial class MainWindow : Window
         Title = "DfuiStarter";
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
-        AppWindow.Resize(new(1100, 760));
+        var display = Microsoft.UI.Windowing.DisplayArea.GetFromWindowId(AppWindow.Id, Microsoft.UI.Windowing.DisplayAreaFallback.Nearest);
+        if (display is not null)
+        {
+            var area = display.WorkArea;
+            int width = Math.Min(1100, area.Width), height = Math.Min(760, area.Height);
+            AppWindow.MoveAndResize(new(area.X + (area.Width - width) / 2, area.Y + (area.Height - height) / 2, width, height));
+        }
+        else AppWindow.Resize(new(800, 600));
         HomeItem.Content = AppText.Get("Home");
         ActivityItem.Content = AppText.Get("Activity");
         // #if (with-hmi)
