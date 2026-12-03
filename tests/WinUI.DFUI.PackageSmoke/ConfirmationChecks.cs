@@ -29,6 +29,17 @@ public partial class App
     private async Task<string[]> VerifyConfirmation(StackPanel root, Window window, CancellationToken token)
     {
         var checks = new List<string>(); void Mark(string text) { checks.Add(text); WriteReport(Path.Combine(Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, "confirmation-progress.json"), checks.ToArray()); }
+        if (SystemAcceptance)
+        {
+            // A neutral native focus target lets the external driver activate the input
+            // island without beginning a guarded action or weakening its policy.
+            var activation = new Button { Content = "Activate confirmation input" };
+            AutomationProperties.SetAutomationId(activation, "ConfirmNativeActivation"); root.Children.Add(activation);
+            string ready = Path.Combine(Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, "confirmation-input-ready.json");
+            for (int attempt = 0; attempt < 200 && !File.Exists(ready); attempt++) await Task.Delay(100, token);
+            Require(File.Exists(ready) && System.Text.Json.JsonDocument.Parse(File.ReadAllText(ready)).RootElement.GetProperty("ProcessId").GetInt32() == Environment.ProcessId,
+                "External input activation did not finish for this consumer process");
+        }
         var command = new ConfirmSmokeCommand();
         var action = new IndustrialConfirmAction { Label = "Deliberate hold", HoldDuration = TimeSpan.FromMilliseconds(600), Command = command, CommandParameter = "original" };
         AutomationProperties.SetAutomationId(action, "ConfirmNativeHold"); root.Children.Add(action);
@@ -41,7 +52,7 @@ public partial class App
         Require(peer.GetAutomationControlType() == AutomationControlType.Button && range.IsReadOnly && range.Minimum == 0 && range.Maximum == 1 && peer.GetHelpText().Contains("Escape"), "Confirmation accessibility contract missing");
         bool rejected = false; try { range.SetValue(1); } catch (InvalidOperationException) { rejected = true; } Require(rejected && command.Count == 0, "Writable UIA progress triggered a command"); Mark("native accessible button exposes help and read-only progress");
         invoke.Invoke(); invoke.Invoke(); Require(command.Count == 0 && action.IsConfirming, "Single or early assisted invocation executed immediately");
-        await WaitForCondition(() => action.Progress == 1, token); Require(command.Count == 0, "Assisted timer executed without another deliberate activation");
+        await WaitForCondition(() => action.Progress == 1, token, () => $"Assisted progress={action.Progress}, confirming={action.IsConfirming}, available={action.IsAvailable}, state={action.StatusText}"); Require(command.Count == 0, "Assisted timer executed without another deliberate activation");
         invoke.Invoke(); Require(command.Count == 1 && !action.IsConfirming && action.Progress == 0 && Equals(command.Last, "original"), "Assisted completion lost command parameter or did not reset");
         Mark("assistive activation waits for the duration and a separate final invocation");
         invoke.Invoke(); action.Cancel(); await Task.Delay(750, token); Require(command.Count == 1 && !action.IsConfirming && action.Progress == 0, "Cancelled timer completed a stale attempt"); Mark("explicit cancellation invalidates pending timer work");
