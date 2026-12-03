@@ -33,6 +33,7 @@ public partial class App : Application
 {
     private readonly DfuiHostLifecycle _lifecycle;
     private readonly string? _shutdownMode = Environment.GetEnvironmentVariable("DFUI_SMOKE_SHUTDOWN");
+    private readonly string? _navigationSoakResults = NavigationSoakResultsDirectory();
 
     public App()
     {
@@ -44,7 +45,7 @@ public partial class App : Application
     private DfuiHostLifecycle CreateHost(string name)
     {
         var builder = DfuiHost.CreateApplicationBuilder(configure: options => options.AppId = "WinUI.DFUI.PackageSmoke." + name);
-        string data = Path.Combine(Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, name);
+        string data = Path.Combine(_navigationSoakResults ?? Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, name);
         builder.Services.ConfigureDfuiStorage(options => options.DataDirectory = data);
         if (Environment.GetEnvironmentVariable("DFUI_SMOKE_PLACEMENT") == "true")
             builder.Services.Configure<DfuiWindowPlacementOptions>(options => options.SaveDelay = TimeSpan.FromSeconds(30));
@@ -107,9 +108,10 @@ public partial class App : Application
 
     protected override async void OnLaunched(LaunchActivatedEventArgs args)
     {
-        string report = Path.Combine(Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, "result.json");
+        string report = Path.Combine(_navigationSoakResults ?? Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, "result.json");
         try
         {
+            if (_navigationSoakResults is not null) { LaunchNavigationSoak(report); return; }
 #if SMOKE_DIAGNOSTICS
             if (Environment.GetEnvironmentVariable("DFUI_SMOKE_DIAGNOSTICS") == "true") { LaunchDiagnostics(report); return; }
 #endif
