@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Windows.System;
+using Microsoft.UI.Input;
 namespace WinUI.DFUI.Controls;
 
 /// <summary>Native thumb with keyboard and RangeValue accessibility over a column's width.</summary>
@@ -19,6 +20,7 @@ public class IndustrialColumnResizeGrip : Control
     public IndustrialColumnResizeGrip()
     {
         DefaultStyleKey = typeof(IndustrialColumnResizeGrip);
+        ProtectedCursor = InputSystemCursor.Create(InputSystemCursorShape.SizeWestEast);
         Loaded += (_, _) => { Attach(); AttachThumb(); }; Unloaded += (_, _) => { Detach(); if (_thumb is not null) _thumb.DragDelta -= OnDrag; };
     }
     public IndustrialTableColumn? Column { get => (IndustrialTableColumn?)GetValue(ColumnProperty); set => SetValue(ColumnProperty, value); }

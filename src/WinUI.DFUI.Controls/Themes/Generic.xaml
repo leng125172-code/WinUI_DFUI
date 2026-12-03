@@ -85,15 +85,26 @@
     <Style TargetType="controls:IndustrialColumnResizeGrip">
         <Setter Property="IsTabStop" Value="True"/><Setter Property="UseSystemFocusVisuals" Value="True"/><Setter Property="MinWidth" Value="12"/>
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="controls:IndustrialColumnResizeGrip">
-            <Grid><Thumb x:Name="PART_Thumb" IsTabStop="False" AutomationProperties.AccessibilityView="Raw"><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="{ThemeResource DfLine}" Margin="4,6" MinHeight="26"><TextBlock Text="⋮" Foreground="{ThemeResource DfInk}" FontFamily="{ThemeResource DfUiFont}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border></ControlTemplate></Thumb.Template></Thumb></Grid>
+            <Grid><Thumb x:Name="PART_Thumb" IsTabStop="False" AutomationProperties.AccessibilityView="Raw"><Thumb.Template><ControlTemplate TargetType="Thumb"><Grid Background="Transparent"><Border Width="1" Background="{ThemeResource DfLineStrong}" HorizontalAlignment="Right"/></Grid></ControlTemplate></Thumb.Template></Thumb></Grid>
         </ControlTemplate></Setter.Value></Setter>
     </Style>
     <Style TargetType="controls:IndustrialTableRow">
         <Setter Property="IsTabStop" Value="False"/><Setter Property="FontFamily" Value="{ThemeResource DfUiFont}"/>
-        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="controls:IndustrialTableRow"><StackPanel x:Name="PART_Cells" Orientation="Horizontal"/></ControlTemplate></Setter.Value></Setter>
+        <Setter Property="MinHeight" Value="44"/><Setter Property="FontSize" Value="13"/><Setter Property="BorderBrush" Value="{ThemeResource DfLine}"/><Setter Property="BorderThickness" Value="0,0,0,1"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="controls:IndustrialTableRow"><Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"><StackPanel x:Name="PART_Cells" Orientation="Horizontal"/></Border></ControlTemplate></Setter.Value></Setter>
     </Style>
     <Style x:Key="DfTableRowContainer" TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
         <Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="0"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="MinHeight" Value="44"/><Setter Property="CornerRadius" Value="0"/>
+        <Setter Property="Foreground" Value="{ThemeResource DfInk}"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListViewItem">
+            <ListViewItemPresenter ContentTransitions="{TemplateBinding ContentTransitions}" Control.IsTemplateFocusTarget="True"
+                FocusVisualMargin="{TemplateBinding FocusVisualMargin}" FocusVisualPrimaryBrush="{TemplateBinding FocusVisualPrimaryBrush}" FocusVisualPrimaryThickness="{TemplateBinding FocusVisualPrimaryThickness}" FocusVisualSecondaryBrush="{TemplateBinding FocusVisualSecondaryBrush}" FocusVisualSecondaryThickness="{TemplateBinding FocusVisualSecondaryThickness}"
+                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" ContentMargin="{TemplateBinding Padding}" CornerRadius="0"
+                PointerOverBackground="{ThemeResource DfCardHover}" PointerOverForeground="{ThemeResource DfTableSelectionInk}" PressedBackground="{ThemeResource DfCardPressed}"
+                SelectedBackground="{ThemeResource DfRailSelection}" SelectedForeground="{ThemeResource DfTableSelectionInk}" SelectedPointerOverBackground="{ThemeResource DfRailSelection}" SelectedPressedBackground="{ThemeResource DfCardPressed}" SelectedDisabledBackground="{ThemeResource DfSubtleSurface}"
+                SelectionCheckMarkVisualEnabled="False" SelectionIndicatorVisualEnabled="True" SelectionIndicatorCornerRadius="0" SelectionIndicatorBrush="{ThemeResource DfRailSelectionMark}" SelectionIndicatorPointerOverBrush="{ThemeResource DfRailSelectionMark}" SelectionIndicatorPressedBrush="{ThemeResource DfRailSelectionMark}" SelectionIndicatorDisabledBrush="{ThemeResource DfMuted}" DisabledOpacity="{ThemeResource ListViewItemDisabledThemeOpacity}"/>
+        </ControlTemplate></Setter.Value></Setter>
     </Style>
     <Style TargetType="controls:IndustrialDataTable">
         <Setter Property="Background" Value="{ThemeResource DfSurface}"/><Setter Property="Foreground" Value="{ThemeResource DfInk}"/><Setter Property="BorderBrush" Value="{ThemeResource DfLine}"/><Setter Property="BorderThickness" Value="1"/>
@@ -102,16 +113,19 @@
             <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
                 <Grid RowSpacing="8"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                     <ContentPresenter Content="{TemplateBinding Header}"/>
-                    <ScrollViewer x:Name="PART_HorizontalScroll" Grid.Row="1" HorizontalContentAlignment="Left" HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Auto" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled" VerticalContentAlignment="Stretch" AutomationProperties.AutomationId="TableHorizontalScroll">
-                        <Grid Width="{TemplateBinding TotalColumnWidth}" HorizontalAlignment="Left"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                            <StackPanel x:Name="PART_Headers" Orientation="Horizontal" HorizontalAlignment="Left"/>
-                            <controls:IndustrialStateView x:Name="PART_State" Grid.Row="1" State="{TemplateBinding State}" Description="{TemplateBinding Description}" RetryCommand="{TemplateBinding RetryCommand}" Padding="0" FeedbackPadding="{ThemeResource DfPanelPadding}" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
-                                <ListView x:Name="PART_List" ItemsSource="{TemplateBinding ItemsSource}" SelectedItem="{Binding SelectedItem, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" SelectionMode="Single" IsItemClickEnabled="True" ItemContainerStyle="{StaticResource DfTableRowContainer}" Padding="0" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollMode="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled" FontFamily="{TemplateBinding FontFamily}" AutomationProperties.AutomationId="TableRows">
+                    <controls:IndustrialStateView x:Name="PART_State" Grid.Row="1" State="{TemplateBinding State}" Description="{TemplateBinding Description}" RetryCommand="{TemplateBinding RetryCommand}" Padding="0" FeedbackPadding="{ThemeResource DfPanelPadding}" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                    <Grid>
+                    <ScrollViewer x:Name="PART_HorizontalScroll" HorizontalContentAlignment="Left" HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Auto" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled" VerticalContentAlignment="Stretch" AutomationProperties.AutomationId="TableHorizontalScroll">
+                        <Grid x:Name="PART_TableSurface" Width="{TemplateBinding TotalColumnWidth}" HorizontalAlignment="Left"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                            <Border x:Name="PART_HeaderSurface" Background="{ThemeResource DfSubtleSurface}" BorderBrush="{ThemeResource DfLineStrong}" BorderThickness="0,1,0,1"><StackPanel x:Name="PART_Headers" Orientation="Horizontal" HorizontalAlignment="Left"/></Border>
+                                <ListView x:Name="PART_List" Grid.Row="1" ItemsSource="{TemplateBinding ItemsSource}" SelectedItem="{Binding SelectedItem, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" SelectionMode="Single" IsItemClickEnabled="True" ItemContainerStyle="{StaticResource DfTableRowContainer}" Padding="0" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollMode="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Hidden" FontFamily="{TemplateBinding FontFamily}" AutomationProperties.AutomationId="TableRows">
                                     <ListView.ItemTemplate><DataTemplate><controls:IndustrialTableRow Item="{Binding}"/></DataTemplate></ListView.ItemTemplate>
                                 </ListView>
-                            </controls:IndustrialStateView>
                         </Grid>
                     </ScrollViewer>
+                    <ScrollBar x:Name="PART_VerticalScroll" Orientation="Vertical" Width="16" VerticalAlignment="Top" HorizontalAlignment="Right" Visibility="Collapsed" AutomationProperties.AutomationId="TableVerticalScroll"><ScrollBar.RenderTransform><TranslateTransform/></ScrollBar.RenderTransform></ScrollBar>
+                    </Grid>
+                    </controls:IndustrialStateView>
                     <ContentPresenter Grid.Row="2" Content="{TemplateBinding Footer}"/>
                 </Grid>
             </Border>

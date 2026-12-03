@@ -41,7 +41,7 @@ public class IndustrialTableRow : Control
     private static void ClearCells(Panel panel)
     {
         foreach (var cell in panel.Children.OfType<ContentPresenter>())
-        { cell.ClearValue(ContentPresenter.ContentProperty); cell.ClearValue(ContentPresenter.ContentTemplateProperty); cell.ClearValue(WidthProperty); }
+        { cell.ClearValue(ContentPresenter.ContentProperty); cell.ClearValue(ContentPresenter.ContentTemplateProperty); cell.ClearValue(ContentPresenter.BorderBrushProperty); cell.ClearValue(ContentPresenter.PaddingProperty); cell.ClearValue(WidthProperty); }
         panel.Children.Clear();
     }
     private void Rebuild()
@@ -50,7 +50,9 @@ public class IndustrialTableRow : Control
         ClearCells(_cells);
         foreach (var column in Columns ?? [])
         {
-            var cell = new ContentPresenter { Tag = column.Key, Padding = new Thickness(8, 6, 8, 6), VerticalContentAlignment = VerticalAlignment.Center };
+            var cell = new ContentPresenter { Tag = column.Key, Padding = new Thickness(12, 8, 12, 8), MinHeight = 43, BorderThickness = new Thickness(0, 0, 1, 0), VerticalContentAlignment = VerticalAlignment.Center };
+            cell.SetBinding(ContentPresenter.BorderBrushProperty, new Binding { Source = this, Path = new(nameof(BorderBrush)) });
+            cell.SetBinding(ContentPresenter.PaddingProperty, new Binding { Source = column, Path = new(nameof(IndustrialTableColumn.Width)), Converter = TableCellPaddingConverter.Instance });
             cell.SetBinding(WidthProperty, new Binding { Source = column, Path = new(nameof(IndustrialTableColumn.Width)) });
             cell.SetBinding(ContentPresenter.ContentProperty, new Binding { Source = this, Path = new(nameof(Item)) });
             cell.SetBinding(ContentPresenter.ContentTemplateProperty, new Binding { Source = column, Path = new(nameof(IndustrialTableColumn.CellTemplate)) });

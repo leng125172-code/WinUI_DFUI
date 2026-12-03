@@ -9,19 +9,19 @@
                 <controls:IndustrialTableColumn Key="Name" Header="设备名称" Width="320"><controls:IndustrialTableColumn.CellTemplate><DataTemplate x:DataType="data:DeviceListRow"><TextBlock Text="{x:Bind Name}" FontFamily="{ThemeResource DfUiFont}" TextTrimming="CharacterEllipsis"/></DataTemplate></controls:IndustrialTableColumn.CellTemplate></controls:IndustrialTableColumn>
                 <controls:IndustrialTableColumn Key="Area" Header="所属产线" Width="180"><controls:IndustrialTableColumn.CellTemplate><DataTemplate x:DataType="data:DeviceListRow"><TextBlock Text="{x:Bind Area}" FontFamily="{ThemeResource DfUiFont}" TextTrimming="CharacterEllipsis"/></DataTemplate></controls:IndustrialTableColumn.CellTemplate></controls:IndustrialTableColumn>
             </controls:IndustrialDataTable.Columns>
-            <controls:IndustrialDataTable.Header><StackPanel Padding="10" Spacing="8">
+            <controls:IndustrialDataTable.Header><StackPanel Padding="16" Spacing="12">
                 <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                     <TextBox Text="{x:Bind ViewModel.Data.Filter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="设备编号、名称或产线" Style="{StaticResource DfTextBox}" AutomationProperties.AutomationId="TableFilter"/>
                     <Button Grid.Column="1" Content="筛选" Command="{x:Bind ViewModel.Data.ApplyCommand}" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="TableApply"/>
                 </Grid>
                 <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                    <ComboBox SelectedIndex="{x:Bind ViewModel.Data.SizeSelection, Mode=TwoWay}" Style="{StaticResource DfComboBox}" AutomationProperties.AutomationId="TablePageSize"><ComboBoxItem Content="25 条/页"/><ComboBoxItem Content="100 条/页"/><ComboBoxItem Content="10000 条/页"/></ComboBox>
+                    <ComboBox Width="160" HorizontalAlignment="Left" SelectedIndex="{x:Bind ViewModel.Data.SizeSelection, Mode=TwoWay}" Style="{StaticResource DfComboBox}" AutomationProperties.AutomationId="TablePageSize"><ComboBoxItem Content="25 条/页"/><ComboBoxItem Content="100 条/页"/><ComboBoxItem Content="10000 条/页"/></ComboBox>
                     <Button Grid.Column="1" Content="模拟失败" Click="OnFailure" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="TableFail"/>
                     <Button Grid.Column="2" Content="清除选择" Command="{x:Bind ViewModel.Data.ClearSelectionCommand}" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="TableClearSelection"/>
                 </Grid>
                 <TextBlock Text="{x:Bind ViewModel.Data.SelectionLabel, Mode=OneWay}" Style="{StaticResource DfBody}" AutomationProperties.AutomationId="TableSelection"/>
             </StackPanel></controls:IndustrialDataTable.Header>
-            <controls:IndustrialDataTable.Footer><StackPanel Padding="10" Spacing="6"><controls:IndustrialPagination PageIndex="{x:Bind ViewModel.Data.PageIndex, Mode=OneWay}" PageCount="{x:Bind ViewModel.Data.PageCount, Mode=OneWay}" IsBusy="{x:Bind ViewModel.Data.IsBusy, Mode=OneWay}" RequestCommand="{x:Bind ViewModel.Data.RequestCommand}" AutomationProperties.AutomationId="TablePagination"/><TextBlock Text="{x:Bind ViewModel.Data.Status, Mode=OneWay}" Style="{StaticResource DfBody}" TextWrapping="Wrap" AutomationProperties.AutomationId="TableStatus"/></StackPanel></controls:IndustrialDataTable.Footer>
+            <controls:IndustrialDataTable.Footer><StackPanel Padding="16" Spacing="8"><controls:IndustrialPagination PageIndex="{x:Bind ViewModel.Data.PageIndex, Mode=OneWay}" PageCount="{x:Bind ViewModel.Data.PageCount, Mode=OneWay}" IsBusy="{x:Bind ViewModel.Data.IsBusy, Mode=OneWay}" RequestCommand="{x:Bind ViewModel.Data.RequestCommand}" AutomationProperties.AutomationId="TablePagination"/><TextBlock Text="{x:Bind ViewModel.Data.Status, Mode=OneWay}" Style="{StaticResource DfBody}" TextWrapping="Wrap" AutomationProperties.AutomationId="TableStatus"/></StackPanel></controls:IndustrialDataTable.Footer>
         </controls:IndustrialDataTable>
     </controls:IndustrialPageLayout>
 </Page>

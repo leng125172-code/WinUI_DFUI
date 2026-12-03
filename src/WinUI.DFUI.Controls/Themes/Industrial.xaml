@@ -32,6 +32,7 @@
             <SolidColorBrush x:Key="DfRail" Color="#191919" />
             <SolidColorBrush x:Key="DfRailSurface" Color="#FFFFFF" />
             <SolidColorBrush x:Key="DfRailSelection" Color="#E7E8E9" />
+            <SolidColorBrush x:Key="DfTableSelectionInk" Color="#191919" />
             <SolidColorBrush x:Key="DfRailTools" Color="#F0F1F1" />
             <SolidColorBrush x:Key="DfRailIcon" Color="#777C80" />
             <SolidColorBrush x:Key="DfRailMenuIcon" Color="#898D91" />
@@ -150,6 +151,7 @@
             <SolidColorBrush x:Key="DfRail" Color="#0F1012" />
             <SolidColorBrush x:Key="DfRailSurface" Color="#181A1D" />
             <SolidColorBrush x:Key="DfRailSelection" Color="#262A30" />
+            <SolidColorBrush x:Key="DfTableSelectionInk" Color="#F2F3F0" />
             <SolidColorBrush x:Key="DfRailTools" Color="#22252A" />
             <SolidColorBrush x:Key="DfRailIcon" Color="#8C939C" />
             <SolidColorBrush x:Key="DfRailMenuIcon" Color="#8C939C" />
@@ -266,6 +268,7 @@
             <SolidColorBrush x:Key="DfRail" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="DfRailSurface" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="DfRailSelection" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="DfTableSelectionInk" Color="{ThemeResource SystemColorHighlightTextColor}" />
             <SolidColorBrush x:Key="DfRailTools" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="DfRailIcon" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="DfRailMenuIcon" Color="{ThemeResource SystemColorWindowTextColor}" />
@@ -951,6 +954,25 @@
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="MinHeight" Value="38" />
         <Setter Property="Padding" Value="15,8" />
+    </Style>
+
+    <!-- Table headings share one surface; each remains a native keyboard-sort button. -->
+    <Style x:Key="DfTableHeaderButton" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource DfInk}"/>
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}"/>
+        <Setter Property="FontSize" Value="13"/><Setter Property="CornerRadius" Value="0"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+            <Grid x:Name="HeaderSurface" Background="Transparent">
+                <VisualStateManager.VisualStateGroups><VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal"/>
+                    <VisualState x:Name="PointerOver"><VisualState.Setters><Setter Target="HeaderSurface.Background" Value="{ThemeResource DfCardHover}"/><Setter Target="HeaderContent.Foreground" Value="{ThemeResource DfTableSelectionInk}"/></VisualState.Setters></VisualState>
+                    <VisualState x:Name="Pressed"><VisualState.Setters><Setter Target="HeaderSurface.Background" Value="{ThemeResource DfCardPressed}"/><Setter Target="HeaderContent.Foreground" Value="{ThemeResource DfTableSelectionInk}"/></VisualState.Setters></VisualState>
+                    <VisualState x:Name="Disabled"/>
+                </VisualStateGroup></VisualStateManager.VisualStateGroups>
+                <ContentPresenter x:Name="HeaderContent" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" Padding="{TemplateBinding Padding}" HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalContentAlignment="Center" Foreground="{TemplateBinding Foreground}"/>
+            </Grid>
+        </ControlTemplate></Setter.Value></Setter>
     </Style>
 
     <!-- Compact toolbar and secondary actions keep native Button behavior. -->

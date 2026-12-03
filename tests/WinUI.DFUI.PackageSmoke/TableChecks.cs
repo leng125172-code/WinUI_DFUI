@@ -52,6 +52,11 @@ public partial class App
         Require(Math.Abs(CellFor("Id")!.ActualWidth - id.Width) < 1 && Math.Abs(HeaderFor("Id").ActualWidth - id.Width) < 1, "Header and cell width differ");
         Require(Math.Abs(CellFor("Id")!.TransformToVisual(table).TransformPoint(new()).X - HeaderFor("Id").TransformToVisual(table).TransformPoint(new()).X) < 4, "Header and row origins do not align");
         Mark("headers and realized row cells share width and horizontal origins");
+        var surface = Part<Grid>(table, "PART_TableSurface")!;
+        var viewport = Part<ScrollViewer>(table, "PART_HorizontalScroll")!;
+        await WaitForCondition(() => surface.ActualWidth >= viewport.ActualWidth - 1, token);
+        Require(id.Width == 160 && name.Width == 360, "Filling the table surface changed application column widths");
+        Mark("wide table surface fills its viewport without mutating application column widths");
         var rowBefore = list.ContainerFromIndex(0); id.Width = 260; await WaitForCondition(() => CellFor("Id")!.ActualWidth == 260 && HeaderFor("Id").ActualWidth == 260, token);
         Require(ReferenceEquals(rowBefore, list.ContainerFromIndex(0)) && table.GetBindingExpression(IndustrialDataTable.ItemsSourceProperty) is not null, "Resizing replaced rows or source binding");
         Mark("observable width updates header and cells without rebuilding native rows");
@@ -61,6 +66,11 @@ public partial class App
         id.Width = 1; Require(id.Width == id.MinimumWidth, "Minimum width not clamped"); id.Width = 4000; Require(id.Width == id.MaximumWidth, "Maximum width not clamped");
         bool rejected = false; try { id.Width = double.NaN; } catch (ArgumentOutOfRangeException) { rejected = true; } Require(rejected && id.Width == id.MaximumWidth, "Nonfinite width changed state"); id.Width = 500;
         Mark("column bounds clamp requested widths and reject nonfinite values before mutation");
+        id.MinimumWidth = 24; id.Width = 24;
+        await WaitForCondition(() => CellFor("Id") is { ActualWidth: 24, Padding.Left: 4 }, token);
+        Require(CellFor("Id")!.ActualWidth - CellFor("Id")!.Padding.Left - CellFor("Id")!.Padding.Right > 0, "Compact column padding consumed the entire cell");
+        id.MinimumWidth = 64; id.Width = 500;
+        Mark("the supported minimum column width keeps space available for cell content");
         id.CanResize = false; Require(range.IsReadOnly, "Nonresizable column allowed RangeValue writes"); rejected = false; try { range.SetValue(300); } catch (InvalidOperationException) { rejected = true; } Require(rejected && id.Width == 500, "Read-only resize changed width"); id.CanResize = true;
         Mark("read-only resize semantics prevent changes to fixed columns");
         int sorts = 0; IndustrialTableSortRequest? request = null; table.SortRequested += (_, value) => { sorts++; request = value; };
@@ -69,6 +79,10 @@ public partial class App
         Mark("native sort button requests key and direction without replacing bound sort state");
         model.Descending = true; await Task.Delay(80, token); InvokeSort(); await WaitForCondition(() => sorts == 2, token); Require(request is { Descending: false }, "Committed sort state not used for next direction");
         Mark("consumer sort commitment drives the next request direction");
+        id.CanSort = false;
+        Require(!Sort("Id").IsEnabled && !Descendants(Sort("Id")).OfType<TextBlock>().Any(t => t.Text is "▲" or "▼"), "Fixed column retained an active sort indicator");
+        id.CanSort = true;
+        Mark("fixed columns retain their heading and suppress an inapplicable sort marker");
         var selected = model.Rows[2]; list.SelectedItem = selected; await WaitForCondition(() => ReferenceEquals(model.Selected, selected), token); Require(table.GetBindingExpression(IndustrialDataTable.SelectedItemProperty) is not null, "Selection binding replaced");
         Mark("native row selection updates the consumer through its preserved two-way binding");
         model.Selected = model.Rows[3]; await WaitForCondition(() => ReferenceEquals(list.SelectedItem, model.Selected), token);
@@ -84,6 +98,21 @@ public partial class App
         var horizontal = Part<ScrollViewer>(table, "PART_HorizontalScroll")!;
         await WaitForCondition(() => horizontal.ScrollableWidth > 100, token); horizontal.ChangeView(150, null, null, true); await WaitForCondition(() => horizontal.HorizontalOffset > 100, token);
         Require(Math.Abs(CellFor("Name")!.TransformToVisual(table).TransformPoint(new()).X - HeaderFor("Name").TransformToVisual(table).TransformPoint(new()).X) < 4, "Horizontal scroll desynchronized header and rows");
+        var pinnedBar = Part<Microsoft.UI.Xaml.Controls.Primitives.ScrollBar>(table, "PART_VerticalScroll")!;
+        await WaitForCondition(() => pinnedBar is { IsEnabled: true, ActualHeight: > 0 }, token);
+        double barX = pinnedBar.TransformToVisual(table).TransformPoint(new()).X;
+        Require(barX >= 0 && barX + pinnedBar.ActualWidth <= table.ActualWidth + 1, "Horizontal overflow hid the vertical scrollbar");
+        var verticalRange = (IRangeValueProvider)FrameworkElementAutomationPeer.CreatePeerForElement(pinnedBar).GetPattern(PatternInterface.RangeValue);
+        Require(verticalRange.SmallChange >= 40 && verticalRange.LargeChange >= 100, "Pinned scrollbar retained unusable native default increments");
+        verticalRange.SetValue(verticalRange.Maximum);
+        await WaitForCondition(() => list.ContainerFromIndex(9999) is ListViewItem, token);
+        Require(Descendants(list).OfType<ListViewItem>().Count() < 250, "Pinned scrollbar disabled row virtualization");
+        model.Rows = model.Rows.Take(2).ToArray();
+        await WaitForCondition(() => list.Items.Count == 2 && !pinnedBar.IsEnabled && pinnedBar.Value == 0, token);
+        model.Rows = Enumerable.Range(0, 10000).Select(i => new TableSmokeRow(i)).ToArray();
+        await WaitForCondition(() => list.Items.Count == 10000 && pinnedBar.IsEnabled && pinnedBar.Maximum > 0, token);
+        list.ScrollIntoView(model.Rows[0]); await WaitForCondition(() => CellFor("Id") is { IsLoaded: true }, token);
+        Mark("pinned native scrollbar stays visible, has usable increments and reconciles a shrinking source");
         horizontal.ChangeView(0, null, null, true);
         Mark("one horizontal viewport keeps headers and row cells aligned while scrolling");
         list.ScrollIntoView(model.Rows[^1]); await WaitForCondition(() => list.ContainerFromIndex(9999) is ListViewItem, token); Require(Descendants(list).OfType<ListViewItem>().Count() < 250, "Far-end scrolling realized every row"); list.ScrollIntoView(model.Rows[0]); await WaitForCondition(() => CellFor("Id") is { IsLoaded: true }, token);
@@ -93,7 +122,20 @@ public partial class App
         int retries = 0; table.RetryCommand = new RelayCommand(() => retries++); model.State = IndustrialViewState.Error; await WaitForCondition(() => Part<Button>(table, "PART_Retry") is { IsEnabled: true }, token);
         ((IInvokeProvider)FrameworkElementAutomationPeer.CreatePeerForElement(Part<Button>(table, "PART_Retry")!).GetPattern(PatternInterface.Invoke)).Invoke(); await WaitForCondition(() => retries == 1, token); Require(model.State == IndustrialViewState.Error, "Table invented a successful retry state");
         Mark("error retry delegates to the application without committing a completion state");
+        model.State = IndustrialViewState.Content;
+        await WaitForCondition(() => horizontal.IsLoaded && horizontal.ScrollableWidth > 100, token);
+        horizontal.ChangeView(horizontal.ScrollableWidth, null, null, true);
+        await WaitForCondition(() => horizontal.HorizontalOffset > 100, token);
+        model.State = IndustrialViewState.Error;
+        await WaitForCondition(() => Part<Button>(table, "PART_Retry") is { IsEnabled: true, ActualWidth: > 0 }
+            && Part<ContentPresenter>(table, "PART_Content") is { Visibility: Visibility.Collapsed }
+            && Part<StackPanel>(table, "PART_State") is { Visibility: Visibility.Visible }, token);
+        var retry = Part<Button>(table, "PART_Retry")!;
+        double retryX = retry.TransformToVisual(table).TransformPoint(new()).X;
+        Require(retryX >= 12 && retryX + retry.ActualWidth <= table.ActualWidth - 12, "Horizontal overflow moved retry outside the visible table");
+        Mark("error feedback and retry remain inside the viewport after horizontal overflow");
         model.State = IndustrialViewState.Content; await WaitForCondition(() => CellFor("Id") is { IsLoaded: true }, token);
+        horizontal.ChangeView(0, null, null, true);
         Require(Descendants(table).OfType<TextBlock>().Any(t => t.Text == "Table header slot") && Descendants(table).OfType<TextBlock>().Any(t => t.Text == "Table footer slot"), "Consumer slots missing");
         Mark("table header and footer display application-owned filtering and paging slots");
         var area = new IndustrialTableColumn { Key = "Area", Header = "Area", Width = 120, CellTemplate = Cell("Area") }; table.Columns!.Add(area); await WaitForCondition(() => CellFor("Area") is { IsLoaded: true }, token); Require(table.TotalColumnWidth == 996, "Column collection width not recomputed"); table.Columns.Remove(area); await WaitForCondition(() => CellFor("Area") is null, token);
@@ -106,11 +148,11 @@ public partial class App
         Require(headerGrips.Select(grip => Microsoft.UI.Xaml.Automation.AutomationProperties.GetAutomationId(grip)).Distinct().Count() == headerGrips.Length, "Duplicate keys created ambiguous resize identities");
         table.Columns.Remove(duplicate); await WaitForCondition(() => Sort("Id").IsEnabled, token);
         Mark("duplicate column keys disable ambiguous sorting and retain distinct resize identities");
-        var original = table.Template; var oldList = View()!; var oldGrip = Grip(); var oldSort = Sort("Id");
+        var original = table.Template; var oldList = View()!; var oldGrip = Grip(); var oldSort = Sort("Id"); var oldBar = pinnedBar;
         table.Template = (ControlTemplate)XamlReader.Load("""
             <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:WinUI.DFUI.Controls" TargetType="c:IndustrialDataTable"><Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions><StackPanel x:Name="PART_Headers" Orientation="Horizontal"/><ListView x:Name="PART_List" Grid.Row="1" ItemsSource="{TemplateBinding ItemsSource}" SelectedItem="{Binding SelectedItem, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" IsItemClickEnabled="True"><ListView.ItemTemplate><DataTemplate><c:IndustrialTableRow Item="{Binding}"/></DataTemplate></ListView.ItemTemplate></ListView></Grid></ControlTemplate>
             """); table.ApplyTemplate(); await WaitForCondition(() => View() is { IsLoaded: true } replacement && !ReferenceEquals(oldList, replacement) && replacement.ContainerFromIndex(0) is ListViewItem && CellFor("Id") is { IsLoaded: true }, token);
-        Require(oldList.ItemsSource is null && oldList.GetBindingExpression(ListView.SelectedItemProperty) is null && oldGrip.Column is null && !oldSort.IsEnabled, "Replaced parts retained source or resize interactions");
+        Require(oldList.ItemsSource is null && oldList.GetBindingExpression(ListView.SelectedItemProperty) is null && oldGrip.Column is null && !oldSort.IsEnabled && !oldBar.IsEnabled, "Replaced parts retained source or resize interactions");
         Mark("replacement templates detach old row bindings resize models and sort handlers");
         int before = sorts; typeof(IndustrialDataTable).GetMethod("OnApplyTemplate", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(table, null); InvokeSort(); await WaitForCondition(() => sorts == before + 1, token);
         Mark("same-template reapplication observes one sort request");
@@ -153,7 +195,8 @@ public partial class App
     {
         private object? _selected; private IndustrialViewState _state = IndustrialViewState.Content; private string _sortKey = "Id"; private bool _descending;
         public ObservableCollection<IndustrialTableColumn>? ExplicitColumns { get; set; }
-        public IReadOnlyList<TableSmokeRow> Rows { get; } = Enumerable.Range(0, 10000).Select(i => new TableSmokeRow(i)).ToArray();
+        private IReadOnlyList<TableSmokeRow> _rows = Enumerable.Range(0, 10000).Select(i => new TableSmokeRow(i)).ToArray();
+        public IReadOnlyList<TableSmokeRow> Rows { get => _rows; set => SetProperty(ref _rows, value); }
         public object? Selected { get => _selected; set => SetProperty(ref _selected, value); }
         public IndustrialViewState State { get => _state; set => SetProperty(ref _state, value); }
         public string SortKey { get => _sortKey; set => SetProperty(ref _sortKey, value); }
