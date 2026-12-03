@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "长稳本地537/537、500导航回收、10,240通知及12轮SQLite真实包基准通过；最终同源CI #267（47229983115，53b2bfc，native ARM64开启）运行中。复核产物后关闭B1，再进入B2/2.0.0/main。",
+  "nextStep": "B1模板、控件实验室与长稳全部交付；CI #267双架构各537/537、真实包/资源报告/14个ARM64 PE与源码符号复核通过。进入B2启动主题接口解耦、PublicAPI转正、2.0.0最终验收与main合并。",
   "repositoryVisibility": "public"
 }
