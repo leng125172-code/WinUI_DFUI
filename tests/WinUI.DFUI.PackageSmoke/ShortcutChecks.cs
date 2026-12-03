@@ -181,14 +181,32 @@ internal sealed class ShortcutProbeState
 
 public class ShortcutProbePage : Page, IDfuiNavigationAware
 {
+    public Guid LiveIdentity { get; } = Guid.NewGuid();
+    public bool LiveCreatedHighContrast { get; } = new AccessibilitySettings().HighContrast;
+    public double? LiveCreatedScale { get; private set; }
+    public double LiveReading => 65;
+    public IndustrialRadialGauge? LiveGauge { get; }
+    public TextBox? LiveEditor { get; }
     private ShortcutProbeState? _state;
     private IDfuiShortcutScope? _scope;
     public ShortcutProbePage()
     {
         var button = new Button { Content = "Focus cached page command" };
         AutomationProperties.SetAutomationId(button, "S.PageFocus"); Content = button;
+        if (Environment.GetEnvironmentVariable("DFUI_SMOKE_LIVE_COMMERCIAL") == "true")
+        {
+            var model = new App.NativeInputModel { Text = "Retained route draft" };
+            LiveEditor = new() { Style = (Style)Application.Current.Resources["DfTextBox"] };
+            LiveEditor.SetBinding(TextBox.TextProperty, new Microsoft.UI.Xaml.Data.Binding { Source = model, Path = new(nameof(App.NativeInputModel.Text)), Mode = Microsoft.UI.Xaml.Data.BindingMode.TwoWay });
+            LiveGauge = new() { Label = "Live route pressure", Unit = "MPa", Height = 190, Maximum = 100, WarningThreshold = 60, FaultThreshold = 80,
+                Mode = this is ShortcutPageB ? IndustrialGaugeMode.Level : IndustrialGaugeMode.Radial };
+            LiveGauge.SetBinding(IndustrialRadialGauge.ValueProperty, new Microsoft.UI.Xaml.Data.Binding { Source = this, Path = new(nameof(LiveReading)) });
+            Content = null;
+            var body = new StackPanel { Spacing = 8 }; body.Children.Add(button); body.Children.Add(LiveEditor); body.Children.Add(LiveGauge); Content = body;
+        }
         Loaded += (_, _) =>
         {
+            LiveCreatedScale ??= XamlRoot.RasterizationScale;
             var state = _state!;
             _scope?.Dispose(); _scope = DfuiShortcuts.CreatePageScope(this);
             _scope.Register(new(VirtualKey.F8, VirtualKeyModifiers.Control), _ =>

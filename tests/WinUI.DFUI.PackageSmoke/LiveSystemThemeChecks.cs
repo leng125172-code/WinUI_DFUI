@@ -23,6 +23,7 @@ public partial class App
         _lifecycle.InitializeResources(this);
         string folder=Path.GetDirectoryName(report)!;
         bool dpiMode=Environment.GetEnvironmentVariable("DFUI_SMOKE_LIVE_DPI")=="true";
+        bool commercial=Environment.GetEnvironmentVariable("DFUI_SMOKE_LIVE_COMMERCIAL")=="true";
         var root=new StackPanel{Width=760,Spacing=8};
         var status=new TextBlock{Text="Live system theme waiting",FontSize=20};
         var model=new NativeInputModel{Text="Retained device draft"};
@@ -60,6 +61,12 @@ public partial class App
         Grid.SetRow(scroll,1);frame.Children.Add(scroll);
         var window=new Window{Title="DFUI Live System Theme",Content=frame,ExtendsContentIntoTitleBar=true};
         window.SetTitleBar((TitleBar)frame.FindName("LiveTitleBar"));
+        if(commercial)
+        {
+            var area=Microsoft.UI.Windowing.DisplayArea.GetFromWindowId(window.AppWindow.Id,Microsoft.UI.Windowing.DisplayAreaFallback.Nearest).WorkArea;
+            window.AppWindow.MoveAndResize(new(area.X+16,area.Y+16,1100,610));
+        }
+        LiveCommercialScene? scene=null;
         var phases=new List<object>();var allFailures=new List<string>();
         var timer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(80)};
         string last="";bool busy=false;Guid identity=Guid.NewGuid();int actualThemeEvents=0,preferenceEvents=0,baselinePreferenceEvents=0,rootChanges=0,baselineRootChanges=0;
@@ -81,6 +88,7 @@ public partial class App
                 {
                     root.Children.Remove(cached);
                     await WaitForCondition(()=>!cached.IsLoaded,CancellationToken.None);
+                    if(scene is not null)await scene.Detach();
                     WriteReport(Path.Combine(folder,command+".json"),new{Result="DETACHED",Identity=identity,ProcessId=Environment.ProcessId});
                 }
                 else
@@ -100,7 +108,7 @@ public partial class App
                     root.Children.Add(cached);
                     await WaitForCondition(()=>cached.IsLoaded,CancellationToken.None);
                     await Task.Delay(300);
-                    Capture(command,before);
+                    await Capture(command,before);
                     if(command=="restored")
                     {
                         timer.Stop();status.Text=allFailures.Count==0?"LIVE THEME PASSED":"LIVE THEME FAILED";
@@ -111,18 +119,19 @@ public partial class App
             catch(Exception error){allFailures.Add(command+": "+error);WriteReport(Path.Combine(folder,command+".json"),new{Result="FAIL",Error=error.ToString()});WriteReport(report,new{Result="FAIL",Error=error.ToString(),Failures=allFailures});}
             finally{busy=false;}
         };
-        window.Closed+=(_,_)=>{timer.Stop();theme.ThemeChanged-=themePreference;theme.AccentColorChanged-=accentPreference;};
+        window.Closed+=(_,_)=>{timer.Stop();theme.ThemeChanged-=themePreference;theme.AccentColorChanged-=accentPreference;scene?.Close();};
         _lifecycle.LaunchWindow(window,onWindowStarted:async(_,token)=>
         {
             try
             {
                 theme.SetTheme(DfuiThemeMode.Dark);theme.RegisterElement(cached);
+                if(commercial){scene=new(this,window);await scene.Start(token);}
                 Require(theme.AccentColor==DfuiAccentPresets.SignalYellow,"The fixed bright-accent fixture requires SignalYellow.");
                 theme.ThemeChanged+=themePreference;theme.AccentColorChanged+=accentPreference;
                 await WaitForCondition(()=>notice.IsLoaded&&trend.IsLoaded&&cached.IsLoaded,token);
                 root.XamlRoot.Changed+=(_,_)=>rootChanges++;
                 await Task.Delay(300,token);
-                Capture("baseline",ReadColors());
+                await Capture("baseline",ReadColors());
                 timer.Start();
             }
             catch(Exception error){WriteReport(report,new{Result="FAIL",Error=error.ToString()});}
@@ -165,7 +174,7 @@ public partial class App
                 ["actualTheme"]=root.ActualTheme.ToString(),["requestedTheme"]=frame.RequestedTheme.ToString()
             };
         }
-        void Capture(string phase,Dictionary<string,object?> before)
+        async Task Capture(string phase,Dictionary<string,object?> before)
         {
             if(phase=="baseline"){baselinePreferenceEvents=preferenceEvents;baselineRootChanges=rootChanges;}
             var checks=new Dictionary<string,bool>();var accessibility=new AccessibilitySettings();bool high=accessibility.HighContrast;
@@ -217,7 +226,8 @@ public partial class App
             Check("caption colors follow active system ownership",high?caption.Values.All(x=>x is null):caption.All(x=>x.Value is string actual&&DfuiThemeResources.GetBrush(scroll,x.Key)is SolidColorBrush expected&&actual==expected.Color.ToString()));
             var expectedRoles=new Dictionary<string,object?>();
             foreach(var key in new[]{"DfInk","DfSurface","InfoBarErrorSeverityBackgroundBrush","CheckBoxCheckBackgroundFillChecked","ToggleSwitchFillOn","SliderTrackValueFill"})expectedRoles[key]=Describe(DfuiThemeResources.GetBrush(editor,key));
-            var value=new{Result=checks.Values.All(x=>x)?"PASS":"FAIL",Phase=phase,Identity=identity,ProcessId=Environment.ProcessId,SystemHighContrast=high,Scheme=accessibility.HighContrastScheme,ActualThemeEvents=actualThemeEvents,PreferenceEvents=preferenceEvents,RasterizationScale=root.XamlRoot.RasterizationScale,Checks=checks,BeforeReattach=before,AfterReattach=ReadColors(),ResolvedResources=expectedRoles,ExpectedSelectedFill=selectionColor.ToString(),DpiMode=dpiMode,XamlRootChanges=rootChanges};
+            object? integrated=scene is not null?await scene.Observe(phase):null;
+            var value=new{Result=checks.Values.All(x=>x)?"PASS":"FAIL",Phase=phase,Identity=identity,ProcessId=Environment.ProcessId,MainHwnd=WinRT.Interop.WindowNative.GetWindowHandle(window).ToInt64(),Commercial=integrated,SystemHighContrast=high,Scheme=accessibility.HighContrastScheme,ActualThemeEvents=actualThemeEvents,PreferenceEvents=preferenceEvents,RasterizationScale=root.XamlRoot.RasterizationScale,Checks=checks,BeforeReattach=before,AfterReattach=ReadColors(),ResolvedResources=expectedRoles,ExpectedSelectedFill=selectionColor.ToString(),DpiMode=dpiMode,XamlRootChanges=rootChanges};
             phases.Add(value);WriteReport(Path.Combine(folder,phase+".json"),value);status.Text="Live phase: "+phase;
         }
         static object? Describe(Brush? brush)=>brush is SolidColorBrush solid?new{Color=solid.Color.ToString(),solid.Opacity}:null;

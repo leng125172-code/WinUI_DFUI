@@ -74,7 +74,7 @@ public partial class App : Application
 #endif
 #if SMOKE_CONTROLS
         builder.Services.AddDfuiControls().AddDfuiControls();
-        if (Environment.GetEnvironmentVariable("DFUI_SMOKE_SHORTCUTS") == "true")
+        if (Environment.GetEnvironmentVariable("DFUI_SMOKE_SHORTCUTS") == "true" || Environment.GetEnvironmentVariable("DFUI_SMOKE_LIVE_COMMERCIAL") == "true")
         {
             builder.Services.AddDfuiPage<ShortcutPageA, ShortcutProbeViewModel>("ShortcutA", ServiceLifetime.Singleton);
             builder.Services.AddDfuiPage<ShortcutPageB, ShortcutProbeViewModel>("ShortcutB", ServiceLifetime.Singleton);
