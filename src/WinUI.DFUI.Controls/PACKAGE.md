@@ -385,3 +385,10 @@ See the repository's `docs/PAGE_LAYOUT.md` for resource names and composition.
 `IndustrialNumPad` 提供独立草稿、整数/小数/正负、闭区间范围校验、退格/清空/取消/确认，以及原生键盘和触屏尺寸按键。`DfuiNumPad.ShowFor(numberBox)` 复用原生 `NumberBox` 打开单次编辑 Flyout，确认才写回且保留 TwoWay 绑定；目标改值/范围、禁用、卸载或取消会使会话失效。已结束的 Flyout 不复用，重新调用 `ShowFor`。
 
 当前仍为未发布的 `2.0.0-preview.82`，API 保持 Unshipped；详见仓库 `docs/NUMERIC_KEYPAD.md` 和 `docs/COMMERCIAL_NUMPAD_ACCEPTANCE.md`。此控件不承担设备权限或设备通讯。
+
+
+### 环形与液位仪表（2.0 开发候选）
+
+`IndustrialRadialGauge` 提供 Radial / Level 两种只读视图，高侧预警/故障区段、实体边界、原始越界/缺测、数值/单位和原生只读无障碍接口。使用现有工业主题资源和状态标记；窄/厚刻度可将读数放到图形下方，不依赖图形库或后台定时器。
+
+当前仍为未发布的 `2.0.0-preview.82`，API 保持 Unshipped。详见仓库 `docs/HMI_GAUGE.md` 与 `docs/COMMERCIAL_GAUGE_ACCEPTANCE.md`；IO 灯矩阵和步骤条仍在后续计划。
