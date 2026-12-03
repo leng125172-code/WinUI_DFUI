@@ -32,13 +32,17 @@ public partial class App
         {
             try
             {
+#if SMOKE_CONTROLS
+                await WaitForCondition(() => root.IsLoaded && WinUI.DFUI.Controls.DfuiDialogs.FindWindowContext(root) is not null, token);
+#endif
                 var checks = await VerifyDiagnostics(root, token);
                 title.Text = "DIAGNOSTICS PASSED";
-                WriteReport(report, new { Result = "PASS", Checks = checks, RasterizationScale = root.XamlRoot.RasterizationScale,
-                    SystemHighContrast = new AccessibilitySettings().HighContrast });
 #if SMOKE_CONTROLS
+                await PrepareDiagnosticsSystemSurface(root, token);
                 AddDiagnosticsPickerActions(root, token);
 #endif
+                WriteReport(report, new { Result = "PASS", Checks = checks, RasterizationScale = root.XamlRoot.RasterizationScale,
+                    SystemHighContrast = new AccessibilitySettings().HighContrast });
             }
             catch (Exception error) { title.Text = "DIAGNOSTICS FAILED"; WriteReport(report, new { Result = "FAIL", Error = error.ToString() }); }
         });
@@ -66,14 +70,21 @@ public partial class App
                 string path = selected.Paths[0];
                 var before = await Task.Run(() => File.Exists(path) ? SHA256.HashData(File.ReadAllBytes(path)) : null, lifetime);
                 var probe = _lifecycle.GetRequiredService<IEnumerable<IDfuiDiagnosticsSource>>().OfType<NativeDiagnosticsProbe>().Single();
-                probe.Arm(); if (!pause) probe.Release();
+                probe.Arm();
+                if (!SystemAcceptance && !pause) probe.Release();
                 var context = new DfuiDiagnosticsContext { RasterizationScale = root.XamlRoot.RasterizationScale, IsHighContrast = new AccessibilitySettings().HighContrast };
                 DfuiDiagnosticsBundleResult? committed = null; bool cancelled = false;
                 try
                 {
-                    var status = await window.RunBusyAsync(new() { Title = "Support export", Message = "Waiting for diagnostic source" },
+                    var work = window.RunBusyAsync(new() { Title = "Support export", Message = "Waiting for diagnostic source" },
                         async token => { committed = await _lifecycle.GetRequiredService<IDfuiDiagnosticsBundleService>().ExportAsync(path,
                             context, overwrite: true, cancellationToken: token).ConfigureAwait(false); }, lifetime);
+                    if (SystemAcceptance)
+                    {
+                        await CaptureDiagnosticsBusy(root, probe, lifetime);
+                        if (!pause) probe.Release();
+                    }
+                    var status = await work;
                     cancelled = status == WinUI.DFUI.Dialogs.DfuiDialogStatus.Dismissed;
                 }
                 catch (OperationCanceledException) { cancelled = true; }
@@ -81,6 +92,7 @@ public partial class App
                 bool preserved = before is null || after is not null && before.SequenceEqual(after);
                 outcome.Text = (committed is not null ? "Committed" : cancelled ? "Cancelled" : "NotStarted")
                     + ";PickedExisted=" + (before is not null) + ";OutputExists=" + (after is not null) + ";OriginalPreserved=" + preserved;
+                await RecordDiagnosticsSystemExport(outcome.Text, path, before, after, committed, lifetime);
             }
             catch (Exception error) { outcome.Text = "Failed:" + error; }
             finally { hold.IsEnabled = normal.IsEnabled = true; }
