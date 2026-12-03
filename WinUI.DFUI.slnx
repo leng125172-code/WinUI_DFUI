@@ -7,6 +7,7 @@
       <Platform Solution="*|ARM64" Project="ARM64" />
     </ProjectType>
   </Configurations>
+  <Project Path="src/WinUI.DFUI.Templates/WinUI.DFUI.Templates.csproj" />
   <Project Path="src/WinUI.DFUI.Core/WinUI.DFUI.Core.csproj" />
   <Project Path="src/WinUI.DFUI.Controls/WinUI.DFUI.Controls.csproj" />
   <Project Path="src/WinUI.DFUI.Fonts.NotoSansSC/WinUI.DFUI.Fonts.NotoSansSC.csproj" />

@@ -1,0 +1,24 @@
+<Window x:Class="DFUI_APP_NAMESPACE.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:df="using:WinUI.DFUI.Controls">
+  <Grid x:Name="Root" Background="{ThemeResource DfCanvas}">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+    <TitleBar x:Name="AppTitleBar" Title="DfuiStarter" Style="{StaticResource DfTitleBar}" AutomationProperties.AutomationId="AppTitleBar"/>
+    <Grid Grid.Row="1">
+      <NavigationView x:Name="Navigation" IsSettingsVisible="False" IsBackButtonVisible="Collapsed"
+          IsEnabled="False" ItemInvoked="OnNavigate" PaneDisplayMode="LeftCompact">
+        <NavigationView.MenuItems>
+          <NavigationViewItem x:Name="HomeItem" Tag="home" Icon="Home" AutomationProperties.AutomationId="HomeRoute"/>
+          <NavigationViewItem x:Name="ActivityItem" Tag="activity" Icon="AllApps" AutomationProperties.AutomationId="ActivityRoute"/>
+          <!--#if (with-hmi)-->
+          <NavigationViewItem x:Name="HmiItem" Tag="hmi" Icon="ShowResults" AutomationProperties.AutomationId="HmiRoute"/>
+          <!--#endif-->
+        </NavigationView.MenuItems>
+        <Frame x:Name="PageFrame"/>
+      </NavigationView>
+      <df:IndustrialLoginView x:Name="Login" AutomationProperties.AutomationId="LoginGate"/>
+      <InfoBar x:Name="StartupFailure" IsClosable="False" Severity="Error" VerticalAlignment="Bottom"/>
+    </Grid>
+  </Grid>
+</Window>

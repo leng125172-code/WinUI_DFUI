@@ -17,7 +17,7 @@ env:
   DOTNET_NOLOGO: '1'
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   DOTNET_DISABLE_GUI_ERRORS: '1'
-  DFUI_MINIMUM_HOSTING_TESTS: '523'
+  DFUI_MINIMUM_HOSTING_TESTS: '528'
 
 jobs:
   build-test-pack:
@@ -38,6 +38,37 @@ jobs:
         run: dotnet pack WinUI.DFUI.slnx -c Release --no-build -p:Platform=x64 -o artifacts/nuget
       - name: Pack optional SQLCipher variant
         run: dotnet pack src/WinUI.DFUI.Storage.Sqlite/WinUI.DFUI.Storage.Sqlite.csproj -c Release -p:Platform=x64 -p:DfuiSqlCipher=true --artifacts-path artifacts/sqlcipher-build -o artifacts/nuget
+      - name: Install templates and build independent applications
+        run: |
+          [xml]$props = Get-Content Directory.Build.props -Raw
+          $version = $props.Project.PropertyGroup.DfuiPackageVersion
+          foreach ($platform in 'x64','ARM64') {
+            $root = Join-Path $env:RUNNER_TEMP "dfui-template-$platform"
+            ./tools/Verify-Templates.ps1 -FeedDirectory artifacts/nuget -OutputDirectory $root -PackageVersion $version -Platform $platform
+            $proof = "artifacts/template-verification/$platform"
+            New-Item -ItemType Directory $proof -Force | Out-Null
+            Get-ChildItem $root -File | Where-Object { $_.Extension -in '.json','.log' } | Copy-Item -Destination $proof
+            $report = Get-Content "$root/verification.json" -Raw | ConvertFrom-Json
+            foreach ($variant in $report.Variants) {
+              Copy-Item (Join-Path (Split-Path $variant.Project) 'obj/project.assets.json') "$proof/$($variant.Variant)-assets.json"
+            }
+            if ($platform -eq 'ARM64') {
+              New-Item -ItemType Directory artifacts/arm64-template/images -Force | Out-Null
+              Copy-Item "$root/verification.json" artifacts/arm64-template/verification.json
+              foreach ($variant in $report.Variants) {
+                foreach ($extension in 'exe','dll') {
+                  Copy-Item "$($variant.Publish)/$($variant.Name).$extension" "artifacts/arm64-template/images/$($variant.Variant).$extension"
+                }
+              }
+            }
+          }
+      - name: Save template verification
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-template-verification
+          path: artifacts/template-verification/
+          if-no-files-found: error
       - name: Cross-publish ARM64 consumers from the same NuGet packages
         run: |
           $sourceArgument = "-p:RestoreAdditionalProjectSources=$PWD/artifacts/nuget"
@@ -97,6 +128,7 @@ jobs:
             artifacts/arm64-hosting/
             artifacts/arm64-sqlcipher/
             artifacts/arm64-runtime-tasks/
+            artifacts/arm64-template/
           if-no-files-found: error
 
   test-native-arm64:

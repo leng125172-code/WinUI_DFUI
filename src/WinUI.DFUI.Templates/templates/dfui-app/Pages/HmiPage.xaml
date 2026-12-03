@@ -1,0 +1,11 @@
+<Page x:Class="DFUI_APP_NAMESPACE.Pages.HmiPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:df="using:WinUI.DFUI.Controls">
+  <df:IndustrialPageLayout>
+    <df:IndustrialPageLayout.Header><TextBlock x:Name="Heading" Style="{StaticResource DfFeatureTitleText}"/></df:IndustrialPageLayout.Header>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <df:IndustrialRadialGauge x:Name="Gauge" Value="65" Minimum="0" Maximum="100" WarningThreshold="60" FaultThreshold="80" Unit="MPa"/>
+    </ScrollViewer>
+  </df:IndustrialPageLayout>
+</Page>

@@ -1,0 +1,78 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "WinUI DFUI contributors",
+  "classifications": [
+    "Desktop",
+    "WinUI",
+    "DFUI"
+  ],
+  "identity": "WinUI.DFUI.App.CSharp",
+  "name": "DFUI hosted WinUI application",
+  "shortName": "dfui-app",
+  "sourceName": "DfuiStarter",
+  "preferNameDirectory": true,
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "guids": [
+    "13e7f025-2a65-4a62-8ccc-783dc882f042"
+  ],
+  "symbols": {
+    "with-sqlite": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Include SQLite audit and telemetry persistence."
+    },
+    "with-hmi": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Include an existing DFUI radial gauge example."
+    },
+    "demo-auth": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Enable the explicitly local example account; replace before deployment."
+    },
+    "dfui-version": {
+      "type": "parameter",
+      "datatype": "string",
+      "defaultValue": "2.0.0-preview.82",
+      "replaces": "DFUI_PACKAGE_VERSION",
+      "description": "DFUI NuGet version to consume."
+    },
+    "app-namespace": {
+      "type": "derived",
+      "valueSource": "name",
+      "valueTransform": "safe_namespace",
+      "replaces": "DFUI_APP_NAMESPACE"
+    }
+  },
+  "sources": [
+    {
+      "modifiers": [
+        {
+          "condition": "(!demo-auth)",
+          "exclude": [
+            "SampleAuthenticator.cs"
+          ]
+        },
+        {
+          "condition": "(!with-hmi)",
+          "exclude": [
+            "Pages/HmiPage.xaml",
+            "Pages/HmiPage.xaml.cs"
+          ]
+        }
+      ]
+    }
+  ],
+  "primaryOutputs": [
+    {
+      "path": "DfuiStarter.csproj"
+    }
+  ]
+}

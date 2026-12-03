@@ -1,0 +1,14 @@
+<Page x:Class="DFUI_APP_NAMESPACE.Pages.ActivityPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:df="using:WinUI.DFUI.Controls">
+  <df:IndustrialPageLayout>
+    <df:IndustrialPageLayout.Header><TextBlock x:Name="Heading" Style="{StaticResource DfFeatureTitleText}"/></df:IndustrialPageLayout.Header>
+    <df:IndustrialPageLayout.Toolbar><Button x:Name="RefreshButton" Style="{StaticResource DfPlainButton}" Click="OnRefresh" AutomationProperties.AutomationId="RefreshLogs"/></df:IndustrialPageLayout.Toolbar>
+    <Grid RowSpacing="16">
+      <Grid.RowDefinitions><RowDefinition Height="180"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+      <df:IndustrialTaskPanel x:Name="Tasks" MaximumItems="5"/>
+      <df:IndustrialLogView x:Name="Logs" Grid.Row="1"/>
+    </Grid>
+  </df:IndustrialPageLayout>
+</Page>

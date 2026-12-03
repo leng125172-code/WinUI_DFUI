@@ -37,6 +37,21 @@ $runtimeTasks = Join-Path $root 'arm64-runtime-tasks/WinUI.DFUI.RuntimeTaskSmoke
 foreach ($image in $hosting, $plainDriver, $sqlCipher, $encryptedDriver, $runtimeTasks) {
     Assert-Arm64Image $image
 }
+$templateRoot = Join-Path $root 'arm64-template'
+$templateReport = Get-Content "$templateRoot/verification.json" -Raw | ConvertFrom-Json
+if ($templateReport.Result -ne 'PASS' -or $templateReport.Platform -ne 'ARM64' -or $templateReport.IndependentProjectCount -ne 4) {
+    throw 'The generated ARM64 template applications were not built successfully.'
+}
+$templateImages = @()
+foreach ($variant in $templateReport.Variants) {
+    $exe = "$templateRoot/images/$($variant.Variant).exe"
+    $dll = "$templateRoot/images/$($variant.Variant).dll"
+    Assert-Arm64Image $exe
+    Assert-Arm64Image $dll
+    $digest = (Get-FileHash $dll -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($digest -ne $variant.AssemblySHA256) { throw 'Generated ARM64 application changed after build.' }
+    $templateImages += [ordered]@{ variant=$variant.Variant; appHostSha256=(Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant(); assemblySha256=$digest }
+}
 if (![System.Runtime.InteropServices.RuntimeInformation]::IsOSPlatform([System.Runtime.InteropServices.OSPlatform]::Windows) -or
     [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture -ne [System.Runtime.InteropServices.Architecture]::Arm64) {
     throw 'The native runtime checks require Windows ARM64.'
@@ -90,4 +105,5 @@ if (!$counters -or [int]$counters.passed -lt $MinimumExpectedTests -or [int]$cou
     sqlCipherAppHostSha256 = (Get-FileHash $sqlCipher -Algorithm SHA256).Hash.ToLowerInvariant()
     encryptedProviderSha256 = (Get-FileHash $encryptedDriver -Algorithm SHA256).Hash.ToLowerInvariant()
     runtimeTaskAppHostSha256 = (Get-FileHash $runtimeTasks -Algorithm SHA256).Hash.ToLowerInvariant()
+    templateApplications = $templateImages
 } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $output 'verification.json') -Encoding utf8
