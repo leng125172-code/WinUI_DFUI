@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "A1窗口/快捷键静态6组合已通过，aa04146 CI 47166200219 双架构各523/523；48配色、42身份、18键控阶段及几何配置读回已核对，7任务清理且恢复96DPI/无HC。继续运行中HC/DPI、留驻窗口与缓存/新建视图的有限综合验收；通过阶段A后进入B与2.0.0 GA。",
+  "nextStep": "阶段A已验收：2dd95e9 CI47179247838双架构各523/523，静态与动态HC/DPI、缓存/新建页、普通Demo交付通过。按顺序进入阶段B：dotnet new模板、集中控件实验室、长稳基准、主题恢复接口，再完成PublicAPI/2.0.0/main。",
   "repositoryVisibility": "public"
 }

@@ -4,9 +4,15 @@
 固定基线：`feature/capability-expansion` / `2.0.0-preview.81` / `a7e3ced`。
 基线控件及其验收保持有效，本轮不重做数据表格、告警列表、趋势、参数编辑等已有控件。
 
+## 当前阶段
+
+阶段 A 已完成目标书内交付与验收：最终源 `2dd95e9`，CI 47179247838 的 x64 / 原生 ARM64 各 523/523，0 警告/错误；实际包、静态系统矩阵、运行中 HC/DPI、缓存/新建页和普通 Demo 均通过。详见 [`COMMERCIAL_STAGE_A_ACCEPTANCE.md`](COMMERCIAL_STAGE_A_ACCEPTANCE.md)。阶段 B 尚未交付，当前未发布 2.0.0、未转正 PublicAPI、未合入 main。
+
+下列批次说明保留原发生时状态；其“专项待完成”等历史表述以当前阶段和最终汇总为准。
+
 ## 阶段 A 历史批次：弹窗基础能力
 
-源版本 `2.0.0-preview.82` 为开发候选，尚未发布；阶段 A 尚未完成。
+源版本 `2.0.0-preview.82` 为未发布开发候选；本节记录弹窗最初交付时状态。
 
 - 新增 Core 窗口弹窗注册与有界 FIFO 队列，重复 DI 注册只有一个服务，不同宿主和窗口独立。
 - 接入现有 `IDfuiWindowContribution`，窗口关闭或宿主释放时解除上下文，取消显示与排队请求。
@@ -20,7 +26,7 @@
 - 源提交 `a289ac1` 已通过双架构 CI：Windows x64 与原生 ARM64 各 245/245。Win11 x64 独立 NuGet 消费者的 23 项原生弹层检查通过，包含 7 项新弹窗服务检查，正常关闭退出码为 0。
 - 首轮真实包发现的取消回调封送异常已修复：取消经 `IDfuiDispatcher` 和托管闭包执行原生关闭，并覆盖 UI 及后台线程取消。详见 [`COMMERCIAL_DIALOGS_ACCEPTANCE.md`](COMMERCIAL_DIALOGS_ACCEPTANCE.md)。本批仅完成弹窗基础能力，不代表 A1.1 或阶段 A 全部验收完成。
 
-## 阶段 A 剩余交付
+## 阶段 A 交付批次与后续验收
 
 - A1.1：文件/目录选择器、后台加载遮罩与独立 Demo 页已实现，共用同一窗口队列。最终代码 `d5e8ef8` 双架构各 260/260，Win11 真实 NuGet 原生弹层 30/30；三个选择器实际选取/取消、HWND 归属、混合 FIFO、页面离开期间取消及返回后新任务已通过桌面验收。独立普通 Demo 再次通过 15 项主检查。阶段 A 全量高对比度、多 DPI 门禁仍待完成。详见 [`COMMERCIAL_INTERACTIONS_ACCEPTANCE.md`](COMMERCIAL_INTERACTIONS_ACCEPTANCE.md)。
 - A1.2：已实现就地双人复核、角色/权限检查、独立验证次数限制、会话/窗口失效检查及双身份审计。复用既有窗口 FIFO；SQLite 接收器等待实际提交，无确认接收器时不批准。最终源 `dc5866d` 双架构 CI 各 283/283、0 警告/0 错误；同源 CI 包原生消费者 35/35，验收 Demo 与独立普通 Demo 的真实复核交互、六次持久化双身份审计均通过。阶段 A 全量高对比度/DPI 仍待完成。详见 [`REAUTH_SERVICE.md`](REAUTH_SERVICE.md) 和 [`COMMERCIAL_REAUTH_ACCEPTANCE.md`](COMMERCIAL_REAUTH_ACCEPTANCE.md)。
@@ -37,10 +43,10 @@
 - A1 系统专项第一批：确认、文本/数值输入、加载和双人复核在实际普通100%、夜空HC100%、普通125%三环境通过；每环境17组包内检查、15项外部真实交互、8份配色。修复原生弹窗按钮的六个主题角色，按钮文字最低6.376:1；最终源 `689e78d` 的 CI 47151783909 双架构各523/523，0警告/错误。真实包、Core/消费者PDB、12任务清理与恢复已核对，普通桌面入口未更新。见 [`COMMERCIAL_A1_SYSTEM_ACCEPTANCE.md`](COMMERCIAL_A1_SYSTEM_ACCEPTANCE.md)。
 - A1 诊断系统专项：实际普通100%、夜空HC100%、普通125%三环境均通过，每环境10组既有包内功能、10项外部真实交互、6份配色；真实ZIP的环境、脱敏、内容摘要与取消保护独立复核通过。测试源 `7773b75`，CI 47158241992 x64/原生ARM64各523/523、0警告/错误；330源文件、8包资产、PDB及5任务清理/系统恢复已核对。产品代码不变，普通桌面入口未更新。见 [`COMMERCIAL_DIAGNOSTICS_SYSTEM_ACCEPTANCE.md`](COMMERCIAL_DIAGNOSTICS_SYSTEM_ACCEPTANCE.md)。
 - A1 窗口/快捷键静态专项：实际普通100%、夜空HC100%、普通125%的两模式共6组合、48配色、42窗口身份、18键控阶段通过；子窗口隔离/关闭注销、缓存A→B→A、正常关窗后的几何配置读回已核对。源 `aa04146`，CI 47166200219 x64/原生ARM64各523/523、0警告/错误；最终每条窗口采样均在真实工作区内，7任务清理并恢复系统。见 [`COMMERCIAL_WINDOWS_SYSTEM_ACCEPTANCE.md`](COMMERCIAL_WINDOWS_SYSTEM_ACCEPTANCE.md)。
-- 阶段 A 剩余：运行中 HC/DPI、留驻窗口与缓存/新建视图的有限综合验收；静态弹窗、诊断、窗口/快捷键与A2矩阵已完成，不重复扩展全排列。阶段 A 全部门禁通过后再进入 B。
+- 阶段 A 动态收尾：运行中无→夜空→沙漠→无和100%→125%→100%两周期通过，7阶段、14窗口、12路由、142阶段断言和96文字布局采样；真实缓存/首次新建页绑定与完整读数保留。最终源 `2dd95e9` 的 CI 47179247838 双架构各523/523；10任务清理且恢复无HC/96DPI。普通 Demo 已更新并通过15项交互和入口10次就绪采样。阶段 A 已完成，见 [`COMMERCIAL_LIVE_SYSTEM_ACCEPTANCE.md`](COMMERCIAL_LIVE_SYSTEM_ACCEPTANCE.md) 与阶段汇总。
 - 阶段门禁：全部 Demo 集成；单测、真实 NuGet 消费、x64 + 原生 ARM64 CI；Win11 x64 交互及浅/深/高对比度/DPI 截图。
 
-## 阶段 B（阶段 A 完成后执行）
+## 阶段 B（下一阶段）
 
 - 模板包及 `dotnet new install` → 生成 → 构建的 CI 链路。
 - 集中控件实验室、状态/权限/主题切换及示例复制。
@@ -54,7 +60,9 @@
 ## 供用户体验的虚拟机 Demo
 
 Win11 桌面保留 `WinUI DFUI Demo` 快捷方式，固定启动入口为 `C:\Users\user\Apps\WinUI-DFUI\StartDemo.cmd`。
-当前入口为普通体验版 `2.0.0-preview.82-6983280-desktop`，保留已有功能，新增“反馈与状态 → 多标签与双栏工作区”。产品源双架构 CI 47122651232 各 523/523，真实包 10 组、实际键盘/UIA 8 项、普通 Demo 6 项及完整重启恢复 7 项通过。348 文件逐一核对，真实快捷方式启动连续 10 次登录页采样与正常退出通过；旧版本保留，执行策略未修改。安装包来源为 Win11 本地开发包，双架构 CI 单独验收。详见 [`COMMERCIAL_WORKSPACE_ACCEPTANCE.md`](COMMERCIAL_WORKSPACE_ACCEPTANCE.md)。它不是 `2.0.0` 正式版。
+当前入口为普通体验版 `2.0.0-preview.82-689e78d-desktop`，包含全部阶段 A 功能及弹窗原生强调按钮的主题角色修正。产品源 `689e78d`；普通 Demo 输入为 `dbd6d08`、来自 Win11 本地真实 NuGet 包，未启用验收编译开关。最终集成测试源 `2dd95e9` 的 CI 47179247838 双架构各523/523，CI 包和本地安装包来源明确区分。
+
+348 文件已逐项核对，15 项普通交互检查通过；读取真实快捷方式目标/参数执行相同启动命令，连续10次登录就绪采样及正常退出通过。13个旧版目录保留，执行策略未改。详见 [`COMMERCIAL_LIVE_SYSTEM_ACCEPTANCE.md`](COMMERCIAL_LIVE_SYSTEM_ACCEPTANCE.md)。它不是 `2.0.0` 正式版。
 清理临时验收目录时保留此入口和版本目录；后续候选使用独立版本目录更新，不覆盖用户正在运行的程序。
 
 ## 设置页与 SQL 响应修正
