@@ -12,6 +12,7 @@
     <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../Shared/SqliteRetentionSoak.cs" Link="Soak/SqliteRetentionSoak.cs" />
     <Compile Include="../../src/WinUI.DFUI.Demo/ControlLab/ControlLabCatalog.cs" Link="LabFixtures/ControlLabCatalog.cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Controls/Controls/*.cs" LogicalName="Dfui.LabSource.%(Filename).cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/Strings/en-US/Resources.resw" LogicalName="Dfui.LabLabels.en-US.resw" />

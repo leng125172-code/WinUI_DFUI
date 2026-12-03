@@ -34,7 +34,8 @@ $plainDriver = Join-Path $root 'arm64-hosting/e_sqlite3.dll'
 $sqlCipher = Join-Path $root 'arm64-sqlcipher/WinUI.DFUI.SqlCipherSmoke.exe'
 $encryptedDriver = Join-Path $root 'arm64-sqlcipher/e_sqlcipher.dll'
 $runtimeTasks = Join-Path $root 'arm64-runtime-tasks/WinUI.DFUI.RuntimeTaskSmoke.exe'
-foreach ($image in $hosting, $plainDriver, $sqlCipher, $encryptedDriver, $runtimeTasks) {
+$storageSoak = Join-Path $root 'arm64-storage-soak/WinUI.DFUI.StorageSoakSmoke.exe'
+foreach ($image in $hosting, $plainDriver, $sqlCipher, $encryptedDriver, $runtimeTasks, $storageSoak) {
     Assert-Arm64Image $image
 }
 $templateRoot = Join-Path $root 'arm64-template'
@@ -70,6 +71,18 @@ if ($taskProcess.ExitCode -ne 0 -or
     throw "The native runtime task package consumer failed. $(Get-Content $taskError -Raw)"
 }
 Get-Content -LiteralPath $taskLog
+$storageLog = Join-Path $output 'storage-soak.log'
+$storageError = Join-Path $output 'storage-soak.stderr.log'
+$storageResults = Join-Path $output 'storage-soak-results'
+$storageProcess = Start-Process -FilePath $storageSoak -ArgumentList "--require-native-arm64 --results `"$storageResults`"" -Wait -PassThru -NoNewWindow `
+    -RedirectStandardOutput $storageLog -RedirectStandardError $storageError
+if ($storageProcess.ExitCode -ne 0 -or
+    [IO.File]::ReadAllLines($storageLog) -cnotcontains 'DFUI runtime OS=Arm64 Process=Arm64 RID=win-arm64' -or
+    !([IO.File]::ReadAllLines($storageLog) -clike 'PASS storage soak package: rounds=12; telemetry=49440; audit=192; retainedTelemetry=1; dropped=0')) {
+    throw "The native sustained storage consumer failed. $(Get-Content $storageError -Raw)"
+}
+Copy-Item "$storageResults/result.json" (Join-Path $output 'storage-soak.json')
+Get-Content -LiteralPath $storageLog
 $sqlLog = Join-Path $output 'sqlcipher.log'
 $sqlError = Join-Path $output 'sqlcipher.stderr.log'
 $sqlProcess = Start-Process -FilePath $sqlCipher -ArgumentList '--require-native-arm64' -Wait -PassThru -NoNewWindow `
@@ -106,5 +119,6 @@ if (!$counters -or [int]$counters.passed -lt $MinimumExpectedTests -or [int]$cou
     sqlCipherAppHostSha256 = (Get-FileHash $sqlCipher -Algorithm SHA256).Hash.ToLowerInvariant()
     encryptedProviderSha256 = (Get-FileHash $encryptedDriver -Algorithm SHA256).Hash.ToLowerInvariant()
     runtimeTaskAppHostSha256 = (Get-FileHash $runtimeTasks -Algorithm SHA256).Hash.ToLowerInvariant()
+    storageSoakAppHostSha256 = (Get-FileHash $storageSoak -Algorithm SHA256).Hash.ToLowerInvariant()
     templateApplications = $templateImages
 } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $output 'verification.json') -Encoding utf8

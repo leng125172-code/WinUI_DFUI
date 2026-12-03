@@ -17,7 +17,7 @@ env:
   DOTNET_NOLOGO: '1'
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   DOTNET_DISABLE_GUI_ERRORS: '1'
-  DFUI_MINIMUM_HOSTING_TESTS: '536'
+  DFUI_MINIMUM_HOSTING_TESTS: '537'
 
 jobs:
   build-test-pack:
@@ -76,6 +76,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet publish tests/WinUI.DFUI.RuntimeTaskSmoke/WinUI.DFUI.RuntimeTaskSmoke.csproj -c Release -p:Platform=ARM64 -r win-arm64 --self-contained false --artifacts-path artifacts/arm64-build -o artifacts/arm64-runtime-tasks -warnaserror:CS8012 $sourceArgument
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet publish tests/WinUI.DFUI.StorageSoakSmoke/WinUI.DFUI.StorageSoakSmoke.csproj -c Release -p:Platform=ARM64 -r win-arm64 --self-contained false --artifacts-path artifacts/arm64-build -o artifacts/arm64-storage-soak -warnaserror $sourceArgument
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet publish tests/WinUI.DFUI.SqlCipherSmoke/WinUI.DFUI.SqlCipherSmoke.csproj -c Release -p:Platform=ARM64 -r win-arm64 --self-contained false --artifacts-path artifacts/arm64-build -o artifacts/arm64-sqlcipher -warnaserror:CS8012 $sourceArgument
           exit $LASTEXITCODE
       - name: Verify runtime task package consumer
@@ -88,6 +90,19 @@ jobs:
         run: |
           dotnet publish tests/WinUI.DFUI.PackageSmoke/WinUI.DFUI.PackageSmoke.csproj -c Release -p:Platform=x64 -p:SmokeControls=true -p:SmokeDiagnostics=true -p:SmokeSqlite=true "-p:RestoreAdditionalProjectSources=$PWD/artifacts/nuget" --self-contained false -o artifacts/capability-consumer
           exit $LASTEXITCODE
+      - name: Verify sustained storage package consumer
+        run: |
+          dotnet publish tests/WinUI.DFUI.StorageSoakSmoke/WinUI.DFUI.StorageSoakSmoke.csproj -c Release -p:Platform=x64 "-p:RestoreAdditionalProjectSources=$PWD/artifacts/nuget" --self-contained false -o artifacts/storage-soak-consumer -warnaserror
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & ./artifacts/storage-soak-consumer/WinUI.DFUI.StorageSoakSmoke.exe --results artifacts/storage-soak-results
+          exit $LASTEXITCODE
+      - name: Save sustained storage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-x64-storage-soak
+          path: artifacts/storage-soak-results/result.json
+          if-no-files-found: error
       - name: Compile the opt-in cached Demo route observer
         run: |
           dotnet publish src/WinUI.DFUI.Demo/WinUI.DFUI.Demo.csproj -c Release -p:Platform=x64 -p:DfuiFromPackage=true -p:DfuiDemoAcceptance=true "-p:RestoreAdditionalProjectSources=$PWD/artifacts/nuget" --self-contained false --artifacts-path artifacts/cached-demo-build -o artifacts/cached-demo
@@ -128,6 +143,7 @@ jobs:
             artifacts/arm64-hosting/
             artifacts/arm64-sqlcipher/
             artifacts/arm64-runtime-tasks/
+            artifacts/arm64-storage-soak/
             artifacts/arm64-template/
           if-no-files-found: error
 
