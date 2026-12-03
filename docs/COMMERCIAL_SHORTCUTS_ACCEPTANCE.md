@@ -13,7 +13,7 @@
 | 解决方案与 PublicAPI | 0 警告、0 错误 |
 | 真实包消费者、SQLCipher、运行期任务 | CI 步骤成功，原始报告保留 |
 
-本批 Demo 修改后的完整 Windows 解决方案也以 0 警告、0 错误构建。消费者与 Demo 使用该 CI 的 `.nupkg`，经独立产品包缓存恢复；`project.assets.json` 中 DFUI 均为 `package`，包 SHA512、所有托管运行库 SHA256 与 Demo 字体文件 SHA256 均与 CI 包内容一致。不是 ProjectReference 冒充包消费。新增消费者/Demo 源码所在集成提交还需单独通过 CI。
+本批 Demo 修改后的完整 Windows 解决方案也以 0 警告、0 错误构建。消费者与 Demo 使用该 CI 的 `.nupkg`，经独立产品包缓存恢复；`project.assets.json` 中 DFUI 均为 `package`，包 SHA512、所有托管运行库 SHA256 与 Demo 字体文件 SHA256 均与 CI 包内容一致。不是 ProjectReference 冒充包消费。新增消费者/Demo 源码的集成提交 `7ee7101` 已通过独立完整 [CI 46914058079](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/46914058079)，Windows x64 与原生 ARM64 实际 TRX 各 342/342，无失败、无跳过。
 
 ## Win11 x64 真实输入
 
@@ -30,7 +30,7 @@
 
 原生消费者最终快照：`Window=4;OptIn=1;Protected=0;TabStolen=0;A=2;B=1;ALoads=2;BLoads=1;TabIndex=0;TabCount=2;TabClosed=1;Child=1;ChildRemoved=True;Enabled=True;Modal=Dismissed;Error=`。正常退出码 0。
 
-现有 Demo 的交互页通过五项主检查（含登录、正常关闭）：Ctrl+F8 打开原有危险操作确认框，关闭后没有可见重复弹窗；只读结果框保留编辑器输入保护；离开页面后无弹窗，返回后恢复该操作。Demo 观察不单独证明模态路由内部计数或注册数量，这些由上述消费者计数和单元回归覆盖。该 Demo 使用隔离实例的验收构建，固定桌面体验入口未替换。
+现有 Demo 的交互页通过五项主检查（含登录、正常关闭）：Ctrl+F8 打开原有危险操作确认框，关闭后没有可见重复弹窗；只读结果框保留编辑器输入保护；离开页面后无弹窗，返回后恢复该操作。Demo 观察不单独证明模态路由内部计数或注册数量，这些由上述消费者计数和单元回归覆盖。上述首轮 Demo 使用隔离实例的验收构建；后续普通版桌面入口交付另见末节。
 
 ## 原始证据与边界
 
@@ -45,3 +45,7 @@
 首轮原始测试直接向原生 Frame 导航代码页而未走框架注册路径，在导航时退出；原失败回执保留，没有计作通过。最终消费者复用既有 `AddDfuiPage` 与 `IDfuiNavigationServiceFactory`，以 singleton 页面验证真实缓存页离开/返回。测试驱动首次构建误继承源码目录的 WinUI 设置，已移入独立目录并以 0 警告、0 错误重新构建。
 
 桌面实际 `RasterizationScale=1`、系统高对比度关闭。没有声称已验证实际拔屏或完成浅/深/高对比度/多 DPI 全矩阵。阶段 A 整体仍进行中，A1.4、A2 与阶段 B 后续交付均未完成。
+
+## 普通版桌面入口更新
+
+2026-12-03，用户批准文件复制方案后，普通版 `7ee7101` 已重新通过快捷键 5 项、双人复核 6 项、窗口布局 6 项主检查和 6 条持久化复核审计读回，随后更新固定桌面入口。342 个复制文件逐一 SHA256 校验，已按快捷方式中的启动命令验证永久目录程序稳定到达原生登录页、正常退出，并保留原先打开的旧窗口。详见 [`COMMERCIAL_ORDINARY_DEMO_HANDOFF.md`](COMMERCIAL_ORDINARY_DEMO_HANDOFF.md)。
