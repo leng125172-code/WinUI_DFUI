@@ -57,4 +57,3 @@ integrity, without exporting database paths, raw rows, WAL or credentials.
 An unstarted store stays unstarted. Audit read failure retains statistics and
 reports partial availability; verification and statistics are independent live
 queries. The source works with both the ordinary SQLite and SQLCipher variants.
-

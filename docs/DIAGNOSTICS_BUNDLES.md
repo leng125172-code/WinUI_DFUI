@@ -10,9 +10,17 @@ builder.Services.AddDfuiDiagnosticsBundles();
 builder.AddDfuiSqlite();
 builder.Services.AddDfuiSqliteAudit();
 
-var exporter = services.GetRequiredService<IDfuiDiagnosticsBundleService>();
-var result = await exporter.ExportAsync(absoluteZipPath, cancellationToken: token);
+using var host = builder.Build();
+await host.StartAsync(token);
+try
+{
+    var exporter = host.Services.GetRequiredService<IDfuiDiagnosticsBundleService>();
+    var result = await exporter.ExportAsync(absoluteZipPath, cancellationToken: token);
+}
+finally { await host.StopAsync(CancellationToken.None); }
 ```
+
+已有桌面宿主应复用其服务，不必重建 Host。
 
 桌面端通过同窗口 `IDfuiDialogWindow.PickAsync` 选择 `SaveFilePath`，再用
 `RunBusyAsync` 展示可取消遮罩。该选择方式仅返回路径，不先创建或清空文件。

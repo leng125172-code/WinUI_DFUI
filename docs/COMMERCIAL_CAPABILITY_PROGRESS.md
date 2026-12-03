@@ -25,7 +25,7 @@
 - A1.1：文件/目录选择器、后台加载遮罩与独立 Demo 页已实现，共用同一窗口队列。最终代码 `d5e8ef8` 双架构各 260/260，Win11 真实 NuGet 原生弹层 30/30；三个选择器实际选取/取消、HWND 归属、混合 FIFO、页面离开期间取消及返回后新任务已通过桌面验收。独立普通 Demo 再次通过 15 项主检查。阶段 A 全量高对比度、多 DPI 门禁仍待完成。详见 [`COMMERCIAL_INTERACTIONS_ACCEPTANCE.md`](COMMERCIAL_INTERACTIONS_ACCEPTANCE.md)。
 - A1.2：已实现就地双人复核、角色/权限检查、独立验证次数限制、会话/窗口失效检查及双身份审计。复用既有窗口 FIFO；SQLite 接收器等待实际提交，无确认接收器时不批准。最终源 `dc5866d` 双架构 CI 各 283/283、0 警告/0 错误；同源 CI 包原生消费者 35/35，验收 Demo 与独立普通 Demo 的真实复核交互、六次持久化双身份审计均通过。阶段 A 全量高对比度/DPI 仍待完成。详见 [`REAUTH_SERVICE.md`](REAUTH_SERVICE.md) 和 [`COMMERCIAL_REAUTH_ACCEPTANCE.md`](COMMERCIAL_REAUTH_ACCEPTANCE.md)。
 - A1.3：窗口位置部分已接入按 Key 保存/启动恢复、显示器工作区校验、最大化/最小化正常矩形保留及关闭排空。源 `3b65b4b` Windows 最终构建 0 警告/0 错误、316/316 单测，真实开发包窗口检查 6/6、NuGet Demo 的实际 UIA 移动/缩放、关窗重开及跨进程恢复 6 项主检查通过；267 项源文件及五包 SHA512/运行库哈希已核对。最终源双架构 CI 46894282977 已全绿，Windows x64 / 原生 ARM64 各 316/316；后续同源 CI 46908061199 包的 Win11 x64 原生位置 6/6、Demo 6/6 和正常退出后实际配置读回也已通过。窗口/页面快捷键已实现冲突、范围注销、模态暂停及停机保护；产品源 `65f1ded` 双架构 CI 46908061199 各 342/342、0 失败/0 跳过。同次 CI 包 Win11 x64 六组真实键盘检查、现有 Demo 五项主检查均通过，包 SHA512/运行库/字体与驱动来源已核对；新增 Demo/消费者源码集成 `7ee7101` 的完整 CI 46914058079 也已通过，x64/原生 ARM64 各 342/342。见 [`SHORTCUT_SERVICE.md`](SHORTCUT_SERVICE.md) 与 [`COMMERCIAL_SHORTCUTS_ACCEPTANCE.md`](COMMERCIAL_SHORTCUTS_ACCEPTANCE.md)。物理多屏、高对比度和 DPI 完整矩阵仍待阶段 A 专项；本项未整体完成。详见 [`WINDOW_PLACEMENT.md`](WINDOW_PLACEMENT.md)。
-- A1.4：已实现后台诊断 ZIP、默认配置/日志隐私投影、SQLite/SQLCipher 摘要来源、显式部分可用状态、有界日志及原子发布；设置页复用窗口 FIFO、保存选择器和取消遮罩。新增 `SaveFilePath` 模式仅选择目标，不先创建空文件。Windows 构建 0 警告/0 错误，本地 357/357 单测通过；真实包消费、实际保存/覆盖后取消、普通 Demo 与双架构 CI 正在验收。见 [`DIAGNOSTICS_BUNDLES.md`](DIAGNOSTICS_BUNDLES.md)。
+- A1.4：已实现后台诊断 ZIP、默认配置/日志隐私投影、SQLite/SQLCipher 摘要来源、显式部分可用状态、有界日志及原子发布；设置页复用窗口 FIFO、保存选择器和取消遮罩。新增 `SaveFilePath` 模式仅选择目标，不先创建空文件。产品源 `3451603` Windows 构建 0 警告/0 错误，本地及 CI x64/原生 ARM64 各 357/357 通过；真实包服务 10 项、原生保存/覆盖后取消及恢复流程、普通 Demo 亮/深导出与 9 项主检查均正常退出。见 [`DIAGNOSTICS_BUNDLES.md`](DIAGNOSTICS_BUNDLES.md) 和 [`COMMERCIAL_DIAGNOSTICS_ACCEPTANCE.md`](COMMERCIAL_DIAGNOSTICS_ACCEPTANCE.md)。阶段 A 全量主题/DPI 专项仍待完成。
 - A2：告警横幅、防误触确认、数字键盘、仪表、IO 灯矩阵、步骤条、固定标签与双栏工作区。
 - 阶段门禁：全部 Demo 集成；单测、真实 NuGet 消费、x64 + 原生 ARM64 CI；Win11 x64 交互及浅/深/高对比度/DPI 截图。
 
@@ -43,7 +43,7 @@
 ## 供用户体验的虚拟机 Demo
 
 Win11 桌面保留 `WinUI DFUI Demo` 快捷方式，固定启动入口为 `C:\Users\user\Apps\WinUI-DFUI\StartDemo.cmd`。
-当前入口为普通体验版 `2.0.0-preview.82-a54fc68-desktop`，保留既有双人复核、窗口与快捷键功能，并含统一页面容器及表格观感修正。表格真实包 32 项、已安装普通 Demo 18 项交互检查通过；双架构 CI 47021703969 各 342/342；342 个文件逐一哈希校验，桌面启动命令验证通过。详见 [`DATA_TABLE_PRESENTATION_ACCEPTANCE.md`](DATA_TABLE_PRESENTATION_ACCEPTANCE.md)。诊断服务的新候选完成验收后再更新此入口，旧版保留。它不是 `2.0.0` 正式版。
+当前入口为普通体验版 `2.0.0-preview.82-3451603-desktop`，保留统一页面与表格观感调整，并在应用设置中增加故障诊断 ZIP。真实包服务、原生保存与取消、普通 Demo 亮/深导出已通过；CI 47029870866 双架构各 357/357。342 个文件逐一哈希校验，桌面启动命令连续 10 次登录页就绪采样及正常退出通过；旧版本保留，执行策略未修改。详见 [`COMMERCIAL_DIAGNOSTICS_ACCEPTANCE.md`](COMMERCIAL_DIAGNOSTICS_ACCEPTANCE.md)，表格交付记录见 [`DATA_TABLE_PRESENTATION_ACCEPTANCE.md`](DATA_TABLE_PRESENTATION_ACCEPTANCE.md)。它不是 `2.0.0` 正式版。
 清理临时验收目录时保留此入口和版本目录；后续候选使用独立版本目录更新，不覆盖用户正在运行的程序。
 
 ## 设置页与 SQL 响应修正

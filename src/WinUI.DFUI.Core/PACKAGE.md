@@ -313,4 +313,3 @@ be thread-safe and support cancellation; Core has no ZIP or SQLite dependency.
 `DfuiFilePickerKind.SaveFilePath` selects a destination without creating a file,
 for services that publish completed output atomically. Existing `SaveFile`
 retains its StorageFile picker behavior.
-

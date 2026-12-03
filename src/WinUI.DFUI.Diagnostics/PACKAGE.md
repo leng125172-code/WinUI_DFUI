@@ -22,4 +22,3 @@ its SQLCipher variant contribute statistics and audit integrity automatically
 when registered. Diagnostics does not force ordinary SQLite storage into a
 SQLCipher consumer. No production database, WAL or recovery payload is copied.
 See `docs/DIAGNOSTICS_BUNDLES.md` in the repository for limits and ZIP schema.
-
