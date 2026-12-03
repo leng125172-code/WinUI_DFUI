@@ -48,3 +48,13 @@ builder.Services.AddDfuiSqliteEncryption(services =>
 `WorkbenchSecrets` represents the application's own secret provider. DFUI retrieves the passphrase during storage initialization, keeps it in memory for the active store and omits it from the returned connection string. The encrypted variant requires a passphrase. A missing or incorrect passphrase prevents startup. SQLCipher encrypts the database pages and WAL. DFUI also protects new audit recovery lines using Windows DPAPI for the current Windows user. Replay those lines under the same account profile.
 
 For an existing plaintext database, perform a separate SQLCipher export into a new encrypted file, verify it with the supplied passphrase and then select that file through `DatabaseFileName`. Storage initialization rejects the plaintext database when a key is supplied. Values in the preference JSON retain the host's normal settings behavior. See [SQLCipher export](https://www.zetetic.net/sqlcipher/sqlcipher-api/#sqlcipher_export).
+
+## Support export summary
+
+`AddDfuiSqlite` registers one provider-neutral diagnostics source. With the
+optional Diagnostics exporter it reports counts, write metrics and audit
+integrity, without exporting database paths, raw rows, WAL or credentials.
+An unstarted store stays unstarted. Audit read failure retains statistics and
+reports partial availability; verification and statistics are independent live
+queries. The source works with both the ordinary SQLite and SQLCipher variants.
+

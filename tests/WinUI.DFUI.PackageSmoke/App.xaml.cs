@@ -15,6 +15,9 @@ using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Security;
 using WinUI.DFUI.Storage;
 using WinUI.DFUI.Tasks;
+#if SMOKE_DIAGNOSTICS
+using WinUI.DFUI.Diagnostics;
+#endif
 using Windows.Foundation;
 #if SMOKE_CONTROLS
 using CommunityToolkit.WinUI.Controls;
@@ -60,6 +63,14 @@ public partial class App : Application
 #if SMOKE_SQLITE
         builder.AddDfuiSqlite();
         builder.Services.AddDfuiSqliteAudit();
+#if SMOKE_DIAGNOSTICS
+        if (Environment.GetEnvironmentVariable("DFUI_SMOKE_DIAGNOSTICS") == "true")
+            builder.Services.Configure<DfuiSqliteOptions>(options => options.EnableAuditHashChain = true);
+#endif
+#endif
+#if SMOKE_DIAGNOSTICS
+        builder.Services.AddDfuiDiagnosticsBundles().AddDfuiDiagnosticsBundles();
+        builder.Services.AddSingleton<IDfuiDiagnosticsSource, NativeDiagnosticsProbe>();
 #endif
 #if SMOKE_CONTROLS
         builder.Services.AddDfuiControls().AddDfuiControls();
@@ -86,6 +97,9 @@ public partial class App : Application
         string report = Path.Combine(Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, "result.json");
         try
         {
+#if SMOKE_DIAGNOSTICS
+            if (Environment.GetEnvironmentVariable("DFUI_SMOKE_DIAGNOSTICS") == "true") { LaunchDiagnostics(report); return; }
+#endif
             if (Environment.GetEnvironmentVariable("DFUI_SMOKE_PLACEMENT") == "true")
             {
                 await LaunchPlacements(report);

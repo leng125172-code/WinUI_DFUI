@@ -157,6 +157,11 @@
                             </StackPanel>
                         </toolkit:SettingsCard.Content>
                     </toolkit:SettingsCard>
+                    <toolkit:SettingsCard Style="{StaticResource DfSettingsCardStyle}" x:Uid="DiagnosticsExportCard">
+                        <toolkit:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE9D9;" FontSize="16"/></toolkit:SettingsCard.HeaderIcon>
+                        <toolkit:SettingsCard.Content><Button x:Name="DiagnosticsExportButton" x:Uid="DiagnosticsExportButton" Click="OnExportDiagnosticsClick" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="DiagnosticsExportButton"/></toolkit:SettingsCard.Content>
+                    </toolkit:SettingsCard>
+                    <TextBlock x:Name="DiagnosticsExportStatus" x:Uid="DiagnosticsExportStatus" TextWrapping="Wrap" Style="{StaticResource DfBody}" AutomationProperties.AutomationId="DiagnosticsExportStatus" AutomationProperties.LiveSetting="Polite"/>
                     <toolkit:SettingsExpander Style="{StaticResource DfSettingsExpanderStyle}"
                         AutomationProperties.AutomationId="AuditLogExpander"
                         Header="本地 SQLite 审计与存储路径"

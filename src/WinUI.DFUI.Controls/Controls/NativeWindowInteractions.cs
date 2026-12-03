@@ -14,6 +14,20 @@ internal sealed partial class NativeDialogPresenter
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (hwnd == 0 || root.XamlRoot is null) throw new InvalidOperationException("The picker owner window is unavailable.");
+        if (request.Kind == DfuiFilePickerKind.SaveFilePath)
+        {
+            // Unlike the legacy StorageFile picker, this only selects a path. The export
+            // can therefore publish atomically without a picker-created empty file.
+            var picker = new Microsoft.Windows.Storage.Pickers.FileSavePicker(Microsoft.UI.Win32Interop.GetWindowIdFromWindow(hwnd))
+            { SuggestedFileName = request.SuggestedFileName, DefaultFileExtension = request.Extensions[0], ShowOverwritePrompt = true };
+            picker.FileTypeChoices.Add(request.FileTypeDescription.Length == 0 ? ControlsText.Get("DialogFiles") : request.FileTypeDescription, request.Extensions.ToList());
+            if (request.CommitButtonText.Length != 0) picker.CommitButtonText = request.CommitButtonText;
+            var operation = picker.PickSaveFileAsync();
+            using var cancel = cancellationToken.Register(() => Dispatch(() => operation.Cancel()));
+            var result = await operation.AsTask().ConfigureAwait(true);
+            cancellationToken.ThrowIfCancellationRequested();
+            return result is null ? new(DfuiDialogStatus.Dismissed) : new(DfuiDialogStatus.Accepted, [result.Path]);
+        }
         if (request.Kind == DfuiFilePickerKind.Folder)
         {
             var picker = new FolderPicker();

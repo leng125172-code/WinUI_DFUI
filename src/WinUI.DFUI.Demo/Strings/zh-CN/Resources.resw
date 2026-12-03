@@ -52,4 +52,16 @@
 <data name="ReAuthAuditFailed" xml:space="preserve"><value>审计未确认，操作已阻止</value></data>
 <data name="ReAuthLockedOut" xml:space="preserve"><value>复核验证暂时锁定</value></data>
   <data name="InteractionShortcutDescription.Text" xml:space="preserve"><value>Ctrl+F8 打开危险操作确认。仅在本页可用；编辑文本、弹窗打开或操作执行中时不会触发。</value></data>
+<data name="DiagnosticsExportCard.Header" xml:space="preserve"><value>故障诊断包</value></data>
+<data name="DiagnosticsExportCard.Description" xml:space="preserve"><value>后台导出日志元数据、脱敏配置、SQLite 统计及审计完整性摘要。</value></data>
+<data name="DiagnosticsExportButton.Content" xml:space="preserve"><value>导出诊断 ZIP</value></data>
+<data name="DiagnosticsExportStatus.Text" xml:space="preserve"><value>默认不包含账号、业务配置值和日志自由文本。</value></data>
+<data name="DiagnosticsZipType" xml:space="preserve"><value>诊断 ZIP 文件</value></data>
+<data name="DiagnosticsBusyTitle" xml:space="preserve"><value>正在导出诊断包</value></data>
+<data name="DiagnosticsBusyMessage" xml:space="preserve"><value>正在后台收集信息并压缩，可以取消。</value></data>
+<data name="DiagnosticsExportCancelled" xml:space="preserve"><value>已取消导出，未发布新的诊断包。</value></data>
+<data name="DiagnosticsExportCompleted" xml:space="preserve"><value>已导出 {0} 项：{2}</value></data>
+<data name="DiagnosticsExportPartial" xml:space="preserve"><value>已导出 {0} 项，另有 {1} 项采集提示。详见 ZIP 内清单：{2}</value></data>
+<data name="DiagnosticsExportFailed" xml:space="preserve"><value>导出失败；已有文件保留，详情已记入本地日志。</value></data>
+<data name="DiagnosticsExportNotStarted" xml:space="preserve"><value>导出未开始，请稍后重试。</value></data>
 </root>

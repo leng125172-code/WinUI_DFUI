@@ -304,3 +304,13 @@ An adapter task completing is not itself a device queue barrier. Reconciliation 
 
 
 窗口布局开发候选提供 `LaunchWindowAsync<TWindow>()`、按稳定 Key 的副窗恢复及关闭排空，复用配置原子更新并保持原同步启动行为。接入和验证范围见仓库 `docs/WINDOW_PLACEMENT.md`；窗口快捷键与阶段 A 完整门禁仍在开发中，API 尚未转正。
+
+## Support export integration
+
+The provider-neutral `IDfuiDiagnosticsSource` contract allows optional packages
+to return a bounded, vetted JSON summary off the UI thread. Implementations must
+be thread-safe and support cancellation; Core has no ZIP or SQLite dependency.
+`DfuiFilePickerKind.SaveFilePath` selects a destination without creating a file,
+for services that publish completed output atomically. Existing `SaveFile`
+retains its StorageFile picker behavior.
+

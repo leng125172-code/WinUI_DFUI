@@ -682,3 +682,8 @@ static WinUI.DFUI.Shortcuts.DfuiShortcutGesture.operator ==(WinUI.DFUI.Shortcuts
 static WinUI.DFUI.Shortcuts.DfuiShortcutRegistration.AddDfuiShortcuts(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 ~override WinUI.DFUI.Shortcuts.DfuiShortcutGesture.Equals(object obj) -> bool
 ~override WinUI.DFUI.Shortcuts.DfuiShortcutGesture.ToString() -> string
+
+WinUI.DFUI.Diagnostics.IDfuiDiagnosticsSource
+WinUI.DFUI.Diagnostics.IDfuiDiagnosticsSource.Name.get -> string!
+WinUI.DFUI.Diagnostics.IDfuiDiagnosticsSource.CaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Text.Json.JsonElement>!
+WinUI.DFUI.Dialogs.DfuiFilePickerKind.SaveFilePath = 3 -> WinUI.DFUI.Dialogs.DfuiFilePickerKind

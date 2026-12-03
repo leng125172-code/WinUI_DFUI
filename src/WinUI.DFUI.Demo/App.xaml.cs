@@ -8,6 +8,7 @@ using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Security;
 using WinUI.DFUI.Storage;
 using WinUI.DFUI.Modules;
+using WinUI.DFUI.Diagnostics;
 
 namespace WinUI.DFUI.Demo;
 
@@ -34,6 +35,7 @@ public partial class App : Application
         });
 
         builder.AddDfuiSqlite();
+        builder.Services.AddDfuiDiagnosticsBundles();
         builder.Services.Configure<DemoOptions>(builder.Configuration.GetSection("Demo"));
         builder.Services.AddDfuiModule<WorkbenchModule>();
 

@@ -8,6 +8,8 @@ using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Security;
 using WinUI.DFUI.Storage;
 using Windows.UI;
+using WinUI.DFUI.Dialogs;
+using Windows.UI.ViewManagement;
 
 namespace WinUI.DFUI.Demo.Pages;
 
@@ -27,6 +29,9 @@ public sealed partial class SettingsPage : Page, IWorkbenchPage
     private readonly ILogger<SettingsPage> _logger;
     private bool _syncing;
     private bool _benchmarkRunning;
+    private readonly IDfuiDiagnosticsBundleService _diagnostics;
+    private CancellationTokenSource? _diagnosticsLifetime;
+    private bool _exporting;
     private int _storageDisplayVersion;
 
     public SettingsPage(
@@ -37,6 +42,7 @@ public sealed partial class SettingsPage : Page, IWorkbenchPage
         IDfuiSqliteStore sqliteStore,
         IDfuiAuditStore auditStore,
         IDfuiWindowManager windows,
+        IDfuiDiagnosticsBundleService diagnostics,
         ILogger<SettingsPage> logger)
     {
         _themeService = themeService;
@@ -46,6 +52,7 @@ public sealed partial class SettingsPage : Page, IWorkbenchPage
         _sqliteStore = sqliteStore;
         _auditStore = auditStore;
         _windows = windows;
+        _diagnostics = diagnostics;
         _logger = logger;
         InitializeComponent();
 
@@ -63,14 +70,51 @@ public sealed partial class SettingsPage : Page, IWorkbenchPage
 
     private void OnPageLoaded(object sender, RoutedEventArgs args)
     {
+        _diagnosticsLifetime?.Cancel(); _diagnosticsLifetime?.Dispose(); _diagnosticsLifetime = new();
+        _exporting = false; DiagnosticsExportButton.IsEnabled = true;
         _authService.SessionChanged += OnSessionChanged;
         _ = RefreshStorageStatsAsync();
     }
 
     private void OnPageUnloaded(object sender, RoutedEventArgs args)
     {
+        _diagnosticsLifetime?.Cancel(); _diagnosticsLifetime?.Dispose(); _diagnosticsLifetime = null;
         _authService.SessionChanged -= OnSessionChanged;
     }
+
+    private async void OnExportDiagnosticsClick(object sender, RoutedEventArgs args)
+    {
+        if (_exporting || _diagnosticsLifetime is not { } page) return;
+        var window = DfuiDialogs.FindWindowContext(this);
+        if (window is null) return;
+        _exporting = true; DiagnosticsExportButton.IsEnabled = false;
+        DfuiDiagnosticsBundleResult? result = null;
+        try
+        {
+            if (XamlRoot is not { } root) return;
+            var context = new DfuiDiagnosticsContext { RasterizationScale = root.RasterizationScale, IsHighContrast = new AccessibilitySettings().HighContrast };
+            var picked = await window.PickAsync(new() { Kind = DfuiFilePickerKind.SaveFilePath, Extensions = [".zip"],
+                SuggestedFileName = "dfui-support-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture) + ".zip",
+                FileTypeDescription = DemoText.Get("DiagnosticsZipType") }, page.Token);
+            if (!ReferenceEquals(page, _diagnosticsLifetime)) return;
+            if (picked.Status != DfuiDialogStatus.Accepted)
+            { DiagnosticsExportStatus.Text = DemoText.Get(picked.Status == DfuiDialogStatus.Dismissed ? "DiagnosticsExportCancelled" : "DiagnosticsExportNotStarted"); return; }
+            var status = await window.RunBusyAsync(new() { Title = DemoText.Get("DiagnosticsBusyTitle"), Message = DemoText.Get("DiagnosticsBusyMessage") },
+                async token => { result = await _diagnostics.ExportAsync(picked.Paths[0], context, overwrite: true, cancellationToken: token).ConfigureAwait(false); }, page.Token);
+            if (!ReferenceEquals(page, _diagnosticsLifetime)) return;
+            DiagnosticsExportStatus.Text = result is null ? DemoText.Get(status == DfuiDialogStatus.Dismissed ? "DiagnosticsExportCancelled" : "DiagnosticsExportNotStarted") : FormatDiagnosticsResult(result);
+        }
+        catch (OperationCanceledException)
+        { if (ReferenceEquals(page, _diagnosticsLifetime)) DiagnosticsExportStatus.Text = result is null ? DemoText.Get("DiagnosticsExportCancelled") : FormatDiagnosticsResult(result); }
+        catch (Exception error)
+        {
+            _logger.LogError(error, "Support bundle export failed");
+            if (ReferenceEquals(page, _diagnosticsLifetime)) DiagnosticsExportStatus.Text = result is null ? DemoText.Get("DiagnosticsExportFailed") : FormatDiagnosticsResult(result);
+        }
+        finally { if (ReferenceEquals(page, _diagnosticsLifetime)) { _exporting = false; DiagnosticsExportButton.IsEnabled = true; } }
+    }
+    private static string FormatDiagnosticsResult(DfuiDiagnosticsBundleResult result) => string.Format(System.Globalization.CultureInfo.CurrentCulture,
+        DemoText.Get(result.Warnings.Count == 0 ? "DiagnosticsExportCompleted" : "DiagnosticsExportPartial"), result.EntryCount, result.Warnings.Count, result.FilePath);
 
     public event EventHandler<bool>? PinRailToggled;
     public event EventHandler? ReplayStartupRequested;

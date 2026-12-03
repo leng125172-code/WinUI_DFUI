@@ -17,7 +17,7 @@ env:
   DOTNET_NOLOGO: '1'
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   DOTNET_DISABLE_GUI_ERRORS: '1'
-  DFUI_MINIMUM_HOSTING_TESTS: '342'
+  DFUI_MINIMUM_HOSTING_TESTS: '357'
 
 jobs:
   build-test-pack:
@@ -55,7 +55,7 @@ jobs:
           exit $LASTEXITCODE
       - name: Compile graphical capability package consumer
         run: |
-          dotnet publish tests/WinUI.DFUI.PackageSmoke/WinUI.DFUI.PackageSmoke.csproj -c Release -p:Platform=x64 -p:SmokeControls=true "-p:RestoreAdditionalProjectSources=$PWD/artifacts/nuget" --self-contained false -o artifacts/capability-consumer
+          dotnet publish tests/WinUI.DFUI.PackageSmoke/WinUI.DFUI.PackageSmoke.csproj -c Release -p:Platform=x64 -p:SmokeControls=true -p:SmokeDiagnostics=true -p:SmokeSqlite=true "-p:RestoreAdditionalProjectSources=$PWD/artifacts/nuget" --self-contained false -o artifacts/capability-consumer
           exit $LASTEXITCODE
       - name: Compile the opt-in cached Demo route observer
         run: |

@@ -16,6 +16,7 @@
     <PackageReference Include="WinUI.DFUI.Controls" Condition="'$(SmokeControls)' == 'true'" />
     <PackageReference Include="WinUI.DFUI.Fonts.NotoSansSC" Condition="'$(SmokeNoto)' == 'true'" />
     <PackageReference Include="WinUI.DFUI.Storage.Sqlite" Condition="'$(SmokeSqlite)' == 'true'" />
+    <PackageReference Include="WinUI.DFUI.Diagnostics" Condition="'$(SmokeDiagnostics)' == 'true'" />
   </ItemGroup>
   <PropertyGroup Condition="'$(SmokeControls)' == 'true'">
     <DefineConstants>$(DefineConstants);SMOKE_CONTROLS</DefineConstants>
@@ -28,6 +29,9 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(SmokeSqlite)' == 'true'">
     <DefineConstants>$(DefineConstants);SMOKE_SQLITE</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(SmokeDiagnostics)' == 'true'">
+    <DefineConstants>$(DefineConstants);SMOKE_DIAGNOSTICS</DefineConstants>
   </PropertyGroup>
   <Target Name="PublishCompiledSmokeResources" AfterTargets="ComputeFilesToPublish">
     <ItemGroup>

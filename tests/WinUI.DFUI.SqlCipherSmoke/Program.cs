@@ -2,6 +2,8 @@ using System.Buffers.Binary;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
+using System.IO.Compression;
+using System.Text.Json;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -67,6 +69,19 @@ try
         Require(wal.Length > 32 && BinaryPrimitives.ReadUInt32BigEndian(wal) is 0x377f0682 or 0x377f0683,
             "The live WAL did not contain any frames.");
         Require(!ContainsText(wal, cacheMarker), "The live WAL contained the plaintext payload.");
+        var bundle = await services.GetRequiredService<IDfuiDiagnosticsBundleService>().ExportAsync(Path.Combine(work.FullName, "cipher-support.zip"));
+        using (var zip = ZipFile.OpenRead(bundle.FilePath))
+        {
+            foreach (var entry in zip.Entries)
+            {
+                using var reader = new StreamReader(entry.Open()); string text = reader.ReadToEnd();
+                Require(!text.Contains(key, StringComparison.Ordinal) && !text.Contains(cacheMarker, StringComparison.Ordinal)
+                    && !text.Contains(storage.DatabasePath, StringComparison.Ordinal), "Diagnostics exposed encrypted-storage secrets.");
+                if (entry.FullName == "sources/sqlite.json")
+                { using var summary = JsonDocument.Parse(text); Require(summary.RootElement.GetProperty("status").GetString() == "collected", "SQLCipher diagnostics did not collect its summary."); }
+            }
+            Require(zip.GetEntry("sources/sqlite.json") is not null, "SQLCipher diagnostics source missing.");
+        }
 
         Execute(connection, "CREATE TRIGGER fixture_reject_audit BEFORE INSERT ON dfui_audit_log BEGIN SELECT RAISE(ABORT, 'fixture unavailable'); END;");
         Require(audits.EnqueueAudit("operator-fixture", "Operator", "DemoAudit", "Fixture", auditMarker), "The fixture audit was rejected.");
@@ -139,6 +154,7 @@ static IHost CreateHost(string directory, string? password = null)
     builder.Services.ConfigureDfuiStorage(options => options.DataDirectory = directory);
     builder.AddDfuiSqlite(options => options.WriteBatchFlushInterval = TimeSpan.FromMilliseconds(15));
     builder.Services.AddDfuiSqliteAudit();
+    builder.Services.AddDfuiDiagnosticsBundles();
     if (password is not null)
         builder.Services.AddDfuiSqliteEncryption(_ => password);
     return builder.Build();

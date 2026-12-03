@@ -52,4 +52,16 @@
 <data name="ReAuthAuditFailed" xml:space="preserve"><value>Audit could not be confirmed; action blocked</value></data>
 <data name="ReAuthLockedOut" xml:space="preserve"><value>Reviewer verification temporarily paused</value></data>
   <data name="InteractionShortcutDescription.Text" xml:space="preserve"><value>Ctrl+F8 opens the dangerous-action confirmation on this page. Text editing, open dialogs and running actions keep their own input.</value></data>
+<data name="DiagnosticsExportCard.Header" xml:space="preserve"><value>Support bundle</value></data>
+<data name="DiagnosticsExportCard.Description" xml:space="preserve"><value>Export log metadata, safe configuration, SQLite statistics and audit integrity in the background.</value></data>
+<data name="DiagnosticsExportButton.Content" xml:space="preserve"><value>Export support ZIP</value></data>
+<data name="DiagnosticsExportStatus.Text" xml:space="preserve"><value>Account identifiers, custom setting values and free-form log text are omitted by default.</value></data>
+<data name="DiagnosticsZipType" xml:space="preserve"><value>Support ZIP archive</value></data>
+<data name="DiagnosticsBusyTitle" xml:space="preserve"><value>Exporting support bundle</value></data>
+<data name="DiagnosticsBusyMessage" xml:space="preserve"><value>Collecting information and compressing in the background. You can cancel.</value></data>
+<data name="DiagnosticsExportCancelled" xml:space="preserve"><value>Export cancelled; no new bundle was published.</value></data>
+<data name="DiagnosticsExportCompleted" xml:space="preserve"><value>Exported {0} entries: {2}</value></data>
+<data name="DiagnosticsExportPartial" xml:space="preserve"><value>Exported {0} entries with {1} collection warnings. See the ZIP manifest: {2}</value></data>
+<data name="DiagnosticsExportFailed" xml:space="preserve"><value>Export failed. The previous destination was preserved; details are in the local log.</value></data>
+<data name="DiagnosticsExportNotStarted" xml:space="preserve"><value>Export did not start. Please try again.</value></data>
 </root>

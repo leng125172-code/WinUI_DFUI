@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Security;
+using WinUI.DFUI.Diagnostics;
 
 namespace WinUI.DFUI.Storage;
 
@@ -41,6 +42,7 @@ public static class DfuiSqliteRegistration
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IDfuiSqliteMigration, CoreDfuiSqliteMigration>());
         services.TryAddSingleton<DfuiSqliteStore>();
         services.TryAddSingleton<IDfuiSqliteStore>(provider => provider.GetRequiredService<DfuiSqliteStore>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IDfuiDiagnosticsSource, DfuiSqliteDiagnosticsSource>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, DfuiSqliteWriterService>());
         services.AddDfuiStartupTask<DfuiSqliteStartupTask>();
         return services;

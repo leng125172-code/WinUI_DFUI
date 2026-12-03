@@ -48,13 +48,15 @@ public sealed class InteractionTests
     }
 
     [TestMethod]
-    public async Task PickerRequestSnapshotsMutableExtensionsAndReturnsImmutablePaths()
+    [DataRow(DfuiFilePickerKind.SaveFile)]
+    [DataRow(DfuiFilePickerKind.SaveFilePath)]
+    public async Task PickerRequestSnapshotsMutableExtensionsAndReturnsImmutablePaths(DfuiFilePickerKind kind)
     {
         using var dispatcher = new UiDispatcher(); using var host = Build(); var presenter = new Presenter();
         using var window = host.GetRequiredService<IDfuiDialogService>().AttachWindow("main", dispatcher, presenter);
         var first = window.ShowAsync(Confirm()); var firstCall = await Next(presenter);
         string[] extensions = [".json"];
-        var pending = window.PickAsync(new() { Kind = DfuiFilePickerKind.SaveFile, Extensions = extensions, SuggestedFileName = "report.json" });
+        var pending = window.PickAsync(new() { Kind = kind, Extensions = extensions, SuggestedFileName = "report.json" });
         extensions[0] = "*"; firstCall.Close(); await first;
         var call = await Next(presenter);
         var captured = (DfuiFilePickerRequest)call.Request;
@@ -178,7 +180,8 @@ public sealed class InteractionTests
         using var window = host.GetRequiredService<IDfuiDialogService>().AttachWindow("main", dispatcher, new Presenter());
         DfuiFilePickerRequest[] invalid = [new() { Kind = DfuiFilePickerKind.SaveFile }, new() { Extensions = ["json"] },
             new() { Extensions = [".json", ".JSON"] }, new() { Extensions = [] }, new() { Extensions = [".*"] },
-            new() { SuggestedFileName = "../report.json" }, new() { Kind = DfuiFilePickerKind.Folder, AllowMultiple = true }];
+            new() { SuggestedFileName = "../report.json" }, new() { Kind = DfuiFilePickerKind.Folder, AllowMultiple = true },
+            new() { Kind = DfuiFilePickerKind.SaveFilePath }, new() { Kind = DfuiFilePickerKind.SaveFilePath, Extensions = [".zip"], AllowMultiple = true }];
         foreach (var request in invalid) Assert.ThrowsExactly<ArgumentException>(() => window.PickAsync(request));
         Assert.ThrowsExactly<ArgumentException>(() => new DfuiFilePickerResult(DfuiDialogStatus.Accepted));
         Assert.ThrowsExactly<ArgumentException>(() => new DfuiFilePickerResult(DfuiDialogStatus.Dismissed, ["unexpected"]));

@@ -4,13 +4,15 @@
     <UseWinUI>false</UseWinUI>
     <IsPackable>true</IsPackable>
     <Authors>WinUI默认UI</Authors>
-    <Description>Opt-in SQLite diagnostics for WinUI.DFUI with an isolated temporary database.</Description>
+    <Description>Opt-in support ZIP export and isolated SQLite diagnostics for WinUI.DFUI.</Description>
     <PackageReadmeFile>PACKAGE.md</PackageReadmeFile>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite.Core" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" PrivateAssets="all" />
     <PackageReference Include="SQLitePCLRaw.provider.e_sqlite3" />
     <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" />
+    <ProjectReference Include="..\WinUI.DFUI.Core\WinUI.DFUI.Core.csproj" />
     <None Update="PACKAGE.md" Pack="true" PackagePath="/" />
   </ItemGroup>
 </Project>

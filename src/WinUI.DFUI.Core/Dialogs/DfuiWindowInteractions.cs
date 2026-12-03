@@ -2,7 +2,7 @@ using Microsoft.Extensions.Logging;
 
 namespace WinUI.DFUI.Dialogs;
 
-public enum DfuiFilePickerKind { OpenFile, SaveFile, Folder }
+public enum DfuiFilePickerKind { OpenFile, SaveFile, Folder, SaveFilePath }
 
 public sealed class DfuiFilePickerRequest
 {
@@ -20,7 +20,7 @@ public sealed class DfuiFilePickerRequest
         if (!Enum.IsDefined(Kind) || extensions.Length is < 1 or > 32 ||
             extensions.Distinct(StringComparer.OrdinalIgnoreCase).Count() != extensions.Length ||
             extensions.Any(extension => !ValidExtension(extension)) ||
-            Kind == DfuiFilePickerKind.SaveFile && extensions.Contains("*") ||
+            Kind is DfuiFilePickerKind.SaveFile or DfuiFilePickerKind.SaveFilePath && extensions.Contains("*") ||
             Kind != DfuiFilePickerKind.OpenFile && AllowMultiple ||
             SuggestedFileName is null || FileTypeDescription is null || CommitButtonText is null ||
             SuggestedFileName.Length > 240 || SuggestedFileName.Any(character => char.IsControl(character) || "\\/:*?\"<>|".Contains(character)))
