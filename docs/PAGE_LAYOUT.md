@@ -44,3 +44,5 @@ Header、Toolbar、Footer 为可选内容槽，设为 `null` 后连同相邻间�
 参考了[终末地官网](https://endfield.hypergryph.com/#notice)和用户提供的玩法介绍截图中的模块分区、内容基线与留白节奏；[非官方官网设计分析](https://github.com/CheeseGhostfox/hypergryph-design-md/blob/main/endfield-website.md)作为辅助对照。官网海报尺度需要按桌面业务界面的阅读和操作密度调整。本轮没有把网页展示区域的巨大字号或满屏转场尺寸直接用于数据控件，也不声称这是游戏本体 UI 的实测规范。
 
 旧版真实 NuGet 消费者已复现加载标题相对状态区左侧为 0 DIP。回归通过实际渲染坐标检查加载、空数据、错误和 320 DIP 长文案；同时检查独立状态卡没有重复留白，列表内容保持有限视口与 10,000 行虚拟化。窗口主题和实际侧栏切换以 Win11 交互结果为准。
+
+实际结果、截图留档和桌面体验入口见 [`PAGE_LAYOUT_ACCEPTANCE.md`](PAGE_LAYOUT_ACCEPTANCE.md)。

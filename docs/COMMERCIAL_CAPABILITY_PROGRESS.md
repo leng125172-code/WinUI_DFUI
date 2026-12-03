@@ -43,7 +43,7 @@
 ## 供用户体验的虚拟机 Demo
 
 Win11 桌面保留 `WinUI DFUI Demo` 快捷方式，固定启动入口为 `C:\Users\user\Apps\WinUI-DFUI\StartDemo.cmd`。
-当前入口已于 2026-12-03 更新为普通体验版 `2.0.0-preview.82-7ee7101-desktop`，包含双人复核、窗口持久化和页面快捷键。普通版快捷键 5 项、复核 6 项、布局 6 项主检查与 6 条审计读回通过；342 个复制文件 SHA256 校验，按快捷方式中记录的启动命令实际验证原生登录页连续 10 次就绪并正常关闭。旧版目录和原本运行中的旧窗口保留，需关闭旧窗口后从桌面启动新版。没有修改 Windows 执行策略。它不是 `2.0.0` 正式版。详见 [`COMMERCIAL_ORDINARY_DEMO_HANDOFF.md`](COMMERCIAL_ORDINARY_DEMO_HANDOFF.md)。
+当前入口为普通体验版 `2.0.0-preview.82-821cb3b-desktop`，在双人复核、窗口持久化和页面快捷键基础上增加统一页面容器与状态留白修复。Win11 原生布局/列表消费者 29 项、六页普通 Demo 5 项、列表功能 14 项主检查通过；完整双架构 CI 47012965930 各 342/342；342 个复制文件逐一 SHA256 校验，永久目录程序按快捷方式启动命令连续 10 次登录页就绪并正常退出。旧版本目录保留，未修改执行策略；关闭旧窗口后从桌面重新启动即可。详见 [`PAGE_LAYOUT_ACCEPTANCE.md`](PAGE_LAYOUT_ACCEPTANCE.md)，前一批复核交付的记录仍见 [`COMMERCIAL_ORDINARY_DEMO_HANDOFF.md`](COMMERCIAL_ORDINARY_DEMO_HANDOFF.md)。它不是 `2.0.0` 正式版。
 清理临时验收目录时保留此入口和版本目录；后续候选使用独立版本目录更新，不覆盖用户正在运行的程序。
 
 ## 设置页与 SQL 响应修正
