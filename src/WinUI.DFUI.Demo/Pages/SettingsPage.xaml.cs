@@ -70,6 +70,8 @@ public sealed partial class SettingsPage : Page, IWorkbenchPage
 
     private void OnPageLoaded(object sender, RoutedEventArgs args)
     {
+        SyncThemeSelector();
+        UpdateAccentBorders(_themeService.AccentColor);
         _diagnosticsLifetime?.Cancel(); _diagnosticsLifetime?.Dispose(); _diagnosticsLifetime = new();
         _exporting = false; DiagnosticsExportButton.IsEnabled = true;
         _authService.SessionChanged += OnSessionChanged;

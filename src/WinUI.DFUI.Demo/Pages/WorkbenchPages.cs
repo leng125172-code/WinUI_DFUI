@@ -7,6 +7,7 @@ namespace WinUI.DFUI.Demo.Pages;
 
 internal static class WorkbenchRoutes
 {
+    public const string ControlLab = nameof(ControlLab);
     public const string Overview = nameof(Overview);
     public const string Stations = nameof(Stations);
     public const string Notices = nameof(Notices);

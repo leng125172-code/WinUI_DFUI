@@ -31,6 +31,7 @@ public sealed class WorkbenchModule : IDfuiModule
         services.AddDfuiControls();
         services.TryAddSingleton<WorkspaceGalleryPersistence>();
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, WorkspaceGalleryLifetime>());
+        services.AddDfuiPage<ControlLabPage>(WorkbenchRoutes.ControlLab, ServiceLifetime.Singleton);
         services.AddDfuiPage<WorkspaceGalleryPage>(WorkbenchRoutes.Workspace, ServiceLifetime.Singleton);
         services.AddDfuiPage<StepGalleryPage>(WorkbenchRoutes.Steps, ServiceLifetime.Singleton);
         services.AddDfuiPage<LedMatrixGalleryPage>(WorkbenchRoutes.LedMatrix, ServiceLifetime.Singleton);

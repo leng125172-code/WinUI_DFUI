@@ -48,7 +48,12 @@ public partial class App : Application
         builder.Services.ConfigureDfuiStorage(options => options.DataDirectory = data);
         if (Environment.GetEnvironmentVariable("DFUI_SMOKE_PLACEMENT") == "true")
             builder.Services.Configure<DfuiWindowPlacementOptions>(options => options.SaveDelay = TimeSpan.FromSeconds(30));
-        builder.Services.AddDfuiAuthenticator<SmokeAuthenticator>();
+#if SMOKE_CONTROLS
+        if (Environment.GetEnvironmentVariable("DFUI_SMOKE_CONTROL_LAB") == "true")
+            builder.Services.AddDfuiAuthenticator<WinUI.DFUI.Demo.DemoAuthenticator>();
+        else
+#endif
+            builder.Services.AddDfuiAuthenticator<SmokeAuthenticator>();
         builder.Services.AddSingleton<NavigationProbeLog>();
         builder.Services.AddDfuiWindow<PlacementProbeWindow>();
         builder.Services.AddDfuiWindow<PlacementChildWindow>(ServiceLifetime.Transient);
@@ -74,6 +79,14 @@ public partial class App : Application
 #endif
 #if SMOKE_CONTROLS
         builder.Services.AddDfuiControls().AddDfuiControls();
+        if (Environment.GetEnvironmentVariable("DFUI_SMOKE_CONTROL_LAB") == "true")
+        {
+            builder.Services.AddDfuiTask<WinUI.DFUI.Demo.DemoExportTask>("demo.export");
+            builder.Services.AddDfuiPage<WinUI.DFUI.Demo.Pages.ControlLabPage>("ControlLab", ServiceLifetime.Singleton);
+            builder.Services.AddDfuiPage<NavigationProbePage>("Overview");
+            WinUI.DFUI.Logging.DfuiLogRegistration.AddDfuiLogBuffer(builder.Services);
+            builder.Services.Configure<DfuiAuthorizationOptions>(o => o.Grant(DfuiRole.Engineer, "Parameters.Write"));
+        }
         if (Environment.GetEnvironmentVariable("DFUI_SMOKE_SHORTCUTS") == "true" || Environment.GetEnvironmentVariable("DFUI_SMOKE_LIVE_COMMERCIAL") == "true")
         {
             builder.Services.AddDfuiPage<ShortcutPageA, ShortcutProbeViewModel>("ShortcutA", ServiceLifetime.Singleton);
@@ -106,6 +119,7 @@ public partial class App : Application
                 return;
             }
 #if SMOKE_CONTROLS
+            if (Environment.GetEnvironmentVariable("DFUI_SMOKE_CONTROL_LAB") == "true") { LaunchControlLab(report); return; }
             if (Environment.GetEnvironmentVariable("DFUI_SMOKE_A1_DIALOGS") == "true") { LaunchA1Dialogs(report); return; }
             if (Environment.GetEnvironmentVariable("DFUI_SMOKE_WORKSPACE") == "true") { LaunchWorkspace(report); return; }
             if (Environment.GetEnvironmentVariable("DFUI_SMOKE_STEPS") == "true") { LaunchSteps(report); return; }

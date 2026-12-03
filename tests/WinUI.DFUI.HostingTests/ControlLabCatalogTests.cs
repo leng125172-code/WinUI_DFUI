@@ -93,7 +93,17 @@ public sealed class ControlLabCatalogTests
         {
             using var stream = typeof(ControlLabCatalogTests).Assembly.GetManifestResourceStream("Dfui.LabLabels." + language + ".resw")!;
             var labels = XElement.Load(stream).Elements("data").ToDictionary(x => x.Attribute("name")!.Value, x => x.Element("value")!.Value);
-            foreach (var example in ControlLabCatalog.Examples) Assert.IsFalse(string.IsNullOrWhiteSpace(labels[example.TitleKey]));
+            foreach (var example in ControlLabCatalog.Examples)
+            {
+                Assert.IsFalse(string.IsNullOrWhiteSpace(labels[example.TitleKey]));
+                foreach (string state in example.States) Assert.IsFalse(string.IsNullOrWhiteSpace(labels["LabState" + state]));
+            }
+            foreach (string category in ControlLabCatalog.Categories) Assert.IsFalse(string.IsNullOrWhiteSpace(labels["LabCategory" + category]));
+            foreach (string key in new[] { "LabTitle", "LabSubtitle", "LabSearch", "LabSearchHint", "LabCategory", "LabExample", "LabState", "LabTheme", "LabAccent", "LabRole", "LabRoleHint", "LabProtectedAction", "LabOpenTopic", "LabCopyXaml", "LabCopyCSharp", "LabCopied", "LabCopyFailed", "LabPreviewFailed", "LabNoResults", "LabRoleChanged", "LabRoleFailed", "LabPermissionGranted", "LabPermissionDenied" })
+                Assert.IsFalse(string.IsNullOrWhiteSpace(labels[key]), key);
+            foreach (string mode in new[] { "System", "Light", "Dark" }) Assert.IsFalse(string.IsNullOrWhiteSpace(labels["LabTheme" + mode]));
+            foreach (string accent in new[] { "Yellow", "Orange", "Cyan", "Green", "Blue" }) Assert.IsFalse(string.IsNullOrWhiteSpace(labels["LabAccent" + accent]));
+            foreach (string role in new[] { "Operator", "Engineer", "Administrator" }) Assert.IsFalse(string.IsNullOrWhiteSpace(labels["LabRole" + role]));
         }
     }
 }

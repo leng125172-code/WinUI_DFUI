@@ -22,6 +22,16 @@
     <DefineConstants>$(DefineConstants);SMOKE_CONTROLS</DefineConstants>
   </PropertyGroup>
   <ItemGroup Condition="'$(SmokeControls)' == 'true'">
+    <Compile Include="../../src/WinUI.DFUI.Demo/ControlLab/*.cs" Link="LabFixtures/%(Filename)%(Extension)" />
+    <Compile Include="../../src/WinUI.DFUI.Demo/Pages/ControlLabPage.xaml.cs" Link="LabFixtures/ControlLabPage.xaml.cs" />
+    <Page Include="../../src/WinUI.DFUI.Demo/Pages/ControlLabPage.xaml" Link="LabFixtures/ControlLabPage.xaml" />
+    <Compile Include="../../src/WinUI.DFUI.Demo/Pages/WorkbenchPages.cs" Link="LabFixtures/WorkbenchPages.cs" />
+    <Compile Include="../../src/WinUI.DFUI.Demo/Parameters/DemoParameterAdapter.cs" Link="LabFixtures/DemoParameterAdapter.cs" />
+    <Compile Include="../../src/WinUI.DFUI.Demo/Localization/DemoText.cs" Link="LabFixtures/DemoText.cs" />
+    <Compile Include="../../src/WinUI.DFUI.Demo/DemoExportTask.cs" Link="LabFixtures/DemoExportTask.cs" />
+    <Compile Include="../../src/WinUI.DFUI.Demo/DemoAuthenticator.cs" Link="LabFixtures/DemoAuthenticator.cs" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/Strings/en-US/Resources.resw" LogicalName="Dfui.Demo.en-US.resw" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/Strings/zh-CN/Resources.resw" LogicalName="Dfui.Demo.zh-CN.resw" />
     <Compile Include="../../src/WinUI.DFUI.Demo/Pages/TaskDetailViewModel.cs" Link="TaskDetailViewModel.cs" />
   </ItemGroup>
   <PropertyGroup Condition="'$(SmokeNoto)' == 'true'">

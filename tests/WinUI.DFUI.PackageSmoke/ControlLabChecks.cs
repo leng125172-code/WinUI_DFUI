@@ -1,0 +1,137 @@
+#if SMOKE_CONTROLS
+using System.Xml.Linq;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Markup;
+using WinUI.DFUI.Controls;
+using WinUI.DFUI.Demo.ControlLab;
+using WinUI.DFUI.Demo.Pages;
+using WinUI.DFUI.Hosting;
+using WinUI.DFUI.Security;
+using Windows.UI.ViewManagement;
+
+namespace WinUI.DFUI.PackageSmoke;
+
+public partial class App
+{
+    private void LaunchControlLab(string report)
+    {
+        _lifecycle.InitializeResources(this);
+        var frame = new Frame();
+        var window = new Window { Title = "DFUI Control Lab Package Smoke", Content = frame };
+        PrepareSystemAcceptance(window);
+        window.AppWindow.MoveAndResize(new Windows.Graphics.RectInt32(20, 10, 1200, 900));
+        _lifecycle.LaunchWindow(window, onWindowStarted: async (_, token) =>
+        {
+            try
+            {
+                var checks = await VerifyControlLab(frame, token);
+                WriteReport(report, new { Result = "PASS", Checks = checks, RasterizationScale = frame.XamlRoot.RasterizationScale, SystemHighContrast = new AccessibilitySettings().HighContrast });
+            }
+            catch (Exception error) { WriteReport(report, new { Result = "FAIL", Error = error.ToString(), Logs = _lifecycle.Host.Services.GetRequiredService<WinUI.DFUI.Logging.IDfuiLogBuffer>().Read().Entries.Select(e => e.Detail).ToArray() }); }
+        });
+    }
+
+    private async Task<string[]> VerifyControlLab(Frame frame, CancellationToken token)
+    {
+        var services = _lifecycle.Host.Services;
+        var auth = services.GetRequiredService<IDfuiAuthService>();
+        Require((await auth.SignInAsync(new(DfuiLoginKind.Password, "OP-01", "123456"), token)).Succeeded, "Demo sign-in failed");
+        using var navigation = services.GetRequiredService<IDfuiNavigationServiceFactory>().Create(frame);
+        await navigation.NavigateAsync("ControlLab");
+        var page = (ControlLabPage)navigation.CurrentView!;
+        T Element<T>(string name) where T : FrameworkElement => (T)page.FindName(name);
+        var examples = Element<ComboBox>("Example");
+        var states = Element<ComboBox>("State");
+        var host = Element<ContentControl>("PreviewHost");
+        var checks = new List<string>();
+        static bool HasItems(object? source) => source is System.Collections.IEnumerable items && items.Cast<object>().Any();
+        void Mark(string value)
+        {
+            checks.Add(value);
+            WriteReport(Path.Combine(Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, "lab-progress.json"), checks.ToArray());
+        }
+        await WaitForCondition(() => page.IsLoaded && host.Content is FrameworkElement { IsLoaded: true }, token);
+        Require(examples.Items.Count == ControlLabCatalog.Examples.Count, "Gallery coverage differs from catalog");
+        foreach (var example in ControlLabCatalog.Examples)
+        {
+            examples.SelectedItem = examples.Items.Cast<ComboBoxItem>().Single(item => ((ControlLabExample)item.Tag).Id == example.Id);
+            foreach (string state in example.States)
+            {
+                states.SelectedItem = states.Items.Cast<ComboBoxItem>().Single(item => (string)item.Tag == state);
+                await Task.Delay(example.Id == "parameters" ? 450 : 100, token);
+                frame.UpdateLayout();
+                Require(host.Content is FrameworkElement { IsLoaded: true }, $"{example.Id}/{state}: {Element<TextBlock>("Operation").Text}");
+                var preview = (FrameworkElement)host.Content;
+                if (state == "Default" && example.Id is "tasks" or "notifications")
+                {
+                    var peer = FrameworkElementAutomationPeer.CreatePeerForElement(Element<Button>("PreviewAction"));
+                    ((Microsoft.UI.Xaml.Automation.Provider.IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)).Invoke();
+                    await WaitForCondition(() => preview is IndustrialTaskPanel p ? HasItems(p.Items) : HasItems(((IndustrialNotificationCenter)preview).PresentedItems), token);
+                }
+                Require(preview.ActualWidth > 0 && preview.ActualHeight > 0 && double.IsFinite(preview.ActualHeight), $"Unmeasured preview: {example.Id}/{state}");
+                Require(((Control)preview).IsEnabled == (state != "Disabled"), $"Disabled state missing: {example.Id}");
+                string xaml = Element<TextBox>("XamlCode").Text;
+                Require(XElement.Parse(xaml).Name.LocalName == preview.GetType().Name, "Copied markup differs from preview root");
+                Require(XamlReader.Load(xaml) is FrameworkElement, $"Copied markup cannot load: {example.Id}/{state}");
+                Require(Element<TextBox>("CSharpCode").Text.Contains(xaml, StringComparison.Ordinal), "C# sample omits actual preview markup");
+                if (state is "Busy" or "Empty" or "Error")
+                {
+                    IndustrialViewState actual = preview switch
+                    {
+                        IndustrialDataList list => list.State,
+                        IndustrialDataTable table => table.State,
+                        IndustrialTreeDetails tree => tree.State,
+                        IndustrialStateView view => view.State,
+                        IndustrialPagination pager => pager.IsBusy ? IndustrialViewState.Busy : IndustrialViewState.Content,
+                        _ => IndustrialViewState.Content
+                    };
+                    if (example.Id != "form") Require(actual.ToString() == state, $"State is cosmetic: {example.Id}/{state}");
+                }
+                if (preview is IndustrialTrendView trend) Require(trend.State == IndustrialViewState.Content && trend.Snapshot?.Points.Count > 0, "Trend preview hides its data");
+                if (preview is IndustrialParameterEditor editor) Require(editor.Session?.Rows.Count > 0, "Parameter preview did not finish reading");
+                if (preview is IndustrialStateView form && example.Id == "form") Require(form.State == IndustrialViewState.Content, "Form hidden by state wrapper");
+                Mark(example.Id + "/" + state);
+            }
+        }
+        var search = Element<TextBox>("Search");
+        search.Text = "industrialcolumnresizegrip";
+        await WaitForCondition(() => examples.Items.Count == 1 && ((ControlLabExample)((ComboBoxItem)examples.SelectedItem).Tag).Id == "table", token);
+        Require(examples.Items.Count == 1 && ((ControlLabExample)((ComboBoxItem)examples.SelectedItem).Tag).Id == "table", "Template-part search failed");
+        search.Text = "not-a-control";
+        await WaitForCondition(() => examples.Items.Count == 0 && host.Content is null, token);
+        Require(examples.Items.Count == 0 && host.Content is null && !Element<Button>("CopyXaml").IsEnabled, "Empty search retains stale preview or copy");
+        search.Text = "";
+        await WaitForCondition(() => examples.Items.Count == ControlLabCatalog.Examples.Count && host.Content is not null, token);
+        var themes = services.GetRequiredService<IDfuiThemeService>();
+        var originalMode = themes.CurrentMode; var originalAccent = themes.AccentColor;
+        try
+        {
+            var theme = Element<ComboBox>("Theme");
+            for (int i = 0; i < 3; i++)
+            { theme.SelectedIndex = i; await WaitForCondition(() => themes.CurrentMode == (i == 0 ? DfuiThemeMode.System : i == 1 ? DfuiThemeMode.Light : DfuiThemeMode.Dark), token); Require(themes.CurrentMode == (i == 0 ? DfuiThemeMode.System : i == 1 ? DfuiThemeMode.Light : DfuiThemeMode.Dark), "Theme selector is cosmetic"); }
+            var accent = Element<ComboBox>("Accent");
+            Windows.UI.Color[] palette = [DfuiAccentPresets.SignalYellow, DfuiAccentPresets.SafetyOrange, DfuiAccentPresets.ProtocolCyan, DfuiAccentPresets.PrecisionGreen, DfuiAccentPresets.CobaltBlue];
+            for (int i = 0; i < palette.Length; i++) { accent.SelectedIndex = i; await WaitForCondition(() => themes.AccentColor == palette[i], token); Require(themes.AccentColor == palette[i], "Accent selector is cosmetic"); }
+        }
+        finally { themes.SetTheme(originalMode); themes.SetAccentColor(originalAccent); }
+        Mark("search/no-results and actual theme/accent changes");
+        var roles = Element<ComboBox>("Role");
+        roles.SelectedIndex = 1;
+        await WaitForCondition(() => auth.CurrentSession?.Role == DfuiRole.Engineer && roles.IsEnabled && Access.GetIsAuthorized(Element<Button>("ProtectedAction")), token);
+        Require(Element<Button>("ProtectedAction").IsEnabled, "Engineer permission did not update");
+        roles.SelectedIndex = 0;
+        await WaitForCondition(() => auth.CurrentSession?.Role == DfuiRole.Operator && roles.IsEnabled && !Access.GetIsAuthorized(Element<Button>("ProtectedAction")), token);
+        Require(!Element<Button>("ProtectedAction").IsEnabled, "Operator retains engineer permission");
+        Mark("actual Demo session switching and permission result");
+        await navigation.NavigateAsync("Overview");
+        await WaitForCondition(() => !page.IsLoaded && host.Content is null, token);
+        await navigation.NavigateAsync("ControlLab");
+        await WaitForCondition(() => page.IsLoaded && host.Content is FrameworkElement { IsLoaded: true }, token);
+        Mark("leave releases preview; cached lab recreates independent content");
+        return checks.ToArray();
+    }
+}
+#endif
