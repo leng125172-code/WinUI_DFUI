@@ -1,0 +1,17 @@
+<Page x:Class="WinUI.DFUI.Demo.Pages.LedMatrixGalleryPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:WinUI.DFUI.Controls">
+    <c:IndustrialPageLayout AutomationProperties.AutomationId="LedPageLayout">
+        <c:IndustrialPageLayout.Header><c:IndustrialSectionHeader x:Uid="LedGalleryHeader" Code="HMI / DIGITAL I/O" TitleAutomationId="LedGalleryTitle"/></c:IndustrialPageLayout.Header>
+        <c:IndustrialPageLayout.Toolbar>
+            <Grid ColumnSpacing="8" RowSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <Button x:Uid="LedGalleryBack" Click="OnBack" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="LedGalleryBack"/>
+                <Button x:Uid="LedGalleryCycle" Grid.Column="1" Click="OnCycle" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="LedGalleryCycle"/>
+                <Button x:Uid="LedGalleryBatch" Grid.Column="2" Click="OnBatch" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="LedGalleryBatch"/>
+            </Grid>
+        </c:IndustrialPageLayout.Toolbar>
+        <Grid RowSpacing="12"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <TextBlock x:Uid="LedGalleryHint" Style="{StaticResource DfBody}" TextWrapping="Wrap"/>
+            <c:IndustrialLedMatrix x:Name="Matrix" Grid.Row="1" State="Content" AutomationProperties.AutomationId="LedGalleryMatrix"/>
+            <TextBlock Grid.Row="2" Text="{Binding SelectedItem.AccessibleText,ElementName=Matrix}" Style="{StaticResource DfBody}" TextWrapping="Wrap" AutomationProperties.AutomationId="LedGallerySelection"/>
+        </Grid>
+    </c:IndustrialPageLayout>
+</Page>

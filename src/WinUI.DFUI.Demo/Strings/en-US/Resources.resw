@@ -96,4 +96,11 @@
 <data name="HmiMissing.Content" xml:space="preserve"><value>No reading</value></data>
 <data name="HmiPressure.Label" xml:space="preserve"><value>Pressure · simulated</value></data>
 <data name="HmiLevel.Label" xml:space="preserve"><value>Level · simulated</value></data>
+  <data name="LedGalleryOpen.Content" xml:space="preserve"><value>Open IO matrix</value></data>
+  <data name="LedGalleryHeader.Title" xml:space="preserve"><value>IO point matrix</value></data>
+  <data name="LedGalleryBack.Content" xml:space="preserve"><value>Back to feedback</value></data>
+  <data name="LedGalleryCycle.Content" xml:space="preserve"><value>Cycle selected</value></data>
+  <data name="LedGalleryBatch.Content" xml:space="preserve"><value>Update all</value></data>
+  <data name="LedGalleryHint.Text" xml:space="preserve"><value>512 simulated inputs with arrow-key selection and virtual scrolling. States use text, symbols and color. Pulse is a persistent state marker; this sample does not acquire device signals.</value></data>
+  <data name="LedInputName" xml:space="preserve"><value>Station {0} / Input {1}</value></data>
 </root>

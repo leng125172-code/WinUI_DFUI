@@ -274,4 +274,19 @@
 <data name="GaugeInvalidThresholds" xml:space="preserve"><value>阈值配置无效</value></data>
 <data name="GaugeInvalidFormat" xml:space="preserve"><value>数值格式无效</value></data>
 <data name="GaugeInvalidAppearance" xml:space="preserve"><value>仪表显示配置无效</value></data>
+<data name="LedMatrixName" xml:space="preserve"><value>IO 点位状态矩阵</value></data>
+<data name="LedNoPoint" xml:space="preserve"><value>无点位</value></data>
+<data name="LedNoId" xml:space="preserve"><value>—</value></data>
+<data name="LedStateNormal" xml:space="preserve"><value>正常</value></data>
+<data name="LedStateWarning" xml:space="preserve"><value>警告</value></data>
+<data name="LedStateFault" xml:space="preserve"><value>故障</value></data>
+<data name="LedStateOffline" xml:space="preserve"><value>离线</value></data>
+<data name="LedStatePulse" xml:space="preserve"><value>脉冲</value></data>
+<data name="LedSymbolNormal" xml:space="preserve"><value>●</value></data>
+<data name="LedSymbolWarning" xml:space="preserve"><value>!</value></data>
+<data name="LedSymbolFault" xml:space="preserve"><value>×</value></data>
+<data name="LedSymbolOffline" xml:space="preserve"><value>—</value></data>
+<data name="LedSymbolPulse" xml:space="preserve"><value>~</value></data>
+<data name="LedPointName" xml:space="preserve"><value>{0} · {1}</value></data>
+<data name="LedPointLabelName" xml:space="preserve"><value>{0} · {1} · {2}</value></data>
 </root>

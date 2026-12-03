@@ -17,7 +17,7 @@ public class IndustrialDataList : Control
     public static readonly DependencyProperty RetryCommandProperty = DependencyProperty.Register(nameof(RetryCommand), typeof(object), typeof(IndustrialDataList), new PropertyMetadata(null));
     public static readonly DependencyProperty HeaderProperty = DependencyProperty.Register(nameof(Header), typeof(object), typeof(IndustrialDataList), new PropertyMetadata(null));
     public static readonly DependencyProperty FooterProperty = DependencyProperty.Register(nameof(Footer), typeof(object), typeof(IndustrialDataList), new PropertyMetadata(null));
-    private ListView? _list;
+    private ListViewBase? _list;
     private IndustrialStateView? _stateView;
     private bool _attached;
     public IndustrialDataList()
@@ -41,7 +41,7 @@ public class IndustrialDataList : Control
         var previous = _list; var state = _stateView;
         if (previous is not null) previous.ItemClick -= OnItemClick;
         base.OnApplyTemplate();
-        _list = GetTemplateChild("PART_List") as ListView;
+        _list = GetTemplateChild("PART_List") as ListViewBase;
         _stateView = GetTemplateChild("PART_State") as IndustrialStateView;
         if (previous is not null && !ReferenceEquals(previous, _list))
         {

@@ -628,3 +628,43 @@ static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.ReadoutVisibilityPrope
 WinUI.DFUI.Controls.IndustrialRadialGauge.ReadoutVisibility.get -> Microsoft.UI.Xaml.Visibility
 static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.FooterReadoutVisibilityProperty -> Microsoft.UI.Xaml.DependencyProperty!
 WinUI.DFUI.Controls.IndustrialRadialGauge.FooterReadoutVisibility.get -> Microsoft.UI.Xaml.Visibility
+
+WinUI.DFUI.Controls.IndustrialIoState
+WinUI.DFUI.Controls.IndustrialIoState.Normal = 0 -> WinUI.DFUI.Controls.IndustrialIoState
+WinUI.DFUI.Controls.IndustrialIoState.Warning = 1 -> WinUI.DFUI.Controls.IndustrialIoState
+WinUI.DFUI.Controls.IndustrialIoState.Fault = 2 -> WinUI.DFUI.Controls.IndustrialIoState
+WinUI.DFUI.Controls.IndustrialIoState.Offline = 3 -> WinUI.DFUI.Controls.IndustrialIoState
+WinUI.DFUI.Controls.IndustrialIoState.Pulse = 4 -> WinUI.DFUI.Controls.IndustrialIoState
+WinUI.DFUI.Controls.IndustrialIoPoint
+WinUI.DFUI.Controls.IndustrialIoPoint.IndustrialIoPoint(string! id, string! label = "", WinUI.DFUI.Controls.IndustrialIoState state = WinUI.DFUI.Controls.IndustrialIoState.Offline, WinUI.DFUI.Hosting.IDfuiDispatcher? dispatcher = null) -> void
+WinUI.DFUI.Controls.IndustrialIoPoint.Id.get -> string!
+WinUI.DFUI.Controls.IndustrialIoPoint.Label.get -> string!
+WinUI.DFUI.Controls.IndustrialIoPoint.Label.set -> void
+WinUI.DFUI.Controls.IndustrialIoPoint.State.get -> WinUI.DFUI.Controls.IndustrialIoState
+WinUI.DFUI.Controls.IndustrialIoPoint.State.set -> void
+WinUI.DFUI.Controls.IndustrialIoPoint.StateText.get -> string!
+WinUI.DFUI.Controls.IndustrialIoPoint.SymbolText.get -> string!
+WinUI.DFUI.Controls.IndustrialIoPoint.AccessibleText.get -> string!
+WinUI.DFUI.Controls.IndustrialIoPoint.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler?
+WinUI.DFUI.Controls.IndustrialIoPoint.UpdateAsync(WinUI.DFUI.Controls.IndustrialIoState state, string? label = null) -> System.Threading.Tasks.Task!
+override WinUI.DFUI.Controls.IndustrialIoPoint.ToString() -> string!
+WinUI.DFUI.Controls.IndustrialLedMatrix
+WinUI.DFUI.Controls.IndustrialLedMatrix.IndustrialLedMatrix() -> void
+override WinUI.DFUI.Controls.IndustrialLedMatrix.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+WinUI.DFUI.Controls.IndustrialLedCell
+WinUI.DFUI.Controls.IndustrialLedCell.IndustrialLedCell() -> void
+override WinUI.DFUI.Controls.IndustrialLedCell.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialLedCell.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+static readonly WinUI.DFUI.Controls.IndustrialLedCell.PointProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialLedCell.Point.get -> WinUI.DFUI.Controls.IndustrialIoPoint?
+WinUI.DFUI.Controls.IndustrialLedCell.Point.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialLedCell.IdTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialLedCell.IdText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialLedCell.LabelTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialLedCell.LabelText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialLedCell.StateTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialLedCell.StateText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialLedCell.SymbolTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialLedCell.SymbolText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialLedCell.AccessibleTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialLedCell.AccessibleText.get -> string!

@@ -27,6 +27,7 @@ public sealed class WorkbenchModule : IDfuiModule
     public void ConfigureServices(IServiceCollection services)
     {
         services.AddDfuiControls();
+        services.AddDfuiPage<LedMatrixGalleryPage>(WorkbenchRoutes.LedMatrix, ServiceLifetime.Singleton);
         services.AddDfuiPage<HmiGalleryPage>(WorkbenchRoutes.Hmi, ServiceLifetime.Singleton);
         services.AddDfuiPage<NumPadGalleryPage>(WorkbenchRoutes.NumPad, ServiceLifetime.Singleton);
         services.AddDfuiPage<ConfirmationGalleryPage>(WorkbenchRoutes.Confirmation, ServiceLifetime.Singleton);

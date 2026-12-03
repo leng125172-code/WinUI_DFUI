@@ -391,4 +391,8 @@ See the repository's `docs/PAGE_LAYOUT.md` for resource names and composition.
 
 `IndustrialRadialGauge` 提供 Radial / Level 两种只读视图，高侧预警/故障区段、实体边界、原始越界/缺测、数值/单位和原生只读无障碍接口。使用现有工业主题资源和状态标记；窄/厚刻度可将读数放到图形下方，不依赖图形库或后台定时器。
 
-当前仍为未发布的 `2.0.0-preview.82`，API 保持 Unshipped。详见仓库 `docs/HMI_GAUGE.md` 与 `docs/COMMERCIAL_GAUGE_ACCEPTANCE.md`；IO 灯矩阵和步骤条仍在后续计划。
+当前仍为未发布的 `2.0.0-preview.82`，API 保持 Unshipped。详见仓库 `docs/HMI_GAUGE.md` 与 `docs/COMMERCIAL_GAUGE_ACCEPTANCE.md`。
+
+### IO 灯矩阵（2.0 开发候选）
+
+`IndustrialLedMatrix` 复用数据列表合约，使用原生 GridView / ItemsWrapGrid 呈现有限视口内的五态点位；`IndustrialLedCell` 可单独换模板。`IndustrialIoPoint` 保留不可变 ID 与原位状态更新，通过附着的 UI dispatcher 发布后台采集展示。脉冲使用符号和双轮廓，不创建逐点计时器。详见仓库 `docs/HMI_LED_MATRIX.md`；步骤条与完整阶段 A 门禁仍待完成。

@@ -1721,4 +1721,62 @@
             </Border>
         </ControlTemplate></Setter.Value></Setter>
     </Style>
+    <Style x:Key="DfLedGridItem" TargetType="GridViewItem" BasedOn="{StaticResource DefaultGridViewItemStyle}">
+        <Setter Property="Margin" Value="4"/><Setter Property="Padding" Value="0"/>
+        <Setter Property="MinWidth" Value="0"/><Setter Property="MinHeight" Value="0"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="VerticalContentAlignment" Value="Stretch"/>
+        <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleText}"/>
+    </Style>
+    <Style TargetType="controls:IndustrialLedMatrix">
+        <Setter Property="Background" Value="{ThemeResource DfSurface}"/><Setter Property="Foreground" Value="{ThemeResource DfInk}"/>
+        <Setter Property="BorderBrush" Value="{ThemeResource DfLine}"/><Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}"/><Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="ItemTemplate"><Setter.Value><DataTemplate><controls:IndustrialLedCell Point="{Binding}"/></DataTemplate></Setter.Value></Setter>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="controls:IndustrialLedMatrix">
+            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+                <Grid RowSpacing="8"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <ContentPresenter Content="{TemplateBinding Header}" FontFamily="{TemplateBinding FontFamily}"/>
+                    <controls:IndustrialStateView x:Name="PART_State" Grid.Row="1" State="{TemplateBinding State}" Description="{TemplateBinding Description}" RetryCommand="{TemplateBinding RetryCommand}" Padding="0" FeedbackPadding="{ThemeResource DfPanelPadding}" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                        <GridView x:Name="PART_List" ItemsSource="{TemplateBinding ItemsSource}" ItemTemplate="{TemplateBinding ItemTemplate}" ItemContainerStyle="{StaticResource DfLedGridItem}" SelectedItem="{Binding SelectedItem,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}" SelectionMode="Single" IsItemClickEnabled="True" ScrollViewer.HorizontalScrollMode="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" Background="{TemplateBinding Background}" Foreground="{TemplateBinding Foreground}" FontFamily="{TemplateBinding FontFamily}" AutomationProperties.AutomationId="LedMatrixItems">
+                            <GridView.ItemsPanel><ItemsPanelTemplate><ItemsWrapGrid Orientation="Horizontal" ItemWidth="{ThemeResource DfLedCellWidth}" ItemHeight="{ThemeResource DfLedCellHeight}"/></ItemsPanelTemplate></GridView.ItemsPanel>
+                        </GridView>
+                    </controls:IndustrialStateView>
+                    <ContentPresenter Grid.Row="2" Content="{TemplateBinding Footer}" FontFamily="{TemplateBinding FontFamily}"/>
+                </Grid>
+            </Border>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="controls:IndustrialLedCell">
+        <Setter Property="Background" Value="{ThemeResource DfSubtleSurface}"/><Setter Property="Foreground" Value="{ThemeResource DfInk}"/>
+        <Setter Property="BorderBrush" Value="{ThemeResource DfLineStrong}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="10"/>
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}"/><Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="ToolTipService.ToolTip" Value="{Binding AccessibleText,RelativeSource={RelativeSource Self}}"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="controls:IndustrialLedCell">
+            <Border x:Name="LedRoot" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+                <VisualStateManager.VisualStateGroups>
+                    <VisualStateGroup x:Name="PointStates">
+                        <VisualState x:Name="StateEmpty"/><VisualState x:Name="StateOffline"/>
+                        <VisualState x:Name="StateNormal"><VisualState.Setters><Setter Target="Indicator.Background" Value="{ThemeResource DfReadySurface}"/><Setter Target="Indicator.BorderBrush" Value="{ThemeResource DfReady}"/><Setter Target="LedSymbol.Foreground" Value="{ThemeResource DfReady}"/></VisualState.Setters></VisualState>
+                        <VisualState x:Name="StateWarning"><VisualState.Setters><Setter Target="Indicator.Background" Value="{ThemeResource DfAttentionSurface}"/><Setter Target="Indicator.BorderBrush" Value="{ThemeResource DfAttention}"/><Setter Target="LedSymbol.Foreground" Value="{ThemeResource DfAttention}"/><Setter Target="LedRoot.BorderBrush" Value="{ThemeResource DfAttention}"/></VisualState.Setters></VisualState>
+                        <VisualState x:Name="StateFault"><VisualState.Setters><Setter Target="Indicator.Background" Value="{ThemeResource DfFaultSurface}"/><Setter Target="Indicator.BorderBrush" Value="{ThemeResource DfFault}"/><Setter Target="LedSymbol.Foreground" Value="{ThemeResource DfFault}"/><Setter Target="LedRoot.BorderBrush" Value="{ThemeResource DfFault}"/></VisualState.Setters></VisualState>
+                        <VisualState x:Name="StatePulse"><VisualState.Setters><Setter Target="PulseOutline.Visibility" Value="Visible"/><Setter Target="Indicator.Background" Value="{ThemeResource DfReadySurface}"/><Setter Target="Indicator.BorderBrush" Value="{ThemeResource DfReady}"/><Setter Target="LedSymbol.Foreground" Value="{ThemeResource DfReady}"/></VisualState.Setters></VisualState>
+                    </VisualStateGroup>
+                    <VisualStateGroup x:Name="CommonStates"><VisualState x:Name="Normal"/><VisualState x:Name="Disabled"><VisualState.Setters><Setter Target="LedRoot.Opacity" Value="0.6"/></VisualState.Setters></VisualState></VisualStateGroup>
+                </VisualStateManager.VisualStateGroups>
+                <Grid RowSpacing="4"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <Grid ColumnSpacing="4"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="28"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="{TemplateBinding IdText}" Foreground="{TemplateBinding Foreground}" FontFamily="{ThemeResource DfMetadataFont}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        <Grid Grid.Column="1" Width="28" Height="28" IsHitTestVisible="False">
+                            <Border x:Name="PulseOutline" BorderBrush="{ThemeResource DfReady}" BorderThickness="1" Visibility="Collapsed"/>
+                            <Border x:Name="Indicator" Margin="3" Background="{ThemeResource DfNeutralSurface}" BorderBrush="{ThemeResource DfNeutral}" BorderThickness="1">
+                                <TextBlock x:Name="LedSymbol" Text="{TemplateBinding SymbolText}" Foreground="{ThemeResource DfNeutral}" FontFamily="{TemplateBinding FontFamily}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                    <TextBlock Grid.Row="1" Text="{TemplateBinding LabelText}" Foreground="{TemplateBinding Foreground}" FontFamily="{TemplateBinding FontFamily}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Grid.Row="2" Text="{TemplateBinding StateText}" Foreground="{ThemeResource DfQuiet}" FontFamily="{TemplateBinding FontFamily}" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                </Grid>
+            </Border>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
 </ResourceDictionary>
