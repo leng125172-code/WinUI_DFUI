@@ -1,6 +1,6 @@
-# 工作区文档与布局契约（A2.5 进行中）
+# 工作区文档与布局契约（A2.5 功能已交付）
 
-工作区模板控件与 Demo 候选现已接入纯状态和持久化基础；完整双架构、包来源与最终桌面门禁以验收记录为准。本文件不代表 A2.5 或阶段 A 已交付。版本保持未发布的 `2.0.0-preview.82`，API 为 Unshipped。
+工作区模板控件、持久化与 Demo 已完成单测、真实包、双架构 CI、桌面交互、完整进程重启恢复及固定入口交付，证据见验收记录。阶段 A 的全量高对比度、多 DPI 和窗口矩阵仍待执行。版本保持未发布的 `2.0.0-preview.82`，API 为 Unshipped。
 
 ## 文档与栏位
 
@@ -66,6 +66,8 @@ workspace.Move("device-A", IndustrialWorkspacePane.Secondary, index: 0);
 
 Demo 入口为“反馈与状态 → 多标签与双栏工作区”。Demo 使用同一窗口宿主的保存协调器，`IHostedService.StopAsync` 排空已同步捕获的布局，再由 DI 异步释放。停止期间不再接受新的布局；不会在 `async void Closed` 内启动不受等待的保存。文档笔记在会话内保留，不写进布局。
 
-## 剩余交付
+相同选中 ID 的延迟原生 SelectionChanged 回报不会再次激活该栏；真实焦点进入仍更新活动栏。因此启动恢复两栏选择不会被原生事件顺序覆盖，正常关闭后仍保留完整布局（包含活动栏）。
 
-完成最终候选的真实 NuGet/包来源证明、x64/原生 ARM64 CI、进程重启恢复与桌面入口更新；阶段 A 全量高对比度、多 DPI 和窗口矩阵仍需后续统一验收。详见 [`COMMERCIAL_WORKSPACE_ACCEPTANCE.md`](COMMERCIAL_WORKSPACE_ACCEPTANCE.md)。
+## 后续阶段门禁
+
+产品 `6983280` 的真实 NuGet/包来源证明、x64/原生 ARM64 CI、进程重启恢复与桌面入口更新已通过；阶段 A 全量高对比度、多 DPI 和窗口矩阵仍需后续统一验收，阶段 B 与 GA 尚未完成。详见 [`COMMERCIAL_WORKSPACE_ACCEPTANCE.md`](COMMERCIAL_WORKSPACE_ACCEPTANCE.md)。
