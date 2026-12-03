@@ -198,7 +198,7 @@ public class ShortcutProbePage : Page, IDfuiNavigationAware
             var model = new App.NativeInputModel { Text = "Retained route draft" };
             LiveEditor = new() { Style = (Style)Application.Current.Resources["DfTextBox"] };
             LiveEditor.SetBinding(TextBox.TextProperty, new Microsoft.UI.Xaml.Data.Binding { Source = model, Path = new(nameof(App.NativeInputModel.Text)), Mode = Microsoft.UI.Xaml.Data.BindingMode.TwoWay });
-            LiveGauge = new() { Label = "Live route pressure", Unit = "MPa", Height = 190, Maximum = 100, WarningThreshold = 60, FaultThreshold = 80,
+            LiveGauge = new() { Label = "Live route pressure", Unit = "MPa", Maximum = 100, WarningThreshold = 60, FaultThreshold = 80,
                 Mode = this is ShortcutPageB ? IndustrialGaugeMode.Level : IndustrialGaugeMode.Radial };
             LiveGauge.SetBinding(IndustrialRadialGauge.ValueProperty, new Microsoft.UI.Xaml.Data.Binding { Source = this, Path = new(nameof(LiveReading)) });
             Content = null;

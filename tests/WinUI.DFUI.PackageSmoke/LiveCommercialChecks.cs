@@ -30,7 +30,7 @@ public partial class App
             _secondary = new Window { Title = "DFUI Live Route Window", Content = _surface };
             _secondary.Closed += (_, _) => _secondary = null;
             var area = Microsoft.UI.Windowing.DisplayArea.GetFromWindowId(main.AppWindow.Id, Microsoft.UI.Windowing.DisplayAreaFallback.Nearest).WorkArea;
-            _secondary.AppWindow.MoveAndResize(new(area.X + 64, area.Y + 64, 700, 480));
+            _secondary.AppWindow.MoveAndResize(new(area.X + 64, area.Y + 64, 700, 600));
             app._lifecycle.WindowManager.OpenSecondary(_secondary);
             await WaitForCondition(() => _surface.IsLoaded, token);
             _navigation = app._lifecycle.GetRequiredService<IDfuiNavigationServiceFactory>().Create(_frame);
@@ -89,8 +89,17 @@ public partial class App
             Require(background == BrushColor(DfuiThemeResources.GetBrush(gauge, "DfSurface"), "live surface") && ink == BrushColor(DfuiThemeResources.GetBrush(gauge, "DfInk"), "live ink"), "Live gauge resources stale");
             var ui = new UISettings();
             Require(!high || background == ui.UIElementColor(UIElementType.Window) && ink == ui.UIElementColor(UIElementType.WindowText), "Live gauge did not follow actual HC roles");
-            var texts = Descendants(gauge).OfType<TextBlock>().Where(t => t.IsLoaded && t.ActualWidth > 0 && !string.IsNullOrWhiteSpace(t.Text)).Select(t => new { t.Text, Contrast = RenderedSystemContrast(t), Width = t.ActualWidth, Height = t.ActualHeight }).ToArray();
+            var texts = Descendants(gauge).OfType<TextBlock>().Where(t => t.IsLoaded && t.ActualWidth > 0 && !string.IsNullOrWhiteSpace(t.Text)).Select(t =>
+            {
+                var bounds = new Windows.Foundation.Rect(0, 0, t.ActualWidth, t.ActualHeight);
+                var inGauge = t.TransformToVisual(gauge).TransformBounds(bounds);
+                var inRoot = t.TransformToVisual(_surface).TransformBounds(bounds);
+                bool visible = inGauge.X >= -1 && inGauge.Y >= -1 && inGauge.Right <= gauge.ActualWidth + 1 && inGauge.Bottom <= gauge.ActualHeight + 1
+                    && inRoot.X >= -1 && inRoot.Y >= -1 && inRoot.Right <= _surface!.ActualWidth + 1 && inRoot.Bottom <= _surface.ActualHeight + 1;
+                return new { t.Text, Contrast = RenderedSystemContrast(t), Width = t.ActualWidth, Height = t.ActualHeight, Visible = visible, InGauge = inGauge, InRoot = inRoot };
+            }).ToArray();
             Require(texts.Length > 0 && (!high || texts.All(t => t.Contrast >= 4.5)), "Live gauge text unreadable");
+            Require(texts.All(t => t.Visible) && new[] { gauge.Label, gauge.ValueText, gauge.Unit, gauge.StatusText, gauge.RangeText, gauge.LegendText }.All(text => texts.Any(t => t.Text == text)), "Live gauge text clipped or missing");
             return new { Kind = kind, page.LiveIdentity, page.LiveCreatedHighContrast, page.LiveCreatedScale, Scale = gauge.XamlRoot.RasterizationScale,
                 SystemHighContrast = high, Mode = gauge.Mode.ToString(), gauge.Value, Status = gauge.Status.ToString(), EditorText = page.LiveEditor.Text,
                 Background = background.ToString(), Ink = ink.ToString(), Texts = texts, Bound = true };
