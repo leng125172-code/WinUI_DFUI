@@ -315,6 +315,8 @@ public sealed partial class MainWindow : Window
 
     private void OnWorkspaceSizeChanged(object sender, SizeChangedEventArgs args)
     {
+        var inset = IWorkbenchPage.PaddingFor(args.NewSize.Width);
+        if (AlarmBannerHost is not null) AlarmBannerHost.Margin = new Thickness(inset.Left, 12, inset.Right, 0);
         if (_navigation?.CurrentView is IWorkbenchPage page)
             page.SetViewportWidth(args.NewSize.Width);
     }
