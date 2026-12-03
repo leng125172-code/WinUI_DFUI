@@ -46,7 +46,7 @@ public sealed class IoPointTests
     { var point = new IndustrialIoPoint("A", "old"); Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => point.UpdateAsync(IndustrialIoState.Fault, new string('x', 513))); await point.UpdateAsync(IndustrialIoState.Normal).ConfigureAwait(false); Assert.AreEqual("old", point.Label); }
     [TestMethod]
     public async Task IoDefaultModelRejectsWorkerThreadMutation()
-    { var point = new IndustrialIoPoint("A"); await Task.Run(() => { Assert.ThrowsExactly<InvalidOperationException>(() => point.State = IndustrialIoState.Fault); Assert.ThrowsExactly<InvalidOperationException>(() => point.UpdateAsync(IndustrialIoState.Normal)); }).ConfigureAwait(false); Assert.AreEqual(IndustrialIoState.Offline, point.State); }
+    { using var ui = new ShortcutTests.TestUi(); var point = await ui.EnqueueAsync(() => new IndustrialIoPoint("A")).ConfigureAwait(false); await Task.Run(() => { Assert.ThrowsExactly<InvalidOperationException>(() => point.State = IndustrialIoState.Fault); Assert.ThrowsExactly<InvalidOperationException>(() => point.UpdateAsync(IndustrialIoState.Normal)); }).ConfigureAwait(false); Assert.AreEqual(IndustrialIoState.Offline, point.State); }
     [TestMethod]
     public async Task IoAttachedDispatcherPublishesOnItsUiThread()
     { using var ui = new ShortcutTests.TestUi(); var point = new IndustrialIoPoint("A", dispatcher: ui); int events = 0; point.PropertyChanged += (_, _) => { Assert.IsTrue(ui.HasThreadAccess); events++; }; await point.UpdateAsync(IndustrialIoState.Normal, "Door").ConfigureAwait(false); Assert.AreEqual(5, events); Assert.AreEqual("Door", point.Label); }
