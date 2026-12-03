@@ -747,3 +747,64 @@ WinUI.DFUI.Controls.IndustrialStepIndicator.IsSourceValid.get -> bool
 const WinUI.DFUI.Controls.IndustrialStepIndicator.MaximumStepCount = 128 -> int
 static readonly WinUI.DFUI.Controls.IndustrialStepItem.CardColumnSpanProperty -> Microsoft.UI.Xaml.DependencyProperty!
 WinUI.DFUI.Controls.IndustrialStepItem.CardColumnSpan.get -> int
+WinUI.DFUI.Controls.IndustrialWorkspaceDocument
+WinUI.DFUI.Controls.IndustrialWorkspaceDocument.CanClose.get -> bool
+WinUI.DFUI.Controls.IndustrialWorkspaceDocument.Content.get -> object?
+WinUI.DFUI.Controls.IndustrialWorkspaceDocument.Id.get -> string!
+WinUI.DFUI.Controls.IndustrialWorkspaceDocument.IndustrialWorkspaceDocument(string! id, string! title, object? content = null, bool canClose = true) -> void
+WinUI.DFUI.Controls.IndustrialWorkspaceDocument.Title.get -> string!
+WinUI.DFUI.Controls.IndustrialWorkspaceLayout
+WinUI.DFUI.Controls.IndustrialWorkspaceLayout.ActivePane.get -> WinUI.DFUI.Controls.IndustrialWorkspacePane
+WinUI.DFUI.Controls.IndustrialWorkspaceLayout.ActivePane.init -> void
+WinUI.DFUI.Controls.IndustrialWorkspaceLayout.Documents.get -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Controls.IndustrialWorkspacePlacement!>!
+WinUI.DFUI.Controls.IndustrialWorkspaceLayout.Documents.init -> void
+WinUI.DFUI.Controls.IndustrialWorkspaceLayout.IndustrialWorkspaceLayout() -> void
+WinUI.DFUI.Controls.IndustrialWorkspaceLayout.IsSplit.get -> bool
+WinUI.DFUI.Controls.IndustrialWorkspaceLayout.IsSplit.init -> void
+WinUI.DFUI.Controls.IndustrialWorkspaceLayout.PrimarySelectedId.get -> string?
+WinUI.DFUI.Controls.IndustrialWorkspaceLayout.PrimarySelectedId.init -> void
+WinUI.DFUI.Controls.IndustrialWorkspaceLayout.SecondarySelectedId.get -> string?
+WinUI.DFUI.Controls.IndustrialWorkspaceLayout.SecondarySelectedId.init -> void
+WinUI.DFUI.Controls.IndustrialWorkspaceLayout.Version.get -> int
+WinUI.DFUI.Controls.IndustrialWorkspaceLayout.Version.init -> void
+WinUI.DFUI.Controls.IndustrialWorkspaceLayoutStore
+WinUI.DFUI.Controls.IndustrialWorkspaceLayoutStore.DisposeAsync() -> System.Threading.Tasks.ValueTask
+WinUI.DFUI.Controls.IndustrialWorkspaceLayoutStore.FlushAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Controls.IndustrialWorkspaceLayoutStore.IndustrialWorkspaceLayoutStore(WinUI.DFUI.Storage.IDfuiConfigStore! config, string! workspaceKey, System.TimeSpan? shutdownTimeout = null) -> void
+WinUI.DFUI.Controls.IndustrialWorkspaceLayoutStore.LastSaveError.get -> System.Exception?
+WinUI.DFUI.Controls.IndustrialWorkspaceLayoutStore.LoadAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<WinUI.DFUI.Controls.IndustrialWorkspaceLayout?>!
+WinUI.DFUI.Controls.IndustrialWorkspaceLayoutStore.QueueSave(WinUI.DFUI.Controls.IndustrialWorkspaceLayout! layout) -> void
+WinUI.DFUI.Controls.IndustrialWorkspaceModel
+WinUI.DFUI.Controls.IndustrialWorkspaceModel.ActivePane.get -> WinUI.DFUI.Controls.IndustrialWorkspacePane
+WinUI.DFUI.Controls.IndustrialWorkspaceModel.CaptureLayout() -> WinUI.DFUI.Controls.IndustrialWorkspaceLayout!
+WinUI.DFUI.Controls.IndustrialWorkspaceModel.Changed -> System.EventHandler?
+WinUI.DFUI.Controls.IndustrialWorkspaceModel.Close(string! id) -> bool
+WinUI.DFUI.Controls.IndustrialWorkspaceModel.Documents.get -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Controls.IndustrialWorkspaceTab!>!
+WinUI.DFUI.Controls.IndustrialWorkspaceModel.IndustrialWorkspaceModel() -> void
+WinUI.DFUI.Controls.IndustrialWorkspaceModel.IsSplit.get -> bool
+WinUI.DFUI.Controls.IndustrialWorkspaceModel.Move(string! id, WinUI.DFUI.Controls.IndustrialWorkspacePane pane, int index = -1) -> bool
+WinUI.DFUI.Controls.IndustrialWorkspaceModel.Open(WinUI.DFUI.Controls.IndustrialWorkspaceDocument! document, WinUI.DFUI.Controls.IndustrialWorkspacePane pane = WinUI.DFUI.Controls.IndustrialWorkspacePane.Primary) -> bool
+WinUI.DFUI.Controls.IndustrialWorkspaceModel.PrimarySelectedId.get -> string?
+WinUI.DFUI.Controls.IndustrialWorkspaceModel.Revision.get -> long
+WinUI.DFUI.Controls.IndustrialWorkspaceModel.SecondarySelectedId.get -> string?
+WinUI.DFUI.Controls.IndustrialWorkspaceModel.Select(string! id) -> bool
+WinUI.DFUI.Controls.IndustrialWorkspaceModel.SetPinned(string! id, bool pinned) -> bool
+WinUI.DFUI.Controls.IndustrialWorkspaceModel.SetSplit(bool split) -> void
+WinUI.DFUI.Controls.IndustrialWorkspaceModel.TryRestoreLayout(WinUI.DFUI.Controls.IndustrialWorkspaceLayout! layout, System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Controls.IndustrialWorkspaceDocument!>! availableDocuments) -> bool
+WinUI.DFUI.Controls.IndustrialWorkspacePane
+WinUI.DFUI.Controls.IndustrialWorkspacePane.Primary = 0 -> WinUI.DFUI.Controls.IndustrialWorkspacePane
+WinUI.DFUI.Controls.IndustrialWorkspacePane.Secondary = 1 -> WinUI.DFUI.Controls.IndustrialWorkspacePane
+WinUI.DFUI.Controls.IndustrialWorkspacePlacement
+WinUI.DFUI.Controls.IndustrialWorkspacePlacement.Id.get -> string!
+WinUI.DFUI.Controls.IndustrialWorkspacePlacement.Id.init -> void
+WinUI.DFUI.Controls.IndustrialWorkspacePlacement.IndustrialWorkspacePlacement() -> void
+WinUI.DFUI.Controls.IndustrialWorkspacePlacement.IsPinned.get -> bool
+WinUI.DFUI.Controls.IndustrialWorkspacePlacement.IsPinned.init -> void
+WinUI.DFUI.Controls.IndustrialWorkspacePlacement.Pane.get -> WinUI.DFUI.Controls.IndustrialWorkspacePane
+WinUI.DFUI.Controls.IndustrialWorkspacePlacement.Pane.init -> void
+WinUI.DFUI.Controls.IndustrialWorkspaceTab
+WinUI.DFUI.Controls.IndustrialWorkspaceTab.CanClose.get -> bool
+WinUI.DFUI.Controls.IndustrialWorkspaceTab.Document.get -> WinUI.DFUI.Controls.IndustrialWorkspaceDocument!
+WinUI.DFUI.Controls.IndustrialWorkspaceTab.IsPinned.get -> bool
+WinUI.DFUI.Controls.IndustrialWorkspaceTab.Pane.get -> WinUI.DFUI.Controls.IndustrialWorkspacePane
+const WinUI.DFUI.Controls.IndustrialWorkspaceModel.MaximumDocumentCount = 128 -> int

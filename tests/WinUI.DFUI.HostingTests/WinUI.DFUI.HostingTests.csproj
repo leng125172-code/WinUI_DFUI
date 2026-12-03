@@ -12,6 +12,8 @@
     <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\IndustrialWorkspaceModel.cs" Link="Fixtures\IndustrialWorkspaceModel.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\IndustrialWorkspaceLayoutStore.cs" Link="Fixtures\IndustrialWorkspaceLayoutStore.cs" />
     <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\IndustrialProcessStep.cs" Link="Fixtures\IndustrialProcessStep.cs" />
     <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\IndustrialIoPoint.cs" Link="Fixtures\IndustrialIoPoint.cs" />
     <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\ControlsText.cs" Link="Fixtures\ControlsText.cs" />
