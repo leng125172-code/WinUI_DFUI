@@ -31,7 +31,8 @@ public sealed partial class MainWindow : Window
         IDfuiAuthService authService,
         IDfuiConfigStore configStore,
         ILogger<MainWindow> logger,
-        IDfuiTaskService runtimeTasks)
+        IDfuiTaskService runtimeTasks,
+        WinUI.DFUI.Alarms.IDfuiAlarmService alarms)
     {
         _startupRunner = startupRunner;
         _authService = authService;
@@ -39,6 +40,7 @@ public sealed partial class MainWindow : Window
         _logger = logger;
         _runtimeTasks = runtimeTasks;
         InitializeComponent();
+        InitializeAlarmBanner(alarms);
         _navigation = navigation.Create(WorkspaceFrame);
         _navigation.Navigated += OnNavigationCompleted;
         NavRail.BindNavigation(_navigation);
@@ -60,6 +62,7 @@ public sealed partial class MainWindow : Window
         _authService.LockStateChanged += OnLockStateChanged;
         Closed += (_, _) =>
         {
+            ReleaseAlarmBanner();
             _authService.SessionChanged -= OnSessionChanged;
             _authService.LockStateChanged -= OnLockStateChanged;
             NavRail.PinnedChanged -= OnRailPinnedChanged;
@@ -165,6 +168,7 @@ public sealed partial class MainWindow : Window
 
     private void OnLockStateChanged(object? sender, bool locked)
     {
+        RefreshAlarmCommands();
         if (locked && LoginGate.Visibility != Visibility.Visible)
             ShowLockedWorkspace();
     }
@@ -181,6 +185,7 @@ public sealed partial class MainWindow : Window
 
     private void OnSessionChanged(object? sender, DfuiUserSession? session)
     {
+        RefreshAlarmCommands();
         UpdateOperatorBadge(session);
         if (session is null)
             ShowLockedWorkspace();

@@ -219,4 +219,19 @@
 <data name="ReAuthWarning" xml:space="preserve"><value>A different authorized reviewer must confirm this operation.</value></data>
 <data name="ReAuthVerify" xml:space="preserve"><value>Verify</value></data>
   <data name="PageLayoutName" xml:space="preserve"><value>Page content</value></data>
+<data name="AlarmBannerEmpty" xml:space="preserve"><value>No outstanding alarms</value></data>
+<data name="AlarmBannerWarning" xml:space="preserve"><value>WARNING</value></data>
+<data name="AlarmBannerError" xml:space="preserve"><value>ERROR</value></data>
+<data name="AlarmBannerCritical" xml:space="preserve"><value>CRITICAL</value></data>
+<data name="AlarmBannerActive" xml:space="preserve"><value>Active</value></data>
+<data name="AlarmBannerRecovered" xml:space="preserve"><value>Recovered</value></data>
+<data name="AlarmBannerAcknowledged" xml:space="preserve"><value>Acknowledged</value></data>
+<data name="AlarmBannerUnacknowledged" xml:space="preserve"><value>Unacknowledged</value></data>
+<data name="AlarmBannerCount" xml:space="preserve"><value>{0} unacknowledged · highest: {1}</value></data>
+<data name="AlarmBannerPosition" xml:space="preserve"><value>{0} / {1} · {2} unacknowledged · highest: {3}</value></data>
+<data name="AlarmBannerSilence" xml:space="preserve"><value>Silence</value></data>
+<data name="AlarmBannerPrevious" xml:space="preserve"><value>Previous alarm</value></data>
+<data name="AlarmBannerNext" xml:space="preserve"><value>Next alarm</value></data>
+<data name="AlarmBannerNone" xml:space="preserve"><value>None</value></data>
+<data name="AlarmBannerAcknowledge" xml:space="preserve"><value>Acknowledge</value></data>
 </root>

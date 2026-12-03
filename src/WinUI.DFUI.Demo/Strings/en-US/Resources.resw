@@ -64,4 +64,5 @@
 <data name="DiagnosticsExportPartial" xml:space="preserve"><value>Exported {0} entries with {1} collection warnings. See the ZIP manifest: {2}</value></data>
 <data name="DiagnosticsExportFailed" xml:space="preserve"><value>Export failed. The previous destination was preserved; details are in the local log.</value></data>
 <data name="DiagnosticsExportNotStarted" xml:space="preserve"><value>Export did not start. Please try again.</value></data>
+<data name="AlarmBannerSilenced" xml:space="preserve"><value>Last operation: simulated output silenced for {0} ({1}); device and acknowledgment state are unchanged.</value></data>
 </root>

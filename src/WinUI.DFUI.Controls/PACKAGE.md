@@ -374,3 +374,5 @@ expansion, and can be customized with `Padding`, `CompactPadding`,
 reducing the normal content viewport. Compound data views use the shared
 `DfPanelPadding`; standalone state cards keep their original outer inset.
 See the repository's `docs/PAGE_LAYOUT.md` for resource names and composition.
+
+`IndustrialAlarmBanner` provides a window-local live strip over the existing alarm service, with severity, outstanding count, cyclic navigation and application-owned acknowledge/silence commands. See [alarm banner usage](https://github.com/leng125172-code/WinUI_DFUI/blob/feature/capability-expansion/docs/ALARM_BANNER.md).

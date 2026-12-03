@@ -219,4 +219,19 @@
 <data name="ReAuthWarning" xml:space="preserve"><value>此操作需要另一位有权限的人员复核。</value></data>
 <data name="ReAuthVerify" xml:space="preserve"><value>验证复核</value></data>
   <data name="PageLayoutName" xml:space="preserve"><value>页面内容</value></data>
+<data name="AlarmBannerEmpty" xml:space="preserve"><value>当前无待处理告警</value></data>
+<data name="AlarmBannerWarning" xml:space="preserve"><value>预警</value></data>
+<data name="AlarmBannerError" xml:space="preserve"><value>错误</value></data>
+<data name="AlarmBannerCritical" xml:space="preserve"><value>严重告警</value></data>
+<data name="AlarmBannerActive" xml:space="preserve"><value>仍在报警</value></data>
+<data name="AlarmBannerRecovered" xml:space="preserve"><value>设备已恢复</value></data>
+<data name="AlarmBannerAcknowledged" xml:space="preserve"><value>已确认</value></data>
+<data name="AlarmBannerUnacknowledged" xml:space="preserve"><value>未确认</value></data>
+<data name="AlarmBannerCount" xml:space="preserve"><value>{0} 条未确认 · 最高未确认：{1}</value></data>
+<data name="AlarmBannerPosition" xml:space="preserve"><value>{0} / {1} · 未确认 {2} 条 · 最高未确认：{3}</value></data>
+<data name="AlarmBannerSilence" xml:space="preserve"><value>消音</value></data>
+<data name="AlarmBannerPrevious" xml:space="preserve"><value>上一条告警</value></data>
+<data name="AlarmBannerNext" xml:space="preserve"><value>下一条告警</value></data>
+<data name="AlarmBannerNone" xml:space="preserve"><value>无</value></data>
+<data name="AlarmBannerAcknowledge" xml:space="preserve"><value>确认</value></data>
 </root>

@@ -68,6 +68,7 @@
             <SolidColorBrush x:Key="DfAttention" Color="#7A5200" />
             <SolidColorBrush x:Key="DfAttentionSurface" Color="#FFF4CC" />
             <SolidColorBrush x:Key="DfFault" Color="#A61D24" />
+            <SolidColorBrush x:Key="DfAlarmCritical" Color="#7E1641" />
             <SolidColorBrush x:Key="DfFaultSurface" Color="#FDEAEB" />
             <SolidColorBrush x:Key="DfNeutral" Color="#3D3D3D" />
             <SolidColorBrush x:Key="DfNeutralSurface" Color="#EFEFEF" />
@@ -187,6 +188,7 @@
             <SolidColorBrush x:Key="DfAttention" Color="#FACC15" />
             <SolidColorBrush x:Key="DfAttentionSurface" Color="#2E2610" />
             <SolidColorBrush x:Key="DfFault" Color="#F87171" />
+            <SolidColorBrush x:Key="DfAlarmCritical" Color="#FFA4CA" />
             <SolidColorBrush x:Key="DfFaultSurface" Color="#33171A" />
             <SolidColorBrush x:Key="DfNeutral" Color="#CBD5E1" />
             <SolidColorBrush x:Key="DfNeutralSurface" Color="#252930" />
@@ -300,6 +302,7 @@
             <SolidColorBrush x:Key="DfAttention" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="DfAttentionSurface" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="DfFault" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="DfAlarmCritical" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="DfFaultSurface" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="DfNeutral" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="DfNeutralSurface" Color="{ThemeResource SystemColorWindowColor}" />

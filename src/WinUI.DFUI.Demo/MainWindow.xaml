@@ -201,7 +201,14 @@
                 </controls:IndustrialNavigationRail.ActionTile>
 
                 <controls:IndustrialNavigationRail.MainContent>
-                    <Frame x:Name="WorkspaceFrame" SizeChanged="OnWorkspaceSizeChanged" AutomationProperties.AutomationId="WorkspaceFrame" />
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                        <StackPanel Margin="20,12,20,0" Spacing="4">
+                            <controls:IndustrialAlarmBanner x:Name="WorkbenchAlarmBanner" AutomationProperties.AutomationId="WorkbenchAlarmBanner"/>
+                            <TextBlock x:Name="AlarmBannerOperation" Text="" Foreground="{ThemeResource DfQuiet}" FontFamily="{ThemeResource DfUiFont}" FontSize="11" TextWrapping="Wrap" AutomationProperties.AutomationId="AlarmBannerOperation"/>
+                        </StackPanel>
+                        <Frame Grid.Row="1" x:Name="WorkspaceFrame" SizeChanged="OnWorkspaceSizeChanged" AutomationProperties.AutomationId="WorkspaceFrame"/>
+                    </Grid>
                 </controls:IndustrialNavigationRail.MainContent>
             </controls:IndustrialNavigationRail>
         </ContentControl>

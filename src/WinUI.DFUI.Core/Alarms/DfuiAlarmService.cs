@@ -80,6 +80,7 @@ internal sealed class DfuiAlarmService : IDfuiAlarmService
     private readonly Dictionary<Guid, LinkedListNode<DfuiAlarmOccurrence>> _byId = new();
     private readonly TimeProvider _clock;
     private long _sequence, _revision, _evicted, _rejected;
+    private DfuiAlarmSnapshot? _snapshot;
     public DfuiAlarmService(IOptions<DfuiAlarmOptions> options, TimeProvider clock)
     {
         var value = options.Value;
@@ -142,7 +143,17 @@ internal sealed class DfuiAlarmService : IDfuiAlarmService
     }
     private static DateTimeOffset Moment(DfuiAlarmOccurrence row, DateTimeOffset now)
     { var last = row.RaisedAt; if (row.RecoveredAt is { } recovered && recovered > last) last = recovered; if (row.AcknowledgedAt is { } ack && ack > last) last = ack; return now < last ? last : now; }
-    public DfuiAlarmSnapshot Read() { lock (_gate) return new(_revision, _evicted, _rejected, Array.AsReadOnly(_entries.ToArray())); }
+    // Occurrences are immutable; reuse the snapshot until a visible transition commits.
+    // Window-local banners can poll without allocating an array on every idle tick.
+    public DfuiAlarmSnapshot Read()
+    {
+        lock (_gate)
+        {
+            if (_snapshot is null || _snapshot.Revision != _revision)
+                _snapshot = new(_revision, _evicted, _rejected, Array.AsReadOnly(_entries.ToArray()));
+            return _snapshot;
+        }
+    }
 }
 
 public static class DfuiAlarmRegistration

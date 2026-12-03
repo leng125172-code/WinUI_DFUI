@@ -444,3 +444,41 @@ WinUI.DFUI.Controls.IndustrialPageLayout.ToolbarVisibility.get -> Microsoft.UI.X
 static readonly WinUI.DFUI.Controls.IndustrialPageLayout.FooterVisibilityProperty -> Microsoft.UI.Xaml.DependencyProperty!
 WinUI.DFUI.Controls.IndustrialPageLayout.FooterVisibility.get -> Microsoft.UI.Xaml.Visibility
 override WinUI.DFUI.Controls.IndustrialPageLayout.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+
+WinUI.DFUI.Controls.IndustrialAlarmBanner
+WinUI.DFUI.Controls.IndustrialAlarmBanner.IndustrialAlarmBanner() -> void
+override WinUI.DFUI.Controls.IndustrialAlarmBanner.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialAlarmBanner.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+static readonly WinUI.DFUI.Controls.IndustrialAlarmBanner.AlarmServiceProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmBanner.AlarmService.get -> WinUI.DFUI.Alarms.IDfuiAlarmService?
+WinUI.DFUI.Controls.IndustrialAlarmBanner.AlarmService.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialAlarmBanner.AcknowledgeCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmBanner.AcknowledgeCommand.get -> System.Windows.Input.ICommand?
+WinUI.DFUI.Controls.IndustrialAlarmBanner.AcknowledgeCommand.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialAlarmBanner.SilenceCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmBanner.SilenceCommand.get -> System.Windows.Input.ICommand?
+WinUI.DFUI.Controls.IndustrialAlarmBanner.SilenceCommand.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialAlarmBanner.CurrentItemProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmBanner.CurrentItem.get -> WinUI.DFUI.Alarms.DfuiAlarmOccurrence?
+static readonly WinUI.DFUI.Controls.IndustrialAlarmBanner.UnacknowledgedCountProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmBanner.UnacknowledgedCount.get -> int
+static readonly WinUI.DFUI.Controls.IndustrialAlarmBanner.DisplayCountProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmBanner.DisplayCount.get -> int
+static readonly WinUI.DFUI.Controls.IndustrialAlarmBanner.MessageTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmBanner.MessageText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialAlarmBanner.StatusTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmBanner.StatusText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialAlarmBanner.PositionTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmBanner.PositionText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialAlarmBanner.SeverityTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmBanner.SeverityText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialAlarmBanner.StateTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmBanner.StateText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialAlarmBanner.AcknowledgeLabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmBanner.AcknowledgeLabel.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialAlarmBanner.SilenceLabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmBanner.SilenceLabel.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialAlarmBanner.PreviousLabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmBanner.PreviousLabel.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialAlarmBanner.NextLabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmBanner.NextLabel.get -> string!

@@ -64,4 +64,5 @@
 <data name="DiagnosticsExportPartial" xml:space="preserve"><value>已导出 {0} 项，另有 {1} 项采集提示。详见 ZIP 内清单：{2}</value></data>
 <data name="DiagnosticsExportFailed" xml:space="preserve"><value>导出失败；已有文件保留，详情已记入本地日志。</value></data>
 <data name="DiagnosticsExportNotStarted" xml:space="preserve"><value>导出未开始，请稍后重试。</value></data>
+<data name="AlarmBannerSilenced" xml:space="preserve"><value>上次操作：已消音 {0}（{1}）的模拟输出；设备状态和未确认数量保持原值。</value></data>
 </root>
