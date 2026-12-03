@@ -22,7 +22,7 @@ A2.2 adds an inheritable templated control for a deliberate hold or rightward sl
 
 The captured command and parameter are checked again immediately before execution, after capture cleanup. Reentrant cancellation or replacement during application `CanExecute` prevents execution. Resetting the gesture before application callbacks prevents duplicate completion.
 
-`Progress`, `SlideOffset`, `IsConfirming`, `IsAvailable`, `StatusText`, `HintText` and `CancelLabel` support replacement templates. `PART_SlideTrack` and `PART_SlideHandle` provide finite slide geometry; `PART_Cancel` is an optional native Button. Missing slide geometry disables pointer sliding while keyboard and assisted operation retain their documented contract.
+`Progress`, `SlideOffset`, `IsConfirming`, `IsAvailable`, `StatusText`, `HintText` and `CancelLabel` support replacement templates. `PART_SlideTrack` and `PART_SlideHandle` provide finite slide geometry; `PART_Cancel` is an optional native Button. The default handle uses a `TranslateTransform` updated from the measured track/handle geometry; replacement templates may use `SlideOffset` for their own presentation. Missing slide geometry disables pointer sliding while keyboard and assisted operation retain their documented contract.
 
 ## Presentation and lifecycle
 

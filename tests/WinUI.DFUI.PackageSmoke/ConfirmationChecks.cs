@@ -44,7 +44,11 @@ public partial class App
         invoke.Invoke(); action.Cancel(); await Task.Delay(750, token); Require(command.Count == 1 && !action.IsConfirming && action.Progress == 0, "Cancelled timer completed a stale attempt"); Mark("explicit cancellation invalidates pending timer work");
         invoke.Invoke(); action.CommandParameter = "changed"; Require(!action.IsConfirming && action.Progress == 0 && command.Count == 1, "Parameter change retained armed intent");
         invoke.Invoke(); action.Mode = IndustrialConfirmationMode.Slide; Require(!action.IsConfirming && action.Progress == 0, "Mode change retained a hold attempt"); action.Mode = IndustrialConfirmationMode.Hold;
-        Mark("parameter and mode changes cancel old intent");
+        action.Mode = IndustrialConfirmationMode.Slide; invoke.Invoke(); await WaitForCondition(() => action.Progress == 1, token);
+        var translation = Part<Border>(action, "PART_SlideHandle")!.RenderTransform as Microsoft.UI.Xaml.Media.TranslateTransform;
+        Require(translation is not null && action.SlideOffset > 100 && Math.Abs(translation.X - action.SlideOffset) < .01, "Full progress did not move the actual template handle");
+        action.Cancel(); action.Mode = IndustrialConfirmationMode.Hold;
+        Mark("parameter and mode changes cancel old intent and the rendered slide handle tracks progress");
         invoke.Invoke(); command.Allowed = false; await Task.Run(command.Raise, token); await WaitForCondition(() => !action.IsConfirming && !action.IsAvailable, token);
         command.Allowed = true; await Task.Run(command.Raise, token); await WaitForCondition(() => action.IsAvailable, token);
         invoke.Invoke(); await Task.Run(() => { command.Allowed = false; command.Raise(); command.Allowed = true; command.Raise(); }, token);

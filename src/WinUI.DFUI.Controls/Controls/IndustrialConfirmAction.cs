@@ -41,6 +41,7 @@ public class IndustrialConfirmAction : Control
     private InputActivationListener? _activation;
     private Pointer? _pointer;
     private FrameworkElement? _track, _handle;
+    private TranslateTransform? _translation;
     private Button? _cancelButton;
     private long _serial, _started;
     private int _generation;
@@ -77,7 +78,9 @@ public class IndustrialConfirmAction : Control
         Cancel(); var old = _cancelButton;
         base.OnApplyTemplate();
         _track = GetTemplateChild("PART_SlideTrack") as FrameworkElement;
+        if (_translation is not null) _translation.X = 0;
         _handle = GetTemplateChild("PART_SlideHandle") as FrameworkElement;
+        _translation = _handle?.RenderTransform as TranslateTransform;
         _cancelButton = GetTemplateChild("PART_Cancel") as Button;
         if (old is not null && !ReferenceEquals(old, _cancelButton)) { old.ClearValue(Button.CommandProperty); old.IsEnabled = false; }
         if (_cancelButton is not null) _cancelButton.Command = _cancel;
@@ -296,7 +299,9 @@ public class IndustrialConfirmAction : Control
             bool available = Available(); string old = StatusText;
             string state = !available ? "Unavailable" : _completed ? "Completed" : _gesture.IsReady ? "Ready" : _gesture.Input != ConfirmationInput.None ? "Confirming" : _cancelled ? "Cancelled" : "Idle";
             SetValue(ProgressProperty, _gesture.Progress); SetValue(IsConfirmingProperty, _gesture.Input != ConfirmationInput.None); SetValue(IsAvailableProperty, available);
-            SetValue(SlideOffsetProperty, _gesture.Progress * Math.Max(0, (_track?.ActualWidth ?? 0) - (_handle?.ActualWidth ?? 0)));
+            double offset = _gesture.Progress * Math.Max(0, (_track?.ActualWidth ?? 0) - (_handle?.ActualWidth ?? 0));
+            SetValue(SlideOffsetProperty, offset);
+            if (_translation is not null) _translation.X = offset;
             SetValue(StatusTextProperty, ControlsText.Get("ConfirmAction" + state));
             SetValue(HintTextProperty, string.Format(CultureInfo.CurrentCulture, ControlsText.Get(Mode == IndustrialConfirmationMode.Slide ? "ConfirmActionSlideHint" : "ConfirmActionHoldHint"), HoldDuration.TotalSeconds));
             VisualStateManager.GoToState(this, state, false); VisualStateManager.GoToState(this, Mode == IndustrialConfirmationMode.Slide ? "Slide" : "Hold", false);

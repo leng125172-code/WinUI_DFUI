@@ -1607,7 +1607,7 @@
                         <TextBlock Grid.Row="1" Text="{TemplateBinding StatusText}" Foreground="{TemplateBinding Foreground}" FontFamily="{TemplateBinding FontFamily}" FontSize="12" TextWrapping="Wrap"/>
                         <Grid Grid.Row="2" x:Name="PART_SlideTrack" Height="{ThemeResource DfConfirmTrackHeight}" Background="{ThemeResource DfSubtleSurface}" Visibility="Collapsed" AutomationProperties.AccessibilityView="Raw">
                             <Border x:Name="PART_SlideHandle" Width="{ThemeResource DfConfirmHandleWidth}" HorizontalAlignment="Left" Background="{ThemeResource DfSurface}" BorderBrush="{ThemeResource DfLineStrong}" BorderThickness="1">
-                                <Border.RenderTransform><TranslateTransform X="{TemplateBinding SlideOffset}"/></Border.RenderTransform>
+                                <Border.RenderTransform><TranslateTransform/></Border.RenderTransform>
                                 <FontIcon Glyph="&#xE76C;" FontSize="16" Foreground="{TemplateBinding Foreground}"/>
                             </Border>
                         </Grid>
