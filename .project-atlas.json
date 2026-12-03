@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "实验室深色/缓存页/系统高对比度/125%缩放及534/534单测已通过并恢复系统。最终同源CI #266（47218741412，8390ff6，x64/native ARM64）运行中；复核产物后继续长稳与B2/2.0.0/main。",
+  "nextStep": "控件实验室已完成同源CI #266（x64/native ARM64各534/534）、真实CI包普通Demo复验及桌面入口交付；继续500次导航、10,000通知和SQLite长稳基准，再执行B2/2.0.0/main。",
   "repositoryVisibility": "public"
 }

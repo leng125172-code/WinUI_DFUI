@@ -1,0 +1,12 @@
+f554c8475f2d259c06dd0643295331fbee5842801eedf3492aad37128dcac288  WinUI.DFUI.Controls.2.0.0-preview.82.nupkg
+c251604a616a229fc1ca4a4fe01487a5d78e1d0c9769085dbab051d988e30fc8  WinUI.DFUI.Controls.2.0.0-preview.82.snupkg
+364eccc9412ce25605eac9f1306755ddd91485f6d8fceea8a8b37b21d6e25453  WinUI.DFUI.Core.2.0.0-preview.82.nupkg
+29a9fe250142a7514388498d7f42611832fea14edd978f82f6e8aa17cfbabb90  WinUI.DFUI.Core.2.0.0-preview.82.snupkg
+f32ee481fc9e81fb57324afd3010a61e5f8ea92a4a60e51c52bea2d4cc3f7512  WinUI.DFUI.Diagnostics.2.0.0-preview.82.nupkg
+85d3b3ae7e26af2c69d90095a7ca5284f1bda50100fc1e6dde277d57aae89746  WinUI.DFUI.Diagnostics.2.0.0-preview.82.snupkg
+026572dd25bde38120b43fb5803c1e994c3d803568619d4471ab32f406339892  WinUI.DFUI.Fonts.NotoSansSC.2.0.0-preview.82.nupkg
+223e76d11be9d97c5dfe9fccfb950480ac67dfbce0d0047e60146c96adad3ec1  WinUI.DFUI.Storage.Sqlite.2.0.0-preview.82.nupkg
+9de56d6f0578aba61fec3a0c2642589d324a561a10cb9f1bac9a30a939446bf8  WinUI.DFUI.Storage.Sqlite.2.0.0-preview.82.snupkg
+61fa8a038b9d1315dae6c04773039e8b289072b17d369f26033a02ce116732f4  WinUI.DFUI.Storage.Sqlite.SqlCipher.2.0.0-preview.82.nupkg
+6c69a12bd1f0a1df65ae631f74015a0facfa5ebb7999108323a5ad366a58e096  WinUI.DFUI.Storage.Sqlite.SqlCipher.2.0.0-preview.82.snupkg
+0af255e6280b340228484948cf5415d2f46f7b81f8d6a48967f2d8e3d6bb231d  WinUI.DFUI.Templates.2.0.0-preview.82.nupkg
