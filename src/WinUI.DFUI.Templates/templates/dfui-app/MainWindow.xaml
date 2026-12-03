@@ -17,7 +17,8 @@
         </NavigationView.MenuItems>
         <Frame x:Name="PageFrame"/>
       </NavigationView>
-      <df:IndustrialLoginView x:Name="Login" AutomationProperties.AutomationId="LoginGate"/>
+      <df:IndustrialLoginView x:Name="Login" IsEnabled="False" AutomationProperties.AutomationId="LoginGate"/>
+      <ProgressRing x:Name="StartupProgress" IsActive="True" Width="32" Height="32" VerticalAlignment="Center"/>
       <InfoBar x:Name="StartupFailure" IsClosable="False" Severity="Error" VerticalAlignment="Bottom"/>
     </Grid>
   </Grid>

@@ -11,12 +11,14 @@ public sealed partial class MainWindow : Window
     private readonly IDfuiNavigationService _navigation;
     private readonly IDfuiAuthService _auth;
     private readonly ILogger<MainWindow> _logger;
+    private readonly IDfuiStartupRunner _startup;
     private bool _ready;
 
-    public MainWindow(IDfuiNavigationServiceFactory navigation, IDfuiAuthService auth, ILogger<MainWindow> logger)
+    public MainWindow(IDfuiNavigationServiceFactory navigation, IDfuiAuthService auth, ILogger<MainWindow> logger, IDfuiStartupRunner startup)
     {
         _auth = auth;
         _logger = logger;
+        _startup = startup;
         InitializeComponent();
         Title = "DfuiStarter";
         ExtendsContentIntoTitleBar = true;
@@ -38,8 +40,12 @@ public sealed partial class MainWindow : Window
     public async Task StartAsync(CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
+        await _startup.RunAsync((_, _) => { }, token);
         if (!await _navigation.NavigateAsync("home")) throw new InvalidOperationException("Home route unavailable.");
         _ready = true;
+        StartupProgress.IsActive = false;
+        StartupProgress.Visibility = Visibility.Collapsed;
+        Login.IsEnabled = true;
         Navigation.SelectedItem = HomeItem;
         UpdateSession();
     }
@@ -48,6 +54,7 @@ public sealed partial class MainWindow : Window
     {
         StartupFailure.Title = AppText.Get("StartupFailure");
         StartupFailure.IsOpen = true;
+        StartupProgress.IsActive = false;
     }
 
     private async void OnNavigate(NavigationView sender, NavigationViewItemInvokedEventArgs args)
