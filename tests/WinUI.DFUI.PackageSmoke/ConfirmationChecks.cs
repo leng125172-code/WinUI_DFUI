@@ -32,7 +32,7 @@ public partial class App
         var command = new ConfirmSmokeCommand();
         var action = new IndustrialConfirmAction { Label = "Deliberate hold", HoldDuration = TimeSpan.FromMilliseconds(600), Command = command, CommandParameter = "original" };
         AutomationProperties.SetAutomationId(action, "ConfirmNativeHold"); root.Children.Add(action);
-        await WaitForCondition(() => action.IsLoaded && action.IsAvailable, token);
+        await WaitForCondition(() => action.IsLoaded && action.IsAvailable, token, () => $"Initial confirmation state: loaded={action.IsLoaded}, enabled={action.IsEnabled}, available={action.IsAvailable}, window={action.XamlRoot?.ContentIslandEnvironment?.AppWindowId.Value}");
         var peer = FrameworkElementAutomationPeer.CreatePeerForElement(action);
         var invoke = (IInvokeProvider)peer.GetPattern(PatternInterface.Invoke); var range = (IRangeValueProvider)peer.GetPattern(PatternInterface.RangeValue);
         Require(peer.GetAutomationControlType() == AutomationControlType.Button && range.IsReadOnly && range.Minimum == 0 && range.Maximum == 1 && peer.GetHelpText().Contains("Escape"), "Confirmation accessibility contract missing");
@@ -47,7 +47,10 @@ public partial class App
         Mark("parameter and mode changes cancel old intent");
         invoke.Invoke(); command.Allowed = false; await Task.Run(command.Raise, token); await WaitForCondition(() => !action.IsConfirming && !action.IsAvailable, token);
         command.Allowed = true; await Task.Run(command.Raise, token); await WaitForCondition(() => action.IsAvailable, token);
-        Mark("worker-originated command availability cancels on the owning dispatcher");
+        invoke.Invoke(); await Task.Run(() => { command.Allowed = false; command.Raise(); command.Allowed = true; command.Raise(); }, token);
+        await WaitForCondition(() => !action.IsConfirming && action.IsAvailable, token);
+        Require(command.Count == 1, "Transient availability invalidation completed an old attempt");
+        Mark("worker availability notifications cancel even when permission is restored before dispatch");
         invoke.Invoke(); action.IsEnabled = false; await WaitForCondition(() => !action.IsConfirming && !action.IsAvailable, token, () => $"Disabled confirmation state: enabled={action.IsEnabled}, active={action.IsConfirming}, available={action.IsAvailable}"); action.IsEnabled = true; await WaitForCondition(() => action.IsAvailable, token);
         action.HoldDuration = TimeSpan.Zero; Require(!action.IsAvailable, "Invalid duration admitted an immediate operation"); action.HoldDuration = TimeSpan.FromMilliseconds(600);
         Mark("disable and invalid durations fail closed");

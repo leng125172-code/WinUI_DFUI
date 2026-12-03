@@ -122,7 +122,9 @@ public class IndustrialConfirmAction : Control
     }
     private void OnCanExecuteChanged(object? sender, EventArgs args)
     {
-        void Apply() { if (!_attached) return; if (!Available()) Cancel(); UpdatePresentation(); }
+        // Availability notifications invalidate the captured intent even if a worker restores
+        // availability before this dispatcher gets to observe the intermediate state.
+        void Apply() { if (!_attached) return; if (_gesture.Input != ConfirmationInput.None) Cancel(); UpdatePresentation(); }
         if (DispatcherQueue.HasThreadAccess) Apply();
         else { int generation = Volatile.Read(ref _generation); DispatcherQueue.TryEnqueue(() => { if (generation == _generation) Apply(); }); }
     }
