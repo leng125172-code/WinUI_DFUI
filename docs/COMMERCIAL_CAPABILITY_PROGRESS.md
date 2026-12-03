@@ -28,7 +28,8 @@
 - A1.4：已实现后台诊断 ZIP、默认配置/日志隐私投影、SQLite/SQLCipher 摘要来源、显式部分可用状态、有界日志及原子发布；设置页复用窗口 FIFO、保存选择器和取消遮罩。新增 `SaveFilePath` 模式仅选择目标，不先创建空文件。产品源 `3451603` Windows 构建 0 警告/0 错误，本地及 CI x64/原生 ARM64 各 357/357 通过；真实包服务 10 项、原生保存/覆盖后取消及恢复流程、普通 Demo 亮/深导出与 9 项主检查均正常退出。见 [`DIAGNOSTICS_BUNDLES.md`](DIAGNOSTICS_BUNDLES.md) 和 [`COMMERCIAL_DIAGNOSTICS_ACCEPTANCE.md`](COMMERCIAL_DIAGNOSTICS_ACCEPTANCE.md)。阶段 A 全量主题/DPI 专项仍待完成。
 - A2.1：告警横幅功能已交付，复用告警服务与发生记录 ID，提供实时级别/数量、循环切换、应用确认/消音命令与跨页展示。最终集成源 `c1f2ada` 双架构 CI 47037645229 各 367/367；真实包 13 项、实际键盘与普通 Demo 7 项通过，宽/窄留白复用同一页面尺度。见 [`ALARM_BANNER.md`](ALARM_BANNER.md) 与 [`COMMERCIAL_ALARM_BANNER_ACCEPTANCE.md`](COMMERCIAL_ALARM_BANNER_ACCEPTANCE.md)。本批实际比例 100%、高对比度关闭，全量专项仍待完成。
 - A2.2：防误触确认已交付，模板化长按/右滑、键盘/辅助激活、取消/失效版本及真实手柄位移已完成。产品源 `a1116d1`，CI 47049046446 x64/原生 ARM64 各 387/387，0 警告/0 错误；真实包 13 项与实际键鼠、普通 Demo 6 项通过。见 [`CONFIRM_ACTION.md`](CONFIRM_ACTION.md) 和 [`COMMERCIAL_CONFIRM_ACTION_ACCEPTANCE.md`](COMMERCIAL_CONFIRM_ACTION_ACCEPTANCE.md)。本批实际比例 100%、高对比度关闭，阶段 A 全量专项仍待完成。
-- A2 剩余：依序补数字键盘、仪表、IO 灯矩阵、步骤条、固定标签与双栏工作区。
+- A2.3：数字小键盘已完成草稿/确认分离、整数/小数/正负号、范围防呆和单次关联 NumberBox 弹层。产品源 `0d24eab`，CI 47055793152 x64/原生 ARM64 各 409/409；真实包 10 项、Win11 实际键鼠 6 项主检查、普通 Demo 5 项通过，300 份源文件与 76 份普通 Demo PDB 仓库文档核对一致。见 [`NUMERIC_KEYPAD.md`](NUMERIC_KEYPAD.md) 和 [`COMMERCIAL_NUMPAD_ACCEPTANCE.md`](COMMERCIAL_NUMPAD_ACCEPTANCE.md)。本批实际比例 100%、高对比度关闭，全量专项仍待完成。
+- A2 剩余：依序补仪表、IO 灯矩阵、步骤条、固定标签与双栏工作区。
 - 阶段门禁：全部 Demo 集成；单测、真实 NuGet 消费、x64 + 原生 ARM64 CI；Win11 x64 交互及浅/深/高对比度/DPI 截图。
 
 ## 阶段 B（阶段 A 完成后执行）
@@ -45,9 +46,13 @@
 ## 供用户体验的虚拟机 Demo
 
 Win11 桌面保留 `WinUI DFUI Demo` 快捷方式，固定启动入口为 `C:\Users\user\Apps\WinUI-DFUI\StartDemo.cmd`。
-当前入口为普通体验版 `2.0.0-preview.82-a1116d1-desktop`，保留表格、统一布局、诊断 ZIP 与跨页告警横幅，并新增“反馈与状态 → 防误触确认示例”。最终源双架构 CI 47049046446 各 387/387，真实包 13 项及键鼠、普通 Demo 6 项通过。343 文件逐一核对，桌面启动命令连续 10 次登录页采样与正常退出通过；旧版本保留，执行策略未修改。详见 [`COMMERCIAL_CONFIRM_ACTION_ACCEPTANCE.md`](COMMERCIAL_CONFIRM_ACTION_ACCEPTANCE.md)。它不是 `2.0.0` 正式版。
+当前入口为普通体验版 `2.0.0-preview.82-0d24eab-desktop`，保留已有功能，并新增“反馈与状态 → 触屏数字小键盘”。最终源双架构 CI 47055793152 各 409/409，真实包 10 项及键鼠、普通 Demo 5 项通过。344 文件逐一核对，桌面启动命令连续 10 次登录页采样与正常退出通过；旧版本保留，执行策略未修改。详见 [`COMMERCIAL_NUMPAD_ACCEPTANCE.md`](COMMERCIAL_NUMPAD_ACCEPTANCE.md)。它不是 `2.0.0` 正式版。
 清理临时验收目录时保留此入口和版本目录；后续候选使用独立版本目录更新，不覆盖用户正在运行的程序。
 
 ## 设置页与 SQL 响应修正
 
 用户反馈的色块交互变灰和侧栏 About 已修正；SQL 压测补充后台审计/日志、运行反馈与全程计时。最终源 b01bdba 双架构各 260/260，Win11 真实包 28/28；实际可见 SQL 卡片首次及重复压测期间最大 UI 心跳间隔约 49 ms。独立构建的普通 Demo 已通过固定快捷方式启动，验收辅助代码未进入最终普通版。详见 [`SETTINGS_SQL_ACCEPTANCE.md`](SETTINGS_SQL_ACCEPTANCE.md)。此批回归不代表阶段 A 完成。
+
+## 开源仓库状态
+
+2026-12-03 经用户确认将仓库调整为 Public，AGPL v3 保持不变；未登录访问已核验。后续使用公开仓库的标准 Windows x64/ARM64 运行器，完整门禁每批仅触发一次，避免 push 与手动运行重复。

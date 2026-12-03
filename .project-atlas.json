@@ -7,5 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "A2.2 防误触确认已通过双架构、真实 NuGet 和 Win11 键鼠验收并更新体验版；依序完成 A2.3 数字小键盘、其余 A2、阶段 A 全量主题/DPI、阶段 B 与 2.0.0 GA。"
+  "nextStep": "A2.3 数字小键盘已通过双架构 409/409、真实 NuGet、Win11 键鼠及桌面入口验收；依序完成 A2.4 HMI 仪表、矩阵与步骤条、其余 A2、阶段 A 全量专项、阶段 B 与 2.0.0 GA。",
+  "repositoryVisibility": "public"
 }

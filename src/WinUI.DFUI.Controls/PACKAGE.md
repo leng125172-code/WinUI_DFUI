@@ -378,3 +378,10 @@ See the repository's `docs/PAGE_LAYOUT.md` for resource names and composition.
 `IndustrialAlarmBanner` provides a window-local live strip over the existing alarm service, with severity, outstanding count, cyclic navigation and application-owned acknowledge/silence commands. See [alarm banner usage](https://github.com/leng125172-code/WinUI_DFUI/blob/feature/capability-expansion/docs/ALARM_BANNER.md).
 
 `IndustrialConfirmAction` provides hold and rightward-slide confirmation with keyboard cancellation and a staged assistive activation path. The application supplies the command and authorization; progress cannot invoke a command by itself. See [confirmation usage](https://github.com/leng125172-code/WinUI_DFUI/blob/feature/capability-expansion/docs/CONFIRM_ACTION.md).
+
+
+### 数字小键盘（2.0 开发候选）
+
+`IndustrialNumPad` 提供独立草稿、整数/小数/正负、闭区间范围校验、退格/清空/取消/确认，以及原生键盘和触屏尺寸按键。`DfuiNumPad.ShowFor(numberBox)` 复用原生 `NumberBox` 打开单次编辑 Flyout，确认才写回且保留 TwoWay 绑定；目标改值/范围、禁用、卸载或取消会使会话失效。已结束的 Flyout 不复用，重新调用 `ShowFor`。
+
+当前仍为未发布的 `2.0.0-preview.82`，API 保持 Unshipped；详见仓库 `docs/NUMERIC_KEYPAD.md` 和 `docs/COMMERCIAL_NUMPAD_ACCEPTANCE.md`。此控件不承担设备权限或设备通讯。
