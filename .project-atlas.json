@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "A2.5 模板/Demo 候选已通过 Win11 x64 523/523、真实包 9 组、原生桌面 8 项与普通 Demo 6 项；完成双架构 CI、来源证明、重启恢复与入口更新，再推进阶段 A 全量专项、阶段 B 与 GA。",
+  "nextStep": "A2.5 工作区候选通过双架构 CI 47114389526 各 523/523、真实包 9 组、原生桌面 8 项、普通 Demo 6 项与来源复核；完成进程重启恢复和桌面入口更新，再推进阶段 A 全量专项、阶段 B 与 GA。",
   "repositoryVisibility": "public"
 }
