@@ -37,8 +37,9 @@ public partial class App
             AutomationProperties.SetAutomationId(activation, "ConfirmNativeActivation"); root.Children.Add(activation);
             string ready = Path.Combine(Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, "confirmation-input-ready.json");
             for (int attempt = 0; attempt < 200 && !File.Exists(ready); attempt++) await Task.Delay(100, token);
-            Require(File.Exists(ready) && System.Text.Json.JsonDocument.Parse(File.ReadAllText(ready)).RootElement.GetProperty("ProcessId").GetInt32() == Environment.ProcessId,
-                "External input activation did not finish for this consumer process");
+            Require(File.Exists(ready), "External input activation did not finish for this consumer process");
+            using var inputActivation = System.Text.Json.JsonDocument.Parse(File.ReadAllText(ready));
+            Require(inputActivation.RootElement.GetProperty("ProcessId").GetInt32() == Environment.ProcessId, "External input activation belongs to another consumer process");
         }
         var command = new ConfirmSmokeCommand();
         var action = new IndustrialConfirmAction { Label = "Deliberate hold", HoldDuration = TimeSpan.FromMilliseconds(600), Command = command, CommandParameter = "original" };

@@ -23,7 +23,7 @@ public partial class App
         _lifecycle.InitializeResources(this);
         var root = new StackPanel { Spacing = 12 };
         var title = new TextBlock { Text = "Gauge checks running" }; root.Children.Add(title);
-        var scroll = new ScrollViewer { Content = root, Padding = new Thickness(20) }; AutomationProperties.SetAutomationId(scroll, "GaugeNativeScroll");
+        var scroll = new ScrollViewer { Content = root, Padding = new Thickness(20), VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled }; AutomationProperties.SetAutomationId(scroll, "GaugeNativeScroll");
         var window = new Window { Title = "DFUI Gauge Package Smoke", Content = scroll }; PrepareSystemAcceptance(window);
         _lifecycle.LaunchWindow(window, onWindowStarted: async (_, token) =>
         {
