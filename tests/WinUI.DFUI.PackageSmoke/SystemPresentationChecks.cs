@@ -20,6 +20,11 @@ public partial class App
         static bool Presented(TextBlock text)
         {
             if(!text.IsLoaded||text.ActualWidth<=0||text.ActualHeight<=0||string.IsNullOrWhiteSpace(text.Text))return false;
+            // InfoBar draws one symbol over another glyph. Its foreground mark is
+            // measured against that sibling shape by the A1 icon check, not the page.
+            if(text.Name is "StandardIcon" or "IconBackground")
+                for(DependencyObject? parent=VisualTreeHelper.GetParent(text);parent is not null;parent=VisualTreeHelper.GetParent(parent))
+                    if(parent is InfoBar)return false;
             for(DependencyObject? node=text;node is not null;node=VisualTreeHelper.GetParent(node))
             {
                 if(node is FrameworkElement element&&element.Visibility!=Visibility.Visible)return false;
@@ -108,7 +113,7 @@ public partial class App
         while(node is not null)
         {
             if(node is FrameworkElement element&&element.Opacity!=1)return 0;
-            Brush? brush=node is Border b?b.Background:node is Panel p?p.Background:null;
+            Brush? brush=node is Border b?b.Background:node is Panel p?p.Background:node is ContentPresenter c?c.Background:null;
             if(brush is SolidColorBrush solid&&solid.Color.A>0&&solid.Opacity>0)
             {layers.Add(solid);if(solid.Color.A==255&&solid.Opacity==1){opaque=true;break;}}
             node=VisualTreeHelper.GetParent(node);

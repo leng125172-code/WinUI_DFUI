@@ -60,12 +60,13 @@ internal sealed class DfuiNativeAccentResources
         public AccentTheme(bool isDark)
         {
             _isDark = isDark;
-            Add(_fill, "AccentFillColorDefaultBrush", "ProgressBarForeground", "ProgressRingForegroundThemeBrush",
+            Add(_fill, "AccentFillColorDefaultBrush", "AccentButtonBackground", "ProgressBarForeground", "ProgressRingForegroundThemeBrush",
                 "ComboBoxItemPillFillBrush");
-            Add(_hover, "AccentFillColorSecondaryBrush");
-            Add(_pressed, "AccentFillColorTertiaryBrush");
-            Add(_ink, "TextOnAccentFillColorPrimaryBrush");
-            Add(_pressedInk, "TextOnAccentFillColorSecondaryBrush");
+            Add(_hover, "AccentFillColorSecondaryBrush", "AccentButtonBackgroundPointerOver");
+            Add(_pressed, "AccentFillColorTertiaryBrush", "AccentButtonBackgroundPressed");
+            Add(_ink, "TextOnAccentFillColorPrimaryBrush", "AccentButtonForeground");
+            Add(_hoverInk, "AccentButtonForegroundPointerOver");
+            Add(_pressedInk, "TextOnAccentFillColorSecondaryBrush", "AccentButtonForegroundPressed");
 
             // The native templates use StaticResource aliases for these roles. Keep each
             // brush instance stable so realized visual states see the new color as well.

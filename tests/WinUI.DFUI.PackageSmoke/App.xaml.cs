@@ -106,6 +106,7 @@ public partial class App : Application
                 return;
             }
 #if SMOKE_CONTROLS
+            if (Environment.GetEnvironmentVariable("DFUI_SMOKE_A1_DIALOGS") == "true") { LaunchA1Dialogs(report); return; }
             if (Environment.GetEnvironmentVariable("DFUI_SMOKE_WORKSPACE") == "true") { LaunchWorkspace(report); return; }
             if (Environment.GetEnvironmentVariable("DFUI_SMOKE_STEPS") == "true") { LaunchSteps(report); return; }
             if (Environment.GetEnvironmentVariable("DFUI_SMOKE_LED_MATRIX") == "true") { LaunchLedMatrix(report); return; }

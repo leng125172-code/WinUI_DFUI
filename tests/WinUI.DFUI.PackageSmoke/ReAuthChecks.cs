@@ -56,7 +56,9 @@ public partial class App
             && secret.PasswordRevealMode == PasswordRevealMode.Hidden && new PasswordBoxAutomationPeer(secret).IsPassword(), "Review did not preserve masked password and safe default");
         var theme = _lifecycle.GetRequiredService<IDfuiThemeService>();
         theme.SetTheme(DfuiThemeMode.Dark); await WaitForCondition(() => dialog.RequestedTheme == ElementTheme.Dark, token);
+        await CaptureA1Dialog(dialog, "a1-review-dark", token);
         theme.SetTheme(DfuiThemeMode.Light); await WaitForCondition(() => dialog.RequestedTheme == ElementTheme.Light, token);
+        await CaptureA1Dialog(dialog, "a1-review-light", token);
         checks.Add("review uses a native masked PasswordBox, cancel default and live window theme");
         Fill(dialog, "Reviewer", "fixture"); await WaitForCondition(() => dialog.IsPrimaryButtonEnabled, token);
         await Invoke(dialog, "PrimaryButton"); var approved = await pending;

@@ -45,14 +45,17 @@ public partial class App
             var theme = _lifecycle.GetRequiredService<IDfuiThemeService>();
             theme.SetTheme(DfuiThemeMode.Dark);
             await WaitForCondition(() => dialog.RequestedTheme == ElementTheme.Dark, token);
+            await CaptureA1Dialog(dialog, "a1-danger-dark", token);
             theme.SetTheme(DfuiThemeMode.Light);
             await WaitForCondition(() => dialog.RequestedTheme == ElementTheme.Light, token);
+            await CaptureA1Dialog(dialog, "a1-danger-light", token);
             checks.Add("open service dialog follows live Light and Dark theme changes");
             Accept(dialog);
             Require((await first).Status == DfuiDialogStatus.Accepted, "Confirmation result lost");
             dialog = await Visible("Service text");
             var text = Descendants(dialog).OfType<TextBox>().First(box => AutomationProperties.GetAutomationId(box) == "Dfui.Dialog.Text");
             Require(text.Text == "ST-01" && text.MaxLength == 12, "Text request was not applied");
+            await CaptureA1Dialog(dialog, "a1-text", token);
             text.Text = "ST-02";
             Accept(dialog);
             var textResult = await second;
@@ -64,6 +67,7 @@ public partial class App
             await WaitForCondition(() => !dialog.IsPrimaryButtonEnabled, token);
             number.Text = "invalid";
             Require(!dialog.IsPrimaryButtonEnabled, "Invalid number was accepted");
+            await CaptureA1Dialog(dialog, "a1-number-invalid", token);
             number.Text = "7";
             await WaitForCondition(() => dialog.IsPrimaryButtonEnabled, token);
             Accept(dialog);

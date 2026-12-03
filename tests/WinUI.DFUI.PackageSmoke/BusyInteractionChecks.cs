@@ -33,7 +33,9 @@ public partial class App
         Require(offUi && string.IsNullOrEmpty(dialog.PrimaryButtonText), "Busy work ran on UI or exposed an accept button");
         var theme = _lifecycle.GetRequiredService<IDfuiThemeService>();
         theme.SetTheme(DfuiThemeMode.Dark); await WaitForCondition(() => dialog.RequestedTheme == ElementTheme.Dark, token);
+        await CaptureA1Dialog(dialog, "a1-busy-dark", token);
         theme.SetTheme(DfuiThemeMode.Light); await WaitForCondition(() => dialog.RequestedTheme == ElementTheme.Light, token);
+        await CaptureA1Dialog(dialog, "a1-busy-light", token);
         checks.Add("busy modal reuses the state control, runs work off UI and follows live themes");
         var following = context.ShowAsync(new() { Title = "After busy" }, token);
         Require(!following.IsCompleted && !OwnPopupElements(root).OfType<ContentDialog>().Any(item => item.Title as string == "After busy"), "Busy released its FIFO early");
