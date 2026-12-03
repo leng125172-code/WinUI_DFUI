@@ -149,6 +149,7 @@ public partial class App
             control.Model = many;
         };
         await WaitForCondition(() => Primary()?.TabItems.Count == 2 && Secondary()?.TabItems.Count == 1 && a.IsLoaded && b.IsLoaded, token);
+        await CaptureIndustrialPresentation(control, "split workspace");
         return checks.ToArray();
     }
 }

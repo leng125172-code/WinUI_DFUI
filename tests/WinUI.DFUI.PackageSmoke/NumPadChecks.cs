@@ -124,6 +124,7 @@ public partial class App
         target = new NumberBox { Minimum = -100, Maximum = 100, Value = 25, Style = (Style)Resources["DfNumberBox"] }; AutomationProperties.SetAutomationId(target, "NumPadNativeTarget"); root.Children.Add(target);
         var open = new Button { Content = "Open associated keypad" }; AutomationProperties.SetAutomationId(open, "NumPadNativeOpen"); open.Click += (_, _) => DfuiNumPad.ShowFor(target); root.Children.Add(open);
         await WaitForCondition(() => pad.IsLoaded && target.IsLoaded, token);
+        await CaptureIndustrialPresentation(pad, "embedded numeric keypad");
         return checks.ToArray();
     }
     private sealed class NumPadSmokeModel : INotifyPropertyChanged

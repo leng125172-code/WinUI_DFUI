@@ -125,7 +125,10 @@ public partial class App
         foreach (var sample in new[] { ("Normal", 3.5), ("Warning", 6.5), ("Fault", 9d), ("Above", 12d), ("Missing", double.NaN) })
         { var button = new Button { Content = sample.Item1 }; AutomationProperties.SetAutomationId(button, "GaugeNative" + sample.Item1); button.Click += (_, _) => input.Value = sample.Item2; Grid.SetColumn(button, sampleIndex % 3); Grid.SetRow(button, sampleIndex / 3); actions.Children.Add(button); sampleIndex++; }
         root.Children.Add(actions);
-        await WaitForCondition(() => radial.IsLoaded && level.IsLoaded, token); return checks.ToArray();
+        await WaitForCondition(() => radial.IsLoaded && level.IsLoaded, token);
+        await CaptureIndustrialPresentation(radial, "radial gauge");
+        await CaptureIndustrialPresentation(level, "liquid level");
+        return checks.ToArray();
     }
     private sealed class GaugeSmokeModel : INotifyPropertyChanged
     {

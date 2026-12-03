@@ -139,6 +139,7 @@ public partial class App
         var status = new TextBlock(); AutomationProperties.SetAutomationId(status, "LedNativeSelection"); matrix.RegisterPropertyChangedCallback(IndustrialDataList.SelectedItemProperty, (_, _) => status.Text = (matrix.SelectedItem as IndustrialIoPoint)?.Id ?? "None");
         root.Children.Add(status); var button = new Button { Content = "Cycle selected state" }; AutomationProperties.SetAutomationId(button, "LedNativeCycle");
         button.Click += (_, _) => { if (matrix.SelectedItem is IndustrialIoPoint selected) selected.State = (IndustrialIoState)(((int)selected.State + 1) % 5); }; root.Children.Add(button);
+        await CaptureIndustrialPresentation(matrix, "IO point matrix");
         return checks.ToArray();
     }
     private static int CountCellHandlers(IndustrialIoPoint point, IndustrialLedCell cell) => ((MulticastDelegate?)typeof(IndustrialIoPoint).GetField("PropertyChanged", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(point))?.GetInvocationList().Count(d => ReferenceEquals(d.Target, cell)) ?? 0;

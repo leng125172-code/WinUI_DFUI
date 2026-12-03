@@ -144,6 +144,8 @@ public partial class App
         foreach (var (id, labelText, state) in new[] { ("Fault", "Fault stage", IndustrialStepState.Fault), ("Retry", "Retry stage", IndustrialStepState.Running), ("Complete", "Complete stage", IndustrialStepState.Completed) })
         { var button = new Button { Content = labelText }; AutomationProperties.SetAutomationId(button, "StepsNative" + id); button.Click += (_, _) => source[1] = source[1].WithState(state); root.Children.Add(button); }
         var move = new Button { Content = "Move first stage" }; AutomationProperties.SetAutomationId(move, "StepsNativeMove"); move.Click += (_, _) => source.Move(0, 2); root.Children.Add(move);
+        await WaitForCondition(() => control.IsLoaded && Part<Grid>(control, "PART_Track")?.Children.Count == 4, token);
+        await CaptureIndustrialPresentation(control, "process steps");
         return checks.ToArray();
     }
     private sealed class TrackedStepSource(IEnumerable<IndustrialProcessStep> source) : ObservableCollection<IndustrialProcessStep>(source), INotifyCollectionChanged

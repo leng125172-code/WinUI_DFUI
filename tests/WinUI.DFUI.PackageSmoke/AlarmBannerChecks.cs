@@ -125,6 +125,7 @@ public partial class App
         bool dark = false; nativeTheme.Click += (_, _) => { dark = !dark; _lifecycle.GetRequiredService<IDfuiThemeService>().SetTheme(dark ? DfuiThemeMode.Dark : DfuiThemeMode.Light); };
         root.Children.Add(nativeReset); root.Children.Add(nativeReport); root.Children.Add(nativeTheme); root.Children.Add(nativeStatus);
         Mark("disabled control blocks actions and native interaction fixture is ready");
+        await CaptureIndustrialPresentation(banner, "alarm banner");
         return checks.ToArray();
     }
     private sealed class BannerSmokeCommand(Action<DfuiAlarmOccurrence> action, Func<DfuiAlarmOccurrence, bool>? allowed = null) : ICommand

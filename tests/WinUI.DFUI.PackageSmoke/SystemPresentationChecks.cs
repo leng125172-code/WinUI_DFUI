@@ -11,6 +11,42 @@ public partial class App
 {
     private static bool SystemAcceptance=>Environment.GetEnvironmentVariable("DFUI_SMOKE_SYSTEM_ACCEPTANCE")=="true";
     private static readonly List<object> SystemPalettes=[];
+    private static readonly List<object> IndustrialPresentations=[];
+    private static async Task CaptureIndustrialPresentation(Control surface,string label)
+    {
+        if(!SystemAcceptance)return;
+        await CaptureSystemPalette(surface,label);
+        bool highContrast=new AccessibilitySettings().HighContrast;
+        static bool Presented(TextBlock text)
+        {
+            if(!text.IsLoaded||text.ActualWidth<=0||text.ActualHeight<=0||string.IsNullOrWhiteSpace(text.Text))return false;
+            for(DependencyObject? node=text;node is not null;node=VisualTreeHelper.GetParent(node))
+            {
+                if(node is FrameworkElement element&&element.Visibility!=Visibility.Visible)return false;
+                if(node is Control control&&!control.IsEnabled)return false;
+            }
+            return true;
+        }
+        var texts=Descendants(surface).OfType<TextBlock>().Where(Presented).ToArray();
+        var observations=texts.Select(t=>new{t.Name,t.Text,Contrast=RenderedSystemContrast(t),Width=t.ActualWidth,Height=t.ActualHeight}).ToArray();
+        var state=surface switch
+        {
+            IndustrialAlarmBanner banner=>banner.MessageText+" | "+banner.SeverityText+" | "+banner.PositionText,
+            IndustrialConfirmAction action=>action.Label+" | "+action.StatusText+" | "+action.HintText,
+            IndustrialNumPad pad=>pad.DisplayText,
+            IndustrialRadialGauge gauge=>gauge.Label+" | "+gauge.ValueText+" | "+gauge.Unit+" | "+gauge.StatusText,
+            IndustrialStepIndicator steps=>steps.SummaryText,
+            IndustrialWorkspaceTabs workspace=>workspace.SummaryText,
+            _=>surface.GetType().Name
+        };
+        // Disabled native actions use their system disabled palette and are deliberately
+        // excluded above. Enabled text is measured against its actual visual background.
+        bool readable=!highContrast||observations.All(t=>t.Contrast>=4.5);
+        IndustrialPresentations.Add(new{Label=label,SystemHighContrast=highContrast,Scheme=new AccessibilitySettings().HighContrastScheme,
+            Scale=surface.XamlRoot.RasterizationScale,Type=surface.GetType().Name,State=state,EnabledTextCount=texts.Length,EnabledTextReadable=readable,Texts=observations});
+        WriteReport(Path.Combine(Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!,"industrial-system-presentations.json"),IndustrialPresentations.ToArray());
+        Require(texts.Length>0&&!string.IsNullOrWhiteSpace(state)&&readable,label+" enabled text/state failed actual system contrast checks");
+    }
     private static void PrepareSystemAcceptance(Window window)
     {
         if(!SystemAcceptance)return;

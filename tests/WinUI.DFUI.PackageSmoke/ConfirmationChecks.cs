@@ -32,7 +32,10 @@ public partial class App
         var command = new ConfirmSmokeCommand();
         var action = new IndustrialConfirmAction { Label = "Deliberate hold", HoldDuration = TimeSpan.FromMilliseconds(600), Command = command, CommandParameter = "original" };
         AutomationProperties.SetAutomationId(action, "ConfirmNativeHold"); root.Children.Add(action);
-        await WaitForCondition(() => action.IsLoaded && action.IsAvailable, token, () => $"Initial confirmation state: loaded={action.IsLoaded}, enabled={action.IsEnabled}, available={action.IsAvailable}, window={action.XamlRoot?.ContentIslandEnvironment?.AppWindowId.Value}");
+        // External UIA activation may settle later than Loaded during a cold system-theme
+        // transition. Keep the real activation requirement and wait for that owner handshake.
+        for (int attempt = 0; attempt < 200 && !(action.IsLoaded && action.IsAvailable); attempt++) await Task.Delay(100, token);
+        Require(action.IsLoaded && action.IsAvailable, $"Initial confirmation state: loaded={action.IsLoaded}, enabled={action.IsEnabled}, available={action.IsAvailable}, window={action.XamlRoot?.ContentIslandEnvironment?.AppWindowId.Value}, activation={Microsoft.UI.Input.InputActivationListener.GetForWindowId(action.XamlRoot!.ContentIslandEnvironment.AppWindowId).State}");
         var peer = FrameworkElementAutomationPeer.CreatePeerForElement(action);
         var invoke = (IInvokeProvider)peer.GetPattern(PatternInterface.Invoke); var range = (IRangeValueProvider)peer.GetPattern(PatternInterface.RangeValue);
         Require(peer.GetAutomationControlType() == AutomationControlType.Button && range.IsReadOnly && range.Minimum == 0 && range.Maximum == 1 && peer.GetHelpText().Contains("Escape"), "Confirmation accessibility contract missing");
@@ -102,6 +105,8 @@ public partial class App
         }; root.Children.Add(read); root.Children.Add(status);
         var change = new Button { Content = "Change hold target" }; AutomationProperties.SetAutomationId(change, "ConfirmNativeChange"); change.Click += (_, _) => action.CommandParameter = Guid.NewGuid(); root.Children.Add(change);
         await WaitForCondition(() => slide.IsAvailable, token); Mark("independent hold and slide controls expose harmless native input fixtures");
+        await CaptureIndustrialPresentation(action, "hold confirmation");
+        await CaptureIndustrialPresentation(slide, "slide confirmation");
         return checks.ToArray();
     }
     private sealed class ConfirmSmokeCommand(Action? execute = null) : ICommand
