@@ -48,7 +48,7 @@
 
 ## 阶段 B（下一阶段）
 
-- B1 模板候选：新增 `WinUI.DFUI.Templates` / `dfui-app`，提供独立宿主、登录、导航、原生标题栏、主题、日志、通知/任务/弹窗及可选 SQLite/HMI/显式演示鉴权。Win11 单测528/528、两架构各四组合首轮生成构建、中间CI47186102751双架构各528/528及最终窗口候选x64四组合、真实桌面12项通过。最终源 `1d90fb1` 的 CI47188618250与PDB/封存复核仍待完成，尚未确认本项全部交付。见 [`COMMERCIAL_TEMPLATES_ACCEPTANCE.md`](COMMERCIAL_TEMPLATES_ACCEPTANCE.md)。
+- B1 模板候选：新增 `WinUI.DFUI.Templates` / `dfui-app`，提供独立宿主、登录、导航、原生标题栏、主题、日志、通知/任务/弹窗及可选 SQLite/HMI/显式演示鉴权。Win11 单测528/528、两架构各四组合首轮生成构建、中间CI47186102751双架构各528/528及最终窗口候选x64四组合、真实桌面12项通过。最终源 `1d90fb1` 的 CI47188618250双架构各528/528、0警告错误，八个生成应用与原生ARM64四应用PE/哈希通过；20对PDB/源码、662文件证据已核对封存。本模板子项已交付，控件实验室和长稳基准待完成。见 [`COMMERCIAL_TEMPLATES_ACCEPTANCE.md`](COMMERCIAL_TEMPLATES_ACCEPTANCE.md)。
 - 模板包及 `dotnet new install` → 生成 → 构建的 CI 链路。
 - 集中控件实验室、状态/权限/主题切换及示例复制。
 - ≥500 次导航回收、≥10,000 条通知过期、有界遥测/审计及保留清理的长稳基准。

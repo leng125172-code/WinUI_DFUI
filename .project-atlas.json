@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "B1模板候选1d90fb1已完成Win11真实包与桌面12项、本地528单测；最终CI47188618250和PDB/证据封存复核后确认模板交付。随后补控件实验室与长稳基准，再执行B2/PublicAPI/2.0.0/main。",
+  "nextStep": "B1 dfui-app模板已验收：1d90fb1 CI47188618250双架构各528/528，8生成应用、Win11桌面12项及662文件证据封存通过。继续集中控件实验室、长稳基准，再完成B2主题恢复接口、PublicAPI/2.0.0/main。",
   "repositoryVisibility": "public"
 }

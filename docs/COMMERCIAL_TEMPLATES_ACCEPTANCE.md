@@ -1,6 +1,6 @@
-# B1：dfui-app 模板候选验收
+# B1：dfui-app 模板验收
 
-2026-12-04，代码候选 `1d90fb150bc476e81d89862a517686f98ed75ea6`。**模板已实现并通过本地功能验收；最终候选 CI 和证据封存仍待复核，不代表阶段 B 或 2.0.0 已交付。**
+2026-12-04，代码候选 `1d90fb150bc476e81d89862a517686f98ed75ea6`。**模板子项已通过全部门禁并完成证据封存；阶段 B 其余交付与 2.0.0 仍未完成。**
 
 使用方法见 [TEMPLATES.md](TEMPLATES.md)。新增只包含资产的 `WinUI.DFUI.Templates` 包和 `dfui-app` 模板；默认/SQLite/HMI/组合选项均复用既有 Core、Controls 与 SQLite 包，没有重复实现基线控件。
 
@@ -13,7 +13,7 @@
 | 实际模板安装/生成/编译/发布 | 启动协调器修正后 x64 / ARM64 各四组合通过；版本覆盖、独立 AppId、命名空间转换和源条件检查通过 |
 | 最终窗口候选 | Win11 x64 四组合重新安装/生成/编译/发布通过，零警告作为错误处理；模板 `.nupkg` SHA256 为 `b338f439273ab98ba30b0229ba70c264f360a2f3f5f1521aa0ab26a66cb77096` |
 | 中间提交双架构 CI | 源 `8958485` 的 [47186102751](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/47186102751) 已全绿，x64 / 原生 ARM64 各528/528；含两架构各四模板生成构建和原生 ARM64 四应用 PE/哈希核对 |
-| 最终提交双架构 CI | [47188618250](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/47188618250)，源 `1d90fb1`，本记录时正在运行；必须核对它的最终回执后才能确认本项交付 |
+| 最终提交双架构 CI | [47188618250](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/47188618250)，源 `1d90fb1`，最终全绿；x64 / 原生 ARM64 各528/528，0警告/错误；八个生成应用和原生 ARM64 四个应用 PE/哈希核对通过 |
 | Win11 x64 真实交互 | 最终 `desktop-check4` 的12项布尔检查全部通过，两应用正常退出，未强制关闭 |
 | SQLite 持久化 | 对最终关闭后样本数据库独立只读查询，完整性检查为 ok；存在 `operator / Operator` 的 SignIn 与 SignOut 两条审计 |
 
@@ -41,6 +41,12 @@ HMI 通过公开 UIA `RangeValuePattern` 核对只读、65、最小0、最大100
 
 `470721fbb1ee7d84bdc964834867fd1725cdb4dee779a698edcde5556ddf54ef`
 
-已核对最终354项 guest源码输入与提交 blob、模板包关键启动/窗口源，以及12份历史/最终生成应用程序集的记录摘要。四个自有交互任务已清理，无遗留自有应用。PDB逐文档核对、最终 CI回执与最终封存尚待完成。
+已核对最终354项 guest源码输入与提交 blob、模板包关键启动/窗口源，以及12份历史/最终生成应用程序集的记录摘要。四个自有交互任务已清理，无遗留自有应用。最终 CI 原始 TRX、完整日志、两架构模板报告与原生 ARM64 回执均已下载核对。20对DLL/PDB均关联成功；单测匹配56份仓库文档，三位驱动各1份，16份生成应用分别匹配10/12/13份生成项目原始文档。其余生成/SDK文档单列记录且未独立重建。实际复核脚本输出 PASS / TemplateDeliveryComplete=true / StageBComplete=false。
 
-仍是未发布 `2.0.0-preview.82` 候选、AGPL-3.0-only；普通桌面 Demo 未被本批覆盖。后续先完成本项最终门禁，再补集中控件实验室和长稳基准，最后执行目标书 B2 与全部停止条件。
+最终封存 `evidence-verified-templates.zip` 共662文件，SHA256：
+
+`db031a99abb080272babeeb48cdd76ec73cf534d2caf66d8bb8e874e84b7883f`
+
+文件清单中的全部摘要与ZIP CRC均已核对。
+
+仍是未发布 `2.0.0-preview.82` 候选、AGPL-3.0-only；普通桌面 Demo 未被本批覆盖。本项已交付，后续补集中控件实验室和长稳基准，最后执行目标书 B2 与全部停止条件。
