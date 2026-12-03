@@ -1668,4 +1668,57 @@
             </Border>
         </ControlTemplate></Setter.Value></Setter>
     </Style>
+    <Style TargetType="controls:IndustrialRadialGauge">
+        <Setter Property="Background" Value="{ThemeResource DfSurface}"/><Setter Property="Foreground" Value="{ThemeResource DfInk}"/>
+        <Setter Property="BorderBrush" Value="{ThemeResource DfLineStrong}"/><Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="{ThemeResource DfPanelPadding}"/><Setter Property="FontFamily" Value="{ThemeResource DfUiFont}"/>
+        <Setter Property="ScaleThickness" Value="{ThemeResource DfGaugeBandThickness}"/><Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="controls:IndustrialRadialGauge">
+            <Border x:Name="GaugeRoot" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+                <VisualStateManager.VisualStateGroups>
+                    <VisualStateGroup x:Name="ModeStates">
+                        <VisualState x:Name="Radial"/>
+                        <VisualState x:Name="Level"><VisualState.Setters>
+                            <Setter Target="PART_Track.StrokeThickness" Value="1"/><Setter Target="PART_Track.Fill" Value="{ThemeResource DfSubtleSurface}"/>
+                            <Setter Target="GaugeReadout.VerticalAlignment" Value="Bottom"/>
+                        </VisualState.Setters></VisualState>
+                    </VisualStateGroup>
+                    <VisualStateGroup x:Name="StatusStates">
+                        <VisualState x:Name="StatusNeutral"/>
+                        <VisualState x:Name="StatusReady"><VisualState.Setters><Setter Target="PART_LevelFill.Fill" Value="{ThemeResource DfReady}"/></VisualState.Setters></VisualState>
+                        <VisualState x:Name="StatusAttention"><VisualState.Setters><Setter Target="PART_LevelFill.Fill" Value="{ThemeResource DfAttention}"/><Setter Target="GaugeRoot.BorderBrush" Value="{ThemeResource DfAttention}"/></VisualState.Setters></VisualState>
+                        <VisualState x:Name="StatusFault"><VisualState.Setters><Setter Target="PART_LevelFill.Fill" Value="{ThemeResource DfFault}"/><Setter Target="GaugeRoot.BorderBrush" Value="{ThemeResource DfFault}"/></VisualState.Setters></VisualState>
+                    </VisualStateGroup>
+                    <VisualStateGroup x:Name="CommonStates"><VisualState x:Name="Normal"/><VisualState x:Name="Disabled"><VisualState.Setters><Setter Target="GaugeRoot.Opacity" Value="0.6"/></VisualState.Setters></VisualState></VisualStateGroup>
+                </VisualStateManager.VisualStateGroups>
+                <StackPanel Spacing="8">
+                    <TextBlock Text="{TemplateBinding Label}" FontFamily="{TemplateBinding FontFamily}" Foreground="{TemplateBinding Foreground}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2"/>
+                    <Grid Height="{ThemeResource DfGaugePlotHeight}">
+                        <Canvas x:Name="PART_Plot" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
+                            <Path x:Name="PART_Track" Stroke="{ThemeResource DfLineStrong}" StrokeThickness="{TemplateBinding EffectiveScaleThickness}"/>
+                            <Path x:Name="PART_LevelFill" Fill="{ThemeResource DfNeutral}"/>
+                            <Path x:Name="PART_NormalBand" Stroke="{ThemeResource DfReady}" StrokeThickness="{TemplateBinding EffectiveScaleThickness}"/>
+                            <Path x:Name="PART_WarningBand" Stroke="{ThemeResource DfAttention}" StrokeThickness="{TemplateBinding EffectiveScaleThickness}"/>
+                            <Path x:Name="PART_FaultBand" Stroke="{ThemeResource DfFault}" StrokeThickness="{TemplateBinding EffectiveScaleThickness}"/>
+                            <Path x:Name="PART_WarningMarker" Stroke="{ThemeResource DfSurface}" StrokeThickness="2"/>
+                            <Path x:Name="PART_FaultMarker" Stroke="{ThemeResource DfSurface}" StrokeThickness="2"/>
+                            <Path x:Name="PART_Indicator" Stroke="{ThemeResource DfInk}" StrokeThickness="2"/>
+                        </Canvas>
+                        <StackPanel x:Name="GaugeReadout" Spacing="2" VerticalAlignment="Center" HorizontalAlignment="Center" Width="{TemplateBinding ReadoutWidth}" Visibility="{TemplateBinding ReadoutVisibility}" AutomationProperties.AccessibilityView="Raw">
+                            <TextBlock Text="{TemplateBinding ValueText}" ToolTipService.ToolTip="{TemplateBinding ValueText}" Foreground="{TemplateBinding Foreground}" FontFamily="{ThemeResource DfMetadataFont}" FontSize="28" TextAlignment="Center" TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="GaugeValueText"/>
+                            <TextBlock Text="{TemplateBinding Unit}" Foreground="{ThemeResource DfQuiet}" FontFamily="{TemplateBinding FontFamily}" FontSize="12" TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Grid>
+                    <StackPanel Spacing="2" Visibility="{TemplateBinding FooterReadoutVisibility}" AutomationProperties.AccessibilityView="Raw">
+                        <TextBlock Text="{TemplateBinding ValueText}" Foreground="{TemplateBinding Foreground}" FontFamily="{ThemeResource DfMetadataFont}" FontSize="24" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{TemplateBinding Unit}" Foreground="{ThemeResource DfQuiet}" FontFamily="{TemplateBinding FontFamily}" FontSize="12" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <controls:IndustrialStatusBadge Label="{TemplateBinding StatusText}" Status="{TemplateBinding Status}" HorizontalAlignment="Left" AutomationProperties.AccessibilityView="Raw"/>
+                    <TextBlock Text="{TemplateBinding RangeText}" Foreground="{ThemeResource DfQuiet}" FontFamily="{TemplateBinding FontFamily}" FontSize="12" TextWrapping="Wrap"/>
+                    <TextBlock Text="{TemplateBinding LegendText}" Foreground="{ThemeResource DfQuiet}" FontFamily="{TemplateBinding FontFamily}" FontSize="11" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
 </ResourceDictionary>

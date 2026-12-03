@@ -83,4 +83,17 @@
 <data name="NumPadTarget.Header" xml:space="preserve"><value>关联数值（-100 至 100）</value></data>
 <data name="NumPadPopupOpen.Content" xml:space="preserve"><value>打开数值小键盘</value></data>
 <data name="NumPadPopupHint.Text" xml:space="preserve"><value>按 Esc 或点击外部取消；再次打开会读取数值框的最新值。</value></data>
+<data name="HmiGalleryOpen.Content" xml:space="preserve"><value>HMI 仪表示例</value></data>
+<data name="HmiGalleryHeader.Title" xml:space="preserve"><value>HMI 仪表</value></data>
+<data name="HmiGalleryHeader.Subtitle" xml:space="preserve"><value>原始读数、独立量程和状态阈值；复用同一套环形与液位规则。</value></data>
+<data name="HmiGalleryBack.Content" xml:space="preserve"><value>返回反馈示例</value></data>
+<data name="HmiGalleryHint.Text" xml:space="preserve"><value>仅编辑模拟读数，不写入设备。越界保留原值，无读数时隐藏指示位置。</value></data>
+<data name="HmiGalleryInput.Header" xml:space="preserve"><value>模拟压力读数（MPa）</value></data>
+<data name="HmiNormal.Content" xml:space="preserve"><value>正常</value></data>
+<data name="HmiWarning.Content" xml:space="preserve"><value>预警</value></data>
+<data name="HmiFault.Content" xml:space="preserve"><value>故障</value></data>
+<data name="HmiAbove.Content" xml:space="preserve"><value>越界</value></data>
+<data name="HmiMissing.Content" xml:space="preserve"><value>无读数</value></data>
+<data name="HmiPressure.Label" xml:space="preserve"><value>压力 · 模拟值</value></data>
+<data name="HmiLevel.Label" xml:space="preserve"><value>液位 · 模拟值</value></data>
 </root>

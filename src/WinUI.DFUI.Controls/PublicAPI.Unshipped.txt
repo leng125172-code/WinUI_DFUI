@@ -567,3 +567,64 @@ override WinUI.DFUI.Controls.IndustrialNumPad.OnCreateAutomationPeer() -> Micros
 override WinUI.DFUI.Controls.IndustrialNumPad.OnKeyDown(Microsoft.UI.Xaml.Input.KeyRoutedEventArgs! args) -> void
 WinUI.DFUI.Controls.IndustrialNumPad.ValueCommitted -> System.EventHandler<WinUI.DFUI.Controls.IndustrialNumberCommittedEventArgs!>?
 WinUI.DFUI.Controls.IndustrialNumPad.Cancelled -> System.EventHandler?
+
+WinUI.DFUI.Controls.IndustrialGaugeMode
+WinUI.DFUI.Controls.IndustrialGaugeMode.Radial = 0 -> WinUI.DFUI.Controls.IndustrialGaugeMode
+WinUI.DFUI.Controls.IndustrialGaugeMode.Level = 1 -> WinUI.DFUI.Controls.IndustrialGaugeMode
+WinUI.DFUI.Controls.IndustrialRadialGauge
+WinUI.DFUI.Controls.IndustrialRadialGauge.IndustrialRadialGauge() -> void
+override WinUI.DFUI.Controls.IndustrialRadialGauge.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialRadialGauge.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.ValueProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.Value.get -> double
+WinUI.DFUI.Controls.IndustrialRadialGauge.Value.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.MinimumProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.Minimum.get -> double
+WinUI.DFUI.Controls.IndustrialRadialGauge.Minimum.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.MaximumProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.Maximum.get -> double
+WinUI.DFUI.Controls.IndustrialRadialGauge.Maximum.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.WarningThresholdProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.WarningThreshold.get -> double
+WinUI.DFUI.Controls.IndustrialRadialGauge.WarningThreshold.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.FaultThresholdProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.FaultThreshold.get -> double
+WinUI.DFUI.Controls.IndustrialRadialGauge.FaultThreshold.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.ModeProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.Mode.get -> WinUI.DFUI.Controls.IndustrialGaugeMode
+WinUI.DFUI.Controls.IndustrialRadialGauge.Mode.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.ScaleThicknessProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.ScaleThickness.get -> double
+WinUI.DFUI.Controls.IndustrialRadialGauge.ScaleThickness.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.LabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.Label.get -> string!
+WinUI.DFUI.Controls.IndustrialRadialGauge.Label.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.UnitProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.Unit.get -> string!
+WinUI.DFUI.Controls.IndustrialRadialGauge.Unit.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.ValueFormatProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.ValueFormat.get -> string!
+WinUI.DFUI.Controls.IndustrialRadialGauge.ValueFormat.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.ValueTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.ValueText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.RangeTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.RangeText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.StatusTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.StatusText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.StatusProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.Status.get -> WinUI.DFUI.Controls.IndustrialStatus
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.IsReadingAvailableProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.IsReadingAvailable.get -> bool
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.IsOutOfRangeProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.IsOutOfRange.get -> bool
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.LegendTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.LegendText.get -> string!
+
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.EffectiveScaleThicknessProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.EffectiveScaleThickness.get -> double
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.ReadoutWidthProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.ReadoutWidth.get -> double
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.ReadoutVisibilityProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.ReadoutVisibility.get -> Microsoft.UI.Xaml.Visibility
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.FooterReadoutVisibilityProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.FooterReadoutVisibility.get -> Microsoft.UI.Xaml.Visibility

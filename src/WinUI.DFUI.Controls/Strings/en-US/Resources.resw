@@ -257,4 +257,21 @@
 <data name="NumPadPolicy" xml:space="preserve"><value>Invalid numeric limits or culture</value></data>
 <data name="NumPadCommitted" xml:space="preserve"><value>Confirmed; edit to submit again</value></data>
 <data name="NumPadReady" xml:space="preserve"><value>Review the value, then confirm</value></data>
+<data name="GaugeName" xml:space="preserve"><value>Numeric gauge</value></data>
+<data name="GaugeNoValue" xml:space="preserve"><value>—</value></data>
+<data name="GaugeReadout" xml:space="preserve"><value>{0}: {1} {2}; {3}; {4}</value></data>
+<data name="GaugeRange" xml:space="preserve"><value>Range {0} to {1}</value></data>
+<data name="GaugeScaleUnavailable" xml:space="preserve"><value>Scale unavailable</value></data>
+<data name="GaugeLegend" xml:space="preserve"><value>Warning threshold {0} · Fault threshold {1}</value></data>
+<data name="GaugeThresholdOff" xml:space="preserve"><value>Off</value></data>
+<data name="GaugeNormal" xml:space="preserve"><value>Normal</value></data>
+<data name="GaugeWarning" xml:space="preserve"><value>Warning</value></data>
+<data name="GaugeFault" xml:space="preserve"><value>Fault</value></data>
+<data name="GaugeBelowRange" xml:space="preserve"><value>Below range</value></data>
+<data name="GaugeAboveRange" xml:space="preserve"><value>Above range</value></data>
+<data name="GaugeNoReading" xml:space="preserve"><value>No reading</value></data>
+<data name="GaugeInvalidRange" xml:space="preserve"><value>Invalid range</value></data>
+<data name="GaugeInvalidThresholds" xml:space="preserve"><value>Invalid thresholds</value></data>
+<data name="GaugeInvalidFormat" xml:space="preserve"><value>Invalid number format</value></data>
+<data name="GaugeInvalidAppearance" xml:space="preserve"><value>Invalid gauge appearance</value></data>
 </root>

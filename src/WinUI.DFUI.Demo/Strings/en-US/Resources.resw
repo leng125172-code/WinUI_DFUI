@@ -83,4 +83,17 @@
 <data name="NumPadTarget.Header" xml:space="preserve"><value>Associated value (-100 to 100)</value></data>
 <data name="NumPadPopupOpen.Content" xml:space="preserve"><value>Open numeric keypad</value></data>
 <data name="NumPadPopupHint.Text" xml:space="preserve"><value>Press Escape or click outside to cancel. Reopening reads the latest input value.</value></data>
+<data name="HmiGalleryOpen.Content" xml:space="preserve"><value>HMI instruments</value></data>
+<data name="HmiGalleryHeader.Title" xml:space="preserve"><value>HMI instruments</value></data>
+<data name="HmiGalleryHeader.Subtitle" xml:space="preserve"><value>Raw readings, independent ranges and thresholds. Shared radial and level semantics.</value></data>
+<data name="HmiGalleryBack.Content" xml:space="preserve"><value>Back to feedback</value></data>
+<data name="HmiGalleryHint.Text" xml:space="preserve"><value>Edits simulated readings only. Out-of-range values stay unchanged; unavailable readings hide the indicator.</value></data>
+<data name="HmiGalleryInput.Header" xml:space="preserve"><value>Simulated pressure reading (MPa)</value></data>
+<data name="HmiNormal.Content" xml:space="preserve"><value>Normal</value></data>
+<data name="HmiWarning.Content" xml:space="preserve"><value>Warning</value></data>
+<data name="HmiFault.Content" xml:space="preserve"><value>Fault</value></data>
+<data name="HmiAbove.Content" xml:space="preserve"><value>Above range</value></data>
+<data name="HmiMissing.Content" xml:space="preserve"><value>No reading</value></data>
+<data name="HmiPressure.Label" xml:space="preserve"><value>Pressure · simulated</value></data>
+<data name="HmiLevel.Label" xml:space="preserve"><value>Level · simulated</value></data>
 </root>

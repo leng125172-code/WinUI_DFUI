@@ -257,4 +257,21 @@
 <data name="NumPadPolicy" xml:space="preserve"><value>数值范围或区域格式无效</value></data>
 <data name="NumPadCommitted" xml:space="preserve"><value>已确认；修改后可再次提交</value></data>
 <data name="NumPadReady" xml:space="preserve"><value>检查数值后确认</value></data>
+<data name="GaugeName" xml:space="preserve"><value>数值仪表</value></data>
+<data name="GaugeNoValue" xml:space="preserve"><value>—</value></data>
+<data name="GaugeReadout" xml:space="preserve"><value>{0}：{1} {2}；{3}；{4}</value></data>
+<data name="GaugeRange" xml:space="preserve"><value>量程 {0} 至 {1}</value></data>
+<data name="GaugeScaleUnavailable" xml:space="preserve"><value>刻度不可用</value></data>
+<data name="GaugeLegend" xml:space="preserve"><value>预警阈值 {0} · 故障阈值 {1}</value></data>
+<data name="GaugeThresholdOff" xml:space="preserve"><value>关闭</value></data>
+<data name="GaugeNormal" xml:space="preserve"><value>正常</value></data>
+<data name="GaugeWarning" xml:space="preserve"><value>预警</value></data>
+<data name="GaugeFault" xml:space="preserve"><value>故障</value></data>
+<data name="GaugeBelowRange" xml:space="preserve"><value>低于量程</value></data>
+<data name="GaugeAboveRange" xml:space="preserve"><value>高于量程</value></data>
+<data name="GaugeNoReading" xml:space="preserve"><value>无有效读数</value></data>
+<data name="GaugeInvalidRange" xml:space="preserve"><value>量程配置无效</value></data>
+<data name="GaugeInvalidThresholds" xml:space="preserve"><value>阈值配置无效</value></data>
+<data name="GaugeInvalidFormat" xml:space="preserve"><value>数值格式无效</value></data>
+<data name="GaugeInvalidAppearance" xml:space="preserve"><value>仪表显示配置无效</value></data>
 </root>
