@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "A2.4 IO 灯矩阵已通过双架构 451/451、真实 NuGet、Win11 交互与桌面入口验收；依序补步骤条、工作区、阶段 A 全量专项、阶段 B 与 2.0.0 GA。",
+  "nextStep": "A2.4 工艺步骤条已通过双架构 473/473、真实 NuGet、Win11 交互与桌面入口验收；接着补固定标签/双栏工作区、阶段 A 全量专项、阶段 B 与 2.0.0 GA。",
   "repositoryVisibility": "public"
 }
