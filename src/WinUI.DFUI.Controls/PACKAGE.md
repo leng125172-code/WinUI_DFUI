@@ -401,3 +401,9 @@ See the repository's `docs/PAGE_LAYOUT.md` for resource names and composition.
 ### 工艺步骤条（2.0 开发候选）
 
 `IndustrialStepIndicator` 使用不可变的 `IndustrialProcessStep` 快照呈现等待、运行中、完成、异常，不提供设备动作或选择推进语义。复用现有状态标记、主题和原生滚动，支持最多 128 个唯一 ID 的有序步骤、横向/紧凑纵向布局与完整无障碍文本。后台准备快照后，通过视图的 `IDfuiDispatcher` 在 UI 线程替换集合或步骤。详见仓库 `docs/HMI_STEPS.md`；当前仍为未发布的 preview.82，API 保持 Unshipped。
+
+## 多标签与双栏工作区
+
+`IndustrialWorkspaceTabs` 是可继承模板控件，绑定 `IndustrialWorkspaceModel` 并复用原生 TabView 与 `NativeTabNavigation`。支持打开、关闭、固定、跨栏移动、合并与窄屏上下排列；每栏保留最小可用高度，空间不足时在有限视口内滚动。内容为普通模型时提供 `DocumentTemplate`，独立 UIElement 可直接展示。
+
+`IndustrialWorkspaceLayoutStore` 通过 `IDfuiConfigStore` 保存版本化的 ID/顺序/固定/选中项与栏位布局，包含后台合并写入、失败重试与有界关闭；页面内容、标题、笔记和凭据均不保存。加载成功前不写默认布局，窗口关闭前等待 FlushAsync，再异步释放保存器。详细合约与模板部件见仓库 docs/HMI_WORKSPACE.md；完整交付门禁见 docs/COMMERCIAL_WORKSPACE_ACCEPTANCE.md。

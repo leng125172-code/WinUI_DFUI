@@ -308,4 +308,18 @@
 <data name="StepSummary" xml:space="preserve"><value>{0} steps · {1} waiting · {2} running · {3} completed · {4} fault</value></data>
 <data name="StepEmptyDescription" xml:space="preserve"><value>No process steps configured.</value></data>
 <data name="StepInvalidDescription" xml:space="preserve"><value>Invalid steps. Use an indexed collection of at most {0} unique step IDs, updated on the UI thread.</value></data>
+  <data name="WorkspaceName" xml:space="preserve"><value>Document workspace</value></data>
+  <data name="WorkspaceSingleSummary" xml:space="preserve"><value>{0} documents · single pane</value></data>
+  <data name="WorkspaceSplitSummary" xml:space="preserve"><value>{0} documents · split workspace</value></data>
+  <data name="WorkspaceEmptyDescription" xml:space="preserve"><value>Open a registered document to begin.</value></data>
+  <data name="WorkspaceInvalidDescription" xml:space="preserve"><value>Each document needs its own view instance. Use a DataTemplate to create independent views from shared data.</value></data>
+  <data name="WorkspacePinnedName" xml:space="preserve"><value>{0}, pinned</value></data>
+  <data name="WorkspacePin" xml:space="preserve"><value>Pin selected</value></data>
+  <data name="WorkspaceUnpin" xml:space="preserve"><value>Unpin selected</value></data>
+  <data name="WorkspaceSplit" xml:space="preserve"><value>Split workspace</value></data>
+  <data name="WorkspaceMerge" xml:space="preserve"><value>Merge panes</value></data>
+  <data name="WorkspaceMove.Content" xml:space="preserve"><value>Move to other pane</value></data>
+  <data name="WorkspaceClose.Content" xml:space="preserve"><value>Close selected</value></data>
+  <data name="WorkspacePrimaryTabs.AutomationProperties.Name" xml:space="preserve"><value>Primary documents</value></data>
+  <data name="WorkspaceSecondaryTabs.AutomationProperties.Name" xml:space="preserve"><value>Comparison documents</value></data>
 </root>

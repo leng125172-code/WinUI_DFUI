@@ -26,6 +26,8 @@ public sealed partial class FeedbackGalleryPage : Page, IWorkbenchPage, IDfuiNav
     { if (_navigation is { } navigation) await navigation.NavigateAsync(WorkbenchRoutes.LedMatrix, options: new(SelectionKey: WorkbenchRoutes.Feedback)); }
     private async void OnOpenSteps(object sender, RoutedEventArgs args)
     { if (_navigation is { } navigation) await navigation.NavigateAsync(WorkbenchRoutes.Steps, options: new(SelectionKey: WorkbenchRoutes.Feedback)); }
+    private async void OnOpenWorkspace(object sender, RoutedEventArgs args)
+    { if (_navigation is { } navigation) await navigation.NavigateAsync(WorkbenchRoutes.Workspace, options: new(SelectionKey: WorkbenchRoutes.Feedback)); }
     public FeedbackGalleryPage() => InitializeComponent();
     public void SetViewportWidth(double width) => GalleryWrap.Padding = IWorkbenchPage.PaddingFor(width);
     private void OnRestoreNotices(object sender, RoutedEventArgs args)

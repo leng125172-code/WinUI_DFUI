@@ -1,6 +1,6 @@
 # 工作区文档与布局契约（A2.5 进行中）
 
-本批先提供工作区的纯状态与持久化基础；`IndustrialWorkspaceTabs` 模板控件、Demo 双栏展示和真实桌面验收尚未完成。本文件不代表 A2.5 或阶段 A 已交付。版本保持未发布的 `2.0.0-preview.82`，API 为 Unshipped。
+工作区模板控件与 Demo 候选现已接入纯状态和持久化基础；完整双架构、包来源与最终桌面门禁以验收记录为准。本文件不代表 A2.5 或阶段 A 已交付。版本保持未发布的 `2.0.0-preview.82`，API 为 Unshipped。
 
 ## 文档与栏位
 
@@ -45,6 +45,27 @@ workspace.Move("device-A", IndustrialWorkspacePane.Secondary, index: 0);
 
 关闭取消异步通知自定义存储，取消回调抛错或阻塞不会延长关闭等待；迟到返回的加载、调用迟到 mutation 的存储会被令牌检查拒绝。应用提供的存储仍应遵守取消令牌：库不能替不合作的存储撤回它已经执行的外部 IO，也不能强行终止其线程。
 
+## 模板控件接入
+
+`IndustrialWorkspaceTabs : Control` 可继承、可换模板。绑定 `Model`；内容为普通数据对象时提供 `DocumentTemplate`，内容为独立 UIElement 时可以直接展示。重复的 UIElement 实例会进入 Error 状态，纠正模型后可恢复；共享数据可以通过模板生成各自的视图。
+
+```xml
+<c:IndustrialWorkspaceTabs Model="{x:Bind Workspace}"
+                           DocumentTemplate="{StaticResource DocumentTemplate}"
+                           MinimumPaneHeight="240"
+                           CompactBreakpoint="760" />
+```
+
+置于 `IndustrialPageLayout` 的 body 或有限高度的 Grid 星号行，避免页面级 ScrollViewer/StackPanel 无限测量。默认每栏独立的原生 TabView，保留原生选择、关闭按钮、标签溢出及自动化语义；固定、移栏、关闭和合并按钮使用同一模型规则。Ctrl+Tab、Ctrl+Shift+Tab、Ctrl+F4 复用 `NativeTabNavigation`，按焦点所属栏路由。
+
+跨栏时先清旧内容，再创建目标栏的原生 TabViewItem，避免重用原生容器的旧栏位归属。稳定 ID 和应用内容实例保留；若使用 DataTemplate，新视觉由相同内容模型重新生成。固定不改变当前顺序，合并仍按主栏/副栏顺序保留活动文档。
+
+当宽度低于 `CompactBreakpoint` 时，两栏上下排列。`MinimumPaneHeight` 默认 240 DIP、有效范围 160–4096；空间不足时工作区自己的有限滚动视口保留该高度，避免工具栏和标签条挤掉文档正文。文档中的长内容仍由各自的 ScrollViewer/ListView 滚动。
+
+模板替换与卸载会清空旧容器 Content/DataContext、解除原生事件/关闭命令/快捷键及模型和视口订阅。嵌套模板应用先完成整批拆卸再渲染当前模板；卸载不会 Dispose 应用拥有的文档内容。应用负责其页面、ViewModel 和导航服务的最终生命周期。
+
+Demo 入口为“反馈与状态 → 多标签与双栏工作区”。Demo 使用同一窗口宿主的保存协调器，`IHostedService.StopAsync` 排空已同步捕获的布局，再由 DI 异步释放。停止期间不再接受新的布局；不会在 `async void Closed` 内启动不受等待的保存。文档笔记在会话内保留，不写进布局。
+
 ## 剩余交付
 
-下一批接入可继承的 `IndustrialWorkspaceTabs`、原生双 TabView、固定/取消固定、统一关闭及跨栏移动。随后验证模板/卸载重载、两栏焦点隔离、长标题/窄窗口、进程重启恢复、真实 NuGet、x64/原生 ARM64 CI 与 Win11 交互/主题/DPI；通过后才将 A2.5 标为完成。
+完成最终候选的真实 NuGet/包来源证明、x64/原生 ARM64 CI、进程重启恢复与桌面入口更新；阶段 A 全量高对比度、多 DPI 和窗口矩阵仍需后续统一验收。详见 [`COMMERCIAL_WORKSPACE_ACCEPTANCE.md`](COMMERCIAL_WORKSPACE_ACCEPTANCE.md)。

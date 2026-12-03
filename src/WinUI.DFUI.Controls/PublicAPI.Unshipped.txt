@@ -808,3 +808,31 @@ WinUI.DFUI.Controls.IndustrialWorkspaceTab.Document.get -> WinUI.DFUI.Controls.I
 WinUI.DFUI.Controls.IndustrialWorkspaceTab.IsPinned.get -> bool
 WinUI.DFUI.Controls.IndustrialWorkspaceTab.Pane.get -> WinUI.DFUI.Controls.IndustrialWorkspacePane
 const WinUI.DFUI.Controls.IndustrialWorkspaceModel.MaximumDocumentCount = 128 -> int
+WinUI.DFUI.Controls.IndustrialWorkspaceTabs
+WinUI.DFUI.Controls.IndustrialWorkspaceTabs.IndustrialWorkspaceTabs() -> void
+override WinUI.DFUI.Controls.IndustrialWorkspaceTabs.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialWorkspaceTabs.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+static readonly WinUI.DFUI.Controls.IndustrialWorkspaceTabs.ModelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialWorkspaceTabs.Model.get -> WinUI.DFUI.Controls.IndustrialWorkspaceModel?
+WinUI.DFUI.Controls.IndustrialWorkspaceTabs.Model.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialWorkspaceTabs.DocumentTemplateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialWorkspaceTabs.DocumentTemplate.get -> Microsoft.UI.Xaml.DataTemplate?
+WinUI.DFUI.Controls.IndustrialWorkspaceTabs.DocumentTemplate.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialWorkspaceTabs.CompactBreakpointProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialWorkspaceTabs.CompactBreakpoint.get -> double
+WinUI.DFUI.Controls.IndustrialWorkspaceTabs.CompactBreakpoint.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialWorkspaceTabs.DocumentCountProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialWorkspaceTabs.DocumentCount.get -> int
+static readonly WinUI.DFUI.Controls.IndustrialWorkspaceTabs.IsSplitProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialWorkspaceTabs.IsSplit.get -> bool
+static readonly WinUI.DFUI.Controls.IndustrialWorkspaceTabs.IsStackedProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialWorkspaceTabs.IsStacked.get -> bool
+static readonly WinUI.DFUI.Controls.IndustrialWorkspaceTabs.SummaryTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialWorkspaceTabs.SummaryText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialWorkspaceTabs.StateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialWorkspaceTabs.State.get -> WinUI.DFUI.Controls.IndustrialViewState
+static readonly WinUI.DFUI.Controls.IndustrialWorkspaceTabs.DescriptionProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialWorkspaceTabs.Description.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialWorkspaceTabs.MinimumPaneHeightProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialWorkspaceTabs.MinimumPaneHeight.get -> double
+WinUI.DFUI.Controls.IndustrialWorkspaceTabs.MinimumPaneHeight.set -> void

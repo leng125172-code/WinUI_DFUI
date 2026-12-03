@@ -1837,4 +1837,49 @@
             </Grid>
         </ControlTemplate></Setter.Value></Setter>
     </Style>
+
+    <Style TargetType="controls:IndustrialWorkspaceTabs">
+        <Setter Property="Background" Value="{ThemeResource DfSurface}"/><Setter Property="Foreground" Value="{ThemeResource DfInk}"/><Setter Property="BorderBrush" Value="{ThemeResource DfLine}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="FontFamily" Value="{ThemeResource DfUiFont}"/><Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="controls:IndustrialWorkspaceTabs">
+            <Grid x:Name="WorkspaceRoot" RowSpacing="8">
+                <VisualStateManager.VisualStateGroups>
+                    <VisualStateGroup x:Name="CommonStates"><VisualState x:Name="Normal"/><VisualState x:Name="Disabled"><VisualState.Setters><Setter Target="WorkspaceRoot.Opacity" Value="0.55"/></VisualState.Setters></VisualState></VisualStateGroup>
+                    <VisualStateGroup x:Name="SplitStates"><VisualState x:Name="Single"/><VisualState x:Name="Split"><VisualState.Setters><Setter Target="PART_SecondaryPane.Visibility" Value="Visible"/></VisualState.Setters></VisualState></VisualStateGroup>
+                    <VisualStateGroup x:Name="LayoutStates"><VisualState x:Name="Wide"/><VisualState x:Name="Compact"/></VisualStateGroup>
+                </VisualStateManager.VisualStateGroups>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                <TextBlock Text="{TemplateBinding SummaryText}" TextWrapping="Wrap" Foreground="{ThemeResource DfMuted}" FontFamily="{TemplateBinding FontFamily}" AutomationProperties.AutomationId="WorkspaceSummary"/>
+                <controls:IndustrialStateView Grid.Row="1" State="{TemplateBinding State}" Description="{TemplateBinding Description}" BorderThickness="0" Padding="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                    <ScrollViewer x:Name="PART_Viewport" IsTabStop="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled" AutomationProperties.AutomationId="WorkspaceViewport"><Grid x:Name="PART_Panes" ColumnSpacing="12" RowSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                        <Border x:Name="PART_PrimaryPane" Grid.Column="0" Grid.RowSpan="2" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{ThemeResource DfWorkspacePanePadding}">
+                            <Grid RowSpacing="8"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                                <Grid ColumnSpacing="6" RowSpacing="6"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                    <Button x:Name="PART_PrimaryPin" HorizontalAlignment="Stretch" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="WorkspacePrimaryPin"/>
+                                    <Button x:Name="PART_PrimaryMove" Grid.Column="1" HorizontalAlignment="Stretch" x:Uid="ms-resource:///WinUI.DFUI.Controls/Resources/WorkspaceMove" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="WorkspacePrimaryMove"/>
+                                    <Button x:Name="PART_PrimaryClose" Grid.Row="1" HorizontalAlignment="Stretch" x:Uid="ms-resource:///WinUI.DFUI.Controls/Resources/WorkspaceClose" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="WorkspacePrimaryClose"/>
+                                    <Button x:Name="PART_PrimarySplit" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="WorkspacePrimarySplit"/>
+                                </Grid>
+                                <TabView x:Name="PART_PrimaryTabs" Grid.Row="1" IsAddTabButtonVisible="False" CanDragTabs="False" CanReorderTabs="False" AllowDropTabs="False" TabWidthMode="Equal" Style="{StaticResource DfTabView}" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" x:Uid="ms-resource:///WinUI.DFUI.Controls/Resources/WorkspacePrimaryTabs" AutomationProperties.AutomationId="WorkspacePrimaryTabs">
+                                    <TabView.Resources><Style TargetType="TabViewItem" BasedOn="{StaticResource DfTabViewItem}"/></TabView.Resources>
+                                </TabView>
+                            </Grid>
+                        </Border>
+                        <Border x:Name="PART_SecondaryPane" Grid.Column="1" Grid.RowSpan="2" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{ThemeResource DfWorkspacePanePadding}" Visibility="Collapsed">
+                            <Grid RowSpacing="8"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                                <Grid ColumnSpacing="6" RowSpacing="6"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                    <Button x:Name="PART_SecondaryPin" HorizontalAlignment="Stretch" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="WorkspaceSecondaryPin"/>
+                                    <Button x:Name="PART_SecondaryMove" Grid.Column="1" HorizontalAlignment="Stretch" x:Uid="ms-resource:///WinUI.DFUI.Controls/Resources/WorkspaceMove" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="WorkspaceSecondaryMove"/>
+                                    <Button x:Name="PART_SecondaryClose" Grid.Row="1" HorizontalAlignment="Stretch" x:Uid="ms-resource:///WinUI.DFUI.Controls/Resources/WorkspaceClose" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="WorkspaceSecondaryClose"/>
+                                    <Button x:Name="PART_SecondarySplit" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="WorkspaceSecondarySplit"/>
+                                </Grid>
+                                <TabView x:Name="PART_SecondaryTabs" Grid.Row="1" IsAddTabButtonVisible="False" CanDragTabs="False" CanReorderTabs="False" AllowDropTabs="False" TabWidthMode="Equal" Style="{StaticResource DfTabView}" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" x:Uid="ms-resource:///WinUI.DFUI.Controls/Resources/WorkspaceSecondaryTabs" AutomationProperties.AutomationId="WorkspaceSecondaryTabs">
+                                    <TabView.Resources><Style TargetType="TabViewItem" BasedOn="{StaticResource DfTabViewItem}"/></TabView.Resources>
+                                </TabView>
+                            </Grid>
+                        </Border>
+                    </Grid></ScrollViewer>
+                </controls:IndustrialStateView>
+            </Grid>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
 </ResourceDictionary>

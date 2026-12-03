@@ -121,4 +121,22 @@
 <data name="StepProcessDescription" xml:space="preserve"><value>Simulated processing using the configured recipe.</value></data>
 <data name="StepInspectDescription" xml:space="preserve"><value>Record inspection results before release.</value></data>
 <data name="StepProcessLong" xml:space="preserve"><value>Processing: verify the current recipe, tooling and workpiece information before proceeding with the operation</value></data>
+  <data name="WorkspaceGalleryOpen.Content" xml:space="preserve"><value>Open document workspace</value></data>
+  <data name="WorkspaceGalleryHeader.Title" xml:space="preserve"><value>Document workspace</value></data>
+  <data name="WorkspaceGalleryHeader.Subtitle" xml:space="preserve"><value>Local workspace: pin, compare and restore documents. Notes remain only for this session.</value></data>
+  <data name="WorkspaceGalleryBack.Content" xml:space="preserve"><value>Back</value></data>
+  <data name="WorkspaceGalleryOpenA.Content" xml:space="preserve"><value>Open device A</value></data>
+  <data name="WorkspaceGalleryOpenB.Content" xml:space="preserve"><value>Open device B</value></data>
+  <data name="WorkspaceGalleryOpenNotes.Content" xml:space="preserve"><value>Open long-title document</value></data>
+  <data name="WorkspaceGalleryReset.Content" xml:space="preserve"><value>Reset layout</value></data>
+  <data name="WorkspaceNotesEditor.Header" xml:space="preserve"><value>Session notes</value></data>
+  <data name="WorkspaceNotesEditor.PlaceholderText" xml:space="preserve"><value>Notes stay with the document while moving or switching tabs.</value></data>
+  <data name="WorkspaceOverview" xml:space="preserve"><value>Protected overview</value></data>
+  <data name="WorkspaceDeviceA" xml:space="preserve"><value>Device A · operation</value></data>
+  <data name="WorkspaceDeviceB" xml:space="preserve"><value>Device B · comparison</value></data>
+  <data name="WorkspaceNotes" xml:space="preserve"><value>Inspection records and diagnostics · a deliberately long document title</value></data>
+  <data name="WorkspaceDocumentHint" xml:space="preserve"><value>This local demo does not control equipment. Notes remain in memory during the session; only tab IDs, order, pins, selections and pane layout are saved.</value></data>
+  <data name="WorkspaceLoading" xml:space="preserve"><value>Restoring workspace layout…</value></data>
+  <data name="WorkspacePersistenceReady" xml:space="preserve"><value>Layout saving is ready. Closing the window waits for accepted changes to finish.</value></data>
+  <data name="WorkspacePersistenceError" xml:space="preserve"><value>The saved layout could not be restored and was preserved. This session can be explored without replacing that layout.</value></data>
 </root>

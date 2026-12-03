@@ -308,4 +308,18 @@
 <data name="StepSummary" xml:space="preserve"><value>{0} 步骤 · {1} 等待 · {2} 运行中 · {3} 完成 · {4} 异常</value></data>
 <data name="StepEmptyDescription" xml:space="preserve"><value>尚未配置工艺步骤。</value></data>
 <data name="StepInvalidDescription" xml:space="preserve"><value>步骤数据无效。请提供最多 {0} 个 ID 唯一的步骤，并在 UI 线程更新有序集合。</value></data>
+  <data name="WorkspaceName" xml:space="preserve"><value>多标签工作区</value></data>
+  <data name="WorkspaceSingleSummary" xml:space="preserve"><value>{0} 个文档 · 单栏</value></data>
+  <data name="WorkspaceSplitSummary" xml:space="preserve"><value>{0} 个文档 · 双栏工作区</value></data>
+  <data name="WorkspaceEmptyDescription" xml:space="preserve"><value>打开已注册文档以开始。</value></data>
+  <data name="WorkspaceInvalidDescription" xml:space="preserve"><value>每个文档需有独立视图实例。共享数据请使用 DataTemplate 创建独立视图。</value></data>
+  <data name="WorkspacePinnedName" xml:space="preserve"><value>{0}，已固定</value></data>
+  <data name="WorkspacePin" xml:space="preserve"><value>固定当前项</value></data>
+  <data name="WorkspaceUnpin" xml:space="preserve"><value>取消固定</value></data>
+  <data name="WorkspaceSplit" xml:space="preserve"><value>双栏分屏</value></data>
+  <data name="WorkspaceMerge" xml:space="preserve"><value>合并为单栏</value></data>
+  <data name="WorkspaceMove.Content" xml:space="preserve"><value>移到另一栏</value></data>
+  <data name="WorkspaceClose.Content" xml:space="preserve"><value>关闭当前项</value></data>
+  <data name="WorkspacePrimaryTabs.AutomationProperties.Name" xml:space="preserve"><value>主栏文档</value></data>
+  <data name="WorkspaceSecondaryTabs.AutomationProperties.Name" xml:space="preserve"><value>对比栏文档</value></data>
 </root>

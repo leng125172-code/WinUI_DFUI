@@ -121,4 +121,22 @@
 <data name="StepProcessDescription" xml:space="preserve"><value>按工艺参数执行模拟加工。</value></data>
 <data name="StepInspectDescription" xml:space="preserve"><value>记录检验结果并等待放行。</value></data>
 <data name="StepProcessLong" xml:space="preserve"><value>加工处理：核对当前配方、刀具及工件信息，确认所有工艺条件后继续处理</value></data>
+  <data name="WorkspaceGalleryOpen.Content" xml:space="preserve"><value>多标签与双栏工作区</value></data>
+  <data name="WorkspaceGalleryHeader.Title" xml:space="preserve"><value>多标签与双栏工作区</value></data>
+  <data name="WorkspaceGalleryHeader.Subtitle" xml:space="preserve"><value>本地工作区演示：固定文档、并排对比与恢复布局；笔记仅在本次会话保留。</value></data>
+  <data name="WorkspaceGalleryBack.Content" xml:space="preserve"><value>返回</value></data>
+  <data name="WorkspaceGalleryOpenA.Content" xml:space="preserve"><value>打开设备 A</value></data>
+  <data name="WorkspaceGalleryOpenB.Content" xml:space="preserve"><value>打开设备 B</value></data>
+  <data name="WorkspaceGalleryOpenNotes.Content" xml:space="preserve"><value>打开长标题文档</value></data>
+  <data name="WorkspaceGalleryReset.Content" xml:space="preserve"><value>重置布局</value></data>
+  <data name="WorkspaceNotesEditor.Header" xml:space="preserve"><value>本次会话笔记</value></data>
+  <data name="WorkspaceNotesEditor.PlaceholderText" xml:space="preserve"><value>移动或切换标签时，文档笔记保持不变。</value></data>
+  <data name="WorkspaceOverview" xml:space="preserve"><value>受保护的工作区概览</value></data>
+  <data name="WorkspaceDeviceA" xml:space="preserve"><value>设备 A · 运行状态</value></data>
+  <data name="WorkspaceDeviceB" xml:space="preserve"><value>设备 B · 对比状态</value></data>
+  <data name="WorkspaceNotes" xml:space="preserve"><value>检验记录与诊断说明 · 用于核验标签溢出、固定、跨栏移动及布局恢复的长标题文档</value></data>
+  <data name="WorkspaceDocumentHint" xml:space="preserve"><value>此处为本地演示，不控制设备。笔记在本次会话内保留；仅保存标签 ID、顺序、固定、选中项与栏位布局。</value></data>
+  <data name="WorkspaceLoading" xml:space="preserve"><value>正在恢复工作区布局…</value></data>
+  <data name="WorkspacePersistenceReady" xml:space="preserve"><value>布局自动保存已就绪，关闭窗口将等待已接受的修改写入完成。</value></data>
+  <data name="WorkspacePersistenceError" xml:space="preserve"><value>已保留无法恢复的原布局。本次会话可继续浏览，修改不会覆盖原保存内容。</value></data>
 </root>

@@ -1,4 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 using WinUI.DFUI.Controls;
 using WinUI.DFUI.Demo.Pages;
 using WinUI.DFUI.Hosting;
@@ -27,6 +29,9 @@ public sealed class WorkbenchModule : IDfuiModule
     public void ConfigureServices(IServiceCollection services)
     {
         services.AddDfuiControls();
+        services.TryAddSingleton<WorkspaceGalleryPersistence>();
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, WorkspaceGalleryLifetime>());
+        services.AddDfuiPage<WorkspaceGalleryPage>(WorkbenchRoutes.Workspace, ServiceLifetime.Singleton);
         services.AddDfuiPage<StepGalleryPage>(WorkbenchRoutes.Steps, ServiceLifetime.Singleton);
         services.AddDfuiPage<LedMatrixGalleryPage>(WorkbenchRoutes.LedMatrix, ServiceLifetime.Singleton);
         services.AddDfuiPage<HmiGalleryPage>(WorkbenchRoutes.Hmi, ServiceLifetime.Singleton);

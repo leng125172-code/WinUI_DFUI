@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using WinUI.DFUI.Controls;
 using WinUI.DFUI.Storage;
+using WinUI.DFUI.Demo;
 
 namespace WinUI.DFUI.HostingTests;
 
@@ -176,6 +177,16 @@ public sealed class WorkspaceTests
         finally { release.Set(); config.ReleaseLoad.TrySetResult(); }
         await Assert.ThrowsAsync<OperationCanceledException>(() => load);
     }
+
+    [TestMethod]
+    public async Task WorkspaceGalleryShutdownWithoutOpeningPageDoesNotWriteDefaults()
+    { var config = new Config(); await using var persistence = new WorkspaceGalleryPersistence(config); var lifetime = new WorkspaceGalleryLifetime(persistence); await lifetime.StartAsync(CancellationToken.None); await lifetime.StopAsync(CancellationToken.None); Assert.AreEqual(0, config.Writes); Assert.IsFalse(persistence.TryQueueSave(new())); }
+    [TestMethod]
+    public async Task WorkspaceGalleryHostStopFlushesFinalAcceptedSnapshotAndStopsAcceptance()
+    { var config = new Config(); await using var persistence = new WorkspaceGalleryPersistence(config); await persistence.LoadAsync(); Assert.IsTrue(persistence.TryQueueSave(Model().CaptureLayout())); await new WorkspaceGalleryLifetime(persistence).StopAsync(CancellationToken.None); Assert.AreEqual(1, config.Writes); Assert.IsFalse(persistence.TryQueueSave(new())); Assert.AreEqual(3, config.Settings.CustomSections["Dfui.Workspace.Gallery"].GetProperty("documents").GetArrayLength()); }
+    [TestMethod]
+    public async Task WorkspaceGalleryDisposalStopsAcceptanceAndDrainsPendingChanges()
+    { var config = new Config(); var persistence = new WorkspaceGalleryPersistence(config); await persistence.LoadAsync(); persistence.TryQueueSave(Model().CaptureLayout()); await persistence.DisposeAsync(); await persistence.DisposeAsync(); Assert.IsFalse(persistence.TryQueueSave(new())); Assert.AreEqual(1, config.Writes); }
 
     private sealed class Config : IDfuiConfigStore
     {
