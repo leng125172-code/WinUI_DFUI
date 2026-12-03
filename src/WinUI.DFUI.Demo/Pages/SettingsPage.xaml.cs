@@ -27,7 +27,8 @@ public sealed partial class SettingsPage : Page, IWorkbenchPage
     private readonly IDfuiAuditStore _auditStore;
     private readonly IDfuiWindowManager _windows;
     private readonly ILogger<SettingsPage> _logger;
-    private bool _syncing;
+    // XAML's initial selection must not overwrite the active application theme.
+    private bool _syncing = true;
     private bool _benchmarkRunning;
     private readonly IDfuiDiagnosticsBundleService _diagnostics;
     private CancellationTokenSource? _diagnosticsLifetime;
