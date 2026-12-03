@@ -33,7 +33,8 @@
 - A2.4（IO 矩阵）：`IndustrialLedMatrix` / `IndustrialLedCell` 与稳定身份的五态模型已交付，复用原生 GridView / ItemsWrapGrid 和数据列表合约。最终集成源 `f3f541d`，CI 47080275231 x64/原生 ARM64 各 451/451；真实包 9 组、实际键盘/UIA 6 项主检查、普通 Demo 5 项与既有列表/布局 29 项通过。见 [`HMI_LED_MATRIX.md`](HMI_LED_MATRIX.md) 与 [`COMMERCIAL_LED_MATRIX_ACCEPTANCE.md`](COMMERCIAL_LED_MATRIX_ACCEPTANCE.md)。本批 100%、高对比度关闭，阶段 A 全量专项仍待完成。
 - A2.4（步骤条）：`IndustrialStepIndicator` / `IndustrialStepItem` 与不可变步骤快照已交付，支持四态、按 ID 复用、有序集合变更、横向/紧凑纵向、只读 UIA、长文案与模板重入防护。产品源 `14ab817`，CI 47094573192 x64/原生 ARM64 各 473/473；真实包 10 组、实际键盘/UIA 7 项主检查、普通 Demo 5 项通过。见 [`HMI_STEPS.md`](HMI_STEPS.md) 与 [`COMMERCIAL_STEPS_ACCEPTANCE.md`](COMMERCIAL_STEPS_ACCEPTANCE.md)。本批 100%、高对比度关闭，全量专项仍待完成。
 - A2.5（工作区功能已交付）：`IndustrialWorkspaceTabs` 原生双栏模板和普通 Demo 支持固定/关闭、移栏/合并、紧凑可用高度与滚动、模板重入清理和宿主关窗排空。产品源 `6983280`，CI 47122651232 x64/原生 ARM64 各 523/523；Win11 构建/API 0 警告/错误，真实包 10 组、实际键盘/UIA 8 项、普通 Demo 6 项及严格进程重启 7 项通过。修复延迟原生选择回报覆盖活动栏，完整布局（包含活动栏）在重启、调整窗口、正常关窗后保持一致。328 源/测试文件、4 根构建文件、执行 DLL/PDB 和 16 包资产已核对，348 文件桌面版与真实快捷方式启动已验收。见 [`HMI_WORKSPACE.md`](HMI_WORKSPACE.md) 与 [`COMMERCIAL_WORKSPACE_ACCEPTANCE.md`](COMMERCIAL_WORKSPACE_ACCEPTANCE.md)。
-- A2 剩余：与 A1 合并执行阶段 A 全量系统高对比度、多 DPI、运行中切换及窗口综合专项；功能交付不代表阶段 A 完成。
+- A2 系统专项第一批：7 组新增控件在实际夜空/沙漠 HC（100%）与无 HC 125% 共 21 个组合通过，27 份配色采样，高对比度启用文字最低采样 7.269:1。测试源 `a134712`，最终 CI 47136175441 双架构各 523/523，包来源、PDB、系统恢复和 17 个任务清理已核对。产品 src 保持 `6983280`，桌面入口不变。见 [`COMMERCIAL_SYSTEM_ACCEPTANCE.md`](COMMERCIAL_SYSTEM_ACCEPTANCE.md)。
+- 阶段 A 剩余：A1 系统呈现、运行中 HC/DPI 切换、交叉环境、缓存/新建视图及窗口综合专项；A2 静态矩阵通过不代表阶段 A 完成。
 - 阶段门禁：全部 Demo 集成；单测、真实 NuGet 消费、x64 + 原生 ARM64 CI；Win11 x64 交互及浅/深/高对比度/DPI 截图。
 
 ## 阶段 B（阶段 A 完成后执行）
