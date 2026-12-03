@@ -20,6 +20,14 @@ public partial class App
         _lifecycle.InitializeResources(this);
         var state = new ShortcutProbeState();
         var root = new StackPanel { Spacing = 8, Padding = new Thickness(20) };
+        IndustrialPageLayout? surface = null;
+        if (SystemAcceptance)
+        {
+            surface = CreateWindowSystemSurface(new ScrollViewer { Content = root, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled });
+            AutomationProperties.SetAutomationId((ScrollViewer)surface.Content, "S.Scroll");
+        }
+        Window? mainWindow = null;
         var summary = new TextBlock { TextWrapping = TextWrapping.Wrap };
         AutomationProperties.SetAutomationId(summary, "S.Status");
         void Update() => summary.Text = state.Snapshot();
@@ -65,7 +73,20 @@ public partial class App
             {
                 state.Modal = "opening"; Update();
                 var dialogs = DfuiDialogs.FindWindowContext(root)!;
-                var result = await dialogs.ShowAsync(new() { Title = "Owned shortcut modal", Message = "Window commands must remain suspended." });
+                var pending = dialogs.ShowAsync(new() { Title = "Owned shortcut modal", Message = "Window commands must remain suspended." });
+                if (SystemAcceptance)
+                {
+                    ContentDialog? Current() => OwnPopupElements(root).OfType<ContentDialog>().FirstOrDefault(d => d.IsLoaded && AutomationProperties.GetAutomationId(d) == "Dfui.Dialog");
+                    await WaitForCondition(() => Current() is not null, CancellationToken.None);
+                    var dialog = Current()!;
+                    foreach (var mode in new[] { DfuiThemeMode.Dark, DfuiThemeMode.Light })
+                    {
+                        _lifecycle.GetRequiredService<IDfuiThemeService>().SetTheme(mode);
+                        await WaitForCondition(() => dialog.RequestedTheme == (mode == DfuiThemeMode.Dark ? ElementTheme.Dark : ElementTheme.Light), CancellationToken.None);
+                        await CaptureA1Dialog(dialog, "shortcuts-modal" + (mode == DfuiThemeMode.Dark ? "-dark" : "-light"), CancellationToken.None);
+                    }
+                }
+                var result = await pending;
                 state.Modal = result.Status.ToString(); Update();
             }
             catch (Exception error) { state.Error = error.ToString(); Update(); }
@@ -80,15 +101,19 @@ public partial class App
             AutomationProperties.SetAutomationId(childFocus, "S.ChildFocus"); childRoot.Children.Add(childFocus);
             var childStatus = new TextBlock { Text = "Child=0" };
             AutomationProperties.SetAutomationId(childStatus, "S.ChildStatus"); childRoot.Children.Add(childStatus);
-            var window = new Window { Title = "DFUI Shortcut Secondary", Content = childRoot };
+            IndustrialPageLayout? childSurface = SystemAcceptance ? CreateWindowSystemSurface(childRoot) : null;
+            var window = new Window { Title = "DFUI Shortcut Secondary", Content = SystemAcceptance ? childSurface : childRoot };
+            PrepareSystemAcceptance(window);
             IDfuiShortcutScope? childScope = null;
-            childRoot.Loaded += (_, _) =>
+            childRoot.Loaded += async (_, _) =>
             {
                 if (childScope is not null) return;
                 childContext = DfuiShortcuts.FindWindowContext(childRoot)!;
                 childScope = childContext.CreateScope();
                 childScope.Register(new(VirtualKey.F9, VirtualKeyModifiers.Control), _ =>
                 { state.Child++; childStatus.Text = "Child=" + state.Child; Update(); return Task.CompletedTask; });
+                try { await CaptureWindowSystem(window, childSurface!, "shortcuts-secondary", state.Snapshot(), CancellationToken.None); }
+                catch (Exception error) { state.Error = error.ToString(); Update(); }
             };
             window.Closed += (_, _) => window.DispatcherQueue.TryEnqueue(() =>
             {
@@ -97,14 +122,33 @@ public partial class App
             });
             child = window; _lifecycle.GetRequiredService<IDfuiWindowManager>().OpenSecondary(window);
         });
-        Action("S.Finish", "Save observations", () => WriteReport(report, new
+        if (SystemAcceptance)
+            Action("S.Capture", "Capture current window and page", async () =>
+            {
+                try { await CaptureWindowSystem(mainWindow!, surface!, state.A >= 2 ? "shortcuts-cached-a" : state.B >= 1 ? "shortcuts-page-b" : "shortcuts-main", state.Snapshot(), CancellationToken.None); }
+                catch (Exception error) { state.Error = error.ToString(); Update(); }
+            });
+        Action("S.Finish", "Save observations", () =>
         {
-            Result = string.IsNullOrEmpty(state.Error) ? "OBSERVED" : "FAIL", Snapshot = state.Snapshot(),
-            RasterizationScale = root.XamlRoot.RasterizationScale, SystemHighContrast = new AccessibilitySettings().HighContrast
-        }));
-        var main = new Window { Title = "DFUI Shortcut Package Smoke", Content = root };
+            bool complete = state.Window == 4 && state.OptIn == 1 && state.Protected == 0 && state.TabStolen == 0
+                && state.A == 2 && state.B == 1 && state.ALoads == 2 && state.BLoads == 1 && state.TabCount == 2 && state.TabClosed == 1
+                && state.Child == 1 && state.ChildRemoved && state.Enabled && state.Modal == "Dismissed";
+            WriteReport(report, new
+            {
+                Result = !string.IsNullOrEmpty(state.Error) || SystemAcceptance && !complete ? "FAIL" : SystemAcceptance ? "PASS" : "OBSERVED", Snapshot = state.Snapshot(),
+                RasterizationScale = root.XamlRoot.RasterizationScale, SystemHighContrast = new AccessibilitySettings().HighContrast
+            });
+        });
+        var main = new Window { Title = "DFUI Shortcut Package Smoke", Content = SystemAcceptance ? surface : root };
+        mainWindow = main; PrepareSystemAcceptance(main);
         main.Closed += (_, _) => navigation.Dispose();
         main.AppWindow.Resize(new Windows.Graphics.SizeInt32(800, 900));
+        if (SystemAcceptance)
+        {
+            var area = Microsoft.UI.Windowing.DisplayArea.GetFromWindowId(main.AppWindow.Id, Microsoft.UI.Windowing.DisplayAreaFallback.Nearest).WorkArea;
+            int width = Math.Min(800, area.Width), height = Math.Min(900, area.Height);
+            main.AppWindow.MoveAndResize(new(area.X + (area.Width - width) / 2, area.Y + (area.Height - height) / 2, width, height));
+        }
         IDfuiShortcutScope? windowScope = null;
         root.Loaded += (_, _) =>
         {

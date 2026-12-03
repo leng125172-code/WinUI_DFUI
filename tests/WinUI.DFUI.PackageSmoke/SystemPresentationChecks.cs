@@ -12,10 +12,10 @@ public partial class App
     private static bool SystemAcceptance=>Environment.GetEnvironmentVariable("DFUI_SMOKE_SYSTEM_ACCEPTANCE")=="true";
     private static readonly List<object> SystemPalettes=[];
     private static readonly List<object> IndustrialPresentations=[];
-    private static async Task CaptureIndustrialPresentation(Control surface,string label)
+    private static async Task CaptureIndustrialPresentation(Control surface,string label,string surfaceRole="DfSurface")
     {
         if(!SystemAcceptance)return;
-        await CaptureSystemPalette(surface,label);
+        await CaptureSystemPalette(surface,label,surfaceRole:surfaceRole);
         bool highContrast=new AccessibilitySettings().HighContrast;
         static bool Presented(TextBlock text)
         {
@@ -52,18 +52,18 @@ public partial class App
         WriteReport(Path.Combine(Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!,"industrial-system-presentations.json"),IndustrialPresentations.ToArray());
         Require(texts.Length>0&&!string.IsNullOrWhiteSpace(state)&&readable,label+" enabled text/state failed actual system contrast checks");
     }
-    private static void PrepareSystemAcceptance(Window window)
+    internal static void PrepareSystemAcceptance(Window window)
     {
         if(!SystemAcceptance)return;
         var canvas=(Grid)XamlReader.Load("""<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Background="{ThemeResource DfCanvas}"/>""");
         var content=window.Content;window.Content=null;canvas.Children.Add(content);window.Content=canvas;
     }
-    private static async Task CaptureSystemPalette(Control surface,string label,Control? inkOwner=null)
+    private static async Task CaptureSystemPalette(Control surface,string label,Control? inkOwner=null,string surfaceRole="DfSurface")
     {
         if(!SystemAcceptance)return;
         await Task.Delay(200);inkOwner??=surface;
         var bg=BrushColor(surface.Background,label+" surface");var fg=BrushColor(inkOwner.Foreground,label+" ink");
-        var expectedBg=BrushColor(DfuiThemeResources.GetBrush(surface,"DfSurface"),"surface role");
+        var expectedBg=BrushColor(DfuiThemeResources.GetBrush(surface,surfaceRole),"surface role");
         var expectedFg=BrushColor(DfuiThemeResources.GetBrush(inkOwner,"DfInk"),"ink role");
         var ui=new UISettings();bool hc=new AccessibilitySettings().HighContrast;
         var texts=Descendants(inkOwner).OfType<TextBlock>().Where(t=>t.IsLoaded&&t.ActualWidth>0&&t.ActualHeight>0&&t.Foreground is SolidColorBrush).ToArray();

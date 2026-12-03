@@ -13,6 +13,9 @@ public partial class App
 {
     private async Task LaunchPlacements(string report)
     {
+#if SMOKE_CONTROLS
+        _lifecycle.InitializeResources(this);
+#endif
         var config = _lifecycle.GetRequiredService<IDfuiConfigStore>();
         var json = new JsonSerializerOptions(JsonSerializerDefaults.Web);
         await config.UpdateAsync(settings => settings.CustomSections["Dfui.WindowPlacement"] = JsonSerializer.SerializeToElement(new
@@ -82,6 +85,10 @@ public partial class App
                 Require(Saved("tool-a").NormalBounds == expected && Saved("tool-b").NormalBounds == otherBounds,
                     "Multiple keyed windows overwrote each other's saved data.");
                 checks.Add("two real keyed windows persist independently through the existing JSON configuration store");
+#if SMOKE_CONTROLS
+                await CaptureWindowSystem(reopened, reopened.SystemSurface!, "placement-tool-a", "key=tool-a", token);
+                await CaptureWindowSystem(other, other.SystemSurface!, "placement-tool-b", "key=tool-b", token);
+#endif
                 var initialMax = new PlacementChildWindow();
                 initialMax.AppWindow.MoveAndResize(Rect(expected));
                 ((OverlappedPresenter)initialMax.AppWindow.Presenter).Maximize();
@@ -101,9 +108,12 @@ public partial class App
                 // No explicit flush here: the external driver closes this primary window.
                 // Its final JSON record is read back after normal process shutdown.
                 primary.Status.Text = "PLACEMENT PASSED";
+#if SMOKE_CONTROLS
+                await CaptureWindowSystem(primary, primary.SystemSurface!, "placement-primary", "key=main", token);
+#endif
                 WriteReport(report, new { Result = "PASS", Checks = checks, ExpectedFinalPrimary = final,
                     ExpectedToolA = expected, ExpectedToolB = otherBounds, ConfigPath = config.FilePath,
-                    RasterizationScale = primary.Status.XamlRoot.RasterizationScale });
+                    RasterizationScale = primary.Status.XamlRoot.RasterizationScale, SystemHighContrast = new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast });
             }
             catch (Exception error)
             {
@@ -120,6 +130,9 @@ public partial class App
 
 public sealed class PlacementProbeWindow : Window
 {
+#if SMOKE_CONTROLS
+    public WinUI.DFUI.Controls.IndustrialPageLayout? SystemSurface { get; }
+#endif
     public TextBlock Status { get; } = new() { Text = "Placement checks running", Margin = new Thickness(20) };
     public DfuiWindowBounds? FirstActivationBounds { get; private set; }
     public PlacementProbeWindow()
@@ -127,16 +140,34 @@ public sealed class PlacementProbeWindow : Window
         Title = "DFUI Placement Package Smoke";
         Content = Status;
         AutomationProperties.SetAutomationId(Status, "DfuiPlacementStatus");
+#if SMOKE_CONTROLS
+        if (Environment.GetEnvironmentVariable("DFUI_SMOKE_SYSTEM_ACCEPTANCE") == "true")
+        {
+            Content = null; SystemSurface = App.CreateWindowSystemSurface(Status); Content = SystemSurface;
+            App.PrepareSystemAcceptance(this);
+        }
+#endif
         Activated += (_, _) => FirstActivationBounds ??= new(AppWindow.Position.X, AppWindow.Position.Y, AppWindow.Size.Width, AppWindow.Size.Height);
     }
 }
 
 public sealed class PlacementChildWindow : Window
 {
+#if SMOKE_CONTROLS
+    public WinUI.DFUI.Controls.IndustrialPageLayout? SystemSurface { get; }
+#endif
     public PlacementChildWindow()
     {
         Title = "DFUI owned placement child";
         Content = new TextBlock { Text = "Keyed placement fixture", Margin = new Thickness(20) };
+#if SMOKE_CONTROLS
+        if (Environment.GetEnvironmentVariable("DFUI_SMOKE_SYSTEM_ACCEPTANCE") == "true")
+        {
+            var content = Content; Content = null;
+            SystemSurface = App.CreateWindowSystemSurface(content!); Content = SystemSurface;
+            App.PrepareSystemAcceptance(this);
+        }
+#endif
         AppWindow.Resize(new SizeInt32(500, 350));
     }
 }
