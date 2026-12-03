@@ -122,7 +122,15 @@ public class IndustrialWorkspaceTabs : Control
     private string? IdOf(object? item) => item is TabViewItem tab ? _cells.Values.FirstOrDefault(c => ReferenceEquals(c.Item, tab))?.Id : null;
     private PaneView? PaneOf(object? sender) => ReferenceEquals(sender, _primary?.Tabs) ? _primary : ReferenceEquals(sender, _secondary?.Tabs) ? _secondary : null;
     private void OnSelectionChanged(object sender, SelectionChangedEventArgs args)
-    { if (CanInteract && PaneOf(sender) is { } pane && IdOf(pane.Tabs.SelectedItem) is { } id) Model!.Select(id); }
+    {
+        if (!CanInteract || PaneOf(sender) is not { } pane || IdOf(pane.Tabs.SelectedItem) is not { } id) return;
+        var model = Model!;
+        string? selected = pane.Pane == IndustrialWorkspacePane.Primary ? model.PrimarySelectedId : model.SecondarySelectedId;
+        // The SDK can deliver selection notifications after our render transaction.
+        // A matching selection is a projection echo, not a request to activate that pane.
+        // Actual focus changes still activate their pane through OnPaneFocus.
+        if (!string.Equals(selected, id, StringComparison.Ordinal)) model.Select(id);
+    }
     private void OnPaneFocus(object sender, RoutedEventArgs args)
     { if (CanInteract && PaneOf(sender) is { } pane && IdOf(pane.Tabs.SelectedItem) is { } id) Model!.Select(id); }
     private void OnCloseRequested(TabView sender, TabViewTabCloseRequestedEventArgs args)

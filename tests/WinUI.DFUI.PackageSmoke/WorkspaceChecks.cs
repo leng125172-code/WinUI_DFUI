@@ -49,6 +49,11 @@ public partial class App
         Require(FrameworkElementAutomationPeer.CreatePeerForElement(Primary()).GetAutomationControlType() == AutomationControlType.Tab && Listeners(model) == 1 && control.IsSplit && !control.IsStacked && control.State == IndustrialViewState.Content, "Native tab role, observer or split contract invalid");
         Require(Primary().ActualHeight > 200 && Secondary().ActualHeight > 200 && Primary().ActualWidth > 250 && Secondary().ActualWidth > 250, "Workspace did not receive finite stretched content bounds");
         Mark("two native TabViews retain automation subtrees and finite stretched document viewports with one model observer");
+        await Task.Delay(250, token);
+        Require(model.ActivePane == IndustrialWorkspacePane.Primary && model.PrimarySelectedId == "A" && model.SecondarySelectedId == "B", "Delayed native projection notifications overwrote the requested active pane");
+        model.Select("B"); model.Select("A"); await Task.Delay(250, token);
+        Require(model.ActivePane == IndustrialWorkspacePane.Primary, "A settled unchanged comparison selection reactivated its pane");
+        Mark("delayed native selection echoes preserve the requested active pane while the two selected document IDs remain independent");
 
         var original = Item("A"); Invoke("PART_PrimaryPin"); await WaitForCondition(() => !Item("A").IsClosable, token);
         Require(!NativeTabNavigation.GetCloseCommand(Primary())!.CanExecute(Item("A")) && !Button("PART_PrimaryClose").IsEnabled && !model.Close("A"), "Pinned document has an alternate close route");
