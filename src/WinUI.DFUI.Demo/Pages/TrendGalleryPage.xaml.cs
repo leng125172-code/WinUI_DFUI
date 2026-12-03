@@ -6,7 +6,7 @@ using WinUI.DFUI.Demo.Trends;
 using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Trends;
 namespace WinUI.DFUI.Demo.Pages;
-public sealed partial class TrendGalleryPage:Page,IWorkbenchPage,IDfuiNavigationAware
+public sealed partial class TrendGalleryPage:Page,IDfuiNavigationAware
 {
     private readonly IDfuiTrendStore _store;private readonly DispatcherQueueTimer _timer;private IDfuiNavigationService? _navigation;private DateTimeOffset? _next;private int _batch;
     public TrendGalleryViewModel ViewModel{get;}
@@ -14,7 +14,6 @@ public sealed partial class TrendGalleryPage:Page,IWorkbenchPage,IDfuiNavigation
     {
         ViewModel=model;_store=store;InitializeComponent();theme.RegisterElement(this);_timer=DispatcherQueue.CreateTimer();_timer.Interval=TimeSpan.FromMilliseconds(250);_timer.Tick+=(_,_)=>ViewModel.Refresh();Loaded+=(_,_)=>{ViewModel.Refresh();_timer.Start();};Unloaded+=(_,_)=>_timer.Stop();
     }
-    public void SetViewportWidth(double width)=>GalleryWrap.Padding=IWorkbenchPage.PaddingFor(width);
     public void OnNavigatedTo(DfuiNavigationContext context){_navigation=context.Navigation;BackButton.IsEnabled=_navigation.CanGoBack;}
     public void OnNavigatedFrom(DfuiNavigationContext context){_navigation=null;_timer.Stop();}
     public IndustrialViewState ToState(bool hasSamples)=>hasSamples?IndustrialViewState.Content:IndustrialViewState.Empty;

@@ -1,13 +1,13 @@
 <Page x:Class="WinUI.DFUI.Demo.Pages.DataListGalleryPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:WinUI.DFUI.Controls" xmlns:data="using:WinUI.DFUI.Demo.DataLists">
-    <Grid x:Name="GalleryWrap" Padding="28,22,28,26" RowSpacing="10">
-        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-        <controls:IndustrialSectionHeader Title="数据列表" Code="DATA LIST" Subtitle="原生虚拟化列表；应用持有筛选、排序、分页和稳定选择。" TitleAutomationId="DataListGalleryTitle" />
-        <Button Grid.Row="1" x:Name="BackButton" Content="返回分页与数据加载" Click="OnBack" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Left" AutomationProperties.AutomationId="DataListGalleryBack" />
-        <controls:IndustrialDataList Grid.Row="2" ItemsSource="{x:Bind ViewModel.Rows, Mode=OneWay}" SelectedItem="{x:Bind ViewModel.SelectedRow, Mode=TwoWay}"
+    <controls:IndustrialPageLayout x:Name="GalleryWrap" AutomationProperties.AutomationId="DataListPageLayout" AutomationProperties.Name="{Binding Title,ElementName=PageHeader}">
+
+        <controls:IndustrialPageLayout.Header><controls:IndustrialSectionHeader x:Name="PageHeader" Title="数据列表" Code="DATA LIST" Subtitle="原生虚拟化列表；应用持有筛选、排序、分页和稳定选择。" TitleAutomationId="DataListGalleryTitle" /></controls:IndustrialPageLayout.Header>
+        <controls:IndustrialPageLayout.Toolbar><Button x:Name="BackButton" Content="返回分页与数据加载" Click="OnBack" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Left" AutomationProperties.AutomationId="DataListGalleryBack" /></controls:IndustrialPageLayout.Toolbar>
+        <controls:IndustrialDataList ItemsSource="{x:Bind ViewModel.Rows, Mode=OneWay}" SelectedItem="{x:Bind ViewModel.SelectedRow, Mode=TwoWay}"
             State="{x:Bind ToViewState(ViewModel.State), Mode=OneWay}" Description="{x:Bind ViewModel.Status, Mode=OneWay}" RetryCommand="{x:Bind ViewModel.RetryCommand}" AutomationProperties.AutomationId="DeviceDataList">
             <controls:IndustrialDataList.Header>
-                <StackPanel Spacing="8" Padding="10">
+                <StackPanel Spacing="12" Padding="{ThemeResource DfPanelPadding}">
                     <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <TextBox PlaceholderText="设备编号、名称或产线" Text="{x:Bind ViewModel.Filter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource DfTextBox}" AutomationProperties.AutomationId="DataListFilter" />
                         <Button Grid.Column="1" Content="查询 / 刷新" Command="{x:Bind ViewModel.ApplyCommand}" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="DataListApply" />
@@ -32,5 +32,5 @@
             </DataTemplate></controls:IndustrialDataList.ItemTemplate>
             <controls:IndustrialDataList.Footer><controls:IndustrialPagination PageIndex="{x:Bind ViewModel.PageIndex, Mode=OneWay}" PageCount="{x:Bind ViewModel.PageCount, Mode=OneWay}" IsBusy="{x:Bind ViewModel.IsBusy, Mode=OneWay}" RequestCommand="{x:Bind ViewModel.RequestCommand}" AutomationProperties.AutomationId="DataListPager" /></controls:IndustrialDataList.Footer>
         </controls:IndustrialDataList>
-    </Grid>
+    </controls:IndustrialPageLayout>
 </Page>

@@ -218,4 +218,5 @@
 <data name="ReAuthVerifying" xml:space="preserve"><value>Verifying reviewer</value></data>
 <data name="ReAuthWarning" xml:space="preserve"><value>A different authorized reviewer must confirm this operation.</value></data>
 <data name="ReAuthVerify" xml:space="preserve"><value>Verify</value></data>
+  <data name="PageLayoutName" xml:space="preserve"><value>Page content</value></data>
 </root>

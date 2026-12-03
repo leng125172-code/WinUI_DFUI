@@ -9,7 +9,7 @@ using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Logging;
 using Windows.ApplicationModel.DataTransfer;
 namespace WinUI.DFUI.Demo.Pages;
-public sealed partial class LogGalleryPage : Page, IWorkbenchPage, IDfuiNavigationAware
+public sealed partial class LogGalleryPage : Page, IDfuiNavigationAware
 {
     private readonly ILogger<LogGalleryPage> _logger;
     private readonly DispatcherQueueTimer _timer;
@@ -27,7 +27,6 @@ public sealed partial class LogGalleryPage : Page, IWorkbenchPage, IDfuiNavigati
         Unloaded += (_, _) => _timer.Stop();
         _logger.LogInformation("LOG-READY 日志查看已注册；后台生产者使用 ILogger。");
     }
-    public void SetViewportWidth(double width) => GalleryWrap.Padding = IWorkbenchPage.PaddingFor(width);
     public void OnNavigatedTo(DfuiNavigationContext context) { _navigation = context.Navigation; BackButton.IsEnabled = _navigation.CanGoBack; }
     public void OnNavigatedFrom(DfuiNavigationContext context) { _navigation = null; _timer.Stop(); }
     public IndustrialViewState ToState(bool hasRows) => hasRows ? IndustrialViewState.Content : IndustrialViewState.Empty;

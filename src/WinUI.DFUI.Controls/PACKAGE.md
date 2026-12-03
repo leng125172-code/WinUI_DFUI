@@ -360,3 +360,17 @@ Task execution IDs, retry-source captions and notification status labels use
 they remain readable small text on both standard surfaces and retain system
 WindowText ownership in high contrast. The shared decorative/disabled muted
 role is unchanged. No public API or execution/notification contract changes.
+
+### Page layout and feedback spacing
+
+`IndustrialPageLayout` is a templated page container with optional `Header`,
+`Toolbar`, and `Footer` slots around its finite-height `Content`. It exposes a
+localized main landmark and preserves inherited data bindings and native list
+virtualization. Compact gutters follow the allocated page width, including rail
+expansion, and can be customized with `Padding`, `CompactPadding`,
+`CompactBreakpoint`, and `SectionSpacing` or the shared layout resources.
+
+`IndustrialStateView.FeedbackPadding` insets loading/empty/error feedback without
+reducing the normal content viewport. Compound data views use the shared
+`DfPanelPadding`; standalone state cards keep their original outer inset.
+See the repository's `docs/PAGE_LAYOUT.md` for resource names and composition.

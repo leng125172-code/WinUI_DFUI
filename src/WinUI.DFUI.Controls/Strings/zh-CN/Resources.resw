@@ -218,4 +218,5 @@
 <data name="ReAuthVerifying" xml:space="preserve"><value>正在验证复核人</value></data>
 <data name="ReAuthWarning" xml:space="preserve"><value>此操作需要另一位有权限的人员复核。</value></data>
 <data name="ReAuthVerify" xml:space="preserve"><value>验证复核</value></data>
+  <data name="PageLayoutName" xml:space="preserve"><value>页面内容</value></data>
 </root>

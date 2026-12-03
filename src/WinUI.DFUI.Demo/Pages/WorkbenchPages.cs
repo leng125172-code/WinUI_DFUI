@@ -36,9 +36,14 @@ internal interface IWorkbenchPage
 {
     void SetViewportWidth(double width);
 
-    public static Thickness PaddingFor(double width) => width < 850
-        ? new Thickness(14, 18, 14, 18)
-        : new Thickness(28, 22, 28, 26);
+    public static Thickness PaddingFor(double width)
+    {
+        var resources = Application.Current.Resources;
+        double breakpoint = resources.TryGetValue("DfPageCompactBreakpoint", out var limit) && limit is double value ? value : 850;
+        bool compact = width < breakpoint;
+        return resources.TryGetValue(compact ? "DfPageCompactPadding" : "DfPagePadding", out var padding) && padding is Thickness inset
+            ? inset : compact ? new Thickness(14, 18, 14, 18) : new Thickness(28, 22, 28, 26);
+    }
 }
 
 internal static class WorkbenchFocus

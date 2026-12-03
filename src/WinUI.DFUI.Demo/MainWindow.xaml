@@ -201,7 +201,7 @@
                 </controls:IndustrialNavigationRail.ActionTile>
 
                 <controls:IndustrialNavigationRail.MainContent>
-                    <Frame x:Name="WorkspaceFrame" AutomationProperties.AutomationId="WorkspaceFrame" />
+                    <Frame x:Name="WorkspaceFrame" SizeChanged="OnWorkspaceSizeChanged" AutomationProperties.AutomationId="WorkspaceFrame" />
                 </controls:IndustrialNavigationRail.MainContent>
             </controls:IndustrialNavigationRail>
         </ContentControl>

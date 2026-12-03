@@ -12,6 +12,9 @@ public enum IndustrialViewState { Content, Empty, Busy, Error }
 /// <summary>Displays a consumer-owned loading state without starting work or changing its state binding.</summary>
 public class IndustrialStateView : ContentControl
 {
+    public static readonly DependencyProperty FeedbackPaddingProperty = DependencyProperty.Register(nameof(FeedbackPadding), typeof(Thickness), typeof(IndustrialStateView), new PropertyMetadata(default(Thickness)));
+    /// <summary>Inset for loading, empty and error feedback only. Content keeps its own full viewport.</summary>
+    public Thickness FeedbackPadding { get => (Thickness)GetValue(FeedbackPaddingProperty); set => SetValue(FeedbackPaddingProperty, value); }
     public static readonly DependencyProperty StateProperty = DependencyProperty.Register(nameof(State), typeof(IndustrialViewState), typeof(IndustrialStateView), new PropertyMetadata(IndustrialViewState.Empty, OnPresentationChanged));
     public static readonly DependencyProperty TitleProperty = DependencyProperty.Register(nameof(Title), typeof(string), typeof(IndustrialStateView), new PropertyMetadata("", OnPresentationChanged));
     public static readonly DependencyProperty DescriptionProperty = DependencyProperty.Register(nameof(Description), typeof(string), typeof(IndustrialStateView), new PropertyMetadata("", OnPresentationChanged));

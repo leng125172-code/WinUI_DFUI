@@ -411,3 +411,36 @@ static WinUI.DFUI.Controls.NativeTabNavigation.SetCloseCommand(Microsoft.UI.Xaml
 WinUI.DFUI.Controls.DfuiShortcuts
 static WinUI.DFUI.Controls.DfuiShortcuts.CreatePageScope(Microsoft.UI.Xaml.FrameworkElement! owner) -> WinUI.DFUI.Shortcuts.IDfuiShortcutScope!
 static WinUI.DFUI.Controls.DfuiShortcuts.FindWindowContext(Microsoft.UI.Xaml.FrameworkElement! element) -> WinUI.DFUI.Shortcuts.IDfuiShortcutWindow?
+WinUI.DFUI.Controls.IndustrialPageLayout
+WinUI.DFUI.Controls.IndustrialPageLayout.IndustrialPageLayout() -> void
+override WinUI.DFUI.Controls.IndustrialPageLayout.OnApplyTemplate() -> void
+static readonly WinUI.DFUI.Controls.IndustrialPageLayout.HeaderProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPageLayout.Header.get -> object?
+WinUI.DFUI.Controls.IndustrialPageLayout.Header.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialPageLayout.ToolbarProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPageLayout.Toolbar.get -> object?
+WinUI.DFUI.Controls.IndustrialPageLayout.Toolbar.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialPageLayout.FooterProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPageLayout.Footer.get -> object?
+WinUI.DFUI.Controls.IndustrialPageLayout.Footer.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialPageLayout.SectionSpacingProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPageLayout.SectionSpacing.get -> double
+WinUI.DFUI.Controls.IndustrialPageLayout.SectionSpacing.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialPageLayout.CompactPaddingProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPageLayout.CompactPadding.get -> Microsoft.UI.Xaml.Thickness
+WinUI.DFUI.Controls.IndustrialPageLayout.CompactPadding.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialPageLayout.CompactBreakpointProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPageLayout.CompactBreakpoint.get -> double
+WinUI.DFUI.Controls.IndustrialPageLayout.CompactBreakpoint.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialPageLayout.EffectivePaddingProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPageLayout.EffectivePadding.get -> Microsoft.UI.Xaml.Thickness
+static readonly WinUI.DFUI.Controls.IndustrialStateView.FeedbackPaddingProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStateView.FeedbackPadding.get -> Microsoft.UI.Xaml.Thickness
+WinUI.DFUI.Controls.IndustrialStateView.FeedbackPadding.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialPageLayout.HeaderVisibilityProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPageLayout.HeaderVisibility.get -> Microsoft.UI.Xaml.Visibility
+static readonly WinUI.DFUI.Controls.IndustrialPageLayout.ToolbarVisibilityProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPageLayout.ToolbarVisibility.get -> Microsoft.UI.Xaml.Visibility
+static readonly WinUI.DFUI.Controls.IndustrialPageLayout.FooterVisibilityProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPageLayout.FooterVisibility.get -> Microsoft.UI.Xaml.Visibility
+override WinUI.DFUI.Controls.IndustrialPageLayout.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!

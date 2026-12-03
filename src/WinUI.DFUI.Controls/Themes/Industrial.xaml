@@ -347,6 +347,14 @@
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 
+    <!-- Shared layout rhythm; page, component and feedback insets have separate owners. -->
+    <Thickness x:Key="DfPagePadding">28,22,28,26</Thickness>
+    <Thickness x:Key="DfPageCompactPadding">14,18,14,18</Thickness>
+    <Thickness x:Key="DfPanelPadding">16</Thickness>
+    <Thickness x:Key="DfStandaloneStatePadding">20</Thickness>
+    <x:Double x:Key="DfSectionSpacing">16</x:Double>
+    <x:Double x:Key="DfPageCompactBreakpoint">850</x:Double>
+
     <!-- Explicit navigation/command presets retain native templates and state palettes. -->
     <Style x:Key="DfTabView" TargetType="TabView">
         <Setter Property="VerticalAlignment" Value="Top" />

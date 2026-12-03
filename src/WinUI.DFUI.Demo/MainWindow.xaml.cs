@@ -221,7 +221,7 @@ public sealed partial class MainWindow : Window
     private void OnNavigationCompleted(object? sender, DfuiNavigationContext context)
     {
         if (_navigation.CurrentView is IWorkbenchPage page)
-            page.SetViewportWidth(Root.ActualWidth);
+            page.SetViewportWidth(WorkspaceFrame.ActualWidth);
         if (_navigation.CurrentView is SettingsPage settings)
         {
             if (_settingsPage is null)
@@ -306,6 +306,10 @@ public sealed partial class MainWindow : Window
     private void OnRootSizeChanged(object sender, SizeChangedEventArgs args)
     {
         WorkbenchTitleBar.Subtitle = args.NewSize.Width < 500 ? "" : "装配线 A";
+    }
+
+    private void OnWorkspaceSizeChanged(object sender, SizeChangedEventArgs args)
+    {
         if (_navigation?.CurrentView is IWorkbenchPage page)
             page.SetViewportWidth(args.NewSize.Width);
     }

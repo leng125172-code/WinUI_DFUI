@@ -19,13 +19,15 @@ public partial class App
         _lifecycle.InitializeResources(this);
         var root = new StackPanel { Width = 640, Spacing = 12 }; var title = new TextBlock { Text = "Data list checks running" }; root.Children.Add(title);
         var window = new Window { Title = "DFUI Data List Package Smoke", Content = new ScrollViewer { Content = root, Padding = new Thickness(20) } };
+        window.AppWindow.MoveAndResize(new Windows.Graphics.RectInt32(20, 10, 1100, 850));
         PrepareSystemAcceptance(window);
         _lifecycle.LaunchWindow(window, onWindowStarted: async (_, token) =>
         {
             try
             {
+                var pageChecks = await VerifyPageLayout(root, token);
                 var result = await VerifyDataList(root, token); title.Text = "DATA LIST PASSED";
-                WriteReport(report, new { Result = "PASS", Checks = result.Checks, InitialRealizedContainers = result.Realized, SourceItems = 10000,
+                WriteReport(report, new { Result = "PASS", Checks = result.Checks, PageLayoutChecks = pageChecks, InitialRealizedContainers = result.Realized, SourceItems = 10000,
                     RasterizationScale = root.XamlRoot.RasterizationScale, SystemHighContrast = new AccessibilitySettings().HighContrast });
             }
             catch (Exception error) { title.Text = "DATA LIST FAILED"; WriteReport(report, new { Result = "FAIL", Error = error.ToString() }); }
@@ -81,16 +83,21 @@ public partial class App
         checks.Add("native row activation forwards one consumer item");
         var selected = model.Selected; model.State = IndustrialViewState.Busy;
         await WaitForCondition(() => Part<ProgressRing>(control, "PART_BusyRing") is { IsActive: true }, token);
+        await Task.Delay(80, token); control.UpdateLayout();
+        AssertFeedbackGeometry("loading");
         Require(Equals(model.Selected, selected) && list.Items.Count == 10000, "Busy state modified rows or selection");
         checks.Add("busy state presents native progress without changing bound rows or selection");
         int retries = 0; control.RetryCommand = new RelayCommand(() => retries++); model.State = IndustrialViewState.Error;
         await WaitForCondition(() => Part<Button>(control, "PART_Retry") is { IsEnabled: true }, token);
+        control.UpdateLayout(); AssertFeedbackGeometry("error");
         ((IInvokeProvider)FrameworkElementAutomationPeer.CreatePeerForElement(Part<Button>(control, "PART_Retry")!).GetPattern(PatternInterface.Invoke)).Invoke();
         await WaitForCondition(() => retries == 1, token); Require(model.State == IndustrialViewState.Error, "Presenter committed its own success state");
         checks.Add("error retry invokes the consumer command once and leaves completion state application-owned");
         model.State = IndustrialViewState.Empty; await Task.Delay(80, token);
+        control.UpdateLayout(); AssertFeedbackGeometry("empty");
         Require(list.Items.Count == 10000 && control.GetBindingExpression(IndustrialDataList.ItemsSourceProperty) is not null, "Empty presentation removed source");
         checks.Add("empty presentation does not infer or replace the consumer source");
+        checks.Add("loading, error and empty feedback retain a rendered inset inside the compound list");
         model.State = IndustrialViewState.Content; model.Selected = model.Rows[2];
         var original = control.Template; var oldList = List();
         control.Template = (ControlTemplate)XamlReader.Load("""
@@ -122,11 +129,45 @@ public partial class App
         control.Width = 320; await Task.Delay(100, token); control.UpdateLayout();
         Require(List().ActualWidth <= 320 && List().ActualHeight > 0, "List exceeds logical viewport");
         checks.Add("default list retains a finite 320-DIP logical viewport");
+        control.Description = string.Join(" ", Enumerable.Repeat("设备数据正在加载，状态文字应保留边距并自动换行。", 3));
+        model.State = IndustrialViewState.Error; await Task.Delay(80, token); control.UpdateLayout();
+        AssertFeedbackGeometry("narrow long-description error");
+        var stateViewport = Part<IndustrialStateView>(control, "PART_State")!;
+        var description = Descendants(stateViewport).OfType<TextBlock>().Single(text => text.Text == control.Description);
+        var descriptionOrigin = description.TransformToVisual(stateViewport).TransformPoint(new Windows.Foundation.Point());
+        Require(descriptionOrigin.X >= 15.5 && descriptionOrigin.X + description.ActualWidth <= stateViewport.ActualWidth - 15.5,
+            "Long localized feedback escaped the narrow state viewport.");
+        checks.Add("long localized feedback wraps inside the 320-DIP viewport without touching its border");
+        model.State = IndustrialViewState.Content;
+        control.Padding = new Thickness(8); control.UpdateLayout();
+        var stateOrigin = stateViewport.TransformToVisual(control).TransformPoint(new Windows.Foundation.Point());
+        Require(Math.Abs(stateOrigin.X - 9) < 0.5, "The list ignored consumer Padding around its inner viewport.");
+        control.Padding = new Thickness(0);
+        checks.Add("consumer list padding is honored independently of feedback-only padding");
+        var standalone = new IndustrialStateView { State = IndustrialViewState.Empty, Width = 320, Height = 160 };
+        root.Children.Add(standalone);
+        await WaitForCondition(() => standalone.IsLoaded && Part<TextBlock>(standalone, "PART_Title") is not null, token);
+        standalone.UpdateLayout();
+        var standaloneTitle = Part<TextBlock>(standalone, "PART_Title")!;
+        var standaloneOrigin = standaloneTitle.TransformToVisual(standalone).TransformPoint(new Windows.Foundation.Point());
+        Require(Math.Abs(standaloneOrigin.X - 21) < 0.5, "Standalone feedback gained doubled default padding.");
+        root.Children.Remove(standalone);
+        checks.Add("standalone feedback retains its original single inset");
         root.Children.Remove(control); await WaitForCondition(() => !control.IsLoaded, token); await Task.Delay(100, token);
         root.Children.Add(control); await WaitForCondition(() => control.IsLoaded && List()?.ContainerFromIndex(0) is ListViewItem, token);
         InvokeRow(List()); await WaitForCondition(() => calls == 3, token);
         checks.Add("unload and reload restore one row-event subscription");
         return (checks.ToArray(), realized);
+
+        void AssertFeedbackGeometry(string phase)
+        {
+            var state = Part<IndustrialStateView>(control, "PART_State")!;
+            var title = Part<TextBlock>(state, "PART_Title")!;
+            var position = title.TransformToVisual(state).TransformPoint(new Windows.Foundation.Point());
+            Require(position.X >= 15.5 && position.Y >= 15.5
+                && position.X + title.ActualWidth <= state.ActualWidth - 15.5,
+                $"{phase} feedback touches the state viewport: left={position.X}, top={position.Y}, right={state.ActualWidth - position.X - title.ActualWidth}");
+        }
     }
     [Microsoft.UI.Xaml.Data.Bindable]
     public sealed class DataListModel : ObservableObject

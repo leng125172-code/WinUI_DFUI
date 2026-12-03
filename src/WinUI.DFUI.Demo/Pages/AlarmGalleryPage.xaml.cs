@@ -9,7 +9,7 @@ using WinUI.DFUI.Demo.Alarms;
 using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Security;
 namespace WinUI.DFUI.Demo.Pages;
-public sealed partial class AlarmGalleryPage : Page, IWorkbenchPage, IDfuiNavigationAware
+public sealed partial class AlarmGalleryPage : Page, IDfuiNavigationAware
 {
     private readonly IDfuiAlarmService _alarms;
     private readonly IDfuiAuthService _auth;
@@ -29,7 +29,6 @@ public sealed partial class AlarmGalleryPage : Page, IWorkbenchPage, IDfuiNaviga
         Loaded += (_, _) => { ViewModel.Refresh(); _timer.Start(); };
         Unloaded += (_, _) => _timer.Stop();
     }
-    public void SetViewportWidth(double width) => GalleryWrap.Padding = IWorkbenchPage.PaddingFor(width);
     public void OnNavigatedTo(DfuiNavigationContext context) { _navigation = context.Navigation; BackButton.IsEnabled = _navigation.CanGoBack; }
     public void OnNavigatedFrom(DfuiNavigationContext context) { _navigation = null; _timer.Stop(); }
     public IndustrialViewState ToState(bool hasRows) => hasRows ? IndustrialViewState.Content : IndustrialViewState.Empty;

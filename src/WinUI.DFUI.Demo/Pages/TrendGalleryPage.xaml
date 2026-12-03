@@ -1,8 +1,8 @@
 <Page x:Class="WinUI.DFUI.Demo.Pages.TrendGalleryPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="using:WinUI.DFUI.Controls">
-    <Grid x:Name="GalleryWrap" Padding="28,22,28,26" RowSpacing="10"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-        <controls:IndustrialSectionHeader Title="趋势视图" Code="TRENDS" Subtitle="时间窗口、显式缺口与极值保留；原始采样和绘制点数分别呈现。" TitleAutomationId="TrendGalleryTitle"/>
-        <Grid Grid.Row="1"><Button x:Name="BackButton" Content="返回告警" Click="OnBack" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Left" AutomationProperties.AutomationId="TrendGalleryBack"/><Button Content="设备参数" Click="OnParameters" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Right" AutomationProperties.AutomationId="ParameterGalleryOpen"/></Grid>
-        <controls:IndustrialTrendView Grid.Row="2" Snapshot="{x:Bind ViewModel.Snapshot,Mode=OneWay}" SelectedPoint="{x:Bind ViewModel.Selected,Mode=TwoWay}" MaximumPlotPoints="{x:Bind ViewModel.MaximumPlotPoints,Mode=OneWay}" State="{x:Bind ToState(ViewModel.HasSamples),Mode=OneWay}" AutomationProperties.AutomationId="ProcessTrend" AutomationProperties.Name="设备趋势">
+    <controls:IndustrialPageLayout x:Name="GalleryWrap" AutomationProperties.AutomationId="TrendPageLayout" AutomationProperties.Name="{Binding Title,ElementName=PageHeader}">
+        <controls:IndustrialPageLayout.Header><controls:IndustrialSectionHeader x:Name="PageHeader" Title="趋势视图" Code="TRENDS" Subtitle="时间窗口、显式缺口与极值保留；原始采样和绘制点数分别呈现。" TitleAutomationId="TrendGalleryTitle"/></controls:IndustrialPageLayout.Header>
+        <controls:IndustrialPageLayout.Toolbar><Grid><Button x:Name="BackButton" Content="返回告警" Click="OnBack" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Left" AutomationProperties.AutomationId="TrendGalleryBack"/><Button Content="设备参数" Click="OnParameters" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Right" AutomationProperties.AutomationId="ParameterGalleryOpen"/></Grid></controls:IndustrialPageLayout.Toolbar>
+        <controls:IndustrialTrendView Snapshot="{x:Bind ViewModel.Snapshot,Mode=OneWay}" SelectedPoint="{x:Bind ViewModel.Selected,Mode=TwoWay}" MaximumPlotPoints="{x:Bind ViewModel.MaximumPlotPoints,Mode=OneWay}" State="{x:Bind ToState(ViewModel.HasSamples),Mode=OneWay}" AutomationProperties.AutomationId="ProcessTrend" AutomationProperties.Name="设备趋势">
             <controls:IndustrialTrendView.Header><StackPanel Padding="10" Spacing="6">
                 <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                     <ComboBox SelectedIndex="{x:Bind ViewModel.SeriesSelection,Mode=TwoWay}" Style="{StaticResource DfComboBox}" AutomationProperties.AutomationId="TrendSeries"><ComboBoxItem Content="演示波形"/><ComboBoxItem Content="实时节拍"/><ComboBoxItem Content="实时气压"/></ComboBox>
@@ -14,5 +14,5 @@
             </StackPanel></controls:IndustrialTrendView.Header>
             <controls:IndustrialTrendView.Footer><TextBlock Margin="10,0,10,8" Text="{x:Bind ViewModel.Status,Mode=OneWay}" Style="{StaticResource DfBody}" TextWrapping="Wrap" AutomationProperties.AutomationId="TrendStatus"/></controls:IndustrialTrendView.Footer>
         </controls:IndustrialTrendView>
-    </Grid>
+    </controls:IndustrialPageLayout>
 </Page>

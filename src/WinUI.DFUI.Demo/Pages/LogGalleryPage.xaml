@@ -1,8 +1,8 @@
 <Page x:Class="WinUI.DFUI.Demo.Pages.LogGalleryPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="using:WinUI.DFUI.Controls">
-    <Grid x:Name="GalleryWrap" Padding="28,22,28,26" RowSpacing="10"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-        <controls:IndustrialSectionHeader Title="日志查看" Code="LOGS" Subtitle="复用 ILogger；有界快照、暂停显示与显式详情复制。" TitleAutomationId="LogGalleryTitle"/>
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8"><Button x:Name="BackButton" Content="返回表格" Click="OnBack" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Left" AutomationProperties.AutomationId="LogGalleryBack"/><Button Content="告警处理" Click="OnAlarms" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="AlarmGalleryOpen"/></StackPanel>
-        <controls:IndustrialLogView Grid.Row="2" ItemsSource="{x:Bind ViewModel.Rows, Mode=OneWay}" SelectedItem="{x:Bind ViewModel.Selected, Mode=TwoWay}" CopyCommand="{x:Bind CopyCommand}" State="{x:Bind ToState(ViewModel.HasRows), Mode=OneWay}" AutomationProperties.Name="诊断日志" AutomationProperties.AutomationId="DiagnosticLogs">
+    <controls:IndustrialPageLayout x:Name="GalleryWrap" AutomationProperties.AutomationId="LogPageLayout" AutomationProperties.Name="{Binding Title,ElementName=PageHeader}">
+        <controls:IndustrialPageLayout.Header><controls:IndustrialSectionHeader x:Name="PageHeader" Title="日志查看" Code="LOGS" Subtitle="复用 ILogger；有界快照、暂停显示与显式详情复制。" TitleAutomationId="LogGalleryTitle"/></controls:IndustrialPageLayout.Header>
+        <controls:IndustrialPageLayout.Toolbar><StackPanel Orientation="Horizontal" Spacing="8"><Button x:Name="BackButton" Content="返回表格" Click="OnBack" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Left" AutomationProperties.AutomationId="LogGalleryBack"/><Button Content="告警处理" Click="OnAlarms" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="AlarmGalleryOpen"/></StackPanel></controls:IndustrialPageLayout.Toolbar>
+        <controls:IndustrialLogView ItemsSource="{x:Bind ViewModel.Rows, Mode=OneWay}" SelectedItem="{x:Bind ViewModel.Selected, Mode=TwoWay}" CopyCommand="{x:Bind CopyCommand}" State="{x:Bind ToState(ViewModel.HasRows), Mode=OneWay}" AutomationProperties.Name="诊断日志" AutomationProperties.AutomationId="DiagnosticLogs">
             <controls:IndustrialLogView.Header><StackPanel Padding="10" Spacing="6">
                 <TextBox Text="{x:Bind ViewModel.Filter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="筛选消息、来源或异常详情" Style="{StaticResource DfTextBox}" AutomationProperties.AutomationId="LogFilter"/>
                 <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -14,5 +14,5 @@
             </StackPanel></controls:IndustrialLogView.Header>
             <controls:IndustrialLogView.Footer><TextBlock Margin="10,0,10,8" Text="{x:Bind ViewModel.Status, Mode=OneWay}" TextWrapping="Wrap" Style="{StaticResource DfBody}" AutomationProperties.AutomationId="LogStatus"/></controls:IndustrialLogView.Footer>
         </controls:IndustrialLogView>
-    </Grid>
+    </controls:IndustrialPageLayout>
 </Page>
