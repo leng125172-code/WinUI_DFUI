@@ -4,7 +4,7 @@
 固定基线：`feature/capability-expansion` / `2.0.0-preview.81` / `a7e3ced`。
 基线控件及其验收保持有效，本轮不重做数据表格、告警列表、趋势、参数编辑等已有控件。
 
-## 当前批次：阶段 A / A2.1 告警横幅
+## 当前批次：阶段 A / A2.2 防误触确认
 
 源版本 `2.0.0-preview.82` 为开发候选，尚未发布；阶段 A 尚未完成。
 
@@ -27,7 +27,8 @@
 - A1.3：窗口位置部分已接入按 Key 保存/启动恢复、显示器工作区校验、最大化/最小化正常矩形保留及关闭排空。源 `3b65b4b` Windows 最终构建 0 警告/0 错误、316/316 单测，真实开发包窗口检查 6/6、NuGet Demo 的实际 UIA 移动/缩放、关窗重开及跨进程恢复 6 项主检查通过；267 项源文件及五包 SHA512/运行库哈希已核对。最终源双架构 CI 46894282977 已全绿，Windows x64 / 原生 ARM64 各 316/316；后续同源 CI 46908061199 包的 Win11 x64 原生位置 6/6、Demo 6/6 和正常退出后实际配置读回也已通过。窗口/页面快捷键已实现冲突、范围注销、模态暂停及停机保护；产品源 `65f1ded` 双架构 CI 46908061199 各 342/342、0 失败/0 跳过。同次 CI 包 Win11 x64 六组真实键盘检查、现有 Demo 五项主检查均通过，包 SHA512/运行库/字体与驱动来源已核对；新增 Demo/消费者源码集成 `7ee7101` 的完整 CI 46914058079 也已通过，x64/原生 ARM64 各 342/342。见 [`SHORTCUT_SERVICE.md`](SHORTCUT_SERVICE.md) 与 [`COMMERCIAL_SHORTCUTS_ACCEPTANCE.md`](COMMERCIAL_SHORTCUTS_ACCEPTANCE.md)。物理多屏、高对比度和 DPI 完整矩阵仍待阶段 A 专项；本项未整体完成。详见 [`WINDOW_PLACEMENT.md`](WINDOW_PLACEMENT.md)。
 - A1.4：已实现后台诊断 ZIP、默认配置/日志隐私投影、SQLite/SQLCipher 摘要来源、显式部分可用状态、有界日志及原子发布；设置页复用窗口 FIFO、保存选择器和取消遮罩。新增 `SaveFilePath` 模式仅选择目标，不先创建空文件。产品源 `3451603` Windows 构建 0 警告/0 错误，本地及 CI x64/原生 ARM64 各 357/357 通过；真实包服务 10 项、原生保存/覆盖后取消及恢复流程、普通 Demo 亮/深导出与 9 项主检查均正常退出。见 [`DIAGNOSTICS_BUNDLES.md`](DIAGNOSTICS_BUNDLES.md) 和 [`COMMERCIAL_DIAGNOSTICS_ACCEPTANCE.md`](COMMERCIAL_DIAGNOSTICS_ACCEPTANCE.md)。阶段 A 全量主题/DPI 专项仍待完成。
 - A2.1：告警横幅功能已交付，复用告警服务与发生记录 ID，提供实时级别/数量、循环切换、应用确认/消音命令与跨页展示。最终集成源 `c1f2ada` 双架构 CI 47037645229 各 367/367；真实包 13 项、实际键盘与普通 Demo 7 项通过，宽/窄留白复用同一页面尺度。见 [`ALARM_BANNER.md`](ALARM_BANNER.md) 与 [`COMMERCIAL_ALARM_BANNER_ACCEPTANCE.md`](COMMERCIAL_ALARM_BANNER_ACCEPTANCE.md)。本批实际比例 100%、高对比度关闭，全量专项仍待完成。
-- A2 剩余：依序补防误触确认、数字键盘、仪表、IO 灯矩阵、步骤条、固定标签与双栏工作区。
+- A2.2：防误触确认已交付，模板化长按/右滑、键盘/辅助激活、取消/失效版本及真实手柄位移已完成。产品源 `a1116d1`，CI 47049046446 x64/原生 ARM64 各 387/387，0 警告/0 错误；真实包 13 项与实际键鼠、普通 Demo 6 项通过。见 [`CONFIRM_ACTION.md`](CONFIRM_ACTION.md) 和 [`COMMERCIAL_CONFIRM_ACTION_ACCEPTANCE.md`](COMMERCIAL_CONFIRM_ACTION_ACCEPTANCE.md)。本批实际比例 100%、高对比度关闭，阶段 A 全量专项仍待完成。
+- A2 剩余：依序补数字键盘、仪表、IO 灯矩阵、步骤条、固定标签与双栏工作区。
 - 阶段门禁：全部 Demo 集成；单测、真实 NuGet 消费、x64 + 原生 ARM64 CI；Win11 x64 交互及浅/深/高对比度/DPI 截图。
 
 ## 阶段 B（阶段 A 完成后执行）
@@ -44,7 +45,7 @@
 ## 供用户体验的虚拟机 Demo
 
 Win11 桌面保留 `WinUI DFUI Demo` 快捷方式，固定启动入口为 `C:\Users\user\Apps\WinUI-DFUI\StartDemo.cmd`。
-当前入口为普通体验版 `2.0.0-preview.82-c1f2ada-desktop`，保留统一页面与表格、故障诊断 ZIP，并新增跨页面告警横幅。最终源双架构 CI 47037645229 各 367/367，真实包 13 项、普通 Demo 7 项通过。342 文件逐一核对，桌面启动命令连续 10 次登录页采样与正常退出通过；旧版本保留，执行策略未修改。详见 [`COMMERCIAL_ALARM_BANNER_ACCEPTANCE.md`](COMMERCIAL_ALARM_BANNER_ACCEPTANCE.md)。它不是 `2.0.0` 正式版。
+当前入口为普通体验版 `2.0.0-preview.82-a1116d1-desktop`，保留表格、统一布局、诊断 ZIP 与跨页告警横幅，并新增“反馈与状态 → 防误触确认示例”。最终源双架构 CI 47049046446 各 387/387，真实包 13 项及键鼠、普通 Demo 6 项通过。343 文件逐一核对，桌面启动命令连续 10 次登录页采样与正常退出通过；旧版本保留，执行策略未修改。详见 [`COMMERCIAL_CONFIRM_ACTION_ACCEPTANCE.md`](COMMERCIAL_CONFIRM_ACTION_ACCEPTANCE.md)。它不是 `2.0.0` 正式版。
 清理临时验收目录时保留此入口和版本目录；后续候选使用独立版本目录更新，不覆盖用户正在运行的程序。
 
 ## 设置页与 SQL 响应修正
