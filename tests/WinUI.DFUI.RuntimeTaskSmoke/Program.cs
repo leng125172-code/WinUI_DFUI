@@ -19,7 +19,11 @@ builder.Logging.ClearProviders();
 builder.Services.AddSingleton<Probe>();
 builder.Services.AddScoped<Lease>();
 builder.Services.AddDfuiTask<ExportTask>("export").AddDfuiTask<ExportTask>("export");
-builder.Services.AddDfuiNotifications().AddDfuiNotifications();
+builder.Services.AddDfuiNotifications(options =>
+{
+    options.MaxVisible = 16; options.QueueCapacity = 48; options.HistoryCapacity = 32;
+    options.ExpiryScanInterval = TimeSpan.FromMilliseconds(5);
+}).AddDfuiNotifications();
 using var host = builder.Build();
 var tasks = host.Services.GetRequiredService<IDfuiTaskService>();
 var probe = host.Services.GetRequiredService<Probe>();
@@ -53,6 +57,7 @@ using (var notificationWindow = notificationService.AttachWindow("package-window
     if (notificationService.Show(new() { Title = "closed window" }, "package-window").Status != DfuiNotificationStatus.WindowUnavailable)
         throw new InvalidOperationException("The packaged notification forwarded a closed window's message.");
 }
+await NotificationSoakChecks.RunAsync(notificationService, dispatcher);
 await host.StopAsync();
 await controller.ShutdownQueueAsync();
 if (succeeded.State != DfuiTaskState.Succeeded || succeeded.RetryOfExecutionId != first.ExecutionId ||

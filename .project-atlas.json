@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "控件实验室已完成同源CI #266（x64/native ARM64各534/534）、真实CI包普通Demo复验及桌面入口交付；继续500次导航、10,000通知和SQLite长稳基准，再执行B2/2.0.0/main。",
+  "nextStep": "长稳通知候选已通过Windows x64全量536/536和真实NuGet的10,240条过期清理；继续500次真实导航回收、SQLite资源基准，再统一双架构CI/桌面验收与B2/2.0.0/main。",
   "repositoryVisibility": "public"
 }

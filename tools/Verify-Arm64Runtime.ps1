@@ -65,7 +65,8 @@ $taskProcess = Start-Process -FilePath $runtimeTasks -ArgumentList '--require-na
     -RedirectStandardOutput $taskLog -RedirectStandardError $taskError
 if ($taskProcess.ExitCode -ne 0 -or
     [IO.File]::ReadAllLines($taskLog) -cnotcontains 'DFUI runtime OS=Arm64 Process=Arm64 RID=win-arm64' -or
-    !([IO.File]::ReadAllLines($taskLog) -clike 'PASS runtime task package:*')) {
+    !([IO.File]::ReadAllLines($taskLog) -clike 'PASS runtime task package:*') -or
+    !([IO.File]::ReadAllLines($taskLog) -clike 'PASS notification soak package: accepted=10240;*retainedPayloads=0')) {
     throw "The native runtime task package consumer failed. $(Get-Content $taskError -Raw)"
 }
 Get-Content -LiteralPath $taskLog

@@ -301,7 +301,7 @@ internal sealed class DfuiNotificationService : IDfuiNotificationService, IDispo
 
     private async Task ExpireAsync()
     {
-        using var timer = new PeriodicTimer(_options.ExpiryScanInterval);
+        using var timer = new PeriodicTimer(_options.ExpiryScanInterval, _time);
         try
         {
             while (await timer.WaitForNextTickAsync(_stopping.Token).ConfigureAwait(false))
