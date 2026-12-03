@@ -46,7 +46,7 @@ public class IndustrialConfirmAction : Control
     private int _generation;
     private double _startX, _travel;
     private bool _attached, _completed, _cancelled;
-    private bool _updating;
+    private bool _updating, _presentationDirty;
 
     public IndustrialConfirmAction()
     {
@@ -282,10 +282,15 @@ public class IndustrialConfirmAction : Control
     }
     private void UpdatePresentation()
     {
-        if (_updating) return;
+        if (_updating) { _presentationDirty = true; return; }
         _updating = true;
         try
         {
+            // A binding callback may cancel while presentation DPs are being published.
+            // Reconcile once more without recursively calling application CanExecute forever.
+            for (int pass = 0; pass < 2; pass++)
+            {
+            _presentationDirty = false;
             bool available = Available(); string old = StatusText;
             string state = !available ? "Unavailable" : _completed ? "Completed" : _gesture.IsReady ? "Ready" : _gesture.Input != ConfirmationInput.None ? "Confirming" : _cancelled ? "Cancelled" : "Idle";
             SetValue(ProgressProperty, _gesture.Progress); SetValue(IsConfirmingProperty, _gesture.Input != ConfirmationInput.None); SetValue(IsAvailableProperty, available);
@@ -296,6 +301,8 @@ public class IndustrialConfirmAction : Control
             _cancel?.NotifyCanExecuteChanged();
             if (old != StatusText && _attached && FrameworkElementAutomationPeer.FromElement(this) is { } peer)
             { peer.RaisePropertyChangedEvent(AutomationElementIdentifiers.ItemStatusProperty, old, StatusText); if (AutomationProperties.GetLiveSetting(this) != AutomationLiveSetting.Off) peer.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged); }
+            if (!_presentationDirty) break;
+            }
         }
         finally { _updating = false; }
     }

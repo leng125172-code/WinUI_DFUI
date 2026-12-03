@@ -48,7 +48,7 @@ public partial class App
         invoke.Invoke(); command.Allowed = false; await Task.Run(command.Raise, token); await WaitForCondition(() => !action.IsConfirming && !action.IsAvailable, token);
         command.Allowed = true; await Task.Run(command.Raise, token); await WaitForCondition(() => action.IsAvailable, token);
         Mark("worker-originated command availability cancels on the owning dispatcher");
-        invoke.Invoke(); action.IsEnabled = false; Require(!action.IsConfirming && !action.IsAvailable, "Disabled confirmation remained armed"); action.IsEnabled = true;
+        invoke.Invoke(); action.IsEnabled = false; await WaitForCondition(() => !action.IsConfirming && !action.IsAvailable, token, () => $"Disabled confirmation state: enabled={action.IsEnabled}, active={action.IsConfirming}, available={action.IsAvailable}"); action.IsEnabled = true; await WaitForCondition(() => action.IsAvailable, token);
         action.HoldDuration = TimeSpan.Zero; Require(!action.IsAvailable, "Invalid duration admitted an immediate operation"); action.HoldDuration = TimeSpan.FromMilliseconds(600);
         Mark("disable and invalid durations fail closed");
         var guarded = new ConfirmSmokeCommand(); action.Command = guarded;
