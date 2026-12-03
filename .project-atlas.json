@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "阶段A已验收：2dd95e9 CI47179247838双架构各523/523，静态与动态HC/DPI、缓存/新建页、普通Demo交付通过。按顺序进入阶段B：dotnet new模板、集中控件实验室、长稳基准、主题恢复接口，再完成PublicAPI/2.0.0/main。",
+  "nextStep": "B1模板候选1d90fb1已完成Win11真实包与桌面12项、本地528单测；最终CI47188618250和PDB/证据封存复核后确认模板交付。随后补控件实验室与长稳基准，再执行B2/PublicAPI/2.0.0/main。",
   "repositoryVisibility": "public"
 }
