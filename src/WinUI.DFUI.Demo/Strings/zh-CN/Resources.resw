@@ -139,4 +139,28 @@
   <data name="WorkspaceLoading" xml:space="preserve"><value>正在恢复工作区布局…</value></data>
   <data name="WorkspacePersistenceReady" xml:space="preserve"><value>布局自动保存已就绪，关闭窗口将等待已接受的修改写入完成。</value></data>
   <data name="WorkspacePersistenceError" xml:space="preserve"><value>已保留无法恢复的原布局。本次会话可继续浏览，修改不会覆盖原保存内容。</value></data>
+  <data name="LabTopicShell" xml:space="preserve"><value>页面布局与指标</value></data>
+  <data name="LabTopicRail" xml:space="preserve"><value>导航侧栏</value></data>
+  <data name="LabTopicCarousel" xml:space="preserve"><value>功能轮播</value></data>
+  <data name="LabTopicStartup" xml:space="preserve"><value>启动进度</value></data>
+  <data name="LabTopicLogin" xml:space="preserve"><value>登录视图</value></data>
+  <data name="LabTopicWorkspace" xml:space="preserve"><value>双栏工作区</value></data>
+  <data name="LabTopicTasks" xml:space="preserve"><value>运行期任务</value></data>
+  <data name="LabTopicNotifications" xml:space="preserve"><value>窗口通知</value></data>
+  <data name="LabTopicList" xml:space="preserve"><value>数据列表</value></data>
+  <data name="LabTopicTable" xml:space="preserve"><value>数据表格与列</value></data>
+  <data name="LabTopicPagination" xml:space="preserve"><value>分页</value></data>
+  <data name="LabTopicTree" xml:space="preserve"><value>树与详情</value></data>
+  <data name="LabTopicForm" xml:space="preserve"><value>表单与校验</value></data>
+  <data name="LabTopicParameters" xml:space="preserve"><value>参数编辑</value></data>
+  <data name="LabTopicTrend" xml:space="preserve"><value>趋势图</value></data>
+  <data name="LabTopicAlarms" xml:space="preserve"><value>告警列表</value></data>
+  <data name="LabTopicAlarmBanner" xml:space="preserve"><value>告警横幅</value></data>
+  <data name="LabTopicLogs" xml:space="preserve"><value>日志查看</value></data>
+  <data name="LabTopicState" xml:space="preserve"><value>内容状态</value></data>
+  <data name="LabTopicConfirm" xml:space="preserve"><value>防误触确认</value></data>
+  <data name="LabTopicNumPad" xml:space="preserve"><value>数字键盘</value></data>
+  <data name="LabTopicGauge" xml:space="preserve"><value>环形与液位仪表</value></data>
+  <data name="LabTopicLeds" xml:space="preserve"><value>IO 状态灯矩阵</value></data>
+  <data name="LabTopicSteps" xml:space="preserve"><value>工艺步骤</value></data>
 </root>

@@ -139,4 +139,28 @@
   <data name="WorkspaceLoading" xml:space="preserve"><value>Restoring workspace layout…</value></data>
   <data name="WorkspacePersistenceReady" xml:space="preserve"><value>Layout saving is ready. Closing the window waits for accepted changes to finish.</value></data>
   <data name="WorkspacePersistenceError" xml:space="preserve"><value>The saved layout could not be restored and was preserved. This session can be explored without replacing that layout.</value></data>
+  <data name="LabTopicShell" xml:space="preserve"><value>Page layout and metrics</value></data>
+  <data name="LabTopicRail" xml:space="preserve"><value>Navigation rail</value></data>
+  <data name="LabTopicCarousel" xml:space="preserve"><value>Feature carousel</value></data>
+  <data name="LabTopicStartup" xml:space="preserve"><value>Startup progress</value></data>
+  <data name="LabTopicLogin" xml:space="preserve"><value>Login view</value></data>
+  <data name="LabTopicWorkspace" xml:space="preserve"><value>Workspace tabs</value></data>
+  <data name="LabTopicTasks" xml:space="preserve"><value>Runtime tasks</value></data>
+  <data name="LabTopicNotifications" xml:space="preserve"><value>Window notifications</value></data>
+  <data name="LabTopicList" xml:space="preserve"><value>Data list</value></data>
+  <data name="LabTopicTable" xml:space="preserve"><value>Data table and columns</value></data>
+  <data name="LabTopicPagination" xml:space="preserve"><value>Pagination</value></data>
+  <data name="LabTopicTree" xml:space="preserve"><value>Tree and details</value></data>
+  <data name="LabTopicForm" xml:space="preserve"><value>Form and validation</value></data>
+  <data name="LabTopicParameters" xml:space="preserve"><value>Parameter editor</value></data>
+  <data name="LabTopicTrend" xml:space="preserve"><value>Trend chart</value></data>
+  <data name="LabTopicAlarms" xml:space="preserve"><value>Alarm list</value></data>
+  <data name="LabTopicAlarmBanner" xml:space="preserve"><value>Alarm banner</value></data>
+  <data name="LabTopicLogs" xml:space="preserve"><value>Log view</value></data>
+  <data name="LabTopicState" xml:space="preserve"><value>Content states</value></data>
+  <data name="LabTopicConfirm" xml:space="preserve"><value>Safe confirmation</value></data>
+  <data name="LabTopicNumPad" xml:space="preserve"><value>Numeric keypad</value></data>
+  <data name="LabTopicGauge" xml:space="preserve"><value>Radial and level gauges</value></data>
+  <data name="LabTopicLeds" xml:space="preserve"><value>IO status matrix</value></data>
+  <data name="LabTopicSteps" xml:space="preserve"><value>Process steps</value></data>
 </root>

@@ -12,6 +12,10 @@
     <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../src/WinUI.DFUI.Demo/ControlLab/ControlLabCatalog.cs" Link="LabFixtures/ControlLabCatalog.cs" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Controls/Controls/*.cs" LogicalName="Dfui.LabSource.%(Filename).cs" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/Strings/en-US/Resources.resw" LogicalName="Dfui.LabLabels.en-US.resw" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/Strings/zh-CN/Resources.resw" LogicalName="Dfui.LabLabels.zh-CN.resw" />
     <Compile Include="../../src/WinUI.DFUI.Templates/templates/dfui-app/SampleTask.cs" Link="TemplateFixtures/SampleTask.cs" />
     <Compile Include="../../src/WinUI.DFUI.Templates/templates/dfui-app/SampleAuthenticator.cs" Link="TemplateFixtures/SampleAuthenticator.cs" />
     <Compile Include="../../src/WinUI.DFUI.Templates/templates/dfui-app/AppText.cs" Link="TemplateFixtures/AppText.cs" />
