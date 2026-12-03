@@ -289,4 +289,23 @@
 <data name="LedSymbolPulse" xml:space="preserve"><value>~</value></data>
 <data name="LedPointName" xml:space="preserve"><value>{0} · {1}</value></data>
 <data name="LedPointLabelName" xml:space="preserve"><value>{0} · {1} · {2}</value></data>
+<data name="StepIndicatorName" xml:space="preserve"><value>Process steps</value></data>
+<data name="StepNoStep" xml:space="preserve"><value>No step</value></data>
+<data name="StepNoOrdinal" xml:space="preserve"><value>—</value></data>
+<data name="StepStateWaiting" xml:space="preserve"><value>Waiting</value></data>
+<data name="StepStateRunning" xml:space="preserve"><value>Running</value></data>
+<data name="StepStateCompleted" xml:space="preserve"><value>Completed</value></data>
+<data name="StepStateFault" xml:space="preserve"><value>Fault</value></data>
+<data name="StepSymbolWaiting" xml:space="preserve"><value>○</value></data>
+<data name="StepSymbolRunning" xml:space="preserve"><value>▶</value></data>
+<data name="StepSymbolCompleted" xml:space="preserve"><value>✓</value></data>
+<data name="StepSymbolFault" xml:space="preserve"><value>!</value></data>
+<data name="StepAccessibleOrdinal" xml:space="preserve"><value>Step {4} of {5} · {0} · {1} · {2} · {3}</value></data>
+<data name="StepAccessible" xml:space="preserve"><value>{0} · {1} · {2} · {3}</value></data>
+<data name="StepNextHorizontal" xml:space="preserve"><value>→</value></data>
+<data name="StepNextBackward" xml:space="preserve"><value>←</value></data>
+<data name="StepNextVertical" xml:space="preserve"><value>↓</value></data>
+<data name="StepSummary" xml:space="preserve"><value>{0} steps · {1} waiting · {2} running · {3} completed · {4} fault</value></data>
+<data name="StepEmptyDescription" xml:space="preserve"><value>No process steps configured.</value></data>
+<data name="StepInvalidDescription" xml:space="preserve"><value>Invalid steps. Use an indexed collection of at most {0} unique step IDs, updated on the UI thread.</value></data>
 </root>

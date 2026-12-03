@@ -31,6 +31,7 @@ internal static class WorkbenchRoutes
     public const string NumPad = nameof(NumPad);
     public const string Hmi = nameof(Hmi);
     public const string LedMatrix = nameof(LedMatrix);
+    public const string Steps = nameof(Steps);
     public const string Tree = nameof(Tree);
 
     public static readonly DfuiNavigationOptions TopLevel = new(ResetHistory: true);

@@ -668,3 +668,82 @@ static readonly WinUI.DFUI.Controls.IndustrialLedCell.SymbolTextProperty -> Micr
 WinUI.DFUI.Controls.IndustrialLedCell.SymbolText.get -> string!
 static readonly WinUI.DFUI.Controls.IndustrialLedCell.AccessibleTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
 WinUI.DFUI.Controls.IndustrialLedCell.AccessibleText.get -> string!
+WinUI.DFUI.Controls.IndustrialStepState
+WinUI.DFUI.Controls.IndustrialStepState.Waiting = 0 -> WinUI.DFUI.Controls.IndustrialStepState
+WinUI.DFUI.Controls.IndustrialStepState.Running = 1 -> WinUI.DFUI.Controls.IndustrialStepState
+WinUI.DFUI.Controls.IndustrialStepState.Completed = 2 -> WinUI.DFUI.Controls.IndustrialStepState
+WinUI.DFUI.Controls.IndustrialStepState.Fault = 3 -> WinUI.DFUI.Controls.IndustrialStepState
+WinUI.DFUI.Controls.IndustrialProcessStep
+WinUI.DFUI.Controls.IndustrialProcessStep.IndustrialProcessStep(string! id, string! label, WinUI.DFUI.Controls.IndustrialStepState state = WinUI.DFUI.Controls.IndustrialStepState.Waiting, string! description = "") -> void
+WinUI.DFUI.Controls.IndustrialProcessStep.Id.get -> string!
+WinUI.DFUI.Controls.IndustrialProcessStep.Label.get -> string!
+WinUI.DFUI.Controls.IndustrialProcessStep.Description.get -> string!
+WinUI.DFUI.Controls.IndustrialProcessStep.State.get -> WinUI.DFUI.Controls.IndustrialStepState
+WinUI.DFUI.Controls.IndustrialProcessStep.WithState(WinUI.DFUI.Controls.IndustrialStepState state) -> WinUI.DFUI.Controls.IndustrialProcessStep!
+WinUI.DFUI.Controls.IndustrialStepItem
+WinUI.DFUI.Controls.IndustrialStepItem.IndustrialStepItem() -> void
+override WinUI.DFUI.Controls.IndustrialStepItem.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialStepItem.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+static readonly WinUI.DFUI.Controls.IndustrialStepItem.StepProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepItem.Step.get -> WinUI.DFUI.Controls.IndustrialProcessStep?
+WinUI.DFUI.Controls.IndustrialStepItem.Step.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialStepItem.PositionProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepItem.Position.get -> int
+WinUI.DFUI.Controls.IndustrialStepItem.Position.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialStepItem.StepCountProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepItem.StepCount.get -> int
+WinUI.DFUI.Controls.IndustrialStepItem.StepCount.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialStepItem.OrientationProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepItem.Orientation.get -> Microsoft.UI.Xaml.Controls.Orientation
+WinUI.DFUI.Controls.IndustrialStepItem.Orientation.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialStepItem.IdTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepItem.IdText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialStepItem.PositionTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepItem.PositionText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialStepItem.LabelTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepItem.LabelText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialStepItem.DescriptionTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepItem.DescriptionText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialStepItem.StateTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepItem.StateText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialStepItem.SymbolTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepItem.SymbolText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialStepItem.AccessibleTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepItem.AccessibleText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialStepItem.ConnectorTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepItem.ConnectorText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialStepItem.StatusProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepItem.Status.get -> WinUI.DFUI.Controls.IndustrialStatus
+static readonly WinUI.DFUI.Controls.IndustrialStepItem.ConnectorVisibilityProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepItem.ConnectorVisibility.get -> Microsoft.UI.Xaml.Visibility
+WinUI.DFUI.Controls.IndustrialStepIndicator
+WinUI.DFUI.Controls.IndustrialStepIndicator.IndustrialStepIndicator() -> void
+override WinUI.DFUI.Controls.IndustrialStepIndicator.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialStepIndicator.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+static readonly WinUI.DFUI.Controls.IndustrialStepIndicator.ItemsSourceProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepIndicator.ItemsSource.get -> object?
+WinUI.DFUI.Controls.IndustrialStepIndicator.ItemsSource.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialStepIndicator.OrientationProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepIndicator.Orientation.get -> Microsoft.UI.Xaml.Controls.Orientation
+WinUI.DFUI.Controls.IndustrialStepIndicator.Orientation.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialStepIndicator.CompactBreakpointProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepIndicator.CompactBreakpoint.get -> double
+WinUI.DFUI.Controls.IndustrialStepIndicator.CompactBreakpoint.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialStepIndicator.StepWidthProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepIndicator.StepWidth.get -> double
+WinUI.DFUI.Controls.IndustrialStepIndicator.StepWidth.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialStepIndicator.EffectiveOrientationProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepIndicator.EffectiveOrientation.get -> Microsoft.UI.Xaml.Controls.Orientation
+static readonly WinUI.DFUI.Controls.IndustrialStepIndicator.StepCountProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepIndicator.StepCount.get -> int
+static readonly WinUI.DFUI.Controls.IndustrialStepIndicator.SummaryTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepIndicator.SummaryText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialStepIndicator.StateDescriptionProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepIndicator.StateDescription.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialStepIndicator.StateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepIndicator.State.get -> WinUI.DFUI.Controls.IndustrialViewState
+static readonly WinUI.DFUI.Controls.IndustrialStepIndicator.IsSourceValidProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepIndicator.IsSourceValid.get -> bool
+const WinUI.DFUI.Controls.IndustrialStepIndicator.MaximumStepCount = 128 -> int
+static readonly WinUI.DFUI.Controls.IndustrialStepItem.CardColumnSpanProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepItem.CardColumnSpan.get -> int

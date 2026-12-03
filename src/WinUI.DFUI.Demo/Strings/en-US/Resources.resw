@@ -103,4 +103,22 @@
   <data name="LedGalleryBatch.Content" xml:space="preserve"><value>Update all</value></data>
   <data name="LedGalleryHint.Text" xml:space="preserve"><value>512 simulated inputs with arrow-key selection and virtual scrolling. States use text, symbols and color. Pulse is a persistent state marker; this sample does not acquire device signals.</value></data>
   <data name="LedInputName" xml:space="preserve"><value>Station {0} / Input {1}</value></data>
+<data name="StepGalleryHeader.Title" xml:space="preserve"><value>Process step indicator</value></data>
+<data name="StepGalleryOpen.Content" xml:space="preserve"><value>Open process steps</value></data>
+<data name="StepGalleryBack.Content" xml:space="preserve"><value>Back to feedback</value></data>
+<data name="StepGalleryAdvance.Content" xml:space="preserve"><value>Advance sample</value></data>
+<data name="StepGalleryFault.Content" xml:space="preserve"><value>Simulate fault</value></data>
+<data name="StepGalleryRetry.Content" xml:space="preserve"><value>Retry fault</value></data>
+<data name="StepGalleryReset.Content" xml:space="preserve"><value>Reset flow</value></data>
+<data name="StepGalleryLong.Content" xml:space="preserve"><value>Toggle long label</value></data>
+<data name="StepGalleryHint.Text" xml:space="preserve"><value>Read-only simulated flow. Scrolling never executes equipment actions; sample retry and advance buttons only replace local snapshots.</value></data>
+<data name="StepLoad" xml:space="preserve"><value>Load</value></data>
+<data name="StepLocate" xml:space="preserve"><value>Locate workpiece</value></data>
+<data name="StepProcess" xml:space="preserve"><value>Process</value></data>
+<data name="StepInspect" xml:space="preserve"><value>Quality check</value></data>
+<data name="StepLoadDescription" xml:space="preserve"><value>Confirm material is at the station.</value></data>
+<data name="StepLocateDescription" xml:space="preserve"><value>Check fixture and positioning signals.</value></data>
+<data name="StepProcessDescription" xml:space="preserve"><value>Simulated processing using the configured recipe.</value></data>
+<data name="StepInspectDescription" xml:space="preserve"><value>Record inspection results before release.</value></data>
+<data name="StepProcessLong" xml:space="preserve"><value>Processing: verify the current recipe, tooling and workpiece information before proceeding with the operation</value></data>
 </root>

@@ -1779,4 +1779,62 @@
             </Border>
         </ControlTemplate></Setter.Value></Setter>
     </Style>
+    <Style TargetType="controls:IndustrialStepIndicator">
+        <Setter Property="Background" Value="{ThemeResource DfSurface}"/><Setter Property="Foreground" Value="{ThemeResource DfInk}"/>
+        <Setter Property="BorderBrush" Value="{ThemeResource DfLine}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="{ThemeResource DfPanelPadding}"/>
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}"/><Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="StepWidth" Value="{ThemeResource DfStepWidth}"/><Setter Property="CompactBreakpoint" Value="{ThemeResource DfStepCompactBreakpoint}"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="controls:IndustrialStepIndicator">
+            <Border x:Name="StepIndicatorRoot" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+                <VisualStateManager.VisualStateGroups><VisualStateGroup x:Name="LayoutStates"><VisualState x:Name="Horizontal"/><VisualState x:Name="Vertical"/></VisualStateGroup></VisualStateManager.VisualStateGroups>
+                <Grid RowSpacing="12"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                    <TextBlock x:Name="PART_Summary" Text="{TemplateBinding SummaryText}" Foreground="{TemplateBinding Foreground}" FontFamily="{ThemeResource DfMetadataFont}" FontSize="12" TextWrapping="Wrap"/>
+                    <controls:IndustrialStateView x:Name="PART_State" Grid.Row="1" State="{TemplateBinding State}" Description="{TemplateBinding StateDescription}" Padding="0" FeedbackPadding="{ThemeResource DfPanelPadding}" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                        <ScrollViewer x:Name="PART_Scroll" HorizontalScrollMode="Enabled" HorizontalScrollBarVisibility="Auto" VerticalScrollMode="Enabled" VerticalScrollBarVisibility="Auto" HorizontalContentAlignment="Stretch" ZoomMode="Disabled" IsTabStop="True" AutomationProperties.AutomationId="StepIndicatorScroll">
+                            <Grid x:Name="PART_Track" HorizontalAlignment="Stretch"/>
+                        </ScrollViewer>
+                    </controls:IndustrialStateView>
+                </Grid>
+            </Border>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="controls:IndustrialStepItem">
+        <Setter Property="Background" Value="{ThemeResource DfSubtleSurface}"/><Setter Property="Foreground" Value="{ThemeResource DfInk}"/>
+        <Setter Property="BorderBrush" Value="{ThemeResource DfLineStrong}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="12"/>
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}"/><Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="controls:IndustrialStepItem">
+            <Grid x:Name="StepLayout"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="32"/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <VisualStateManager.VisualStateGroups>
+                    <VisualStateGroup x:Name="StepStates">
+                        <VisualState x:Name="StateEmpty"/><VisualState x:Name="StateWaiting"/>
+                        <VisualState x:Name="StateRunning"><VisualState.Setters><Setter Target="StepCard.BorderBrush" Value="{ThemeResource DfAttention}"/><Setter Target="StepSymbol.Foreground" Value="{ThemeResource DfAttention}"/></VisualState.Setters></VisualState>
+                        <VisualState x:Name="StateCompleted"><VisualState.Setters><Setter Target="StepCard.BorderBrush" Value="{ThemeResource DfReady}"/><Setter Target="StepSymbol.Foreground" Value="{ThemeResource DfReady}"/></VisualState.Setters></VisualState>
+                        <VisualState x:Name="StateFault"><VisualState.Setters><Setter Target="StepCard.BorderBrush" Value="{ThemeResource DfFault}"/><Setter Target="StepSymbol.Foreground" Value="{ThemeResource DfFault}"/></VisualState.Setters></VisualState>
+                    </VisualStateGroup>
+                    <VisualStateGroup x:Name="LayoutStates">
+                        <VisualState x:Name="Horizontal"/>
+                        <VisualState x:Name="Vertical"><VisualState.Setters>
+                            <Setter Target="ConnectorSlot.(Grid.Row)" Value="1"/><Setter Target="ConnectorSlot.(Grid.Column)" Value="0"/><Setter Target="ConnectorSlot.(Grid.ColumnSpan)" Value="2"/><Setter Target="ConnectorSlot.Width" Value="NaN"/><Setter Target="ConnectorSlot.Height" Value="32"/>
+                        </VisualState.Setters></VisualState>
+                    </VisualStateGroup>
+                    <VisualStateGroup x:Name="CommonStates"><VisualState x:Name="Normal"/><VisualState x:Name="Disabled"><VisualState.Setters><Setter Target="StepCard.Opacity" Value="0.6"/></VisualState.Setters></VisualState></VisualStateGroup>
+                </VisualStateManager.VisualStateGroups>
+                <Border x:Name="StepCard" Grid.ColumnSpan="{TemplateBinding CardColumnSpan}" MinHeight="{ThemeResource DfStepMinimumHeight}" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                    <Grid RowSpacing="8"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{TemplateBinding PositionText}" Foreground="{TemplateBinding Foreground}" FontFamily="{ThemeResource DfMetadataFont}" FontSize="24" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="StepSymbol" Grid.Column="1" Text="{TemplateBinding SymbolText}" Foreground="{ThemeResource DfNeutral}" FontFamily="{TemplateBinding FontFamily}" FontSize="20" VerticalAlignment="Center"/>
+                        </Grid>
+                        <TextBlock Grid.Row="1" Text="{TemplateBinding IdText}" Foreground="{ThemeResource DfQuiet}" FontFamily="{ThemeResource DfMetadataFont}" FontSize="10" TextWrapping="Wrap"/>
+                        <TextBlock Grid.Row="2" Text="{TemplateBinding LabelText}" Foreground="{TemplateBinding Foreground}" FontFamily="{TemplateBinding FontFamily}" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
+                        <TextBlock Grid.Row="3" Text="{TemplateBinding DescriptionText}" Foreground="{ThemeResource DfQuiet}" FontFamily="{TemplateBinding FontFamily}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Top"/>
+                        <controls:IndustrialStatusBadge IsTabStop="False" Grid.Row="4" Label="{TemplateBinding StateText}" Status="{TemplateBinding Status}" HorizontalAlignment="Left"/>
+                    </Grid>
+                </Border>
+                <Grid x:Name="ConnectorSlot" Grid.Column="1" Width="32" VerticalAlignment="Center" Visibility="{TemplateBinding ConnectorVisibility}" IsHitTestVisible="False">
+                    <TextBlock Text="{TemplateBinding ConnectorText}" Foreground="{ThemeResource DfQuiet}" FontFamily="{TemplateBinding FontFamily}" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Grid>
+            </Grid>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
 </ResourceDictionary>

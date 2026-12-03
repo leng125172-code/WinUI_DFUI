@@ -396,3 +396,8 @@ See the repository's `docs/PAGE_LAYOUT.md` for resource names and composition.
 ### IO 灯矩阵（2.0 开发候选）
 
 `IndustrialLedMatrix` 复用数据列表合约，使用原生 GridView / ItemsWrapGrid 呈现有限视口内的五态点位；`IndustrialLedCell` 可单独换模板。`IndustrialIoPoint` 保留不可变 ID 与原位状态更新，通过附着的 UI dispatcher 发布后台采集展示。脉冲使用符号和双轮廓，不创建逐点计时器。详见仓库 `docs/HMI_LED_MATRIX.md`；步骤条与完整阶段 A 门禁仍待完成。
+
+
+### 工艺步骤条（2.0 开发候选）
+
+`IndustrialStepIndicator` 使用不可变的 `IndustrialProcessStep` 快照呈现等待、运行中、完成、异常，不提供设备动作或选择推进语义。复用现有状态标记、主题和原生滚动，支持最多 128 个唯一 ID 的有序步骤、横向/紧凑纵向布局与完整无障碍文本。后台准备快照后，通过视图的 `IDfuiDispatcher` 在 UI 线程替换集合或步骤。详见仓库 `docs/HMI_STEPS.md`；当前仍为未发布的 preview.82，API 保持 Unshipped。

@@ -289,4 +289,23 @@
 <data name="LedSymbolPulse" xml:space="preserve"><value>~</value></data>
 <data name="LedPointName" xml:space="preserve"><value>{0} · {1}</value></data>
 <data name="LedPointLabelName" xml:space="preserve"><value>{0} · {1} · {2}</value></data>
+<data name="StepIndicatorName" xml:space="preserve"><value>工艺流程</value></data>
+<data name="StepNoStep" xml:space="preserve"><value>未配置步骤</value></data>
+<data name="StepNoOrdinal" xml:space="preserve"><value>—</value></data>
+<data name="StepStateWaiting" xml:space="preserve"><value>等待</value></data>
+<data name="StepStateRunning" xml:space="preserve"><value>运行中</value></data>
+<data name="StepStateCompleted" xml:space="preserve"><value>完成</value></data>
+<data name="StepStateFault" xml:space="preserve"><value>异常</value></data>
+<data name="StepSymbolWaiting" xml:space="preserve"><value>○</value></data>
+<data name="StepSymbolRunning" xml:space="preserve"><value>▶</value></data>
+<data name="StepSymbolCompleted" xml:space="preserve"><value>✓</value></data>
+<data name="StepSymbolFault" xml:space="preserve"><value>!</value></data>
+<data name="StepAccessibleOrdinal" xml:space="preserve"><value>第 {4} / {5} 步 · {0} · {1} · {2} · {3}</value></data>
+<data name="StepAccessible" xml:space="preserve"><value>{0} · {1} · {2} · {3}</value></data>
+<data name="StepNextHorizontal" xml:space="preserve"><value>→</value></data>
+<data name="StepNextBackward" xml:space="preserve"><value>←</value></data>
+<data name="StepNextVertical" xml:space="preserve"><value>↓</value></data>
+<data name="StepSummary" xml:space="preserve"><value>{0} 步骤 · {1} 等待 · {2} 运行中 · {3} 完成 · {4} 异常</value></data>
+<data name="StepEmptyDescription" xml:space="preserve"><value>尚未配置工艺步骤。</value></data>
+<data name="StepInvalidDescription" xml:space="preserve"><value>步骤数据无效。请提供最多 {0} 个 ID 唯一的步骤，并在 UI 线程更新有序集合。</value></data>
 </root>
