@@ -73,4 +73,14 @@
 <data name="ConfirmSlideAction.Label" xml:space="preserve"><value>Slide to confirm · sample counter</value></data>
 <data name="ConfirmDisable.Content" xml:space="preserve"><value>Disable confirmation controls</value></data>
 <data name="ConfirmationDemoCounts" xml:space="preserve"><value>Requested confirmations: hold {0}, slide {1}. No device operation is performed.</value></data>
+<data name="NumPadGalleryOpen.Content" xml:space="preserve"><value>Touch numeric keypad</value></data>
+<data name="NumPadGalleryHeader.Title" xml:space="preserve"><value>Numeric keypad</value></data>
+<data name="NumPadGalleryHeader.Subtitle" xml:space="preserve"><value>Embedded drafts and native numeric input flyouts. Values change only after confirmation.</value></data>
+<data name="NumPadGalleryBack.Content" xml:space="preserve"><value>Back to feedback</value></data>
+<data name="NumPadEmbeddedHint.Text" xml:space="preserve"><value>Embedded input: -100 to 100. Backspace, clear or cancel before confirming.</value></data>
+<data name="NumPadIntegerOnly.Content" xml:space="preserve"><value>Whole numbers only</value></data>
+<data name="NumPadCommitStatus" xml:space="preserve"><value>Confirmed {0} times. Latest value: {1}.</value></data>
+<data name="NumPadTarget.Header" xml:space="preserve"><value>Associated value (-100 to 100)</value></data>
+<data name="NumPadPopupOpen.Content" xml:space="preserve"><value>Open numeric keypad</value></data>
+<data name="NumPadPopupHint.Text" xml:space="preserve"><value>Press Escape or click outside to cancel. Reopening reads the latest input value.</value></data>
 </root>

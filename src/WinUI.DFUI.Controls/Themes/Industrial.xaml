@@ -354,6 +354,7 @@
     </ResourceDictionary.ThemeDictionaries>
 
     <!-- Shared layout rhythm; page, component and feedback insets have separate owners. -->
+    <x:Double x:Key="DfNumPadKeyHeight">48</x:Double>
     <x:Double x:Key="DfConfirmHandleWidth">44</x:Double>
     <x:Double x:Key="DfConfirmTrackHeight">48</x:Double>
     <Thickness x:Key="DfPagePadding">28,22,28,26</Thickness>
@@ -959,6 +960,13 @@
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="MinHeight" Value="38" />
         <Setter Property="Padding" Value="15,8" />
+    </Style>
+
+    <Style x:Key="DfNumPadKey" TargetType="Button" BasedOn="{StaticResource DfPlainButton}">
+        <Setter Property="MinHeight" Value="{ThemeResource DfNumPadKeyHeight}"/>
+        <Setter Property="MinWidth" Value="44"/><Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="Padding" Value="4"/><Setter Property="FontSize" Value="20"/>
+        <Setter Property="FontFamily" Value="{ThemeResource DfMetadataFont}"/>
     </Style>
 
     <!-- Table headings share one surface; each remains a native keyboard-sort button. -->

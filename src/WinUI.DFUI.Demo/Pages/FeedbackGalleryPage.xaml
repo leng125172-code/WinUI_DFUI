@@ -9,6 +9,7 @@
             <Button Content="导航与命令" Click="OnOpenNavigation" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Left" AutomationProperties.AutomationId="NavigationGalleryOpen" />
             <Button x:Uid="InteractionGalleryOpen" Click="OnOpenInteractions" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Left" AutomationProperties.AutomationId="InteractionGalleryOpen" />
             <Button x:Uid="ConfirmationGalleryOpen" Click="OnOpenConfirmation" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Left" AutomationProperties.AutomationId="ConfirmationGalleryOpen" />
+            <Button x:Uid="NumPadGalleryOpen" Click="OnOpenNumPad" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Left" AutomationProperties.AutomationId="NumPadGalleryOpen" />
             <TextBlock Text="消息提示" Style="{StaticResource DfSectionText}" AutomationProperties.HeadingLevel="Level2" />
             <InfoBar x:Name="Information" IsOpen="True" Title="提示" Message="设备数据每秒更新。" Severity="Informational" Style="{StaticResource DfInfoBar}" AutomationProperties.AutomationId="FeedbackInformation" />
             <InfoBar x:Name="Success" IsOpen="True" Title="操作完成" Message="参数已保存。" Severity="Success" Style="{StaticResource DfInfoBar}" AutomationProperties.AutomationId="FeedbackSuccess" />

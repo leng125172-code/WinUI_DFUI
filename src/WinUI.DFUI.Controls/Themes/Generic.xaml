@@ -1618,4 +1618,54 @@
             </ControlTemplate>
         </Setter.Value></Setter>
     </Style>
+    <Style TargetType="controls:IndustrialNumPad">
+        <Setter Property="Background" Value="{ThemeResource DfSurface}"/>
+        <Setter Property="Foreground" Value="{ThemeResource DfInk}"/>
+        <Setter Property="BorderBrush" Value="{ThemeResource DfLineStrong}"/>
+        <Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="{ThemeResource DfPanelPadding}"/>
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}"/><Setter Property="FontSize" Value="14"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="MaxWidth" Value="360"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="controls:IndustrialNumPad">
+            <Border x:Name="NumPadRoot" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+                <VisualStateManager.VisualStateGroups><VisualStateGroup x:Name="ValidationStates">
+                    <VisualState x:Name="Normal"/>
+                    <VisualState x:Name="Invalid"><VisualState.Setters><Setter Target="NumPadRoot.BorderBrush" Value="{ThemeResource DfFault}"/></VisualState.Setters></VisualState>
+                    <VisualState x:Name="Disabled"><VisualState.Setters><Setter Target="NumPadRoot.Opacity" Value="0.6"/></VisualState.Setters></VisualState>
+                </VisualStateGroup></VisualStateManager.VisualStateGroups>
+                <StackPanel Spacing="8">
+                    <Border Background="{ThemeResource DfSubtleSurface}" Padding="12,8" MinHeight="48">
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" HorizontalScrollMode="Enabled" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
+                            <TextBlock Text="{TemplateBinding DisplayText}" Foreground="{TemplateBinding Foreground}" FontFamily="{ThemeResource DfMetadataFont}" FontSize="24" TextAlignment="Right" AutomationProperties.AutomationId="NumPadDisplay"/>
+                        </ScrollViewer>
+                    </Border>
+                    <TextBlock Text="{TemplateBinding StatusText}" Foreground="{ThemeResource DfQuiet}" FontFamily="{TemplateBinding FontFamily}" FontSize="12" TextWrapping="Wrap" MinHeight="32" AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="NumPadStatus"/>
+                    <Grid ColumnSpacing="8" RowSpacing="8">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <Button x:Name="PART_7" Grid.Row="0" Grid.Column="0" Style="{StaticResource DfNumPadKey}" AutomationProperties.AutomationId="NumPad7"/>
+                        <Button x:Name="PART_8" Grid.Row="0" Grid.Column="1" Style="{StaticResource DfNumPadKey}" AutomationProperties.AutomationId="NumPad8"/>
+                        <Button x:Name="PART_9" Grid.Row="0" Grid.Column="2" Style="{StaticResource DfNumPadKey}" AutomationProperties.AutomationId="NumPad9"/>
+                        <Button x:Name="PART_4" Grid.Row="1" Grid.Column="0" Style="{StaticResource DfNumPadKey}" AutomationProperties.AutomationId="NumPad4"/>
+                        <Button x:Name="PART_5" Grid.Row="1" Grid.Column="1" Style="{StaticResource DfNumPadKey}" AutomationProperties.AutomationId="NumPad5"/>
+                        <Button x:Name="PART_6" Grid.Row="1" Grid.Column="2" Style="{StaticResource DfNumPadKey}" AutomationProperties.AutomationId="NumPad6"/>
+                        <Button x:Name="PART_1" Grid.Row="2" Grid.Column="0" Style="{StaticResource DfNumPadKey}" AutomationProperties.AutomationId="NumPad1"/>
+                        <Button x:Name="PART_2" Grid.Row="2" Grid.Column="1" Style="{StaticResource DfNumPadKey}" AutomationProperties.AutomationId="NumPad2"/>
+                        <Button x:Name="PART_3" Grid.Row="2" Grid.Column="2" Style="{StaticResource DfNumPadKey}" AutomationProperties.AutomationId="NumPad3"/>
+                        <Button x:Name="PART_Sign" Grid.Row="3" Grid.Column="0" Style="{StaticResource DfNumPadKey}" AutomationProperties.AutomationId="NumPadSign"/>
+                        <Button x:Name="PART_0" Grid.Row="3" Grid.Column="1" Style="{StaticResource DfNumPadKey}" AutomationProperties.AutomationId="NumPad0"/>
+                        <Button x:Name="PART_Decimal" Grid.Row="3" Grid.Column="2" Style="{StaticResource DfNumPadKey}" AutomationProperties.AutomationId="NumPadDecimal"/>
+                    </Grid>
+                    <Grid ColumnSpacing="8" RowSpacing="8">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <Button x:Name="PART_Backspace" Grid.Row="0" Grid.Column="0" Style="{StaticResource DfNumPadKey}" FontSize="14" AutomationProperties.AutomationId="NumPadBackspace"/>
+                        <Button x:Name="PART_Clear" Grid.Row="0" Grid.Column="1" Style="{StaticResource DfNumPadKey}" FontSize="14" AutomationProperties.AutomationId="NumPadClear"/>
+                        <Button x:Name="PART_Cancel" Grid.Row="1" Grid.Column="0" Style="{StaticResource DfNumPadKey}" FontSize="14" AutomationProperties.AutomationId="NumPadCancel"/>
+                        <Button x:Name="PART_Confirm" Grid.Row="1" Grid.Column="1" Style="{StaticResource DfNumPadKey}" FontSize="14" AutomationProperties.AutomationId="NumPadConfirm"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
 </ResourceDictionary>

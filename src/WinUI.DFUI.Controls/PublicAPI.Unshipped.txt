@@ -528,3 +528,42 @@ static readonly WinUI.DFUI.Controls.IndustrialConfirmAction.HintTextProperty -> 
 WinUI.DFUI.Controls.IndustrialConfirmAction.HintText.get -> string!
 static readonly WinUI.DFUI.Controls.IndustrialConfirmAction.CancelLabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
 WinUI.DFUI.Controls.IndustrialConfirmAction.CancelLabel.get -> string!
+
+WinUI.DFUI.Controls.IndustrialNumPad
+WinUI.DFUI.Controls.IndustrialNumPad.IndustrialNumPad() -> void
+WinUI.DFUI.Controls.IndustrialNumberCommittedEventArgs
+WinUI.DFUI.Controls.IndustrialNumberCommittedEventArgs.Value.get -> double
+WinUI.DFUI.Controls.DfuiNumPad
+static WinUI.DFUI.Controls.DfuiNumPad.ShowFor(Microsoft.UI.Xaml.Controls.NumberBox! target, bool allowDecimal = true, bool allowNegative = true) -> Microsoft.UI.Xaml.Controls.Flyout!
+static readonly WinUI.DFUI.Controls.IndustrialNumPad.ValueProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNumPad.Value.get -> double
+WinUI.DFUI.Controls.IndustrialNumPad.Value.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialNumPad.MinimumProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNumPad.Minimum.get -> double
+WinUI.DFUI.Controls.IndustrialNumPad.Minimum.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialNumPad.MaximumProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNumPad.Maximum.get -> double
+WinUI.DFUI.Controls.IndustrialNumPad.Maximum.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialNumPad.AllowDecimalProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNumPad.AllowDecimal.get -> bool
+WinUI.DFUI.Controls.IndustrialNumPad.AllowDecimal.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialNumPad.AllowNegativeProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNumPad.AllowNegative.get -> bool
+WinUI.DFUI.Controls.IndustrialNumPad.AllowNegative.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialNumPad.CultureNameProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNumPad.CultureName.get -> string!
+WinUI.DFUI.Controls.IndustrialNumPad.CultureName.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialNumPad.DisplayTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNumPad.DisplayText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialNumPad.StatusTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNumPad.StatusText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialNumPad.CanConfirmProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNumPad.CanConfirm.get -> bool
+WinUI.DFUI.Controls.IndustrialNumPad.Reset() -> void
+WinUI.DFUI.Controls.IndustrialNumPad.Cancel() -> void
+WinUI.DFUI.Controls.IndustrialNumPad.TryConfirm() -> bool
+override WinUI.DFUI.Controls.IndustrialNumPad.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialNumPad.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+override WinUI.DFUI.Controls.IndustrialNumPad.OnKeyDown(Microsoft.UI.Xaml.Input.KeyRoutedEventArgs! args) -> void
+WinUI.DFUI.Controls.IndustrialNumPad.ValueCommitted -> System.EventHandler<WinUI.DFUI.Controls.IndustrialNumberCommittedEventArgs!>?
+WinUI.DFUI.Controls.IndustrialNumPad.Cancelled -> System.EventHandler?

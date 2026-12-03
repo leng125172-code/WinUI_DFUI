@@ -73,4 +73,14 @@
 <data name="ConfirmSlideAction.Label" xml:space="preserve"><value>右滑确认 · 示例计数</value></data>
 <data name="ConfirmDisable.Content" xml:space="preserve"><value>禁用确认控件</value></data>
 <data name="ConfirmationDemoCounts" xml:space="preserve"><value>已提交确认请求：长按 {0} 次，右滑 {1} 次。示例不操作设备。</value></data>
+<data name="NumPadGalleryOpen.Content" xml:space="preserve"><value>触屏数字小键盘</value></data>
+<data name="NumPadGalleryHeader.Title" xml:space="preserve"><value>数字小键盘</value></data>
+<data name="NumPadGalleryHeader.Subtitle" xml:space="preserve"><value>独立草稿编辑与原生数值框弹出编辑；确认前不会改写已保存的值。</value></data>
+<data name="NumPadGalleryBack.Content" xml:space="preserve"><value>返回反馈示例</value></data>
+<data name="NumPadEmbeddedHint.Text" xml:space="preserve"><value>嵌入编辑：允许 -100 至 100，确认前可退格、清空或取消。</value></data>
+<data name="NumPadIntegerOnly.Content" xml:space="preserve"><value>仅允许整数</value></data>
+<data name="NumPadCommitStatus" xml:space="preserve"><value>已确认 {0} 次，最近数值 {1}。</value></data>
+<data name="NumPadTarget.Header" xml:space="preserve"><value>关联数值（-100 至 100）</value></data>
+<data name="NumPadPopupOpen.Content" xml:space="preserve"><value>打开数值小键盘</value></data>
+<data name="NumPadPopupHint.Text" xml:space="preserve"><value>按 Esc 或点击外部取消；再次打开会读取数值框的最新值。</value></data>
 </root>

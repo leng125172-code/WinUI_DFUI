@@ -106,6 +106,7 @@ public partial class App : Application
                 return;
             }
 #if SMOKE_CONTROLS
+            if (Environment.GetEnvironmentVariable("DFUI_SMOKE_NUMPAD") == "true") { LaunchNumPad(report); return; }
             if (Environment.GetEnvironmentVariable("DFUI_SMOKE_SHORTCUTS") == "true") { LaunchShortcuts(report); return; }
             if (Environment.GetEnvironmentVariable("DFUI_SMOKE_LIVE_SYSTEM_THEME") == "true"
                 || Environment.GetEnvironmentVariable("DFUI_SMOKE_LIVE_DPI") == "true") { LaunchLiveSystemTheme(report); return; }

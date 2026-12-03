@@ -244,4 +244,17 @@
 <data name="ConfirmActionCancelled" xml:space="preserve"><value>已取消，请重新开始</value></data>
 <data name="ConfirmActionHoldHint" xml:space="preserve"><value>持续按住空格或触按 {0:0.#} 秒；提前松开或按 Esc 取消。辅助操作：激活、等待，再次激活确认。</value></data>
 <data name="ConfirmActionSlideHint" xml:space="preserve"><value>向右拖动滑块后松开。键盘：右/左键每次调整 10%，到终点按 Enter；Esc 取消。辅助操作：激活、等待 {0:0.#} 秒，再次激活确认。</value></data>
+<data name="NumPadName" xml:space="preserve"><value>数字小键盘</value></data>
+<data name="NumPadBackspace" xml:space="preserve"><value>退格</value></data>
+<data name="NumPadClear" xml:space="preserve"><value>清空</value></data>
+<data name="NumPadConfirm" xml:space="preserve"><value>确认</value></data>
+<data name="NumPadCancel" xml:space="preserve"><value>取消</value></data>
+<data name="NumPadRange" xml:space="preserve"><value>请输入 {0} 至 {1} 之间的数值</value></data>
+<data name="NumPadIncomplete" xml:space="preserve"><value>请完成数值输入</value></data>
+<data name="NumPadInteger" xml:space="preserve"><value>仅允许整数</value></data>
+<data name="NumPadNegative" xml:space="preserve"><value>不允许负数</value></data>
+<data name="NumPadOverflow" xml:space="preserve"><value>数值超出可表示范围</value></data>
+<data name="NumPadPolicy" xml:space="preserve"><value>数值范围或区域格式无效</value></data>
+<data name="NumPadCommitted" xml:space="preserve"><value>已确认；修改后可再次提交</value></data>
+<data name="NumPadReady" xml:space="preserve"><value>检查数值后确认</value></data>
 </root>

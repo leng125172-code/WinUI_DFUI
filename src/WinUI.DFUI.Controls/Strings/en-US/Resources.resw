@@ -244,4 +244,17 @@
 <data name="ConfirmActionCancelled" xml:space="preserve"><value>Cancelled — start again</value></data>
 <data name="ConfirmActionHoldHint" xml:space="preserve"><value>Hold Space or press continuously for {0:0.#} s. Release early or press Escape to cancel. Assistive activation: activate, wait, then activate again.</value></data>
 <data name="ConfirmActionSlideHint" xml:space="preserve"><value>Drag the handle right, then release. Keyboard: Right/Left in 10% steps, Enter when ready; Escape cancels. Assistive activation: activate, wait {0:0.#} s, activate again.</value></data>
+<data name="NumPadName" xml:space="preserve"><value>Numeric keypad</value></data>
+<data name="NumPadBackspace" xml:space="preserve"><value>Backspace</value></data>
+<data name="NumPadClear" xml:space="preserve"><value>Clear</value></data>
+<data name="NumPadConfirm" xml:space="preserve"><value>Confirm</value></data>
+<data name="NumPadCancel" xml:space="preserve"><value>Cancel</value></data>
+<data name="NumPadRange" xml:space="preserve"><value>Enter a value from {0} to {1}</value></data>
+<data name="NumPadIncomplete" xml:space="preserve"><value>Complete the number</value></data>
+<data name="NumPadInteger" xml:space="preserve"><value>Whole numbers only</value></data>
+<data name="NumPadNegative" xml:space="preserve"><value>Negative values are not allowed</value></data>
+<data name="NumPadOverflow" xml:space="preserve"><value>Number cannot be represented</value></data>
+<data name="NumPadPolicy" xml:space="preserve"><value>Invalid numeric limits or culture</value></data>
+<data name="NumPadCommitted" xml:space="preserve"><value>Confirmed; edit to submit again</value></data>
+<data name="NumPadReady" xml:space="preserve"><value>Review the value, then confirm</value></data>
 </root>
