@@ -234,4 +234,14 @@
 <data name="AlarmBannerNext" xml:space="preserve"><value>下一条告警</value></data>
 <data name="AlarmBannerNone" xml:space="preserve"><value>无</value></data>
 <data name="AlarmBannerAcknowledge" xml:space="preserve"><value>确认</value></data>
+<data name="ConfirmActionLabel" xml:space="preserve"><value>确认操作</value></data>
+<data name="ConfirmActionCancel" xml:space="preserve"><value>取消</value></data>
+<data name="ConfirmActionUnavailable" xml:space="preserve"><value>当前操作不可用</value></data>
+<data name="ConfirmActionIdle" xml:space="preserve"><value>等待操作</value></data>
+<data name="ConfirmActionConfirming" xml:space="preserve"><value>确认进行中…</value></data>
+<data name="ConfirmActionReady" xml:space="preserve"><value>已就绪：松开滑块或再次确认</value></data>
+<data name="ConfirmActionCompleted" xml:space="preserve"><value>已提交确认请求</value></data>
+<data name="ConfirmActionCancelled" xml:space="preserve"><value>已取消，请重新开始</value></data>
+<data name="ConfirmActionHoldHint" xml:space="preserve"><value>持续按住空格或触按 {0:0.#} 秒；提前松开或按 Esc 取消。辅助操作：激活、等待，再次激活确认。</value></data>
+<data name="ConfirmActionSlideHint" xml:space="preserve"><value>向右拖动滑块后松开。键盘：右/左键每次调整 10%，到终点按 Enter；Esc 取消。辅助操作：激活、等待 {0:0.#} 秒，再次激活确认。</value></data>
 </root>

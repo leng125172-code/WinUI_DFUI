@@ -1,0 +1,114 @@
+#if SMOKE_CONTROLS
+using System.Windows.Input;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Automation.Provider;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Markup;
+using WinUI.DFUI.Controls;
+using WinUI.DFUI.Hosting;
+using Windows.UI.ViewManagement;
+namespace WinUI.DFUI.PackageSmoke;
+public partial class App
+{
+    private void LaunchConfirmation(string report)
+    {
+        _lifecycle.InitializeResources(this);
+        var root = new StackPanel { Spacing = 12, MaxWidth = 800, HorizontalAlignment = HorizontalAlignment.Stretch };
+        var title = new TextBlock { Text = "Confirmation checks running" }; root.Children.Add(title);
+        var scroll = new ScrollViewer { Content = root, Padding = new Thickness(20) }; AutomationProperties.SetAutomationId(scroll, "ConfirmNativeScroll");
+        var window = new Window { Title = "DFUI Confirmation Package Smoke", Content = scroll };
+        PrepareSystemAcceptance(window);
+        _lifecycle.LaunchWindow(window, onWindowStarted: async (_, token) =>
+        {
+            try { var checks = await VerifyConfirmation(root, window, token); title.Text = "CONFIRMATION PASSED"; WriteReport(report, new { Result = "PASS", Checks = checks, RasterizationScale = root.XamlRoot.RasterizationScale, SystemHighContrast = new AccessibilitySettings().HighContrast }); }
+            catch (Exception error) { title.Text = "CONFIRMATION FAILED"; WriteReport(report, new { Result = "FAIL", Error = error.ToString() }); }
+        });
+    }
+    private async Task<string[]> VerifyConfirmation(StackPanel root, Window window, CancellationToken token)
+    {
+        var checks = new List<string>(); void Mark(string text) { checks.Add(text); WriteReport(Path.Combine(Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, "confirmation-progress.json"), checks.ToArray()); }
+        var command = new ConfirmSmokeCommand();
+        var action = new IndustrialConfirmAction { Label = "Deliberate hold", HoldDuration = TimeSpan.FromMilliseconds(600), Command = command, CommandParameter = "original" };
+        AutomationProperties.SetAutomationId(action, "ConfirmNativeHold"); root.Children.Add(action);
+        await WaitForCondition(() => action.IsLoaded && action.IsAvailable, token);
+        var peer = FrameworkElementAutomationPeer.CreatePeerForElement(action);
+        var invoke = (IInvokeProvider)peer.GetPattern(PatternInterface.Invoke); var range = (IRangeValueProvider)peer.GetPattern(PatternInterface.RangeValue);
+        Require(peer.GetAutomationControlType() == AutomationControlType.Button && range.IsReadOnly && range.Minimum == 0 && range.Maximum == 1 && peer.GetHelpText().Contains("Escape"), "Confirmation accessibility contract missing");
+        bool rejected = false; try { range.SetValue(1); } catch (InvalidOperationException) { rejected = true; } Require(rejected && command.Count == 0, "Writable UIA progress triggered a command"); Mark("native accessible button exposes help and read-only progress");
+        invoke.Invoke(); invoke.Invoke(); Require(command.Count == 0 && action.IsConfirming, "Single or early assisted invocation executed immediately");
+        await WaitForCondition(() => action.Progress == 1, token); Require(command.Count == 0, "Assisted timer executed without another deliberate activation");
+        invoke.Invoke(); Require(command.Count == 1 && !action.IsConfirming && action.Progress == 0 && Equals(command.Last, "original"), "Assisted completion lost command parameter or did not reset");
+        Mark("assistive activation waits for the duration and a separate final invocation");
+        invoke.Invoke(); action.Cancel(); await Task.Delay(750, token); Require(command.Count == 1 && !action.IsConfirming && action.Progress == 0, "Cancelled timer completed a stale attempt"); Mark("explicit cancellation invalidates pending timer work");
+        invoke.Invoke(); action.CommandParameter = "changed"; Require(!action.IsConfirming && action.Progress == 0 && command.Count == 1, "Parameter change retained armed intent");
+        invoke.Invoke(); action.Mode = IndustrialConfirmationMode.Slide; Require(!action.IsConfirming && action.Progress == 0, "Mode change retained a hold attempt"); action.Mode = IndustrialConfirmationMode.Hold;
+        Mark("parameter and mode changes cancel old intent");
+        invoke.Invoke(); command.Allowed = false; await Task.Run(command.Raise, token); await WaitForCondition(() => !action.IsConfirming && !action.IsAvailable, token);
+        command.Allowed = true; await Task.Run(command.Raise, token); await WaitForCondition(() => action.IsAvailable, token);
+        Mark("worker-originated command availability cancels on the owning dispatcher");
+        invoke.Invoke(); action.IsEnabled = false; Require(!action.IsConfirming && !action.IsAvailable, "Disabled confirmation remained armed"); action.IsEnabled = true;
+        action.HoldDuration = TimeSpan.Zero; Require(!action.IsAvailable, "Invalid duration admitted an immediate operation"); action.HoldDuration = TimeSpan.FromMilliseconds(600);
+        Mark("disable and invalid durations fail closed");
+        var guarded = new ConfirmSmokeCommand(); action.Command = guarded;
+        invoke.Invoke(); await WaitForCondition(() => action.Progress == 1, token);
+        int availability = 0; guarded.Check = () => { if (++availability == 3) action.Cancel(); return true; };
+        invoke.Invoke(); Require(guarded.Count == 0 && !action.IsConfirming, "Reentrant cancellation during final availability still executed"); guarded.Check = null;
+        Mark("final availability reentrancy cannot execute a cancelled request");
+        bool cancelStart = false; guarded.Check = () => { if (cancelStart) { cancelStart = false; action.Cancel(); } return true; }; cancelStart = true;
+        try { invoke.Invoke(); } catch (ElementNotEnabledException) { }
+        Require(!action.IsConfirming && guarded.Count == 0, "Reentrant admission cancellation left a live gesture"); guarded.Check = null;
+        long callback = action.RegisterPropertyChangedCallback(IndustrialConfirmAction.IsConfirmingProperty, (_, _) => { if (action.IsConfirming) action.Cancel(); });
+        invoke.Invoke(); Require(!action.IsConfirming && guarded.Count == 0, "Presentation reentrancy rearmed a cancelled gesture"); action.UnregisterPropertyChangedCallback(IndustrialConfirmAction.IsConfirmingProperty, callback);
+        Mark("admission and presentation callbacks cannot leave cancelled intent armed");
+        var original = action.Template; var oldCancel = Part<Button>(action, "PART_Cancel")!;
+        invoke.Invoke(); action.Template = (ControlTemplate)XamlReader.Load("""
+        <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:c="using:WinUI.DFUI.Controls" TargetType="c:IndustrialConfirmAction"><TextBlock Text="Optional parts absent"/></ControlTemplate>
+        """); action.ApplyTemplate(); Require(!action.IsConfirming && oldCancel.Command is null && !oldCancel.IsEnabled, "Retemplate retained old command or live gesture"); action.Template = original; action.ApplyTemplate();
+        await WaitForCondition(() => Part<Button>(action, "PART_Cancel") is { IsLoaded: true }, token); Require(guarded.Subscribers == 1 && command.Subscribers == 0, "Template/command replacement duplicated observers");
+        Mark("template replacement cancels and releases obsolete interactions");
+        invoke.Invoke(); root.Children.Remove(action); await WaitForCondition(() => !action.IsLoaded && guarded.Subscribers == 0, token); Require(!action.IsConfirming, "Unloaded control retained gesture"); root.Children.Add(action); await WaitForCondition(() => action.IsAvailable && guarded.Subscribers == 1, token);
+        Mark("unload removes command listeners and reload restores one registration");
+        invoke.Invoke(); var other = new Window { Title = "DFUI confirmation activation probe", Content = new TextBlock { Text = "Window activation cancels confirmation" } }; other.Activate();
+        await WaitForCondition(() => !action.IsConfirming, token); other.Close(); window.Activate(); await WaitForCondition(() => action.IsAvailable, token); Require(guarded.Count == 0, "Window deactivation completed an operation");
+        Mark("native window deactivation cancels the attempt");
+        root.Width = 320; await Task.Delay(120, token);
+        var cancel = Part<Button>(action, "PART_Cancel")!; var point = cancel.TransformToVisual(action).TransformPoint(new()); Require(point.X >= 0 && point.X + cancel.ActualWidth <= action.ActualWidth + 1, "Narrow confirmation action overflowed"); root.Width = double.NaN;
+        foreach (var theme in new[] { DfuiThemeMode.Dark, DfuiThemeMode.Light })
+        { _lifecycle.GetRequiredService<IDfuiThemeService>().SetTheme(theme); await WaitForCondition(() => action.ActualTheme == (theme == DfuiThemeMode.Dark ? ElementTheme.Dark : ElementTheme.Light), token); Require(BrushColor(action.Background, "action") == BrushColor(DfuiThemeResources.GetBrush(action, "DfSurface"), "surface"), "Confirmation theme did not update"); }
+        Mark("320-DIP and light/dark templates keep semantic resources and native actions");
+        int holdCount = 0, slideCount = 0;
+        var status = new TextBlock { Text = "hold=0;slide=0", TextWrapping = TextWrapping.Wrap }; AutomationProperties.SetAutomationId(status, "ConfirmNativeStatus");
+        void Status() => status.Text = $"hold={holdCount};slide={slideCount};active={action.IsConfirming}";
+        action.Command = new ConfirmSmokeCommand(() => { holdCount++; Status(); });
+        var slide = new IndustrialConfirmAction { Label = "Deliberate slide", Mode = IndustrialConfirmationMode.Slide, HoldDuration = TimeSpan.FromMilliseconds(600), Command = new ConfirmSmokeCommand(() => { slideCount++; Status(); }) };
+        AutomationProperties.SetAutomationId(slide, "ConfirmNativeSlide"); root.Children.Add(slide);
+        var read = new Button { Content = "Read confirmation counts" }; AutomationProperties.SetAutomationId(read, "ConfirmNativeRead"); read.Click += (_, _) =>
+        {
+            Status();
+            if (Part<FrameworkElement>(slide, "PART_SlideTrack") is { } track && Part<FrameworkElement>(slide, "PART_SlideHandle") is { } handle)
+            {
+                var point = track.TransformToVisual((UIElement)window.Content).TransformPoint(new());
+                WriteReport(Path.Combine(Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, "confirmation-geometry.json"), new { X = point.X, Y = point.Y, Width = track.ActualWidth, Height = track.ActualHeight, HandleWidth = handle.ActualWidth, Scale = track.XamlRoot.RasterizationScale });
+            }
+        }; root.Children.Add(read); root.Children.Add(status);
+        var change = new Button { Content = "Change hold target" }; AutomationProperties.SetAutomationId(change, "ConfirmNativeChange"); change.Click += (_, _) => action.CommandParameter = Guid.NewGuid(); root.Children.Add(change);
+        await WaitForCondition(() => slide.IsAvailable, token); Mark("independent hold and slide controls expose harmless native input fixtures");
+        return checks.ToArray();
+    }
+    private sealed class ConfirmSmokeCommand(Action? execute = null) : ICommand
+    {
+        private EventHandler? _changed;
+        public int Subscribers { get; private set; }
+        public int Count { get; private set; }
+        public object? Last { get; private set; }
+        public bool Allowed { get; set; } = true;
+        public Func<bool>? Check { get; set; }
+        public event EventHandler? CanExecuteChanged { add { _changed += value; Subscribers++; } remove { _changed -= value; Subscribers--; } }
+        public bool CanExecute(object? value) => Allowed && (Check?.Invoke() ?? true);
+        public void Execute(object? value) { Count++; Last = value; execute?.Invoke(); }
+        public void Raise() => _changed?.Invoke(this, EventArgs.Empty);
+    }
+}
+#endif

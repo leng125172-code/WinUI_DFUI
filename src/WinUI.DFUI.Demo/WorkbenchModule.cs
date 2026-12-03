@@ -27,6 +27,7 @@ public sealed class WorkbenchModule : IDfuiModule
     public void ConfigureServices(IServiceCollection services)
     {
         services.AddDfuiControls();
+        services.AddDfuiPage<ConfirmationGalleryPage>(WorkbenchRoutes.Confirmation, ServiceLifetime.Singleton);
         services.AddDfuiLogBuffer();
         services.AddSingleton<DemoParameterAdapter>();
         services.AddDfuiPage<ParameterGalleryPage,ParameterGalleryViewModel>(WorkbenchRoutes.Parameters,ServiceLifetime.Singleton);

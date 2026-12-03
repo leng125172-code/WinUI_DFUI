@@ -112,6 +112,7 @@ public partial class App : Application
             if (Environment.GetEnvironmentVariable("DFUI_SMOKE_TAB_SHORTCUTS") == "true") { LaunchTabShortcuts(report); return; }
             if (Environment.GetEnvironmentVariable("DFUI_SMOKE_PARAMETERS") == "true") { LaunchParameters(report); return; }
             if (Environment.GetEnvironmentVariable("DFUI_SMOKE_TRENDS") == "true") { LaunchTrends(report); return; }
+            if (Environment.GetEnvironmentVariable("DFUI_SMOKE_CONFIRMATION") == "true") { LaunchConfirmation(report); return; }
             if (Environment.GetEnvironmentVariable("DFUI_SMOKE_ALARM_BANNER") == "true") { LaunchAlarmBanner(report); return; }
             if (Environment.GetEnvironmentVariable("DFUI_SMOKE_ALARMS") == "true") { LaunchAlarms(report); return; }
             if (Environment.GetEnvironmentVariable("DFUI_SMOKE_LOGS") == "true") { LaunchLogs(report); return; }

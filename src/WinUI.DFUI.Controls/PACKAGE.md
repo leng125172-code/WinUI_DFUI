@@ -376,3 +376,5 @@ reducing the normal content viewport. Compound data views use the shared
 See the repository's `docs/PAGE_LAYOUT.md` for resource names and composition.
 
 `IndustrialAlarmBanner` provides a window-local live strip over the existing alarm service, with severity, outstanding count, cyclic navigation and application-owned acknowledge/silence commands. See [alarm banner usage](https://github.com/leng125172-code/WinUI_DFUI/blob/feature/capability-expansion/docs/ALARM_BANNER.md).
+
+`IndustrialConfirmAction` provides hold and rightward-slide confirmation with keyboard cancellation and a staged assistive activation path. The application supplies the command and authorization; progress cannot invoke a command by itself. See [confirmation usage](https://github.com/leng125172-code/WinUI_DFUI/blob/feature/capability-expansion/docs/CONFIRM_ACTION.md).

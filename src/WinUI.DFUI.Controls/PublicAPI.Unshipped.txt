@@ -482,3 +482,49 @@ static readonly WinUI.DFUI.Controls.IndustrialAlarmBanner.PreviousLabelProperty 
 WinUI.DFUI.Controls.IndustrialAlarmBanner.PreviousLabel.get -> string!
 static readonly WinUI.DFUI.Controls.IndustrialAlarmBanner.NextLabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
 WinUI.DFUI.Controls.IndustrialAlarmBanner.NextLabel.get -> string!
+
+WinUI.DFUI.Controls.IndustrialConfirmationMode
+WinUI.DFUI.Controls.IndustrialConfirmationMode.Hold = 0 -> WinUI.DFUI.Controls.IndustrialConfirmationMode
+WinUI.DFUI.Controls.IndustrialConfirmationMode.Slide = 1 -> WinUI.DFUI.Controls.IndustrialConfirmationMode
+WinUI.DFUI.Controls.IndustrialConfirmAction
+WinUI.DFUI.Controls.IndustrialConfirmAction.IndustrialConfirmAction() -> void
+WinUI.DFUI.Controls.IndustrialConfirmAction.Cancel() -> void
+override WinUI.DFUI.Controls.IndustrialConfirmAction.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialConfirmAction.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+override WinUI.DFUI.Controls.IndustrialConfirmAction.OnLostFocus(Microsoft.UI.Xaml.RoutedEventArgs! args) -> void
+override WinUI.DFUI.Controls.IndustrialConfirmAction.OnPointerPressed(Microsoft.UI.Xaml.Input.PointerRoutedEventArgs! args) -> void
+override WinUI.DFUI.Controls.IndustrialConfirmAction.OnPointerMoved(Microsoft.UI.Xaml.Input.PointerRoutedEventArgs! args) -> void
+override WinUI.DFUI.Controls.IndustrialConfirmAction.OnPointerReleased(Microsoft.UI.Xaml.Input.PointerRoutedEventArgs! args) -> void
+override WinUI.DFUI.Controls.IndustrialConfirmAction.OnPointerCanceled(Microsoft.UI.Xaml.Input.PointerRoutedEventArgs! args) -> void
+override WinUI.DFUI.Controls.IndustrialConfirmAction.OnPointerCaptureLost(Microsoft.UI.Xaml.Input.PointerRoutedEventArgs! args) -> void
+override WinUI.DFUI.Controls.IndustrialConfirmAction.OnKeyDown(Microsoft.UI.Xaml.Input.KeyRoutedEventArgs! args) -> void
+override WinUI.DFUI.Controls.IndustrialConfirmAction.OnKeyUp(Microsoft.UI.Xaml.Input.KeyRoutedEventArgs! args) -> void
+static readonly WinUI.DFUI.Controls.IndustrialConfirmAction.ModeProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialConfirmAction.Mode.get -> WinUI.DFUI.Controls.IndustrialConfirmationMode
+WinUI.DFUI.Controls.IndustrialConfirmAction.Mode.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialConfirmAction.HoldDurationProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialConfirmAction.HoldDuration.get -> System.TimeSpan
+WinUI.DFUI.Controls.IndustrialConfirmAction.HoldDuration.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialConfirmAction.CommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialConfirmAction.Command.get -> System.Windows.Input.ICommand?
+WinUI.DFUI.Controls.IndustrialConfirmAction.Command.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialConfirmAction.CommandParameterProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialConfirmAction.CommandParameter.get -> object?
+WinUI.DFUI.Controls.IndustrialConfirmAction.CommandParameter.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialConfirmAction.LabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialConfirmAction.Label.get -> string!
+WinUI.DFUI.Controls.IndustrialConfirmAction.Label.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialConfirmAction.ProgressProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialConfirmAction.Progress.get -> double
+static readonly WinUI.DFUI.Controls.IndustrialConfirmAction.SlideOffsetProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialConfirmAction.SlideOffset.get -> double
+static readonly WinUI.DFUI.Controls.IndustrialConfirmAction.IsConfirmingProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialConfirmAction.IsConfirming.get -> bool
+static readonly WinUI.DFUI.Controls.IndustrialConfirmAction.IsAvailableProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialConfirmAction.IsAvailable.get -> bool
+static readonly WinUI.DFUI.Controls.IndustrialConfirmAction.StatusTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialConfirmAction.StatusText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialConfirmAction.HintTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialConfirmAction.HintText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialConfirmAction.CancelLabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialConfirmAction.CancelLabel.get -> string!

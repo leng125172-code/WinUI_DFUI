@@ -65,4 +65,12 @@
 <data name="DiagnosticsExportFailed" xml:space="preserve"><value>导出失败；已有文件保留，详情已记入本地日志。</value></data>
 <data name="DiagnosticsExportNotStarted" xml:space="preserve"><value>导出未开始，请稍后重试。</value></data>
 <data name="AlarmBannerSilenced" xml:space="preserve"><value>上次操作：已消音 {0}（{1}）的模拟输出；设备状态和未确认数量保持原值。</value></data>
+<data name="ConfirmationGalleryOpen.Content" xml:space="preserve"><value>防误触确认示例</value></data>
+<data name="ConfirmationGalleryHeader.Title" xml:space="preserve"><value>防误触确认</value></data>
+<data name="ConfirmationGalleryHeader.Subtitle" xml:space="preserve"><value>长按与右滑仅增加示例计数；权限与设备操作由应用命令处理。</value></data>
+<data name="ConfirmationGalleryBack.Content" xml:space="preserve"><value>返回反馈示例</value></data>
+<data name="ConfirmHoldAction.Label" xml:space="preserve"><value>长按确认 · 示例计数</value></data>
+<data name="ConfirmSlideAction.Label" xml:space="preserve"><value>右滑确认 · 示例计数</value></data>
+<data name="ConfirmDisable.Content" xml:space="preserve"><value>禁用确认控件</value></data>
+<data name="ConfirmationDemoCounts" xml:space="preserve"><value>已提交确认请求：长按 {0} 次，右滑 {1} 次。示例不操作设备。</value></data>
 </root>

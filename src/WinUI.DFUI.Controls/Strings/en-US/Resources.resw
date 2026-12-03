@@ -234,4 +234,14 @@
 <data name="AlarmBannerNext" xml:space="preserve"><value>Next alarm</value></data>
 <data name="AlarmBannerNone" xml:space="preserve"><value>None</value></data>
 <data name="AlarmBannerAcknowledge" xml:space="preserve"><value>Acknowledge</value></data>
+<data name="ConfirmActionLabel" xml:space="preserve"><value>Confirm action</value></data>
+<data name="ConfirmActionCancel" xml:space="preserve"><value>Cancel</value></data>
+<data name="ConfirmActionUnavailable" xml:space="preserve"><value>Action unavailable</value></data>
+<data name="ConfirmActionIdle" xml:space="preserve"><value>Ready to start</value></data>
+<data name="ConfirmActionConfirming" xml:space="preserve"><value>Keep confirming…</value></data>
+<data name="ConfirmActionReady" xml:space="preserve"><value>Ready — release the slide or confirm again</value></data>
+<data name="ConfirmActionCompleted" xml:space="preserve"><value>Confirmation requested</value></data>
+<data name="ConfirmActionCancelled" xml:space="preserve"><value>Cancelled — start again</value></data>
+<data name="ConfirmActionHoldHint" xml:space="preserve"><value>Hold Space or press continuously for {0:0.#} s. Release early or press Escape to cancel. Assistive activation: activate, wait, then activate again.</value></data>
+<data name="ConfirmActionSlideHint" xml:space="preserve"><value>Drag the handle right, then release. Keyboard: Right/Left in 10% steps, Enter when ready; Escape cancels. Assistive activation: activate, wait {0:0.#} s, activate again.</value></data>
 </root>

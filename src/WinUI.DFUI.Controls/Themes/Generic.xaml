@@ -1571,4 +1571,51 @@
             </ControlTemplate>
         </Setter.Value></Setter>
     </Style>
+
+    <Style TargetType="controls:IndustrialConfirmAction">
+        <Setter Property="Background" Value="{ThemeResource DfSurface}"/>
+        <Setter Property="Foreground" Value="{ThemeResource DfInk}"/>
+        <Setter Property="BorderBrush" Value="{ThemeResource DfLineStrong}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="{ThemeResource DfPanelPadding}"/>
+        <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="IsTabStop" Value="True"/>
+        <Setter Property="UseSystemFocusVisuals" Value="True"/>
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource DfInk}"/>
+        <Setter Property="FocusVisualSecondaryBrush" Value="{ThemeResource DfSurface}"/>
+        <Setter Property="AutomationProperties.LiveSetting" Value="Polite"/>
+        <Setter Property="Template"><Setter.Value>
+            <ControlTemplate TargetType="controls:IndustrialConfirmAction">
+                <Border x:Name="ConfirmRoot" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+                    <VisualStateManager.VisualStateGroups>
+                        <VisualStateGroup x:Name="ActionStates">
+                            <VisualState x:Name="Idle"/><VisualState x:Name="Cancelled"/>
+                            <VisualState x:Name="Confirming"><VisualState.Setters><Setter Target="ConfirmRoot.BorderBrush" Value="{ThemeResource DfAttention}"/></VisualState.Setters></VisualState>
+                            <VisualState x:Name="Ready"><VisualState.Setters><Setter Target="ConfirmRoot.BorderBrush" Value="{ThemeResource DfReady}"/></VisualState.Setters></VisualState>
+                            <VisualState x:Name="Completed"><VisualState.Setters><Setter Target="ConfirmRoot.BorderBrush" Value="{ThemeResource DfReady}"/></VisualState.Setters></VisualState>
+                            <VisualState x:Name="Unavailable"><VisualState.Setters><Setter Target="ConfirmRoot.Opacity" Value="0.6"/></VisualState.Setters></VisualState>
+                        </VisualStateGroup>
+                        <VisualStateGroup x:Name="ModeStates"><VisualState x:Name="Hold"/><VisualState x:Name="Slide"><VisualState.Setters><Setter Target="PART_SlideTrack.Visibility" Value="Visible"/></VisualState.Setters></VisualState></VisualStateGroup>
+                    </VisualStateManager.VisualStateGroups>
+                    <Grid RowSpacing="8">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <Grid ColumnSpacing="12" MinHeight="32"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{TemplateBinding Label}" Foreground="{TemplateBinding Foreground}" FontFamily="{TemplateBinding FontFamily}" FontSize="{TemplateBinding FontSize}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            <Button x:Name="PART_Cancel" Grid.Column="1" Content="{TemplateBinding CancelLabel}" Style="{StaticResource DfPlainButton}" MinHeight="32" Height="32" Padding="10,0" AutomationProperties.AutomationId="ConfirmActionCancel"/>
+                        </Grid>
+                        <TextBlock Grid.Row="1" Text="{TemplateBinding StatusText}" Foreground="{TemplateBinding Foreground}" FontFamily="{TemplateBinding FontFamily}" FontSize="12" TextWrapping="Wrap"/>
+                        <Grid Grid.Row="2" x:Name="PART_SlideTrack" Height="{ThemeResource DfConfirmTrackHeight}" Background="{ThemeResource DfSubtleSurface}" Visibility="Collapsed" AutomationProperties.AccessibilityView="Raw">
+                            <Border x:Name="PART_SlideHandle" Width="{ThemeResource DfConfirmHandleWidth}" HorizontalAlignment="Left" Background="{ThemeResource DfSurface}" BorderBrush="{ThemeResource DfLineStrong}" BorderThickness="1">
+                                <Border.RenderTransform><TranslateTransform X="{TemplateBinding SlideOffset}"/></Border.RenderTransform>
+                                <FontIcon Glyph="&#xE76C;" FontSize="16" Foreground="{TemplateBinding Foreground}"/>
+                            </Border>
+                        </Grid>
+                        <ProgressBar Grid.Row="3" Value="{TemplateBinding Progress}" Minimum="0" Maximum="1" Style="{StaticResource DfProgressBar}" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw"/>
+                        <TextBlock Grid.Row="4" Text="{TemplateBinding HintText}" Foreground="{ThemeResource DfQuiet}" FontFamily="{TemplateBinding FontFamily}" FontSize="11" TextWrapping="Wrap"/>
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter.Value></Setter>
+    </Style>
 </ResourceDictionary>

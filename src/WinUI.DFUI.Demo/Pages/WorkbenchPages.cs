@@ -27,6 +27,7 @@ internal static class WorkbenchRoutes
     public const string Logs = "logs-gallery";
     public const string Table = "table-gallery";
     public const string Form = "form-gallery";
+    public const string Confirmation = nameof(Confirmation);
     public const string Tree = nameof(Tree);
 
     public static readonly DfuiNavigationOptions TopLevel = new(ResetHistory: true);
