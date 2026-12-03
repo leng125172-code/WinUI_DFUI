@@ -100,6 +100,7 @@ public partial class App
         Require(Math.Abs(CellFor("Name")!.TransformToVisual(table).TransformPoint(new()).X - HeaderFor("Name").TransformToVisual(table).TransformPoint(new()).X) < 4, "Horizontal scroll desynchronized header and rows");
         var pinnedBar = Part<Microsoft.UI.Xaml.Controls.Primitives.ScrollBar>(table, "PART_VerticalScroll")!;
         await WaitForCondition(() => pinnedBar is { IsEnabled: true, ActualHeight: > 0 }, token);
+        Require(!FrameworkElementAutomationPeer.CreatePeerForElement(pinnedBar).IsOffscreen(), "Pinned scrollbar is arranged but its native indicator is hidden");
         double barX = pinnedBar.TransformToVisual(table).TransformPoint(new()).X;
         Require(barX >= 0 && barX + pinnedBar.ActualWidth <= table.ActualWidth + 1, "Horizontal overflow hid the vertical scrollbar");
         var verticalRange = (IRangeValueProvider)FrameworkElementAutomationPeer.CreatePeerForElement(pinnedBar).GetPattern(PatternInterface.RangeValue);

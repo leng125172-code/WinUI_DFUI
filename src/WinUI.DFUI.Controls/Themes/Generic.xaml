@@ -123,7 +123,7 @@
                                 </ListView>
                         </Grid>
                     </ScrollViewer>
-                    <ScrollBar x:Name="PART_VerticalScroll" Orientation="Vertical" Width="16" VerticalAlignment="Top" HorizontalAlignment="Right" Visibility="Collapsed" AutomationProperties.AutomationId="TableVerticalScroll"><ScrollBar.RenderTransform><TranslateTransform/></ScrollBar.RenderTransform></ScrollBar>
+                    <ScrollBar x:Name="PART_VerticalScroll" Orientation="Vertical" Width="16" IndicatorMode="MouseIndicator" VerticalAlignment="Top" HorizontalAlignment="Right" Visibility="Collapsed" AutomationProperties.AutomationId="TableVerticalScroll"><ScrollBar.RenderTransform><TranslateTransform/></ScrollBar.RenderTransform></ScrollBar>
                     </Grid>
                     </controls:IndustrialStateView>
                     <ContentPresenter Grid.Row="2" Content="{TemplateBinding Footer}"/>
