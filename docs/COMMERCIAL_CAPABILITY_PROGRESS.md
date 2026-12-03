@@ -4,7 +4,7 @@
 固定基线：`feature/capability-expansion` / `2.0.0-preview.81` / `a7e3ced`。
 基线控件及其验收保持有效，本轮不重做数据表格、告警列表、趋势、参数编辑等已有控件。
 
-## 当前批次：阶段 A / A2.2 防误触确认
+## 阶段 A 历史批次：弹窗基础能力
 
 源版本 `2.0.0-preview.82` 为开发候选，尚未发布；阶段 A 尚未完成。
 
@@ -29,8 +29,9 @@
 - A2.1：告警横幅功能已交付，复用告警服务与发生记录 ID，提供实时级别/数量、循环切换、应用确认/消音命令与跨页展示。最终集成源 `c1f2ada` 双架构 CI 47037645229 各 367/367；真实包 13 项、实际键盘与普通 Demo 7 项通过，宽/窄留白复用同一页面尺度。见 [`ALARM_BANNER.md`](ALARM_BANNER.md) 与 [`COMMERCIAL_ALARM_BANNER_ACCEPTANCE.md`](COMMERCIAL_ALARM_BANNER_ACCEPTANCE.md)。本批实际比例 100%、高对比度关闭，全量专项仍待完成。
 - A2.2：防误触确认已交付，模板化长按/右滑、键盘/辅助激活、取消/失效版本及真实手柄位移已完成。产品源 `a1116d1`，CI 47049046446 x64/原生 ARM64 各 387/387，0 警告/0 错误；真实包 13 项与实际键鼠、普通 Demo 6 项通过。见 [`CONFIRM_ACTION.md`](CONFIRM_ACTION.md) 和 [`COMMERCIAL_CONFIRM_ACTION_ACCEPTANCE.md`](COMMERCIAL_CONFIRM_ACTION_ACCEPTANCE.md)。本批实际比例 100%、高对比度关闭，阶段 A 全量专项仍待完成。
 - A2.3：数字小键盘已完成草稿/确认分离、整数/小数/正负号、范围防呆和单次关联 NumberBox 弹层。产品源 `0d24eab`，CI 47055793152 x64/原生 ARM64 各 409/409；真实包 10 项、Win11 实际键鼠 6 项主检查、普通 Demo 5 项通过，300 份源文件与 76 份普通 Demo PDB 仓库文档核对一致。见 [`NUMERIC_KEYPAD.md`](NUMERIC_KEYPAD.md) 和 [`COMMERCIAL_NUMPAD_ACCEPTANCE.md`](COMMERCIAL_NUMPAD_ACCEPTANCE.md)。本批实际比例 100%、高对比度关闭，全量专项仍待完成。
-- A2.4（仪表）：`IndustrialRadialGauge` 的环形/液位模式已交付，含高侧阈值、原始越界/缺测、只读 UIA、实体分界与窄尺寸读数回退。产品源 `32798d2`，CI 47065256121 x64/原生 ARM64 各 433/433，真实包 11 组、实际 UIA/键盘 6 项主检查、普通 Demo 6 项通过。见 [`HMI_GAUGE.md`](HMI_GAUGE.md) 与 [`COMMERCIAL_GAUGE_ACCEPTANCE.md`](COMMERCIAL_GAUGE_ACCEPTANCE.md)。本批 100% 且高对比度关闭，全量专项仍待完成；矩阵/步骤条未交付。
-- A2 剩余：依序补 IO 灯矩阵、步骤条、固定标签与双栏工作区。
+- A2.4（仪表）：`IndustrialRadialGauge` 的环形/液位模式已交付，含高侧阈值、原始越界/缺测、只读 UIA、实体分界与窄尺寸读数回退。产品源 `32798d2`，CI 47065256121 x64/原生 ARM64 各 433/433，真实包 11 组、实际 UIA/键盘 6 项主检查、普通 Demo 6 项通过。见 [`HMI_GAUGE.md`](HMI_GAUGE.md) 与 [`COMMERCIAL_GAUGE_ACCEPTANCE.md`](COMMERCIAL_GAUGE_ACCEPTANCE.md)。本批 100% 且高对比度关闭，全量专项仍待完成；矩阵见下一项，步骤条仍待交付。
+- A2.4（IO 矩阵）：`IndustrialLedMatrix` / `IndustrialLedCell` 与稳定身份的五态模型已交付，复用原生 GridView / ItemsWrapGrid 和数据列表合约。最终集成源 `f3f541d`，CI 47080275231 x64/原生 ARM64 各 451/451；真实包 9 组、实际键盘/UIA 6 项主检查、普通 Demo 5 项与既有列表/布局 29 项通过。见 [`HMI_LED_MATRIX.md`](HMI_LED_MATRIX.md) 与 [`COMMERCIAL_LED_MATRIX_ACCEPTANCE.md`](COMMERCIAL_LED_MATRIX_ACCEPTANCE.md)。本批 100%、高对比度关闭，阶段 A 全量专项仍待完成。
+- A2 剩余：依序补步骤条、固定标签与双栏工作区。
 - 阶段门禁：全部 Demo 集成；单测、真实 NuGet 消费、x64 + 原生 ARM64 CI；Win11 x64 交互及浅/深/高对比度/DPI 截图。
 
 ## 阶段 B（阶段 A 完成后执行）
@@ -47,7 +48,7 @@
 ## 供用户体验的虚拟机 Demo
 
 Win11 桌面保留 `WinUI DFUI Demo` 快捷方式，固定启动入口为 `C:\Users\user\Apps\WinUI-DFUI\StartDemo.cmd`。
-当前入口为普通体验版 `2.0.0-preview.82-32798d2-desktop`，保留已有功能，并新增“反馈与状态 → HMI 仪表示例”。产品源双架构 CI 47065256121 各 433/433，真实包 11 组及实际 UIA/键盘、普通 Demo 6 项通过。345 文件逐一核对，桌面启动命令连续 10 次登录页采样与正常退出通过；旧版本保留，执行策略未修改。详见 [`COMMERCIAL_GAUGE_ACCEPTANCE.md`](COMMERCIAL_GAUGE_ACCEPTANCE.md)。它不是 `2.0.0` 正式版。
+当前入口为普通体验版 `2.0.0-preview.82-f3f541d-desktop`，保留已有功能，并新增“反馈与状态 → IO 灯矩阵”。最终集成源双架构 CI 47080275231 各 451/451，真实包 9 组及实际键盘/UIA、普通 Demo 5 项通过。346 文件逐一核对，桌面启动命令连续 10 次登录页采样与正常退出通过；旧版本保留，执行策略未修改。详见 [`COMMERCIAL_LED_MATRIX_ACCEPTANCE.md`](COMMERCIAL_LED_MATRIX_ACCEPTANCE.md)。它不是 `2.0.0` 正式版。
 清理临时验收目录时保留此入口和版本目录；后续候选使用独立版本目录更新，不覆盖用户正在运行的程序。
 
 ## 设置页与 SQL 响应修正

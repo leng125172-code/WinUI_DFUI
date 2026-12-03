@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "A2.4 环形/液位仪表已通过双架构 433/433、真实 NuGet、Win11 交互及桌面入口验收；依序补 IO 灯矩阵、步骤条、工作区、阶段 A 全量专项、阶段 B 与 2.0.0 GA。",
+  "nextStep": "A2.4 IO 灯矩阵已通过双架构 451/451、真实 NuGet、Win11 交互与桌面入口验收；依序补步骤条、工作区、阶段 A 全量专项、阶段 B 与 2.0.0 GA。",
   "repositoryVisibility": "public"
 }
