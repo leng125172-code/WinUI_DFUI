@@ -25,6 +25,7 @@
    </TitleBar.Content>
   </TitleBar>
   <NavigationView x:Name="Navigation" Grid.Row="1" IsSettingsVisible="False" IsBackButtonVisible="Collapsed" IsPaneToggleButtonVisible="False" ItemInvoked="OnNavigate" PaneDisplayMode="Auto" OpenPaneLength="248" AutomationProperties.AutomationId="GalleryNavigation">
+   <NavigationView.PaneFooter><TextBlock x:Name="NavigationNoResults" Visibility="Collapsed" TextWrapping="Wrap" Margin="16" Style="{StaticResource DfSecondaryText}" AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="GalleryNavigationNoResults"/></NavigationView.PaneFooter>
    <Frame x:Name="PageFrame"/>
   </NavigationView>
   <InfoBar x:Name="NavigationError" Grid.Row="1" Severity="Error" VerticalAlignment="Bottom" IsOpen="False" IsClosable="True"/>

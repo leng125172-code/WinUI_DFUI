@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "前批x64与原生ARM64 CI全绿；搜索恢复与双语开关通过545项宿主、33项模型和真实包桌面复验。跟踪本批CI，继续阶段1分类导航搜索联动、实时属性/服务组合及系统主题DPI验收，再依次精简Demo与增强双模板。",
+  "nextStep": "分类导航搜索联动、展开恢复和路由选中同步已通过37项模型及真实包Win11桌面复验。跟踪前批与本批双架构CI，继续阶段1实时属性/服务组合及系统主题DPI验收，再依次精简Demo与增强双模板。",
   "repositoryVisibility": "public"
 }

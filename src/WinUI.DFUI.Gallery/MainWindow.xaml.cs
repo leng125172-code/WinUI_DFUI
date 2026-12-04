@@ -70,15 +70,7 @@ public sealed partial class MainWindow : Window
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Appearance, _session.Get("Appearance"));
         ToolTipService.SetToolTip(Appearance, _session.Get("Appearance")); AppearanceTitle.Text = _session.Get("Appearance");
         Language.Content = _session.Language == "zh-CN" ? "English" : "中文";
-        LocalizeThemes(); Navigation.MenuItems.Clear();
-        Navigation.MenuItems.Add(new NavigationViewItem { Content = _session.Get("Home"), Tag = "home", Icon = new SymbolIcon(Symbol.Home) });
-        foreach (string category in GalleryCatalog.Categories)
-        {
-            var group = new NavigationViewItem { Content = _session.Get("Category_" + category), Tag = "category:" + category, IsExpanded = false };
-            foreach (var entry in GalleryCatalog.Entries.Where(e => e.Category == category))
-                group.MenuItems.Add(new NavigationViewItem { Content = _session.Get(entry.TitleKey), Tag = entry.Id });
-            Navigation.MenuItems.Add(group);
-        }
+        LocalizeThemes(); RebuildNavigation();
         OnSearch(Search, null!);
         string[] labels = ["Yellow", "Orange", "Cyan", "Green", "Blue"];
         for (int i = 0; i < labels.Length; i++)
@@ -154,6 +146,7 @@ public sealed partial class MainWindow : Window
                 AttachSearchInput();
                 string query = _searchInput?.Text ?? Search.Text;
                 if (Search.Text != query) Search.Text = query;
+                ApplyNavigationSearch(query);
                 var results = GalleryCatalog.Search(query, null, GallerySession.SearchText)
                     .Take(12).Select(e => new GalleryTile(e, _session)).ToArray();
                 Search.ItemsSource = results;
@@ -183,7 +176,11 @@ public sealed partial class MainWindow : Window
         catch (Exception error) { _logger.LogError(error, "Gallery navigation failed: {Route}", route); NavigationError.Title = _session.Get("Failed"); NavigationError.IsOpen = true; }
         Navigation.IsBackEnabled = AppTitleBar.IsBackButtonEnabled = _navigation.CanGoBack;
     }
-    private void OnNavigated(object? sender, DfuiNavigationContext context) => Navigation.IsBackEnabled = AppTitleBar.IsBackButtonEnabled = _navigation.CanGoBack;
+    private void OnNavigated(object? sender, DfuiNavigationContext context)
+    {
+        Navigation.IsBackEnabled = AppTitleBar.IsBackButtonEnabled = _navigation.CanGoBack;
+        SyncNavigationSelection(reveal: true);
+    }
     private void OnBack(TitleBar sender, object args) { _navigation.GoBack(); Navigation.IsBackEnabled = AppTitleBar.IsBackButtonEnabled = _navigation.CanGoBack; }
     private void OnPaneToggle(TitleBar sender, object args) => Navigation.IsPaneOpen = !Navigation.IsPaneOpen;
     private void OnTheme(object sender, SelectionChangedEventArgs args) { if (!_syncing && Theme.SelectedIndex >= 0) _themes.SetTheme((DfuiThemeMode)Theme.SelectedIndex); }

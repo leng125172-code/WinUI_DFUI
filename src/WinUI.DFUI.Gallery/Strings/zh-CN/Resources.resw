@@ -508,4 +508,5 @@
   <data name="TableCount" xml:space="preserve"><value>查询结果：{0} / {1} 行</value></data>
   <data name="ToggleOn" xml:space="preserve"><value>开</value></data>
   <data name="ToggleOff" xml:space="preserve"><value>关</value></data>
+  <data name="SearchNoResults" xml:space="preserve"><value>没有匹配的示例</value></data>
 </root>
