@@ -5,7 +5,7 @@
 ## 源码与最终门禁
 
 - 固定起点：`a7e3ced` / `2.0.0-preview.81`。基线控件继续复用，阶段 A 的新增交互服务、安全/HMI 控件与工作区见 [阶段 A 汇总](COMMERCIAL_STAGE_A_ACCEPTANCE.md)。
-- 正式包及最后一次生产源码：`12efceefe468411d0998c6026cf8a2e724798b2f`。其后提交仅补充文档与项目状态；435 项构建/消费输入与该验收源逐项一致。`241e85f` 已将该源及先前验收记录快进合入并推送 `main`，本报告与校验清单随最终文档提交进入同一分支。
+- 正式包及最后一次生产源码：`12efceefe468411d0998c6026cf8a2e724798b2f`。构建/消费时的 435 项源码快照文件与该验收源逐项一致；其后 main 提交仅补充文档与项目状态，生产源码、构建和打包输入保持不变。`241e85f` 已将该源及先前验收记录快进合入并推送 `main`，本报告与校验清单随最终文档提交进入同一分支。
 - [最终 CI #269](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/47247466947)：开启原生 ARM64 和 Shipped API 门禁，Windows x64 与原生 Windows ARM64 **各 544/544**，0 失败、0 跳过、0 警告、0 错误。发布构建将警告视为错误。
 - 七个 NuGet 包与五个符号包均为 `2.0.0`，仓库提交核验通过。123 份生产 PDB 源文件、14 个 ARM64 PE/哈希、八个独立模板生成应用均已复核。模板覆盖默认、SQLite、HMI、完整四组合，每架构分别安装模板、生成并构建。
 - Core、Controls、Storage.Sqlite、Diagnostics 的公开合同全部转入 `PublicAPI.Shipped.txt`，四份 Unshipped 只保留 nullable 头。SQLCipher 使用 SQLite 同一公开合同；字体与模板没有 CLR API。许可证保持基线原样：代码 `AGPL-3.0-only`，Noto Sans SC 字体 SIL OFL 1.1。
