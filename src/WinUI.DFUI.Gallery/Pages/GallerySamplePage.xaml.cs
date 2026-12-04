@@ -58,6 +58,7 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
     private void ReleasePreview()
     {
         _selection?.Cancel(); _selection?.Dispose(); _selection = null;
+        ReleaseTablePreview();
         PreviewHost.Content = null; _preview?.Dispose(); _preview = null;
     }
     private string? LegacyId => _entry.Id switch
@@ -85,6 +86,7 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
         State.Visibility = _entry.Id == "getting-started" ? Visibility.Collapsed : Visibility.Visible;
         CSharpTab.Content = _entry.Id == "getting-started" ? "CLI" : "C#";
         LocalizeServiceOptions();
+        LocalizeTableOptions();
         UpdateServiceAvailability();
         _syncing = false;
     }
@@ -102,7 +104,8 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
         var selection = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token); _selection = selection;
         try
         {
-            if (LegacyId is { } id)
+            if (_entry.Id == "table") CreateTablePreview();
+            else if (LegacyId is { } id)
             {
                 var example = ControlLabCatalog.Find(id);
                 if (!example.Supports(_state)) _state = example.States[0];

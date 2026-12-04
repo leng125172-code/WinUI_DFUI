@@ -495,4 +495,15 @@
   <data name="ServiceIntegerRequired" xml:space="preserve"><value>Enter a whole number from {0} to {1} to run or copy this example.</value></data>
   <data name="Appearance" xml:space="preserve"><value>Appearance and language</value></data>
   <data name="ThemeLabel" xml:space="preserve"><value>Theme</value></data>
+  <data name="TableId" xml:space="preserve"><value>Device</value></data>
+  <data name="TableArea" xml:space="preserve"><value>Area</value></data>
+  <data name="TablePressure" xml:space="preserve"><value>Pressure</value></data>
+  <data name="TableStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="TableGuide" xml:space="preserve"><value>Gallery sample data; no connection to site equipment.</value></data>
+  <data name="TableFilter" xml:space="preserve"><value>Filter device, area or status</value></data>
+  <data name="TableSorting" xml:space="preserve"><value>Allow column sorting</value></data>
+  <data name="TableResizing" xml:space="preserve"><value>Allow column resizing</value></data>
+  <data name="TableWidth" xml:space="preserve"><value>Device column width (DIP)</value></data>
+  <data name="TableHint" xml:space="preserve"><value>Click a header to sort; drag its divider to resize. C# includes data and query logic.</value></data>
+  <data name="TableCount" xml:space="preserve"><value>Matches: {0} / {1} rows</value></data>
 </root>

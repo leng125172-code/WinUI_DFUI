@@ -11,6 +11,8 @@
   <ItemGroup>
     <EmbeddedResource Include="Strings\en-US\Resources.resw" LogicalName="Dfui.Gallery.en-US.resw" />
     <EmbeddedResource Include="Strings\zh-CN\Resources.resw" LogicalName="Dfui.Gallery.zh-CN.resw" />
+    <EmbeddedResource Include="Models/GalleryTableData.cs" LogicalName="Dfui.Gallery.TableData.cs" />
+    <EmbeddedResource Include="Samples/GalleryTablePreview.cs" LogicalName="Dfui.Gallery.TablePreview.cs" />
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" PrivateAssets="all" />
     <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />

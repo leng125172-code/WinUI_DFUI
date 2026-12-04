@@ -495,4 +495,15 @@
   <data name="ServiceIntegerRequired" xml:space="preserve"><value>请输入 {0}–{1} 范围内的整数，再运行或复制示例。</value></data>
   <data name="Appearance" xml:space="preserve"><value>外观与语言</value></data>
   <data name="ThemeLabel" xml:space="preserve"><value>主题</value></data>
+  <data name="TableId" xml:space="preserve"><value>设备</value></data>
+  <data name="TableArea" xml:space="preserve"><value>区域</value></data>
+  <data name="TablePressure" xml:space="preserve"><value>压力</value></data>
+  <data name="TableStatus" xml:space="preserve"><value>状态</value></data>
+  <data name="TableGuide" xml:space="preserve"><value>展厅模拟数据，不连接现场设备。</value></data>
+  <data name="TableFilter" xml:space="preserve"><value>筛选设备、区域或状态</value></data>
+  <data name="TableSorting" xml:space="preserve"><value>允许列头排序</value></data>
+  <data name="TableResizing" xml:space="preserve"><value>允许拖动列宽</value></data>
+  <data name="TableWidth" xml:space="preserve"><value>设备列宽（DIP）</value></data>
+  <data name="TableHint" xml:space="preserve"><value>点击列头排序，拖动分隔线调整列宽。完整数据与查询逻辑见 C#。</value></data>
+  <data name="TableCount" xml:space="preserve"><value>查询结果：{0} / {1} 行</value></data>
 </root>

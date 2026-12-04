@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "原生标题栏、真实键盘搜索和四档窗口布局已通过本批验收；继续阶段1无焦点辅助功能搜索边界、更多实时属性、服务取消组合、完整系统主题/DPI与双架构门禁，再依次精简Demo及增强双模板。",
+  "nextStep": "表格四列数据、排序筛选、列宽与复制代码已通过本批抽样；优先解决原生鼠标拖拽和控件资源语言同步，再完成阶段1其余属性、服务取消、搜索边界、系统主题/DPI与双架构门禁，之后精简Demo及增强双模板。",
   "repositoryVisibility": "public"
 }
