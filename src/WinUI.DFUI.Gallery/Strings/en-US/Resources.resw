@@ -276,4 +276,97 @@
   <data name="Intro" xml:space="preserve">
     <value>Dongfeng · WinUI 3 industrial controls and application framework</value>
   </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="AccentYellow" xml:space="preserve">
+    <value>Signal yellow</value>
+  </data>
+  <data name="AccentOrange" xml:space="preserve">
+    <value>Safety orange</value>
+  </data>
+  <data name="AccentCyan" xml:space="preserve">
+    <value>Protocol cyan</value>
+  </data>
+  <data name="AccentGreen" xml:space="preserve">
+    <value>Precision green</value>
+  </data>
+  <data name="AccentBlue" xml:space="preserve">
+    <value>Cobalt blue</value>
+  </data>
+  <data name="Properties" xml:space="preserve">
+    <value>Live properties</value>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>Preview state</value>
+  </data>
+  <data name="Role" xml:space="preserve">
+    <value>Sample role</value>
+  </data>
+  <data name="RoleNone" xml:space="preserve">
+    <value>Signed out</value>
+  </data>
+  <data name="RoleOperator" xml:space="preserve">
+    <value>Operator</value>
+  </data>
+  <data name="RoleEngineer" xml:space="preserve">
+    <value>Engineer</value>
+  </data>
+  <data name="RoleAdministrator" xml:space="preserve">
+    <value>Administrator</value>
+  </data>
+  <data name="RoleHint" xml:space="preserve">
+    <value>Sample identities only; browsing stays available. Accounts: gallery-operator / gallery-engineer / gallery-admin. Password: gallery.</value>
+  </data>
+  <data name="ReviewHint" xml:space="preserve">
+    <value>Choose the Operator sample role, then review with gallery-engineer / gallery.</value>
+  </data>
+  <data name="TrySample" xml:space="preserve">
+    <value>Try sample</value>
+  </data>
+  <data name="Confirmed" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="Failed" xml:space="preserve">
+    <value>The operation did not complete. See the application log.</value>
+  </data>
+  <data name="StateDefault" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="StateDisabled" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
+  <data name="StateEmpty" xml:space="preserve">
+    <value>Empty</value>
+  </data>
+  <data name="StateBusy" xml:space="preserve">
+    <value>Busy</value>
+  </data>
+  <data name="StateError" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="StateSlide" xml:space="preserve">
+    <value>Slide to confirm</value>
+  </data>
+  <data name="StateWarning" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="StateFault" xml:space="preserve">
+    <value>Fault</value>
+  </data>
+  <data name="StateNoValue" xml:space="preserve">
+    <value>No value</value>
+  </data>
+  <data name="ServiceGuide" xml:space="preserve">
+    <value>Use the right-hand action to call the real framework service for this window. Samples use isolated Gallery identities and data.</value>
+  </data>
+  <data name="GettingStartedGuide" xml:space="preserve">
+    <value>Create a starter project with WinUI.DFUI.Templates. The workbench template is added in stage 3; it is not advertised as installable yet.</value>
+  </data>
 </root>

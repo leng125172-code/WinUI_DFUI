@@ -276,4 +276,97 @@
   <data name="Intro" xml:space="preserve">
     <value>东风 · WinUI 3 工业控件与应用框架</value>
   </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>跟随系统</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>浅色</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>深色</value>
+  </data>
+  <data name="AccentYellow" xml:space="preserve">
+    <value>信号黄</value>
+  </data>
+  <data name="AccentOrange" xml:space="preserve">
+    <value>安全橙</value>
+  </data>
+  <data name="AccentCyan" xml:space="preserve">
+    <value>协议青</value>
+  </data>
+  <data name="AccentGreen" xml:space="preserve">
+    <value>精密绿</value>
+  </data>
+  <data name="AccentBlue" xml:space="preserve">
+    <value>钴蓝</value>
+  </data>
+  <data name="Properties" xml:space="preserve">
+    <value>实时属性</value>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>预览状态</value>
+  </data>
+  <data name="Role" xml:space="preserve">
+    <value>模拟角色</value>
+  </data>
+  <data name="RoleNone" xml:space="preserve">
+    <value>未登录</value>
+  </data>
+  <data name="RoleOperator" xml:space="preserve">
+    <value>操作员</value>
+  </data>
+  <data name="RoleEngineer" xml:space="preserve">
+    <value>工程师</value>
+  </data>
+  <data name="RoleAdministrator" xml:space="preserve">
+    <value>管理员</value>
+  </data>
+  <data name="RoleHint" xml:space="preserve">
+    <value>仅模拟示例身份，不影响展厅浏览。账号：gallery-operator / gallery-engineer / gallery-admin，密码：gallery。</value>
+  </data>
+  <data name="ReviewHint" xml:space="preserve">
+    <value>先选择操作员角色，再用 gallery-engineer / gallery 体验复核。</value>
+  </data>
+  <data name="TrySample" xml:space="preserve">
+    <value>体验示例</value>
+  </data>
+  <data name="Confirmed" xml:space="preserve">
+    <value>操作完成</value>
+  </data>
+  <data name="Failed" xml:space="preserve">
+    <value>操作未完成，请查看应用日志。</value>
+  </data>
+  <data name="StateDefault" xml:space="preserve">
+    <value>默认</value>
+  </data>
+  <data name="StateDisabled" xml:space="preserve">
+    <value>禁用</value>
+  </data>
+  <data name="StateEmpty" xml:space="preserve">
+    <value>空内容</value>
+  </data>
+  <data name="StateBusy" xml:space="preserve">
+    <value>加载中</value>
+  </data>
+  <data name="StateError" xml:space="preserve">
+    <value>错误</value>
+  </data>
+  <data name="StateSlide" xml:space="preserve">
+    <value>右滑确认</value>
+  </data>
+  <data name="StateWarning" xml:space="preserve">
+    <value>预警</value>
+  </data>
+  <data name="StateFault" xml:space="preserve">
+    <value>故障</value>
+  </data>
+  <data name="StateNoValue" xml:space="preserve">
+    <value>缺测</value>
+  </data>
+  <data name="ServiceGuide" xml:space="preserve">
+    <value>通过右侧按钮调用当前窗口的实际框架服务。示例只使用展厅自己的模拟身份和数据。</value>
+  </data>
+  <data name="GettingStartedGuide" xml:space="preserve">
+    <value>使用 WinUI.DFUI.Templates 创建起步工程。完整工作台模板将在阶段 3 加入；此处不会将尚未提供的模板显示为可安装。</value>
+  </data>
 </root>

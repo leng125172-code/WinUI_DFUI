@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "按展厅与模板目标书执行阶段1：独立Gallery窗口、统一详情页与语法高亮；随后精简Demo、增强双模板并完成Windows/双架构验收。",
+  "nextStep": "独立Gallery已通过真实包构建与首页/搜索/代码复制/语言切换冒烟；继续补齐阶段1全部示例与主题/DPI专项，再按顺序精简Demo、增强双模板。",
   "repositoryVisibility": "public"
 }

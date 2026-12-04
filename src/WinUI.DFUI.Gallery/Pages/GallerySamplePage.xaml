@@ -1,0 +1,40 @@
+<Page x:Class="WinUI.DFUI.Gallery.Pages.GallerySamplePage"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:WinUI.DFUI.Controls">
+ <c:IndustrialPageLayout>
+  <c:IndustrialPageLayout.Header><c:IndustrialSectionHeader x:Name="Heading" TitleAutomationId="GallerySampleTitle"/></c:IndustrialPageLayout.Header>
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled" AutomationProperties.AutomationId="GallerySampleScroll">
+   <StackPanel Spacing="16">
+    <TextBlock x:Name="PackageLabel" Style="{StaticResource DfSecondaryText}"/>
+    <Grid x:Name="PreviewLayout" ColumnSpacing="20" RowSpacing="16" SizeChanged="OnSizeChanged">
+     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition x:Name="PropertiesColumn" Width="280"/></Grid.ColumnDefinitions>
+     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <Border BorderBrush="{ThemeResource DfLine}" BorderThickness="1" Background="{ThemeResource DfSurface}" Padding="24" MinHeight="280">
+      <ContentControl x:Name="PreviewHost" HorizontalContentAlignment="Stretch" AutomationProperties.AutomationId="GalleryPreview"/>
+     </Border>
+     <Border x:Name="PropertiesPanel" Grid.Column="1" Background="{ThemeResource DfSurface}" BorderBrush="{ThemeResource DfLine}" BorderThickness="1" Padding="20" VerticalAlignment="Top">
+      <StackPanel Spacing="12">
+       <TextBlock x:Name="PropertiesTitle" Style="{StaticResource DfBody}" FontSize="18"/>
+       <ComboBox x:Name="State" HorizontalAlignment="Stretch" SelectionChanged="OnState" AutomationProperties.AutomationId="GalleryState"/>
+       <Slider x:Name="Value" Minimum="0" Maximum="100" Value="35" ValueChanged="OnValue" AutomationProperties.AutomationId="GalleryValue"/>
+       <ComboBox x:Name="Role" HorizontalAlignment="Stretch" SelectionChanged="OnRole" AutomationProperties.AutomationId="GalleryRole"/>
+       <TextBlock x:Name="RoleHint" Style="{StaticResource DfSecondaryText}" TextWrapping="Wrap"/>
+       <Button x:Name="Run" Click="OnRun" HorizontalAlignment="Stretch" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="GalleryRun"/>
+       <TextBlock x:Name="Outcome" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="GalleryOutcome"/>
+      </StackPanel>
+     </Border>
+    </Grid>
+    <Expander x:Name="CodeSection" HorizontalAlignment="Stretch" IsExpanded="True" AutomationProperties.AutomationId="GalleryCodeSection">
+     <StackPanel Spacing="12">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+       <Button x:Name="XamlTab" Content="XAML" Click="OnXaml" AutomationProperties.AutomationId="GalleryXamlTab"/>
+       <Button x:Name="CSharpTab" Content="C#" Click="OnCSharp" AutomationProperties.AutomationId="GalleryCSharpTab"/>
+       <Button x:Name="Copy" Click="OnCopy" AutomationProperties.AutomationId="GalleryCopy"/>
+       <TextBlock x:Name="Copied" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+      </StackPanel>
+      <Border Background="{ThemeResource DfSurface}" BorderBrush="{ThemeResource DfLine}" BorderThickness="1"><ContentControl x:Name="CodeHost" HorizontalContentAlignment="Stretch"/></Border>
+     </StackPanel>
+    </Expander>
+   </StackPanel>
+  </ScrollViewer>
+ </c:IndustrialPageLayout>
+</Page>
