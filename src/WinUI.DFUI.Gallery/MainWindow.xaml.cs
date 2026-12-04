@@ -18,6 +18,10 @@ public sealed partial class MainWindow : Window
     private readonly ILogger<MainWindow> _logger;
     private readonly ThemeSettings _settings;
     private bool _syncing;
+    private bool _headerReady;
+    private bool _closed, _dragUpdateQueued, _searchUpdateQueued;
+    private GalleryHeaderLayout? _headerLayout;
+    private TextBox? _searchInput;
     public MainWindow(IDfuiNavigationServiceFactory navigation, GallerySession session, IDfuiThemeService themes, ILogger<MainWindow> logger)
     {
         _session = session; _themes = themes; _logger = logger;
@@ -35,10 +39,13 @@ public sealed partial class MainWindow : Window
         {
             var button = new Button { Width = 28, Height = 28, Padding = new Thickness(3), Tag = i, Content = new Border { Background = new SolidColorBrush(colors[i]), Width = 18, Height = 18 } };
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(button, "GalleryAccent" + i);
+            TitleBar.SetIsDragRegion(button, false);
             button.Click += (_, _) => _themes.SetAccentColor(colors[(int)button.Tag]);
             AccentButtons.Children.Add(button);
         }
-        Localize(); Closed += OnClosed;
+        Search.Loaded += OnSearchLoaded; Search.Unloaded += OnSearchUnloaded;
+        Root.Loaded += OnSearchLoaded;
+        _headerReady = true; Localize(); Closed += OnClosed;
     }
     public async Task StartAsync(CancellationToken token)
     { token.ThrowIfCancellationRequested(); await Go("home"); }
@@ -53,7 +60,12 @@ public sealed partial class MainWindow : Window
     }
     private void Localize()
     {
-        Title = AppTitleBar.Title = _session.Get("Title"); Search.PlaceholderText = _session.Get("Search");
+        Title = _session.Get("Title"); Search.PlaceholderText = _session.Get("Search");
+        if (_searchInput is not null) Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(_searchInput, _session.Get("Search"));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Search, _session.Get("Search"));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Theme, _session.Get("ThemeLabel"));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Appearance, _session.Get("Appearance"));
+        ToolTipService.SetToolTip(Appearance, _session.Get("Appearance")); AppearanceTitle.Text = _session.Get("Appearance");
         Language.Content = _session.Language == "zh-CN" ? "English" : "中文";
         LocalizeThemes(); Navigation.MenuItems.Clear();
         Navigation.MenuItems.Add(new NavigationViewItem { Content = _session.Get("Home"), Tag = "home", Icon = new SymbolIcon(Symbol.Home) });
@@ -68,9 +80,74 @@ public sealed partial class MainWindow : Window
         string[] labels = ["Yellow", "Orange", "Cyan", "Green", "Blue"];
         for (int i = 0; i < labels.Length; i++)
         { var button = (Button)AccentButtons.Children[i]; string name = _session.Get("Accent" + labels[i]); ToolTipService.SetToolTip(button, name); Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, name); }
+        UpdateHeader();
     }
-    private void OnSearch(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) =>
-        sender.ItemsSource = GalleryCatalog.Search(sender.Text, null, GallerySession.SearchText).Take(12).Select(e => new GalleryTile(e, _session)).ToArray();
+    private void OnRootSizeChanged(object sender, SizeChangedEventArgs args) { if (_headerReady) UpdateHeader(); }
+    private void UpdateHeader()
+    {
+        var layout = GalleryHeaderLayout.For(Root.ActualWidth);
+        Search.MinWidth = Root.ActualWidth >= 600 ? 160 : 80;
+        string title = _session.Get("Title");
+        AppTitleBar.Title = layout.ShowTitle ? title : "";
+        Title = title;
+        if (_headerLayout != layout)
+        {
+            Navigation.PaneDisplayMode = layout.ShowTitle ? NavigationViewPaneDisplayMode.Left : NavigationViewPaneDisplayMode.LeftMinimal;
+            Navigation.IsPaneOpen = layout.ShowTitle;
+            Appearance.Flyout.Hide();
+            InlineToolsHost.Content = null; FlyoutToolsHost.Content = null;
+            AppearanceTools.Orientation = layout.UseAppearanceFlyout ? Orientation.Vertical : Orientation.Horizontal;
+            if (layout.UseAppearanceFlyout) FlyoutToolsHost.Content = AppearanceTools;
+            else InlineToolsHost.Content = AppearanceTools;
+            InlineToolsHost.Visibility = layout.UseAppearanceFlyout ? Visibility.Collapsed : Visibility.Visible;
+            Appearance.Visibility = layout.UseAppearanceFlyout ? Visibility.Visible : Visibility.Collapsed;
+            _headerLayout = layout;
+        }
+        if (_dragUpdateQueued || _closed) return;
+        _dragUpdateQueued = true;
+        Root.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        {
+            _dragUpdateQueued = false;
+            if (!_closed && AppTitleBar.IsLoaded) { AppTitleBar.RecomputeDragRegions(); Title = _session.Get("Title"); }
+        });
+    }
+    private void OnSearchLoaded(object sender, RoutedEventArgs args)
+    {
+        AttachSearchInput(); QueueSearchResults();
+    }
+    private void AttachSearchInput()
+    {
+        Search.ApplyTemplate(); var input = FindSearchInput(Search);
+        if (input is not null) Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(input, _session.Get("Search"));
+        if (ReferenceEquals(input, _searchInput)) return;
+        OnSearchUnloaded(Search, new()); _searchInput = input;
+        if (input is not null) input.TextChanged += OnSearchInput;
+    }
+    private void OnSearchUnloaded(object sender, RoutedEventArgs args)
+    { if (_searchInput is not null) _searchInput.TextChanged -= OnSearchInput; _searchInput = null; }
+    private static TextBox? FindSearchInput(DependencyObject element)
+    {
+        if (element is TextBox input) return input;
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(element); i++)
+            if (FindSearchInput(VisualTreeHelper.GetChild(element, i)) is { } child) return child;
+        return null;
+    }
+    private void OnSearchInput(object sender, TextChangedEventArgs args)
+    { if (_searchInput is not null && Search.Text != _searchInput.Text) Search.Text = _searchInput.Text; QueueSearchResults(); }
+    private void OnSearch(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) => QueueSearchResults();
+    private void QueueSearchResults()
+    {
+        if (_closed || _searchUpdateQueued) return;
+        _searchUpdateQueued = true;
+        Root.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        {
+            _searchUpdateQueued = false;
+            if (_closed) return;
+            AttachSearchInput();
+            Search.ItemsSource = GalleryCatalog.Search(_searchInput?.Text ?? Search.Text, null, GallerySession.SearchText)
+                .Take(12).Select(e => new GalleryTile(e, _session)).ToArray();
+        });
+    }
     private void OnSuggestion(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args)
     { if (args.SelectedItem is GalleryTile item) sender.Text = item.Title; }
     private async void OnQuery(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
@@ -90,17 +167,21 @@ public sealed partial class MainWindow : Window
     {
         try { if (!await _navigation.NavigateAsync(route, parameter)) _logger.LogWarning("Gallery navigation rejected: {Route}", route); }
         catch (Exception error) { _logger.LogError(error, "Gallery navigation failed: {Route}", route); NavigationError.Title = _session.Get("Failed"); NavigationError.IsOpen = true; }
-        Navigation.IsBackEnabled = _navigation.CanGoBack;
+        Navigation.IsBackEnabled = AppTitleBar.IsBackButtonEnabled = _navigation.CanGoBack;
     }
-    private void OnNavigated(object? sender, DfuiNavigationContext context) => Navigation.IsBackEnabled = _navigation.CanGoBack;
-    private void OnBack(NavigationView sender, NavigationViewBackRequestedEventArgs args) { _navigation.GoBack(); Navigation.IsBackEnabled = _navigation.CanGoBack; }
+    private void OnNavigated(object? sender, DfuiNavigationContext context) => Navigation.IsBackEnabled = AppTitleBar.IsBackButtonEnabled = _navigation.CanGoBack;
+    private void OnBack(TitleBar sender, object args) { _navigation.GoBack(); Navigation.IsBackEnabled = AppTitleBar.IsBackButtonEnabled = _navigation.CanGoBack; }
+    private void OnPaneToggle(TitleBar sender, object args) => Navigation.IsPaneOpen = !Navigation.IsPaneOpen;
     private void OnTheme(object sender, SelectionChangedEventArgs args) { if (!_syncing && Theme.SelectedIndex >= 0) _themes.SetTheme((DfuiThemeMode)Theme.SelectedIndex); }
     private void OnLanguage(object sender, RoutedEventArgs args) => _session.ToggleLanguage();
     private void OnClosed(object sender, WindowEventArgs args)
     {
+        _closed = true;
         _settings.Changed -= OnSettings; _themes.ThemeChanged -= OnThemeChanged;
         _session.LanguageChanged -= OnLanguageChanged; _session.Navigation = null;
         _navigation.Navigated -= OnNavigated; _navigation.Dispose(); Closed -= OnClosed;
+        Search.Loaded -= OnSearchLoaded; Search.Unloaded -= OnSearchUnloaded; OnSearchUnloaded(Search, new());
+        Root.Loaded -= OnSearchLoaded;
     }
 }
 

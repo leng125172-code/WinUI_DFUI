@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "服务整数输入已通过25项单测、真实NuGet构建和Win11九项边界状态验收；继续阶段1更多实时属性、标题栏布局、服务取消组合、完整主题/DPI与双架构门禁，再依次精简Demo及增强双模板。",
+  "nextStep": "原生标题栏、真实键盘搜索和四档窗口布局已通过本批验收；继续阶段1无焦点辅助功能搜索边界、更多实时属性、服务取消组合、完整系统主题/DPI与双架构门禁，再依次精简Demo及增强双模板。",
   "repositoryVisibility": "public"
 }

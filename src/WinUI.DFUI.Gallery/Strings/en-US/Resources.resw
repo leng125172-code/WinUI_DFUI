@@ -493,4 +493,6 @@
     <value>Schema {0} / theme {1} / accent {2}</value>
   </data>
   <data name="ServiceIntegerRequired" xml:space="preserve"><value>Enter a whole number from {0} to {1} to run or copy this example.</value></data>
+  <data name="Appearance" xml:space="preserve"><value>Appearance and language</value></data>
+  <data name="ThemeLabel" xml:space="preserve"><value>Theme</value></data>
 </root>

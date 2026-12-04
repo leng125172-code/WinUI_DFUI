@@ -493,4 +493,6 @@
     <value>版本 {0} / 主题 {1} / 主题色 {2}</value>
   </data>
   <data name="ServiceIntegerRequired" xml:space="preserve"><value>请输入 {0}–{1} 范围内的整数，再运行或复制示例。</value></data>
+  <data name="Appearance" xml:space="preserve"><value>外观与语言</value></data>
+  <data name="ThemeLabel" xml:space="preserve"><value>主题</value></data>
 </root>

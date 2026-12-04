@@ -60,8 +60,8 @@ public sealed class GalleryCatalogTests
     [TestMethod]
     public void SearchFindsChineseEnglishAliasesAndServices()
     {
-        foreach (var (query, id) in new[] { ("表格", "table"), ("DATATABLE", "table"), ("小键盘", "numpad"), ("二次复核", "reauth"), ("IndustrialLedCell", "leds"), ("dfui-workbench", "getting-started") })
-            Assert.IsTrue(GalleryCatalog.Search("  " + query + " ", null, SearchText).Any(e => e.Id == id), query);
+        foreach (var (query, id) in new[] { ("表格", "table"), ("DATATABLE", "table"), ("小键盘", "numpad"), ("二次复核", "reauth"), ("IndustrialLedCell", "leds"), ("dfui-workbench", "getting-started"), ("WritableOptions", "configuration") })
+            Assert.AreEqual(id, GalleryCatalog.Search("  " + query + " ", null, SearchText).Single().Id, query);
         Assert.AreEqual(0, GalleryCatalog.Search("表格", "Security", SearchText).Count);
         Assert.AreEqual(0, GalleryCatalog.Search("no-such-control", null, SearchText).Count);
     }
@@ -87,6 +87,8 @@ public sealed class GalleryCatalogTests
         {
             var labels = Labels(language);
             Assert.IsFalse(string.IsNullOrWhiteSpace(labels["ServiceIntegerRequired"]));
+            Assert.IsFalse(string.IsNullOrWhiteSpace(labels["Appearance"]));
+            Assert.IsFalse(string.IsNullOrWhiteSpace(labels["ThemeLabel"]));
             foreach (string id in new[] { "dialogs", "configuration", "sqlite" })
             foreach (string action in GalleryServiceActions.For(id)) Assert.IsFalse(string.IsNullOrWhiteSpace(labels["Action" + action]));
             foreach (string status in new[] { "Accepted", "Dismissed", "QueueFull", "WindowClosed" }) Assert.IsFalse(string.IsNullOrWhiteSpace(labels["Dialog" + status]));
