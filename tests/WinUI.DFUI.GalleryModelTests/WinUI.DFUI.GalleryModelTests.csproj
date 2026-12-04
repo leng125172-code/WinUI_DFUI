@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <UseWinUI>false</UseWinUI>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <EnableMSTestRunner>true</EnableMSTestRunner>
+    <GenerateTestingPlatformEntryPoint>true</GenerateTestingPlatformEntryPoint>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/WinUI.DFUI.Gallery/Code/CodeTokenizer.cs" Link="Production/CodeTokenizer.cs" />
+    <Compile Include="../../src/WinUI.DFUI.Gallery/Models/GalleryCatalog.cs" Link="Production/GalleryCatalog.cs" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Strings/en-US/Resources.resw" LogicalName="Gallery.en-US.resw" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Strings/zh-CN/Resources.resw" LogicalName="Gallery.zh-CN.resw" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Controls/Controls/*.cs" LogicalName="Gallery.Source.%(Filename).cs" />
+    <PackageReference Include="MSTest.TestFramework" />
+    <PackageReference Include="MSTest.TestAdapter" />
+  </ItemGroup>
+</Project>

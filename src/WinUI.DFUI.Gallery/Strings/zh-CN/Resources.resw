@@ -1,0 +1,279 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <data name="Category_Input" xml:space="preserve">
+    <value>基础输入与表单</value>
+  </data>
+  <data name="Category_Navigation" xml:space="preserve">
+    <value>导航与工作区</value>
+  </data>
+  <data name="Category_Data" xml:space="preserve">
+    <value>数据与集合</value>
+  </data>
+  <data name="Category_Hmi" xml:space="preserve">
+    <value>工业 HMI 与监控</value>
+  </data>
+  <data name="Category_Feedback" xml:space="preserve">
+    <value>反馈、通知与弹窗</value>
+  </data>
+  <data name="Category_Security" xml:space="preserve">
+    <value>安全与鉴权</value>
+  </data>
+  <data name="Category_Storage" xml:space="preserve">
+    <value>诊断、配置与存储</value>
+  </data>
+  <data name="Category_Start" xml:space="preserve">
+    <value>快速上手与脚手架</value>
+  </data>
+  <data name="Sample_inputs" xml:space="preserve">
+    <value>原生输入样式</value>
+  </data>
+  <data name="Sample_form" xml:space="preserve">
+    <value>表单字段</value>
+  </data>
+  <data name="Sample_parameters" xml:space="preserve">
+    <value>参数编辑</value>
+  </data>
+  <data name="Sample_numpad" xml:space="preserve">
+    <value>触屏小键盘</value>
+  </data>
+  <data name="Sample_rail" xml:space="preserve">
+    <value>工业侧栏</value>
+  </data>
+  <data name="Sample_tabs" xml:space="preserve">
+    <value>原生标签导航</value>
+  </data>
+  <data name="Sample_workspace" xml:space="preserve">
+    <value>双栏工作区</value>
+  </data>
+  <data name="Sample_layout" xml:space="preserve">
+    <value>页面布局</value>
+  </data>
+  <data name="Sample_heading" xml:space="preserve">
+    <value>章节标题</value>
+  </data>
+  <data name="Sample_navigation" xml:space="preserve">
+    <value>导航服务</value>
+  </data>
+  <data name="Sample_table" xml:space="preserve">
+    <value>数据表格</value>
+  </data>
+  <data name="Sample_pagination" xml:space="preserve">
+    <value>分页</value>
+  </data>
+  <data name="Sample_list" xml:space="preserve">
+    <value>数据列表</value>
+  </data>
+  <data name="Sample_tree" xml:space="preserve">
+    <value>树与详情</value>
+  </data>
+  <data name="Sample_carousel" xml:space="preserve">
+    <value>轮播</value>
+  </data>
+  <data name="Sample_metric" xml:space="preserve">
+    <value>指标卡片</value>
+  </data>
+  <data name="Sample_status" xml:space="preserve">
+    <value>状态徽章</value>
+  </data>
+  <data name="Sample_trend" xml:space="preserve">
+    <value>实时趋势</value>
+  </data>
+  <data name="Sample_gauge" xml:space="preserve">
+    <value>环形与液位仪表</value>
+  </data>
+  <data name="Sample_leds" xml:space="preserve">
+    <value>IO 灯矩阵</value>
+  </data>
+  <data name="Sample_steps" xml:space="preserve">
+    <value>工艺步骤条</value>
+  </data>
+  <data name="Sample_notifications" xml:space="preserve">
+    <value>通知中心</value>
+  </data>
+  <data name="Sample_tasks" xml:space="preserve">
+    <value>任务面板</value>
+  </data>
+  <data name="Sample_banner" xml:space="preserve">
+    <value>告警横幅</value>
+  </data>
+  <data name="Sample_alarms" xml:space="preserve">
+    <value>告警列表</value>
+  </data>
+  <data name="Sample_state" xml:space="preserve">
+    <value>内容状态</value>
+  </data>
+  <data name="Sample_feedback" xml:space="preserve">
+    <value>原生反馈</value>
+  </data>
+  <data name="Sample_dialogs" xml:space="preserve">
+    <value>弹窗与文件选择</value>
+  </data>
+  <data name="Sample_startup" xml:space="preserve">
+    <value>启动转场</value>
+  </data>
+  <data name="Sample_login" xml:space="preserve">
+    <value>登录界面</value>
+  </data>
+  <data name="Sample_confirm" xml:space="preserve">
+    <value>防误触确认</value>
+  </data>
+  <data name="Sample_access" xml:space="preserve">
+    <value>角色与权限</value>
+  </data>
+  <data name="Sample_reauth" xml:space="preserve">
+    <value>就地二次复核</value>
+  </data>
+  <data name="Sample_logs" xml:space="preserve">
+    <value>日志查看</value>
+  </data>
+  <data name="Sample_diagnostics" xml:space="preserve">
+    <value>诊断包导出</value>
+  </data>
+  <data name="Sample_configuration" xml:space="preserve">
+    <value>配置与选项</value>
+  </data>
+  <data name="Sample_sqlite" xml:space="preserve">
+    <value>SQLite 与审计</value>
+  </data>
+  <data name="Sample_getting-started" xml:space="preserve">
+    <value>快速上手与脚手架</value>
+  </data>
+  <data name="Description_inputs" xml:space="preserve">
+    <value>文本、数字、选择和开关</value>
+  </data>
+  <data name="Description_form" xml:space="preserve">
+    <value>字段标题、提示与错误</value>
+  </data>
+  <data name="Description_parameters" xml:space="preserve">
+    <value>类型化参数草稿和设备读写</value>
+  </data>
+  <data name="Description_numpad" xml:space="preserve">
+    <value>小数、符号和范围限制</value>
+  </data>
+  <data name="Description_rail" xml:space="preserve">
+    <value>折叠导航与选中反馈</value>
+  </data>
+  <data name="Description_tabs" xml:space="preserve">
+    <value>文档标签与键盘切换</value>
+  </data>
+  <data name="Description_workspace" xml:space="preserve">
+    <value>固定标签与双栏布局</value>
+  </data>
+  <data name="Description_layout" xml:space="preserve">
+    <value>统一页面边距与内容区域</value>
+  </data>
+  <data name="Description_heading" xml:space="preserve">
+    <value>工业标题与技术编号</value>
+  </data>
+  <data name="Description_navigation" xml:space="preserve">
+    <value>依赖注入页面与生命周期</value>
+  </data>
+  <data name="Description_table" xml:space="preserve">
+    <value>列宽拖拽、排序与筛选</value>
+  </data>
+  <data name="Description_pagination" xml:space="preserve">
+    <value>受控页码与异步加载</value>
+  </data>
+  <data name="Description_list" xml:space="preserve">
+    <value>集合、稳定选择与加载状态</value>
+  </data>
+  <data name="Description_tree" xml:space="preserve">
+    <value>分层数据与主从视图</value>
+  </data>
+  <data name="Description_carousel" xml:space="preserve">
+    <value>卡片轮播与键盘控制</value>
+  </data>
+  <data name="Description_metric" xml:space="preserve">
+    <value>数值、单位与状态</value>
+  </data>
+  <data name="Description_status" xml:space="preserve">
+    <value>设备运行状态</value>
+  </data>
+  <data name="Description_trend" xml:space="preserve">
+    <value>有界曲线与缺测间隔</value>
+  </data>
+  <data name="Description_gauge" xml:space="preserve">
+    <value>预警、故障与越界区间</value>
+  </data>
+  <data name="Description_leds" xml:space="preserve">
+    <value>正常、告警、离线与脉冲</value>
+  </data>
+  <data name="Description_steps" xml:space="preserve">
+    <value>等待、运行、完成与故障</value>
+  </data>
+  <data name="Description_notifications" xml:space="preserve">
+    <value>窗口级消息与通知历史</value>
+  </data>
+  <data name="Description_tasks" xml:space="preserve">
+    <value>进度、取消与任务详情</value>
+  </data>
+  <data name="Description_banner" xml:space="preserve">
+    <value>实时未确认告警</value>
+  </data>
+  <data name="Description_alarms" xml:space="preserve">
+    <value>告警确认与恢复</value>
+  </data>
+  <data name="Description_state" xml:space="preserve">
+    <value>内容、空、忙碌与失败</value>
+  </data>
+  <data name="Description_feedback" xml:space="preserve">
+    <value>进度与信息提示</value>
+  </data>
+  <data name="Description_dialogs" xml:space="preserve">
+    <value>窗口 FIFO、输入与选择器</value>
+  </data>
+  <data name="Description_startup" xml:space="preserve">
+    <value>独立体验启动进度</value>
+  </data>
+  <data name="Description_login" xml:space="preserve">
+    <value>内嵌体验，不阻断展厅浏览</value>
+  </data>
+  <data name="Description_confirm" xml:space="preserve">
+    <value>长按或右滑确认操作</value>
+  </data>
+  <data name="Description_access" xml:space="preserve">
+    <value>角色、权限与控件可用性</value>
+  </data>
+  <data name="Description_reauth" xml:space="preserve">
+    <value>保持当前页面的双人复核</value>
+  </data>
+  <data name="Description_logs" xml:space="preserve">
+    <value>有界日志与级别筛选</value>
+  </data>
+  <data name="Description_diagnostics" xml:space="preserve">
+    <value>脱敏配置、日志与系统信息</value>
+  </data>
+  <data name="Description_configuration" xml:space="preserve">
+    <value>配置快照与可写选项</value>
+  </data>
+  <data name="Description_sqlite" xml:space="preserve">
+    <value>WAL 写入与审计完整性</value>
+  </data>
+  <data name="Description_getting-started" xml:space="preserve">
+    <value>生成起步工程或工业工作台</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>DFUI 控件展厅</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>首页</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>搜索控件、服务或关键词</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>复制代码</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>已复制</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>示例代码</value>
+  </data>
+  <data name="NoResults" xml:space="preserve">
+    <value>没有匹配的示例</value>
+  </data>
+  <data name="Intro" xml:space="preserve">
+    <value>东风 · WinUI 3 工业控件与应用框架</value>
+  </data>
+</root>

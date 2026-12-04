@@ -4,9 +4,9 @@
   "englishName": "WinUI DFUI",
   "abbreviation": "DFUI",
   "summary": "面向工业自动化 Windows 桌面应用的 WinUI 3 控件库与 IHost 框架，提供可换模板控件、主题、导航、鉴权、配置迁移与可选 SQLite 审计和遥测。",
-  "status": "completed",
+  "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "2.0.0阶段A、B已全部验收并合入main；交付七个NuGet包、五个符号包与SHA256清单，Win11桌面入口已更新。后续按新需求维护，新增API遵循Shipped兼容合同。",
+  "nextStep": "按展厅与模板目标书执行阶段1：独立Gallery窗口、统一详情页与语法高亮；随后精简Demo、增强双模板并完成Windows/双架构验收。",
   "repositoryVisibility": "public"
 }

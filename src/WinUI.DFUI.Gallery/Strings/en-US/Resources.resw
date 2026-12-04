@@ -1,0 +1,279 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <data name="Category_Input" xml:space="preserve">
+    <value>Input and forms</value>
+  </data>
+  <data name="Category_Navigation" xml:space="preserve">
+    <value>Navigation and workspace</value>
+  </data>
+  <data name="Category_Data" xml:space="preserve">
+    <value>Data and collections</value>
+  </data>
+  <data name="Category_Hmi" xml:space="preserve">
+    <value>Industrial HMI</value>
+  </data>
+  <data name="Category_Feedback" xml:space="preserve">
+    <value>Feedback and dialogs</value>
+  </data>
+  <data name="Category_Security" xml:space="preserve">
+    <value>Security and access</value>
+  </data>
+  <data name="Category_Storage" xml:space="preserve">
+    <value>Diagnostics and storage</value>
+  </data>
+  <data name="Category_Start" xml:space="preserve">
+    <value>Getting started</value>
+  </data>
+  <data name="Sample_inputs" xml:space="preserve">
+    <value>Native input styles</value>
+  </data>
+  <data name="Sample_form" xml:space="preserve">
+    <value>Form field</value>
+  </data>
+  <data name="Sample_parameters" xml:space="preserve">
+    <value>Parameter editor</value>
+  </data>
+  <data name="Sample_numpad" xml:space="preserve">
+    <value>Touch numpad</value>
+  </data>
+  <data name="Sample_rail" xml:space="preserve">
+    <value>Navigation rail</value>
+  </data>
+  <data name="Sample_tabs" xml:space="preserve">
+    <value>Native tab navigation</value>
+  </data>
+  <data name="Sample_workspace" xml:space="preserve">
+    <value>Split workspace</value>
+  </data>
+  <data name="Sample_layout" xml:space="preserve">
+    <value>Page layout</value>
+  </data>
+  <data name="Sample_heading" xml:space="preserve">
+    <value>Section header</value>
+  </data>
+  <data name="Sample_navigation" xml:space="preserve">
+    <value>Navigation service</value>
+  </data>
+  <data name="Sample_table" xml:space="preserve">
+    <value>Data table</value>
+  </data>
+  <data name="Sample_pagination" xml:space="preserve">
+    <value>Pagination</value>
+  </data>
+  <data name="Sample_list" xml:space="preserve">
+    <value>Data list</value>
+  </data>
+  <data name="Sample_tree" xml:space="preserve">
+    <value>Tree and details</value>
+  </data>
+  <data name="Sample_carousel" xml:space="preserve">
+    <value>Feature carousel</value>
+  </data>
+  <data name="Sample_metric" xml:space="preserve">
+    <value>Metric card</value>
+  </data>
+  <data name="Sample_status" xml:space="preserve">
+    <value>Status badge</value>
+  </data>
+  <data name="Sample_trend" xml:space="preserve">
+    <value>Live trends</value>
+  </data>
+  <data name="Sample_gauge" xml:space="preserve">
+    <value>Radial and level gauge</value>
+  </data>
+  <data name="Sample_leds" xml:space="preserve">
+    <value>IO LED matrix</value>
+  </data>
+  <data name="Sample_steps" xml:space="preserve">
+    <value>Process steps</value>
+  </data>
+  <data name="Sample_notifications" xml:space="preserve">
+    <value>Notification center</value>
+  </data>
+  <data name="Sample_tasks" xml:space="preserve">
+    <value>Task panel</value>
+  </data>
+  <data name="Sample_banner" xml:space="preserve">
+    <value>Alarm banner</value>
+  </data>
+  <data name="Sample_alarms" xml:space="preserve">
+    <value>Alarm list</value>
+  </data>
+  <data name="Sample_state" xml:space="preserve">
+    <value>Content state</value>
+  </data>
+  <data name="Sample_feedback" xml:space="preserve">
+    <value>Native feedback</value>
+  </data>
+  <data name="Sample_dialogs" xml:space="preserve">
+    <value>Dialogs and pickers</value>
+  </data>
+  <data name="Sample_startup" xml:space="preserve">
+    <value>Startup transition</value>
+  </data>
+  <data name="Sample_login" xml:space="preserve">
+    <value>Login view</value>
+  </data>
+  <data name="Sample_confirm" xml:space="preserve">
+    <value>Safe confirmation</value>
+  </data>
+  <data name="Sample_access" xml:space="preserve">
+    <value>Roles and permissions</value>
+  </data>
+  <data name="Sample_reauth" xml:space="preserve">
+    <value>In-place review</value>
+  </data>
+  <data name="Sample_logs" xml:space="preserve">
+    <value>Log viewer</value>
+  </data>
+  <data name="Sample_diagnostics" xml:space="preserve">
+    <value>Diagnostics export</value>
+  </data>
+  <data name="Sample_configuration" xml:space="preserve">
+    <value>Configuration and options</value>
+  </data>
+  <data name="Sample_sqlite" xml:space="preserve">
+    <value>SQLite and audit</value>
+  </data>
+  <data name="Sample_getting-started" xml:space="preserve">
+    <value>Getting started and templates</value>
+  </data>
+  <data name="Description_inputs" xml:space="preserve">
+    <value>Text, number, selection and switches</value>
+  </data>
+  <data name="Description_form" xml:space="preserve">
+    <value>Labels, hints and errors</value>
+  </data>
+  <data name="Description_parameters" xml:space="preserve">
+    <value>Typed drafts and device operations</value>
+  </data>
+  <data name="Description_numpad" xml:space="preserve">
+    <value>Decimal, sign and range constraints</value>
+  </data>
+  <data name="Description_rail" xml:space="preserve">
+    <value>Collapsible navigation and selection</value>
+  </data>
+  <data name="Description_tabs" xml:space="preserve">
+    <value>Document tabs and keyboard navigation</value>
+  </data>
+  <data name="Description_workspace" xml:space="preserve">
+    <value>Pinned tabs and split layout</value>
+  </data>
+  <data name="Description_layout" xml:space="preserve">
+    <value>Consistent spacing and content regions</value>
+  </data>
+  <data name="Description_heading" xml:space="preserve">
+    <value>Industrial headings and reference codes</value>
+  </data>
+  <data name="Description_navigation" xml:space="preserve">
+    <value>DI pages and navigation lifetimes</value>
+  </data>
+  <data name="Description_table" xml:space="preserve">
+    <value>Column resizing, sorting and filtering</value>
+  </data>
+  <data name="Description_pagination" xml:space="preserve">
+    <value>Controlled page index and asynchronous loading</value>
+  </data>
+  <data name="Description_list" xml:space="preserve">
+    <value>Collections, stable selection and loading states</value>
+  </data>
+  <data name="Description_tree" xml:space="preserve">
+    <value>Hierarchical data and master/detail</value>
+  </data>
+  <data name="Description_carousel" xml:space="preserve">
+    <value>Card carousel and keyboard controls</value>
+  </data>
+  <data name="Description_metric" xml:space="preserve">
+    <value>Values, units and status</value>
+  </data>
+  <data name="Description_status" xml:space="preserve">
+    <value>Equipment status</value>
+  </data>
+  <data name="Description_trend" xml:space="preserve">
+    <value>Bounded series and missing-data gaps</value>
+  </data>
+  <data name="Description_gauge" xml:space="preserve">
+    <value>Warning, fault and out-of-range thresholds</value>
+  </data>
+  <data name="Description_leds" xml:space="preserve">
+    <value>Ready, warning, offline and pulse</value>
+  </data>
+  <data name="Description_steps" xml:space="preserve">
+    <value>Waiting, running, complete and fault</value>
+  </data>
+  <data name="Description_notifications" xml:space="preserve">
+    <value>Window messages and notification history</value>
+  </data>
+  <data name="Description_tasks" xml:space="preserve">
+    <value>Progress, cancellation and task details</value>
+  </data>
+  <data name="Description_banner" xml:space="preserve">
+    <value>Live unacknowledged alarms</value>
+  </data>
+  <data name="Description_alarms" xml:space="preserve">
+    <value>Alarm acknowledgement and recovery</value>
+  </data>
+  <data name="Description_state" xml:space="preserve">
+    <value>Content, empty, busy and failed</value>
+  </data>
+  <data name="Description_feedback" xml:space="preserve">
+    <value>Progress and information bars</value>
+  </data>
+  <data name="Description_dialogs" xml:space="preserve">
+    <value>Window FIFO, inputs and file pickers</value>
+  </data>
+  <data name="Description_startup" xml:space="preserve">
+    <value>Try the startup progress overlay</value>
+  </data>
+  <data name="Description_login" xml:space="preserve">
+    <value>Embedded sample without a Gallery login gate</value>
+  </data>
+  <data name="Description_confirm" xml:space="preserve">
+    <value>Hold or slide to confirm</value>
+  </data>
+  <data name="Description_access" xml:space="preserve">
+    <value>Roles, permissions and control availability</value>
+  </data>
+  <data name="Description_reauth" xml:space="preserve">
+    <value>Two-person review without leaving the page</value>
+  </data>
+  <data name="Description_logs" xml:space="preserve">
+    <value>Bounded logs and level filtering</value>
+  </data>
+  <data name="Description_diagnostics" xml:space="preserve">
+    <value>Redacted configuration, logs and system details</value>
+  </data>
+  <data name="Description_configuration" xml:space="preserve">
+    <value>Configuration snapshots and writable options</value>
+  </data>
+  <data name="Description_sqlite" xml:space="preserve">
+    <value>WAL writes and audit integrity</value>
+  </data>
+  <data name="Description_getting-started" xml:space="preserve">
+    <value>Generate a starter or industrial workbench</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>DFUI Control Gallery</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Search controls, services or keywords</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Copy code</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Copied</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>Sample code</value>
+  </data>
+  <data name="NoResults" xml:space="preserve">
+    <value>No matching samples</value>
+  </data>
+  <data name="Intro" xml:space="preserve">
+    <value>Dongfeng · WinUI 3 industrial controls and application framework</value>
+  </data>
+</root>
