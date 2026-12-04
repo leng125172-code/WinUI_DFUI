@@ -6,7 +6,7 @@
 
 ## 当前阶段
 
-阶段 A 已完成目标书内交付与验收：最终源 `2dd95e9`，CI 47179247838 的 x64 / 原生 ARM64 各 523/523，0 警告/错误；实际包、静态系统矩阵、运行中 HC/DPI、缓存/新建页和普通 Demo 均通过。详见 [`COMMERCIAL_STAGE_A_ACCEPTANCE.md`](COMMERCIAL_STAGE_A_ACCEPTANCE.md)。阶段 B1 的模板、控件实验室与长稳基准均已完成；最终长稳源 `53b2bfc` 的 CI #267 两架构各537/537、六类产物/真实包/符号与源码复核通过。详见 [`COMMERCIAL_SOAK_ACCEPTANCE.md`](COMMERCIAL_SOAK_ACCEPTANCE.md)。阶段 B2 仍待完成：源 `68c62c8` 的CI #268已通过x64/原生ARM64各544/544，Shipped API、12个正式包、8个独立模板工程与有限长稳基准均已复核。实验室缓存状态修复源12efcee已通过真实包76项及普通Demo15步，修复源CI #269正在运行，之后完成最终系统桌面矩阵和用户入口。见 [`COMMERCIAL_STAGE_B_ACCEPTANCE.md`](COMMERCIAL_STAGE_B_ACCEPTANCE.md)。当前仍为2.0.0正式版候选，尚未完成发布与main合并。
+阶段A、B均已完成并合入main，正式交付2.0.0。最终验收源12efcee，CI #269 x64/原生ARM64各544项通过；12包、Shipped API、真实NuGet、76项实验室和61步Win11 UIA/系统矩阵核验通过。桌面入口已更新为2.0.0-12efcee-desktop，417文件核对一致，旧版保留；系统偏好与QA配置均已恢复。最终停止条件、证据和产物清单见 [2.0.0 GA验收报告](GA_2_0_0_ACCEPTANCE.md)。
 
 下列批次说明保留原发生时状态；其“专项待完成”等历史表述以当前阶段和最终汇总为准。
 
@@ -46,7 +46,7 @@
 - 阶段 A 动态收尾：运行中无→夜空→沙漠→无和100%→125%→100%两周期通过，7阶段、14窗口、12路由、142阶段断言和96文字布局采样；真实缓存/首次新建页绑定与完整读数保留。最终源 `2dd95e9` 的 CI 47179247838 双架构各523/523；10任务清理且恢复无HC/96DPI。普通 Demo 已更新并通过15项交互和入口10次就绪采样。阶段 A 已完成，见 [`COMMERCIAL_LIVE_SYSTEM_ACCEPTANCE.md`](COMMERCIAL_LIVE_SYSTEM_ACCEPTANCE.md) 与阶段汇总。
 - 阶段门禁：全部 Demo 集成；单测、真实 NuGet 消费、x64 + 原生 ARM64 CI；Win11 x64 交互及浅/深/高对比度/DPI 截图。
 
-## 阶段 B（下一阶段）
+## 阶段 B 历史批次
 
 - B1 模板候选：新增 `WinUI.DFUI.Templates` / `dfui-app`，提供独立宿主、登录、导航、原生标题栏、主题、日志、通知/任务/弹窗及可选 SQLite/HMI/显式演示鉴权。Win11 单测528/528、两架构各四组合首轮生成构建、中间CI47186102751双架构各528/528及最终窗口候选x64四组合、真实桌面12项通过。最终源 `1d90fb1` 的 CI47188618250双架构各528/528、0警告错误，八个生成应用与原生ARM64四应用PE/哈希通过；20对PDB/源码、662文件证据已核对封存。本模板子项已交付，控件实验室和长稳基准待完成。见 [`COMMERCIAL_TEMPLATES_ACCEPTANCE.md`](COMMERCIAL_TEMPLATES_ACCEPTANCE.md)。
 - B1 控件实验室已开始：完成35控件/24组的只读目录、基础示例元数据与双语标题，6项本地目录测试通过；页面、交互状态、角色/主题切换、复制及Windows门禁仍待完成。见 [`CONTROL_LAB.md`](CONTROL_LAB.md)。
@@ -61,8 +61,10 @@
 
 ## 供用户体验的虚拟机 Demo
 
+当前入口已更新为普通Demo `2.0.0-12efcee-desktop`，417个文件与最终CI包消费者产物一致，真实快捷方式启动及正常关闭通过。以下为阶段A的历史入口交付记录。
+
 Win11 桌面保留 `WinUI DFUI Demo` 快捷方式，固定启动入口为 `C:\Users\user\Apps\WinUI-DFUI\StartDemo.cmd`。
-当前入口为普通体验版 `2.0.0-preview.82-689e78d-desktop`，包含全部阶段 A 功能及弹窗原生强调按钮的主题角色修正。产品源 `689e78d`；普通 Demo 输入为 `dbd6d08`、来自 Win11 本地真实 NuGet 包，未启用验收编译开关。最终集成测试源 `2dd95e9` 的 CI 47179247838 双架构各523/523，CI 包和本地安装包来源明确区分。
+阶段A交付时的历史入口为普通体验版 `2.0.0-preview.82-689e78d-desktop`，包含全部阶段 A 功能及弹窗原生强调按钮的主题角色修正。产品源 `689e78d`；普通 Demo 输入为 `dbd6d08`、来自 Win11 本地真实 NuGet 包，未启用验收编译开关。最终集成测试源 `2dd95e9` 的 CI 47179247838 双架构各523/523，CI 包和本地安装包来源明确区分。
 
 348 文件已逐项核对，15 项普通交互检查通过；读取真实快捷方式目标/参数执行相同启动命令，连续10次登录就绪采样及正常退出通过。13个旧版目录保留，执行策略未改。详见 [`COMMERCIAL_LIVE_SYSTEM_ACCEPTANCE.md`](COMMERCIAL_LIVE_SYSTEM_ACCEPTANCE.md)。它不是 `2.0.0` 正式版。
 清理临时验收目录时保留此入口和版本目录；后续候选使用独立版本目录更新，不覆盖用户正在运行的程序。

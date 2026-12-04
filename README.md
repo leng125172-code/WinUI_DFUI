@@ -4,9 +4,9 @@ DF 意为“东风”，取自辛弃疾《青玉案·元夕》：“东风夜放
 
 面向工业自动化 Windows 桌面的原生 WinUI 3 控件库与演示应用，采用微软官方推荐的 `.NET Generic Host`（`IHost`）架构开发，视觉风格高仿终末地工业设计语言（纯白高对比画布、深炭灰面板、信号黄 `#FFF044` 竖向架构条幅与左黄条技术按钮、CMY 校准色带、6×2 微点阵、`//` 技术元数据与 `↘` 节标题徽章）。
 
-## 2.0.0 正式版候选
+## 2.0.0 正式交付
 
-所有子包统一为 `2.0.0`，公开 API 已迁入 Shipped。阶段 A 与 B1 已完成；正式版最终验收及 main 合并仍在进行，结果以 [阶段 B 验收记录](docs/COMMERCIAL_STAGE_B_ACCEPTANCE.md) 为准。代码继续采用 AGPL-3.0-only，随附字体遵循各自 OFL 许可。
+阶段 A、B 全部交付已合入 `main`，所有子包统一为 `2.0.0`，公开 API 已迁入 Shipped。最终 CI #269 的 Windows x64 / 原生 ARM64 各544项通过，真实 NuGet 与 Win11 交互桌面验收已完成。见 [最终验收报告](docs/GA_2_0_0_ACCEPTANCE.md) 与 [全部包 SHA256 清单](docs/RELEASE_2_0_0_SHA256SUMS.txt)。代码继续采用 AGPL-3.0-only，随附字体遵循各自 OFL 许可。
 
 ## 项目结构
 

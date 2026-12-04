@@ -2,6 +2,8 @@
 
 ## 2.0.0 发布合同
 
+2.0.0已完成阶段A、B并合入main。最终验收源 `12efcee`，CI #269两架构各544项、真实包和Win11系统桌面通过；普通Demo桌面入口已更新，旧版保留。见 [最终报告](GA_2_0_0_ACCEPTANCE.md) 与 [七个nupkg/五个snupkg校验清单](RELEASE_2_0_0_SHA256SUMS.txt)。交付文件位于仓库本地 `artifacts/releases/2.0.0/`，整包为 `artifacts/releases/WinUI.DFUI.2.0.0.zip`。
+
 版本统一为 `2.0.0`；Core、Controls、Storage.Sqlite、Diagnostics 的现有公开合同已迁入 `PublicAPI.Shipped.txt`，Unshipped 仅保留 nullable 头。字体与模板不产生 CLR API 基线；SQLCipher 与普通 SQLite 共用已转正的合同。代码保持 `AGPL-3.0-only`，Noto 字体保持 SIL OFL 1.1；未修改仓库 LICENSE。
 
 Controls 使用稳定版 Toolkit SettingsControls `8.2.251219`。该版本声明旧的 WindowsAppSDK 包 ID，Controls 显式将它固定到与 Core 分包一致的 `2.7.0`，避免混用旧运行库。Core 的独立依赖保持不变。构建和打包将警告视为错误，不屏蔽正式包依赖预览版的 NU5104。
