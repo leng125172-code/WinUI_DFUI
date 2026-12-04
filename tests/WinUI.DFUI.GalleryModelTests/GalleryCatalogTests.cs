@@ -80,4 +80,15 @@ public sealed class GalleryCatalogTests
         }
         finally { CultureInfo.CurrentCulture = previous; }
     }
+    [TestMethod]
+    public void EveryServiceActionAndDialogOutcomeIsLocalized()
+    {
+        foreach (string language in new[] { "zh-CN", "en-US" })
+        {
+            var labels = Labels(language);
+            foreach (string id in new[] { "dialogs", "configuration", "sqlite" })
+            foreach (string action in GalleryServiceActions.For(id)) Assert.IsFalse(string.IsNullOrWhiteSpace(labels["Action" + action]));
+            foreach (string status in new[] { "Accepted", "Dismissed", "QueueFull", "WindowClosed" }) Assert.IsFalse(string.IsNullOrWhiteSpace(labels["Dialog" + status]));
+        }
+    }
 }

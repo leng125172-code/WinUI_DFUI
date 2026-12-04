@@ -369,4 +369,127 @@
   <data name="GettingStartedGuide" xml:space="preserve">
     <value>Create a starter project with WinUI.DFUI.Templates. The workbench template is added in stage 3; it is not advertised as installable yet.</value>
   </data>
+  <data name="ServiceAction" xml:space="preserve">
+    <value>Sample action</value>
+  </data>
+  <data name="RowCount" xml:space="preserve">
+    <value>Benchmark rows (private temporary database)</value>
+  </data>
+  <data name="Interval" xml:space="preserve">
+    <value>Collection interval (seconds)</value>
+  </data>
+  <data name="ActionConfirm" xml:space="preserve">
+    <value>Confirmation dialog</value>
+  </data>
+  <data name="ActionText" xml:space="preserve">
+    <value>Text input</value>
+  </data>
+  <data name="ActionNumber" xml:space="preserve">
+    <value>Number input</value>
+  </data>
+  <data name="ActionOpen" xml:space="preserve">
+    <value>Open a text file</value>
+  </data>
+  <data name="ActionSavePath" xml:space="preserve">
+    <value>Choose a save path (no file is created)</value>
+  </data>
+  <data name="ActionFolder" xml:space="preserve">
+    <value>Choose a folder</value>
+  </data>
+  <data name="ActionBusy" xml:space="preserve">
+    <value>Cancellable busy overlay</value>
+  </data>
+  <data name="ActionReadOptions" xml:space="preserve">
+    <value>Read saved options</value>
+  </data>
+  <data name="ActionWriteOptions" xml:space="preserve">
+    <value>Save and read back options</value>
+  </data>
+  <data name="ActionSqliteCache" xml:space="preserve">
+    <value>Write and read back cache</value>
+  </data>
+  <data name="ActionSqliteStats" xml:space="preserve">
+    <value>Read WAL mode and row counts</value>
+  </data>
+  <data name="ActionSqliteAudit" xml:space="preserve">
+    <value>Commit audit and check integrity</value>
+  </data>
+  <data name="ActionSqliteBenchmark" xml:space="preserve">
+    <value>Background WAL benchmark</value>
+  </data>
+  <data name="OptionsResult" xml:space="preserve">
+    <value>Saved interval: {0} seconds</value>
+  </data>
+  <data name="BenchmarkResult" xml:space="preserve">
+    <value>{0:N0} rows / {1} / total {2:N1} ms</value>
+  </data>
+  <data name="AuditResult" xml:space="preserve">
+    <value>Integrity: {0} / {1:N0} verified rows</value>
+  </data>
+  <data name="StatsResult" xml:space="preserve">
+    <value>Journal: {0} / audit {1:N0} rows / telemetry {2:N0} rows</value>
+  </data>
+  <data name="IntegrityDisabled" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
+  <data name="IntegrityValid" xml:space="preserve">
+    <value>Valid</value>
+  </data>
+  <data name="IntegrityInvalid" xml:space="preserve">
+    <value>Invalid</value>
+  </data>
+  <data name="IntegrityUnknown" xml:space="preserve">
+    <value>Unavailable</value>
+  </data>
+  <data name="ExampleFile" xml:space="preserve">
+    <value>Text file</value>
+  </data>
+  <data name="DialogAccepted" xml:space="preserve">
+    <value>Accepted</value>
+  </data>
+  <data name="DialogDismissed" xml:space="preserve">
+    <value>Dismissed</value>
+  </data>
+  <data name="DialogQueueFull" xml:space="preserve">
+    <value>Window queue full</value>
+  </data>
+  <data name="DialogWindowClosed" xml:space="preserve">
+    <value>Window closed</value>
+  </data>
+  <data name="Working" xml:space="preserve">
+    <value>Working; cancellation is available</value>
+  </data>
+  <data name="ReturnToGallery" xml:space="preserve">
+    <value>Return to Gallery</value>
+  </data>
+  <data name="StartupHint" xml:space="preserve">
+    <value>Isolated startup experience. Use the button above to leave at any time.</value>
+  </data>
+  <data name="StartupComplete" xml:space="preserve">
+    <value>Startup transition complete. You can return to the Gallery.</value>
+  </data>
+  <data name="Template" xml:space="preserve">
+    <value>Project template</value>
+  </data>
+  <data name="ProjectName" xml:space="preserve">
+    <value>Project name</value>
+  </data>
+  <data name="PackageVersion" xml:space="preserve">
+    <value>DFUI version</value>
+  </data>
+  <data name="TemplateReady" xml:space="preserve">
+    <value>Command generated. Copy it from the code section.</value>
+  </data>
+  <data name="TemplatePending" xml:space="preserve">
+    <value>The workbench template is delivered in stage 3. This command is a preview; copying is not enabled yet.</value>
+  </data>
+  <data name="TemplateInvalid" xml:space="preserve">
+    <value>Names must start with a letter or underscore and contain only letters, digits, dot, underscore or hyphen. Use a version such as 2.0.0 or 2.1.0-preview.1.</value>
+  </data>
+  <data name="ActionReadConfig" xml:space="preserve">
+    <value>Read framework configuration snapshot</value>
+  </data>
+  <data name="ConfigResult" xml:space="preserve">
+    <value>Schema {0} / theme {1} / accent {2}</value>
+  </data>
 </root>

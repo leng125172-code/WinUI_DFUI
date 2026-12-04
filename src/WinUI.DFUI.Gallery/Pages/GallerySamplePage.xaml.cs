@@ -24,6 +24,7 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
 {
     private readonly IServiceProvider _services;
     private readonly GallerySession _session;
+    private readonly IDfuiAuthService _auth;
     private readonly ILogger<GallerySamplePage> _logger;
     private readonly GalleryCodeView _code;
     private ControlLabPreview? _preview;
@@ -35,18 +36,20 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
     private CodeLanguage _language;
     public GallerySamplePage(IServiceProvider services, GallerySession session, ILogger<GallerySamplePage> logger)
     {
-        _services = services; _session = session; _logger = logger;
+        _services = services; _session = session; _logger = logger; _auth = services.GetRequiredService<IDfuiAuthService>();
         InitializeComponent(); _code = new(session); CodeHost.Content = _code; _syncing = false;
         Loaded += OnLoaded; Unloaded += OnUnloaded;
     }
     private void OnLoaded(object sender, RoutedEventArgs args)
     {
         _lifetime = new(); _session.LanguageChanged += OnLanguage;
+        _auth.SessionChanged += OnAuthSession;
         Localize(); ShowPreview();
     }
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
         _session.LanguageChanged -= OnLanguage;
+        _auth.SessionChanged -= OnAuthSession;
         _lifetime?.Cancel(); _lifetime?.Dispose(); _lifetime = null; ReleasePreview();
     }
     private void ReleasePreview()
@@ -67,7 +70,7 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
         PropertiesTitle.Text = _session.Get("Properties"); State.Header = _session.Get("State"); Role.Header = _session.Get("Role");
         RoleHint.Text = _session.Get("RoleHint"); Run.Content = _session.Get("TrySample");
         CodeSection.Header = _session.Get("Code"); Copy.Content = _session.Get("Copy");
-        Run.Visibility = _entry.Id is "tasks" or "notifications" or "dialogs" or "diagnostics" or "configuration" or "reauth" or "navigation" ? Visibility.Visible : Visibility.Collapsed;
+        Run.Visibility = _entry.Id is "tasks" or "notifications" or "dialogs" or "diagnostics" or "configuration" or "reauth" or "navigation" or "sqlite" or "startup" or "login" ? Visibility.Visible : Visibility.Collapsed;
         State.Items.Clear();
         var states = LegacyId is { } id ? ControlLabCatalog.Find(id).States : (IReadOnlyList<string>)new[] { "Default", "Disabled" };
         foreach (string state in states) State.Items.Add(new ComboBoxItem { Content = _session.Get("State" + state), Tag = state });
@@ -75,12 +78,23 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
         Role.Items.Clear(); foreach (string role in new[] { "None", "Operator", "Engineer", "Administrator" }) Role.Items.Add(_session.Get("Role" + role));
         Role.SelectedIndex = (int)(_services.GetRequiredService<IDfuiAuthService>().CurrentSession?.Role ?? DfuiRole.None);
         Value.Visibility = _entry.Id == "gauge" ? Visibility.Visible : Visibility.Collapsed;
+        Role.Visibility = RoleHint.Visibility = _entry.Category == "Security" || _entry.Id == "parameters" ? Visibility.Visible : Visibility.Collapsed;
+        State.Visibility = _entry.Id == "getting-started" ? Visibility.Collapsed : Visibility.Visible;
+        CSharpTab.Content = _entry.Id == "getting-started" ? "CLI" : "C#";
+        Run.IsEnabled = !_busy && _state != "Disabled";
+        LocalizeServiceOptions();
         _syncing = false;
+    }
+    private void OnAuthSession(object? sender, DfuiUserSession? session)
+    {
+        if (!IsLoaded) return;
+        _syncing = true; Role.SelectedIndex = (int)(session?.Role ?? DfuiRole.None); _syncing = false;
+        _preview?.RefreshAccess();
     }
     private void OnLanguage(object? sender, EventArgs args) { Localize(); ShowPreview(); }
     private async void ShowPreview()
     {
-        ReleasePreview(); Copied.Text = "";
+        ReleasePreview(); Copied.Text = ""; Copy.IsEnabled = true;
         if (_lifetime is null) return;
         var selection = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token); _selection = selection;
         try
@@ -96,8 +110,11 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
                 await _preview.InitializeAsync(selection.Token);
             }
             else CreateSupplement();
+            if (_entry.Id == "getting-started") CreateCommandGenerator();
+            UpdateServiceCode();
             if (selection.IsCancellationRequested || !ReferenceEquals(_selection, selection)) return;
             PreviewHost.IsEnabled = _state != "Disabled";
+            Run.IsEnabled = !_busy && _state != "Disabled";
             if (_preview?.View is IndustrialRadialGauge gauge && _state is "Warning" or "Fault" or "NoValue")
             { _syncing = true; Value.Value = double.IsFinite(gauge.Value) ? gauge.Value : 0; _syncing = false; }
             UpdateGauge(); ShowCode();
@@ -158,7 +175,7 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
     private async void OnRole(object sender, SelectionChangedEventArgs args)
     {
         if (_syncing || Role.SelectedIndex < 0) return;
-        var auth = _services.GetRequiredService<IDfuiAuthService>();
+        var auth = _auth;
         try
         {
             if (Role.SelectedIndex == 0) auth.SignOut();
@@ -176,42 +193,54 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
     }
     private async void OnRun(object sender, RoutedEventArgs args)
     {
-        if (_busy || _lifetime is not { } lifetime) return;
-        _busy = true; Run.IsEnabled = false;
+        if (_busy || _state == "Disabled" || _lifetime is not { } lifetime) return;
+        using var operation = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token, _selection?.Token ?? lifetime.Token);
+        var token = operation.Token;
+        _busy = true; Run.IsEnabled = false; ServiceAction.IsEnabled = ServiceValue.IsEnabled = false;
         try
         {
             var window = DfuiDialogs.FindWindowContext(this);
-            if (_entry.Id == "navigation" && _session.Navigation is { } nav) await nav.NavigateAsync("home");
+            if (_entry.Id is "dialogs" or "configuration" or "sqlite")
+            {
+                Outcome.Text = _session.Get("Working");
+                string result = await RunServiceActionAsync(window, token);
+                if (!token.IsCancellationRequested) Outcome.Text = result;
+            }
+            else if (_entry.Id is "startup" or "login")
+            {
+                var experience = _services.GetRequiredService<IDfuiWindowManager>().OpenSecondary<GalleryExperienceWindow>();
+                experience.ShowSample(_entry.Id);
+            }
+            else if (_entry.Id == "navigation" && _session.Navigation is { } nav) await nav.NavigateAsync("home");
             else if (_entry.Id == "tasks")
             { _services.GetRequiredService<IDfuiTaskService>().Enqueue("gallery.task"); Outcome.Text = _session.Get("Confirmed"); }
             else if (_entry.Id == "notifications" && DfuiNotifications.FindWindowContext(this) is { } context)
                 Outcome.Text = _services.GetRequiredService<IDfuiNotificationService>().Show(new() { Title = _session.Get(_entry.TitleKey), Message = _session.Get(_entry.DescriptionKey) }, context.WindowId).Status.ToString();
             else if (_entry.Id == "reauth" && window is not null)
             {
-                var result = await _services.GetRequiredService<IDfuiReAuthService>().VerifyAsync(window.WindowId, new() { Title = _session.Get(_entry.TitleKey), Message = _session.Get("ReviewHint"), Action = "Gallery.Review", Target = "Gallery", RequiredRole = DfuiRole.Engineer }, lifetime.Token);
-                if (!lifetime.IsCancellationRequested) Outcome.Text = $"{result.Status} / {result.Operator?.Account} / {result.Reviewer?.Account}";
+                var result = await _services.GetRequiredService<IDfuiReAuthService>().VerifyAsync(window.WindowId, new() { Title = _session.Get(_entry.TitleKey), Message = _session.Get("ReviewHint"), Action = "Gallery.Review", Target = "Gallery", RequiredRole = DfuiRole.Engineer }, token);
+                if (!token.IsCancellationRequested) Outcome.Text = $"{result.Status} / {result.Operator?.Account} / {result.Reviewer?.Account}";
             }
             else if (_entry.Id == "diagnostics" && window is not null)
             {
                 var diagnosticsContext = new DfuiDiagnosticsContext { RasterizationScale = XamlRoot.RasterizationScale, IsHighContrast = new AccessibilitySettings().HighContrast };
-                var picked = await window.PickAsync(new() { Kind = DfuiFilePickerKind.SaveFilePath, Extensions = [".zip"], SuggestedFileName = "dfui-gallery-support.zip", FileTypeDescription = "ZIP" }, lifetime.Token);
+                var picked = await window.PickAsync(new() { Kind = DfuiFilePickerKind.SaveFilePath, Extensions = [".zip"], SuggestedFileName = "dfui-gallery-support.zip", FileTypeDescription = "ZIP" }, token);
                 if (picked.Status == DfuiDialogStatus.Accepted)
                 {
                     DfuiDiagnosticsBundleResult? result = null;
-                    await window.RunBusyAsync(new() { Title = _session.Get(_entry.TitleKey) }, async token => { result = await _services.GetRequiredService<IDfuiDiagnosticsBundleService>().ExportAsync(picked.Paths[0], diagnosticsContext, overwrite: true, cancellationToken: token).ConfigureAwait(false); }, lifetime.Token);
-                    if (!lifetime.IsCancellationRequested && result is not null) Outcome.Text = _session.Get("Confirmed") + " / " + result.EntryCount;
+                    await window.RunBusyAsync(new() { Title = _session.Get(_entry.TitleKey) }, async token => { result = await _services.GetRequiredService<IDfuiDiagnosticsBundleService>().ExportAsync(picked.Paths[0], diagnosticsContext, overwrite: true, cancellationToken: token).ConfigureAwait(false); }, token);
+                    if (!token.IsCancellationRequested && result is not null) Outcome.Text = _session.Get("Confirmed") + " / " + result.EntryCount;
                 }
             }
-            else if (_entry.Id == "configuration") Outcome.Text = _services.GetRequiredService<IDfuiConfigStore>().Snapshot.ThemeMode.ToString();
             else if (window is not null)
             {
-                var result = await window.ShowAsync(new() { Title = _session.Get(_entry.TitleKey), Message = _session.Get(_entry.DescriptionKey) }, lifetime.Token);
-                if (!lifetime.IsCancellationRequested) Outcome.Text = result.Status.ToString();
+                var result = await window.ShowAsync(new() { Title = _session.Get(_entry.TitleKey), Message = _session.Get(_entry.DescriptionKey) }, token);
+                if (!token.IsCancellationRequested) Outcome.Text = result.Status.ToString();
             }
         }
-        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
-        catch (Exception error) { _logger.LogWarning(error, "Gallery sample action failed: {Entry}", _entry.Id); if (!lifetime.IsCancellationRequested) Outcome.Text = _session.Get("Failed"); }
-        finally { _busy = false; if (!lifetime.IsCancellationRequested) Run.IsEnabled = true; }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (Exception error) { _logger.LogWarning(error, "Gallery sample action failed: {Entry}", _entry.Id); if (!token.IsCancellationRequested) Outcome.Text = _session.Get("Failed"); }
+        finally { _busy = false; if (!lifetime.IsCancellationRequested) { Run.IsEnabled = _state != "Disabled"; ServiceAction.IsEnabled = ServiceValue.IsEnabled = true; } }
     }
     private void OnSizeChanged(object sender, SizeChangedEventArgs args)
     {
@@ -219,6 +248,13 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
         Grid.SetColumn(PropertiesPanel, compact ? 0 : 1); Grid.SetRow(PropertiesPanel, compact ? 1 : 0);
         PropertiesColumn.Width = compact ? new GridLength(0) : new GridLength(280);
     }
-    public void OnNavigatedTo(DfuiNavigationContext context) { _entry = GalleryCatalog.Find((string)context.Parameter!); if (IsLoaded) { Localize(); ShowPreview(); } }
+    public void OnNavigatedTo(DfuiNavigationContext context)
+    {
+        var entry = GalleryCatalog.Find((string)context.Parameter!);
+        if (_entry.Id != entry.Id) { _state = "Default"; _serviceValue = double.NaN; _action = ""; }
+        _entry = entry;
+        if (_entry.Id == "getting-started") _language = CodeLanguage.CSharp;
+        if (IsLoaded) { Localize(); ShowPreview(); }
+    }
     public void OnNavigatedFrom(DfuiNavigationContext context) { }
 }

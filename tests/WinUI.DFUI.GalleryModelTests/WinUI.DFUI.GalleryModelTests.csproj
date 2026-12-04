@@ -10,7 +10,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../src/WinUI.DFUI.Gallery/Code/CodeTokenizer.cs" Link="Production/CodeTokenizer.cs" />
-    <Compile Include="../../src/WinUI.DFUI.Gallery/Models/GalleryCatalog.cs" Link="Production/GalleryCatalog.cs" />
+    <Compile Include="../../src/WinUI.DFUI.Gallery/Models/*.cs" Link="Production/%(Filename).cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Strings/en-US/Resources.resw" LogicalName="Gallery.en-US.resw" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Strings/zh-CN/Resources.resw" LogicalName="Gallery.zh-CN.resw" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Controls/Controls/*.cs" LogicalName="Gallery.Source.%(Filename).cs" />

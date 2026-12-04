@@ -9,6 +9,7 @@ using WinUI.DFUI.Security;
 using WinUI.DFUI.Storage;
 using WinUI.DFUI.Tasks;
 using WinUI.DFUI.Gallery.Pages;
+using WinUI.DFUI.Gallery.Models;
 
 namespace WinUI.DFUI.Gallery;
 
@@ -27,6 +28,8 @@ public partial class App : Application
         builder.Services.AddDfuiLogBuffer();
         builder.Services.AddDfuiDiagnosticsBundles();
         builder.AddDfuiSqlite();
+        builder.Services.Configure<DfuiSqliteOptions>(o => o.EnableAuditHashChain = true);
+        builder.AddDfuiWritableOptions<GallerySampleOptions>("GallerySample");
         builder.Services.AddDfuiSqliteAudit();
         builder.Services.AddDfuiAuthenticator<GalleryAuthenticator>();
         builder.Services.Configure<DfuiAuthorizationOptions>(o => o.Grant(DfuiRole.Engineer, "Parameters.Write"));
@@ -35,6 +38,7 @@ public partial class App : Application
         builder.Services.AddDfuiPage<GalleryHomePage>("home");
         builder.Services.AddDfuiPage<GallerySamplePage>("sample");
         builder.Services.AddDfuiWindow<MainWindow>();
+        builder.Services.AddDfuiWindow<GalleryExperienceWindow>(ServiceLifetime.Transient);
         _lifecycle = new DfuiHostLifecycle(builder.Build(), this);
     }
     protected override async void OnLaunched(LaunchActivatedEventArgs args)

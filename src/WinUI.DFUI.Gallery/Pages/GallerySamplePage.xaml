@@ -15,6 +15,8 @@
       <StackPanel Spacing="12">
        <TextBlock x:Name="PropertiesTitle" Style="{StaticResource DfBody}" FontSize="18"/>
        <ComboBox x:Name="State" HorizontalAlignment="Stretch" SelectionChanged="OnState" AutomationProperties.AutomationId="GalleryState"/>
+       <ComboBox x:Name="ServiceAction" HorizontalAlignment="Stretch" SelectionChanged="OnServiceAction" AutomationProperties.AutomationId="GalleryServiceAction"/>
+       <NumberBox x:Name="ServiceValue" ValueChanged="OnServiceValue" SpinButtonPlacementMode="Compact" AutomationProperties.AutomationId="GalleryServiceValue"/>
        <Slider x:Name="Value" Minimum="0" Maximum="100" Value="35" ValueChanged="OnValue" AutomationProperties.AutomationId="GalleryValue"/>
        <ComboBox x:Name="Role" HorizontalAlignment="Stretch" SelectionChanged="OnRole" AutomationProperties.AutomationId="GalleryRole"/>
        <TextBlock x:Name="RoleHint" Style="{StaticResource DfSecondaryText}" TextWrapping="Wrap"/>

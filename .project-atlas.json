@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "独立Gallery已通过真实包构建与首页/搜索/代码复制/语言切换冒烟；继续补齐阶段1全部示例与主题/DPI专项，再按顺序精简Demo、增强双模板。",
+  "nextStep": "服务与命令生成候选已通过20项单测、真实包构建和Win11配置/SQL/文件取消/全屏返回抽样；继续阶段1更多属性、完整主题/DPI与双架构门禁，再依次精简Demo及增强双模板。",
   "repositoryVisibility": "public"
 }
