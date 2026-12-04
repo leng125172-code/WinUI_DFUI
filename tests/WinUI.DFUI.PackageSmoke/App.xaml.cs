@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -33,7 +34,8 @@ public partial class App : Application
 {
     private readonly DfuiHostLifecycle _lifecycle;
     private readonly string? _shutdownMode = Environment.GetEnvironmentVariable("DFUI_SMOKE_SHUTDOWN");
-    private readonly string? _navigationSoakResults = NavigationSoakResultsDirectory();
+    private readonly string? _navigationSoakResults = ModeResultsDirectory("--navigation-soak");
+    private readonly string? _startupThemeResults = ModeResultsDirectory("--startup-theme");
 
     public App()
     {
@@ -45,8 +47,13 @@ public partial class App : Application
     private DfuiHostLifecycle CreateHost(string name)
     {
         var builder = DfuiHost.CreateApplicationBuilder(configure: options => options.AppId = "WinUI.DFUI.PackageSmoke." + name);
-        string data = Path.Combine(_navigationSoakResults ?? Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, name);
+        string data = Path.Combine(_startupThemeResults ?? _navigationSoakResults ?? Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, name);
         builder.Services.ConfigureDfuiStorage(options => options.DataDirectory = data);
+        if (_startupThemeResults is not null)
+        {
+            builder.Services.Configure<DfuiHostOptions>(options => options.DefaultTheme = DfuiThemeMode.Light);
+            builder.Services.Replace(ServiceDescriptor.Singleton<IDfuiConfigStore>(new StartupThemeConfigStore()));
+        }
         if (Environment.GetEnvironmentVariable("DFUI_SMOKE_PLACEMENT") == "true")
             builder.Services.Configure<DfuiWindowPlacementOptions>(options => options.SaveDelay = TimeSpan.FromSeconds(30));
 #if SMOKE_CONTROLS
@@ -108,9 +115,10 @@ public partial class App : Application
 
     protected override async void OnLaunched(LaunchActivatedEventArgs args)
     {
-        string report = Path.Combine(_navigationSoakResults ?? Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, "result.json");
+        string report = Path.Combine(_startupThemeResults ?? _navigationSoakResults ?? Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, "result.json");
         try
         {
+            if (_startupThemeResults is not null) { LaunchStartupThemeProbe(report); return; }
             if (_navigationSoakResults is not null) { LaunchNavigationSoak(report); return; }
 #if SMOKE_DIAGNOSTICS
             if (Environment.GetEnvironmentVariable("DFUI_SMOKE_DIAGNOSTICS") == "true") { LaunchDiagnostics(report); return; }

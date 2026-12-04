@@ -1,4 +1,5 @@
 #nullable enable
+WinUI.DFUI.Storage.IDfuiConfigStore.ReadStartupSnapshot() -> WinUI.DFUI.Storage.DfuiAppSettingsSnapshot!
 override WinUI.DFUI.Tasks.DfuiTaskSnapshot.ToString() -> string!
 override WinUI.DFUI.Notifications.DfuiNotificationSnapshot.ToString() -> string!
 WinUI.DFUI.Messaging.DfuiMessageDelivery

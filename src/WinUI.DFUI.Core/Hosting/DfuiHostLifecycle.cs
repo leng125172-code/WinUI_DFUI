@@ -137,13 +137,12 @@ public sealed class DfuiHostLifecycle : IAsyncDisposable
 
     private void RestoreInitialTheme(IDfuiThemeService theme)
     {
-        if (Host.Services.GetService<IDfuiConfigStore>() is not DfuiJsonConfigStore config)
+        if (Host.Services.GetService<IOptions<DfuiStorageOptions>>()?.Value is not { AutoPersistPreferences: true } ||
+            Host.Services.GetService<IDfuiConfigStore>() is not { } config)
             return;
         try
         {
             var saved = config.ReadStartupSnapshot();
-            if (Host.Services.GetService<IOptions<DfuiStorageOptions>>()?.Value is not { AutoPersistPreferences: true })
-                return;
             if (theme.CurrentMode != saved.ThemeMode)
                 theme.SetTheme(saved.ThemeMode);
             if (DfuiAppSettings.TryParseHex(saved.AccentColorHex, out var accent) && accent != theme.AccentColor)

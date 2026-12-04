@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "B1模板、控件实验室与长稳全部交付；CI #267双架构各537/537、真实包/资源报告/14个ARM64 PE与源码符号复核通过。进入B2启动主题接口解耦、PublicAPI转正、2.0.0最终验收与main合并。",
+  "nextStep": "B1已交付；B2启动主题接口候选本地544/544及Win11真实包交互通过，PDB/383输入已封存。下一步PublicAPI转正、2.0.0文档/版本与最终x64+原生ARM64、桌面汇总验收后合入main。",
   "repositoryVisibility": "public"
 }

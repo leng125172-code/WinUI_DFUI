@@ -100,6 +100,14 @@ public interface IDfuiConfigStore
     /// <summary>Returns a detached copy for consumers of the existing mutable API.</summary>
     DfuiAppSettings Current { get; }
     DfuiAppSettingsSnapshot Snapshot => Current.ToSnapshot();
+    /// <summary>
+    /// Returns committed preferences before the first window and theme resources are created.
+    /// The default uses <see cref="Snapshot"/> for existing custom stores. Persistent custom
+    /// stores may synchronously load and commit their startup snapshot here; do not wait on
+    /// work that requires the calling UI thread or raise UI notifications before attachment.
+    /// Called once by each host lifecycle when automatic preferences are enabled.
+    /// </summary>
+    DfuiAppSettingsSnapshot ReadStartupSnapshot() => Snapshot;
     event EventHandler<DfuiAppSettings>? SettingsChanged;
 
     Task<DfuiAppSettings> LoadAsync(CancellationToken cancellationToken = default);
@@ -174,7 +182,7 @@ internal sealed class DfuiJsonConfigStore : IDfuiConfigStore, IDisposable
 
     internal bool StartupSnapshotRead { get; private set; }
 
-    internal DfuiAppSettingsSnapshot ReadStartupSnapshot()
+    public DfuiAppSettingsSnapshot ReadStartupSnapshot()
     {
         // Async window launch already loaded preferences away from the UI thread.
         // Do not synchronously reopen the same files when initializing theme resources.

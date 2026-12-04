@@ -9,13 +9,13 @@ namespace WinUI.DFUI.PackageSmoke;
 
 public partial class App
 {
-    private static string? NavigationSoakResultsDirectory()
+    private static string? ModeResultsDirectory(string option)
     {
         string[] arguments = Environment.GetCommandLineArgs();
-        int index = Array.IndexOf(arguments, "--navigation-soak");
+        int index = Array.IndexOf(arguments, option);
         if (index < 0) return null;
         if (index != 1 || arguments.Length != 3 || !Path.IsPathFullyQualified(arguments[2]))
-            throw new ArgumentException("Use --navigation-soak with one absolute results directory.");
+            throw new ArgumentException($"Use {option} with one absolute results directory.");
         return Path.GetFullPath(arguments[2]);
     }
 

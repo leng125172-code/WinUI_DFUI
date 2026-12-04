@@ -58,6 +58,14 @@ var lifecycle = new DfuiHostLifecycle(builder.Build(), this);
 | `DfuiLogging` | `Enabled`、`MinimumLevel` | 文件日志默认启用，最低为 `Information` |
 | `DfuiLogging` | `MaximumFileBytes`、`RetainedFiles` | 单文件默认 5 MiB，保留 7 个文件 |
 
+## 自定义配置存储的启动主题
+
+替换 `IDfuiConfigStore` 时，可实现 `ReadStartupSnapshot()`，在首个窗口和主题资源创建前返回并提交已保存的偏好。`DfuiHostLifecycle.InitializeResources()` 通过接口调用它，再应用主题模式与有效的主题色；每个生命周期只初始化一次。后续 `Snapshot` 与 `LoadAsync()` 应反映同一份已提交偏好，避免宿主启动后又恢复旧值。
+
+已有实现无需新增成员：默认实现返回 `Snapshot`。持久化存储应在此同步读取启动所需的最小数据，或返回提前加载的快照；不要等待需要当前 UI 线程继续执行的异步操作，也不要向尚未附加的 UI 发事件。框架内置 JSON 存储仍复用异步窗口布局加载时已提交的快照。
+
+`AutoPersistPreferences=false` 会跳过启动主题回调与自动应用，不代表禁止业务调用配置读取或宿主启动阶段加载其他配置。预期的文件访问/格式错误会记录警告并保留默认主题；无效主题色不会覆盖当前主题色。
+
 ## 在操作入口检查权限
 
 使用 `DfuiAuthorizationOptions.Grant` 为角色定义命名权限。权限名称区分大小写。授权适用于指定角色及更高角色，未配置的权限默认拒绝。需要按账号、班组或外部身份声明决定权限时，使用 `AddDfuiAuthorizationPolicy<T>()` 注册本地同步策略。会话不存在或处于锁定状态时，受保护操作均拒绝。

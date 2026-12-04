@@ -24,7 +24,7 @@ public sealed class WindowPlacementIntegrationTests
                 await placement.LoadAsync().ConfigureAwait(false);
                 placement.Queue("main", normal); placement.Queue("telemetry", child);
                 await placement.FlushAsync().ConfigureAwait(false);
-                var config = (DfuiJsonConfigStore)host.Services.GetRequiredService<IDfuiConfigStore>();
+                var config = host.Services.GetRequiredService<IDfuiConfigStore>();
                 string original = await File.ReadAllTextAsync(config.FilePath).ConfigureAwait(false);
                 // A future root schema would fail a disk read. Startup theme restoration
                 // must instead reuse the snapshot that async placement loading committed.
