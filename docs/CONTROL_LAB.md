@@ -1,6 +1,6 @@
 # 控件实验室
 
-GA补充回归：缓存页面返回时保留示例、搜索、非默认预览状态和代码标签，同时重新创建已释放的预览实例。真实包测试可直接运行 `WinUI.DFUI.PackageSmoke.exe --control-lab <绝对结果目录>`；该模式沿用已有实验室检查，输出result、进度及示例片段，不修改用户或机器环境变量。
+GA补充回归：源 `12efcee` 的真实包76/76与普通Demo15步已通过，缓存页面返回时保留示例、搜索、非默认预览状态和代码标签，同时重新创建已释放的预览实例。真实包测试可直接运行 `WinUI.DFUI.PackageSmoke.exe --control-lab <绝对结果目录>`；该模式沿用已有实验室检查，输出result、进度及示例片段，不修改用户或机器环境变量。未启用SmokeControls的构建明确报告FAIL。最终同源CI及GA系统桌面矩阵仍待完成，证据见阶段B汇总。
 
 实验室是阶段 B 的独立交付项；**已通过 Windows 单测、真实 NuGet、x64/原生 ARM64 CI 和 Win11 交互桌面验收，完成本子项交付。** 证据与普通 Demo 入口见 [实验室验收记录](COMMERCIAL_CONTROL_LAB_ACCEPTANCE.md)。阶段 B 的长稳基准与 2.0.0 正式发版仍待完成。
 

@@ -6,7 +6,7 @@
 
 ## 当前阶段
 
-阶段 A 已完成目标书内交付与验收：最终源 `2dd95e9`，CI 47179247838 的 x64 / 原生 ARM64 各 523/523，0 警告/错误；实际包、静态系统矩阵、运行中 HC/DPI、缓存/新建页和普通 Demo 均通过。详见 [`COMMERCIAL_STAGE_A_ACCEPTANCE.md`](COMMERCIAL_STAGE_A_ACCEPTANCE.md)。阶段 B1 的模板、控件实验室与长稳基准均已完成；最终长稳源 `53b2bfc` 的 CI #267 两架构各537/537、六类产物/真实包/符号与源码复核通过。详见 [`COMMERCIAL_SOAK_ACCEPTANCE.md`](COMMERCIAL_SOAK_ACCEPTANCE.md)。阶段 B2 仍待完成：源 `68c62c8` 的CI #268已通过x64/原生ARM64各544/544，Shipped API、12个正式包、8个独立模板工程与有限长稳基准均已复核。最终普通Demo往返发现实验室重置非默认预览状态，修复及补充回归正在验收，之后完成最终同源CI、系统桌面矩阵和用户入口。见 [`COMMERCIAL_STAGE_B_ACCEPTANCE.md`](COMMERCIAL_STAGE_B_ACCEPTANCE.md)。当前仍为2.0.0正式版候选，尚未完成发布与main合并。
+阶段 A 已完成目标书内交付与验收：最终源 `2dd95e9`，CI 47179247838 的 x64 / 原生 ARM64 各 523/523，0 警告/错误；实际包、静态系统矩阵、运行中 HC/DPI、缓存/新建页和普通 Demo 均通过。详见 [`COMMERCIAL_STAGE_A_ACCEPTANCE.md`](COMMERCIAL_STAGE_A_ACCEPTANCE.md)。阶段 B1 的模板、控件实验室与长稳基准均已完成；最终长稳源 `53b2bfc` 的 CI #267 两架构各537/537、六类产物/真实包/符号与源码复核通过。详见 [`COMMERCIAL_SOAK_ACCEPTANCE.md`](COMMERCIAL_SOAK_ACCEPTANCE.md)。阶段 B2 仍待完成：源 `68c62c8` 的CI #268已通过x64/原生ARM64各544/544，Shipped API、12个正式包、8个独立模板工程与有限长稳基准均已复核。实验室缓存状态修复源12efcee已通过真实包76项及普通Demo15步，修复源CI #269正在运行，之后完成最终系统桌面矩阵和用户入口。见 [`COMMERCIAL_STAGE_B_ACCEPTANCE.md`](COMMERCIAL_STAGE_B_ACCEPTANCE.md)。当前仍为2.0.0正式版候选，尚未完成发布与main合并。
 
 下列批次说明保留原发生时状态；其“专项待完成”等历史表述以当前阶段和最终汇总为准。
 

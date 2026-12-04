@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "B1已交付；2.0.0正式包、Shipped API及CI #268双架构各544测试通过。修复最终桌面回归发现的实验室缓存状态重置，再完成同源CI、系统桌面矩阵和用户入口，最后合入main交付校验清单。",
+  "nextStep": "B1已交付；2.0.0正式包、Shipped API与CI #268双架构各544通过。实验室缓存修复通过真实包76项及普通Demo15步；等待修复源CI #269，并完成最终系统桌面矩阵、用户入口和main合并后交付校验清单。",
   "repositoryVisibility": "public"
 }
