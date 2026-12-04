@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "表格四列数据、排序筛选、列宽与复制代码已通过本批抽样；优先解决原生鼠标拖拽和控件资源语言同步，再完成阶段1其余属性、服务取消、搜索边界、系统主题/DPI与双架构门禁，之后精简Demo及增强双模板。",
+  "nextStep": "语言上下文修复与表格原生拖拽已通过545项宿主、31项模型和真实包桌面复验；跟踪双架构CI，继续阶段1其余双语/属性/服务取消/搜索边界及系统主题DPI验收，再依次精简Demo与增强双模板。",
   "repositoryVisibility": "public"
 }

@@ -5,6 +5,7 @@ using System.Runtime.InteropServices;
 using System.Xml.Linq;
 using Microsoft.Windows.ApplicationModel.Resources;
 using Microsoft.Windows.Globalization;
+using MrtResourceManager = Microsoft.Windows.ApplicationModel.Resources.ResourceManager;
 
 namespace WinUI.DFUI.Localization;
 
@@ -12,24 +13,30 @@ internal sealed class DfuiStringCatalog
 {
     public static DfuiStringCatalog Core { get; } = new(typeof(DfuiStringCatalog).Assembly);
 
-    private readonly Lazy<ResourceLoader?> _loader;
+    private readonly Lazy<(MrtResourceManager Manager, ResourceMap Map)?> _resources;
     private readonly Lazy<IReadOnlyDictionary<string, string>> _english;
     private readonly Lazy<IReadOnlyDictionary<string, string>> _chinese;
 
     public DfuiStringCatalog(Assembly assembly)
     {
-        _loader = new(() => LoadPri(assembly.GetName().Name + "/Resources"));
+        _resources = new(() => LoadPri(assembly.GetName().Name + "/Resources"));
         _english = new(() => ReadEmbedded(assembly, "en-US"));
         _chinese = new(() => ReadEmbedded(assembly, "zh-CN"));
     }
 
     public string Get(string name)
     {
-        if (_loader.Value is { } loader)
+        string language = LanguageOverride();
+        if (_resources.Value is { } resources)
         {
             try
             {
-                string text = loader.GetString(name);
+                // ResourceLoader captures its default context when constructed. A new
+                // lookup context follows runtime language changes without mutating a
+                // shared context that another thread may currently be using.
+                var context = resources.Manager.CreateResourceContext();
+                if (language.Length != 0) context.QualifierValues["Language"] = language;
+                string text = resources.Map.GetValue(name, context).ValueAsString;
                 if (text.Length != 0)
                     return text;
             }
@@ -39,15 +46,20 @@ internal sealed class DfuiStringCatalog
             }
         }
 
-        return (IsChinese() ? _chinese.Value : _english.Value)[name];
+        if (language.Length == 0) language = CultureInfo.CurrentUICulture.Name;
+        bool chinese = language.Equals("zh", StringComparison.OrdinalIgnoreCase)
+            || language.StartsWith("zh-", StringComparison.OrdinalIgnoreCase);
+        return (chinese ? _chinese.Value : _english.Value)[name];
     }
 
-    private static ResourceLoader? LoadPri(string map)
+    private static (MrtResourceManager Manager, ResourceMap Map)? LoadPri(string map)
     {
         try
         {
             string path = ResourceLoader.GetDefaultResourceFilePath();
-            return File.Exists(path) ? new ResourceLoader(path, map) : null;
+            if (!File.Exists(path)) return null;
+            var manager = new MrtResourceManager(path);
+            return (manager, manager.MainResourceMap.GetSubtree(map));
         }
         catch (Exception error) when (error is COMException or FileNotFoundException)
         {
@@ -57,15 +69,10 @@ internal sealed class DfuiStringCatalog
         return null;
     }
 
-    private static bool IsChinese()
+    private static string LanguageOverride()
     {
-        string language;
-        try { language = ApplicationLanguages.PrimaryLanguageOverride; }
-        catch (Exception error) when (error is COMException or FileNotFoundException) { language = ""; }
-        if (language.Length == 0)
-            language = CultureInfo.CurrentUICulture.Name;
-        return language.Equals("zh", StringComparison.OrdinalIgnoreCase)
-            || language.StartsWith("zh-", StringComparison.OrdinalIgnoreCase);
+        try { return ApplicationLanguages.PrimaryLanguageOverride; }
+        catch (Exception error) when (error is COMException or FileNotFoundException) { return ""; }
     }
 
     private static IReadOnlyDictionary<string, string> ReadEmbedded(Assembly assembly, string language)

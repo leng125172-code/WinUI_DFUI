@@ -6,6 +6,12 @@ using WinUI.DFUI.Hosting;
 using WinUI.DFUI.HostingTests;
 using WinUI.DFUI.Storage;
 
+if (args is ["--verify-localization-roundtrip", var localizationReport])
+{
+    try { LocalizationTests.VerifyInChild(); File.WriteAllText(localizationReport, "PASS"); return 0; }
+    catch (Exception error) { File.WriteAllText(localizationReport, error.ToString()); return 1; }
+}
+
 if (args is ["--inject-fatal-domain-error", var childDataDirectory])
 {
     var fatalBuilder = DfuiHost.CreateApplicationBuilder();

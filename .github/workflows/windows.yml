@@ -21,7 +21,7 @@ env:
   DOTNET_NOLOGO: '1'
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   DOTNET_DISABLE_GUI_ERRORS: '1'
-  DFUI_MINIMUM_HOSTING_TESTS: '544'
+  DFUI_MINIMUM_HOSTING_TESTS: '545'
 
 jobs:
   build-test-pack:
@@ -44,6 +44,13 @@ jobs:
         run: dotnet pack WinUI.DFUI.slnx -c Release --no-build -p:Platform=x64 -o artifacts/nuget -warnaserror
       - name: Pack optional SQLCipher variant
         run: dotnet pack src/WinUI.DFUI.Storage.Sqlite/WinUI.DFUI.Storage.Sqlite.csproj -c Release -p:Platform=x64 -p:DfuiSqlCipher=true --artifacts-path artifacts/sqlcipher-build -o artifacts/nuget -warnaserror
+      - name: Publish Gallery from the actual NuGet packages
+        run: >-
+          dotnet publish src/WinUI.DFUI.Gallery/WinUI.DFUI.Gallery.csproj
+          -c Release -p:Platform=x64 -p:DfuiFromPackage=true
+          "-p:RestoreAdditionalProjectSources=$PWD/artifacts/nuget"
+          --artifacts-path artifacts/gallery-package-build
+          -o artifacts/gallery-x64-package -warnaserror
       - name: Verify release packages and write checksums
         run: |
           [xml]$props = Get-Content Directory.Build.props -Raw
@@ -179,6 +186,27 @@ jobs:
         with:
           name: windows-arm64-probes
           path: artifacts/arm64-probes
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows-x64-nuget
+          path: artifacts/nuget
+      - name: Publish Gallery from actual packages on native ARM64
+        run: >-
+          dotnet publish src/WinUI.DFUI.Gallery/WinUI.DFUI.Gallery.csproj
+          -c Release -p:Platform=ARM64 -p:DfuiFromPackage=true -r win-arm64
+          "-p:RestoreAdditionalProjectSources=$PWD/artifacts/nuget"
+          --artifacts-path artifacts/gallery-native-arm64-build
+          -o artifacts/gallery-arm64-package -warnaserror
+      - name: Save native ARM64 Gallery package consumer evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-arm64-gallery-package
+          path: |
+            artifacts/gallery-arm64-package/WinUI.DFUI.Gallery.exe
+            artifacts/gallery-arm64-package/WinUI.DFUI.Gallery.dll
+            artifacts/gallery-native-arm64-build/obj/WinUI.DFUI.Gallery/**/project.assets.json
+          if-no-files-found: error
       - name: Run the published binaries on Windows ARM64
         run: >-
           ./tools/Verify-Arm64Runtime.ps1
