@@ -276,3 +276,825 @@ WinUI.DFUI.Controls.StartupOverlay.StartupOverlay() -> void
 WinUI.DFUI.Controls.StartupOverlay.Status.get -> string!
 WinUI.DFUI.Controls.WinUI_DFUI_Controls_XamlTypeInfo.XamlMetaDataProvider
 WinUI.DFUI.Controls.WinUI_DFUI_Controls_XamlTypeInfo.XamlMetaDataProvider.XamlMetaDataProvider() -> void
+WinUI.DFUI.Controls.DfuiDialogs
+static WinUI.DFUI.Controls.DfuiDialogs.FindWindowContext(Microsoft.UI.Xaml.FrameworkElement! element) -> WinUI.DFUI.Dialogs.IDfuiDialogWindow?
+WinUI.DFUI.Controls.IndustrialTaskItem
+WinUI.DFUI.Controls.IndustrialTaskItem.Snapshot.get -> WinUI.DFUI.Tasks.DfuiTaskSnapshot!
+WinUI.DFUI.Controls.IndustrialTaskItem.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler?
+override WinUI.DFUI.Controls.IndustrialTaskItem.ToString() -> string!
+WinUI.DFUI.Controls.DfuiNotifications
+static WinUI.DFUI.Controls.DfuiNotifications.FindWindowContext(Microsoft.UI.Xaml.FrameworkElement! element) -> WinUI.DFUI.Notifications.IDfuiNotificationWindow?
+WinUI.DFUI.Controls.IndustrialNotificationCenter
+WinUI.DFUI.Controls.IndustrialNotificationCenter.IndustrialNotificationCenter() -> void
+static readonly WinUI.DFUI.Controls.IndustrialNotificationCenter.WindowContextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNotificationCenter.WindowContext.get -> WinUI.DFUI.Notifications.IDfuiNotificationWindow?
+WinUI.DFUI.Controls.IndustrialNotificationCenter.WindowContext.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialNotificationCenter.IncludeHistoryProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNotificationCenter.IncludeHistory.get -> bool
+WinUI.DFUI.Controls.IndustrialNotificationCenter.IncludeHistory.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialNotificationCenter.ItemsSourceProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNotificationCenter.ItemsSource.get -> object?
+WinUI.DFUI.Controls.IndustrialNotificationCenter.ItemsSource.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialNotificationCenter.ItemTemplateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNotificationCenter.ItemTemplate.get -> Microsoft.UI.Xaml.DataTemplate?
+WinUI.DFUI.Controls.IndustrialNotificationCenter.ItemTemplate.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialNotificationCenter.PresentedItemsProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNotificationCenter.PresentedItems.get -> object?
+WinUI.DFUI.Controls.IndustrialNotificationCard
+WinUI.DFUI.Controls.IndustrialNotificationCard.IndustrialNotificationCard() -> void
+static readonly WinUI.DFUI.Controls.IndustrialNotificationCard.NotificationProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNotificationCard.Notification.get -> WinUI.DFUI.Notifications.DfuiNotificationSnapshot?
+WinUI.DFUI.Controls.IndustrialNotificationCard.Notification.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialNotificationCard.WindowContextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNotificationCard.WindowContext.get -> WinUI.DFUI.Notifications.IDfuiNotificationWindow?
+WinUI.DFUI.Controls.IndustrialNotificationCard.WindowContext.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialNotificationCard.StatusTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNotificationCard.StatusText.get -> string!
+override WinUI.DFUI.Controls.IndustrialNotificationCard.OnApplyTemplate() -> void
+WinUI.DFUI.Controls.IndustrialTaskPanel
+WinUI.DFUI.Controls.IndustrialTaskPanel.IndustrialTaskPanel() -> void
+static readonly WinUI.DFUI.Controls.IndustrialTaskPanel.TaskServiceProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTaskPanel.TaskService.get -> WinUI.DFUI.Tasks.IDfuiTaskService?
+WinUI.DFUI.Controls.IndustrialTaskPanel.TaskService.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTaskPanel.MessageBusProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTaskPanel.MessageBus.get -> WinUI.DFUI.Messaging.IDfuiMessageBus?
+WinUI.DFUI.Controls.IndustrialTaskPanel.MessageBus.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTaskPanel.DefinitionIdProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTaskPanel.DefinitionId.get -> string!
+WinUI.DFUI.Controls.IndustrialTaskPanel.DefinitionId.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTaskPanel.MaximumItemsProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTaskPanel.MaximumItems.get -> int
+WinUI.DFUI.Controls.IndustrialTaskPanel.MaximumItems.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTaskPanel.ItemsProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTaskPanel.Items.get -> object?
+static readonly WinUI.DFUI.Controls.IndustrialTaskPanel.ItemTemplateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTaskPanel.ItemTemplate.get -> Microsoft.UI.Xaml.DataTemplate?
+WinUI.DFUI.Controls.IndustrialTaskPanel.ItemTemplate.set -> void
+WinUI.DFUI.Controls.IndustrialTaskCard
+WinUI.DFUI.Controls.IndustrialTaskCard.IndustrialTaskCard() -> void
+static readonly WinUI.DFUI.Controls.IndustrialTaskCard.SnapshotProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTaskCard.Snapshot.get -> WinUI.DFUI.Tasks.DfuiTaskSnapshot?
+WinUI.DFUI.Controls.IndustrialTaskCard.Snapshot.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTaskCard.TaskServiceProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTaskCard.TaskService.get -> WinUI.DFUI.Tasks.IDfuiTaskService?
+WinUI.DFUI.Controls.IndustrialTaskCard.TaskService.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTaskCard.StatusTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTaskCard.StatusText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialTaskCard.CanCancelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTaskCard.CanCancel.get -> bool
+static readonly WinUI.DFUI.Controls.IndustrialTaskCard.CanRetryProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTaskCard.CanRetry.get -> bool
+static readonly WinUI.DFUI.Controls.IndustrialTaskCard.OperationMessageProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTaskCard.OperationMessage.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialTaskCard.RetrySourceTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTaskCard.RetrySourceText.get -> string!
+WinUI.DFUI.Controls.IndustrialTaskPanel.Dispose() -> void
+WinUI.DFUI.Controls.IndustrialTaskPanel.ExecutionInvoked -> System.EventHandler<WinUI.DFUI.Tasks.DfuiTaskSnapshot!>?
+override WinUI.DFUI.Controls.IndustrialTaskPanel.OnApplyTemplate() -> void
+WinUI.DFUI.Controls.IndustrialTaskCard.ExecutionRetried -> System.EventHandler<WinUI.DFUI.Tasks.DfuiTaskHandle!>?
+override WinUI.DFUI.Controls.IndustrialTaskPanel.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+override WinUI.DFUI.Controls.IndustrialTaskCard.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialNotificationCenter.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+WinUI.DFUI.Controls.IndustrialViewState
+WinUI.DFUI.Controls.IndustrialViewState.Content = 0 -> WinUI.DFUI.Controls.IndustrialViewState
+WinUI.DFUI.Controls.IndustrialViewState.Empty = 1 -> WinUI.DFUI.Controls.IndustrialViewState
+WinUI.DFUI.Controls.IndustrialViewState.Busy = 2 -> WinUI.DFUI.Controls.IndustrialViewState
+WinUI.DFUI.Controls.IndustrialViewState.Error = 3 -> WinUI.DFUI.Controls.IndustrialViewState
+WinUI.DFUI.Controls.IndustrialStateView
+WinUI.DFUI.Controls.IndustrialStateView.IndustrialStateView() -> void
+static readonly WinUI.DFUI.Controls.IndustrialStateView.StateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStateView.State.get -> WinUI.DFUI.Controls.IndustrialViewState
+WinUI.DFUI.Controls.IndustrialStateView.State.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialStateView.TitleProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStateView.Title.get -> string!
+WinUI.DFUI.Controls.IndustrialStateView.Title.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialStateView.DescriptionProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStateView.Description.get -> string!
+WinUI.DFUI.Controls.IndustrialStateView.Description.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialStateView.RetryLabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStateView.RetryLabel.get -> string!
+WinUI.DFUI.Controls.IndustrialStateView.RetryLabel.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialStateView.IsRetryEnabledProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStateView.IsRetryEnabled.get -> bool
+WinUI.DFUI.Controls.IndustrialStateView.IsRetryEnabled.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialStateView.RetryCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStateView.RetryCommand.get -> System.Windows.Input.ICommand?
+WinUI.DFUI.Controls.IndustrialStateView.RetryCommand.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialStateView.RetryCommandParameterProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStateView.RetryCommandParameter.get -> object?
+WinUI.DFUI.Controls.IndustrialStateView.RetryCommandParameter.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialStateView.EffectiveTitleProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStateView.EffectiveTitle.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialStateView.EffectiveRetryLabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStateView.EffectiveRetryLabel.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialStateView.IsBusyProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStateView.IsBusy.get -> bool
+static readonly WinUI.DFUI.Controls.IndustrialStateView.CanRetryProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStateView.CanRetry.get -> bool
+WinUI.DFUI.Controls.IndustrialStateView.RetryRequested -> System.EventHandler?
+override WinUI.DFUI.Controls.IndustrialStateView.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialStateView.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+WinUI.DFUI.Controls.NativeFeedback
+static readonly WinUI.DFUI.Controls.NativeFeedback.RefreshInfoBarThemeProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static WinUI.DFUI.Controls.NativeFeedback.GetRefreshInfoBarTheme(Microsoft.UI.Xaml.Controls.InfoBar! element) -> bool
+static WinUI.DFUI.Controls.NativeFeedback.SetRefreshInfoBarTheme(Microsoft.UI.Xaml.Controls.InfoBar! element, bool value) -> void
+WinUI.DFUI.Controls.IndustrialPagination
+WinUI.DFUI.Controls.IndustrialPagination.IndustrialPagination() -> void
+static readonly WinUI.DFUI.Controls.IndustrialPagination.PageIndexProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPagination.PageIndex.get -> int
+WinUI.DFUI.Controls.IndustrialPagination.PageIndex.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialPagination.PageCountProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPagination.PageCount.get -> int
+WinUI.DFUI.Controls.IndustrialPagination.PageCount.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialPagination.IsBusyProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPagination.IsBusy.get -> bool
+WinUI.DFUI.Controls.IndustrialPagination.IsBusy.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialPagination.RequestCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPagination.RequestCommand.get -> System.Windows.Input.ICommand?
+WinUI.DFUI.Controls.IndustrialPagination.RequestCommand.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialPagination.StatusTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPagination.StatusText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialPagination.PreviousLabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPagination.PreviousLabel.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialPagination.NextLabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPagination.NextLabel.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialPagination.CanPreviousProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPagination.CanPrevious.get -> bool
+static readonly WinUI.DFUI.Controls.IndustrialPagination.CanNextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPagination.CanNext.get -> bool
+WinUI.DFUI.Controls.IndustrialPagination.PageRequested -> System.EventHandler<int>?
+override WinUI.DFUI.Controls.IndustrialPagination.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialPagination.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+WinUI.DFUI.Controls.IndustrialDataList
+WinUI.DFUI.Controls.IndustrialDataList.IndustrialDataList() -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataList.ItemsSourceProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataList.ItemsSource.get -> object?
+WinUI.DFUI.Controls.IndustrialDataList.ItemsSource.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataList.ItemTemplateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataList.ItemTemplate.get -> Microsoft.UI.Xaml.DataTemplate?
+WinUI.DFUI.Controls.IndustrialDataList.ItemTemplate.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataList.SelectedItemProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataList.SelectedItem.get -> object?
+WinUI.DFUI.Controls.IndustrialDataList.SelectedItem.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataList.StateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataList.State.get -> WinUI.DFUI.Controls.IndustrialViewState
+WinUI.DFUI.Controls.IndustrialDataList.State.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataList.DescriptionProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataList.Description.get -> string!
+WinUI.DFUI.Controls.IndustrialDataList.Description.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataList.RetryCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataList.RetryCommand.get -> System.Windows.Input.ICommand?
+WinUI.DFUI.Controls.IndustrialDataList.RetryCommand.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataList.HeaderProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataList.Header.get -> object?
+WinUI.DFUI.Controls.IndustrialDataList.Header.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataList.FooterProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataList.Footer.get -> object?
+WinUI.DFUI.Controls.IndustrialDataList.Footer.set -> void
+WinUI.DFUI.Controls.IndustrialDataList.ItemInvoked -> System.EventHandler<object!>?
+override WinUI.DFUI.Controls.IndustrialDataList.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialDataList.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+WinUI.DFUI.Controls.IndustrialTreeDetails
+WinUI.DFUI.Controls.IndustrialTreeDetails.IndustrialTreeDetails() -> void
+static readonly WinUI.DFUI.Controls.IndustrialTreeDetails.ItemsSourceProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTreeDetails.ItemsSource.get -> object?
+WinUI.DFUI.Controls.IndustrialTreeDetails.ItemsSource.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTreeDetails.ItemTemplateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTreeDetails.ItemTemplate.get -> Microsoft.UI.Xaml.DataTemplate?
+WinUI.DFUI.Controls.IndustrialTreeDetails.ItemTemplate.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTreeDetails.SelectedItemProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTreeDetails.SelectedItem.get -> object?
+WinUI.DFUI.Controls.IndustrialTreeDetails.SelectedItem.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTreeDetails.DetailProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTreeDetails.Detail.get -> object?
+WinUI.DFUI.Controls.IndustrialTreeDetails.Detail.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTreeDetails.DetailTemplateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTreeDetails.DetailTemplate.get -> Microsoft.UI.Xaml.DataTemplate?
+WinUI.DFUI.Controls.IndustrialTreeDetails.DetailTemplate.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTreeDetails.HeaderProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTreeDetails.Header.get -> object?
+WinUI.DFUI.Controls.IndustrialTreeDetails.Header.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTreeDetails.StateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTreeDetails.State.get -> WinUI.DFUI.Controls.IndustrialViewState
+WinUI.DFUI.Controls.IndustrialTreeDetails.State.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTreeDetails.DescriptionProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTreeDetails.Description.get -> string!
+WinUI.DFUI.Controls.IndustrialTreeDetails.Description.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTreeDetails.RetryCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTreeDetails.RetryCommand.get -> System.Windows.Input.ICommand?
+WinUI.DFUI.Controls.IndustrialTreeDetails.RetryCommand.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTreeDetails.IsCompactProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTreeDetails.IsCompact.get -> bool
+WinUI.DFUI.Controls.IndustrialTreeDetails.NodeExpanding -> System.EventHandler<Microsoft.UI.Xaml.Controls.TreeViewExpandingEventArgs!>?
+WinUI.DFUI.Controls.IndustrialTreeDetails.NodeCollapsed -> System.EventHandler<Microsoft.UI.Xaml.Controls.TreeViewCollapsedEventArgs!>?
+override WinUI.DFUI.Controls.IndustrialTreeDetails.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialTreeDetails.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+WinUI.DFUI.Controls.IndustrialFormField
+WinUI.DFUI.Controls.IndustrialFormField.IndustrialFormField() -> void
+static readonly WinUI.DFUI.Controls.IndustrialFormField.LabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialFormField.Label.get -> string!
+WinUI.DFUI.Controls.IndustrialFormField.Label.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialFormField.DescriptionProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialFormField.Description.get -> string!
+WinUI.DFUI.Controls.IndustrialFormField.Description.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialFormField.ErrorProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialFormField.Error.get -> string!
+WinUI.DFUI.Controls.IndustrialFormField.Error.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialFormField.IsRequiredProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialFormField.IsRequired.get -> bool
+WinUI.DFUI.Controls.IndustrialFormField.IsRequired.set -> void
+override WinUI.DFUI.Controls.IndustrialFormField.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialFormField.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+WinUI.DFUI.Controls.IndustrialValidationSummary
+WinUI.DFUI.Controls.IndustrialValidationSummary.IndustrialValidationSummary() -> void
+static readonly WinUI.DFUI.Controls.IndustrialValidationSummary.TitleProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialValidationSummary.Title.get -> string!
+WinUI.DFUI.Controls.IndustrialValidationSummary.Title.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialValidationSummary.EffectiveTitleProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialValidationSummary.EffectiveTitle.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialValidationSummary.ItemsSourceProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialValidationSummary.ItemsSource.get -> object?
+WinUI.DFUI.Controls.IndustrialValidationSummary.ItemsSource.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialValidationSummary.ItemTemplateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialValidationSummary.ItemTemplate.get -> Microsoft.UI.Xaml.DataTemplate?
+WinUI.DFUI.Controls.IndustrialValidationSummary.ItemTemplate.set -> void
+override WinUI.DFUI.Controls.IndustrialValidationSummary.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialValidationSummary.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+WinUI.DFUI.Controls.IndustrialFormField.FocusEditor() -> bool
+WinUI.DFUI.Controls.IndustrialValidationSummary.ErrorInvoked -> System.EventHandler<object!>?
+WinUI.DFUI.Controls.IndustrialTableColumn
+WinUI.DFUI.Controls.IndustrialTableColumn.IndustrialTableColumn() -> void
+WinUI.DFUI.Controls.IndustrialTableColumn.Key.get -> string!
+WinUI.DFUI.Controls.IndustrialTableColumn.Key.set -> void
+WinUI.DFUI.Controls.IndustrialTableColumn.Header.get -> string!
+WinUI.DFUI.Controls.IndustrialTableColumn.Header.set -> void
+WinUI.DFUI.Controls.IndustrialTableColumn.Width.get -> double
+WinUI.DFUI.Controls.IndustrialTableColumn.Width.set -> void
+WinUI.DFUI.Controls.IndustrialTableColumn.MinimumWidth.get -> double
+WinUI.DFUI.Controls.IndustrialTableColumn.MinimumWidth.set -> void
+WinUI.DFUI.Controls.IndustrialTableColumn.MaximumWidth.get -> double
+WinUI.DFUI.Controls.IndustrialTableColumn.MaximumWidth.set -> void
+WinUI.DFUI.Controls.IndustrialTableColumn.CanSort.get -> bool
+WinUI.DFUI.Controls.IndustrialTableColumn.CanSort.set -> void
+WinUI.DFUI.Controls.IndustrialTableColumn.CanResize.get -> bool
+WinUI.DFUI.Controls.IndustrialTableColumn.CanResize.set -> void
+WinUI.DFUI.Controls.IndustrialTableColumn.CellTemplate.get -> Microsoft.UI.Xaml.DataTemplate?
+WinUI.DFUI.Controls.IndustrialTableColumn.CellTemplate.set -> void
+WinUI.DFUI.Controls.IndustrialTableSortRequest
+WinUI.DFUI.Controls.IndustrialTableSortRequest.IndustrialTableSortRequest(string! key, bool descending) -> void
+WinUI.DFUI.Controls.IndustrialTableSortRequest.Key.get -> string!
+WinUI.DFUI.Controls.IndustrialTableSortRequest.Descending.get -> bool
+WinUI.DFUI.Controls.IndustrialColumnResizeGrip
+WinUI.DFUI.Controls.IndustrialColumnResizeGrip.IndustrialColumnResizeGrip() -> void
+static readonly WinUI.DFUI.Controls.IndustrialColumnResizeGrip.ColumnProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialColumnResizeGrip.Column.get -> WinUI.DFUI.Controls.IndustrialTableColumn?
+WinUI.DFUI.Controls.IndustrialColumnResizeGrip.Column.set -> void
+override WinUI.DFUI.Controls.IndustrialColumnResizeGrip.OnKeyDown(Microsoft.UI.Xaml.Input.KeyRoutedEventArgs! args) -> void
+override WinUI.DFUI.Controls.IndustrialColumnResizeGrip.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+WinUI.DFUI.Controls.IndustrialTableRow
+WinUI.DFUI.Controls.IndustrialTableRow.IndustrialTableRow() -> void
+static readonly WinUI.DFUI.Controls.IndustrialTableRow.ItemProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTableRow.Item.get -> object?
+WinUI.DFUI.Controls.IndustrialTableRow.Item.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTableRow.ColumnsProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTableRow.Columns.get -> System.Collections.ObjectModel.ObservableCollection<WinUI.DFUI.Controls.IndustrialTableColumn!>?
+WinUI.DFUI.Controls.IndustrialTableRow.Columns.set -> void
+override WinUI.DFUI.Controls.IndustrialTableRow.OnApplyTemplate() -> void
+WinUI.DFUI.Controls.IndustrialDataTable
+WinUI.DFUI.Controls.IndustrialDataTable.IndustrialDataTable() -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataTable.ColumnsProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataTable.Columns.get -> System.Collections.ObjectModel.ObservableCollection<WinUI.DFUI.Controls.IndustrialTableColumn!>?
+WinUI.DFUI.Controls.IndustrialDataTable.Columns.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataTable.ItemsSourceProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataTable.ItemsSource.get -> object?
+WinUI.DFUI.Controls.IndustrialDataTable.ItemsSource.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataTable.SelectedItemProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataTable.SelectedItem.get -> object?
+WinUI.DFUI.Controls.IndustrialDataTable.SelectedItem.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataTable.StateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataTable.State.get -> WinUI.DFUI.Controls.IndustrialViewState
+WinUI.DFUI.Controls.IndustrialDataTable.State.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataTable.DescriptionProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataTable.Description.get -> string!
+WinUI.DFUI.Controls.IndustrialDataTable.Description.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataTable.RetryCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataTable.RetryCommand.get -> System.Windows.Input.ICommand?
+WinUI.DFUI.Controls.IndustrialDataTable.RetryCommand.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataTable.HeaderProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataTable.Header.get -> object?
+WinUI.DFUI.Controls.IndustrialDataTable.Header.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataTable.FooterProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataTable.Footer.get -> object?
+WinUI.DFUI.Controls.IndustrialDataTable.Footer.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataTable.SortKeyProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataTable.SortKey.get -> string!
+WinUI.DFUI.Controls.IndustrialDataTable.SortKey.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataTable.IsSortDescendingProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataTable.IsSortDescending.get -> bool
+WinUI.DFUI.Controls.IndustrialDataTable.IsSortDescending.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialDataTable.TotalColumnWidthProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialDataTable.TotalColumnWidth.get -> double
+override WinUI.DFUI.Controls.IndustrialDataTable.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialDataTable.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+WinUI.DFUI.Controls.IndustrialDataTable.SortRequested -> System.EventHandler<WinUI.DFUI.Controls.IndustrialTableSortRequest!>?
+WinUI.DFUI.Controls.IndustrialDataTable.ItemInvoked -> System.EventHandler<object!>?
+override WinUI.DFUI.Controls.IndustrialColumnResizeGrip.OnApplyTemplate() -> void
+WinUI.DFUI.Controls.IndustrialLogView
+WinUI.DFUI.Controls.IndustrialLogView.IndustrialLogView() -> void
+override WinUI.DFUI.Controls.IndustrialLogView.OnApplyTemplate() -> void
+WinUI.DFUI.Controls.IndustrialLogView.CopyCommand.get -> System.Windows.Input.ICommand?
+WinUI.DFUI.Controls.IndustrialLogView.CopyCommand.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialLogView.CopyCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialLogView.CopyLabel.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialLogView.CopyLabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialLogView.DetailText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialLogView.DetailTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmList
+WinUI.DFUI.Controls.IndustrialAlarmList.IndustrialAlarmList() -> void
+override WinUI.DFUI.Controls.IndustrialAlarmList.OnApplyTemplate() -> void
+WinUI.DFUI.Controls.IndustrialAlarmList.AcknowledgeCommand.get -> System.Windows.Input.ICommand?
+WinUI.DFUI.Controls.IndustrialAlarmList.AcknowledgeCommand.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialAlarmList.AcknowledgeCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmList.AcknowledgeLabel.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialAlarmList.AcknowledgeLabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmList.DetailText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialAlarmList.DetailTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTrendView
+WinUI.DFUI.Controls.IndustrialTrendView.IndustrialTrendView() -> void
+override WinUI.DFUI.Controls.IndustrialTrendView.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialTrendView.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+WinUI.DFUI.Controls.IndustrialTrendView.Snapshot.get -> WinUI.DFUI.Trends.DfuiTrendSnapshot?
+WinUI.DFUI.Controls.IndustrialTrendView.Snapshot.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTrendView.SnapshotProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTrendView.SelectedPoint.get -> WinUI.DFUI.Trends.DfuiTrendPoint?
+WinUI.DFUI.Controls.IndustrialTrendView.SelectedPoint.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTrendView.SelectedPointProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTrendView.MaximumPlotPoints.get -> int
+WinUI.DFUI.Controls.IndustrialTrendView.MaximumPlotPoints.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTrendView.MaximumPlotPointsProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTrendView.PlotBrush.get -> Microsoft.UI.Xaml.Media.Brush?
+WinUI.DFUI.Controls.IndustrialTrendView.PlotBrush.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTrendView.PlotBrushProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTrendView.Header.get -> object?
+WinUI.DFUI.Controls.IndustrialTrendView.Header.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTrendView.HeaderProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTrendView.Footer.get -> object?
+WinUI.DFUI.Controls.IndustrialTrendView.Footer.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTrendView.FooterProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTrendView.State.get -> WinUI.DFUI.Controls.IndustrialViewState
+WinUI.DFUI.Controls.IndustrialTrendView.State.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTrendView.StateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTrendView.Description.get -> string!
+WinUI.DFUI.Controls.IndustrialTrendView.Description.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTrendView.DescriptionProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTrendView.RetryCommand.get -> System.Windows.Input.ICommand?
+WinUI.DFUI.Controls.IndustrialTrendView.RetryCommand.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialTrendView.RetryCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTrendView.DataPoints.get -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Trends.DfuiTrendPoint!>!
+static readonly WinUI.DFUI.Controls.IndustrialTrendView.DataPointsProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTrendView.SummaryText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialTrendView.SummaryTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialTrendView.SelectionText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialTrendView.SelectionTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialParameterEditor
+WinUI.DFUI.Controls.IndustrialParameterEditor.IndustrialParameterEditor() -> void
+static readonly WinUI.DFUI.Controls.IndustrialParameterEditor.SessionProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialParameterEditor.Session.get -> WinUI.DFUI.Parameters.DfuiParameterEditSession?
+WinUI.DFUI.Controls.IndustrialParameterEditor.Session.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialParameterEditor.HeaderProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialParameterEditor.Header.get -> object?
+WinUI.DFUI.Controls.IndustrialParameterEditor.Header.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialParameterEditor.FooterProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialParameterEditor.Footer.get -> object?
+WinUI.DFUI.Controls.IndustrialParameterEditor.Footer.set -> void
+override WinUI.DFUI.Controls.IndustrialParameterEditor.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialParameterEditor.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+WinUI.DFUI.Controls.NativeTabNavigation
+static readonly WinUI.DFUI.Controls.NativeTabNavigation.IsEnabledProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static readonly WinUI.DFUI.Controls.NativeTabNavigation.CloseCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
+static WinUI.DFUI.Controls.NativeTabNavigation.GetIsEnabled(Microsoft.UI.Xaml.Controls.TabView! element) -> bool
+static WinUI.DFUI.Controls.NativeTabNavigation.SetIsEnabled(Microsoft.UI.Xaml.Controls.TabView! element, bool value) -> void
+static WinUI.DFUI.Controls.NativeTabNavigation.GetCloseCommand(Microsoft.UI.Xaml.Controls.TabView! element) -> System.Windows.Input.ICommand?
+static WinUI.DFUI.Controls.NativeTabNavigation.SetCloseCommand(Microsoft.UI.Xaml.Controls.TabView! element, System.Windows.Input.ICommand? value) -> void
+WinUI.DFUI.Controls.DfuiShortcuts
+static WinUI.DFUI.Controls.DfuiShortcuts.CreatePageScope(Microsoft.UI.Xaml.FrameworkElement! owner) -> WinUI.DFUI.Shortcuts.IDfuiShortcutScope!
+static WinUI.DFUI.Controls.DfuiShortcuts.FindWindowContext(Microsoft.UI.Xaml.FrameworkElement! element) -> WinUI.DFUI.Shortcuts.IDfuiShortcutWindow?
+WinUI.DFUI.Controls.IndustrialPageLayout
+WinUI.DFUI.Controls.IndustrialPageLayout.IndustrialPageLayout() -> void
+override WinUI.DFUI.Controls.IndustrialPageLayout.OnApplyTemplate() -> void
+static readonly WinUI.DFUI.Controls.IndustrialPageLayout.HeaderProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPageLayout.Header.get -> object?
+WinUI.DFUI.Controls.IndustrialPageLayout.Header.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialPageLayout.ToolbarProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPageLayout.Toolbar.get -> object?
+WinUI.DFUI.Controls.IndustrialPageLayout.Toolbar.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialPageLayout.FooterProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPageLayout.Footer.get -> object?
+WinUI.DFUI.Controls.IndustrialPageLayout.Footer.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialPageLayout.SectionSpacingProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPageLayout.SectionSpacing.get -> double
+WinUI.DFUI.Controls.IndustrialPageLayout.SectionSpacing.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialPageLayout.CompactPaddingProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPageLayout.CompactPadding.get -> Microsoft.UI.Xaml.Thickness
+WinUI.DFUI.Controls.IndustrialPageLayout.CompactPadding.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialPageLayout.CompactBreakpointProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPageLayout.CompactBreakpoint.get -> double
+WinUI.DFUI.Controls.IndustrialPageLayout.CompactBreakpoint.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialPageLayout.EffectivePaddingProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPageLayout.EffectivePadding.get -> Microsoft.UI.Xaml.Thickness
+static readonly WinUI.DFUI.Controls.IndustrialStateView.FeedbackPaddingProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStateView.FeedbackPadding.get -> Microsoft.UI.Xaml.Thickness
+WinUI.DFUI.Controls.IndustrialStateView.FeedbackPadding.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialPageLayout.HeaderVisibilityProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPageLayout.HeaderVisibility.get -> Microsoft.UI.Xaml.Visibility
+static readonly WinUI.DFUI.Controls.IndustrialPageLayout.ToolbarVisibilityProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPageLayout.ToolbarVisibility.get -> Microsoft.UI.Xaml.Visibility
+static readonly WinUI.DFUI.Controls.IndustrialPageLayout.FooterVisibilityProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialPageLayout.FooterVisibility.get -> Microsoft.UI.Xaml.Visibility
+override WinUI.DFUI.Controls.IndustrialPageLayout.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+WinUI.DFUI.Controls.IndustrialAlarmBanner
+WinUI.DFUI.Controls.IndustrialAlarmBanner.IndustrialAlarmBanner() -> void
+override WinUI.DFUI.Controls.IndustrialAlarmBanner.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialAlarmBanner.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+static readonly WinUI.DFUI.Controls.IndustrialAlarmBanner.AlarmServiceProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmBanner.AlarmService.get -> WinUI.DFUI.Alarms.IDfuiAlarmService?
+WinUI.DFUI.Controls.IndustrialAlarmBanner.AlarmService.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialAlarmBanner.AcknowledgeCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmBanner.AcknowledgeCommand.get -> System.Windows.Input.ICommand?
+WinUI.DFUI.Controls.IndustrialAlarmBanner.AcknowledgeCommand.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialAlarmBanner.SilenceCommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmBanner.SilenceCommand.get -> System.Windows.Input.ICommand?
+WinUI.DFUI.Controls.IndustrialAlarmBanner.SilenceCommand.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialAlarmBanner.CurrentItemProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmBanner.CurrentItem.get -> WinUI.DFUI.Alarms.DfuiAlarmOccurrence?
+static readonly WinUI.DFUI.Controls.IndustrialAlarmBanner.UnacknowledgedCountProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmBanner.UnacknowledgedCount.get -> int
+static readonly WinUI.DFUI.Controls.IndustrialAlarmBanner.DisplayCountProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmBanner.DisplayCount.get -> int
+static readonly WinUI.DFUI.Controls.IndustrialAlarmBanner.MessageTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmBanner.MessageText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialAlarmBanner.StatusTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmBanner.StatusText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialAlarmBanner.PositionTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmBanner.PositionText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialAlarmBanner.SeverityTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmBanner.SeverityText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialAlarmBanner.StateTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmBanner.StateText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialAlarmBanner.AcknowledgeLabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmBanner.AcknowledgeLabel.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialAlarmBanner.SilenceLabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmBanner.SilenceLabel.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialAlarmBanner.PreviousLabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmBanner.PreviousLabel.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialAlarmBanner.NextLabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialAlarmBanner.NextLabel.get -> string!
+WinUI.DFUI.Controls.IndustrialConfirmationMode
+WinUI.DFUI.Controls.IndustrialConfirmationMode.Hold = 0 -> WinUI.DFUI.Controls.IndustrialConfirmationMode
+WinUI.DFUI.Controls.IndustrialConfirmationMode.Slide = 1 -> WinUI.DFUI.Controls.IndustrialConfirmationMode
+WinUI.DFUI.Controls.IndustrialConfirmAction
+WinUI.DFUI.Controls.IndustrialConfirmAction.IndustrialConfirmAction() -> void
+WinUI.DFUI.Controls.IndustrialConfirmAction.Cancel() -> void
+override WinUI.DFUI.Controls.IndustrialConfirmAction.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialConfirmAction.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+override WinUI.DFUI.Controls.IndustrialConfirmAction.OnLostFocus(Microsoft.UI.Xaml.RoutedEventArgs! args) -> void
+override WinUI.DFUI.Controls.IndustrialConfirmAction.OnPointerPressed(Microsoft.UI.Xaml.Input.PointerRoutedEventArgs! args) -> void
+override WinUI.DFUI.Controls.IndustrialConfirmAction.OnPointerMoved(Microsoft.UI.Xaml.Input.PointerRoutedEventArgs! args) -> void
+override WinUI.DFUI.Controls.IndustrialConfirmAction.OnPointerReleased(Microsoft.UI.Xaml.Input.PointerRoutedEventArgs! args) -> void
+override WinUI.DFUI.Controls.IndustrialConfirmAction.OnPointerCanceled(Microsoft.UI.Xaml.Input.PointerRoutedEventArgs! args) -> void
+override WinUI.DFUI.Controls.IndustrialConfirmAction.OnPointerCaptureLost(Microsoft.UI.Xaml.Input.PointerRoutedEventArgs! args) -> void
+override WinUI.DFUI.Controls.IndustrialConfirmAction.OnKeyDown(Microsoft.UI.Xaml.Input.KeyRoutedEventArgs! args) -> void
+override WinUI.DFUI.Controls.IndustrialConfirmAction.OnKeyUp(Microsoft.UI.Xaml.Input.KeyRoutedEventArgs! args) -> void
+static readonly WinUI.DFUI.Controls.IndustrialConfirmAction.ModeProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialConfirmAction.Mode.get -> WinUI.DFUI.Controls.IndustrialConfirmationMode
+WinUI.DFUI.Controls.IndustrialConfirmAction.Mode.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialConfirmAction.HoldDurationProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialConfirmAction.HoldDuration.get -> System.TimeSpan
+WinUI.DFUI.Controls.IndustrialConfirmAction.HoldDuration.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialConfirmAction.CommandProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialConfirmAction.Command.get -> System.Windows.Input.ICommand?
+WinUI.DFUI.Controls.IndustrialConfirmAction.Command.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialConfirmAction.CommandParameterProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialConfirmAction.CommandParameter.get -> object?
+WinUI.DFUI.Controls.IndustrialConfirmAction.CommandParameter.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialConfirmAction.LabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialConfirmAction.Label.get -> string!
+WinUI.DFUI.Controls.IndustrialConfirmAction.Label.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialConfirmAction.ProgressProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialConfirmAction.Progress.get -> double
+static readonly WinUI.DFUI.Controls.IndustrialConfirmAction.SlideOffsetProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialConfirmAction.SlideOffset.get -> double
+static readonly WinUI.DFUI.Controls.IndustrialConfirmAction.IsConfirmingProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialConfirmAction.IsConfirming.get -> bool
+static readonly WinUI.DFUI.Controls.IndustrialConfirmAction.IsAvailableProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialConfirmAction.IsAvailable.get -> bool
+static readonly WinUI.DFUI.Controls.IndustrialConfirmAction.StatusTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialConfirmAction.StatusText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialConfirmAction.HintTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialConfirmAction.HintText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialConfirmAction.CancelLabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialConfirmAction.CancelLabel.get -> string!
+WinUI.DFUI.Controls.IndustrialNumPad
+WinUI.DFUI.Controls.IndustrialNumPad.IndustrialNumPad() -> void
+WinUI.DFUI.Controls.IndustrialNumberCommittedEventArgs
+WinUI.DFUI.Controls.IndustrialNumberCommittedEventArgs.Value.get -> double
+WinUI.DFUI.Controls.DfuiNumPad
+static WinUI.DFUI.Controls.DfuiNumPad.ShowFor(Microsoft.UI.Xaml.Controls.NumberBox! target, bool allowDecimal = true, bool allowNegative = true) -> Microsoft.UI.Xaml.Controls.Flyout!
+static readonly WinUI.DFUI.Controls.IndustrialNumPad.ValueProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNumPad.Value.get -> double
+WinUI.DFUI.Controls.IndustrialNumPad.Value.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialNumPad.MinimumProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNumPad.Minimum.get -> double
+WinUI.DFUI.Controls.IndustrialNumPad.Minimum.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialNumPad.MaximumProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNumPad.Maximum.get -> double
+WinUI.DFUI.Controls.IndustrialNumPad.Maximum.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialNumPad.AllowDecimalProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNumPad.AllowDecimal.get -> bool
+WinUI.DFUI.Controls.IndustrialNumPad.AllowDecimal.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialNumPad.AllowNegativeProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNumPad.AllowNegative.get -> bool
+WinUI.DFUI.Controls.IndustrialNumPad.AllowNegative.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialNumPad.CultureNameProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNumPad.CultureName.get -> string!
+WinUI.DFUI.Controls.IndustrialNumPad.CultureName.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialNumPad.DisplayTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNumPad.DisplayText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialNumPad.StatusTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNumPad.StatusText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialNumPad.CanConfirmProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNumPad.CanConfirm.get -> bool
+WinUI.DFUI.Controls.IndustrialNumPad.Reset() -> void
+WinUI.DFUI.Controls.IndustrialNumPad.Cancel() -> void
+WinUI.DFUI.Controls.IndustrialNumPad.TryConfirm() -> bool
+override WinUI.DFUI.Controls.IndustrialNumPad.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialNumPad.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+override WinUI.DFUI.Controls.IndustrialNumPad.OnKeyDown(Microsoft.UI.Xaml.Input.KeyRoutedEventArgs! args) -> void
+WinUI.DFUI.Controls.IndustrialNumPad.ValueCommitted -> System.EventHandler<WinUI.DFUI.Controls.IndustrialNumberCommittedEventArgs!>?
+WinUI.DFUI.Controls.IndustrialNumPad.Cancelled -> System.EventHandler?
+WinUI.DFUI.Controls.IndustrialGaugeMode
+WinUI.DFUI.Controls.IndustrialGaugeMode.Radial = 0 -> WinUI.DFUI.Controls.IndustrialGaugeMode
+WinUI.DFUI.Controls.IndustrialGaugeMode.Level = 1 -> WinUI.DFUI.Controls.IndustrialGaugeMode
+WinUI.DFUI.Controls.IndustrialRadialGauge
+WinUI.DFUI.Controls.IndustrialRadialGauge.IndustrialRadialGauge() -> void
+override WinUI.DFUI.Controls.IndustrialRadialGauge.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialRadialGauge.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.ValueProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.Value.get -> double
+WinUI.DFUI.Controls.IndustrialRadialGauge.Value.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.MinimumProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.Minimum.get -> double
+WinUI.DFUI.Controls.IndustrialRadialGauge.Minimum.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.MaximumProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.Maximum.get -> double
+WinUI.DFUI.Controls.IndustrialRadialGauge.Maximum.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.WarningThresholdProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.WarningThreshold.get -> double
+WinUI.DFUI.Controls.IndustrialRadialGauge.WarningThreshold.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.FaultThresholdProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.FaultThreshold.get -> double
+WinUI.DFUI.Controls.IndustrialRadialGauge.FaultThreshold.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.ModeProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.Mode.get -> WinUI.DFUI.Controls.IndustrialGaugeMode
+WinUI.DFUI.Controls.IndustrialRadialGauge.Mode.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.ScaleThicknessProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.ScaleThickness.get -> double
+WinUI.DFUI.Controls.IndustrialRadialGauge.ScaleThickness.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.LabelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.Label.get -> string!
+WinUI.DFUI.Controls.IndustrialRadialGauge.Label.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.UnitProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.Unit.get -> string!
+WinUI.DFUI.Controls.IndustrialRadialGauge.Unit.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.ValueFormatProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.ValueFormat.get -> string!
+WinUI.DFUI.Controls.IndustrialRadialGauge.ValueFormat.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.ValueTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.ValueText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.RangeTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.RangeText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.StatusTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.StatusText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.StatusProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.Status.get -> WinUI.DFUI.Controls.IndustrialStatus
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.IsReadingAvailableProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.IsReadingAvailable.get -> bool
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.IsOutOfRangeProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.IsOutOfRange.get -> bool
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.LegendTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.LegendText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.EffectiveScaleThicknessProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.EffectiveScaleThickness.get -> double
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.ReadoutWidthProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.ReadoutWidth.get -> double
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.ReadoutVisibilityProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.ReadoutVisibility.get -> Microsoft.UI.Xaml.Visibility
+static readonly WinUI.DFUI.Controls.IndustrialRadialGauge.FooterReadoutVisibilityProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialRadialGauge.FooterReadoutVisibility.get -> Microsoft.UI.Xaml.Visibility
+WinUI.DFUI.Controls.IndustrialIoState
+WinUI.DFUI.Controls.IndustrialIoState.Normal = 0 -> WinUI.DFUI.Controls.IndustrialIoState
+WinUI.DFUI.Controls.IndustrialIoState.Warning = 1 -> WinUI.DFUI.Controls.IndustrialIoState
+WinUI.DFUI.Controls.IndustrialIoState.Fault = 2 -> WinUI.DFUI.Controls.IndustrialIoState
+WinUI.DFUI.Controls.IndustrialIoState.Offline = 3 -> WinUI.DFUI.Controls.IndustrialIoState
+WinUI.DFUI.Controls.IndustrialIoState.Pulse = 4 -> WinUI.DFUI.Controls.IndustrialIoState
+WinUI.DFUI.Controls.IndustrialIoPoint
+WinUI.DFUI.Controls.IndustrialIoPoint.IndustrialIoPoint(string! id, string! label = "", WinUI.DFUI.Controls.IndustrialIoState state = WinUI.DFUI.Controls.IndustrialIoState.Offline, WinUI.DFUI.Hosting.IDfuiDispatcher? dispatcher = null) -> void
+WinUI.DFUI.Controls.IndustrialIoPoint.Id.get -> string!
+WinUI.DFUI.Controls.IndustrialIoPoint.Label.get -> string!
+WinUI.DFUI.Controls.IndustrialIoPoint.Label.set -> void
+WinUI.DFUI.Controls.IndustrialIoPoint.State.get -> WinUI.DFUI.Controls.IndustrialIoState
+WinUI.DFUI.Controls.IndustrialIoPoint.State.set -> void
+WinUI.DFUI.Controls.IndustrialIoPoint.StateText.get -> string!
+WinUI.DFUI.Controls.IndustrialIoPoint.SymbolText.get -> string!
+WinUI.DFUI.Controls.IndustrialIoPoint.AccessibleText.get -> string!
+WinUI.DFUI.Controls.IndustrialIoPoint.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler?
+WinUI.DFUI.Controls.IndustrialIoPoint.UpdateAsync(WinUI.DFUI.Controls.IndustrialIoState state, string? label = null) -> System.Threading.Tasks.Task!
+override WinUI.DFUI.Controls.IndustrialIoPoint.ToString() -> string!
+WinUI.DFUI.Controls.IndustrialLedMatrix
+WinUI.DFUI.Controls.IndustrialLedMatrix.IndustrialLedMatrix() -> void
+override WinUI.DFUI.Controls.IndustrialLedMatrix.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+WinUI.DFUI.Controls.IndustrialLedCell
+WinUI.DFUI.Controls.IndustrialLedCell.IndustrialLedCell() -> void
+override WinUI.DFUI.Controls.IndustrialLedCell.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialLedCell.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+static readonly WinUI.DFUI.Controls.IndustrialLedCell.PointProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialLedCell.Point.get -> WinUI.DFUI.Controls.IndustrialIoPoint?
+WinUI.DFUI.Controls.IndustrialLedCell.Point.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialLedCell.IdTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialLedCell.IdText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialLedCell.LabelTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialLedCell.LabelText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialLedCell.StateTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialLedCell.StateText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialLedCell.SymbolTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialLedCell.SymbolText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialLedCell.AccessibleTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialLedCell.AccessibleText.get -> string!
+WinUI.DFUI.Controls.IndustrialStepState
+WinUI.DFUI.Controls.IndustrialStepState.Waiting = 0 -> WinUI.DFUI.Controls.IndustrialStepState
+WinUI.DFUI.Controls.IndustrialStepState.Running = 1 -> WinUI.DFUI.Controls.IndustrialStepState
+WinUI.DFUI.Controls.IndustrialStepState.Completed = 2 -> WinUI.DFUI.Controls.IndustrialStepState
+WinUI.DFUI.Controls.IndustrialStepState.Fault = 3 -> WinUI.DFUI.Controls.IndustrialStepState
+WinUI.DFUI.Controls.IndustrialProcessStep
+WinUI.DFUI.Controls.IndustrialProcessStep.IndustrialProcessStep(string! id, string! label, WinUI.DFUI.Controls.IndustrialStepState state = WinUI.DFUI.Controls.IndustrialStepState.Waiting, string! description = "") -> void
+WinUI.DFUI.Controls.IndustrialProcessStep.Id.get -> string!
+WinUI.DFUI.Controls.IndustrialProcessStep.Label.get -> string!
+WinUI.DFUI.Controls.IndustrialProcessStep.Description.get -> string!
+WinUI.DFUI.Controls.IndustrialProcessStep.State.get -> WinUI.DFUI.Controls.IndustrialStepState
+WinUI.DFUI.Controls.IndustrialProcessStep.WithState(WinUI.DFUI.Controls.IndustrialStepState state) -> WinUI.DFUI.Controls.IndustrialProcessStep!
+WinUI.DFUI.Controls.IndustrialStepItem
+WinUI.DFUI.Controls.IndustrialStepItem.IndustrialStepItem() -> void
+override WinUI.DFUI.Controls.IndustrialStepItem.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialStepItem.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+static readonly WinUI.DFUI.Controls.IndustrialStepItem.StepProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepItem.Step.get -> WinUI.DFUI.Controls.IndustrialProcessStep?
+WinUI.DFUI.Controls.IndustrialStepItem.Step.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialStepItem.PositionProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepItem.Position.get -> int
+WinUI.DFUI.Controls.IndustrialStepItem.Position.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialStepItem.StepCountProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepItem.StepCount.get -> int
+WinUI.DFUI.Controls.IndustrialStepItem.StepCount.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialStepItem.OrientationProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepItem.Orientation.get -> Microsoft.UI.Xaml.Controls.Orientation
+WinUI.DFUI.Controls.IndustrialStepItem.Orientation.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialStepItem.IdTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepItem.IdText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialStepItem.PositionTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepItem.PositionText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialStepItem.LabelTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepItem.LabelText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialStepItem.DescriptionTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepItem.DescriptionText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialStepItem.StateTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepItem.StateText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialStepItem.SymbolTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepItem.SymbolText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialStepItem.AccessibleTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepItem.AccessibleText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialStepItem.ConnectorTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepItem.ConnectorText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialStepItem.StatusProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepItem.Status.get -> WinUI.DFUI.Controls.IndustrialStatus
+static readonly WinUI.DFUI.Controls.IndustrialStepItem.ConnectorVisibilityProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepItem.ConnectorVisibility.get -> Microsoft.UI.Xaml.Visibility
+WinUI.DFUI.Controls.IndustrialStepIndicator
+WinUI.DFUI.Controls.IndustrialStepIndicator.IndustrialStepIndicator() -> void
+override WinUI.DFUI.Controls.IndustrialStepIndicator.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialStepIndicator.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+static readonly WinUI.DFUI.Controls.IndustrialStepIndicator.ItemsSourceProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepIndicator.ItemsSource.get -> object?
+WinUI.DFUI.Controls.IndustrialStepIndicator.ItemsSource.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialStepIndicator.OrientationProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepIndicator.Orientation.get -> Microsoft.UI.Xaml.Controls.Orientation
+WinUI.DFUI.Controls.IndustrialStepIndicator.Orientation.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialStepIndicator.CompactBreakpointProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepIndicator.CompactBreakpoint.get -> double
+WinUI.DFUI.Controls.IndustrialStepIndicator.CompactBreakpoint.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialStepIndicator.StepWidthProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepIndicator.StepWidth.get -> double
+WinUI.DFUI.Controls.IndustrialStepIndicator.StepWidth.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialStepIndicator.EffectiveOrientationProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepIndicator.EffectiveOrientation.get -> Microsoft.UI.Xaml.Controls.Orientation
+static readonly WinUI.DFUI.Controls.IndustrialStepIndicator.StepCountProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepIndicator.StepCount.get -> int
+static readonly WinUI.DFUI.Controls.IndustrialStepIndicator.SummaryTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepIndicator.SummaryText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialStepIndicator.StateDescriptionProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepIndicator.StateDescription.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialStepIndicator.StateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepIndicator.State.get -> WinUI.DFUI.Controls.IndustrialViewState
+static readonly WinUI.DFUI.Controls.IndustrialStepIndicator.IsSourceValidProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepIndicator.IsSourceValid.get -> bool
+const WinUI.DFUI.Controls.IndustrialStepIndicator.MaximumStepCount = 128 -> int
+static readonly WinUI.DFUI.Controls.IndustrialStepItem.CardColumnSpanProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialStepItem.CardColumnSpan.get -> int
+WinUI.DFUI.Controls.IndustrialWorkspaceDocument
+WinUI.DFUI.Controls.IndustrialWorkspaceDocument.CanClose.get -> bool
+WinUI.DFUI.Controls.IndustrialWorkspaceDocument.Content.get -> object?
+WinUI.DFUI.Controls.IndustrialWorkspaceDocument.Id.get -> string!
+WinUI.DFUI.Controls.IndustrialWorkspaceDocument.IndustrialWorkspaceDocument(string! id, string! title, object? content = null, bool canClose = true) -> void
+WinUI.DFUI.Controls.IndustrialWorkspaceDocument.Title.get -> string!
+WinUI.DFUI.Controls.IndustrialWorkspaceLayout
+WinUI.DFUI.Controls.IndustrialWorkspaceLayout.ActivePane.get -> WinUI.DFUI.Controls.IndustrialWorkspacePane
+WinUI.DFUI.Controls.IndustrialWorkspaceLayout.ActivePane.init -> void
+WinUI.DFUI.Controls.IndustrialWorkspaceLayout.Documents.get -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Controls.IndustrialWorkspacePlacement!>!
+WinUI.DFUI.Controls.IndustrialWorkspaceLayout.Documents.init -> void
+WinUI.DFUI.Controls.IndustrialWorkspaceLayout.IndustrialWorkspaceLayout() -> void
+WinUI.DFUI.Controls.IndustrialWorkspaceLayout.IsSplit.get -> bool
+WinUI.DFUI.Controls.IndustrialWorkspaceLayout.IsSplit.init -> void
+WinUI.DFUI.Controls.IndustrialWorkspaceLayout.PrimarySelectedId.get -> string?
+WinUI.DFUI.Controls.IndustrialWorkspaceLayout.PrimarySelectedId.init -> void
+WinUI.DFUI.Controls.IndustrialWorkspaceLayout.SecondarySelectedId.get -> string?
+WinUI.DFUI.Controls.IndustrialWorkspaceLayout.SecondarySelectedId.init -> void
+WinUI.DFUI.Controls.IndustrialWorkspaceLayout.Version.get -> int
+WinUI.DFUI.Controls.IndustrialWorkspaceLayout.Version.init -> void
+WinUI.DFUI.Controls.IndustrialWorkspaceLayoutStore
+WinUI.DFUI.Controls.IndustrialWorkspaceLayoutStore.DisposeAsync() -> System.Threading.Tasks.ValueTask
+WinUI.DFUI.Controls.IndustrialWorkspaceLayoutStore.FlushAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Controls.IndustrialWorkspaceLayoutStore.IndustrialWorkspaceLayoutStore(WinUI.DFUI.Storage.IDfuiConfigStore! config, string! workspaceKey, System.TimeSpan? shutdownTimeout = null) -> void
+WinUI.DFUI.Controls.IndustrialWorkspaceLayoutStore.LastSaveError.get -> System.Exception?
+WinUI.DFUI.Controls.IndustrialWorkspaceLayoutStore.LoadAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<WinUI.DFUI.Controls.IndustrialWorkspaceLayout?>!
+WinUI.DFUI.Controls.IndustrialWorkspaceLayoutStore.QueueSave(WinUI.DFUI.Controls.IndustrialWorkspaceLayout! layout) -> void
+WinUI.DFUI.Controls.IndustrialWorkspaceModel
+WinUI.DFUI.Controls.IndustrialWorkspaceModel.ActivePane.get -> WinUI.DFUI.Controls.IndustrialWorkspacePane
+WinUI.DFUI.Controls.IndustrialWorkspaceModel.CaptureLayout() -> WinUI.DFUI.Controls.IndustrialWorkspaceLayout!
+WinUI.DFUI.Controls.IndustrialWorkspaceModel.Changed -> System.EventHandler?
+WinUI.DFUI.Controls.IndustrialWorkspaceModel.Close(string! id) -> bool
+WinUI.DFUI.Controls.IndustrialWorkspaceModel.Documents.get -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Controls.IndustrialWorkspaceTab!>!
+WinUI.DFUI.Controls.IndustrialWorkspaceModel.IndustrialWorkspaceModel() -> void
+WinUI.DFUI.Controls.IndustrialWorkspaceModel.IsSplit.get -> bool
+WinUI.DFUI.Controls.IndustrialWorkspaceModel.Move(string! id, WinUI.DFUI.Controls.IndustrialWorkspacePane pane, int index = -1) -> bool
+WinUI.DFUI.Controls.IndustrialWorkspaceModel.Open(WinUI.DFUI.Controls.IndustrialWorkspaceDocument! document, WinUI.DFUI.Controls.IndustrialWorkspacePane pane = WinUI.DFUI.Controls.IndustrialWorkspacePane.Primary) -> bool
+WinUI.DFUI.Controls.IndustrialWorkspaceModel.PrimarySelectedId.get -> string?
+WinUI.DFUI.Controls.IndustrialWorkspaceModel.Revision.get -> long
+WinUI.DFUI.Controls.IndustrialWorkspaceModel.SecondarySelectedId.get -> string?
+WinUI.DFUI.Controls.IndustrialWorkspaceModel.Select(string! id) -> bool
+WinUI.DFUI.Controls.IndustrialWorkspaceModel.SetPinned(string! id, bool pinned) -> bool
+WinUI.DFUI.Controls.IndustrialWorkspaceModel.SetSplit(bool split) -> void
+WinUI.DFUI.Controls.IndustrialWorkspaceModel.TryRestoreLayout(WinUI.DFUI.Controls.IndustrialWorkspaceLayout! layout, System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Controls.IndustrialWorkspaceDocument!>! availableDocuments) -> bool
+WinUI.DFUI.Controls.IndustrialWorkspacePane
+WinUI.DFUI.Controls.IndustrialWorkspacePane.Primary = 0 -> WinUI.DFUI.Controls.IndustrialWorkspacePane
+WinUI.DFUI.Controls.IndustrialWorkspacePane.Secondary = 1 -> WinUI.DFUI.Controls.IndustrialWorkspacePane
+WinUI.DFUI.Controls.IndustrialWorkspacePlacement
+WinUI.DFUI.Controls.IndustrialWorkspacePlacement.Id.get -> string!
+WinUI.DFUI.Controls.IndustrialWorkspacePlacement.Id.init -> void
+WinUI.DFUI.Controls.IndustrialWorkspacePlacement.IndustrialWorkspacePlacement() -> void
+WinUI.DFUI.Controls.IndustrialWorkspacePlacement.IsPinned.get -> bool
+WinUI.DFUI.Controls.IndustrialWorkspacePlacement.IsPinned.init -> void
+WinUI.DFUI.Controls.IndustrialWorkspacePlacement.Pane.get -> WinUI.DFUI.Controls.IndustrialWorkspacePane
+WinUI.DFUI.Controls.IndustrialWorkspacePlacement.Pane.init -> void
+WinUI.DFUI.Controls.IndustrialWorkspaceTab
+WinUI.DFUI.Controls.IndustrialWorkspaceTab.CanClose.get -> bool
+WinUI.DFUI.Controls.IndustrialWorkspaceTab.Document.get -> WinUI.DFUI.Controls.IndustrialWorkspaceDocument!
+WinUI.DFUI.Controls.IndustrialWorkspaceTab.IsPinned.get -> bool
+WinUI.DFUI.Controls.IndustrialWorkspaceTab.Pane.get -> WinUI.DFUI.Controls.IndustrialWorkspacePane
+const WinUI.DFUI.Controls.IndustrialWorkspaceModel.MaximumDocumentCount = 128 -> int
+WinUI.DFUI.Controls.IndustrialWorkspaceTabs
+WinUI.DFUI.Controls.IndustrialWorkspaceTabs.IndustrialWorkspaceTabs() -> void
+override WinUI.DFUI.Controls.IndustrialWorkspaceTabs.OnApplyTemplate() -> void
+override WinUI.DFUI.Controls.IndustrialWorkspaceTabs.OnCreateAutomationPeer() -> Microsoft.UI.Xaml.Automation.Peers.AutomationPeer!
+static readonly WinUI.DFUI.Controls.IndustrialWorkspaceTabs.ModelProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialWorkspaceTabs.Model.get -> WinUI.DFUI.Controls.IndustrialWorkspaceModel?
+WinUI.DFUI.Controls.IndustrialWorkspaceTabs.Model.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialWorkspaceTabs.DocumentTemplateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialWorkspaceTabs.DocumentTemplate.get -> Microsoft.UI.Xaml.DataTemplate?
+WinUI.DFUI.Controls.IndustrialWorkspaceTabs.DocumentTemplate.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialWorkspaceTabs.CompactBreakpointProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialWorkspaceTabs.CompactBreakpoint.get -> double
+WinUI.DFUI.Controls.IndustrialWorkspaceTabs.CompactBreakpoint.set -> void
+static readonly WinUI.DFUI.Controls.IndustrialWorkspaceTabs.DocumentCountProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialWorkspaceTabs.DocumentCount.get -> int
+static readonly WinUI.DFUI.Controls.IndustrialWorkspaceTabs.IsSplitProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialWorkspaceTabs.IsSplit.get -> bool
+static readonly WinUI.DFUI.Controls.IndustrialWorkspaceTabs.IsStackedProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialWorkspaceTabs.IsStacked.get -> bool
+static readonly WinUI.DFUI.Controls.IndustrialWorkspaceTabs.SummaryTextProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialWorkspaceTabs.SummaryText.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialWorkspaceTabs.StateProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialWorkspaceTabs.State.get -> WinUI.DFUI.Controls.IndustrialViewState
+static readonly WinUI.DFUI.Controls.IndustrialWorkspaceTabs.DescriptionProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialWorkspaceTabs.Description.get -> string!
+static readonly WinUI.DFUI.Controls.IndustrialWorkspaceTabs.MinimumPaneHeightProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialWorkspaceTabs.MinimumPaneHeight.get -> double
+WinUI.DFUI.Controls.IndustrialWorkspaceTabs.MinimumPaneHeight.set -> void

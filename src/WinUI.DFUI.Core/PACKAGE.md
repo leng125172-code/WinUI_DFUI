@@ -1,6 +1,8 @@
 # WinUI.DFUI.Core
 
-商业能力开发候选提供窗口弹窗队列（尚未完成阶段 A 验收）。`AddWinUiDfui` 自动注册 `IDfuiDialogService`；独立使用可调用 `AddDfuiDialogs`。每个窗口通过 `AttachWindow` 提供自己的 `IDfuiDispatcher` 和 `IDfuiDialogPresenter`，得到可释放的 `IDfuiDialogWindow`。Controls 会自动完成托管窗口的附加与释放。
+版本 `2.0.0`；公开 API 基线已迁入 Shipped。
+
+窗口弹窗队列已完成阶段 A 验收。`AddWinUiDfui` 自动注册 `IDfuiDialogService`；独立使用可调用 `AddDfuiDialogs`。每个窗口通过 `AttachWindow` 提供自己的 `IDfuiDispatcher` 和 `IDfuiDialogPresenter`，得到可释放的 `IDfuiDialogWindow`。Controls 会自动完成托管窗口的附加与释放。
 
 `ShowAsync` 支持确认、文本和数值请求；同窗口按 FIFO 等待前一弹窗实际关闭，不同窗口独立。排队容量默认 32，满时明确返回 `QueueFull`，没有丢弃旧请求。调用方取消使用标准取消异常；窗口关闭返回 `WindowClosed`，解除排队取消监听并清除窗口 presenter / dispatcher 引用。自定义 presenter 须在所属 dispatcher 上响应取消，关闭原生弹窗后再完成任务。所有原生模态弹窗应走同一队列；业务自行直接 `ContentDialog.ShowAsync` 无法纳入这项串行保证。
 
@@ -10,7 +12,7 @@
 
 在 WinUI 3 应用中使用 .NET Generic Host，管理窗口生命周期、UI 调度、启动及运行期任务、跨页面通信、鉴权、JSON 偏好和主题模式。
 
-商业能力开发候选还提供 `IDfuiReAuthService.VerifyAsync`：在当前页面验证另一位复核人的密码、角色和命名权限，不替换操作员会话，并复用同一窗口弹窗队列。凭证验证、审计及提交等待均在后台执行；操作员变化、窗口关闭、拒绝或取消均不得放行。
+还提供 `IDfuiReAuthService.VerifyAsync`：在当前页面验证另一位复核人的密码、角色和命名权限，不替换操作员会话，并复用同一窗口弹窗队列。凭证验证、审计及提交等待均在后台执行；操作员变化、窗口关闭、拒绝或取消均不得放行。
 
 应用必须提供确认审计提交的 `IDfuiReAuthAuditSink`；启用可选 SQLite 包的 `AddDfuiSqliteAudit()` 会自动注册适配器，检查入队并等待 `FlushAsync`。没有确认接收器或提交失败时返回 `AuditFailed`，普通日志不能代替提交确认。已形成的拒绝决定不会因页面取消而跳过审计。`DfuiReAuthOptions` 配置复核次数限制、暂停时间和独立审计期限；调用方取消仍使用标准取消异常。密码不进入结果或审计 DTO。
 
@@ -311,7 +313,7 @@ No real PLC/network adapter or persistent parameter journal is implied by this c
 An adapter task completing is not itself a device queue barrier. Reconciliation reads MUST fence previously submitted operations (for example via authoritative operation-status/sequence confirmation); if this cannot be established, ReadAsync must fail and leave the session unconfirmed. A plain current-value read racing a remote queue is insufficient. Policy/actor delegates should be pure local-state accessors. Same-revision values and semantic schema are immutable; Applied must retain submitted field kinds/units, otherwise the client treats the confirmation as unconfirmed.
 
 
-窗口布局开发候选提供 `LaunchWindowAsync<TWindow>()`、按稳定 Key 的副窗恢复及关闭排空，复用配置原子更新并保持原同步启动行为。接入和验证范围见仓库 `docs/WINDOW_PLACEMENT.md`；窗口快捷键与阶段 A 完整门禁仍在开发中，API 尚未转正。
+窗口布局提供 `LaunchWindowAsync<TWindow>()`、按稳定 Key 的副窗恢复及关闭排空，复用配置原子更新并保持原同步启动行为。接入和验证范围见仓库 `docs/WINDOW_PLACEMENT.md`；窗口快捷键与阶段 A 完整门禁已验收，公开 API 已转正至 Shipped。
 
 ## Support export integration
 

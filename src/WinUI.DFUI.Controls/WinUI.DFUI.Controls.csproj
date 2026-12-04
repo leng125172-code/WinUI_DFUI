@@ -12,6 +12,9 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" />
+    <!-- Stable Toolkit declares the legacy SDK package ID; pin it to the same
+         SDK release as Core's split WinUI/Runtime packages. -->
+    <PackageReference Include="Microsoft.WindowsAppSDK" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" PrivateAssets="all" />
     <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />
     <ProjectReference Include="..\WinUI.DFUI.Core\WinUI.DFUI.Core.csproj" />

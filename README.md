@@ -4,6 +4,10 @@ DF 意为“东风”，取自辛弃疾《青玉案·元夕》：“东风夜放
 
 面向工业自动化 Windows 桌面的原生 WinUI 3 控件库与演示应用，采用微软官方推荐的 `.NET Generic Host`（`IHost`）架构开发，视觉风格高仿终末地工业设计语言（纯白高对比画布、深炭灰面板、信号黄 `#FFF044` 竖向架构条幅与左黄条技术按钮、CMY 校准色带、6×2 微点阵、`//` 技术元数据与 `↘` 节标题徽章）。
 
+## 2.0.0 正式版候选
+
+所有子包统一为 `2.0.0`，公开 API 已迁入 Shipped。阶段 A 与 B1 已完成；正式版最终验收及 main 合并仍在进行，结果以 [阶段 B 验收记录](docs/COMMERCIAL_STAGE_B_ACCEPTANCE.md) 为准。代码继续采用 AGPL-3.0-only，随附字体遵循各自 OFL 许可。
+
 ## 项目结构
 
 | NuGet 包 | 内容 | DFUI 依赖 |
@@ -13,7 +17,8 @@ DF 意为“东风”，取自辛弃疾《青玉案·元夕》：“东风夜放
 | `WinUI.DFUI.Storage.Sqlite` | WAL、业务批量写入、遥测、审计和数据库迁移 | Core |
 | `WinUI.DFUI.Storage.Sqlite.SqlCipher` | 可选加密存储，应用提供口令，审计恢复文件使用当前用户的 Windows DPAPI | Core |
 | `WinUI.DFUI.Fonts.NotoSansSC` | 可选中文字体及 SIL OFL 1.1 许可证 | 无 |
-| `WinUI.DFUI.Diagnostics` | 临时 SQLite 数据库压测工具 | 无 |
+| `WinUI.DFUI.Diagnostics` | 后台诊断包、脱敏导出与临时 SQLite 基准 | Core |
+| `WinUI.DFUI.Templates` | `dotnet new dfui-app`，含可选 SQLite / HMI | 生成应用按选项引用模块 |
 
 - `src/WinUI.DFUI.Demo`：工业工序台演示应用（基于 `DfuiHost.CreateApplicationBuilder` + `DfuiHostLifecycle` + `IDfuiStartupTask` + `LineTelemetryService` `BackgroundService`）。
 - `tests/WinUI.DFUI.HostingTests` 的 MSTest 回归覆盖宿主、启动任务、网络鉴权、线程调度、配置恢复和 SQLite。
@@ -42,7 +47,7 @@ dotnet pack src/WinUI.DFUI.Storage.Sqlite/WinUI.DFUI.Storage.Sqlite.csproj -c Re
 
 将生成的包放入本地或私有 NuGet 源。从旧单包预览迁移时，将 `WinUI.DFUI` 的引用替换为所需模块。纯宿主应用引用 [Core](src/WinUI.DFUI.Core/PACKAGE.md)。使用窗口控件及工业主题时引用 [Controls](src/WinUI.DFUI.Controls/PACKAGE.md)，在构建宿主前调用 `builder.Services.AddDfuiControls()`。如曾在 `App.xaml` 手动合并旧程序集的主题字典，移除旧路径，或改为 `ms-appx:///WinUI.DFUI.Controls/Themes/Industrial.xaml`。
 
-Windows CI 会执行 Release 构建、公开 API 校验、宿主测试和打包，并保存 TRX、NuGet 包与符号包。代码包的版本、API 评审和授权元数据配置见 [打包与 2.0 升级说明](docs/RELEASE_AND_UPGRADE.md)。
+Windows CI 会执行 Release 构建、公开 API 校验、宿主测试、模板四种组合生成构建、真实 NuGet 消费和长稳回归，并保存 TRX、七个 NuGet 包、五个符号包及 `SHA256SUMS.txt`。代码包的版本、API 评审和授权元数据配置见 [打包与 2.0 升级说明](docs/RELEASE_AND_UPGRADE.md)。
 
 ## 许可证
 
@@ -66,7 +71,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Verify-NuGet.ps1 -Fe
 
 参考文档：[微软 WinUI 架构模式](https://learn.microsoft.com/en-us/windows/apps/develop/architecture-patterns) · [.NET Generic Host](https://learn.microsoft.com/en-us/dotnet/core/extensions/generic-host)
 
-### 1.3 预览中的应用标识与本地偏好
+### 应用标识与本地偏好
 
 新应用通过 `DfuiHostOptions.AppId` 设置稳定的 ASCII 标识，通过 `DisplayName` 设置可本地化的显示名。桌面应用的数据默认使用 `%LocalAppData%\<AppId>`，MSIX 应用使用包的本地存储目录。已有应用可先沿用旧名称和目录配置。启用新标识时，可用 `DfuiStorage:DataDirectory` 指向原目录，继续使用已有配置与数据库。
 
@@ -78,7 +83,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Verify-NuGet.ps1 -Fe
 
 原先通过 `IDfuiSqliteStore.RunWriteBenchmarkAsync` 调用的压测已迁至可选的 `WinUI.DFUI.Diagnostics` 包。使用 `DfuiSqliteBenchmark.RunAsync` 在临时 WAL 数据库中测量，不同于实际生产库的负载数据。
 
-### 2.0 预览中的可选存储与多窗口
+### 2.0 可选存储与多窗口
 
 应用通过 `IDfuiThemeService` 在 UI 线程切换浅色、深色和强调色。标准 WinUI 控件与 DFUI 工业控件共用应用强调色，标题栏按钮颜色可通过窗口根元素的 XAML 资源配置。具体资源名见 [Core 接入说明](src/WinUI.DFUI.Core/PACKAGE.md#应用主题与原生标题栏)。
 
@@ -94,11 +99,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Verify-NuGet.ps1 -Fe
 
 将副窗以 `AddDfuiWindow<TWindow>(ServiceLifetime.Transient)` 注册，再调用 `IDfuiWindowManager.OpenSecondary<TWindow>()`。程序主动退出时，调用 `DfuiHostLifecycle.CloseAsync()` 排空后台写入。桌面验收的 `-VerifySecondaryWindow` 会打开设备看板，检查心跳、独立关闭、再次打开与主窗关闭后的进程退出。
 
-### 2.0 预览中的设置控件与默认模板
+### 2.0设置控件与默认模板
 
 设置页直接使用 Community Toolkit 的 `SettingsCard` 和 `SettingsExpander`。工业配色和字阶通过 `DfSettingsCardStyle`、`DfSettingsExpanderStyle` 提供，旧设置控件迁移见 [Controls 包说明](src/WinUI.DFUI.Controls/PACKAGE.md#设置控件迁移与自定义模板)。指标卡、状态徽章与节标题支持通过样式或 `Template` 换模板。
 
-### 2.0 预览中的导航与 ViewModel
+### 2.0导航与 ViewModel
 
 工作台中的五个页面由独立的 DI 路由加载到原生 Frame。通过 `AddDfuiPage<TPage, TViewModel>` 指定页面的 `DataContext`，并用 `IDfuiNavigationServiceFactory` 为每个窗口取得导航服务。侧栏 `MenuItems` 关联路由键，详情的来源由 `SelectionKey` 指定。接入方法见 [Core 包说明](src/WinUI.DFUI.Core/PACKAGE.md#使用-frame-导航)。
 
@@ -115,7 +120,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Verify-Demo.ps1 `
 
 脚本会验证竖向加载进度、首次失败与重试、GPU Composition 右扫转场、总览指标与 `IHost` 状态、侧栏紧凑/悬停展开/收起/标题栏固定、原生 `TitleBar` 拖动与最小化/最大化/还原、轮播与详情往返、`IHost` `BackgroundService` 实时心跳、设备 5 种状态区分、公告分类筛选与返回保持、650 px 窄窗布局、重播启动与宿主优雅关闭，并保存实机截图与 `verification.json`。
 
-调试 1.3 预览时，可追加 `-VerifyPersistedStartup`。脚本会用独立的数据目录准备深色和固定侧栏偏好，检查首个可读取的 TitleBar 画面、侧栏让位和启动期间的文件写入。追加 `-VerifySingleInstance` 可启动第二个进程，验证主窗恢复和激活重定向。
+调试应用时，可追加 `-VerifyPersistedStartup`。脚本会用独立的数据目录准备深色和固定侧栏偏好，检查首个可读取的 TitleBar 画面、侧栏让位和启动期间的文件写入。追加 `-VerifySingleInstance` 可启动第二个进程，验证主窗恢复和激活重定向。
 
 追加 `-VerifySecondaryWindow -VerifySettingsAccessibility` 可验证设置页卡片的 Enter 和空格键操作、折叠项的键盘操作与 UI Automation 模式。
 

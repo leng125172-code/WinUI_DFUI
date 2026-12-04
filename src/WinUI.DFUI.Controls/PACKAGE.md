@@ -1,5 +1,7 @@
 # WinUI.DFUI.Controls
 
+版本 `2.0.0`；公开 API 基线已迁入 Shipped。
+
 ## 跨页面任务面板
 
 `IndustrialTaskPanel` 绑定当前宿主的 `TaskService` 与可选的 `MessageBus`。每个控件独立维护快照集合，多个页面和窗口可以同时观察同一执行 ID。面板加载时先订阅任务事件再读取快照，卸载时只解除订阅与停止计时器，不取消任务。任务由 Host 持有。
@@ -37,7 +39,7 @@ Demo 的总览、设备页和设备看板副窗共用同一个任务服务，模
 
 默认中心模板部件是 `PART_List`。默认卡片模板部件是 `PART_InfoBar`、`PART_Action` 与 `PART_Dismiss`，其中按钮为原生 Button。卡片可单独绑定 `Notification` 与 `WindowContext`。重套模板时会先解除旧按钮处理器，保留调用方提供的 WindowContext 与 Notification 绑定。`StatusText` 为本地化只读展示文字。配色使用原生 InfoBar 主题及 DfSurface、DfInk、DfLine、DfMuted 资源，业务样式可以覆盖这些资源或整个模板。
 
-preview.63 的通知服务已通过宿主与实际 NuGet 消费测试。控件模板已纳入 Windows 构建与 ARM64 包消费编译；新增控件在交互桌面的视觉、键盘、UI Automation、对比度与 DPI 验收仍在能力补全后续阶段进行。
+通知服务、控件模板与交互桌面的视觉、键盘、UI Automation、高对比度和 DPI 专项已完成阶段 A / B1 验收；正式包验收进度见仓库 `docs/COMMERCIAL_STAGE_B_ACCEPTANCE.md`。
 
 适用于 Windows App SDK 2.7 与 .NET 10 的原生 WinUI 3 工业自动化桌面 UI 控件与 `IHost` 托管库。视觉设计采用高对比纯白画布、深炭灰工业面板、信号黄 `#FFF044` 架构竖条与左黄条技术按钮、CMY 校准色带、微点阵与 `//` 技术元数据语汇。
 
@@ -353,7 +355,7 @@ The default PlotBrush uses the foreground (DfInk) role for readable curves on li
 The control never writes on load/unload, never resets drafts on navigation and never disposes a shared session. The page owns `SetActive` and disposal. Replacing templates clears obsolete list/error sources and command bindings. Validation focus requests are invalidated on unload, source changes or retemplating. Independent package-consumer and desktop acceptance are recorded in the release verification; source compilation alone is not that evidence.
 
 
-### Functional secondary text contrast (preview.81)
+### Functional secondary text contrast
 
 Task execution IDs, retry-source captions and notification status labels use
 `DfQuiet` in the default templates. These labels identify and explain operations;
@@ -380,27 +382,27 @@ See the repository's `docs/PAGE_LAYOUT.md` for resource names and composition.
 `IndustrialConfirmAction` provides hold and rightward-slide confirmation with keyboard cancellation and a staged assistive activation path. The application supplies the command and authorization; progress cannot invoke a command by itself. See [confirmation usage](https://github.com/leng125172-code/WinUI_DFUI/blob/feature/capability-expansion/docs/CONFIRM_ACTION.md).
 
 
-### 数字小键盘（2.0 开发候选）
+### 数字小键盘（2.0）
 
 `IndustrialNumPad` 提供独立草稿、整数/小数/正负、闭区间范围校验、退格/清空/取消/确认，以及原生键盘和触屏尺寸按键。`DfuiNumPad.ShowFor(numberBox)` 复用原生 `NumberBox` 打开单次编辑 Flyout，确认才写回且保留 TwoWay 绑定；目标改值/范围、禁用、卸载或取消会使会话失效。已结束的 Flyout 不复用，重新调用 `ShowFor`。
 
-当前仍为未发布的 `2.0.0-preview.82`，API 保持 Unshipped；详见仓库 `docs/NUMERIC_KEYPAD.md` 和 `docs/COMMERCIAL_NUMPAD_ACCEPTANCE.md`。此控件不承担设备权限或设备通讯。
+2.0.0 公开 API 已转正至 Shipped；详见仓库 `docs/NUMERIC_KEYPAD.md` 和 `docs/COMMERCIAL_NUMPAD_ACCEPTANCE.md`。此控件不承担设备权限或设备通讯。
 
 
-### 环形与液位仪表（2.0 开发候选）
+### 环形与液位仪表（2.0）
 
 `IndustrialRadialGauge` 提供 Radial / Level 两种只读视图，高侧预警/故障区段、实体边界、原始越界/缺测、数值/单位和原生只读无障碍接口。使用现有工业主题资源和状态标记；窄/厚刻度可将读数放到图形下方，不依赖图形库或后台定时器。
 
-当前仍为未发布的 `2.0.0-preview.82`，API 保持 Unshipped。详见仓库 `docs/HMI_GAUGE.md` 与 `docs/COMMERCIAL_GAUGE_ACCEPTANCE.md`。
+2.0.0 公开 API 已转正至 Shipped。详见仓库 `docs/HMI_GAUGE.md` 与 `docs/COMMERCIAL_GAUGE_ACCEPTANCE.md`。
 
-### IO 灯矩阵（2.0 开发候选）
+### IO 灯矩阵（2.0）
 
-`IndustrialLedMatrix` 复用数据列表合约，使用原生 GridView / ItemsWrapGrid 呈现有限视口内的五态点位；`IndustrialLedCell` 可单独换模板。`IndustrialIoPoint` 保留不可变 ID 与原位状态更新，通过附着的 UI dispatcher 发布后台采集展示。脉冲使用符号和双轮廓，不创建逐点计时器。详见仓库 `docs/HMI_LED_MATRIX.md`；步骤条与完整阶段 A 门禁仍待完成。
+`IndustrialLedMatrix` 复用数据列表合约，使用原生 GridView / ItemsWrapGrid 呈现有限视口内的五态点位；`IndustrialLedCell` 可单独换模板。`IndustrialIoPoint` 保留不可变 ID 与原位状态更新，通过附着的 UI dispatcher 发布后台采集展示。脉冲使用符号和双轮廓，不创建逐点计时器。详见仓库 `docs/HMI_LED_MATRIX.md`；步骤条与阶段 A 门禁已完成。
 
 
-### 工艺步骤条（2.0 开发候选）
+### 工艺步骤条（2.0）
 
-`IndustrialStepIndicator` 使用不可变的 `IndustrialProcessStep` 快照呈现等待、运行中、完成、异常，不提供设备动作或选择推进语义。复用现有状态标记、主题和原生滚动，支持最多 128 个唯一 ID 的有序步骤、横向/紧凑纵向布局与完整无障碍文本。后台准备快照后，通过视图的 `IDfuiDispatcher` 在 UI 线程替换集合或步骤。详见仓库 `docs/HMI_STEPS.md`；当前仍为未发布的 preview.82，API 保持 Unshipped。
+`IndustrialStepIndicator` 使用不可变的 `IndustrialProcessStep` 快照呈现等待、运行中、完成、异常，不提供设备动作或选择推进语义。复用现有状态标记、主题和原生滚动，支持最多 128 个唯一 ID 的有序步骤、横向/紧凑纵向布局与完整无障碍文本。后台准备快照后，通过视图的 `IDfuiDispatcher` 在 UI 线程替换集合或步骤。详见仓库 `docs/HMI_STEPS.md`；2.0.0 公开 API 已转正至 Shipped。
 
 ## 多标签与双栏工作区
 

@@ -1,9 +1,11 @@
 # WinUI.DFUI.Templates
 
+Version `2.0.0`; template package with no CLR public API.
+
 Create a standalone .NET 10 WinUI 3 application using DFUI's existing host, login, navigation, theme, rolling logging, notifications, runtime tasks and window dialog queue.
 
 ```console
-dotnet new install WinUI.DFUI.Templates
+dotnet new install WinUI.DFUI.Templates::2.0.0
 dotnet new dfui-app -n FactoryConsole --with-sqlite --with-hmi
 dotnet build FactoryConsole -c Release -p:Platform=x64
 ```

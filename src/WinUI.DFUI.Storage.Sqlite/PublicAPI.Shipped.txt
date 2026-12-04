@@ -152,3 +152,4 @@ WinUI.DFUI.Storage.IDfuiTelemetryStore
 WinUI.DFUI.Storage.IDfuiTelemetryStore.DroppedTelemetryCount.get -> long
 WinUI.DFUI.Storage.IDfuiTelemetryStore.EnqueueTelemetry(string! stationCode, string! metricName, double metricValue, string! unit = "", string! status = "OK", System.DateTimeOffset? timestampUtc = null) -> bool
 WinUI.DFUI.Storage.IDfuiTelemetryStore.QueryRecentTelemetryAsync(string? stationCode = null, int limit = 50, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Storage.DfuiTelemetryRecord!>!>!
+static WinUI.DFUI.Storage.DfuiSqliteRegistration.AddDfuiSqliteEncryption(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Func<System.IServiceProvider!, string!>! getPassword) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

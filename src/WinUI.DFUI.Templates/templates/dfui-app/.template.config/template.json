@@ -40,7 +40,7 @@
     "dfui-version": {
       "type": "parameter",
       "datatype": "string",
-      "defaultValue": "2.0.0-preview.82",
+      "defaultValue": "2.0.0",
       "replaces": "DFUI_PACKAGE_VERSION",
       "description": "DFUI NuGet version to consume."
     },

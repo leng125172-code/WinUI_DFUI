@@ -9,6 +9,10 @@ on:
         description: Run the native Windows ARM64 hosting and SQLCipher checks
         type: boolean
         default: false
+      verify_shipped_api:
+        description: Require all API declarations to be promoted for the release gate
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -17,7 +21,7 @@ env:
   DOTNET_NOLOGO: '1'
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   DOTNET_DISABLE_GUI_ERRORS: '1'
-  DFUI_MINIMUM_HOSTING_TESTS: '537'
+  DFUI_MINIMUM_HOSTING_TESTS: '544'
 
 jobs:
   build-test-pack:
@@ -31,13 +35,18 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - name: Build and check public API
-        run: dotnet build WinUI.DFUI.slnx -c Release -p:Platform=x64
+        run: dotnet build WinUI.DFUI.slnx -c Release -p:Platform=x64 -warnaserror
       - name: Run hosting tests
         run: dotnet test --project tests/WinUI.DFUI.HostingTests/WinUI.DFUI.HostingTests.csproj -c Release --no-build -p:Platform=x64 --report-trx --results-directory artifacts/test-results --minimum-expected-tests $env:DFUI_MINIMUM_HOSTING_TESTS
       - name: Pack NuGet and symbols
-        run: dotnet pack WinUI.DFUI.slnx -c Release --no-build -p:Platform=x64 -o artifacts/nuget
+        run: dotnet pack WinUI.DFUI.slnx -c Release --no-build -p:Platform=x64 -o artifacts/nuget -warnaserror
       - name: Pack optional SQLCipher variant
-        run: dotnet pack src/WinUI.DFUI.Storage.Sqlite/WinUI.DFUI.Storage.Sqlite.csproj -c Release -p:Platform=x64 -p:DfuiSqlCipher=true --artifacts-path artifacts/sqlcipher-build -o artifacts/nuget
+        run: dotnet pack src/WinUI.DFUI.Storage.Sqlite/WinUI.DFUI.Storage.Sqlite.csproj -c Release -p:Platform=x64 -p:DfuiSqlCipher=true --artifacts-path artifacts/sqlcipher-build -o artifacts/nuget -warnaserror
+      - name: Verify release packages and write checksums
+        run: |
+          [xml]$props = Get-Content Directory.Build.props -Raw
+          $requireShipped = '${{ inputs.verify_shipped_api }}' -eq 'true'
+          ./tools/Verify-ReleasePackages.ps1 -FeedDirectory artifacts/nuget -PackageVersion $props.Project.PropertyGroup.DfuiPackageVersion -ExpectedRepositoryCommit $env:GITHUB_SHA -RequireShippedApi:$requireShipped
       - name: Install templates and build independent applications
         run: |
           [xml]$props = Get-Content Directory.Build.props -Raw

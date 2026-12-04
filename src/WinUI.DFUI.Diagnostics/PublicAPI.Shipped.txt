@@ -19,3 +19,32 @@ WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult.RowCount.get -> int
 WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult.RowCount.init -> void
 WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult.RowsPerSecond.get -> double
 WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult.RowsPerSecond.init -> void
+WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult.TotalElapsedMilliseconds.get -> double
+WinUI.DFUI.Diagnostics.DfuiSqliteBenchmarkResult.TotalElapsedMilliseconds.init -> void
+WinUI.DFUI.Diagnostics.DfuiDiagnosticsBundleOptions
+WinUI.DFUI.Diagnostics.DfuiDiagnosticsContext
+WinUI.DFUI.Diagnostics.DfuiDiagnosticsBundleResult
+WinUI.DFUI.Diagnostics.IDfuiDiagnosticsBundleService
+WinUI.DFUI.Diagnostics.DfuiDiagnosticsRegistration
+WinUI.DFUI.Diagnostics.DfuiDiagnosticsBundleOptions.DfuiDiagnosticsBundleOptions() -> void
+WinUI.DFUI.Diagnostics.DfuiDiagnosticsContext.DfuiDiagnosticsContext() -> void
+WinUI.DFUI.Diagnostics.DfuiDiagnosticsBundleOptions.MaximumLogFiles.get -> int
+WinUI.DFUI.Diagnostics.DfuiDiagnosticsBundleOptions.MaximumLogFiles.set -> void
+WinUI.DFUI.Diagnostics.DfuiDiagnosticsBundleOptions.MaximumLogFileBytes.get -> int
+WinUI.DFUI.Diagnostics.DfuiDiagnosticsBundleOptions.MaximumLogFileBytes.set -> void
+WinUI.DFUI.Diagnostics.DfuiDiagnosticsBundleOptions.MaximumTotalLogBytes.get -> int
+WinUI.DFUI.Diagnostics.DfuiDiagnosticsBundleOptions.MaximumTotalLogBytes.set -> void
+WinUI.DFUI.Diagnostics.DfuiDiagnosticsBundleOptions.MaximumLogRecords.get -> int
+WinUI.DFUI.Diagnostics.DfuiDiagnosticsBundleOptions.MaximumLogRecords.set -> void
+WinUI.DFUI.Diagnostics.DfuiDiagnosticsBundleOptions.LogTextRedactor.get -> System.Func<string!, string!>?
+WinUI.DFUI.Diagnostics.DfuiDiagnosticsBundleOptions.LogTextRedactor.set -> void
+WinUI.DFUI.Diagnostics.DfuiDiagnosticsContext.RasterizationScale.get -> double?
+WinUI.DFUI.Diagnostics.DfuiDiagnosticsContext.RasterizationScale.init -> void
+WinUI.DFUI.Diagnostics.DfuiDiagnosticsContext.IsHighContrast.get -> bool?
+WinUI.DFUI.Diagnostics.DfuiDiagnosticsContext.IsHighContrast.init -> void
+WinUI.DFUI.Diagnostics.DfuiDiagnosticsBundleResult.FilePath.get -> string!
+WinUI.DFUI.Diagnostics.DfuiDiagnosticsBundleResult.EntryCount.get -> int
+WinUI.DFUI.Diagnostics.DfuiDiagnosticsBundleResult.SizeBytes.get -> long
+WinUI.DFUI.Diagnostics.DfuiDiagnosticsBundleResult.Warnings.get -> System.Collections.Generic.IReadOnlyList<string!>!
+WinUI.DFUI.Diagnostics.IDfuiDiagnosticsBundleService.ExportAsync(string! destinationPath, WinUI.DFUI.Diagnostics.DfuiDiagnosticsContext? context = null, bool overwrite = false, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<WinUI.DFUI.Diagnostics.DfuiDiagnosticsBundleResult!>!
+static WinUI.DFUI.Diagnostics.DfuiDiagnosticsRegistration.AddDfuiDiagnosticsBundles(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<WinUI.DFUI.Diagnostics.DfuiDiagnosticsBundleOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

@@ -1,6 +1,8 @@
 # WinUI.DFUI.Storage.Sqlite
 
-The commercial capability candidate connects `AddDfuiSqliteAudit()` to `IDfuiReAuthAuditSink`. Reviewer decisions retain both operator and verified reviewer identities without credentials. The adapter checks admission and awaits the SQLite flush barrier before confirming the audit; a failed commit cannot authorize the action. Repeated registration installs one adapter.
+Version `2.0.0`; public API baseline is Shipped.
+
+This package connects `AddDfuiSqliteAudit()` to `IDfuiReAuthAuditSink`. Reviewer decisions retain both operator and verified reviewer identities without credentials. The adapter checks admission and awaits the SQLite flush barrier before confirming the audit; a failed commit cannot authorize the action. Repeated registration installs one adapter.
 
 Register `builder.AddDfuiSqlite()` to use SQLite connections, migrations, the local cache and typed background writes. For the built-in data tables, add `builder.Services.AddDfuiSqliteTelemetry().AddDfuiSqliteAudit()` as needed. Host configuration and preference JSON are available without this package.
 

@@ -36,18 +36,20 @@ public partial class App : Application
     private readonly string? _shutdownMode = Environment.GetEnvironmentVariable("DFUI_SMOKE_SHUTDOWN");
     private readonly string? _navigationSoakResults = ModeResultsDirectory("--navigation-soak");
     private readonly string? _startupThemeResults = ModeResultsDirectory("--startup-theme");
+    private readonly string? _packageSmokeResults = ModeResultsDirectory("--package-smoke");
 
     public App()
     {
         ApplicationLanguages.PrimaryLanguageOverride = Environment.GetEnvironmentVariable("DFUI_SMOKE_LANGUAGE") ?? "en-US";
         InitializeComponent();
+        if (_packageSmokeResults is not null) Directory.CreateDirectory(_packageSmokeResults);
         _lifecycle = CreateHost("First");
     }
 
     private DfuiHostLifecycle CreateHost(string name)
     {
         var builder = DfuiHost.CreateApplicationBuilder(configure: options => options.AppId = "WinUI.DFUI.PackageSmoke." + name);
-        string data = Path.Combine(_startupThemeResults ?? _navigationSoakResults ?? Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, name);
+        string data = Path.Combine(_packageSmokeResults ?? _startupThemeResults ?? _navigationSoakResults ?? Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, name);
         builder.Services.ConfigureDfuiStorage(options => options.DataDirectory = data);
         if (_startupThemeResults is not null)
         {
@@ -115,7 +117,7 @@ public partial class App : Application
 
     protected override async void OnLaunched(LaunchActivatedEventArgs args)
     {
-        string report = Path.Combine(_startupThemeResults ?? _navigationSoakResults ?? Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, "result.json");
+        string report = Path.Combine(_packageSmokeResults ?? _startupThemeResults ?? _navigationSoakResults ?? Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, "result.json");
         try
         {
             if (_startupThemeResults is not null) { LaunchStartupThemeProbe(report); return; }
@@ -486,7 +488,7 @@ public partial class App : Application
                 var industrial = Resources.MergedDictionaries.Single(d => d.Source?.AbsoluteUri.Contains("WinUI.DFUI.Controls") == true);
                 await VerifyControlTemplates(content, industrial, _lifecycle.GetRequiredService<IDfuiThemeService>(), token);
                 await VerifyShellTemplates(content, token);
-                await VerifyContentTemplates(content, auth, token);
+                await VerifyContentTemplates(content, auth, Path.GetDirectoryName(report)!, token);
                 await VerifyLocalization(content, chinese, token);
                 var probe = new TextBlock { Text = "工序台 Assembly Ｍｇ１４２", Style = (Style)industrial["DfBody"] };
                 content.Children.Add(probe);
@@ -928,9 +930,9 @@ public partial class App : Application
         root.Children.Remove(overlay);
     }
 
-    private static async Task VerifyContentTemplates(Panel root, IDfuiAuthService auth, CancellationToken token)
+    private static async Task VerifyContentTemplates(Panel root, IDfuiAuthService auth, string resultsDirectory, CancellationToken token)
     {
-        string coverPath = Path.Combine(Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, "test-cover.png");
+        string coverPath = Path.Combine(resultsDirectory, "test-cover.png");
         await File.WriteAllBytesAsync(coverPath, Convert.FromBase64String(
             "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGNUKJ7BwMDAxMDAwMDAAAANtgEvNdZHcQAAAABJRU5ErkJggg=="), token);
         var rows = new System.Collections.ObjectModel.ObservableCollection<FeatureItem>
@@ -947,10 +949,16 @@ public partial class App : Application
             && Part<FrameworkElement>(carousel, "Fallback") is { Visibility: Visibility.Collapsed }, token,
             () => "A decoded cover still shows its placeholder.");
         carousel.Width = 520;
-        await WaitForCondition(() => Part<Grid>(carousel, "MediaPanel") is { } media
-            && Grid.GetRow(media) == 1 && Grid.GetColumnSpan(media) == 3, token,
-            () => "The carousel did not stack its media at a narrow width.");
+        await WaitForCondition(() => Part<Grid>(carousel, "PART_MediaStage") is { } stage
+            && stage.ColumnDefinitions[1].ActualWidth < 0.1 && stage.ActualHeight is >= 220 and <= 520
+            && Part<FrameworkElement>(carousel, "AccentRibbon") is { Visibility: Visibility.Collapsed }
+            && Part<Image>(carousel, "PART_Cover")?.ActualWidth > 0, token,
+            () => "The narrow carousel did not hide its ribbon while retaining visible, bounded artwork.");
         carousel.Width = 680;
+        await WaitForCondition(() => Part<Grid>(carousel, "PART_MediaStage") is { } stage
+            && stage.ColumnDefinitions[1].ActualWidth >= 47
+            && Part<FrameworkElement>(carousel, "AccentRibbon") is { Visibility: Visibility.Visible }, token,
+            () => "The wide carousel did not restore its ribbon after a narrow layout.");
         var firstSegment = carousel.Segments[0];
         var secondSegment = carousel.Segments[1];
         var repeater = Part<ItemsRepeater>(carousel, "SegmentTrack")!;
@@ -991,7 +999,8 @@ public partial class App : Application
         var login = new IndustrialLoginView { Width = 720, Height = 520 };
         login.BindAuthService(auth);
         login.PrepareForSignIn("Fixture lock notice");
-        login.FillCredentials("FixtureUser", "124578", DfuiLoginKind.VerificationCode);
+        const string acceptedFixtureCode = "fixture";
+        login.FillCredentials("FixtureUser", acceptedFixtureCode, DfuiLoginKind.VerificationCode);
         string? requestedFor = null;
         login.VerificationCodeRequested += (_, account) => requestedFor = account;
         root.Children.Add(login);
@@ -1018,7 +1027,7 @@ public partial class App : Application
             </ControlTemplate>
             """);
         login.ApplyTemplate();
-        await WaitForCondition(() => Part<TextBox>(login, "PART_VerifyCodeBox")?.Text == "124578", token,
+        await WaitForCondition(() => Part<TextBox>(login, "PART_VerifyCodeBox")?.Text == acceptedFixtureCode, token,
             () => "Retemplating login did not restore the active verification input.");
         Require(oldInput.Text.Length == 0 && login.LoginMode == DfuiLoginKind.VerificationCode &&
             Part<CheckBox>(login, "PART_AgreementCheck")?.IsChecked == true,
@@ -1029,7 +1038,8 @@ public partial class App : Application
         DfuiUserSession? session = null;
         login.Authenticated += (_, value) => session = value;
         Invoke(Part<Button>(login, "PART_SubmitButton")!);
-        await WaitForCondition(() => session?.Account == "FixtureUser", token);
+        await WaitForCondition(() => session?.Account == "FixtureUser", token,
+            () => $"The known fixture verification credentials did not authenticate: {login.ErrorMessage}");
         Require(Part<TextBox>(login, "PART_VerifyCodeBox")?.Text == "",
             "The successful login retained its verification code.");
         login.ClearValue(Control.TemplateProperty);

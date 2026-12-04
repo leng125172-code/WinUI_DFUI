@@ -1,5 +1,15 @@
 # 打包与 2.0 升级
 
+## 2.0.0 发布合同
+
+版本统一为 `2.0.0`；Core、Controls、Storage.Sqlite、Diagnostics 的现有公开合同已迁入 `PublicAPI.Shipped.txt`，Unshipped 仅保留 nullable 头。字体与模板不产生 CLR API 基线；SQLCipher 与普通 SQLite 共用已转正的合同。代码保持 `AGPL-3.0-only`，Noto 字体保持 SIL OFL 1.1；未修改仓库 LICENSE。
+
+Controls 使用稳定版 Toolkit SettingsControls `8.2.251219`。该版本声明旧的 WindowsAppSDK 包 ID，Controls 显式将它固定到与 Core 分包一致的 `2.7.0`，避免混用旧运行库。Core 的独立依赖保持不变。构建和打包将警告视为错误，不屏蔽正式包依赖预览版的 NU5104。
+
+交付七个 nupkg（Core、Controls、Storage.Sqlite、Storage.Sqlite.SqlCipher、Diagnostics、Fonts.NotoSansSC、Templates）和五个代码 snupkg。CI 校验版本、许可、仓库提交与符号包组成，并生成文件名排序的 `SHA256SUMS.txt` 和 `package-verification.json`。正式验收与 main 合并状态见 [阶段 B 验收记录](COMMERCIAL_STAGE_B_ACCEPTANCE.md)，打包不等同于已上传公共 NuGet 源。
+
+自定义配置存储可以实现 `IDfuiConfigStore.ReadStartupSnapshot()`，在窗口创建前提交启动快照；旧实现默认读取 Snapshot。详情见 [Core 接入说明](../src/WinUI.DFUI.Core/PACKAGE.md#自定义配置存储的启动主题)。
+
 ## 构建与包元数据
 
 所有包共用 [Directory.Build.props](../Directory.Build.props) 中的 `DfuiPackageVersion`。Windows CI 在 Release 构建中检查公开 API，运行 MSTest，并生成 NuGet 包、代码符号包和 TRX 测试报告。Noto Sans SC 包随附字体及 OFL 授权文件。CI 另外构建可选的 SQLCipher 包及其符号包，启动独立的 NuGet 消费程序，并验证驱动冲突检查。
@@ -8,7 +18,7 @@
 
 框架按 `Microsoft.Windows.SDK.NET.Ref` 10.0.26100.57 编译。这是 .NET SDK 10.0.404 使用的 Windows SDK 投影版本。维持该编译基线可以让使用已验证 SDK 的应用引用较新托管 CI 生成的包。
 
-在 GitHub Actions 手动运行 Windows 工作流并勾选 `verify_native_arm64` 后，`windows-11-arm` runner 会执行同次构建交叉发布的宿主测试和 SQLCipher 消费程序。脚本核对可执行文件与 SQLite 驱动的 PE 架构，并由 SQLCipher 进程报告操作系统及进程架构。运行结果保存在 `windows-arm64-runtime-results`，包括 TRX、日志和二进制哈希。WinUI Demo 的桌面交互使用 `Verify-Demo.ps1` 在 ARM64 桌面单独验收。
+在 GitHub Actions 手动运行 Windows 工作流并勾选 `verify_native_arm64` 后，`windows-11-arm` runner 会执行同次构建交叉发布的宿主测试和 SQLCipher 消费程序。脚本核对可执行文件与 SQLite 驱动的 PE 架构，并由 SQLCipher 进程报告操作系统及进程架构。运行结果保存在 `windows-arm64-runtime-results`，包括 TRX、日志和二进制哈希。原生运行还包括通知/存储真实包与长稳测试。当前缺少原生 ARM64 物理桌面时，以原生 CI、真实包和 PE/哈希复核作为最高验证范围；不将交叉编译冒充桌面验收。阶段 A/B1 的 Win11 x64 交互专项已完成；最终2.0.0同源回执以阶段B验收记录为准。
 
 ```powershell
 dotnet build WinUI.DFUI.slnx -c Release -p:Platform=x64
@@ -26,6 +36,8 @@ dotnet pack src/WinUI.DFUI.Storage.Sqlite/WinUI.DFUI.Storage.Sqlite.csproj -c Re
 脚本临时安装带有唯一身份的测试包，验证默认 `LocalFolder` 和显式 `DataDirectory` 两种设置。第二次启动会读取第一次写入的偏好、缓存、审计记录和文件日志。报告写入指定位置后，脚本移除测试包。
 
 代码包使用 portable PDB 和确定性编译。发布构建使用已提交且配置远端的 Git 检出，由 .NET SDK 生成 Source Link 映射，并将仓库信息写入 NuGet 清单。构建环境可使用 `ContinuousIntegrationBuild=true` 启用 CI 路径规范化。代码包的许可证表达式为 `AGPL-3.0-only`。Noto Sans SC 包通过其 NuGet 清单指向包内的 SIL Open Font License 1.1 文件。[框架许可证全文](../LICENSE)
+
+手动正式版门禁同时勾选 `verify_native_arm64` 与 `verify_shipped_api`。常规开发 CI 允许新 API 暂存 Unshipped；仅显式发布门禁要求 Unshipped 为空。
 
 `PublicAPI.Shipped.txt` 保存已确定的公开合同。修改公开签名前先评估消费方与 XAML 兼容性，新增签名写入对应项目的 `PublicAPI.Unshipped.txt`，发布时移入 `Shipped`。编译会检查缺少的签名、无对应实现的签名以及基线的格式错误。
 
