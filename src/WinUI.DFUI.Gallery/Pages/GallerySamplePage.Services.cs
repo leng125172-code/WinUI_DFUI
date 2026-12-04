@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using WinUI.DFUI.Diagnostics;
 using WinUI.DFUI.Dialogs;
 using WinUI.DFUI.Gallery.Models;
@@ -13,6 +14,29 @@ public sealed partial class GallerySamplePage
 {
     private string _action = "";
     private double _serviceValue = double.NaN;
+    private bool _serviceValueInitialized;
+    private TextBox? _serviceInput;
+    private void AttachServiceInput()
+    {
+        ServiceValue.ApplyTemplate();
+        var input = FindInput(ServiceValue);
+        if (ReferenceEquals(input, _serviceInput)) return;
+        DetachServiceInput(); _serviceInput = input;
+        if (_serviceInput is not null) _serviceInput.TextChanged += OnServiceText;
+    }
+    private void DetachServiceInput()
+    {
+        if (_serviceInput is not null) _serviceInput.TextChanged -= OnServiceText;
+        _serviceInput = null;
+    }
+    private static TextBox? FindInput(DependencyObject root)
+    {
+        if (root is TextBox input) return input;
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+            if (FindInput(VisualTreeHelper.GetChild(root, i)) is { } child) return child;
+        return null;
+    }
+    private void OnServiceText(object sender, TextChangedEventArgs args) => RefreshServiceInput();
     private void LocalizeServiceOptions()
     {
         ServiceAction.IsEnabled = ServiceValue.IsEnabled = !_busy;
@@ -23,33 +47,68 @@ public sealed partial class GallerySamplePage
         ServiceAction.SelectedIndex = index >= 0 ? index : actions.Count > 0 ? 0 : -1;
         _action = (ServiceAction.SelectedItem as ComboBoxItem)?.Tag as string ?? "";
         ServiceAction.Visibility = actions.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        if (!double.IsFinite(_serviceValue)) _serviceValue = _entry.Id == "sqlite" ? 5000 : 30;
-        ServiceValue.Minimum = _entry.Id == "sqlite" ? 100 : 1; ServiceValue.Maximum = _entry.Id == "sqlite" ? 200000 : 3600;
-        ServiceValue.Value = _serviceValue;
+        if (!_serviceValueInitialized)
+        {
+            _serviceValue = _entry.Id == "sqlite" ? 5000 : 30;
+            ServiceValue.Minimum = _entry.Id == "sqlite" ? 100 : 1; ServiceValue.Maximum = _entry.Id == "sqlite" ? 200000 : 3600;
+            ServiceValue.Value = _serviceValue;
+            _serviceValueInitialized = true;
+        }
         ServiceValue.Header = _session.Get(_entry.Id == "sqlite" ? "RowCount" : "Interval");
         UpdateServiceValueVisibility();
     }
     private void OnServiceAction(object sender, SelectionChangedEventArgs args)
     {
         if (_syncing || ServiceAction.SelectedItem is not ComboBoxItem { Tag: string action }) return;
-        _action = action; UpdateServiceValueVisibility(); UpdateServiceCode(); ShowCode();
+        _action = action; Copied.Text = Outcome.Text = "";
+        UpdateServiceValueVisibility(); ReadServiceValue(); UpdateServiceCode(); ShowCode();
     }
-    private void UpdateServiceValueVisibility() => ServiceValue.Visibility = _action is "WriteOptions" or "SqliteBenchmark" ? Visibility.Visible : Visibility.Collapsed;
+    private void UpdateServiceValueVisibility()
+    {
+        ServiceValue.Visibility = GalleryServiceNumber.IsRequired(_action) ? Visibility.Visible : Visibility.Collapsed;
+        if (ServiceValue.Visibility == Visibility.Visible) AttachServiceInput();
+    }
     private void OnServiceValue(NumberBox sender, NumberBoxValueChangedEventArgs args)
     {
         if (_syncing) return;
-        _serviceValue = args.NewValue; UpdateServiceCode(); ShowCode();
+        RefreshServiceInput();
+    }
+    private void ReadServiceValue() => _serviceValue = GalleryServiceNumber.TryRead(_action, _serviceInput?.Text ?? ServiceValue.Text,
+        CultureInfo.CurrentCulture, out int count) ? count : double.NaN;
+    private void RefreshServiceInput()
+    {
+        if (_syncing) return;
+        ReadServiceValue(); Copied.Text = Outcome.Text = ""; UpdateServiceCode(); ShowCode();
+    }
+    private bool ServiceInputValid => !GalleryServiceNumber.IsRequired(_action) || GalleryServiceNumber.TryGetCount(_action, _serviceValue, out _);
+    private void UpdateServiceAvailability()
+    {
+        bool service = GalleryServiceActions.For(_entry.Id).Count > 0;
+        bool valid = !service || ServiceInputValid;
+        Run.IsEnabled = !_busy && _state != "Disabled" && valid;
+        ServiceValidation.Visibility = service && !valid ? Visibility.Visible : Visibility.Collapsed;
+        if (service)
+        {
+            Copy.IsEnabled = valid;
+            if (!valid)
+            {
+                var bounds = GalleryServiceNumber.Bounds(_action);
+                ServiceValidation.Text = string.Format(CultureInfo.CurrentCulture, _session.Get("ServiceIntegerRequired"), bounds.Minimum, bounds.Maximum);
+            }
+        }
     }
     private int SampleCount()
     {
-        if (!double.IsFinite(_serviceValue) || _serviceValue != Math.Truncate(_serviceValue) || _serviceValue < ServiceValue.Minimum || _serviceValue > ServiceValue.Maximum)
+        if (!GalleryServiceNumber.TryGetCount(_action, _serviceValue, out int count))
             throw new ArgumentOutOfRangeException(nameof(_serviceValue));
-        return (int)_serviceValue;
+        return count;
     }
     private void UpdateServiceCode()
     {
+        UpdateServiceAvailability();
         if (GalleryServiceActions.For(_entry.Id).Count == 0) return;
-        string number = double.IsFinite(_serviceValue) ? _serviceValue.ToString(CultureInfo.InvariantCulture) : "30";
+        if (!ServiceInputValid) { _csharp = "// " + ServiceValidation.Text; return; }
+        string number = GalleryServiceNumber.IsRequired(_action) ? SampleCount().ToString(CultureInfo.InvariantCulture) : "";
         _csharp = _action switch
         {
             "Confirm" or "Text" or "Number" => "var window = DfuiDialogs.FindWindowContext(this);\nvar result = await window.ShowAsync(new() { Kind = DfuiDialogKind." + (_action == "Text" ? "TextInput" : _action == "Number" ? "NumberInput" : "Confirmation") + ", Title = \"DFUI\", Minimum = 0, Maximum = 100 });",

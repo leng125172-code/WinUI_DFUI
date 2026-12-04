@@ -86,6 +86,7 @@ public sealed class GalleryCatalogTests
         foreach (string language in new[] { "zh-CN", "en-US" })
         {
             var labels = Labels(language);
+            Assert.IsFalse(string.IsNullOrWhiteSpace(labels["ServiceIntegerRequired"]));
             foreach (string id in new[] { "dialogs", "configuration", "sqlite" })
             foreach (string action in GalleryServiceActions.For(id)) Assert.IsFalse(string.IsNullOrWhiteSpace(labels["Action" + action]));
             foreach (string status in new[] { "Accepted", "Dismissed", "QueueFull", "WindowClosed" }) Assert.IsFalse(string.IsNullOrWhiteSpace(labels["Dialog" + status]));

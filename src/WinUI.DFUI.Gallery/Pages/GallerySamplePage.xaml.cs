@@ -38,6 +38,9 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
     {
         _services = services; _session = session; _logger = logger; _auth = services.GetRequiredService<IDfuiAuthService>();
         InitializeComponent(); _code = new(session); CodeHost.Content = _code; _syncing = false;
+        ServiceValue.RegisterPropertyChangedCallback(NumberBox.TextProperty, (_, _) => RefreshServiceInput());
+        ServiceValue.Loaded += (_, _) => AttachServiceInput();
+        ServiceValue.Unloaded += (_, _) => DetachServiceInput();
         Loaded += OnLoaded; Unloaded += OnUnloaded;
     }
     private void OnLoaded(object sender, RoutedEventArgs args)
@@ -81,8 +84,8 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
         Role.Visibility = RoleHint.Visibility = _entry.Category == "Security" || _entry.Id == "parameters" ? Visibility.Visible : Visibility.Collapsed;
         State.Visibility = _entry.Id == "getting-started" ? Visibility.Collapsed : Visibility.Visible;
         CSharpTab.Content = _entry.Id == "getting-started" ? "CLI" : "C#";
-        Run.IsEnabled = !_busy && _state != "Disabled";
         LocalizeServiceOptions();
+        UpdateServiceAvailability();
         _syncing = false;
     }
     private void OnAuthSession(object? sender, DfuiUserSession? session)
@@ -111,10 +114,9 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
             }
             else CreateSupplement();
             if (_entry.Id == "getting-started") CreateCommandGenerator();
-            UpdateServiceCode();
             if (selection.IsCancellationRequested || !ReferenceEquals(_selection, selection)) return;
+            UpdateServiceCode();
             PreviewHost.IsEnabled = _state != "Disabled";
-            Run.IsEnabled = !_busy && _state != "Disabled";
             if (_preview?.View is IndustrialRadialGauge gauge && _state is "Warning" or "Fault" or "NoValue")
             { _syncing = true; Value.Value = double.IsFinite(gauge.Value) ? gauge.Value : 0; _syncing = false; }
             UpdateGauge(); ShowCode();
@@ -184,16 +186,17 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
         }
         catch (Exception error) { _logger.LogWarning(error, "Gallery role preview failed"); if (IsLoaded) Outcome.Text = _session.Get("Failed"); }
     }
-    private void OnXaml(object sender, RoutedEventArgs args) { _language = CodeLanguage.Xaml; ShowCode(); }
-    private void OnCSharp(object sender, RoutedEventArgs args) { _language = CodeLanguage.CSharp; ShowCode(); }
+    private void OnXaml(object sender, RoutedEventArgs args) { _language = CodeLanguage.Xaml; Copied.Text = ""; ShowCode(); }
+    private void OnCSharp(object sender, RoutedEventArgs args) { _language = CodeLanguage.CSharp; Copied.Text = ""; ShowCode(); }
     private void OnCopy(object sender, RoutedEventArgs args)
     {
+        if (!Copy.IsEnabled || !ServiceInputValid) return;
         try { Copy.Focus(FocusState.Programmatic); var data = new DataPackage(); data.SetText(_code.Source); Clipboard.SetContent(data); Copied.Text = _session.Get("Copied"); }
         catch (Exception error) { _logger.LogWarning(error, "Gallery clipboard failed"); Copied.Text = _session.Get("Failed"); }
     }
     private async void OnRun(object sender, RoutedEventArgs args)
     {
-        if (_busy || _state == "Disabled" || _lifetime is not { } lifetime) return;
+        if (_busy || _state == "Disabled" || !ServiceInputValid || _lifetime is not { } lifetime) return;
         using var operation = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token, _selection?.Token ?? lifetime.Token);
         var token = operation.Token;
         _busy = true; Run.IsEnabled = false; ServiceAction.IsEnabled = ServiceValue.IsEnabled = false;
@@ -240,7 +243,7 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (Exception error) { _logger.LogWarning(error, "Gallery sample action failed: {Entry}", _entry.Id); if (!token.IsCancellationRequested) Outcome.Text = _session.Get("Failed"); }
-        finally { _busy = false; if (!lifetime.IsCancellationRequested) { Run.IsEnabled = _state != "Disabled"; ServiceAction.IsEnabled = ServiceValue.IsEnabled = true; } }
+        finally { _busy = false; if (!lifetime.IsCancellationRequested) { UpdateServiceAvailability(); ServiceAction.IsEnabled = ServiceValue.IsEnabled = true; } }
     }
     private void OnSizeChanged(object sender, SizeChangedEventArgs args)
     {
@@ -251,7 +254,7 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
     public void OnNavigatedTo(DfuiNavigationContext context)
     {
         var entry = GalleryCatalog.Find((string)context.Parameter!);
-        if (_entry.Id != entry.Id) { _state = "Default"; _serviceValue = double.NaN; _action = ""; }
+        if (_entry.Id != entry.Id) { _state = "Default"; _serviceValue = double.NaN; _serviceValueInitialized = false; _action = ""; Outcome.Text = ""; }
         _entry = entry;
         if (_entry.Id == "getting-started") _language = CodeLanguage.CSharp;
         if (IsLoaded) { Localize(); ShowPreview(); }
