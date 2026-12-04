@@ -32,7 +32,9 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
     private CancellationTokenSource? _selection;
     private GalleryEntry _entry = GalleryCatalog.Find("gauge");
     private string _state = "Default", _xaml = "", _csharp = "";
-    private bool _syncing = true, _busy;
+    private bool _syncing = true;
+    private readonly GalleryOperationScope _operations = new();
+    private bool _busy => _operations.IsRunning;
     private CodeLanguage _language;
     public GallerySamplePage(IServiceProvider services, GallerySession session, ILogger<GallerySamplePage> logger)
     {
@@ -57,6 +59,9 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
     }
     private void ReleasePreview()
     {
+        bool interrupted = _operations.IsRunning;
+        _operations.Invalidate();
+        if (interrupted) Outcome.Text = "";
         _selection?.Cancel(); _selection?.Dispose(); _selection = null;
         ReleaseTablePreview();
         PreviewHost.Content = null; _preview?.Dispose(); _preview = null;
@@ -73,6 +78,7 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
         PackageLabel.Text = "WinUI.DFUI." + _entry.Package;
         PropertiesTitle.Text = _session.Get("Properties"); State.Header = _session.Get("State"); Role.Header = _session.Get("Role");
         RoleHint.Text = _session.Get("RoleHint"); Run.Content = _session.Get("TrySample");
+        CancelRun.Content = _session.Get("CancelSample");
         CodeSection.Header = _session.Get("Code"); Copy.Content = _session.Get("Copy");
         Run.Visibility = _entry.Id is "tasks" or "notifications" or "dialogs" or "diagnostics" or "configuration" or "reauth" or "navigation" or "sqlite" or "startup" or "login" ? Visibility.Visible : Visibility.Collapsed;
         State.Items.Clear();
@@ -96,7 +102,7 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
         _syncing = true; Role.SelectedIndex = (int)(session?.Role ?? DfuiRole.None); _syncing = false;
         _preview?.RefreshAccess();
     }
-    private void OnLanguage(object? sender, EventArgs args) { Localize(); ShowPreview(); }
+    private void OnLanguage(object? sender, EventArgs args) { Outcome.Text = ""; Localize(); ShowPreview(); }
     private async void ShowPreview()
     {
         ReleasePreview(); Copied.Text = ""; Copy.IsEnabled = true;
@@ -151,8 +157,8 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
         if (root.FindName("Guide") is TextBlock guide) guide.Text = _session.Get(_entry.Id == "getting-started" ? "GettingStartedGuide" : "ServiceGuide");
         _csharp = _entry.Id switch
         {
-            "dialogs" => "var window = DfuiDialogs.FindWindowContext(this);\nvar result = await window.ShowAsync(new DfuiDialogRequest { Title = \"DFUI\" });",
-            "reauth" => "var window = DfuiDialogs.FindWindowContext(this);\nvar result = await services.GetRequiredService<IDfuiReAuthService>().VerifyAsync(window.WindowId,\n    new() { Title = \"DFUI\", Action = \"Gallery.Review\", Target = \"Gallery\", RequiredRole = DfuiRole.Engineer });",
+            "dialogs" => GalleryWindowCode.Context + "var result = await window.ShowAsync(new DfuiDialogRequest { Title = \"DFUI\" });",
+            "reauth" => GalleryWindowCode.Context + "var result = await services.GetRequiredService<IDfuiReAuthService>().VerifyAsync(window.WindowId,\n    new() { Title = \"DFUI\", Action = \"Gallery.Review\", Target = \"Gallery\", RequiredRole = DfuiRole.Engineer });",
             "configuration" => "var store = services.GetRequiredService<IDfuiConfigStore>();\nvar snapshot = store.Snapshot;\n// Use UpdateAsync to persist changes.",
             "getting-started" => "dotnet new install WinUI.DFUI.Templates::2.0.0\ndotnet new dfui-app -n MyApp --with-sqlite --with-hmi\n// dfui-workbench is being added in stage 3; not yet available.",
             _ => "using Microsoft.UI.Xaml.Markup;\nusing WinUI.DFUI.Controls;\n\nvar sample = (Microsoft.UI.Xaml.FrameworkElement)XamlReader.Load(\n    \"\"\"\n" + _xaml + "\n\"\"\");"
@@ -200,53 +206,69 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
     private async void OnRun(object sender, RoutedEventArgs args)
     {
         if (_busy || _state == "Disabled" || !ServiceInputValid || _lifetime is not { } lifetime) return;
-        using var operation = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token, _selection?.Token ?? lifetime.Token);
+        using var operation = _operations.TryBegin(lifetime.Token, _selection?.Token ?? lifetime.Token);
+        if (operation is null) return;
         var token = operation.Token;
-        _busy = true; Run.IsEnabled = false; ServiceAction.IsEnabled = ServiceValue.IsEnabled = false;
+        var entry = _entry;
+        string action = _action;
+        int count = GalleryServiceNumber.IsRequired(action) ? SampleCount() : 0;
+        UpdateServiceAvailability();
         try
         {
             var window = DfuiDialogs.FindWindowContext(this);
-            if (_entry.Id is "dialogs" or "configuration" or "sqlite")
+            if (entry.Id is "dialogs" or "configuration" or "sqlite")
             {
                 Outcome.Text = _session.Get("Working");
-                string result = await RunServiceActionAsync(window, token);
-                if (!token.IsCancellationRequested) Outcome.Text = result;
+                string result = await RunServiceActionAsync(window, entry.Id, action, count, token);
+                if (operation.CanPublish && IsLoaded) Outcome.Text = result;
             }
-            else if (_entry.Id is "startup" or "login")
+            else if (entry.Id is "startup" or "login")
             {
                 var experience = _services.GetRequiredService<IDfuiWindowManager>().OpenSecondary<GalleryExperienceWindow>();
-                experience.ShowSample(_entry.Id);
+                experience.ShowSample(entry.Id);
             }
-            else if (_entry.Id == "navigation" && _session.Navigation is { } nav) await nav.NavigateAsync("home");
-            else if (_entry.Id == "tasks")
+            else if (entry.Id == "navigation" && _session.Navigation is { } nav) await nav.NavigateAsync("home");
+            else if (entry.Id == "tasks")
             { _services.GetRequiredService<IDfuiTaskService>().Enqueue("gallery.task"); Outcome.Text = _session.Get("Confirmed"); }
-            else if (_entry.Id == "notifications" && DfuiNotifications.FindWindowContext(this) is { } context)
-                Outcome.Text = _services.GetRequiredService<IDfuiNotificationService>().Show(new() { Title = _session.Get(_entry.TitleKey), Message = _session.Get(_entry.DescriptionKey) }, context.WindowId).Status.ToString();
-            else if (_entry.Id == "reauth" && window is not null)
+            else if (entry.Id == "notifications" && DfuiNotifications.FindWindowContext(this) is { } context)
+                Outcome.Text = _services.GetRequiredService<IDfuiNotificationService>().Show(new() { Title = _session.Get(entry.TitleKey), Message = _session.Get(entry.DescriptionKey) }, context.WindowId).Status.ToString();
+            else if (entry.Id == "reauth" && window is not null)
             {
-                var result = await _services.GetRequiredService<IDfuiReAuthService>().VerifyAsync(window.WindowId, new() { Title = _session.Get(_entry.TitleKey), Message = _session.Get("ReviewHint"), Action = "Gallery.Review", Target = "Gallery", RequiredRole = DfuiRole.Engineer }, token);
-                if (!token.IsCancellationRequested) Outcome.Text = $"{result.Status} / {result.Operator?.Account} / {result.Reviewer?.Account}";
+                var result = await _services.GetRequiredService<IDfuiReAuthService>().VerifyAsync(window.WindowId, new() { Title = _session.Get(entry.TitleKey), Message = _session.Get("ReviewHint"), Action = "Gallery.Review", Target = "Gallery", RequiredRole = DfuiRole.Engineer }, token);
+                if (operation.CanPublish && IsLoaded) Outcome.Text = $"{result.Status} / {result.Operator?.Account} / {result.Reviewer?.Account}";
             }
-            else if (_entry.Id == "diagnostics" && window is not null)
+            else if (entry.Id == "diagnostics" && window is not null)
             {
                 var diagnosticsContext = new DfuiDiagnosticsContext { RasterizationScale = XamlRoot.RasterizationScale, IsHighContrast = new AccessibilitySettings().HighContrast };
                 var picked = await window.PickAsync(new() { Kind = DfuiFilePickerKind.SaveFilePath, Extensions = [".zip"], SuggestedFileName = "dfui-gallery-support.zip", FileTypeDescription = "ZIP" }, token);
                 if (picked.Status == DfuiDialogStatus.Accepted)
                 {
                     DfuiDiagnosticsBundleResult? result = null;
-                    await window.RunBusyAsync(new() { Title = _session.Get(_entry.TitleKey) }, async token => { result = await _services.GetRequiredService<IDfuiDiagnosticsBundleService>().ExportAsync(picked.Paths[0], diagnosticsContext, overwrite: true, cancellationToken: token).ConfigureAwait(false); }, token);
-                    if (!token.IsCancellationRequested && result is not null) Outcome.Text = _session.Get("Confirmed") + " / " + result.EntryCount;
+                    await window.RunBusyAsync(new() { Title = _session.Get(entry.TitleKey) }, async token => { result = await _services.GetRequiredService<IDfuiDiagnosticsBundleService>().ExportAsync(picked.Paths[0], diagnosticsContext, overwrite: true, cancellationToken: token).ConfigureAwait(false); }, token);
+                    if (operation.CanPublish && IsLoaded && result is not null) Outcome.Text = _session.Get("Confirmed") + " / " + result.EntryCount;
                 }
             }
             else if (window is not null)
             {
-                var result = await window.ShowAsync(new() { Title = _session.Get(_entry.TitleKey), Message = _session.Get(_entry.DescriptionKey) }, token);
-                if (!token.IsCancellationRequested) Outcome.Text = result.Status.ToString();
+                var result = await window.ShowAsync(new() { Title = _session.Get(entry.TitleKey), Message = _session.Get(entry.DescriptionKey) }, token);
+                if (operation.CanPublish && IsLoaded) Outcome.Text = result.Status.ToString();
             }
         }
-        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-        catch (Exception error) { _logger.LogWarning(error, "Gallery sample action failed: {Entry}", _entry.Id); if (!token.IsCancellationRequested) Outcome.Text = _session.Get("Failed"); }
-        finally { _busy = false; if (!lifetime.IsCancellationRequested) { UpdateServiceAvailability(); ServiceAction.IsEnabled = ServiceValue.IsEnabled = true; } }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        { if (operation.IsCurrent && IsLoaded) Outcome.Text = _session.Get("SampleCancelled"); }
+        catch (Exception error)
+        { _logger.LogWarning(error, "Gallery sample action failed: {Entry}", entry.Id); if (operation.CanPublish && IsLoaded) Outcome.Text = _session.Get("Failed"); }
+        finally
+        {
+            bool current = operation.IsCurrent; operation.Dispose();
+            if (current && IsLoaded && _lifetime is { IsCancellationRequested: false })
+                UpdateServiceAvailability();
+        }
+    }
+    private void OnCancelRun(object sender, RoutedEventArgs args)
+    {
+        _operations.Cancel(); CancelRun.IsEnabled = false;
+        if (_busy) Outcome.Text = _session.Get("SampleCancelling");
     }
     private void OnSizeChanged(object sender, SizeChangedEventArgs args)
     {
@@ -262,5 +284,5 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
         if (_entry.Id == "getting-started") _language = CodeLanguage.CSharp;
         if (IsLoaded) { Localize(); ShowPreview(); }
     }
-    public void OnNavigatedFrom(DfuiNavigationContext context) { }
+    public void OnNavigatedFrom(DfuiNavigationContext context) => ReleasePreview();
 }

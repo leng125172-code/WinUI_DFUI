@@ -509,4 +509,7 @@
   <data name="ToggleOn" xml:space="preserve"><value>On</value></data>
   <data name="ToggleOff" xml:space="preserve"><value>Off</value></data>
   <data name="SearchNoResults" xml:space="preserve"><value>No matching samples</value></data>
+  <data name="CancelSample" xml:space="preserve"><value>Cancel sample</value></data>
+  <data name="SampleCancelling" xml:space="preserve"><value>Cancelling…</value></data>
+  <data name="SampleCancelled" xml:space="preserve"><value>Sample cancelled</value></data>
 </root>

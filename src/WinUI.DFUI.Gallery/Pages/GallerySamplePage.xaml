@@ -31,6 +31,7 @@
        <ComboBox x:Name="Role" HorizontalAlignment="Stretch" SelectionChanged="OnRole" AutomationProperties.AutomationId="GalleryRole"/>
        <TextBlock x:Name="RoleHint" Style="{StaticResource DfSecondaryText}" TextWrapping="Wrap"/>
        <Button x:Name="Run" Click="OnRun" HorizontalAlignment="Stretch" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="GalleryRun"/>
+       <Button x:Name="CancelRun" Click="OnCancelRun" Visibility="Collapsed" HorizontalAlignment="Stretch" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="GalleryCancelRun"/>
        <TextBlock x:Name="Outcome" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="GalleryOutcome"/>
       </StackPanel>
      </Border>

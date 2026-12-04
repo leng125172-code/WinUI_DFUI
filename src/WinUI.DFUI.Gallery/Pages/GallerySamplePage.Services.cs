@@ -39,7 +39,6 @@ public sealed partial class GallerySamplePage
     private void OnServiceText(object sender, TextChangedEventArgs args) => RefreshServiceInput();
     private void LocalizeServiceOptions()
     {
-        ServiceAction.IsEnabled = ServiceValue.IsEnabled = !_busy;
         var actions = GalleryServiceActions.For(_entry.Id);
         ServiceAction.Header = _session.Get("ServiceAction"); ServiceAction.Items.Clear();
         foreach (string action in actions) ServiceAction.Items.Add(new ComboBoxItem { Content = _session.Get("Action" + action), Tag = action });
@@ -85,7 +84,10 @@ public sealed partial class GallerySamplePage
     {
         bool service = GalleryServiceActions.For(_entry.Id).Count > 0;
         bool valid = !service || ServiceInputValid;
+        ServiceAction.IsEnabled = ServiceValue.IsEnabled = !_busy;
         Run.IsEnabled = !_busy && _state != "Disabled" && valid;
+        CancelRun.Visibility = _busy ? Visibility.Visible : Visibility.Collapsed;
+        CancelRun.IsEnabled = _busy;
         ServiceValidation.Visibility = service && !valid ? Visibility.Visible : Visibility.Collapsed;
         if (service)
         {
@@ -111,9 +113,9 @@ public sealed partial class GallerySamplePage
         string number = GalleryServiceNumber.IsRequired(_action) ? SampleCount().ToString(CultureInfo.InvariantCulture) : "";
         _csharp = _action switch
         {
-            "Confirm" or "Text" or "Number" => "var window = DfuiDialogs.FindWindowContext(this);\nvar result = await window.ShowAsync(new() { Kind = DfuiDialogKind." + (_action == "Text" ? "TextInput" : _action == "Number" ? "NumberInput" : "Confirmation") + ", Title = \"DFUI\", Minimum = 0, Maximum = 100 });",
-            "Open" or "SavePath" or "Folder" => "var window = DfuiDialogs.FindWindowContext(this);\nvar result = await window.PickAsync(new() { Kind = DfuiFilePickerKind." + (_action == "Open" ? "OpenFile" : _action == "Folder" ? "Folder" : "SaveFilePath") + ", Extensions = [\".txt\"], SuggestedFileName = \"gallery-sample.txt\" });\n// SaveFilePath selects a path; it does not create or overwrite a file.",
-            "Busy" => "var window = DfuiDialogs.FindWindowContext(this);\nawait window.RunBusyAsync(new() { Title = \"DFUI\" },\n    token => Task.Delay(750, token));",
+            "Confirm" or "Text" or "Number" => GalleryWindowCode.Context + "var result = await window.ShowAsync(new() { Kind = DfuiDialogKind." + (_action == "Text" ? "TextInput" : _action == "Number" ? "NumberInput" : "Confirmation") + ", Title = \"DFUI\", Minimum = 0, Maximum = 100 });",
+            "Open" or "SavePath" or "Folder" => GalleryWindowCode.Context + "var result = await window.PickAsync(new() { Kind = DfuiFilePickerKind." + (_action == "Open" ? "OpenFile" : _action == "Folder" ? "Folder" : "SaveFilePath") + ", Extensions = [\".txt\"], SuggestedFileName = \"gallery-sample.txt\" });\n// SaveFilePath selects a path; it does not create or overwrite a file.",
+            "Busy" => GalleryWindowCode.Context + "await window.RunBusyAsync(new() { Title = \"DFUI\" },\n    token => System.Threading.Tasks.Task.Delay(System.TimeSpan.FromSeconds(5), token));",
             "ReadConfig" => "var snapshot = services.GetRequiredService<IDfuiConfigStore>().Snapshot;\n// Framework fields are immutable; do not display account data in a public preview.",
             "ReadOptions" => "var options = services.GetRequiredService<IDfuiWritableOptions<GallerySampleOptions>>();\nvar snapshot = options.Value;\n// Value is an independent snapshot; writing it directly does not persist changes.",
             "WriteOptions" => "// builder.AddDfuiWritableOptions<GallerySampleOptions>(\"GallerySample\");\nvar options = services.GetRequiredService<IDfuiWritableOptions<GallerySampleOptions>>();\nawait options.UpdateAsync(value => value.Interval = " + number + ", cancellationToken);\nvar persisted = options.Value.Interval;",
@@ -124,33 +126,34 @@ public sealed partial class GallerySamplePage
             _ => _csharp
         };
     }
-    private async Task<string> RunServiceActionAsync(IDfuiDialogWindow? window, CancellationToken token)
+    private async Task<string> RunServiceActionAsync(IDfuiDialogWindow? window, string entryId, string action, int count, CancellationToken token)
     {
-        if (_entry.Id == "configuration")
+        var entry = GalleryCatalog.Find(entryId);
+        if (entryId == "configuration")
         {
-            if (_action == "ReadConfig")
+            if (action == "ReadConfig")
             {
                 var snapshot = _services.GetRequiredService<IDfuiConfigStore>().Snapshot;
                 return string.Format(CultureInfo.CurrentCulture, _session.Get("ConfigResult"), snapshot.SchemaVersion, snapshot.ThemeMode, snapshot.AccentColorHex);
             }
             var options = _services.GetRequiredService<IDfuiWritableOptions<GallerySampleOptions>>();
-            if (_action == "WriteOptions") { int value = SampleCount(); await options.UpdateAsync(o => o.Interval = value, token); }
+            if (action == "WriteOptions") await options.UpdateAsync(o => o.Interval = count, token);
             return string.Format(CultureInfo.CurrentCulture, _session.Get("OptionsResult"), options.Value.Interval);
         }
-        if (_entry.Id == "sqlite")
+        if (entryId == "sqlite")
         {
             var store = _services.GetRequiredService<IDfuiSqliteStore>();
-            if (_action == "SqliteCache")
+            if (action == "SqliteCache")
             {
                 await store.SetCacheAsync("gallery.sample", "{\"value\":35}", TimeSpan.FromMinutes(5), token);
                 return await store.GetCacheAsync("gallery.sample", token) ?? _session.Get("Failed");
             }
-            if (_action == "SqliteBenchmark")
+            if (action == "SqliteBenchmark")
             {
-                var result = await DfuiSqliteBenchmark.RunAsync(SampleCount(), token);
+                var result = await DfuiSqliteBenchmark.RunAsync(count, token);
                 return string.Format(CultureInfo.CurrentCulture, _session.Get("BenchmarkResult"), result.RowCount, result.JournalMode, result.TotalElapsedMilliseconds);
             }
-            if (_action == "SqliteAudit")
+            if (action == "SqliteAudit")
             {
                 var audit = _services.GetRequiredService<IDfuiAuditStore>();
                 if (!audit.EnqueueAudit("gallery-sample", "Sample", "Gallery.Audit", "Gallery")) throw new InvalidOperationException("Audit admission failed.");
@@ -163,19 +166,19 @@ public sealed partial class GallerySamplePage
             return string.Format(CultureInfo.CurrentCulture, _session.Get("StatsResult"), stats.JournalMode, stats.AuditRowCount, stats.TelemetryRowCount);
         }
         if (window is null) throw new InvalidOperationException("No dialog window is attached.");
-        if (_action is "Open" or "SavePath" or "Folder")
+        if (action is "Open" or "SavePath" or "Folder")
         {
-            var result = await window.PickAsync(new() { Kind = _action == "Open" ? DfuiFilePickerKind.OpenFile : _action == "Folder" ? DfuiFilePickerKind.Folder : DfuiFilePickerKind.SaveFilePath,
+            var result = await window.PickAsync(new() { Kind = action == "Open" ? DfuiFilePickerKind.OpenFile : action == "Folder" ? DfuiFilePickerKind.Folder : DfuiFilePickerKind.SaveFilePath,
                 Extensions = [".txt"], SuggestedFileName = "gallery-sample.txt", FileTypeDescription = _session.Get("ExampleFile") }, token);
             return _session.Get("Dialog" + result.Status) + (result.Paths.Count > 0 ? " / " + string.Join(", ", result.Paths.Select(Path.GetFileName)) : "");
         }
-        if (_action == "Busy")
+        if (action == "Busy")
         {
-            var result = await window.RunBusyAsync(new() { Title = _session.Get(_entry.TitleKey), Message = _session.Get("Working") }, delay => Task.Delay(750, delay), token);
+            var result = await window.RunBusyAsync(new() { Title = _session.Get(entry.TitleKey), Message = _session.Get("Working") }, delay => Task.Delay(TimeSpan.FromSeconds(5), delay), token);
             return _session.Get("Dialog" + result);
         }
-        var response = await window.ShowAsync(new() { Kind = _action == "Text" ? DfuiDialogKind.TextInput : _action == "Number" ? DfuiDialogKind.NumberInput : DfuiDialogKind.Confirmation,
-            Title = _session.Get(_entry.TitleKey), Message = _session.Get(_entry.DescriptionKey), InitialText = "LINE-A", InitialNumber = 35, Minimum = 0, Maximum = 100 }, token);
+        var response = await window.ShowAsync(new() { Kind = action == "Text" ? DfuiDialogKind.TextInput : action == "Number" ? DfuiDialogKind.NumberInput : DfuiDialogKind.Confirmation,
+            Title = _session.Get(entry.TitleKey), Message = _session.Get(entry.DescriptionKey), InitialText = "LINE-A", InitialNumber = 35, Minimum = 0, Maximum = 100 }, token);
         return _session.Get("Dialog" + response.Status) + (response.Text is not null ? " / " + response.Text : response.Number is { } number ? " / " + number.ToString(CultureInfo.CurrentCulture) : "");
     }
 }
