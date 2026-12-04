@@ -56,7 +56,7 @@ public sealed partial class ControlLabPage : Page, IDfuiNavigationAware
     {
         if (_lifetime is not null) return;
         _lifetime = new(); Role.IsEnabled = true; _themes.ThemeChanged += OnThemeChanged; _themes.AccentColorChanged += OnAccentChanged; _auth.SessionChanged += OnSessionChanged;
-        SynchronizeOptions(); RebuildStates();
+        SynchronizeOptions(); RebuildStates(preserveSelection: true);
         var lifetime = _lifetime;
         // Native TabView may bring its initially selected tab into view after layout.
         // Entry focus belongs to the lab's search, rather than a code tab below the fold.
@@ -103,13 +103,15 @@ public sealed partial class ControlLabPage : Page, IDfuiNavigationAware
         _syncing = previous;
         if (!previous) RebuildStates();
     }
-    private void RebuildStates()
+    private void RebuildStates(bool preserveSelection = false)
     {
+        string? selected = preserveSelection ? (State.SelectedItem as ComboBoxItem)?.Tag as string : null;
         bool previous = _syncing; _syncing = true;
         State.Items.Clear();
         if (SelectedExample is { } example)
             foreach (string state in example.States) State.Items.Add(Item(T("LabState" + state), state));
-        State.SelectedIndex = State.Items.Count > 0 ? 0 : -1;
+        int index = State.Items.Cast<ComboBoxItem>().ToList().FindIndex(item => (string)item.Tag == selected);
+        State.SelectedIndex = index >= 0 ? index : State.Items.Count > 0 ? 0 : -1;
         _syncing = previous;
         ShowPreview();
     }

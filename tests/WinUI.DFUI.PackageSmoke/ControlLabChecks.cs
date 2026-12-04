@@ -27,14 +27,14 @@ public partial class App
         {
             try
             {
-                var checks = await VerifyControlLab(frame, token);
+                var checks = await VerifyControlLab(frame, Path.GetDirectoryName(report)!, token);
                 WriteReport(report, new { Result = "PASS", Checks = checks, RasterizationScale = frame.XamlRoot.RasterizationScale, SystemHighContrast = new AccessibilitySettings().HighContrast });
             }
             catch (Exception error) { WriteReport(report, new { Result = "FAIL", Error = error.ToString(), Logs = _lifecycle.Host.Services.GetRequiredService<WinUI.DFUI.Logging.IDfuiLogBuffer>().Read().Entries.Select(e => e.Detail).ToArray() }); }
         });
     }
 
-    private async Task<string[]> VerifyControlLab(Frame frame, CancellationToken token)
+    private async Task<string[]> VerifyControlLab(Frame frame, string results, CancellationToken token)
     {
         var services = _lifecycle.Host.Services;
         var auth = services.GetRequiredService<IDfuiAuthService>();
@@ -47,13 +47,17 @@ public partial class App
         var examples = Element<ComboBox>("Example");
         var states = Element<ComboBox>("State");
         var host = Element<ContentControl>("PreviewHost");
+        // TabView removes inactive content from the page namescope after its first selection change.
+        var xamlCode = Element<TextBox>("XamlCode");
+        var csharpCode = Element<TextBox>("CSharpCode");
+        var codeTabs = Element<TabView>("CodeTabs");
         var checks = new List<string>();
         var snippets = new List<object>();
         static bool HasItems(object? source) => source is System.Collections.IEnumerable items && items.Cast<object>().Any();
         void Mark(string value)
         {
             checks.Add(value);
-            WriteReport(Path.Combine(Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, "lab-progress.json"), checks.ToArray());
+            WriteReport(Path.Combine(results, "lab-progress.json"), checks.ToArray());
         }
         await WaitForCondition(() => page.IsLoaded && host.Content is FrameworkElement { IsLoaded: true }, token);
         await Task.Delay(300, token);
@@ -86,10 +90,10 @@ public partial class App
                 }
                 Require(preview.ActualWidth > 0 && preview.ActualHeight > 0 && double.IsFinite(preview.ActualHeight), $"Unmeasured preview: {example.Id}/{state}");
                 Require(((Control)preview).IsEnabled == (state != "Disabled"), $"Disabled state missing: {example.Id}");
-                string xaml = Element<TextBox>("XamlCode").Text;
+                string xaml = xamlCode.Text;
                 Require(XElement.Parse(xaml).Name.LocalName == preview.GetType().Name, "Copied markup differs from preview root");
                 Require(XamlReader.Load(xaml) is FrameworkElement, $"Copied markup cannot load: {example.Id}/{state}");
-                string csharp = Element<TextBox>("CSharpCode").Text;
+                string csharp = csharpCode.Text;
                 Require(csharp.Contains(xaml, StringComparison.Ordinal), "C# sample omits actual preview markup");
                 snippets.Add(new { example.Id, State = state, Xaml = xaml, CSharp = csharp });
                 if (state is "Busy" or "Empty" or "Error")
@@ -111,19 +115,26 @@ public partial class App
                 Mark(example.Id + "/" + state);
             }
         }
-        WriteReport(Path.Combine(Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, "lab-snippets.json"), snippets);
+        WriteReport(Path.Combine(results, "lab-snippets.json"), snippets);
         var search = Element<TextBox>("Search");
         search.Text = "industrialcolumnresizegrip";
         await WaitForCondition(() => examples.Items.Count == 1 && ((ControlLabExample)((ComboBoxItem)examples.SelectedItem).Tag).Id == "table", token);
         Require(examples.Items.Count == 1 && ((ControlLabExample)((ComboBoxItem)examples.SelectedItem).Tag).Id == "table", "Template-part search failed");
-        labScroll.ChangeView(null, double.MaxValue, null, true);
-        await Task.Delay(150, token);
+        // Give the scroll regression an explicit overflowing viewport at any desktop height or font scale.
+        labScroll.MaxHeight = 420;
+        frame.UpdateLayout();
+        await WaitForCondition(() => labScroll.ScrollableHeight > 0, token);
+        Require(Element<Button>("CopyXaml").Focus(FocusState.Programmatic), "Could not focus the code action before scrolling");
+        await Task.Delay(200, token);
+        bool scrollRequested = labScroll.ChangeView(null, labScroll.ScrollableHeight, null, true);
+        await WaitForCondition(() => labScroll.VerticalOffset > 0, token,
+            () => $"requested={scrollRequested}, height={labScroll.ActualHeight}, viewport={labScroll.ViewportHeight}, extent={labScroll.ExtentHeight}, scrollable={labScroll.ScrollableHeight}, offset={labScroll.VerticalOffset}");
         double codeOffset = labScroll.VerticalOffset;
-        Require(codeOffset > 0, "Code-tab scroll regression needs an overflowing viewport");
-        Element<TabView>("CodeTabs").SelectedIndex = 1;
+        Require(codeOffset > 0, $"Code-tab scroll regression needs an overflowing viewport: height={labScroll.ActualHeight}, extent={labScroll.ExtentHeight}, offset={codeOffset}");
+        codeTabs.SelectedIndex = 1;
         await Task.Delay(200, token);
         Require(Math.Abs(labScroll.VerticalOffset - codeOffset) < 1, "Selecting C# moved the outer page");
-        Element<TabView>("CodeTabs").SelectedIndex = 0;
+        codeTabs.SelectedIndex = 0;
         await Task.Delay(200, token);
         Require(Math.Abs(labScroll.VerticalOffset - codeOffset) < 1, "Selecting XAML moved the outer page");
         search.Text = "not-a-control";
@@ -155,11 +166,25 @@ public partial class App
         await WaitForCondition(() => auth.CurrentSession?.Role == DfuiRole.Operator && roles.IsEnabled && !Access.GetIsAuthorized(Element<Button>("ProtectedAction")), token);
         Require(!Element<Button>("ProtectedAction").IsEnabled, "Operator retains engineer permission");
         Mark("actual Demo session switching and permission result");
+        search.Text = "gauge";
+        await WaitForCondition(() => examples.Items.Count == 1 && ((ControlLabExample)((ComboBoxItem)examples.SelectedItem).Tag).Id == "gauge"
+            && states.Items.Cast<ComboBoxItem>().Any(item => (string)item.Tag == "Warning"), token);
+        states.SelectedItem = states.Items.Cast<ComboBoxItem>().Single(item => (string)item.Tag == "Warning");
+        codeTabs.SelectedIndex = 1;
+        await WaitForCondition(() => host.Content is IndustrialRadialGauge { Value: 65 }, token);
+        string selectedXaml = xamlCode.Text;
+        string selectedCSharp = csharpCode.Text;
+        var previousPreview = host.Content;
         await navigation.NavigateAsync("Overview");
         await WaitForCondition(() => !page.IsLoaded && host.Content is null, token);
         await navigation.NavigateAsync("ControlLab");
         await WaitForCondition(() => page.IsLoaded && host.Content is FrameworkElement { IsLoaded: true }, token);
-        Mark("leave releases preview; cached lab recreates independent content");
+        Require(ReferenceEquals(page, navigation.CurrentView), "Lab navigation did not reuse the cached page");
+        Require(search.Text == "gauge" && ((ControlLabExample)((ComboBoxItem)examples.SelectedItem).Tag).Id == "gauge", "Cached lab lost its example or search");
+        Require((string)((ComboBoxItem)states.SelectedItem).Tag == "Warning" && host.Content is IndustrialRadialGauge { Value: 65 }, "Cached lab reset the selected non-default state");
+        Require(codeTabs.SelectedIndex == 1 && xamlCode.Text == selectedXaml && csharpCode.Text == selectedCSharp, "Cached lab changed its code tab or snippets");
+        Require(!ReferenceEquals(previousPreview, host.Content), "Cached lab retained a released preview instance");
+        Mark("leave releases preview; cached lab retains non-default state, example, search and code tab with fresh content");
         return checks.ToArray();
     }
 }

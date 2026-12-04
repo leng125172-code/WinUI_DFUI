@@ -37,19 +37,21 @@ public partial class App : Application
     private readonly string? _navigationSoakResults = ModeResultsDirectory("--navigation-soak");
     private readonly string? _startupThemeResults = ModeResultsDirectory("--startup-theme");
     private readonly string? _packageSmokeResults = ModeResultsDirectory("--package-smoke");
+    private readonly string? _controlLabResults = ModeResultsDirectory("--control-lab");
 
     public App()
     {
         ApplicationLanguages.PrimaryLanguageOverride = Environment.GetEnvironmentVariable("DFUI_SMOKE_LANGUAGE") ?? "en-US";
         InitializeComponent();
         if (_packageSmokeResults is not null) Directory.CreateDirectory(_packageSmokeResults);
+        if (_controlLabResults is not null) Directory.CreateDirectory(_controlLabResults);
         _lifecycle = CreateHost("First");
     }
 
     private DfuiHostLifecycle CreateHost(string name)
     {
         var builder = DfuiHost.CreateApplicationBuilder(configure: options => options.AppId = "WinUI.DFUI.PackageSmoke." + name);
-        string data = Path.Combine(_packageSmokeResults ?? _startupThemeResults ?? _navigationSoakResults ?? Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, name);
+        string data = Path.Combine(_controlLabResults ?? _packageSmokeResults ?? _startupThemeResults ?? _navigationSoakResults ?? Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, name);
         builder.Services.ConfigureDfuiStorage(options => options.DataDirectory = data);
         if (_startupThemeResults is not null)
         {
@@ -59,7 +61,7 @@ public partial class App : Application
         if (Environment.GetEnvironmentVariable("DFUI_SMOKE_PLACEMENT") == "true")
             builder.Services.Configure<DfuiWindowPlacementOptions>(options => options.SaveDelay = TimeSpan.FromSeconds(30));
 #if SMOKE_CONTROLS
-        if (Environment.GetEnvironmentVariable("DFUI_SMOKE_CONTROL_LAB") == "true")
+        if (_controlLabResults is not null || Environment.GetEnvironmentVariable("DFUI_SMOKE_CONTROL_LAB") == "true")
             builder.Services.AddDfuiAuthenticator<WinUI.DFUI.Demo.DemoAuthenticator>();
         else
 #endif
@@ -89,7 +91,7 @@ public partial class App : Application
 #endif
 #if SMOKE_CONTROLS
         builder.Services.AddDfuiControls().AddDfuiControls();
-        if (Environment.GetEnvironmentVariable("DFUI_SMOKE_CONTROL_LAB") == "true")
+        if (_controlLabResults is not null || Environment.GetEnvironmentVariable("DFUI_SMOKE_CONTROL_LAB") == "true")
         {
             builder.Services.AddDfuiTask<WinUI.DFUI.Demo.DemoExportTask>("demo.export");
             builder.Services.AddDfuiPage<WinUI.DFUI.Demo.Pages.ControlLabPage>("ControlLab", ServiceLifetime.Singleton);
@@ -117,9 +119,17 @@ public partial class App : Application
 
     protected override async void OnLaunched(LaunchActivatedEventArgs args)
     {
-        string report = Path.Combine(_packageSmokeResults ?? _startupThemeResults ?? _navigationSoakResults ?? Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, "result.json");
+        string report = Path.Combine(_controlLabResults ?? _packageSmokeResults ?? _startupThemeResults ?? _navigationSoakResults ?? Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, "result.json");
         try
         {
+#if !SMOKE_CONTROLS
+            if (_controlLabResults is not null)
+            {
+                WriteReport(report, new { Result = "FAIL", Error = "--control-lab requires a SmokeControls=true build." });
+                Exit();
+                return;
+            }
+#endif
             if (_startupThemeResults is not null) { LaunchStartupThemeProbe(report); return; }
             if (_navigationSoakResults is not null) { LaunchNavigationSoak(report); return; }
 #if SMOKE_DIAGNOSTICS
@@ -131,7 +141,7 @@ public partial class App : Application
                 return;
             }
 #if SMOKE_CONTROLS
-            if (Environment.GetEnvironmentVariable("DFUI_SMOKE_CONTROL_LAB") == "true") { LaunchControlLab(report); return; }
+            if (_controlLabResults is not null || Environment.GetEnvironmentVariable("DFUI_SMOKE_CONTROL_LAB") == "true") { LaunchControlLab(report); return; }
             if (Environment.GetEnvironmentVariable("DFUI_SMOKE_A1_DIALOGS") == "true") { LaunchA1Dialogs(report); return; }
             if (Environment.GetEnvironmentVariable("DFUI_SMOKE_WORKSPACE") == "true") { LaunchWorkspace(report); return; }
             if (Environment.GetEnvironmentVariable("DFUI_SMOKE_STEPS") == "true") { LaunchSteps(report); return; }

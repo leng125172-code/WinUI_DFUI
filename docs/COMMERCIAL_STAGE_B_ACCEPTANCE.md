@@ -1,6 +1,6 @@
 # 阶段 B 与 2.0.0 GA 验收进度
 
-状态：**进行中**。B1 模板、控件实验室与长稳全部交付；B2 启动主题候选已通过本地回归；PublicAPI 已迁入 Shipped、版本与模板默认值已改为2.0.0，最终正式包构建、双架构/桌面门禁与 main 合并尚未完成。本记录不代表正式版已发布。
+状态：**进行中**。B1 已交付；B2 启动主题、Shipped API、2.0.0 正式包与双架构 CI 已通过同源候选验收。最终普通 Demo 回归发现实验室缓存返回重置非默认状态的问题，修复与补充回归正在验收；系统桌面矩阵、用户入口和 main 合并仍未完成。本记录不代表正式版已发布。
 
 ## B1 已完成
 
@@ -20,9 +20,19 @@
 - 本地候选Core包SHA256：`7ff30ddafe39b654768985d9b62c2eaf63b6c2c1e7933a84db006b8f6192c44e`。这是独立验收源的preview.82候选，尚非2.0.0正式包。
 - 已复核证据：任务工作目录 `work/commercial-b2/evidence-verified-startup-dev5.zip`，SHA256 `5d7d56b561dad67b1ef7ea3bf9bf58c15f44d99fa430c1cb4a74bf6278577298`。最初测试窗口漏设主题背景的问题已在最终消费者修正；最终截图与证据采用修正后的窗口。
 
+## B2 正式包候选：68c62c8 / CI #268
+
+- [CI #268](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/47239515894) 的 x64 与原生 ARM64 均为 success，各544/544、0失败/0跳过；构建和打包使用 warnaserror，日志无编译、分析器或打包警告。
+- 7个nupkg、5个snupkg全部为2.0.0，仓库提交为 `68c62c8260961e0686ff0a89be6b02e900829e53`；`package-verification.json` 的 RepositoryCommitVerified / ApiPromotionVerified 均为true，生成包内SHA256清单。代码许可保持AGPL-3.0-only，Noto字体保持OFL。
+- 四组PublicAPI已无遗漏迁入Shipped；Unshipped仅保留nullable声明。五份生产PDB关联及123份源码校验、435个提交输入、14个ARM64 PE/哈希、两架构各4种独立模板工程均复核通过。解压证据逐条与原始Actions ZIP字节一致。
+- 两架构通知基准各10,240条、有界96条且payload保留0；SQLite各12轮、49,440条遥测/192条审计、drop0、WAL回落0。预热后最大托管增长x64为18,440字节/ARM64为16,320字节，句柄增长分别为0/1。此为有限迭代长稳基准，不宣称已连续运行168小时。
+- CI证据包 `work/commercial-ga/evidence-verified-ci268.zip`，SHA256 `35fdb595538578f24b9af3bb0bf21eabdd79e043a88df79a63e39c2266cf8656`（位于任务工作目录）。最终核验脚本已实际输出PASS。
+- 本地正式包构建544/544及真实包消费者分别留档：GA4证据SHA256 `d92f7c43378bd6967f1e20915d0d15a95cf4249f6e21e24a599b3bafcc2a72fe`；GA7消费者证据SHA256 `a71b38b859896b87c41756446e860fc4dc95040bd467466f10f357a1a562d7ce`。本地复制源码不带.git，不以本地包证明repository commit；最终该项以CI包为准。
+- 同CI包已在Win11独立缓存还原并通过完整控件消费者检查。普通Demo通过公开账号登录、深色与协议青实时切换；仪表预警65MPa离开实验室再返回时重置为35MPa，被实际往返断言识别。因此最终桌面门禁尚未通过，未更新用户桌面入口。
+
 ## 未完成门禁
 
-1. 将新接口及其回归纳入最终同源x64/原生ARM64 CI（最低测试数至少544），再关闭B2.1。
-2. 复核已转正的四组PublicAPI与2.0.0正式包，保持现有代码AGPL-3.0-only和字体OFL许可；包校验脚本须核对七个nupkg/五个snupkg、版本/仓库提交并生成SHA256清单。
-3. 最终2.0.0真实NuGet/模板/长稳与Win11交互桌面汇总验收，输出七个nupkg、五个snupkg及SHA256清单。
+1. 完成实验室缓存返回状态修复的真实NuGet回归与普通Demo往返验收，并让最终代码再次通过x64/原生ARM64 CI。
+2. 完成最终Win11浅/深/主题色/高对比度/DPI、双人复核、诊断导出、HMI及实验室桌面汇总验收；恢复系统设置。
+3. 复核最终包的缓存、运行DLL和消费者源码证据；更新并验证用户启动入口，输出七个nupkg、五个snupkg及SHA256清单。
 4. 合入main、核验相同源码门禁与干净工作区，再逐条确认目标书五项停止条件。
