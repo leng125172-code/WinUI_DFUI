@@ -506,4 +506,6 @@
   <data name="TableWidth" xml:space="preserve"><value>设备列宽（DIP）</value></data>
   <data name="TableHint" xml:space="preserve"><value>点击列头排序，拖动分隔线调整列宽。完整数据与查询逻辑见 C#。</value></data>
   <data name="TableCount" xml:space="preserve"><value>查询结果：{0} / {1} 行</value></data>
+  <data name="ToggleOn" xml:space="preserve"><value>开</value></data>
+  <data name="ToggleOff" xml:space="preserve"><value>关</value></data>
 </root>

@@ -17,6 +17,8 @@ public sealed partial class GallerySamplePage
         TableFilter.Header = _session.Get("TableFilter"); TableFilter.PlaceholderText = "LINE / ASSEMBLY / READY";
         TableFilter.Text = _tableOptions.Filter; TableSorting.Header = _session.Get("TableSorting"); TableSorting.IsOn = _tableOptions.CanSort;
         TableResizing.Header = _session.Get("TableResizing"); TableResizing.IsOn = _tableOptions.CanResize;
+        TableSorting.OnContent = TableResizing.OnContent = _session.Get("ToggleOn");
+        TableSorting.OffContent = TableResizing.OffContent = _session.Get("ToggleOff");
         TableWidthLabel.Text = _session.Get("TableWidth"); TableWidth.Value = _tableOptions.IdWidth;
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(TableWidth, _session.Get("TableWidth"));
         TableHint.Text = _session.Get("TableHint"); UpdateTableCount();

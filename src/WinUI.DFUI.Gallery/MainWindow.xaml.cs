@@ -3,6 +3,7 @@ using Microsoft.UI.System;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using WinUI.DFUI.Gallery.Models;
 using WinUI.DFUI.Hosting;
@@ -44,6 +45,8 @@ public sealed partial class MainWindow : Window
             AccentButtons.Children.Add(button);
         }
         Search.Loaded += OnSearchLoaded; Search.Unloaded += OnSearchUnloaded;
+        Search.GotFocus += OnSearchLoaded;
+        Search.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler(OnSearchPointerPressed), true);
         Root.Loaded += OnSearchLoaded;
         _headerReady = true; Localize(); Closed += OnClosed;
     }
@@ -124,7 +127,10 @@ public sealed partial class MainWindow : Window
         if (input is not null) input.TextChanged += OnSearchInput;
     }
     private void OnSearchUnloaded(object sender, RoutedEventArgs args)
-    { if (_searchInput is not null) _searchInput.TextChanged -= OnSearchInput; _searchInput = null; }
+    {
+        if (_searchInput is not null) _searchInput.TextChanged -= OnSearchInput;
+        _searchInput = null;
+    }
     private static TextBox? FindSearchInput(DependencyObject element)
     {
         if (element is TextBox input) return input;
@@ -133,19 +139,27 @@ public sealed partial class MainWindow : Window
         return null;
     }
     private void OnSearchInput(object sender, TextChangedEventArgs args)
-    { if (_searchInput is not null && Search.Text != _searchInput.Text) Search.Text = _searchInput.Text; QueueSearchResults(); }
+        => QueueSearchResults();
     private void OnSearch(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) => QueueSearchResults();
+    private void OnSearchPointerPressed(object sender, PointerRoutedEventArgs args) => QueueSearchResults();
     private void QueueSearchResults()
     {
         if (_closed || _searchUpdateQueued) return;
         _searchUpdateQueued = true;
         Root.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
         {
-            _searchUpdateQueued = false;
-            if (_closed) return;
-            AttachSearchInput();
-            Search.ItemsSource = GalleryCatalog.Search(_searchInput?.Text ?? Search.Text, null, GallerySession.SearchText)
-                .Take(12).Select(e => new GalleryTile(e, _session)).ToArray();
+            try
+            {
+                if (_closed) return;
+                AttachSearchInput();
+                string query = _searchInput?.Text ?? Search.Text;
+                if (Search.Text != query) Search.Text = query;
+                var results = GalleryCatalog.Search(query, null, GallerySession.SearchText)
+                    .Take(12).Select(e => new GalleryTile(e, _session)).ToArray();
+                Search.ItemsSource = results;
+                if (results.Length == 0) Search.IsSuggestionListOpen = false;
+            }
+            finally { _searchUpdateQueued = false; }
         });
     }
     private void OnSuggestion(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args)
@@ -181,6 +195,8 @@ public sealed partial class MainWindow : Window
         _session.LanguageChanged -= OnLanguageChanged; _session.Navigation = null;
         _navigation.Navigated -= OnNavigated; _navigation.Dispose(); Closed -= OnClosed;
         Search.Loaded -= OnSearchLoaded; Search.Unloaded -= OnSearchUnloaded; OnSearchUnloaded(Search, new());
+        Search.GotFocus -= OnSearchLoaded;
+        Search.RemoveHandler(UIElement.PointerPressedEvent, new PointerEventHandler(OnSearchPointerPressed));
         Root.Loaded -= OnSearchLoaded;
     }
 }

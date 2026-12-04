@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "语言上下文修复与表格原生拖拽已通过545项宿主、31项模型和真实包桌面复验；跟踪双架构CI，继续阶段1其余双语/属性/服务取消/搜索边界及系统主题DPI验收，再依次精简Demo与增强双模板。",
+  "nextStep": "前批x64与原生ARM64 CI全绿；搜索恢复与双语开关通过545项宿主、33项模型和真实包桌面复验。跟踪本批CI，继续阶段1分类导航搜索联动、实时属性/服务组合及系统主题DPI验收，再依次精简Demo与增强双模板。",
   "repositoryVisibility": "public"
 }

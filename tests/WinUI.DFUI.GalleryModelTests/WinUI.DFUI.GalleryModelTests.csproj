@@ -17,7 +17,9 @@
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Strings/zh-CN/Resources.resw" LogicalName="Gallery.zh-CN.resw" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Controls/Controls/*.cs" LogicalName="Gallery.Source.%(Filename).cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Controls/Themes/*.xaml" LogicalName="Gallery.Theme.%(Filename).xaml" />
-    <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/**/*.xaml" LogicalName="Gallery.Xaml.%(Filename).xaml" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/**/*.xaml"
+                      Exclude="../../src/WinUI.DFUI.Gallery/obj/**;../../src/WinUI.DFUI.Gallery/bin/**"
+                      LogicalName="Gallery.Xaml.%(Filename).xaml" />
     <PackageReference Include="MSTest.TestFramework" />
     <PackageReference Include="MSTest.TestAdapter" />
   </ItemGroup>

@@ -138,7 +138,7 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
             "metric" => "<c:IndustrialMetricCard Title=\"LINE-A\" Value=\"35\" Unit=\"MPa\"/>",
             "status" => "<c:IndustrialStatusBadge Label=\"LINE-A\" Status=\"Ready\"/>",
             "heading" => "<c:IndustrialSectionHeader Title=\"DFUI\" Code=\"SECTION / 01\"/>",
-            "inputs" => "<StackPanel Spacing=\"12\"><TextBox Text=\"LINE-A\"/><NumberBox Value=\"35\"/><ToggleSwitch/><CheckBox Content=\"LINE-A\"/><ComboBox SelectedIndex=\"0\"><x:String>LINE-A</x:String><x:String>LINE-B</x:String></ComboBox></StackPanel>",
+            "inputs" => GalleryNativeInputCode.Xaml(_session.Get("ToggleOn"), _session.Get("ToggleOff")),
             "tabs" => "<TabView IsAddTabButtonVisible=\"False\"><TabViewItem Header=\"LINE-A\" IsClosable=\"False\"><TextBox Text=\"LINE-A\"/></TabViewItem><TabViewItem Header=\"LINE-B\" IsClosable=\"False\"><TextBox Text=\"LINE-B\"/></TabViewItem></TabView>",
             "feedback" => "<StackPanel Spacing=\"12\"><ProgressBar Value=\"65\"/><InfoBar IsOpen=\"True\" Title=\"DFUI\" Severity=\"Informational\"/></StackPanel>",
             "access" => "<Button x:Name=\"Protected\" Content=\"Parameters.Write\"/>",
