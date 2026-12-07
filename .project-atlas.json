@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "Gallery参数双语、完整复制代码、原生预设与首页图标已验证；Win11宿主554项、模型64项、真实包复制代码消费者14项通过，八类浅深/夜空高对比度截图已留档且OS已恢复。跟踪本批双架构CI，完成第二档实际DPI、小键盘与阶段1综合验收，再依次精简Demo和实测双模板；工业平台路线与通讯仅预留。",
+  "nextStep": "Gallery参数/外观矩阵批次f211ed8双架构CI全绿，Win11宿主554项、模型64项、复制代码消费者14项通过；八类浅深/夜空与实际125%缩放、触屏小键盘续验完成，OS已恢复。桌面入口更新至f211ed8并保留旧版。完成阶段1最终综合验收，再依次精简Demo与实测双模板；工业平台路线与通讯仅预留。",
   "repositoryVisibility": "public"
 }

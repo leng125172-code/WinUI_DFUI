@@ -313,9 +313,19 @@ Passed: 11; Failed: 0; Skipped: 0
 
 本机证据 `work/gallery-and-templates/system-matrix/evidence-verified-system-matrix.zip`，SHA256 `6967470d06c805d83d0c51b78269e149bfac0ad036a300885b525cd4c9d597d4`，验证器返回 `PASS_BOUNDED_BATCH`。实际第二档 DPI、触屏小键盘及阶段 1 最终综合验收仍待完成；阶段 2–4 未开始。只读复核和快照不能替代剩余桌面验证，本机 QA 数据不上传公共仓库。
 
+### 第十七批续验：实际 125% 缩放、小键盘与入口交付
+
+- 代码提交 `f211ed8` 的 [CI 47774430136](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/47774430136) **x64 与原生 ARM64 全绿**；下载原生 ARM64 回执核对宿主 **554/554**，包含真实包 Gallery 发布和现有运行探针。本批未借用前一提交的 CI，也未把尚未实现的 workbench 模板算作已通过。
+- 保持同一 Gallery 进程，从 Windows“100%（推荐）”实际切换到 125%，逐一打开八类代表页并截图。应用自身诊断 ZIP 记录 `rasterizationScale=1.25`、`highContrast=false`，11 项 / 3,608 字节 / 0 警告，manifest 逐项核验。代码区仍有高亮，中文复制内容与 100% 时逐字一致。桌面驱动的 `scale_factor` 在切换后仍返回 1，因此没有用它冒充实际应用 DPI。
+- 随后恢复 Windows“100%（推荐）”，设置值与 `DpiValue=0` 已读回；Gallery 回到原位置和尺寸 `(111,0,1266,841)`，设置窗口恢复原主页。参数列表可内部滚动；代码长行有横向滚动，实际前后截图显示了构造签名末尾，不要求所有长行一次铺在屏幕内。
+- 触屏小键盘实际点按输入 **42.5**，确认后显示已确认且阻止同稿重复确认；改成 **11** 再取消会恢复 **42.5**。输入 **101** 出现 0–100 范围错误并禁用确认，取消仍恢复已提交值。以上属于真实控件交互，不以模型测试或代码文本替代。
+- 通过文件复制把桌面 `WinUI DFUI Gallery.lnk` 更新到 `C:\Users\user\Apps\WinUI-DFUI-Gallery\f211ed8`：**388 个文件 SHA256 全部匹配**，从快捷方式实际启动并核对进程路径和首页。旧版本目录、旧启动器/快捷方式备份均保留，原 Demo 入口不变。中间因正常关闭尚未完成而停止部署、以及 PowerShell 空备份路径转换使文件替换失败，均保留原入口并重新核对后完成；未修改脚本执行策略。
+
+续验证据 `work/gallery-and-templates/system-matrix/evidence-verified-dpi-numpad.zip`，SHA256 `d3a1df2da737b89eeb03800a713a671b58b6492cca93f1face42fb29a972ba8a`，验证器返回 `PASS_BOUNDED_SUPPLEMENT`。源输入核验记录将 452 份编译/测试/工具输入与 `f211ed8` 对齐；前一证据包保持不变。Stage 1 的登录/复核等最终组合路径及验收脚本实际执行范围仍须整理验证，阶段 2–4 尚未开始。
+
 ## 接续工作
 
-1. 跟踪参数/系统矩阵批次双架构 CI；完成第二档实际 DPI、小键盘与原 Gallery 最终综合验收，最终发布前转正前批兼容 API 增量。
+1. 完成原 Gallery 最终综合体验验收；本批系统缩放和小键盘已经通过，不重复实现现有控件。最终发布前转正前批兼容 API 增量。
 2. 用实际 UI 逐项验证八大分类、状态与角色、属性/代码联动、资源释放、浅深/高对比度/多 DPI，完善 `Verify-Gallery.ps1`、真实 NuGet 和双架构 CI。
 3. 阶段 1 验收完成后，依次迁出旧 Gallery 页面、精简 Demo、完善 `dfui-app` 与新增 `dfui-workbench`，不提前把尚未提供的模板显示为可安装。
 4. 最终 Windows 桌面、全矩阵模板、双架构 CI 和 main 合并通过前，不宣布满足全部停止条件。
