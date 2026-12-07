@@ -94,6 +94,7 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
         LocalizeServiceOptions();
         LocalizeTableOptions();
         LocalizeActivityOptions();
+        LocalizeSecurityOptions();
         UpdateServiceAvailability();
         _syncing = false;
     }
@@ -140,6 +141,7 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
     }
     private void CreateSupplement()
     {
+        if (_entry.Id == "access") { CreateAccessPreview(); return; }
         string body = _entry.Id switch
         {
             "metric" => "<c:IndustrialMetricCard Title=\"LINE-A\" Value=\"35\" Unit=\"MPa\"/>",
@@ -148,18 +150,15 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
             "inputs" => GalleryNativeInputCode.Xaml(_session.Get("ToggleOn"), _session.Get("ToggleOff")),
             "tabs" => "<TabView IsAddTabButtonVisible=\"False\"><TabViewItem Header=\"LINE-A\" IsClosable=\"False\"><TextBox Text=\"LINE-A\"/></TabViewItem><TabViewItem Header=\"LINE-B\" IsClosable=\"False\"><TextBox Text=\"LINE-B\"/></TabViewItem></TabView>",
             "feedback" => "<StackPanel Spacing=\"12\"><ProgressBar Value=\"65\"/><InfoBar IsOpen=\"True\" Title=\"DFUI\" Severity=\"Informational\"/></StackPanel>",
-            "access" => "<Button x:Name=\"Protected\" Content=\"Parameters.Write\"/>",
             _ => "<TextBlock x:Name=\"Guide\" TextWrapping=\"Wrap\"/>"
         };
         _xaml = "<Grid xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" xmlns:c=\"using:WinUI.DFUI.Controls\">\n" + body + "\n</Grid>";
         var root = (Grid)XamlReader.Load(_xaml); PreviewHost.Content = root;
-        if (root.FindName("Protected") is Button protectedButton)
-        { Access.SetRequiredRole(protectedButton, DfuiRole.Engineer); Access.SetRequiredPermission(protectedButton, "Parameters.Write"); }
         if (root.FindName("Guide") is TextBlock guide) guide.Text = _session.Get(_entry.Id == "getting-started" ? "GettingStartedGuide" : "ServiceGuide");
         _csharp = _entry.Id switch
         {
             "dialogs" => GalleryWindowCode.Context + "var result = await window.ShowAsync(new DfuiDialogRequest { Title = \"DFUI\" });",
-            "reauth" => GalleryWindowCode.Context + "var result = await services.GetRequiredService<IDfuiReAuthService>().VerifyAsync(window.WindowId,\n    new() { Title = \"DFUI\", Action = \"Gallery.Review\", Target = \"Gallery\", RequiredRole = DfuiRole.Engineer });",
+            "reauth" => GallerySecurityCode.ReviewCSharp(_session.Get(_entry.TitleKey), _session.Get("ReviewHint")),
             "configuration" => "var store = services.GetRequiredService<IDfuiConfigStore>();\nvar snapshot = store.Snapshot;\n// Use UpdateAsync to persist changes.",
             "getting-started" => "dotnet new install WinUI.DFUI.Templates::2.0.0\ndotnet new dfui-app -n MyApp --with-sqlite --with-hmi\n// dfui-workbench is being added in stage 3; not yet available.",
             _ => "using Microsoft.UI.Xaml.Markup;\nusing WinUI.DFUI.Controls;\n\nvar sample = (Microsoft.UI.Xaml.FrameworkElement)XamlReader.Load(\n    \"\"\"\n" + _xaml + "\n\"\"\");"
@@ -186,7 +185,7 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
         } }
     private async void OnRole(object sender, SelectionChangedEventArgs args)
     {
-        if (_syncing || Role.SelectedIndex < 0) return;
+        if (_syncing || _busy || Role.SelectedIndex < 0) return;
         var auth = _auth;
         try
         {
@@ -245,10 +244,14 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
                     Outcome.Text = _session.Get("Notification" + result.Status);
                 }
             }
-            else if (entry.Id == "reauth" && window is not null)
+            else if (entry.Id == "reauth")
             {
-                var result = await _services.GetRequiredService<IDfuiReAuthService>().VerifyAsync(window.WindowId, new() { Title = _session.Get(entry.TitleKey), Message = _session.Get("ReviewHint"), Action = "Gallery.Review", Target = "Gallery", RequiredRole = DfuiRole.Engineer }, token);
-                if (operation.CanPublish && IsLoaded) Outcome.Text = $"{result.Status} / {result.Operator?.Account} / {result.Reviewer?.Account}";
+                if (window is null) Outcome.Text = _session.Get("ReviewUnavailable");
+                else
+                {
+                    var result = await _services.GetRequiredService<IDfuiReAuthService>().VerifyAsync(window.WindowId, new() { Title = _session.Get(entry.TitleKey), Message = _session.Get("ReviewHint"), Action = "Gallery.Review", Target = "Gallery", RequiredRole = DfuiRole.Engineer }, token);
+                    if (operation.CanPublish && IsLoaded) Outcome.Text = GallerySecurityCode.ReviewResult(_session.Get, result.Status.ToString(), result.Operator?.Account, result.Reviewer?.Account);
+                }
             }
             else if (entry.Id == "diagnostics" && window is not null)
             {

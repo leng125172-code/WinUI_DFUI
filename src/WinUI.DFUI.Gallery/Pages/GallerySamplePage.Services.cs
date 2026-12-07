@@ -85,6 +85,7 @@ public sealed partial class GallerySamplePage
         bool service = GalleryServiceActions.For(_entry.Id).Count > 0;
         bool valid = !service || ServiceInputValid;
         ServiceAction.IsEnabled = ServiceValue.IsEnabled = !_busy;
+        Role.IsEnabled = AccessRequiredRole.IsEnabled = AccessPermission.IsEnabled = AccessMode.IsEnabled = !_busy;
         Run.IsEnabled = !_busy && _state != "Disabled" && valid;
         CancelRun.Visibility = _busy ? Visibility.Visible : Visibility.Collapsed;
         CancelRun.IsEnabled = _busy;

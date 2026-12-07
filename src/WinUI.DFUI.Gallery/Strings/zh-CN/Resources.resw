@@ -521,4 +521,22 @@
   <data name="NotificationWindowUnavailable" xml:space="preserve"><value>通知窗口不可用</value></data>
   <data name="NotificationQueueFull" xml:space="preserve"><value>通知队列已满</value></data>
   <data name="NotificationStopped" xml:space="preserve"><value>通知宿主已停止</value></data>
+  <data name="AccessRequiredRole" xml:space="preserve"><value>所需角色</value></data>
+  <data name="AccessMode" xml:space="preserve"><value>权限不足时</value></data>
+  <data name="AccessDisable" xml:space="preserve"><value>禁用操作</value></data>
+  <data name="AccessCollapse" xml:space="preserve"><value>隐藏操作</value></data>
+  <data name="AccessPermission" xml:space="preserve"><value>同时要求 Parameters.Write</value></data>
+  <data name="AccessAction" xml:space="preserve"><value>受保护操作</value></data>
+  <data name="AccessGranted" xml:space="preserve"><value>权限检查通过，可以执行示例操作。</value></data>
+  <data name="ReviewApproved" xml:space="preserve"><value>复核已批准</value></data>
+  <data name="ReviewDenied" xml:space="preserve"><value>复核被拒绝</value></data>
+  <data name="ReviewDismissed" xml:space="preserve"><value>复核已取消</value></data>
+  <data name="ReviewQueueFull" xml:space="preserve"><value>复核队列已满</value></data>
+  <data name="ReviewWindowClosed" xml:space="preserve"><value>复核窗口已关闭</value></data>
+  <data name="ReviewSessionChanged" xml:space="preserve"><value>操作员会话已变化</value></data>
+  <data name="ReviewUnavailable" xml:space="preserve"><value>无法复核，请选择已登录的体验角色并使用已附加的窗口。</value></data>
+  <data name="ReviewAuditFailed" xml:space="preserve"><value>复核审计未完成</value></data>
+  <data name="ReviewLockedOut" xml:space="preserve"><value>复核验证暂时锁定</value></data>
+  <data name="ReviewOperator" xml:space="preserve"><value>操作员：{0}</value></data>
+  <data name="ReviewReviewer" xml:space="preserve"><value>复核员：{0}</value></data>
 </root>

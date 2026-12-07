@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -22,8 +21,15 @@ public enum DfuiUnauthorizedMode
 /// </summary>
 public static class Access
 {
-    private static readonly ConditionalWeakTable<FrameworkElement, Scope> Roots = new();
-    private static readonly ConditionalWeakTable<FrameworkElement, ElementState> Elements = new();
+    // Native XAML can project one element through different managed wrappers.
+    // Keep state on the native dependency object rather than a wrapper identity.
+    private static readonly DependencyProperty ScopeProperty = DependencyProperty.RegisterAttached(
+        "DfuiAccessScope", typeof(object), typeof(Access), new PropertyMetadata(null));
+    private static readonly DependencyProperty StateProperty = DependencyProperty.RegisterAttached(
+        "DfuiAccessState", typeof(object), typeof(Access), new PropertyMetadata(null));
+
+    private static Scope? GetScope(DependencyObject element) => element.GetValue(ScopeProperty) as Scope;
+    private static ElementState? GetState(DependencyObject element) => element.GetValue(StateProperty) as ElementState;
 
     public static readonly DependencyProperty RequiredRoleProperty = DependencyProperty.RegisterAttached(
         "RequiredRole",
@@ -60,23 +66,23 @@ public static class Access
     // A window contribution calls this before activation, including for secondary windows.
     internal static void Attach(FrameworkElement root, IDfuiAuthService auth, IDfuiAuthorizationService authorization)
     {
-        if (Roots.TryGetValue(root, out _))
+        if (GetScope(root) is not null)
             throw new InvalidOperationException("The access root already belongs to a DFUI host.");
-        Roots.Add(root, new Scope(root, auth, authorization));
+        root.SetValue(ScopeProperty, new Scope(root, auth, authorization));
         RefreshTree(root);
     }
 
     internal static void Detach(FrameworkElement root)
     {
-        if (!Roots.TryGetValue(root, out var scope))
+        if (GetScope(root) is not { } scope)
             return;
-        Roots.Remove(root);
+        root.ClearValue(ScopeProperty);
         scope.Dispose();
     }
 
     private static void RefreshTree(DependencyObject current)
     {
-        if (current is FrameworkElement element && Elements.TryGetValue(element, out var state))
+        if (current is FrameworkElement element && GetState(element) is { } state)
             UpdateScope(element, state);
         for (int index = 0; index < VisualTreeHelper.GetChildrenCount(current); index++)
             RefreshTree(VisualTreeHelper.GetChild(current, index));
@@ -87,10 +93,11 @@ public static class Access
         if (d is not FrameworkElement element)
             return;
 
-        if (!Elements.TryGetValue(element, out var state))
+        var state = GetState(element);
+        if (state is null)
         {
             state = new ElementState();
-            Elements.Add(element, state);
+            element.SetValue(StateProperty, state);
             element.Loaded += OnLoaded;
             element.Unloaded += OnUnloaded;
         }
@@ -100,14 +107,14 @@ public static class Access
     private static void OnLoaded(object sender, RoutedEventArgs args)
     {
         var element = (FrameworkElement)sender;
-        if (Elements.TryGetValue(element, out var state))
+        if (GetState(element) is { } state)
             UpdateScope(element, state, presenting: true);
     }
 
     private static void OnUnloaded(object sender, RoutedEventArgs args)
     {
         var element = (FrameworkElement)sender;
-        if (!Elements.TryGetValue(element, out var state))
+        if (GetState(element) is not { } state)
             return;
         ReconcileAfterUnload(element, state);
         // A move between XAML roots can deliver an old Unloaded event after the
@@ -122,7 +129,7 @@ public static class Access
             UpdateScope(element, state, presenting: true);
             return;
         }
-        state.Scope?.Members.Remove(element);
+        state.Scope?.Members.Remove(state);
         state.Scope = null;
         state.Apply(element, canPresent: false);
     }
@@ -130,15 +137,14 @@ public static class Access
     private static void UpdateScope(FrameworkElement element, ElementState state, bool presenting = false)
     {
         var scope = HasRequirement(element)
-            ? FindScope(element) ?? (element.XamlRoot?.Content is FrameworkElement root
-                && Roots.TryGetValue(root, out var rootScope) ? rootScope : null)
+            ? FindScope(element) ?? (element.XamlRoot?.Content is FrameworkElement root ? GetScope(root) : null)
             : null;
         if (!ReferenceEquals(scope, state.Scope))
         {
-            state.Scope?.Members.Remove(element);
+            state.Scope?.Members.Remove(state);
             state.Scope = scope;
-            scope?.Members.Add(element);
         }
+        if (scope is not null) scope.Members[state] = element;
         state.Apply(element, presenting || scope is not null || element.IsLoaded);
     }
 
@@ -146,7 +152,7 @@ public static class Access
     {
         for (DependencyObject? ancestor = element; ancestor is not null; ancestor = VisualTreeHelper.GetParent(ancestor))
         {
-            if (ancestor is FrameworkElement root && Roots.TryGetValue(root, out var scope))
+            if (ancestor is FrameworkElement root && GetScope(root) is { } scope)
                 return scope;
         }
         return null;
@@ -284,7 +290,7 @@ public static class Access
         }
 
         public IDfuiAuthorizationService Authorization { get; }
-        public HashSet<FrameworkElement> Members { get; } = new(ReferenceEqualityComparer.Instance);
+        public Dictionary<ElementState, FrameworkElement> Members { get; } = new(ReferenceEqualityComparer.Instance);
 
         private void OnSessionChanged(object? sender, DfuiUserSession? session) => Refresh();
 
@@ -299,9 +305,9 @@ public static class Access
             }
             if (_disposed)
                 return;
-            foreach (var element in Members.ToArray())
+            foreach (var (state, element) in Members.ToArray())
             {
-                if (Elements.TryGetValue(element, out var state) && ReferenceEquals(state.Scope, this))
+                if (ReferenceEquals(state.Scope, this))
                     state.Apply(element);
             }
         }
@@ -311,9 +317,9 @@ public static class Access
             _disposed = true;
             _auth.SessionChanged -= OnSessionChanged;
             _auth.LockStateChanged -= OnLockStateChanged;
-            foreach (var element in Members.ToArray())
+            foreach (var (state, element) in Members.ToArray())
             {
-                if (Elements.TryGetValue(element, out var state) && ReferenceEquals(state.Scope, this))
+                if (ReferenceEquals(state.Scope, this))
                 {
                     state.Scope = null;
                     state.Apply(element, canPresent: element.IsLoaded);

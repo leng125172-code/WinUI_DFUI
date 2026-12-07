@@ -1303,6 +1303,7 @@ public partial class App : Application
         await other.CloseAsync();
         root.Children.Remove(action);
         root.Children.Remove(secret);
+        await VerifyDynamicAccess(root, auth, token);
         return outOfOrderUnload;
 
         Binding FromBusiness(string path) => new() { Source = business, Path = new PropertyPath(path) };

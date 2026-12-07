@@ -521,4 +521,22 @@
   <data name="NotificationWindowUnavailable" xml:space="preserve"><value>Notification window unavailable</value></data>
   <data name="NotificationQueueFull" xml:space="preserve"><value>Notification queue full</value></data>
   <data name="NotificationStopped" xml:space="preserve"><value>Notification host stopped</value></data>
+  <data name="AccessRequiredRole" xml:space="preserve"><value>Required role</value></data>
+  <data name="AccessMode" xml:space="preserve"><value>When access is denied</value></data>
+  <data name="AccessDisable" xml:space="preserve"><value>Disable action</value></data>
+  <data name="AccessCollapse" xml:space="preserve"><value>Hide action</value></data>
+  <data name="AccessPermission" xml:space="preserve"><value>Also require Parameters.Write</value></data>
+  <data name="AccessAction" xml:space="preserve"><value>Protected action</value></data>
+  <data name="AccessGranted" xml:space="preserve"><value>Authorization checked; the sample action is available.</value></data>
+  <data name="ReviewApproved" xml:space="preserve"><value>Review approved</value></data>
+  <data name="ReviewDenied" xml:space="preserve"><value>Review denied</value></data>
+  <data name="ReviewDismissed" xml:space="preserve"><value>Review cancelled</value></data>
+  <data name="ReviewQueueFull" xml:space="preserve"><value>Review queue is full</value></data>
+  <data name="ReviewWindowClosed" xml:space="preserve"><value>Review window closed</value></data>
+  <data name="ReviewSessionChanged" xml:space="preserve"><value>Operator session changed</value></data>
+  <data name="ReviewUnavailable" xml:space="preserve"><value>Review is unavailable; select a signed-in sample role and use an attached window.</value></data>
+  <data name="ReviewAuditFailed" xml:space="preserve"><value>Review audit did not complete</value></data>
+  <data name="ReviewLockedOut" xml:space="preserve"><value>Reviewer verification is temporarily locked</value></data>
+  <data name="ReviewOperator" xml:space="preserve"><value>Operator: {0}</value></data>
+  <data name="ReviewReviewer" xml:space="preserve"><value>Reviewer: {0}</value></data>
 </root>
