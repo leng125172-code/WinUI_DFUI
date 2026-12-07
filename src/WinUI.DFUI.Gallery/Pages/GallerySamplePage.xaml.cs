@@ -93,6 +93,7 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
         CSharpTab.Content = _entry.Id == "getting-started" ? "CLI" : "C#";
         LocalizeServiceOptions();
         LocalizeTableOptions();
+        LocalizeActivityOptions();
         UpdateServiceAvailability();
         _syncing = false;
     }
@@ -124,7 +125,7 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
             else CreateSupplement();
             if (_entry.Id == "getting-started") CreateCommandGenerator();
             if (selection.IsCancellationRequested || !ReferenceEquals(_selection, selection)) return;
-            UpdateServiceCode();
+            ApplyActivityOptions(); UpdateServiceCode();
             PreviewHost.IsEnabled = _state != "Disabled";
             if (_preview?.View is IndustrialRadialGauge gauge && _state is "Warning" or "Fault" or "NoValue")
             { _syncing = true; Value.Value = double.IsFinite(gauge.Value) ? gauge.Value : 0; _syncing = false; }
@@ -229,9 +230,21 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
             }
             else if (entry.Id == "navigation" && _session.Navigation is { } nav) await nav.NavigateAsync("home");
             else if (entry.Id == "tasks")
-            { _services.GetRequiredService<IDfuiTaskService>().Enqueue("gallery.task"); Outcome.Text = _session.Get("Confirmed"); }
-            else if (entry.Id == "notifications" && DfuiNotifications.FindWindowContext(this) is { } context)
-                Outcome.Text = _services.GetRequiredService<IDfuiNotificationService>().Show(new() { Title = _session.Get(entry.TitleKey), Message = _session.Get(entry.DescriptionKey) }, context.WindowId).Status.ToString();
+            {
+                var execution = _services.GetRequiredService<IDfuiTaskService>().Enqueue("gallery.task");
+                Outcome.Text = string.Format(CultureInfo.CurrentCulture, _session.Get("TaskSubmitted"), execution.ExecutionId);
+            }
+            else if (entry.Id == "notifications")
+            {
+                var context = DfuiNotifications.FindWindowContext(this);
+                if (context is null) Outcome.Text = _session.Get("NotificationWindowUnavailable");
+                else
+                {
+                    var result = _services.GetRequiredService<IDfuiNotificationService>().Show(new()
+                        { Title = _session.Get(entry.TitleKey), Message = _session.Get(entry.DescriptionKey), Duration = null }, context.WindowId);
+                    Outcome.Text = _session.Get("Notification" + result.Status);
+                }
+            }
             else if (entry.Id == "reauth" && window is not null)
             {
                 var result = await _services.GetRequiredService<IDfuiReAuthService>().VerifyAsync(window.WindowId, new() { Title = _session.Get(entry.TitleKey), Message = _session.Get("ReviewHint"), Action = "Gallery.Review", Target = "Gallery", RequiredRole = DfuiRole.Engineer }, token);

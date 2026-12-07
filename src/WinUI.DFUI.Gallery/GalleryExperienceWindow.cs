@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -17,11 +18,12 @@ public sealed class GalleryExperienceWindow : Window
     private readonly CancellationTokenSource _closing = new();
     private readonly Grid _root;
     private readonly ContentControl _surface;
-    private readonly TitleBar _title;
+    private readonly TextBlock _title;
     private readonly Button _return;
     private readonly TextBlock _hint;
     private IndustrialLoginView? _login;
     private string? _sample;
+    private DispatcherQueueTimer? _closeTimer;
     private bool _started, _closeRequested, _closed;
     public GalleryExperienceWindow(GallerySession session, IDfuiAuthService auth, ILogger<GalleryExperienceWindow> logger)
     {
@@ -29,16 +31,19 @@ public sealed class GalleryExperienceWindow : Window
         _root = (Grid)XamlReader.Load("""
             <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="{ThemeResource DfCanvas}">
               <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
-              <TitleBar x:Name="Caption" Style="{StaticResource DfTitleBar}">
-                <TitleBar.Content><Button x:Name="Return" Style="{StaticResource DfPlainButton}" TitleBar.IsDragRegion="False" AutomationProperties.AutomationId="GalleryReturn"/></TitleBar.Content>
-              </TitleBar>
+              <Grid Padding="24,8" ColumnSpacing="24">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBlock x:Name="Caption" Style="{StaticResource DfBody}" FontSize="18" VerticalAlignment="Center"/>
+                <Button x:Name="Return" Grid.Column="1" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="GalleryReturn"/>
+              </Grid>
               <TextBlock x:Name="Hint" Grid.Row="1" TextWrapping="Wrap" Margin="24,12" Style="{StaticResource DfSecondaryText}"/>
               <ContentControl x:Name="Surface" Grid.Row="2" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
             </Grid>
             """);
         Content = _root; _surface = (ContentControl)_root.FindName("Surface");
-        _title = (TitleBar)_root.FindName("Caption"); _return = (Button)_root.FindName("Return"); _hint = (TextBlock)_root.FindName("Hint");
-        ExtendsContentIntoTitleBar = true; SetTitleBar(_title);
+        _title = (TextBlock)_root.FindName("Caption"); _return = (Button)_root.FindName("Return"); _hint = (TextBlock)_root.FindName("Hint");
+        // This window is always full screen. A normal in-content return toolbar
+        // avoids creating a non-client input site that has no visible title bar.
         _return.Click += OnReturn; _root.Loaded += OnLoaded; Closed += OnClosed;
         _session.LanguageChanged += OnLanguage;
     }
@@ -52,7 +57,7 @@ public sealed class GalleryExperienceWindow : Window
     private void Localize()
     {
         if (_sample is null) return;
-        Title = _title.Title = _session.Get("Sample_" + _sample);
+        Title = _title.Text = _session.Get("Sample_" + _sample);
         _return.Content = _session.Get("ReturnToGallery");
         _hint.Text = _session.Get(_sample == "login" ? "RoleHint" : "StartupHint");
     }
@@ -87,17 +92,31 @@ public sealed class GalleryExperienceWindow : Window
     {
         if (_closed || _closeRequested) return;
         _closeRequested = true;
-        // Unwind the native input/UIA Invoke callback before destroying its input site.
-        // Synchronous Close inside Button.Click can fail-fast in Microsoft.UI.Input.
-        _root.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
-        { if (!_closed) Close(); });
+        _closing.Cancel();
+        _return.IsEnabled = false;
+        // A queued callback can still run inside native input/presenter teardown.
+        // Leave that dispatch frame before destroying this full-screen input site.
+        _closeTimer = _root.DispatcherQueue.CreateTimer();
+        _closeTimer.Interval = TimeSpan.FromMilliseconds(250);
+        _closeTimer.IsRepeating = false;
+        _closeTimer.Tick += OnCloseTimer;
+        _closeTimer.Start();
+    }
+    private void OnCloseTimer(DispatcherQueueTimer timer, object args)
+    {
+        timer.Stop(); timer.Tick -= OnCloseTimer; _closeTimer = null;
+        if (!_closed) Close();
     }
     private void OnClosed(object sender, WindowEventArgs args)
     {
         _closed = true;
+        if (_closeTimer is { } timer) { timer.Stop(); timer.Tick -= OnCloseTimer; _closeTimer = null; }
         _closing.Cancel(); _closing.Dispose();
         if (_login is not null) _login.Authenticated -= OnAuthenticated;
-        _surface.Content = null; _login = null;
+        // Closed is raised while WinUI tears down the content island. Changing its
+        // visual tree here can re-enter Microsoft.UI.Input after the island closes.
+        // Unsubscribe managed handlers and let the window release its own content.
+        _login = null;
         _session.LanguageChanged -= OnLanguage; _root.Loaded -= OnLoaded; _return.Click -= OnReturn; Closed -= OnClosed;
     }
 }

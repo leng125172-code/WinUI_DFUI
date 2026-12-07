@@ -512,4 +512,13 @@
   <data name="CancelSample" xml:space="preserve"><value>取消示例</value></data>
   <data name="SampleCancelling" xml:space="preserve"><value>正在取消…</value></data>
   <data name="SampleCancelled" xml:space="preserve"><value>示例已取消</value></data>
+  <data name="NotificationHistory" xml:space="preserve"><value>包含通知历史</value></data>
+  <data name="TaskMaximum" xml:space="preserve"><value>最大显示任务数</value></data>
+  <data name="ActivityHint" xml:space="preserve"><value>连接当前展厅窗口与宿主。通知保留至手动关闭，任务可跨页面继续运行。</value></data>
+  <data name="TaskSubmitted" xml:space="preserve"><value>任务已提交 / {0}</value></data>
+  <data name="NotificationAccepted" xml:space="preserve"><value>通知已接收</value></data>
+  <data name="NotificationNoActiveWindow" xml:space="preserve"><value>没有活动窗口</value></data>
+  <data name="NotificationWindowUnavailable" xml:space="preserve"><value>通知窗口不可用</value></data>
+  <data name="NotificationQueueFull" xml:space="preserve"><value>通知队列已满</value></data>
+  <data name="NotificationStopped" xml:space="preserve"><value>通知宿主已停止</value></data>
 </root>

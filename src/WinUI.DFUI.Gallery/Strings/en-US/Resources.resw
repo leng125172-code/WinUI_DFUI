@@ -512,4 +512,13 @@
   <data name="CancelSample" xml:space="preserve"><value>Cancel sample</value></data>
   <data name="SampleCancelling" xml:space="preserve"><value>Cancelling…</value></data>
   <data name="SampleCancelled" xml:space="preserve"><value>Sample cancelled</value></data>
+  <data name="NotificationHistory" xml:space="preserve"><value>Include notification history</value></data>
+  <data name="TaskMaximum" xml:space="preserve"><value>Maximum visible tasks</value></data>
+  <data name="ActivityHint" xml:space="preserve"><value>Connected to this Gallery window and host. Notifications persist until dismissed; tasks continue across pages.</value></data>
+  <data name="TaskSubmitted" xml:space="preserve"><value>Task submitted / {0}</value></data>
+  <data name="NotificationAccepted" xml:space="preserve"><value>Notification accepted</value></data>
+  <data name="NotificationNoActiveWindow" xml:space="preserve"><value>No active window</value></data>
+  <data name="NotificationWindowUnavailable" xml:space="preserve"><value>Notification window unavailable</value></data>
+  <data name="NotificationQueueFull" xml:space="preserve"><value>Notification queue full</value></data>
+  <data name="NotificationStopped" xml:space="preserve"><value>Notification host stopped</value></data>
 </root>

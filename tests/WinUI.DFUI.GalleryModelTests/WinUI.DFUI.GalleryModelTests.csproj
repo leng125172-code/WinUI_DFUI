@@ -15,6 +15,7 @@
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/GalleryTablePreview.cs" LogicalName="Dfui.Gallery.TablePreview.cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Strings/en-US/Resources.resw" LogicalName="Gallery.en-US.resw" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Strings/zh-CN/Resources.resw" LogicalName="Gallery.zh-CN.resw" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Core/Notifications/IDfuiNotificationService.cs" LogicalName="Gallery.NotificationContract.cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Controls/Controls/*.cs" LogicalName="Gallery.Source.%(Filename).cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Controls/Themes/*.xaml" LogicalName="Gallery.Theme.%(Filename).xaml" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/**/*.xaml"
