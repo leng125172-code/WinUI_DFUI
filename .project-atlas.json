@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "阶段2候选896381c已迁出20对旧Gallery页及实验室/专用模型，模型66/66、宿主最终554/554、真实包实验室76项和CI47795739340双架构通过；补齐新Gallery实窗、普通Demo最终包、设备副窗复用/关闭及系统桌面收口，再完成双模板和main合并。",
+  "nextStep": "阶段1和2已验收；7928165普通Demo副窗主题与生命周期、迁移后Gallery八类/复制代码、桌面双入口已验证，PASS_STAGE2_FINAL，CI47803940540双架构全绿。按顺序实现并实测dfui-app/dfui-workbench双模板，再做阶段4综合验收、API增量转正和main合并。",
   "repositoryVisibility": "public"
 }
