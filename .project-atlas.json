@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "指标/状态/反馈/仪表实时属性通过Linux与Win11各53项模型、真实NuGet消费者7项检查和交互验收；前批52333b7双架构CI全绿，跟踪本批CI并继续阶段1完整系统矩阵，再依次精简Demo与增强双模板。",
+  "nextStep": "XAML格式化通过Linux与Win11模型各62项、真实包编译/动态加载及9项运行检查；前批f71d23b双架构CI全绿。跟踪本批CI并完成原Gallery/模板目标；控件差距、轻量工业框架和通讯预留路线已记录，通讯尚无驱动，不参考ABP/SAP。",
   "repositoryVisibility": "public"
 }

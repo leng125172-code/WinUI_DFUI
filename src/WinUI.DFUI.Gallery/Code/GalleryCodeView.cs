@@ -7,7 +7,7 @@ using Windows.UI.ViewManagement;
 
 namespace WinUI.DFUI.Gallery.Code;
 
-/// <summary>Selectable syntax-coloured text; copying always uses Source, not reconstructed Runs.</summary>
+/// <summary>Selectable, formatted syntax-coloured text; copying uses the same Source as the display.</summary>
 internal sealed class GalleryCodeView : UserControl
 {
     private readonly GallerySession _session;
@@ -22,7 +22,8 @@ internal sealed class GalleryCodeView : UserControl
         Loaded += (_, _) => { _session.AppearanceChanged += OnAppearance; Render(); };
         Unloaded += (_, _) => _session.AppearanceChanged -= OnAppearance;
     }
-    internal void SetCode(string source, CodeLanguage language) { Source = source; _language = language; Render(); }
+    internal void SetCode(string source, CodeLanguage language)
+    { Source = language == CodeLanguage.Xaml ? XamlCodeFormatter.Format(source) : source; _language = language; Render(); }
     private void OnAppearance(object? sender, EventArgs args) => Render();
     private void Render()
     {

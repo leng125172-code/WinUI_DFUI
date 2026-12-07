@@ -283,9 +283,22 @@ Passed: 11; Failed: 0; Skipped: 0
 
 本机证据 `work/gallery-and-templates/live-properties/evidence-verified-live-properties.zip`，SHA256 `bc432fd82e22360c1640bcbc9ec717331b4a3a2bf2fec9c9be2c57130e649baa`，验证器返回 `PASS_BOUNDED_BATCH`。本批未正式发布 NuGet，阶段 1 的其余属性及全量系统矩阵仍待完成；阶段 2–4 未开始。
 
+## 阶段 1 第十六批：XAML 格式化与后续工业平台路线
+
+- Gallery XAML 展示和复制统一使用格式化源码：四空格缩进、多属性分行，原有语法着色保留；C# 原文不做盲目重排。保留原属性引号、实体拼写、Binding、混排文本、CDATA、xml:space 与显式空白实体；不完整片段原样展示。普通布局中的 TextBlock 仍能正常分行；超深子树保留原文，避免展示递归失控。
+- 新增九项格式化测试，实际完成 Linux 与 Win11 Release 模型 **62/62**，0 失败、0 跳过，构建 **0 警告 / 0 错误**。复核发现的布局保护过宽、数字空白实体反复格式化增加空白均已修正并补回归；保留中间版本和独立复核记录。
+- 最终真实五包 `2.0.1-gallery.4` Gallery 发布运行通过。原生窗口代码区实际显示缩进、分行和语法颜色，剪贴板与展示一致；中英切换后的格式化内容一致，C# 标签保留原始代码。
+- 实际复制 XAML 在独立包消费者中既作为 Page 编译，也通过 XamlReader 动态加载；**9 项运行检查通过**，含两种格式化 XAML 消费与原有七项 HMI/反馈检查，构建 0 警告 / 0 错误。最终候选复制结果与消费者输入逐字一致。
+- 独立核对 **506 份快照输入**、五包 SHA512、实际 DLL/字体、关联 PDB：Gallery / 消费者 / 模型分别 **43 / 5 / 31** 份源文档；八份公开 API 合同相对前批不变。本批 QA 窗口正常关闭，应用恢复中文/浅色，OS 主题/DPI/执行策略不变，桌面原验收入口保留并重开。
+- 前批 `f71d23b` 的 [CI 47757232492](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/47757232492) x64 和原生 ARM64 全绿；本批另外提交 CI，不借用旧结果。
+
+用户新增控件广度、通讯预留和工业框架需求已形成 [工业平台补全路线](WinUI.DFUI-industrial-platform-roadmap.md) 与 [通讯边界设计](architecture/device-communication.md)。独立盘点确认 35 个公开 UI 类中含 7 个配套子部件，38 个 Gallery 条目不等于 38 个控件；表格编辑/选区/查询优先于扩充名称。通讯两个目录目前只有 README，没有 csproj、驱动、可安装 NuGet 或冻结接口。用户撤回 ABP/SAP 参考方向，框架按现有工业需求轻量增量完善；这些后续能力尚未实现。
+
+本机证据 `work/industrial-platform-planning/xaml-format/evidence-verified-xaml-format.zip`，SHA256 `c01ba952f61ca5afeebb7eb86175d7e7dcdc51ddbbe2c5b106409de3f006f5cc`，验证器 `PASS_BOUNDED_BATCH`。原 Gallery/模板目标的阶段 1 全量系统验收及阶段 2–4 仍未完成，不把新路线当作已交付控件或完整工业框架。
+
 ## 接续工作
 
-1. 跟踪实时属性批次双架构 CI；继续其余实时属性及完整系统主题/DPI矩阵，最终发布前转正前批兼容 API 增量。
+1. 跟踪 XAML 格式化批次双架构 CI；继续原 Gallery 完整系统主题/DPI矩阵，最终发布前转正前批兼容 API 增量。
 2. 用实际 UI 逐项验证八大分类、状态与角色、属性/代码联动、资源释放、浅深/高对比度/多 DPI，完善 `Verify-Gallery.ps1`、真实 NuGet 和双架构 CI。
 3. 阶段 1 验收完成后，依次迁出旧 Gallery 页面、精简 Demo、完善 `dfui-app` 与新增 `dfui-workbench`，不提前把尚未提供的模板显示为可安装。
 4. 最终 Windows 桌面、全矩阵模板、双架构 CI 和 main 合并通过前，不宣布满足全部停止条件。

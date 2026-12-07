@@ -8,6 +8,10 @@ DF 意为“东风”，取自辛弃疾《青玉案·元夕》：“东风夜放
 
 阶段 A、B 全部交付已合入 `main`，所有子包统一为 `2.0.0`，公开 API 已迁入 Shipped。最终 CI #269 的 Windows x64 / 原生 ARM64 各544项通过，真实 NuGet 与 Win11 交互桌面验收已完成。见 [最终验收报告](docs/GA_2_0_0_ACCEPTANCE.md) 与 [全部包 SHA256 清单](docs/RELEASE_2_0_0_SHA256SUMS.txt)。代码继续采用 AGPL-3.0-only，随附字体遵循各自 OFL 许可。
 
+## 开发中的能力补全
+
+独立 Gallery、Demo 精简及双模板仍按 [Gallery 与模板目标](docs/WinUI.DFUI-gallery-and-templates-goal.md) 验收。主流 WPF/WinUI 控件差距、业务表格、工业框架增量与设备通讯预留见 [工业平台补全路线](docs/WinUI.DFUI-industrial-platform-roadmap.md)。路线中的通讯包目前仅预留设计目录，尚无驱动或可安装 NuGet；计划能力不计入已发布 2.0.0。
+
 ## 项目结构
 
 | NuGet 包 | 内容 | DFUI 依赖 |
