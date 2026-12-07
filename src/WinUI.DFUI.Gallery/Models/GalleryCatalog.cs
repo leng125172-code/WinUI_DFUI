@@ -56,7 +56,7 @@ internal static class GalleryCatalog
         new("diagnostics", "Storage", "IDfuiDiagnosticsBundleService", "Diagnostics", "ZIP"),
         new("configuration", "Storage", "IDfuiConfigStore", "Core", "WritableOptions"),
         new("sqlite", "Storage", "DfuiSqlite", "Storage.Sqlite", "SQL WAL 审计"),
-        new("getting-started", "Start", "dfui-app", "Templates", "dotnet new dfui-workbench")
+        new("getting-started", "Start", "dfui-app · dfui-workbench", "Templates", "dotnet new")
     ]);
 
     internal static GalleryEntry Find(string id) => Entries.FirstOrDefault(x => x.Id == id)

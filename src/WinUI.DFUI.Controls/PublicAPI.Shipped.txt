@@ -1098,3 +1098,4 @@ WinUI.DFUI.Controls.IndustrialWorkspaceTabs.Description.get -> string!
 static readonly WinUI.DFUI.Controls.IndustrialWorkspaceTabs.MinimumPaneHeightProperty -> Microsoft.UI.Xaml.DependencyProperty!
 WinUI.DFUI.Controls.IndustrialWorkspaceTabs.MinimumPaneHeight.get -> double
 WinUI.DFUI.Controls.IndustrialWorkspaceTabs.MinimumPaneHeight.set -> void
+override WinUI.DFUI.Controls.IndustrialNotificationCenter.OnApplyTemplate() -> void

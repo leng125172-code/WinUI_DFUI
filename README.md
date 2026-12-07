@@ -8,9 +8,43 @@ DF 意为“东风”，取自辛弃疾《青玉案·元夕》：“东风夜放
 
 阶段 A、B 全部交付已合入 `main`，所有子包统一为 `2.0.0`，公开 API 已迁入 Shipped。最终 CI #269 的 Windows x64 / 原生 ARM64 各544项通过，真实 NuGet 与 Win11 交互桌面验收已完成。见 [最终验收报告](docs/GA_2_0_0_ACCEPTANCE.md) 与 [全部包 SHA256 清单](docs/RELEASE_2_0_0_SHA256SUMS.txt)。代码继续采用 AGPL-3.0-only，随附字体遵循各自 OFL 许可。
 
-## 开发中的能力补全
+## 控件展厅、工业 Demo 与双模板
 
-独立 Gallery、Demo 精简及双模板仍按 [Gallery 与模板目标](docs/WinUI.DFUI-gallery-and-templates-goal.md) 验收。主流 WPF/WinUI 控件差距、业务表格、工业框架增量与设备通讯预留见 [工业平台补全路线](docs/WinUI.DFUI-industrial-platform-roadmap.md)。路线中的通讯包目前仅预留设计目录，尚无驱动或可安装 NuGet；计划能力不计入已发布 2.0.0。
+`WinUI.DFUI.Gallery` 是独立的免登录控件展厅：八类目录、实时搜索、交互预览、属性调节、格式化并着色的 XAML / C#、代码复制和主题/语言切换。`WinUI.DFUI.Demo` 是独立的装配线整机参考，只保留业务页面与设备副窗。两者复用正式库，不共享应用源码。
+
+Gallery 与双模板以兼容 2.0.0 API 的 **2.1.0 配套本地包**交付；不假定 NuGet.org 存在这些包。阶段 1～3 已验收，阶段 4 正在进行，当前验收与 main 状态见 [进度汇总](docs/GALLERY_AND_TEMPLATES_PROGRESS.md) 和 [双模板验收](docs/GALLERY_STAGE3_ACCEPTANCE.md)。2.0.0 原始交付保持不变。
+
+在 Windows 从仓库运行展厅：
+
+```powershell
+dotnet run --project src/WinUI.DFUI.Gallery -c Release -p:Platform=x64
+```
+
+用打包后的真实库发布展厅：
+
+```powershell
+$feed = (Resolve-Path .\artifacts\nuget).Path
+dotnet publish src/WinUI.DFUI.Gallery -c Release -p:Platform=x64 -p:DfuiFromPackage=true "-p:RestoreAdditionalProjectSources=$feed" -o .\artifacts\gallery
+.\artifacts\gallery\WinUI.DFUI.Gallery.exe
+```
+
+把配套 `.nupkg` 文件放入 `packages` 文件夹，从其父目录打开 PowerShell：
+
+```powershell
+$feed = (Resolve-Path .\packages).Path
+dotnet new install "$feed\WinUI.DFUI.Templates.2.1.0.nupkg"
+dotnet new dfui-app -n MyApp -o MyApp --with-sqlite --with-hmi
+dotnet build .\MyApp\MyApp.csproj -c Release -p:Platform=x64 "-p:RestoreAdditionalProjectSources=$feed" -warnaserror
+
+dotnet new dfui-workbench -n FactoryWorkbench -o FactoryWorkbench --with-sqlite --with-hmi
+dotnet build .\FactoryWorkbench\FactoryWorkbench.csproj -c Release -p:Platform=x64 "-p:RestoreAdditionalProjectSources=$feed" -warnaserror
+```
+
+`dfui-app` 适合极简起步，可显式选择 `--demo-auth`。`dfui-workbench` 提供完整宿主、启动、导航、总览/监控/设置和通知/任务/弹窗；默认 `--with-auth true`，接入自己的鉴权器前拒绝全部账号，显式 `--with-auth false` 可省去登录与锁屏。两者支持 `--dfui-version` 覆盖库版本；该参数不改变已安装的模板包。完整参数、鉴权接入和发布说明见 [Templates 包说明](src/WinUI.DFUI.Templates/PACKAGE.md) 及生成工程 README。
+
+## 后续能力路线
+
+展厅、Demo 与脚手架按 [Gallery 与模板目标](docs/WinUI.DFUI-gallery-and-templates-goal.md) 收口。主流 WPF/WinUI 控件差距、业务表格、工业框架增量与设备通讯预留见 [工业平台补全路线](docs/WinUI.DFUI-industrial-platform-roadmap.md)。路线中的通讯包目前仅预留设计目录，尚无驱动或可安装 NuGet；计划能力不计入交付。
 
 ## 项目结构
 
@@ -22,8 +56,9 @@ DF 意为“东风”，取自辛弃疾《青玉案·元夕》：“东风夜放
 | `WinUI.DFUI.Storage.Sqlite.SqlCipher` | 可选加密存储，应用提供口令，审计恢复文件使用当前用户的 Windows DPAPI | Core |
 | `WinUI.DFUI.Fonts.NotoSansSC` | 可选中文字体及 SIL OFL 1.1 许可证 | 无 |
 | `WinUI.DFUI.Diagnostics` | 后台诊断包、脱敏导出与临时 SQLite 基准 | Core |
-| `WinUI.DFUI.Templates` | `dotnet new dfui-app`，含可选 SQLite / HMI | 生成应用按选项引用模块 |
+| `WinUI.DFUI.Templates` | `dotnet new dfui-app` / `dfui-workbench`，含可选 SQLite / HMI / 鉴权 | 生成应用按选项引用模块 |
 
+- `src/WinUI.DFUI.Gallery`：独立控件/服务展厅与双模板命令生成器。
 - `src/WinUI.DFUI.Demo`：工业工序台演示应用（基于 `DfuiHost.CreateApplicationBuilder` + `DfuiHostLifecycle` + `IDfuiStartupTask` + `LineTelemetryService` `BackgroundService`）。
 - `tests/WinUI.DFUI.HostingTests` 的 MSTest 回归覆盖宿主、启动任务、网络鉴权、线程调度、配置恢复和 SQLite。
 - `tools/Verify-Demo.ps1`：Windows 11 交互桌面 UI Automation 验收脚本。
@@ -51,7 +86,7 @@ dotnet pack src/WinUI.DFUI.Storage.Sqlite/WinUI.DFUI.Storage.Sqlite.csproj -c Re
 
 将生成的包放入本地或私有 NuGet 源。从旧单包预览迁移时，将 `WinUI.DFUI` 的引用替换为所需模块。纯宿主应用引用 [Core](src/WinUI.DFUI.Core/PACKAGE.md)。使用窗口控件及工业主题时引用 [Controls](src/WinUI.DFUI.Controls/PACKAGE.md)，在构建宿主前调用 `builder.Services.AddDfuiControls()`。如曾在 `App.xaml` 手动合并旧程序集的主题字典，移除旧路径，或改为 `ms-appx:///WinUI.DFUI.Controls/Themes/Industrial.xaml`。
 
-Windows CI 会执行 Release 构建、公开 API 校验、宿主测试、模板四种组合生成构建、真实 NuGet 消费和长稳回归，并保存 TRX、七个 NuGet 包、五个符号包及 `SHA256SUMS.txt`。代码包的版本、API 评审和授权元数据配置见 [打包与 2.0 升级说明](docs/RELEASE_AND_UPGRADE.md)。
+Windows CI 会执行 Release 构建、公开 API 校验、Gallery 模型与宿主测试、双模板八种组合生成构建、真实 NuGet 消费和长稳回归，并保存 TRX、七个 NuGet 包、五个符号包及 `SHA256SUMS.txt`。代码包的版本、API 评审和授权元数据配置见 [打包与升级说明](docs/RELEASE_AND_UPGRADE.md)。
 
 ## 许可证
 
