@@ -4,7 +4,7 @@
 
 按 [展厅与模板目标书](WinUI.DFUI-gallery-and-templates-goal.md) 执行，基线为 main `9650d77` / 2.0.0，工作分支 `feature/gallery-and-templates`。原商业能力目标已经完成，本文件仅跟踪新的展厅与模板任务。
 
-**阶段 1 进行中，阶段 2～4 未开始。** 已建立可启动的 Gallery 项目、免登录外壳和统一详情页；Win11 真实 NuGet 基础交互及截至 `0f0c70b` 的 x64 / 原生 ARM64 CI 已通过。完整阶段 1 桌面矩阵仍未完成；Demo 精简与双模板尚未开始。
+**阶段 1 已验收，阶段 2～4 未开始交付。** [阶段 1 汇总](GALLERY_STAGE1_ACCEPTANCE.md) 核对独立展厅、真实包、八类主题/DPI矩阵与最终组合体验；代码 `f211ed8` 的 x64 / 原生 ARM64 CI 全绿。本轮再次运行模型 64/64，汇总验证器返回 `PASS_STAGE1_ACCEPTANCE`。下一步按顺序迁出旧 Gallery 页面并精简 Demo；双模板和最终 main 合并仍未完成。
 
 ## 阶段 1 首批：目录、双语与代码解析
 
@@ -325,9 +325,9 @@ Passed: 11; Failed: 0; Skipped: 0
 
 ## 接续工作
 
-1. 完成原 Gallery 最终综合体验验收；本批系统缩放和小键盘已经通过，不重复实现现有控件。最终发布前转正前批兼容 API 增量。
-2. 用实际 UI 逐项验证八大分类、状态与角色、属性/代码联动、资源释放、浅深/高对比度/多 DPI，完善 `Verify-Gallery.ps1`、真实 NuGet 和双架构 CI。
-3. 阶段 1 验收完成后，依次迁出旧 Gallery 页面、精简 Demo、完善 `dfui-app` 与新增 `dfui-workbench`，不提前把尚未提供的模板显示为可安装。
-4. 最终 Windows 桌面、全矩阵模板、双架构 CI 和 main 合并通过前，不宣布满足全部停止条件。
+1. 阶段 2：迁移 Demo 的 20 对 GalleryPage、ControlLab 和配方/样例资源，同时更新条件编译验收引用；保留工业整机业务路径并回归。
+2. 阶段 3：完善 `dfui-app`、新增 `dfui-workbench`，用打包后的模板实际安装、生成并消费真实包构建，不提前把未提供的模板显示为可安装。
+3. 阶段 4：整理 Gallery 与精简 Demo 的最终桌面验收、脚本执行范围及文档，转正既有兼容 API 增量并运行严格门禁。
+4. 最终 Windows 桌面、全矩阵模板、双架构 CI 和 main 合并通过前，不宣布满足全部停止条件。后续代码变化需相应回归；不重复实现阶段 1 已有控件。
 
 设计参考：[WinUI 3 Gallery](https://github.com/microsoft/WinUI-Gallery)、[HandyControl](https://github.com/HandyOrg/HandyControl)。借鉴信息架构和示例组织，不复制第三方控件实现。
