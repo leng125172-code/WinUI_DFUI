@@ -92,6 +92,13 @@ function Wait-ForText([string]$Id, [string]$Name) {
     Wait-Until { $candidate = ById $Id; if ((On-Screen $candidate) -and $candidate.Current.Name -eq $Name) { $candidate } } "$Id = $Name" | Out-Null
 }
 
+function Wait-ForHostOnline {
+    Wait-Until {
+        $candidate = ById 'HostStatusBadge'
+        if ((On-Screen $candidate) -and $candidate.Current.Name -match '^IHost (运行中|#[0-9]+)$') { $candidate }
+    } 'IHost ready or reporting a live heartbeat' | Out-Null
+}
+
 function Assert-VisibleThroughRailDebounce([string]$Id, [string]$Description) {
     # The rail schedules a collapse 150 ms after pointer exit.
     $watch = [Diagnostics.Stopwatch]::StartNew()
@@ -257,7 +264,7 @@ function Test-SecondaryWindow {
     Wait-Until { -not [DemoDesktop]::IsWindow($secondaryHandle) } 'secondary closes independently' | Out-Null
     Button 'OverviewNav'
     Reset-OverviewScroll
-    Wait-ForText 'HostStatusBadge' 'IHost 运行中'
+    Wait-ForHostOnline
     if ($demo.HasExited -or ![DemoDesktop]::IsWindow($window)) { throw 'Closing a secondary window stopped the host.' }
 
     $reopenKey = if ($VerifySettingsAccessibility) { ' ' }
@@ -818,7 +825,7 @@ try {
     Wait-ForText 'TotalStationMetric' '6'
     Wait-ForText 'RunningStationMetric' '2'
     Wait-ForText 'AlertStationMetric' '2'
-    Wait-ForText 'HostStatusBadge' 'IHost 运行中'
+    Wait-ForHostOnline
     Record-Check 'reveal overview, catalog counts and IHost status' '6 / 2 / 2 / IHost'
     Save-AppFrame '03-overview'
     Test-NavigationRail

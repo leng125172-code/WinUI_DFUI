@@ -1,0 +1,27 @@
+<Window
+    x:Class="WinUI.DFUI.Demo.TelemetryWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:WinUI.DFUI.Controls">
+    <Grid Background="{ThemeResource DfCanvas}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <TitleBar x:Name="TelemetryTitleBar" Title="装配线 A · 设备看板"
+                  Style="{StaticResource DfTitleBar}" AutomationProperties.AutomationId="SecondaryTitleBar" />
+        <ScrollViewer Grid.Row="1" Padding="24" HorizontalScrollMode="Disabled"
+                      HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="16">
+                <controls:IndustrialSectionHeader
+                    Eyebrow="// LINE-A · LIVE MONITOR" Code="TELEMETRY" Title="设备看板"
+                    Subtitle="查看当前产线的遥测心跳和运行任务。"
+                    TitleAutomationId="SecondaryTelemetryTitle" />
+                <TextBlock x:Name="Heartbeat" Style="{StaticResource DfBody}" FontSize="16"
+                           AutomationProperties.AutomationId="SecondaryTelemetryHeartbeat" />
+                <controls:IndustrialTaskPanel x:Name="RuntimeTasks" MaximumItems="2" MaxHeight="390"
+                                              AutomationProperties.AutomationId="SecondaryTasks" />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>
