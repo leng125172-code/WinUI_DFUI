@@ -10,6 +10,7 @@ using WinUI.DFUI.Diagnostics;
 using WinUI.DFUI.Dialogs;
 using WinUI.DFUI.Gallery.Code;
 using WinUI.DFUI.Gallery.Models;
+using WinUI.DFUI.Gallery.Samples;
 using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Notifications;
 using WinUI.DFUI.Security;
@@ -27,6 +28,7 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
     private readonly IDfuiAuthService _auth;
     private readonly ILogger<GallerySamplePage> _logger;
     private readonly GalleryCodeView _code;
+    private IDfuiNavigationService? _navigation;
     private ControlLabPreview? _preview;
     private CancellationTokenSource? _lifetime;
     private CancellationTokenSource? _selection;
@@ -159,6 +161,8 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
         {
             "dialogs" => GalleryWindowCode.Context + "var result = await window.ShowAsync(new DfuiDialogRequest { Title = \"DFUI\" });",
             "reauth" => GallerySecurityCode.ReviewCSharp(_session.Get(_entry.TitleKey), _session.Get("ReviewHint")),
+            "diagnostics" => GalleryWindowServiceCode.Diagnostics(_session.Get(_entry.TitleKey), _session.Get(_entry.DescriptionKey)),
+            "navigation" => GalleryWindowServiceCode.Navigation,
             "configuration" => "var store = services.GetRequiredService<IDfuiConfigStore>();\nvar snapshot = store.Snapshot;\n// Use UpdateAsync to persist changes.",
             "getting-started" => "dotnet new install WinUI.DFUI.Templates::2.0.0\ndotnet new dfui-app -n MyApp --with-sqlite --with-hmi\n// dfui-workbench is being added in stage 3; not yet available.",
             _ => "using Microsoft.UI.Xaml.Markup;\nusing WinUI.DFUI.Controls;\n\nvar sample = (Microsoft.UI.Xaml.FrameworkElement)XamlReader.Load(\n    \"\"\"\n" + _xaml + "\n\"\"\");"
@@ -227,7 +231,16 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
                 var experience = _services.GetRequiredService<IDfuiWindowManager>().OpenSecondary<GalleryExperienceWindow>();
                 experience.ShowSample(entry.Id);
             }
-            else if (entry.Id == "navigation" && _session.Navigation is { } nav) await nav.NavigateAsync("home");
+            else if (entry.Id == "navigation")
+            {
+                if (_navigation is not { } nav) Outcome.Text = _session.Get("NavigationUnavailable");
+                else
+                {
+                    Outcome.Text = _session.Get("Working");
+                    bool accepted = await nav.NavigateAsync("home");
+                    if (operation.CanPublish && IsLoaded) Outcome.Text = _session.Get(accepted ? "NavigationCompleted" : "NavigationRejected");
+                }
+            }
             else if (entry.Id == "tasks")
             {
                 var execution = _services.GetRequiredService<IDfuiTaskService>().Enqueue("gallery.task");
@@ -253,15 +266,22 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
                     if (operation.CanPublish && IsLoaded) Outcome.Text = GallerySecurityCode.ReviewResult(_session.Get, result.Status.ToString(), result.Operator?.Account, result.Reviewer?.Account);
                 }
             }
-            else if (entry.Id == "diagnostics" && window is not null)
+            else if (entry.Id == "diagnostics")
             {
-                var diagnosticsContext = new DfuiDiagnosticsContext { RasterizationScale = XamlRoot.RasterizationScale, IsHighContrast = new AccessibilitySettings().HighContrast };
-                var picked = await window.PickAsync(new() { Kind = DfuiFilePickerKind.SaveFilePath, Extensions = [".zip"], SuggestedFileName = "dfui-gallery-support.zip", FileTypeDescription = "ZIP" }, token);
-                if (picked.Status == DfuiDialogStatus.Accepted)
+                Outcome.Text = _session.Get("Working");
+                if (window is null) Outcome.Text = _session.Get("DiagnosticsUnavailable");
+                else
                 {
-                    DfuiDiagnosticsBundleResult? result = null;
-                    await window.RunBusyAsync(new() { Title = _session.Get(entry.TitleKey) }, async token => { result = await _services.GetRequiredService<IDfuiDiagnosticsBundleService>().ExportAsync(picked.Paths[0], diagnosticsContext, overwrite: true, cancellationToken: token).ConfigureAwait(false); }, token);
-                    if (operation.CanPublish && IsLoaded && result is not null) Outcome.Text = _session.Get("Confirmed") + " / " + result.EntryCount;
+                    var result = await GalleryDiagnosticsSample.ExportAsync(window,
+                        _services.GetRequiredService<IDfuiDiagnosticsBundleService>(),
+                        () => new() { RasterizationScale = XamlRoot.RasterizationScale, IsHighContrast = new AccessibilitySettings().HighContrast },
+                        _session.Get(entry.TitleKey), _session.Get(entry.DescriptionKey), token);
+                    // A current page must report an already committed file even if cancellation arrived just after commit.
+                    if (operation.IsCurrent && IsLoaded && (operation.CanPublish || result.Bundle is not null))
+                        Outcome.Text = result.Bundle is { } bundle
+                            ? string.Format(CultureInfo.CurrentCulture, _session.Get("DiagnosticsExported"), bundle.EntryCount, bundle.SizeBytes, bundle.Warnings.Count)
+                                + (result.Status == DfuiDialogStatus.Accepted ? "" : " / " + _session.Get("Dialog" + result.Status))
+                            : _session.Get("Dialog" + result.Status);
                 }
             }
             else if (window is not null)
@@ -294,11 +314,12 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
     }
     public void OnNavigatedTo(DfuiNavigationContext context)
     {
+        _navigation = context.Navigation;
         var entry = GalleryCatalog.Find((string)context.Parameter!);
         if (_entry.Id != entry.Id) { _state = "Default"; _serviceValue = double.NaN; _serviceValueInitialized = false; _action = ""; Outcome.Text = ""; }
         _entry = entry;
         if (_entry.Id == "getting-started") _language = CodeLanguage.CSharp;
         if (IsLoaded) { Localize(); ShowPreview(); }
     }
-    public void OnNavigatedFrom(DfuiNavigationContext context) => ReleasePreview();
+    public void OnNavigatedFrom(DfuiNavigationContext context) { _navigation = null; ReleasePreview(); }
 }

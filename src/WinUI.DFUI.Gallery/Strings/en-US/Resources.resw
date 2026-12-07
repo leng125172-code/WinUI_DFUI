@@ -539,4 +539,9 @@
   <data name="ReviewLockedOut" xml:space="preserve"><value>Reviewer verification is temporarily locked</value></data>
   <data name="ReviewOperator" xml:space="preserve"><value>Operator: {0}</value></data>
   <data name="ReviewReviewer" xml:space="preserve"><value>Reviewer: {0}</value></data>
+  <data name="DiagnosticsUnavailable" xml:space="preserve"><value>No dialog window is attached to this page.</value></data>
+  <data name="DiagnosticsExported" xml:space="preserve"><value>ZIP generated · {0} entries · {1:N0} bytes · {2} warnings</value></data>
+  <data name="NavigationUnavailable" xml:space="preserve"><value>No navigation context is attached to this page.</value></data>
+  <data name="NavigationCompleted" xml:space="preserve"><value>Navigation completed</value></data>
+  <data name="NavigationRejected" xml:space="preserve"><value>The frame rejected this navigation.</value></data>
 </root>

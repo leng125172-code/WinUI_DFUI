@@ -539,4 +539,9 @@
   <data name="ReviewLockedOut" xml:space="preserve"><value>复核验证暂时锁定</value></data>
   <data name="ReviewOperator" xml:space="preserve"><value>操作员：{0}</value></data>
   <data name="ReviewReviewer" xml:space="preserve"><value>复核员：{0}</value></data>
+  <data name="DiagnosticsUnavailable" xml:space="preserve"><value>当前页面没有附加的对话框窗口。</value></data>
+  <data name="DiagnosticsExported" xml:space="preserve"><value>ZIP 已生成 · {0} 项 · {1:N0} 字节 · {2} 条警告</value></data>
+  <data name="NavigationUnavailable" xml:space="preserve"><value>当前页面没有附加的导航上下文。</value></data>
+  <data name="NavigationCompleted" xml:space="preserve"><value>导航已完成</value></data>
+  <data name="NavigationRejected" xml:space="preserve"><value>当前框架页拒绝了这次导航。</value></data>
 </root>
