@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "Gallery阶段1已验收；空属性框与滚动条布局反馈已修复为3bc542d，模型64/64、真实包和Win11往返回归通过，388文件校验后更新桌面入口。跟踪本批双架构CI47784125887，再按顺序迁出Demo的20对GalleryPage、ControlLab和样例资源并回归整机业务，继续双模板与main合并。",
+  "nextStep": "快速上手紧凑布局6195e8d已通过64项模型测试、真实包和Win11宽窄窗/双语/浅深色/复制回归，388文件校验后已更新桌面Gallery；跟踪双架构CI47791336392。阶段1仍已验收，保留阶段2未提交样例迁移并接着完成Demo精简、双模板和main合并。",
   "repositoryVisibility": "public"
 }
