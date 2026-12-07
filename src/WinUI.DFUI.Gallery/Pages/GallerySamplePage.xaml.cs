@@ -5,7 +5,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Markup;
 using WinUI.DFUI.Controls;
-using WinUI.DFUI.Demo.ControlLab;
+using WinUI.DFUI.Gallery.Samples.ControlLab;
 using WinUI.DFUI.Diagnostics;
 using WinUI.DFUI.Dialogs;
 using WinUI.DFUI.Gallery.Code;
@@ -126,7 +126,7 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
                 if (_preview.View is IndustrialNotificationCenter center) center.WindowContext = DfuiNotifications.FindWindowContext(this);
                 if (_preview.View is IndustrialLoginView login) login.BindAuthService(_services.GetRequiredService<IDfuiAuthService>());
                 await _preview.InitializeAsync(selection.Token);
-                if (_entry.Id == "parameters") _csharp = GalleryParameterCode.CSharp(WinUI.DFUI.Demo.Localization.DemoText.Get);
+                if (_entry.Id == "parameters") _csharp = GalleryParameterCode.CSharp(GallerySampleText.Get);
             }
             else CreateSupplement();
             if (_entry.Id == "getting-started") CreateCommandGenerator();

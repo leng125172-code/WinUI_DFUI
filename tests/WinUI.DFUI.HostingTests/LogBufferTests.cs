@@ -2,7 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using WinUI.DFUI.Logging;
-using WinUI.DFUI.Demo.Logging;
+using WinUI.DFUI.Gallery.Samples.Legacy.Logging;
 namespace WinUI.DFUI.HostingTests;
 [TestClass]
 public sealed class LogBufferTests

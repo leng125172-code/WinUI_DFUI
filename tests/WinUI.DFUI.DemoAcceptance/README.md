@@ -1,41 +1,39 @@
-# Actual cached Demo routes
+# Actual business Demo routes
 
-The Demo can compile a test-only observer with `-p:DfuiDemoAcceptance=true`.
-Normal builds do not compile or call it. This is an acceptance fixture, not a
-production API or navigation shortcut. CI checks that the opt-in consumer builds
-against freshly packed packages in a separate artifacts directory.
+Build with `-p:DfuiDemoAcceptance=true` to include the test-only observer.
+Normal builds do not compile or call it. CI builds this opt-in consumer against
+fresh NuGet packages in a separate artifacts directory.
 
 Set `DFUI_DEMO_ACCEPTANCE_RESULTS` to an isolated output directory before launch.
-The owning external desktop controller drives the real login, navigation and
-Settings theme selector. A request file names the settled snapshot to record:
+The external desktop controller performs actual login and navigation. After each
+UI transition settles, write the command to `request.txt` and wait for its JSON:
 
-- `inputs-baseline`, `inputs-detached-dark`, `inputs-dark`,
-  `inputs-detached-light`, `inputs-light`, `inputs-edit`, `inputs-model`.
-- `feedback-baseline`, `feedback-detached-dark`, `feedback-dark`,
-  `feedback-detached-light`, `feedback-light`.
+1. Open **Stations**. Send `stations-baseline` to retain the actual page/model
+   references and current IHost heartbeat count.
+2. Open **Settings**, select Dark through its real selector, and send
+   `stations-detached-dark`. Settings must be displayed, the retained Stations
+   page unloaded, its model retained, and the theme service must report Dark.
+3. Return to **Stations** and send `stations-return-dark`. The same page and model
+   must be active, telemetry must have advanced, and the bound readout must match
+   the model. The actual page must inherit Dark.
+4. Repeat the Settings/Stations roundtrip with Light using
+   `stations-detached-light` and `stations-return-light`.
+5. On Settings, `settings-metrics` checks the title-bar actions and accent swatches;
+   other existing `settings-*` accessibility requests continue through
+   `SettingsRegressionObserver` and require Settings to be displayed.
 
-Baseline input values are ST-03, quantity45, speed75, maintenance index1,
-inspection/automatic enabled. `inputs-edit` observes a real UI edit to ST-04;
-`inputs-model` changes that same ViewModel to ST-05 to verify the opposite binding
-direction. Stable feedback Content state uses ST-09 retained and progress70;
-no asynchronous reload is in flight when navigating away. Commit the native
-TextBox edit by moving focus to the observed Content button before baseline;
-its default two-way binding updates the source on loss of focus.
+The observer reads the existing MainWindow Frame navigation service. It does not
+navigate, alter themes, rebuild views or apply templates. Unknown commands write
+an explicit FAIL response. Wait for each complete JSON file; responses are written
+directly and do not promise an atomic file replacement.
 
-The observer reads the existing MainWindow Frame navigation service and captures
-references to actual DI-singleton pages, models, controls, sources and commands.
-It checks binding paths/modes and retained DataContexts without rebuilding views,
-applying templates, registering new theme elements or setting theme preferences.
-Settings snapshots require the original page to be unloaded and detached.
-Returned-page snapshots record actual heading/summary and shell-canvas roles,
-editor style inputs/native-host diagnostics, and four real InfoBar template
-surfaces/title/message colors and contrast. Contrast composites actual visual
-Border/Panel backgrounds up to the first opaque layer and respects native ink
-alpha; transparent colors are not evidence of unreadable text. Internal native editing glyph colors
-and disabled-state rendering are outside this fixture's certified scope.
+The former `inputs-*`, `feedback-*` and `interactions-cancel-reentry` commands no
+longer apply to the business Demo. Those samples belong to Gallery's
+`Samples/Legacy` collection. Gallery acceptance and the real-package control lab
+consumer cover sample UI; do not report them as business-route tests.
 
-Each response is written atomically as `<request>.json`; failures remain visible.
-The controller must validate process identity and all assertions, close the owned
-Demo normally, and match runtime framework DLLs to the intended frozen NuGets.
-Use an isolated DfuiStorage__DataDirectory and disable Demo first-load failure.
-Ordinary UIA values alone do not prove managed object or source identity.
+Validate process identity and every assertion, close only the owned Demo
+normally, and match runtime DLLs to the intended frozen NuGets. Use an isolated
+`DfuiStorage__DataDirectory` and disable the Demo first-load failure fixture.
+Ordinary UIA values alone do not prove managed object identity. The new business
+observer still requires real desktop execution before its roundtrip is accepted.

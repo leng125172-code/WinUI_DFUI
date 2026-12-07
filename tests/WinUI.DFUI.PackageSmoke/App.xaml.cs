@@ -96,7 +96,7 @@ public partial class App : Application
         if (_controlLabResults is not null || Environment.GetEnvironmentVariable("DFUI_SMOKE_CONTROL_LAB") == "true")
         {
             builder.Services.AddDfuiTask<WinUI.DFUI.Demo.DemoExportTask>("demo.export");
-            builder.Services.AddDfuiPage<WinUI.DFUI.Demo.Pages.ControlLabPage>("ControlLab", ServiceLifetime.Singleton);
+            builder.Services.AddDfuiPage<WinUI.DFUI.Gallery.Samples.Legacy.Pages.ControlLabPage>("ControlLab", ServiceLifetime.Singleton);
             builder.Services.AddDfuiPage<NavigationProbePage>("Overview");
             WinUI.DFUI.Logging.DfuiLogRegistration.AddDfuiLogBuffer(builder.Services);
             builder.Services.Configure<DfuiAuthorizationOptions>(o => o.Grant(DfuiRole.Engineer, "Parameters.Write"));

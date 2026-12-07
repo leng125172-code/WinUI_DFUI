@@ -14,7 +14,7 @@
     <EmbeddedResource Include="Models/GalleryTableData.cs" LogicalName="Dfui.Gallery.TableData.cs" />
     <EmbeddedResource Include="Samples/GalleryTablePreview.cs" LogicalName="Dfui.Gallery.TablePreview.cs" />
     <EmbeddedResource Include="Samples/GalleryDiagnosticsSample.cs" LogicalName="Dfui.Gallery.DiagnosticsSample.cs" />
-    <EmbeddedResource Include="../WinUI.DFUI.Demo/Parameters/DemoParameterAdapter.cs" LogicalName="Dfui.Gallery.ParameterAdapter.cs" />
+    <EmbeddedResource Include="Samples/Parameters/DemoParameterAdapter.cs" LogicalName="Dfui.Gallery.ParameterAdapter.cs" />
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" PrivateAssets="all" />
     <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />
@@ -27,13 +27,10 @@
     <PackageReference Include="WinUI.DFUI.Storage.Sqlite" Condition="'$(DfuiFromPackage)' == 'true'" />
     <ProjectReference Include="..\WinUI.DFUI.Diagnostics\WinUI.DFUI.Diagnostics.csproj" Condition="'$(DfuiFromPackage)' != 'true'" />
     <PackageReference Include="WinUI.DFUI.Diagnostics" Condition="'$(DfuiFromPackage)' == 'true'" />
-    <!-- Shared preview recipes only; no Demo assembly or business pages are referenced.
-         Stage 2 relocates these recipes after the independent Gallery is accepted. -->
-    <Compile Include="../WinUI.DFUI.Demo/ControlLab/*.cs" Link="SampleRecipes/%(Filename).cs" />
-    <Compile Include="../WinUI.DFUI.Demo/Parameters/DemoParameterAdapter.cs" Link="SampleRecipes/DemoParameterAdapter.cs" />
-    <Compile Include="../WinUI.DFUI.Demo/Localization/DemoText.cs" Link="SampleRecipes/DemoText.cs" />
-    <EmbeddedResource Include="../WinUI.DFUI.Demo/Strings/en-US/Resources.resw" LogicalName="Dfui.Demo.en-US.resw" />
-    <EmbeddedResource Include="../WinUI.DFUI.Demo/Strings/zh-CN/Resources.resw" LogicalName="Dfui.Demo.zh-CN.resw" />
+    <EmbeddedResource Include="Samples/Strings/en-US/Resources.resw" LogicalName="Dfui.GallerySamples.en-US.resw" />
+    <EmbeddedResource Include="Samples/Strings/zh-CN/Resources.resw" LogicalName="Dfui.GallerySamples.zh-CN.resw" />
+    <EmbeddedResource Include="Samples/Legacy/Strings/en-US/Resources.resw" LogicalName="Dfui.GalleryLegacy.en-US.resw" />
+    <EmbeddedResource Include="Samples/Legacy/Strings/zh-CN/Resources.resw" LogicalName="Dfui.GalleryLegacy.zh-CN.resw" />
     <Content Include="Assets\**\*;appsettings.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <Target Name="PublishCompiledAppResources" AfterTargets="ComputeFilesToPublish">

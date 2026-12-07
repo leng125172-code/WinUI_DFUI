@@ -1,0 +1,43 @@
+<Page x:Class="WinUI.DFUI.Gallery.Samples.Legacy.Pages.FeedbackGalleryPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:WinUI.DFUI.Controls">
+    <ScrollViewer x:Name="GalleryScroll" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" AutomationProperties.AutomationId="FeedbackGalleryScroll">
+        <StackPanel x:Name="GalleryWrap" Padding="28,22,28,26" Spacing="16">
+            <controls:IndustrialSectionHeader Title="反馈与状态" Code="FEEDBACK" Subtitle="查看消息、进度与加载状态，使用原生按钮重试。" TitleAutomationId="FeedbackGalleryTitle" />
+            <Button Content="弹层与对话框" Click="OnOpenPopups" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Left" AutomationProperties.AutomationId="PopupGalleryOpen" />
+            <Button Content="导航与命令" Click="OnOpenNavigation" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Left" AutomationProperties.AutomationId="NavigationGalleryOpen" />
+            <Button x:Uid="InteractionGalleryOpen" Click="OnOpenInteractions" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Left" AutomationProperties.AutomationId="InteractionGalleryOpen" />
+            <Button x:Uid="ConfirmationGalleryOpen" Click="OnOpenConfirmation" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Left" AutomationProperties.AutomationId="ConfirmationGalleryOpen" />
+            <Button x:Uid="NumPadGalleryOpen" Click="OnOpenNumPad" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Left" AutomationProperties.AutomationId="NumPadGalleryOpen" />
+            <Button x:Uid="HmiGalleryOpen" Click="OnOpenHmi" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Left" AutomationProperties.AutomationId="HmiGalleryOpen" />
+            <Button x:Uid="LedGalleryOpen" Click="OnOpenLedMatrix" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Left" AutomationProperties.AutomationId="LedGalleryOpen" />
+            <Button x:Uid="StepGalleryOpen" Click="OnOpenSteps" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Left" AutomationProperties.AutomationId="StepGalleryOpen" />
+            <Button x:Uid="WorkspaceGalleryOpen" Click="OnOpenWorkspace" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Left" AutomationProperties.AutomationId="WorkspaceGalleryOpen"/>
+            <TextBlock Text="消息提示" Style="{StaticResource DfSectionText}" AutomationProperties.HeadingLevel="Level2" />
+            <InfoBar x:Name="Information" IsOpen="True" Title="提示" Message="设备数据每秒更新。" Severity="Informational" Style="{StaticResource DfInfoBar}" AutomationProperties.AutomationId="FeedbackInformation" />
+            <InfoBar x:Name="Success" IsOpen="True" Title="操作完成" Message="参数已保存。" Severity="Success" Style="{StaticResource DfInfoBar}" AutomationProperties.AutomationId="FeedbackSuccess" />
+            <InfoBar x:Name="Warning" IsOpen="True" Title="需要关注" Message="当前为模拟数据。" Severity="Warning" Style="{StaticResource DfInfoBar}" AutomationProperties.AutomationId="FeedbackWarning" />
+            <InfoBar x:Name="Error" IsOpen="True" Title="读取失败" Message="请检查设备连接后重试。" Severity="Error" Style="{StaticResource DfInfoBar}" AutomationProperties.AutomationId="FeedbackError" />
+            <Button Content="恢复提示" Click="OnRestoreNotices" HorizontalAlignment="Left" AutomationProperties.AutomationId="FeedbackRestoreNotices" />
+            <TextBlock Text="进度反馈" Style="{StaticResource DfSectionText}" AutomationProperties.HeadingLevel="Level2" />
+            <Slider Header="完成进度" Minimum="0" Maximum="100" StepFrequency="10" Value="{Binding Percent, Mode=TwoWay}" Style="{StaticResource DfSlider}" AutomationProperties.AutomationId="FeedbackProgressValue" />
+            <ProgressBar Value="{Binding Percent}" IsIndeterminate="{Binding Indeterminate}" ShowPaused="{Binding Paused}" ShowError="{Binding ProgressError}" Style="{StaticResource DfProgressBar}" AutomationProperties.Name="加载进度" AutomationProperties.AutomationId="FeedbackProgressBar" />
+            <StackPanel Orientation="Horizontal" Spacing="14">
+                <ProgressRing IsActive="True" IsIndeterminate="{Binding Indeterminate}" Value="{Binding Percent}" Style="{StaticResource DfProgressRing}" AutomationProperties.Name="加载状态" AutomationProperties.AutomationId="FeedbackProgressRing" />
+                <StackPanel Spacing="6"><CheckBox Content="不确定进度" IsChecked="{Binding Indeterminate, Mode=TwoWay}" Style="{StaticResource DfCheckBox}" AutomationProperties.AutomationId="FeedbackIndeterminate" /><CheckBox Content="暂停" IsChecked="{Binding Paused, Mode=TwoWay}" Style="{StaticResource DfCheckBox}" AutomationProperties.AutomationId="FeedbackPaused" /><CheckBox Content="进度错误" IsChecked="{Binding ProgressError, Mode=TwoWay}" Style="{StaticResource DfCheckBox}" AutomationProperties.AutomationId="FeedbackProgressError" /></StackPanel>
+            </StackPanel>
+            <TextBlock Text="内容状态" Style="{StaticResource DfSectionText}" AutomationProperties.HeadingLevel="Level2" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="空状态" Tag="Empty" Click="OnSelectState" IsEnabled="{Binding CanChangeState}" AutomationProperties.AutomationId="FeedbackShowEmpty" />
+                <Button Content="忙碌" Tag="Busy" Click="OnSelectState" IsEnabled="{Binding CanChangeState}" AutomationProperties.AutomationId="FeedbackShowBusy" />
+                <Button Content="失败" Tag="Error" Click="OnSelectState" IsEnabled="{Binding CanChangeState}" AutomationProperties.AutomationId="FeedbackShowError" />
+                <Button Content="内容" Tag="Content" Click="OnSelectState" IsEnabled="{Binding CanChangeState}" AutomationProperties.AutomationId="FeedbackShowContent" />
+            </StackPanel>
+            <controls:IndustrialStateView State="{Binding State}" Description="{Binding Description}" RetryCommand="{Binding ReloadCommand}" AutomationProperties.AutomationId="FeedbackStateView">
+                <TextBox Header="已加载的设备记录" Text="{Binding Note, Mode=TwoWay}" Style="{StaticResource DfTextBox}" AutomationProperties.AutomationId="FeedbackLoadedContent" />
+            </controls:IndustrialStateView>
+            <TextBlock Text="{Binding AttemptsLabel}" Style="{StaticResource DfSecondaryText}" AutomationProperties.AutomationId="FeedbackAttempts" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

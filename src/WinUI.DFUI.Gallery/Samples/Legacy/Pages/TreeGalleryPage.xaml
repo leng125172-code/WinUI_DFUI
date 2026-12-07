@@ -1,0 +1,30 @@
+<Page x:Class="WinUI.DFUI.Gallery.Samples.Legacy.Pages.TreeGalleryPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:WinUI.DFUI.Controls" xmlns:data="using:WinUI.DFUI.Gallery.Samples.Legacy.Hierarchy">
+    <controls:IndustrialPageLayout x:Name="GalleryWrap" AutomationProperties.AutomationId="TreePageLayout" AutomationProperties.Name="{Binding Title,ElementName=PageHeader}">
+
+        <controls:IndustrialPageLayout.Header><controls:IndustrialSectionHeader x:Name="PageHeader" Title="层级导航与详情" Code="HIERARCHY" Subtitle="原生树、按需加载、折叠取消与独立详情请求。" TitleAutomationId="TreeGalleryTitle"/></controls:IndustrialPageLayout.Header>
+        <controls:IndustrialPageLayout.Toolbar><StackPanel Orientation="Horizontal" Spacing="10"><Button x:Name="BackButton" Content="返回数据列表" Click="OnBack" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Left" AutomationProperties.AutomationId="TreeGalleryBack"/><Button Content="表单与校验" Click="OnOpenForm" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="FormGalleryOpen"/></StackPanel></controls:IndustrialPageLayout.Toolbar>
+        <controls:IndustrialTreeDetails ItemsSource="{x:Bind ViewModel.Roots}" SelectedItem="{x:Bind ViewModel.SelectedItem, Mode=TwoWay}" NodeExpanding="OnExpanding" NodeCollapsed="OnCollapsed" AutomationProperties.AutomationId="DeviceHierarchy">
+            <controls:IndustrialTreeDetails.Header><StackPanel Spacing="8">
+                <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <TextBlock Text="{x:Bind ViewModel.SelectionLabel, Mode=OneWay}" Style="{StaticResource DfBody}" VerticalAlignment="Center" AutomationProperties.AutomationId="TreeSelection"/>
+                    <Button Grid.Column="1" Content="清除选择" Command="{x:Bind ViewModel.ClearSelectionCommand}" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="TreeClearSelection"/>
+                    <Button Grid.Column="2" Content="模拟详情失败" Click="OnFailDetail" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="TreeFailDetail"/>
+                </Grid>
+                <TextBlock Text="{x:Bind ViewModel.NodeStatus, Mode=OneWay}" Style="{StaticResource DfBody}" AutomationProperties.AutomationId="TreeNodeStatus"/>
+                <Button Content="重试子项" Command="{x:Bind ViewModel.RetryChildrenCommand}" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Left" AutomationProperties.AutomationId="TreeRetryChildren"/>
+            </StackPanel></controls:IndustrialTreeDetails.Header>
+            <controls:IndustrialTreeDetails.ItemTemplate><DataTemplate x:DataType="data:HierarchyItem">
+                <TreeViewItem Content="{x:Bind Name}" ItemsSource="{x:Bind Children}" IsExpanded="{x:Bind IsExpanded, Mode=TwoWay}" HasUnrealizedChildren="{x:Bind HasUnrealizedChildren, Mode=OneWay}" FontFamily="{ThemeResource DfUiFont}" AutomationProperties.Name="{x:Bind Name}"/>
+            </DataTemplate></controls:IndustrialTreeDetails.ItemTemplate>
+            <controls:IndustrialTreeDetails.Detail>
+                <controls:IndustrialStateView State="{x:Bind ToViewState(ViewModel.DetailState), Mode=OneWay}" Title="{x:Bind ViewModel.DetailTitle, Mode=OneWay}" Description="{x:Bind ViewModel.DetailText, Mode=OneWay}" RetryCommand="{x:Bind ViewModel.RetryDetailCommand}" AutomationProperties.AutomationId="HierarchyDetailState">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="{x:Bind ViewModel.DetailTitle, Mode=OneWay}" Style="{StaticResource DfBody}" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.AutomationId="TreeDetailTitle"/>
+                        <TextBlock Text="{x:Bind ViewModel.DetailText, Mode=OneWay}" Style="{StaticResource DfBody}" TextWrapping="Wrap" AutomationProperties.AutomationId="TreeDetailText"/>
+                    </StackPanel>
+                </controls:IndustrialStateView>
+            </controls:IndustrialTreeDetails.Detail>
+        </controls:IndustrialTreeDetails>
+    </controls:IndustrialPageLayout>
+</Page>

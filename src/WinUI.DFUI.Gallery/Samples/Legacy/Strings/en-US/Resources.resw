@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+<resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+<resheader name="version"><value>2.0</value></resheader>
+<resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+<resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+<data name="InteractionHeader.Title" xml:space="preserve"><value>Window interactions</value></data>
+<data name="InteractionHeader.Subtitle" xml:space="preserve"><value>One window queue for dialogs, file pickers and background work.</value></data>
+<data name="InteractionGalleryOpen.Content" xml:space="preserve"><value>Window interaction services</value></data>
+<data name="InteractionBack.Content" xml:space="preserve"><value>Back to feedback</value></data>
+<data name="InteractionDescription.Text" xml:space="preserve"><value>File pickers belong to this window. Busy work runs in the background; cancel keeps the modal surface open until work stops.</value></data>
+<data name="InteractionConfirm.Content" xml:space="preserve"><value>Danger review</value></data>
+<data name="InteractionText.Content" xml:space="preserve"><value>Text input</value></data>
+<data name="InteractionNumber.Content" xml:space="preserve"><value>Numeric input</value></data>
+<data name="InteractionOpen.Content" xml:space="preserve"><value>Open file</value></data>
+<data name="InteractionSave.Content" xml:space="preserve"><value>Save location</value></data>
+<data name="InteractionFolder.Content" xml:space="preserve"><value>Choose folder</value></data>
+<data name="InteractionBusy.Content" xml:space="preserve"><value>Busy success</value></data>
+<data name="InteractionFailure.Content" xml:space="preserve"><value>Busy failure</value></data>
+<data name="InteractionCancel.Content" xml:space="preserve"><value>Cancelable work</value></data>
+<data name="InteractionMixed.Content" xml:space="preserve"><value>Mixed queue</value></data>
+<data name="InteractionOutcome.Header" xml:space="preserve"><value>Last result</value></data>
+<data name="InteractionReady" xml:space="preserve"><value>Ready. Select an interaction.</value></data>
+<data name="InteractionNoWindow" xml:space="preserve"><value>The window context is unavailable.</value></data>
+<data name="InteractionInputTitle" xml:space="preserve"><value>Review station data</value></data>
+<data name="InteractionInputMessage" xml:space="preserve"><value>Review the target station. Numeric values must be between 0 and 100.</value></data>
+<data name="InteractionMixedMessage" xml:space="preserve"><value>This confirmation is followed by a folder picker and background work.</value></data>
+<data name="InteractionBusyTitle" xml:space="preserve"><value>Read station snapshot</value></data>
+<data name="InteractionBusyMessage" xml:space="preserve"><value>Simulated background work. Cancel waits for the operation to acknowledge.</value></data>
+<data name="InteractionSimulatedFailure" xml:space="preserve"><value>The simulated station read failed.</value></data>
+<data name="InteractionFailed" xml:space="preserve"><value>Failed</value></data>
+<data name="InteractionAccepted" xml:space="preserve"><value>Completed</value></data>
+<data name="InteractionDismissed" xml:space="preserve"><value>Canceled</value></data>
+<data name="InteractionQueueFull" xml:space="preserve"><value>Queue full</value></data>
+<data name="InteractionWindowClosed" xml:space="preserve"><value>Window closed</value></data>
+<data name="SettingsSqliteCard.Header" xml:space="preserve"><value>SQLite background writes (WAL + batched transactions)</value></data>
+<data name="SettingsSqliteCard.Description" xml:space="preserve"><value>Telemetry and audit writes use a background queue. This benchmark uses a separate temporary database.</value></data>
+<data name="SettingsSqliteRunning" xml:space="preserve"><value>Writing to a temporary database…</value></data>
+<data name="SettingsSqliteResult" xml:space="preserve"><value>{0} · {1:N0} rows · transaction {2:F1} ms / total {3:F1} ms</value></data>
+<data name="SettingsSqliteFailed" xml:space="preserve"><value>Storage benchmark failed</value></data>
+<data name="InteractionReAuth.Content" xml:space="preserve"><value>Review a simulated hazardous operation</value></data>
+<data name="ReAuthTitle" xml:space="preserve"><value>Review recipe application</value></data>
+<data name="ReAuthMessage" xml:space="preserve"><value>This simulated action requires a different engineer with Recipe.Edit. Demo reviewer: ENG-02, password: 123456. The active operator stays signed in.</value></data>
+<data name="ReAuthOutcome" xml:space="preserve"><value>{0} · Operator: {1} · Reviewer: {2}</value></data>
+<data name="ReAuthApproved" xml:space="preserve"><value>Review approved; simulated action permitted</value></data>
+<data name="ReAuthDenied" xml:space="preserve"><value>Review denied</value></data>
+<data name="ReAuthDismissed" xml:space="preserve"><value>Review canceled</value></data>
+<data name="ReAuthQueueFull" xml:space="preserve"><value>Window interaction queue full</value></data>
+<data name="ReAuthWindowClosed" xml:space="preserve"><value>Window unavailable</value></data>
+<data name="ReAuthSessionChanged" xml:space="preserve"><value>Operator changed or locked; review invalidated</value></data>
+<data name="ReAuthUnavailable" xml:space="preserve"><value>Review unavailable</value></data>
+<data name="ReAuthAuditFailed" xml:space="preserve"><value>Audit could not be confirmed; action blocked</value></data>
+<data name="ReAuthLockedOut" xml:space="preserve"><value>Reviewer verification temporarily paused</value></data>
+  <data name="InteractionShortcutDescription.Text" xml:space="preserve"><value>Ctrl+F8 opens the dangerous-action confirmation on this page. Text editing, open dialogs and running actions keep their own input.</value></data>
+<data name="DiagnosticsExportCard.Header" xml:space="preserve"><value>Support bundle</value></data>
+<data name="DiagnosticsExportCard.Description" xml:space="preserve"><value>Export log metadata, safe configuration, SQLite statistics and audit integrity in the background.</value></data>
+<data name="DiagnosticsExportButton.Content" xml:space="preserve"><value>Export support ZIP</value></data>
+<data name="DiagnosticsExportStatus.Text" xml:space="preserve"><value>Account identifiers, custom setting values and free-form log text are omitted by default.</value></data>
+<data name="DiagnosticsZipType" xml:space="preserve"><value>Support ZIP archive</value></data>
+<data name="DiagnosticsBusyTitle" xml:space="preserve"><value>Exporting support bundle</value></data>
+<data name="DiagnosticsBusyMessage" xml:space="preserve"><value>Collecting information and compressing in the background. You can cancel.</value></data>
+<data name="DiagnosticsExportCancelled" xml:space="preserve"><value>Export cancelled; no new bundle was published.</value></data>
+<data name="DiagnosticsExportCompleted" xml:space="preserve"><value>Exported {0} entries: {2}</value></data>
+<data name="DiagnosticsExportPartial" xml:space="preserve"><value>Exported {0} entries with {1} collection warnings. See the ZIP manifest: {2}</value></data>
+<data name="DiagnosticsExportFailed" xml:space="preserve"><value>Export failed. The previous destination was preserved; details are in the local log.</value></data>
+<data name="DiagnosticsExportNotStarted" xml:space="preserve"><value>Export did not start. Please try again.</value></data>
+<data name="AlarmBannerSilenced" xml:space="preserve"><value>Last operation: simulated output silenced for {0} ({1}); device and acknowledgment state are unchanged.</value></data>
+<data name="ConfirmationGalleryOpen.Content" xml:space="preserve"><value>Deliberate confirmation</value></data>
+<data name="ConfirmationGalleryHeader.Title" xml:space="preserve"><value>Deliberate confirmation</value></data>
+<data name="ConfirmationGalleryHeader.Subtitle" xml:space="preserve"><value>Hold and slide only increase sample counters. Authorization and device operations stay in application commands.</value></data>
+<data name="ConfirmationGalleryBack.Content" xml:space="preserve"><value>Back to feedback</value></data>
+<data name="ConfirmHoldAction.Label" xml:space="preserve"><value>Hold to confirm · sample counter</value></data>
+<data name="ConfirmSlideAction.Label" xml:space="preserve"><value>Slide to confirm · sample counter</value></data>
+<data name="ConfirmDisable.Content" xml:space="preserve"><value>Disable confirmation controls</value></data>
+<data name="ConfirmationDemoCounts" xml:space="preserve"><value>Requested confirmations: hold {0}, slide {1}. No device operation is performed.</value></data>
+<data name="NumPadGalleryOpen.Content" xml:space="preserve"><value>Touch numeric keypad</value></data>
+<data name="NumPadGalleryHeader.Title" xml:space="preserve"><value>Numeric keypad</value></data>
+<data name="NumPadGalleryHeader.Subtitle" xml:space="preserve"><value>Embedded drafts and native numeric input flyouts. Values change only after confirmation.</value></data>
+<data name="NumPadGalleryBack.Content" xml:space="preserve"><value>Back to feedback</value></data>
+<data name="NumPadEmbeddedHint.Text" xml:space="preserve"><value>Embedded input: -100 to 100. Backspace, clear or cancel before confirming.</value></data>
+<data name="NumPadIntegerOnly.Content" xml:space="preserve"><value>Whole numbers only</value></data>
+<data name="NumPadCommitStatus" xml:space="preserve"><value>Confirmed {0} times. Latest value: {1}.</value></data>
+<data name="NumPadTarget.Header" xml:space="preserve"><value>Associated value (-100 to 100)</value></data>
+<data name="NumPadPopupOpen.Content" xml:space="preserve"><value>Open numeric keypad</value></data>
+<data name="NumPadPopupHint.Text" xml:space="preserve"><value>Press Escape or click outside to cancel. Reopening reads the latest input value.</value></data>
+<data name="HmiGalleryOpen.Content" xml:space="preserve"><value>HMI instruments</value></data>
+<data name="HmiGalleryHeader.Title" xml:space="preserve"><value>HMI instruments</value></data>
+<data name="HmiGalleryHeader.Subtitle" xml:space="preserve"><value>Raw readings, independent ranges and thresholds. Shared radial and level semantics.</value></data>
+<data name="HmiGalleryBack.Content" xml:space="preserve"><value>Back to feedback</value></data>
+<data name="HmiGalleryHint.Text" xml:space="preserve"><value>Edits simulated readings only. Out-of-range values stay unchanged; unavailable readings hide the indicator.</value></data>
+<data name="HmiGalleryInput.Header" xml:space="preserve"><value>Simulated pressure reading (MPa)</value></data>
+<data name="HmiNormal.Content" xml:space="preserve"><value>Normal</value></data>
+<data name="HmiWarning.Content" xml:space="preserve"><value>Warning</value></data>
+<data name="HmiFault.Content" xml:space="preserve"><value>Fault</value></data>
+<data name="HmiAbove.Content" xml:space="preserve"><value>Above range</value></data>
+<data name="HmiMissing.Content" xml:space="preserve"><value>No reading</value></data>
+<data name="HmiPressure.Label" xml:space="preserve"><value>Pressure · simulated</value></data>
+<data name="HmiLevel.Label" xml:space="preserve"><value>Level · simulated</value></data>
+  <data name="LedGalleryOpen.Content" xml:space="preserve"><value>Open IO matrix</value></data>
+  <data name="LedGalleryHeader.Title" xml:space="preserve"><value>IO point matrix</value></data>
+  <data name="LedGalleryBack.Content" xml:space="preserve"><value>Back to feedback</value></data>
+  <data name="LedGalleryCycle.Content" xml:space="preserve"><value>Cycle selected</value></data>
+  <data name="LedGalleryBatch.Content" xml:space="preserve"><value>Update all</value></data>
+  <data name="LedGalleryHint.Text" xml:space="preserve"><value>512 simulated inputs with arrow-key selection and virtual scrolling. States use text, symbols and color. Pulse is a persistent state marker; this sample does not acquire device signals.</value></data>
+  <data name="LedInputName" xml:space="preserve"><value>Station {0} / Input {1}</value></data>
+<data name="StepGalleryHeader.Title" xml:space="preserve"><value>Process step indicator</value></data>
+<data name="StepGalleryOpen.Content" xml:space="preserve"><value>Open process steps</value></data>
+<data name="StepGalleryBack.Content" xml:space="preserve"><value>Back to feedback</value></data>
+<data name="StepGalleryAdvance.Content" xml:space="preserve"><value>Advance sample</value></data>
+<data name="StepGalleryFault.Content" xml:space="preserve"><value>Simulate fault</value></data>
+<data name="StepGalleryRetry.Content" xml:space="preserve"><value>Retry fault</value></data>
+<data name="StepGalleryReset.Content" xml:space="preserve"><value>Reset flow</value></data>
+<data name="StepGalleryLong.Content" xml:space="preserve"><value>Toggle long label</value></data>
+<data name="StepGalleryHint.Text" xml:space="preserve"><value>Read-only simulated flow. Scrolling never executes equipment actions; sample retry and advance buttons only replace local snapshots.</value></data>
+<data name="StepLoad" xml:space="preserve"><value>Load</value></data>
+<data name="StepLocate" xml:space="preserve"><value>Locate workpiece</value></data>
+<data name="StepProcess" xml:space="preserve"><value>Process</value></data>
+<data name="StepInspect" xml:space="preserve"><value>Quality check</value></data>
+<data name="StepLoadDescription" xml:space="preserve"><value>Confirm material is at the station.</value></data>
+<data name="StepLocateDescription" xml:space="preserve"><value>Check fixture and positioning signals.</value></data>
+<data name="StepProcessDescription" xml:space="preserve"><value>Simulated processing using the configured recipe.</value></data>
+<data name="StepInspectDescription" xml:space="preserve"><value>Record inspection results before release.</value></data>
+<data name="StepProcessLong" xml:space="preserve"><value>Processing: verify the current recipe, tooling and workpiece information before proceeding with the operation</value></data>
+  <data name="WorkspaceGalleryOpen.Content" xml:space="preserve"><value>Open document workspace</value></data>
+  <data name="WorkspaceGalleryHeader.Title" xml:space="preserve"><value>Document workspace</value></data>
+  <data name="WorkspaceGalleryHeader.Subtitle" xml:space="preserve"><value>Local workspace: pin, compare and restore documents. Notes remain only for this session.</value></data>
+  <data name="WorkspaceGalleryBack.Content" xml:space="preserve"><value>Back</value></data>
+  <data name="WorkspaceGalleryOpenA.Content" xml:space="preserve"><value>Open device A</value></data>
+  <data name="WorkspaceGalleryOpenB.Content" xml:space="preserve"><value>Open device B</value></data>
+  <data name="WorkspaceGalleryOpenNotes.Content" xml:space="preserve"><value>Open long-title document</value></data>
+  <data name="WorkspaceGalleryReset.Content" xml:space="preserve"><value>Reset layout</value></data>
+  <data name="WorkspaceNotesEditor.Header" xml:space="preserve"><value>Session notes</value></data>
+  <data name="WorkspaceNotesEditor.PlaceholderText" xml:space="preserve"><value>Notes stay with the document while moving or switching tabs.</value></data>
+  <data name="WorkspaceOverview" xml:space="preserve"><value>Protected overview</value></data>
+  <data name="WorkspaceDeviceA" xml:space="preserve"><value>Device A · operation</value></data>
+  <data name="WorkspaceDeviceB" xml:space="preserve"><value>Device B · comparison</value></data>
+  <data name="WorkspaceNotes" xml:space="preserve"><value>Inspection records and diagnostics · a deliberately long document title</value></data>
+  <data name="WorkspaceDocumentHint" xml:space="preserve"><value>This local demo does not control equipment. Notes remain in memory during the session; only tab IDs, order, pins, selections and pane layout are saved.</value></data>
+  <data name="WorkspaceLoading" xml:space="preserve"><value>Restoring workspace layout…</value></data>
+  <data name="WorkspacePersistenceReady" xml:space="preserve"><value>Layout saving is ready. Closing the window waits for accepted changes to finish.</value></data>
+  <data name="WorkspacePersistenceError" xml:space="preserve"><value>The saved layout could not be restored and was preserved. This session can be explored without replacing that layout.</value></data>
+  <data name="LabTopicShell" xml:space="preserve"><value>Page layout and metrics</value></data>
+  <data name="LabTopicRail" xml:space="preserve"><value>Navigation rail</value></data>
+  <data name="LabTopicCarousel" xml:space="preserve"><value>Feature carousel</value></data>
+  <data name="LabTopicStartup" xml:space="preserve"><value>Startup progress</value></data>
+  <data name="LabTopicLogin" xml:space="preserve"><value>Login view</value></data>
+  <data name="LabTopicWorkspace" xml:space="preserve"><value>Workspace tabs</value></data>
+  <data name="LabTopicTasks" xml:space="preserve"><value>Runtime tasks</value></data>
+  <data name="LabTopicNotifications" xml:space="preserve"><value>Window notifications</value></data>
+  <data name="LabTopicList" xml:space="preserve"><value>Data list</value></data>
+  <data name="LabTopicTable" xml:space="preserve"><value>Data table and columns</value></data>
+  <data name="LabTopicPagination" xml:space="preserve"><value>Pagination</value></data>
+  <data name="LabTopicTree" xml:space="preserve"><value>Tree and details</value></data>
+  <data name="LabTopicForm" xml:space="preserve"><value>Form and validation</value></data>
+  <data name="LabTopicParameters" xml:space="preserve"><value>Parameter editor</value></data>
+  <data name="LabTopicTrend" xml:space="preserve"><value>Trend chart</value></data>
+  <data name="LabTopicAlarms" xml:space="preserve"><value>Alarm list</value></data>
+  <data name="LabTopicAlarmBanner" xml:space="preserve"><value>Alarm banner</value></data>
+  <data name="LabTopicLogs" xml:space="preserve"><value>Log view</value></data>
+  <data name="LabTopicState" xml:space="preserve"><value>Content states</value></data>
+  <data name="LabTopicConfirm" xml:space="preserve"><value>Safe confirmation</value></data>
+  <data name="LabTopicNumPad" xml:space="preserve"><value>Numeric keypad</value></data>
+  <data name="LabTopicGauge" xml:space="preserve"><value>Radial and level gauges</value></data>
+  <data name="LabTopicLeds" xml:space="preserve"><value>IO status matrix</value></data>
+  <data name="LabTopicSteps" xml:space="preserve"><value>Process steps</value></data>
+  <data name="LabTitle" xml:space="preserve"><value>Control lab</value></data>
+  <data name="LabSubtitle" xml:space="preserve"><value>Explore existing controls, change real states and copy samples. Previews use independent instances and simulated data.</value></data>
+  <data name="LabNav.Content" xml:space="preserve"><value>Control lab</value></data>
+  <data name="LabNav.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Control lab</value></data>
+  <data name="LabSearch" xml:space="preserve"><value>Search controls</value></data>
+  <data name="LabSearchHint" xml:space="preserve"><value>Name or type, e.g. Table or gauge</value></data>
+  <data name="LabCategory" xml:space="preserve"><value>Category</value></data>
+  <data name="LabCategoryAll" xml:space="preserve"><value>All categories</value></data>
+  <data name="LabCategoryWorkbench" xml:space="preserve"><value>Workbench</value></data>
+  <data name="LabCategoryData" xml:space="preserve"><value>Data</value></data>
+  <data name="LabCategoryInteraction" xml:space="preserve"><value>Interaction</value></data>
+  <data name="LabCategoryHmi" xml:space="preserve"><value>HMI</value></data>
+  <data name="LabExample" xml:space="preserve"><value>Example</value></data>
+  <data name="LabState" xml:space="preserve"><value>Preview state</value></data>
+  <data name="LabTheme" xml:space="preserve"><value>Application theme</value></data>
+  <data name="LabAccent" xml:space="preserve"><value>Application accent</value></data>
+  <data name="LabRole" xml:space="preserve"><value>Demo session role</value></data>
+  <data name="LabThemeSystem" xml:space="preserve"><value>System</value></data>
+  <data name="LabThemeLight" xml:space="preserve"><value>Light</value></data>
+  <data name="LabThemeDark" xml:space="preserve"><value>Dark</value></data>
+  <data name="LabAccentYellow" xml:space="preserve"><value>Signal yellow</value></data>
+  <data name="LabAccentOrange" xml:space="preserve"><value>Safety orange</value></data>
+  <data name="LabAccentCyan" xml:space="preserve"><value>Protocol cyan</value></data>
+  <data name="LabAccentGreen" xml:space="preserve"><value>Precision green</value></data>
+  <data name="LabAccentBlue" xml:space="preserve"><value>Cobalt blue</value></data>
+  <data name="LabRoleOperator" xml:space="preserve"><value>Operator</value></data>
+  <data name="LabRoleEngineer" xml:space="preserve"><value>Engineer</value></data>
+  <data name="LabRoleAdministrator" xml:space="preserve"><value>Administrator</value></data>
+  <data name="LabRoleHint" xml:space="preserve"><value>Role changes replace this Demo login session and create audit records, using public demo accounts only. Theme and accent preferences are saved.</value></data>
+  <data name="LabProtectedAction" xml:space="preserve"><value>Check engineer parameter-write access</value></data>
+  <data name="LabOpenTopic" xml:space="preserve"><value>Open full example</value></data>
+  <data name="LabCopyXaml" xml:space="preserve"><value>Copy XAML</value></data>
+  <data name="LabCopyCSharp" xml:space="preserve"><value>Copy C#</value></data>
+  <data name="LabStateDefault" xml:space="preserve"><value>Default</value></data>
+  <data name="LabStateDisabled" xml:space="preserve"><value>Disabled</value></data>
+  <data name="LabStateEmpty" xml:space="preserve"><value>Empty</value></data>
+  <data name="LabStateBusy" xml:space="preserve"><value>Busy</value></data>
+  <data name="LabStateError" xml:space="preserve"><value>Error</value></data>
+  <data name="LabStateSlide" xml:space="preserve"><value>Slide confirmation</value></data>
+  <data name="LabStateWarning" xml:space="preserve"><value>Warning</value></data>
+  <data name="LabStateFault" xml:space="preserve"><value>Fault</value></data>
+  <data name="LabStateNoValue" xml:space="preserve"><value>No value</value></data>
+  <data name="LabSampleTitle" xml:space="preserve"><value>Simulated line A</value></data>
+  <data name="LabSampleDescription" xml:space="preserve"><value>Laboratory data; no field device is connected.</value></data>
+  <data name="LabSampleError" xml:space="preserve"><value>Enter a valid line name.</value></data>
+  <data name="LabConfirmLabel" xml:space="preserve"><value>Confirm simulated action</value></data>
+  <data name="LabConfirmed" xml:space="preserve"><value>Simulated action confirmed.</value></data>
+  <data name="LabNoResults" xml:space="preserve"><value>No matching controls. Try another name or category.</value></data>
+  <data name="LabPreviewFailed" xml:space="preserve"><value>The preview could not complete. Details were recorded in the application log.</value></data>
+  <data name="LabCopied" xml:space="preserve"><value>Sample copied.</value></data>
+  <data name="LabCopyFailed" xml:space="preserve"><value>Could not write to the clipboard. Try again later.</value></data>
+  <data name="LabRoleChanged" xml:space="preserve"><value>Demo session changed and permissions updated.</value></data>
+  <data name="LabRoleFailed" xml:space="preserve"><value>Demo session could not be changed. See the application log.</value></data>
+  <data name="LabPermissionGranted" xml:space="preserve"><value>The current session has engineer parameter-write access.</value></data>
+  <data name="LabPermissionDenied" xml:space="preserve"><value>The current session does not have this permission.</value></data>
+  <data name="LabShowNotification" xml:space="preserve"><value>Show a lab notification</value></data>
+  <data name="LabNotificationShown" xml:space="preserve"><value>Notification submitted to the current window.</value></data>
+  <data name="LabStartTask" xml:space="preserve"><value>Start simulated export task</value></data>
+  <data name="LabTaskStarted" xml:space="preserve"><value>Simulated export queued.</value></data>
+  <data name="LabCode" xml:space="preserve"><value>CONTROL LAB</value></data>
+  <data name="LabXamlTab" xml:space="preserve"><value>XAML</value></data>
+  <data name="LabCSharpTab" xml:space="preserve"><value>C#</value></data>
+  <data name="LabParameterCycle" xml:space="preserve"><value>Acquisition interval</value></data>
+  <data name="LabParameterPressure" xml:space="preserve"><value>Target pressure</value></data>
+  <data name="LabParameterMode" xml:space="preserve"><value>Run mode</value></data>
+  <data name="LabParameterManual" xml:space="preserve"><value>Manual</value></data>
+  <data name="LabParameterAuto" xml:space="preserve"><value>Automatic</value></data>
+  <data name="LabParameterInspection" xml:space="preserve"><value>Visual inspection</value></data>
+  <data name="LabParameterSerial" xml:space="preserve"><value>Device serial number</value></data>
+  <data name="LabParameterReadOnly" xml:space="preserve"><value>Factory identifier is read-only</value></data>
+  <data name="LabParameterUnknownDevice" xml:space="preserve"><value>Unknown simulated device.</value></data>
+  <data name="LabParameterNoPermission" xml:space="preserve"><value>The current identity cannot write parameters.</value></data>
+  <data name="LabParameterWrongDevice" xml:space="preserve"><value>Device does not match.</value></data>
+  <data name="LabParameterConflict" xml:space="preserve"><value>The simulated device was changed by another client.</value></data>
+  <data name="LabParameterInvalidField" xml:space="preserve"><value>Invalid field, type, range, or read-only state.</value></data>
+  <data name="LabParameterMaintenance" xml:space="preserve"><value>Simulated maintenance lock rejected the write.</value></data>
+  <data name="LabParameterConfirmationLost" xml:space="preserve"><value>The simulated device applied the write but confirmation was lost; read back to reconcile.</value></data>
+</root>

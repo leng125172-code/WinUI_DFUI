@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using WinUI.DFUI.Alarms;
-using WinUI.DFUI.Demo.Alarms;
+using WinUI.DFUI.Gallery.Samples.Legacy.Alarms;
 namespace WinUI.DFUI.HostingTests;
 [TestClass]
 public sealed class AlarmTests

@@ -25,7 +25,7 @@ public sealed class GalleryPresentationTests
     {
         foreach (string locale in new[] { "en-US", "zh-CN" })
         {
-            using var stream = typeof(GalleryPresentationTests).Assembly.GetManifestResourceStream("Gallery.Demo." + locale + ".resw")!;
+            using var stream = typeof(GalleryPresentationTests).Assembly.GetManifestResourceStream("Gallery.Samples." + locale + ".resw")!;
             var text = XElement.Load(stream).Elements("data").ToDictionary(e => (string)e.Attribute("name")!, e => e.Element("value")!.Value);
             foreach (string key in GalleryParameterCode.LabelKeys) Assert.IsFalse(string.IsNullOrWhiteSpace(text[key]));
             string code = GalleryParameterCode.CSharp(k => text[k]);

@@ -1,0 +1,21 @@
+<Page x:Class="WinUI.DFUI.Gallery.Samples.Legacy.Pages.WorkspaceGalleryPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:WinUI.DFUI.Controls">
+    <Page.Resources>
+        <DataTemplate x:Key="WorkspaceDocumentTemplate"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled"><StackPanel Padding="12" Spacing="12">
+            <TextBlock Text="{Binding Id}" FontFamily="{ThemeResource DfMetadataFont}" Foreground="{ThemeResource DfMuted}"/>
+            <TextBlock Text="{Binding Title}" Style="{StaticResource DfBody}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            <TextBox Text="{Binding Notes,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" MinHeight="100" TextWrapping="Wrap" Style="{StaticResource DfTextBox}" x:Uid="WorkspaceNotesEditor" AutomationProperties.AutomationId="WorkspaceNotesEditor"/>
+        </StackPanel></ScrollViewer></DataTemplate>
+    </Page.Resources>
+    <c:IndustrialPageLayout AutomationProperties.AutomationId="WorkspacePageLayout">
+        <c:IndustrialPageLayout.Header><c:IndustrialSectionHeader x:Uid="WorkspaceGalleryHeader" Code="DOCUMENT / COMPARE" TitleAutomationId="WorkspaceGalleryTitle"/></c:IndustrialPageLayout.Header>
+        <c:IndustrialPageLayout.Toolbar><Grid ColumnSpacing="8" RowSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <Button x:Uid="WorkspaceGalleryBack" Click="OnBack" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="WorkspaceGalleryBack"/>
+            <Button x:Uid="WorkspaceGalleryOpenA" Grid.Column="1" Tag="DeviceA" Click="OnOpen" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="WorkspaceGalleryOpenA"/>
+            <Button x:Uid="WorkspaceGalleryOpenB" Grid.Column="2" Tag="DeviceB" Click="OnOpen" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="WorkspaceGalleryOpenB"/>
+            <Button x:Uid="WorkspaceGalleryOpenNotes" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Tag="Notes" Click="OnOpen" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="WorkspaceGalleryOpenNotes"/>
+            <Button x:Uid="WorkspaceGalleryReset" Grid.Row="1" Grid.Column="2" Click="OnReset" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="WorkspaceGalleryReset"/>
+        </Grid></c:IndustrialPageLayout.Toolbar>
+        <c:IndustrialWorkspaceTabs x:Name="Workspace" DocumentTemplate="{StaticResource WorkspaceDocumentTemplate}" AutomationProperties.AutomationId="WorkspaceGalleryControl"/>
+        <c:IndustrialPageLayout.Footer><TextBlock x:Name="Status" TextWrapping="Wrap" Style="{StaticResource DfBody}" AutomationProperties.AutomationId="WorkspaceGalleryStatus"/></c:IndustrialPageLayout.Footer>
+    </c:IndustrialPageLayout>
+</Page>

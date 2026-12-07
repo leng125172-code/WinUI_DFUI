@@ -1,6 +1,6 @@
 using System.Xml.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using WinUI.DFUI.Demo.Parameters;
+using WinUI.DFUI.Gallery.Samples.Parameters;
 using WinUI.DFUI.Parameters;
 using WinUI.DFUI.Security;
 

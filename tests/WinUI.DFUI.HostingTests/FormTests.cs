@@ -1,5 +1,5 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using WinUI.DFUI.Demo.Forms;
+using WinUI.DFUI.Gallery.Samples.Legacy.Forms;
 namespace WinUI.DFUI.HostingTests;
 [TestClass]
 public sealed class FormTests

@@ -796,6 +796,10 @@ try {
     } 'login completed and workspace enabled' | Out-Null
     Wait-ForText 'OperatorBadge' '李明 · 操作员'
     Record-Check 'Hypergryph-inspired login modes, validation and operator sign-in' 'OP-01'
+    foreach ($obsolete in 'InputsNav', 'FeedbackNav', 'ControlLabNav') {
+        if (ById $obsolete) { throw "The business Demo still exposes a Gallery route: $obsolete" }
+    }
+    Record-Check 'business navigation excludes control Gallery routes'
     if ($VerifyPersistedStartup) {
         $bar = (ById 'WorkbenchTitleBar').Current.BoundingRectangle
         Move-Cursor ([int]($bar.Left + $bar.Width / 2)) ([int]($bar.Bottom + 80 * $results.windowDpi / 96))

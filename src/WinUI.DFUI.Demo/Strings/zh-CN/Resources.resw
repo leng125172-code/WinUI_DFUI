@@ -1,243 +1,69 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <root>
-<resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
-<resheader name="version"><value>2.0</value></resheader>
-<resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
-<resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
-<data name="InteractionHeader.Title" xml:space="preserve"><value>窗口交互服务</value></data>
-<data name="InteractionHeader.Subtitle" xml:space="preserve"><value>确认、选择文件和后台加载共用窗口队列。</value></data>
-<data name="InteractionGalleryOpen.Content" xml:space="preserve"><value>窗口交互服务</value></data>
-<data name="InteractionBack.Content" xml:space="preserve"><value>返回反馈与状态</value></data>
-<data name="InteractionDescription.Text" xml:space="preserve"><value>文件选择器自动关联当前窗口。加载任务在后台运行，取消后等待任务结束再关闭遮罩。</value></data>
-<data name="InteractionConfirm.Content" xml:space="preserve"><value>危险操作确认</value></data>
-<data name="InteractionText.Content" xml:space="preserve"><value>文本输入</value></data>
-<data name="InteractionNumber.Content" xml:space="preserve"><value>数值输入</value></data>
-<data name="InteractionOpen.Content" xml:space="preserve"><value>打开文件</value></data>
-<data name="InteractionSave.Content" xml:space="preserve"><value>选择保存位置</value></data>
-<data name="InteractionFolder.Content" xml:space="preserve"><value>选择目录</value></data>
-<data name="InteractionBusy.Content" xml:space="preserve"><value>加载成功</value></data>
-<data name="InteractionFailure.Content" xml:space="preserve"><value>加载失败</value></data>
-<data name="InteractionCancel.Content" xml:space="preserve"><value>取消加载</value></data>
-<data name="InteractionMixed.Content" xml:space="preserve"><value>混合排队</value></data>
-<data name="InteractionOutcome.Header" xml:space="preserve"><value>最近结果</value></data>
-<data name="InteractionReady" xml:space="preserve"><value>请选择要验证的交互。</value></data>
-<data name="InteractionNoWindow" xml:space="preserve"><value>当前窗口交互上下文不可用。</value></data>
-<data name="InteractionInputTitle" xml:space="preserve"><value>核对工位数据</value></data>
-<data name="InteractionInputMessage" xml:space="preserve"><value>请核对目标工位；数值范围为 0 至 100。</value></data>
-<data name="InteractionMixedMessage" xml:space="preserve"><value>确认结束后依次显示目录选择器与后台加载遮罩。</value></data>
-<data name="InteractionBusyTitle" xml:space="preserve"><value>读取工位快照</value></data>
-<data name="InteractionBusyMessage" xml:space="preserve"><value>正在后台模拟读取，取消后等待任务响应。</value></data>
-<data name="InteractionSimulatedFailure" xml:space="preserve"><value>模拟工位读取失败。</value></data>
-<data name="InteractionFailed" xml:space="preserve"><value>失败</value></data>
-<data name="InteractionAccepted" xml:space="preserve"><value>已完成</value></data>
-<data name="InteractionDismissed" xml:space="preserve"><value>已取消</value></data>
-<data name="InteractionQueueFull" xml:space="preserve"><value>队列已满</value></data>
-<data name="InteractionWindowClosed" xml:space="preserve"><value>窗口已关闭</value></data>
-<data name="SettingsSqliteCard.Header" xml:space="preserve"><value>SQLite 后台写入（WAL + 批量事务）</value></data>
-<data name="SettingsSqliteCard.Description" xml:space="preserve"><value>遥测与审计通过后台队列落盘；压测使用独立临时数据库。</value></data>
-<data name="SettingsSqliteRunning" xml:space="preserve"><value>正在后台写入临时数据库…</value></data>
-<data name="SettingsSqliteResult" xml:space="preserve"><value>{0} · {1:N0} 行 · 事务 {2:F1} ms / 全程 {3:F1} ms</value></data>
-<data name="SettingsSqliteFailed" xml:space="preserve"><value>存储压测失败</value></data>
-<data name="InteractionReAuth.Content" xml:space="preserve"><value>高危模拟操作 · 双人复核</value></data>
-<data name="ReAuthTitle" xml:space="preserve"><value>复核配方应用</value></data>
-<data name="ReAuthMessage" xml:space="preserve"><value>此模拟动作需要另一位具有 Recipe.Edit 权限的工程师复核。演示复核人：ENG-02，密码：123456。当前操作员保持登录。</value></data>
-<data name="ReAuthOutcome" xml:space="preserve"><value>{0} · 操作员：{1} · 复核人：{2}</value></data>
-<data name="ReAuthApproved" xml:space="preserve"><value>复核通过，模拟动作获准</value></data>
-<data name="ReAuthDenied" xml:space="preserve"><value>复核拒绝</value></data>
-<data name="ReAuthDismissed" xml:space="preserve"><value>复核取消</value></data>
-<data name="ReAuthQueueFull" xml:space="preserve"><value>窗口交互队列已满</value></data>
-<data name="ReAuthWindowClosed" xml:space="preserve"><value>窗口不可用</value></data>
-<data name="ReAuthSessionChanged" xml:space="preserve"><value>操作员已变化或锁定，复核失效</value></data>
-<data name="ReAuthUnavailable" xml:space="preserve"><value>暂时无法复核</value></data>
-<data name="ReAuthAuditFailed" xml:space="preserve"><value>审计未确认，操作已阻止</value></data>
-<data name="ReAuthLockedOut" xml:space="preserve"><value>复核验证暂时锁定</value></data>
-  <data name="InteractionShortcutDescription.Text" xml:space="preserve"><value>Ctrl+F8 打开危险操作确认。仅在本页可用；编辑文本、弹窗打开或操作执行中时不会触发。</value></data>
-<data name="DiagnosticsExportCard.Header" xml:space="preserve"><value>故障诊断包</value></data>
-<data name="DiagnosticsExportCard.Description" xml:space="preserve"><value>后台导出日志元数据、脱敏配置、SQLite 统计及审计完整性摘要。</value></data>
-<data name="DiagnosticsExportButton.Content" xml:space="preserve"><value>导出诊断 ZIP</value></data>
-<data name="DiagnosticsExportStatus.Text" xml:space="preserve"><value>默认不包含账号、业务配置值和日志自由文本。</value></data>
-<data name="DiagnosticsZipType" xml:space="preserve"><value>诊断 ZIP 文件</value></data>
-<data name="DiagnosticsBusyTitle" xml:space="preserve"><value>正在导出诊断包</value></data>
-<data name="DiagnosticsBusyMessage" xml:space="preserve"><value>正在后台收集信息并压缩，可以取消。</value></data>
-<data name="DiagnosticsExportCancelled" xml:space="preserve"><value>已取消导出，未发布新的诊断包。</value></data>
-<data name="DiagnosticsExportCompleted" xml:space="preserve"><value>已导出 {0} 项：{2}</value></data>
-<data name="DiagnosticsExportPartial" xml:space="preserve"><value>已导出 {0} 项，另有 {1} 项采集提示。详见 ZIP 内清单：{2}</value></data>
-<data name="DiagnosticsExportFailed" xml:space="preserve"><value>导出失败；已有文件保留，详情已记入本地日志。</value></data>
-<data name="DiagnosticsExportNotStarted" xml:space="preserve"><value>导出未开始，请稍后重试。</value></data>
-<data name="AlarmBannerSilenced" xml:space="preserve"><value>上次操作：已消音 {0}（{1}）的模拟输出；设备状态和未确认数量保持原值。</value></data>
-<data name="ConfirmationGalleryOpen.Content" xml:space="preserve"><value>防误触确认示例</value></data>
-<data name="ConfirmationGalleryHeader.Title" xml:space="preserve"><value>防误触确认</value></data>
-<data name="ConfirmationGalleryHeader.Subtitle" xml:space="preserve"><value>长按与右滑仅增加示例计数；权限与设备操作由应用命令处理。</value></data>
-<data name="ConfirmationGalleryBack.Content" xml:space="preserve"><value>返回反馈示例</value></data>
-<data name="ConfirmHoldAction.Label" xml:space="preserve"><value>长按确认 · 示例计数</value></data>
-<data name="ConfirmSlideAction.Label" xml:space="preserve"><value>右滑确认 · 示例计数</value></data>
-<data name="ConfirmDisable.Content" xml:space="preserve"><value>禁用确认控件</value></data>
-<data name="ConfirmationDemoCounts" xml:space="preserve"><value>已提交确认请求：长按 {0} 次，右滑 {1} 次。示例不操作设备。</value></data>
-<data name="NumPadGalleryOpen.Content" xml:space="preserve"><value>触屏数字小键盘</value></data>
-<data name="NumPadGalleryHeader.Title" xml:space="preserve"><value>数字小键盘</value></data>
-<data name="NumPadGalleryHeader.Subtitle" xml:space="preserve"><value>独立草稿编辑与原生数值框弹出编辑；确认前不会改写已保存的值。</value></data>
-<data name="NumPadGalleryBack.Content" xml:space="preserve"><value>返回反馈示例</value></data>
-<data name="NumPadEmbeddedHint.Text" xml:space="preserve"><value>嵌入编辑：允许 -100 至 100，确认前可退格、清空或取消。</value></data>
-<data name="NumPadIntegerOnly.Content" xml:space="preserve"><value>仅允许整数</value></data>
-<data name="NumPadCommitStatus" xml:space="preserve"><value>已确认 {0} 次，最近数值 {1}。</value></data>
-<data name="NumPadTarget.Header" xml:space="preserve"><value>关联数值（-100 至 100）</value></data>
-<data name="NumPadPopupOpen.Content" xml:space="preserve"><value>打开数值小键盘</value></data>
-<data name="NumPadPopupHint.Text" xml:space="preserve"><value>按 Esc 或点击外部取消；再次打开会读取数值框的最新值。</value></data>
-<data name="HmiGalleryOpen.Content" xml:space="preserve"><value>HMI 仪表示例</value></data>
-<data name="HmiGalleryHeader.Title" xml:space="preserve"><value>HMI 仪表</value></data>
-<data name="HmiGalleryHeader.Subtitle" xml:space="preserve"><value>原始读数、独立量程和状态阈值；复用同一套环形与液位规则。</value></data>
-<data name="HmiGalleryBack.Content" xml:space="preserve"><value>返回反馈示例</value></data>
-<data name="HmiGalleryHint.Text" xml:space="preserve"><value>仅编辑模拟读数，不写入设备。越界保留原值，无读数时隐藏指示位置。</value></data>
-<data name="HmiGalleryInput.Header" xml:space="preserve"><value>模拟压力读数（MPa）</value></data>
-<data name="HmiNormal.Content" xml:space="preserve"><value>正常</value></data>
-<data name="HmiWarning.Content" xml:space="preserve"><value>预警</value></data>
-<data name="HmiFault.Content" xml:space="preserve"><value>故障</value></data>
-<data name="HmiAbove.Content" xml:space="preserve"><value>越界</value></data>
-<data name="HmiMissing.Content" xml:space="preserve"><value>无读数</value></data>
-<data name="HmiPressure.Label" xml:space="preserve"><value>压力 · 模拟值</value></data>
-<data name="HmiLevel.Label" xml:space="preserve"><value>液位 · 模拟值</value></data>
-  <data name="LedGalleryOpen.Content" xml:space="preserve"><value>打开 IO 灯矩阵</value></data>
-  <data name="LedGalleryHeader.Title" xml:space="preserve"><value>IO 点位矩阵</value></data>
-  <data name="LedGalleryBack.Content" xml:space="preserve"><value>返回反馈页</value></data>
-  <data name="LedGalleryCycle.Content" xml:space="preserve"><value>切换选中状态</value></data>
-  <data name="LedGalleryBatch.Content" xml:space="preserve"><value>批量更新</value></data>
-  <data name="LedGalleryHint.Text" xml:space="preserve"><value>512 个模拟输入点位。支持方向键选择和虚拟滚动；状态以文字、符号和颜色共同区分。脉冲为持续状态标记，不采集真实设备信号。</value></data>
-  <data name="LedInputName" xml:space="preserve"><value>站点 {0} / 输入 {1}</value></data>
-<data name="StepGalleryHeader.Title" xml:space="preserve"><value>工艺流程步骤条</value></data>
-<data name="StepGalleryOpen.Content" xml:space="preserve"><value>打开工艺步骤条</value></data>
-<data name="StepGalleryBack.Content" xml:space="preserve"><value>返回反馈页</value></data>
-<data name="StepGalleryAdvance.Content" xml:space="preserve"><value>模拟推进</value></data>
-<data name="StepGalleryFault.Content" xml:space="preserve"><value>模拟异常</value></data>
-<data name="StepGalleryRetry.Content" xml:space="preserve"><value>重试异常步骤</value></data>
-<data name="StepGalleryReset.Content" xml:space="preserve"><value>重置流程</value></data>
-<data name="StepGalleryLong.Content" xml:space="preserve"><value>切换长文案</value></data>
-<data name="StepGalleryHint.Text" xml:space="preserve"><value>仅展示模拟流程。状态由页面提供，滚动和查看不会执行设备动作；异常重试与推进按钮也只更新本地快照。</value></data>
-<data name="StepLoad" xml:space="preserve"><value>上料</value></data>
-<data name="StepLocate" xml:space="preserve"><value>工件定位</value></data>
-<data name="StepProcess" xml:space="preserve"><value>加工处理</value></data>
-<data name="StepInspect" xml:space="preserve"><value>质量检验</value></data>
-<data name="StepLoadDescription" xml:space="preserve"><value>确认物料已进入工位。</value></data>
-<data name="StepLocateDescription" xml:space="preserve"><value>等待夹具和定位信号。</value></data>
-<data name="StepProcessDescription" xml:space="preserve"><value>按工艺参数执行模拟加工。</value></data>
-<data name="StepInspectDescription" xml:space="preserve"><value>记录检验结果并等待放行。</value></data>
-<data name="StepProcessLong" xml:space="preserve"><value>加工处理：核对当前配方、刀具及工件信息，确认所有工艺条件后继续处理</value></data>
-  <data name="WorkspaceGalleryOpen.Content" xml:space="preserve"><value>多标签与双栏工作区</value></data>
-  <data name="WorkspaceGalleryHeader.Title" xml:space="preserve"><value>多标签与双栏工作区</value></data>
-  <data name="WorkspaceGalleryHeader.Subtitle" xml:space="preserve"><value>本地工作区演示：固定文档、并排对比与恢复布局；笔记仅在本次会话保留。</value></data>
-  <data name="WorkspaceGalleryBack.Content" xml:space="preserve"><value>返回</value></data>
-  <data name="WorkspaceGalleryOpenA.Content" xml:space="preserve"><value>打开设备 A</value></data>
-  <data name="WorkspaceGalleryOpenB.Content" xml:space="preserve"><value>打开设备 B</value></data>
-  <data name="WorkspaceGalleryOpenNotes.Content" xml:space="preserve"><value>打开长标题文档</value></data>
-  <data name="WorkspaceGalleryReset.Content" xml:space="preserve"><value>重置布局</value></data>
-  <data name="WorkspaceNotesEditor.Header" xml:space="preserve"><value>本次会话笔记</value></data>
-  <data name="WorkspaceNotesEditor.PlaceholderText" xml:space="preserve"><value>移动或切换标签时，文档笔记保持不变。</value></data>
-  <data name="WorkspaceOverview" xml:space="preserve"><value>受保护的工作区概览</value></data>
-  <data name="WorkspaceDeviceA" xml:space="preserve"><value>设备 A · 运行状态</value></data>
-  <data name="WorkspaceDeviceB" xml:space="preserve"><value>设备 B · 对比状态</value></data>
-  <data name="WorkspaceNotes" xml:space="preserve"><value>检验记录与诊断说明 · 用于核验标签溢出、固定、跨栏移动及布局恢复的长标题文档</value></data>
-  <data name="WorkspaceDocumentHint" xml:space="preserve"><value>此处为本地演示，不控制设备。笔记在本次会话内保留；仅保存标签 ID、顺序、固定、选中项与栏位布局。</value></data>
-  <data name="WorkspaceLoading" xml:space="preserve"><value>正在恢复工作区布局…</value></data>
-  <data name="WorkspacePersistenceReady" xml:space="preserve"><value>布局自动保存已就绪，关闭窗口将等待已接受的修改写入完成。</value></data>
-  <data name="WorkspacePersistenceError" xml:space="preserve"><value>已保留无法恢复的原布局。本次会话可继续浏览，修改不会覆盖原保存内容。</value></data>
-  <data name="LabTopicShell" xml:space="preserve"><value>页面布局与指标</value></data>
-  <data name="LabTopicRail" xml:space="preserve"><value>导航侧栏</value></data>
-  <data name="LabTopicCarousel" xml:space="preserve"><value>功能轮播</value></data>
-  <data name="LabTopicStartup" xml:space="preserve"><value>启动进度</value></data>
-  <data name="LabTopicLogin" xml:space="preserve"><value>登录视图</value></data>
-  <data name="LabTopicWorkspace" xml:space="preserve"><value>双栏工作区</value></data>
-  <data name="LabTopicTasks" xml:space="preserve"><value>运行期任务</value></data>
-  <data name="LabTopicNotifications" xml:space="preserve"><value>窗口通知</value></data>
-  <data name="LabTopicList" xml:space="preserve"><value>数据列表</value></data>
-  <data name="LabTopicTable" xml:space="preserve"><value>数据表格与列</value></data>
-  <data name="LabTopicPagination" xml:space="preserve"><value>分页</value></data>
-  <data name="LabTopicTree" xml:space="preserve"><value>树与详情</value></data>
-  <data name="LabTopicForm" xml:space="preserve"><value>表单与校验</value></data>
-  <data name="LabTopicParameters" xml:space="preserve"><value>参数编辑</value></data>
-  <data name="LabTopicTrend" xml:space="preserve"><value>趋势图</value></data>
-  <data name="LabTopicAlarms" xml:space="preserve"><value>告警列表</value></data>
-  <data name="LabTopicAlarmBanner" xml:space="preserve"><value>告警横幅</value></data>
-  <data name="LabTopicLogs" xml:space="preserve"><value>日志查看</value></data>
-  <data name="LabTopicState" xml:space="preserve"><value>内容状态</value></data>
-  <data name="LabTopicConfirm" xml:space="preserve"><value>防误触确认</value></data>
-  <data name="LabTopicNumPad" xml:space="preserve"><value>数字键盘</value></data>
-  <data name="LabTopicGauge" xml:space="preserve"><value>环形与液位仪表</value></data>
-  <data name="LabTopicLeds" xml:space="preserve"><value>IO 状态灯矩阵</value></data>
-  <data name="LabTopicSteps" xml:space="preserve"><value>工艺步骤</value></data>
-  <data name="LabTitle" xml:space="preserve"><value>控件实验室</value></data>
-  <data name="LabSubtitle" xml:space="preserve"><value>浏览现有控件，切换真实状态并复制示例。预览使用独立实例与模拟数据。</value></data>
-  <data name="LabNav.Content" xml:space="preserve"><value>控件实验室</value></data>
-  <data name="LabNav.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>控件实验室</value></data>
-  <data name="LabSearch" xml:space="preserve"><value>搜索控件</value></data>
-  <data name="LabSearchHint" xml:space="preserve"><value>控件名称或类型，例如 Table、仪表</value></data>
-  <data name="LabCategory" xml:space="preserve"><value>分类</value></data>
-  <data name="LabCategoryAll" xml:space="preserve"><value>全部分类</value></data>
-  <data name="LabCategoryWorkbench" xml:space="preserve"><value>工作台</value></data>
-  <data name="LabCategoryData" xml:space="preserve"><value>数据</value></data>
-  <data name="LabCategoryInteraction" xml:space="preserve"><value>交互</value></data>
-  <data name="LabCategoryHmi" xml:space="preserve"><value>工业可视化</value></data>
-  <data name="LabExample" xml:space="preserve"><value>控件示例</value></data>
-  <data name="LabState" xml:space="preserve"><value>预览状态</value></data>
-  <data name="LabTheme" xml:space="preserve"><value>应用主题</value></data>
-  <data name="LabAccent" xml:space="preserve"><value>应用主题色</value></data>
-  <data name="LabRole" xml:space="preserve"><value>演示会话角色</value></data>
-  <data name="LabThemeSystem" xml:space="preserve"><value>跟随系统</value></data>
-  <data name="LabThemeLight" xml:space="preserve"><value>浅色</value></data>
-  <data name="LabThemeDark" xml:space="preserve"><value>深色</value></data>
-  <data name="LabAccentYellow" xml:space="preserve"><value>信号黄</value></data>
-  <data name="LabAccentOrange" xml:space="preserve"><value>安全橙</value></data>
-  <data name="LabAccentCyan" xml:space="preserve"><value>协议青</value></data>
-  <data name="LabAccentGreen" xml:space="preserve"><value>精密绿</value></data>
-  <data name="LabAccentBlue" xml:space="preserve"><value>钴蓝</value></data>
-  <data name="LabRoleOperator" xml:space="preserve"><value>操作员</value></data>
-  <data name="LabRoleEngineer" xml:space="preserve"><value>工程师</value></data>
-  <data name="LabRoleAdministrator" xml:space="preserve"><value>管理员</value></data>
-  <data name="LabRoleHint" xml:space="preserve"><value>角色切换会实际更换本 Demo 的登录会话，并产生审计记录；仅使用公开演示账号。主题与主题色会保存到应用配置。</value></data>
-  <data name="LabProtectedAction" xml:space="preserve"><value>验证工程师参数写入权限</value></data>
-  <data name="LabOpenTopic" xml:space="preserve"><value>打开完整专题示例</value></data>
-  <data name="LabCopyXaml" xml:space="preserve"><value>复制 XAML</value></data>
-  <data name="LabCopyCSharp" xml:space="preserve"><value>复制 C#</value></data>
-  <data name="LabStateDefault" xml:space="preserve"><value>正常</value></data>
-  <data name="LabStateDisabled" xml:space="preserve"><value>禁用</value></data>
-  <data name="LabStateEmpty" xml:space="preserve"><value>无数据</value></data>
-  <data name="LabStateBusy" xml:space="preserve"><value>加载中</value></data>
-  <data name="LabStateError" xml:space="preserve"><value>加载失败</value></data>
-  <data name="LabStateSlide" xml:space="preserve"><value>右滑确认</value></data>
-  <data name="LabStateWarning" xml:space="preserve"><value>预警</value></data>
-  <data name="LabStateFault" xml:space="preserve"><value>故障</value></data>
-  <data name="LabStateNoValue" xml:space="preserve"><value>无测量值</value></data>
-  <data name="LabSampleTitle" xml:space="preserve"><value>模拟产线 A</value></data>
-  <data name="LabSampleDescription" xml:space="preserve"><value>实验室模拟数据，不连接现场设备。</value></data>
-  <data name="LabSampleError" xml:space="preserve"><value>请输入有效的产线名称。</value></data>
-  <data name="LabConfirmLabel" xml:space="preserve"><value>确认模拟操作</value></data>
-  <data name="LabConfirmed" xml:space="preserve"><value>模拟操作已确认。</value></data>
-  <data name="LabNoResults" xml:space="preserve"><value>没有匹配的控件，试试其他名称或分类。</value></data>
-  <data name="LabPreviewFailed" xml:space="preserve"><value>预览未能完成，详细原因已写入应用日志。</value></data>
-  <data name="LabCopied" xml:space="preserve"><value>示例已复制。</value></data>
-  <data name="LabCopyFailed" xml:space="preserve"><value>无法写入剪贴板，请稍后重试。</value></data>
-  <data name="LabRoleChanged" xml:space="preserve"><value>演示会话已切换，权限同步完成。</value></data>
-  <data name="LabRoleFailed" xml:space="preserve"><value>演示会话未切换，请查看应用日志。</value></data>
-  <data name="LabPermissionGranted" xml:space="preserve"><value>当前会话具有工程师参数写入权限。</value></data>
-  <data name="LabPermissionDenied" xml:space="preserve"><value>当前会话无此权限。</value></data>
-  <data name="LabShowNotification" xml:space="preserve"><value>发送一条实验室通知</value></data>
-  <data name="LabNotificationShown" xml:space="preserve"><value>通知已提交到当前窗口。</value></data>
-  <data name="LabStartTask" xml:space="preserve"><value>开始模拟导出任务</value></data>
-  <data name="LabTaskStarted" xml:space="preserve"><value>模拟导出已加入任务队列。</value></data>
-  <data name="LabCode" xml:space="preserve"><value>CONTROL LAB</value></data>
-  <data name="LabXamlTab" xml:space="preserve"><value>XAML</value></data>
-  <data name="LabCSharpTab" xml:space="preserve"><value>C#</value></data>
-  <data name="LabParameterCycle" xml:space="preserve"><value>采集周期</value></data>
-  <data name="LabParameterPressure" xml:space="preserve"><value>目标气压</value></data>
-  <data name="LabParameterMode" xml:space="preserve"><value>运行模式</value></data>
-  <data name="LabParameterManual" xml:space="preserve"><value>手动</value></data>
-  <data name="LabParameterAuto" xml:space="preserve"><value>自动</value></data>
-  <data name="LabParameterInspection" xml:space="preserve"><value>视觉检测</value></data>
-  <data name="LabParameterSerial" xml:space="preserve"><value>设备序列号</value></data>
-  <data name="LabParameterReadOnly" xml:space="preserve"><value>出厂标识不可写</value></data>
-  <data name="LabParameterUnknownDevice" xml:space="preserve"><value>未知模拟设备。</value></data>
-  <data name="LabParameterNoPermission" xml:space="preserve"><value>当前身份无参数写权限。</value></data>
-  <data name="LabParameterWrongDevice" xml:space="preserve"><value>设备不匹配。</value></data>
-  <data name="LabParameterConflict" xml:space="preserve"><value>模拟设备已被其他终端修改。</value></data>
-  <data name="LabParameterInvalidField" xml:space="preserve"><value>字段、类型、范围或只读状态无效。</value></data>
-  <data name="LabParameterMaintenance" xml:space="preserve"><value>模拟维护锁拒绝写入。</value></data>
-  <data name="LabParameterConfirmationLost" xml:space="preserve"><value>模拟设备已应用，但确认报文丢失；请读回。</value></data>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="SettingsSqliteCard.Header" xml:space="preserve">
+    <value>SQLite 后台写入（WAL + 批量事务）</value>
+  </data>
+  <data name="SettingsSqliteCard.Description" xml:space="preserve">
+    <value>遥测与审计通过后台队列落盘；压测使用独立临时数据库。</value>
+  </data>
+  <data name="SettingsSqliteRunning" xml:space="preserve">
+    <value>正在后台写入临时数据库…</value>
+  </data>
+  <data name="SettingsSqliteResult" xml:space="preserve">
+    <value>{0} · {1:N0} 行 · 事务 {2:F1} ms / 全程 {3:F1} ms</value>
+  </data>
+  <data name="SettingsSqliteFailed" xml:space="preserve">
+    <value>存储压测失败</value>
+  </data>
+  <data name="DiagnosticsExportCard.Header" xml:space="preserve">
+    <value>故障诊断包</value>
+  </data>
+  <data name="DiagnosticsExportCard.Description" xml:space="preserve">
+    <value>后台导出日志元数据、脱敏配置、SQLite 统计及审计完整性摘要。</value>
+  </data>
+  <data name="DiagnosticsExportButton.Content" xml:space="preserve">
+    <value>导出诊断 ZIP</value>
+  </data>
+  <data name="DiagnosticsExportStatus.Text" xml:space="preserve">
+    <value>默认不包含账号、业务配置值和日志自由文本。</value>
+  </data>
+  <data name="DiagnosticsZipType" xml:space="preserve">
+    <value>诊断 ZIP 文件</value>
+  </data>
+  <data name="DiagnosticsBusyTitle" xml:space="preserve">
+    <value>正在导出诊断包</value>
+  </data>
+  <data name="DiagnosticsBusyMessage" xml:space="preserve">
+    <value>正在后台收集信息并压缩，可以取消。</value>
+  </data>
+  <data name="DiagnosticsExportCancelled" xml:space="preserve">
+    <value>已取消导出，未发布新的诊断包。</value>
+  </data>
+  <data name="DiagnosticsExportCompleted" xml:space="preserve">
+    <value>已导出 {0} 项：{2}</value>
+  </data>
+  <data name="DiagnosticsExportPartial" xml:space="preserve">
+    <value>已导出 {0} 项，另有 {1} 项采集提示。详见 ZIP 内清单：{2}</value>
+  </data>
+  <data name="DiagnosticsExportFailed" xml:space="preserve">
+    <value>导出失败；已有文件保留，详情已记入本地日志。</value>
+  </data>
+  <data name="DiagnosticsExportNotStarted" xml:space="preserve">
+    <value>导出未开始，请稍后重试。</value>
+  </data>
+  <data name="AlarmBannerSilenced" xml:space="preserve">
+    <value>上次操作：已消音 {0}（{1}）的模拟输出；设备状态和未确认数量保持原值。</value>
+  </data>
 </root>

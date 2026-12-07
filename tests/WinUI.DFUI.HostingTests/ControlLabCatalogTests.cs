@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using WinUI.DFUI.Demo.ControlLab;
+using WinUI.DFUI.Gallery.Samples.ControlLab;
 
 namespace WinUI.DFUI.HostingTests;
 

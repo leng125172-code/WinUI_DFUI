@@ -1,0 +1,48 @@
+<Page x:Class="WinUI.DFUI.Gallery.Samples.Legacy.Pages.ControlLabPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:WinUI.DFUI.Controls">
+    <c:IndustrialPageLayout>
+        <c:IndustrialPageLayout.Header>
+            <c:IndustrialSectionHeader x:Name="Heading" TitleAutomationId="ControlLabTitle" />
+        </c:IndustrialPageLayout.Header>
+        <ScrollViewer x:Name="LabScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled" AutomationProperties.AutomationId="ControlLabScroll">
+            <StackPanel Spacing="16">
+                <TextBox x:Name="Search" TextChanged="OnSearch" Style="{StaticResource DfTextBox}" AutomationProperties.AutomationId="ControlLabSearch" />
+                <Grid x:Name="Selectors" ColumnSpacing="12" RowSpacing="12" SizeChanged="OnSelectorsSizeChanged">
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <ComboBox x:Name="Category" Grid.Row="0" Grid.Column="0" SelectionChanged="OnCategory" HorizontalAlignment="Stretch" Style="{StaticResource DfComboBox}" AutomationProperties.AutomationId="ControlLabCategory" />
+                    <ComboBox x:Name="Example" Grid.Row="0" Grid.Column="1" SelectionChanged="OnExample" HorizontalAlignment="Stretch" Style="{StaticResource DfComboBox}" AutomationProperties.AutomationId="ControlLabExample" />
+                    <ComboBox x:Name="State" Grid.Row="0" Grid.Column="2" SelectionChanged="OnState" HorizontalAlignment="Stretch" Style="{StaticResource DfComboBox}" AutomationProperties.AutomationId="ControlLabState" />
+                    <ComboBox x:Name="Theme" Grid.Row="1" Grid.Column="0" SelectionChanged="OnTheme" HorizontalAlignment="Stretch" Style="{StaticResource DfComboBox}" AutomationProperties.AutomationId="ControlLabTheme" />
+                    <ComboBox x:Name="Accent" Grid.Row="1" Grid.Column="1" SelectionChanged="OnAccent" HorizontalAlignment="Stretch" Style="{StaticResource DfComboBox}" AutomationProperties.AutomationId="ControlLabAccent" />
+                    <ComboBox x:Name="Role" Grid.Row="1" Grid.Column="2" SelectionChanged="OnRole" HorizontalAlignment="Stretch" Style="{StaticResource DfComboBox}" AutomationProperties.AutomationId="ControlLabRole" />
+                </Grid>
+                <TextBlock x:Name="RoleHint" Style="{StaticResource DfSecondaryText}" TextWrapping="Wrap" />
+                <Button x:Name="ProtectedAction" Click="OnProtected" HorizontalAlignment="Left" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="ControlLabProtectedAction" />
+                <TextBlock x:Name="Coverage" Style="{StaticResource DfSecondaryText}" TextWrapping="Wrap" AutomationProperties.AutomationId="ControlLabCoverage" />
+                <ContentControl x:Name="PreviewHost" HorizontalContentAlignment="Stretch" AutomationProperties.AutomationId="ControlLabPreview" />
+                <StackPanel Spacing="8">
+                    <Button x:Name="PreviewAction" Click="OnPreviewAction" HorizontalAlignment="Left" Style="{StaticResource DfPlainButton}" Visibility="Collapsed" AutomationProperties.AutomationId="ControlLabPreviewAction" />
+                    <Button x:Name="OpenTopic" Click="OnOpenTopic" HorizontalAlignment="Left" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="ControlLabOpenTopic" />
+                </StackPanel>
+                <TextBlock x:Name="Operation" TextWrapping="Wrap" Style="{StaticResource DfBody}" AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="ControlLabOperation" />
+                <TabView x:Name="CodeTabs" BringIntoViewRequested="OnCodeTabBringIntoViewRequested" SelectionChanged="OnCodeTabSelectionChanged" IsAddTabButtonVisible="False" CanDragTabs="False" CanReorderTabs="False">
+                    <TabViewItem x:Name="XamlTab" IsClosable="False">
+                        <StackPanel Spacing="8" Padding="0,12,0,0">
+                            <Button x:Name="CopyXaml" Click="OnCopyXaml" HorizontalAlignment="Left" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="ControlLabCopyXaml" />
+                            <TextBox x:Name="XamlCode" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" Height="240" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" Style="{StaticResource DfTextBox}" AutomationProperties.AutomationId="ControlLabXaml" />
+                        </StackPanel>
+                    </TabViewItem>
+                    <TabViewItem x:Name="CSharpTab" IsClosable="False">
+                        <StackPanel Spacing="8" Padding="0,12,0,0">
+                            <Button x:Name="CopyCSharp" Click="OnCopyCSharp" HorizontalAlignment="Left" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="ControlLabCopyCSharp" />
+                            <TextBox x:Name="CSharpCode" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" Height="240" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" Style="{StaticResource DfTextBox}" AutomationProperties.AutomationId="ControlLabCSharp" />
+                        </StackPanel>
+                    </TabViewItem>
+                </TabView>
+            </StackPanel>
+        </ScrollViewer>
+    </c:IndustrialPageLayout>
+</Page>

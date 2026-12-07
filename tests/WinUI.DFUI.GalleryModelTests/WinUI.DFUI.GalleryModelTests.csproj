@@ -9,15 +9,19 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/WinUI.DFUI.Demo.csproj" LogicalName="Boundaries.Demo.csproj" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/WinUI.DFUI.Gallery.csproj" LogicalName="Boundaries.Gallery.csproj" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/MainWindow.xaml" LogicalName="Boundaries.Demo.xaml" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/WorkbenchModule.cs" LogicalName="Boundaries.Demo.Module.cs" />
     <Compile Include="../../src/WinUI.DFUI.Gallery/Code/CodeTokenizer.cs" Link="Production/CodeTokenizer.cs" />
     <Compile Include="../../src/WinUI.DFUI.Gallery/Code/XamlCodeFormatter.cs" Link="Production/XamlCodeFormatter.cs" />
     <Compile Include="../../src/WinUI.DFUI.Gallery/Models/*.cs" Link="Production/%(Filename).cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Models/GalleryTableData.cs" LogicalName="Dfui.Gallery.TableData.cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/GalleryTablePreview.cs" LogicalName="Dfui.Gallery.TablePreview.cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/GalleryDiagnosticsSample.cs" LogicalName="Dfui.Gallery.DiagnosticsSample.cs" />
-    <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/Parameters/DemoParameterAdapter.cs" LogicalName="Dfui.Gallery.ParameterAdapter.cs" />
-    <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/Strings/en-US/Resources.resw" LogicalName="Gallery.Demo.en-US.resw" />
-    <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/Strings/zh-CN/Resources.resw" LogicalName="Gallery.Demo.zh-CN.resw" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/Parameters/DemoParameterAdapter.cs" LogicalName="Dfui.Gallery.ParameterAdapter.cs" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/Strings/en-US/Resources.resw" LogicalName="Gallery.Samples.en-US.resw" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/Strings/zh-CN/Resources.resw" LogicalName="Gallery.Samples.zh-CN.resw" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Strings/en-US/Resources.resw" LogicalName="Gallery.en-US.resw" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Strings/zh-CN/Resources.resw" LogicalName="Gallery.zh-CN.resw" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Core/Notifications/IDfuiNotificationService.cs" LogicalName="Gallery.NotificationContract.cs" />

@@ -1,0 +1,327 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="StepLoad" xml:space="preserve">
+    <value>上料</value>
+  </data>
+  <data name="StepProcess" xml:space="preserve">
+    <value>加工处理</value>
+  </data>
+  <data name="StepInspect" xml:space="preserve">
+    <value>质量检验</value>
+  </data>
+  <data name="LabTopicShell" xml:space="preserve">
+    <value>页面布局与指标</value>
+  </data>
+  <data name="LabTopicRail" xml:space="preserve">
+    <value>导航侧栏</value>
+  </data>
+  <data name="LabTopicCarousel" xml:space="preserve">
+    <value>功能轮播</value>
+  </data>
+  <data name="LabTopicStartup" xml:space="preserve">
+    <value>启动进度</value>
+  </data>
+  <data name="LabTopicLogin" xml:space="preserve">
+    <value>登录视图</value>
+  </data>
+  <data name="LabTopicWorkspace" xml:space="preserve">
+    <value>双栏工作区</value>
+  </data>
+  <data name="LabTopicTasks" xml:space="preserve">
+    <value>运行期任务</value>
+  </data>
+  <data name="LabTopicNotifications" xml:space="preserve">
+    <value>窗口通知</value>
+  </data>
+  <data name="LabTopicList" xml:space="preserve">
+    <value>数据列表</value>
+  </data>
+  <data name="LabTopicTable" xml:space="preserve">
+    <value>数据表格与列</value>
+  </data>
+  <data name="LabTopicPagination" xml:space="preserve">
+    <value>分页</value>
+  </data>
+  <data name="LabTopicTree" xml:space="preserve">
+    <value>树与详情</value>
+  </data>
+  <data name="LabTopicForm" xml:space="preserve">
+    <value>表单与校验</value>
+  </data>
+  <data name="LabTopicParameters" xml:space="preserve">
+    <value>参数编辑</value>
+  </data>
+  <data name="LabTopicTrend" xml:space="preserve">
+    <value>趋势图</value>
+  </data>
+  <data name="LabTopicAlarms" xml:space="preserve">
+    <value>告警列表</value>
+  </data>
+  <data name="LabTopicAlarmBanner" xml:space="preserve">
+    <value>告警横幅</value>
+  </data>
+  <data name="LabTopicLogs" xml:space="preserve">
+    <value>日志查看</value>
+  </data>
+  <data name="LabTopicState" xml:space="preserve">
+    <value>内容状态</value>
+  </data>
+  <data name="LabTopicConfirm" xml:space="preserve">
+    <value>防误触确认</value>
+  </data>
+  <data name="LabTopicNumPad" xml:space="preserve">
+    <value>数字键盘</value>
+  </data>
+  <data name="LabTopicGauge" xml:space="preserve">
+    <value>环形与液位仪表</value>
+  </data>
+  <data name="LabTopicLeds" xml:space="preserve">
+    <value>IO 状态灯矩阵</value>
+  </data>
+  <data name="LabTopicSteps" xml:space="preserve">
+    <value>工艺步骤</value>
+  </data>
+  <data name="LabTitle" xml:space="preserve">
+    <value>控件实验室</value>
+  </data>
+  <data name="LabSubtitle" xml:space="preserve">
+    <value>浏览现有控件，切换真实状态并复制示例。预览使用独立实例与模拟数据。</value>
+  </data>
+  <data name="LabNav.Content" xml:space="preserve">
+    <value>控件实验室</value>
+  </data>
+  <data name="LabNav.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>控件实验室</value>
+  </data>
+  <data name="LabSearch" xml:space="preserve">
+    <value>搜索控件</value>
+  </data>
+  <data name="LabSearchHint" xml:space="preserve">
+    <value>控件名称或类型，例如 Table、仪表</value>
+  </data>
+  <data name="LabCategory" xml:space="preserve">
+    <value>分类</value>
+  </data>
+  <data name="LabCategoryAll" xml:space="preserve">
+    <value>全部分类</value>
+  </data>
+  <data name="LabCategoryWorkbench" xml:space="preserve">
+    <value>工作台</value>
+  </data>
+  <data name="LabCategoryData" xml:space="preserve">
+    <value>数据</value>
+  </data>
+  <data name="LabCategoryInteraction" xml:space="preserve">
+    <value>交互</value>
+  </data>
+  <data name="LabCategoryHmi" xml:space="preserve">
+    <value>工业可视化</value>
+  </data>
+  <data name="LabExample" xml:space="preserve">
+    <value>控件示例</value>
+  </data>
+  <data name="LabState" xml:space="preserve">
+    <value>预览状态</value>
+  </data>
+  <data name="LabTheme" xml:space="preserve">
+    <value>应用主题</value>
+  </data>
+  <data name="LabAccent" xml:space="preserve">
+    <value>应用主题色</value>
+  </data>
+  <data name="LabRole" xml:space="preserve">
+    <value>演示会话角色</value>
+  </data>
+  <data name="LabThemeSystem" xml:space="preserve">
+    <value>跟随系统</value>
+  </data>
+  <data name="LabThemeLight" xml:space="preserve">
+    <value>浅色</value>
+  </data>
+  <data name="LabThemeDark" xml:space="preserve">
+    <value>深色</value>
+  </data>
+  <data name="LabAccentYellow" xml:space="preserve">
+    <value>信号黄</value>
+  </data>
+  <data name="LabAccentOrange" xml:space="preserve">
+    <value>安全橙</value>
+  </data>
+  <data name="LabAccentCyan" xml:space="preserve">
+    <value>协议青</value>
+  </data>
+  <data name="LabAccentGreen" xml:space="preserve">
+    <value>精密绿</value>
+  </data>
+  <data name="LabAccentBlue" xml:space="preserve">
+    <value>钴蓝</value>
+  </data>
+  <data name="LabRoleOperator" xml:space="preserve">
+    <value>操作员</value>
+  </data>
+  <data name="LabRoleEngineer" xml:space="preserve">
+    <value>工程师</value>
+  </data>
+  <data name="LabRoleAdministrator" xml:space="preserve">
+    <value>管理员</value>
+  </data>
+  <data name="LabRoleHint" xml:space="preserve">
+    <value>角色切换会实际更换本 Demo 的登录会话，并产生审计记录；仅使用公开演示账号。主题与主题色会保存到应用配置。</value>
+  </data>
+  <data name="LabProtectedAction" xml:space="preserve">
+    <value>验证工程师参数写入权限</value>
+  </data>
+  <data name="LabOpenTopic" xml:space="preserve">
+    <value>打开完整专题示例</value>
+  </data>
+  <data name="LabCopyXaml" xml:space="preserve">
+    <value>复制 XAML</value>
+  </data>
+  <data name="LabCopyCSharp" xml:space="preserve">
+    <value>复制 C#</value>
+  </data>
+  <data name="LabStateDefault" xml:space="preserve">
+    <value>正常</value>
+  </data>
+  <data name="LabStateDisabled" xml:space="preserve">
+    <value>禁用</value>
+  </data>
+  <data name="LabStateEmpty" xml:space="preserve">
+    <value>无数据</value>
+  </data>
+  <data name="LabStateBusy" xml:space="preserve">
+    <value>加载中</value>
+  </data>
+  <data name="LabStateError" xml:space="preserve">
+    <value>加载失败</value>
+  </data>
+  <data name="LabStateSlide" xml:space="preserve">
+    <value>右滑确认</value>
+  </data>
+  <data name="LabStateWarning" xml:space="preserve">
+    <value>预警</value>
+  </data>
+  <data name="LabStateFault" xml:space="preserve">
+    <value>故障</value>
+  </data>
+  <data name="LabStateNoValue" xml:space="preserve">
+    <value>无测量值</value>
+  </data>
+  <data name="LabSampleTitle" xml:space="preserve">
+    <value>模拟产线 A</value>
+  </data>
+  <data name="LabSampleDescription" xml:space="preserve">
+    <value>实验室模拟数据，不连接现场设备。</value>
+  </data>
+  <data name="LabSampleError" xml:space="preserve">
+    <value>请输入有效的产线名称。</value>
+  </data>
+  <data name="LabConfirmLabel" xml:space="preserve">
+    <value>确认模拟操作</value>
+  </data>
+  <data name="LabConfirmed" xml:space="preserve">
+    <value>模拟操作已确认。</value>
+  </data>
+  <data name="LabNoResults" xml:space="preserve">
+    <value>没有匹配的控件，试试其他名称或分类。</value>
+  </data>
+  <data name="LabPreviewFailed" xml:space="preserve">
+    <value>预览未能完成，详细原因已写入应用日志。</value>
+  </data>
+  <data name="LabCopied" xml:space="preserve">
+    <value>示例已复制。</value>
+  </data>
+  <data name="LabCopyFailed" xml:space="preserve">
+    <value>无法写入剪贴板，请稍后重试。</value>
+  </data>
+  <data name="LabRoleChanged" xml:space="preserve">
+    <value>演示会话已切换，权限同步完成。</value>
+  </data>
+  <data name="LabRoleFailed" xml:space="preserve">
+    <value>演示会话未切换，请查看应用日志。</value>
+  </data>
+  <data name="LabPermissionGranted" xml:space="preserve">
+    <value>当前会话具有工程师参数写入权限。</value>
+  </data>
+  <data name="LabPermissionDenied" xml:space="preserve">
+    <value>当前会话无此权限。</value>
+  </data>
+  <data name="LabShowNotification" xml:space="preserve">
+    <value>发送一条实验室通知</value>
+  </data>
+  <data name="LabNotificationShown" xml:space="preserve">
+    <value>通知已提交到当前窗口。</value>
+  </data>
+  <data name="LabStartTask" xml:space="preserve">
+    <value>开始模拟导出任务</value>
+  </data>
+  <data name="LabTaskStarted" xml:space="preserve">
+    <value>模拟导出已加入任务队列。</value>
+  </data>
+  <data name="LabCode" xml:space="preserve">
+    <value>CONTROL LAB</value>
+  </data>
+  <data name="LabXamlTab" xml:space="preserve">
+    <value>XAML</value>
+  </data>
+  <data name="LabCSharpTab" xml:space="preserve">
+    <value>C#</value>
+  </data>
+  <data name="LabParameterCycle" xml:space="preserve">
+    <value>采集周期</value>
+  </data>
+  <data name="LabParameterPressure" xml:space="preserve">
+    <value>目标气压</value>
+  </data>
+  <data name="LabParameterMode" xml:space="preserve">
+    <value>运行模式</value>
+  </data>
+  <data name="LabParameterManual" xml:space="preserve">
+    <value>手动</value>
+  </data>
+  <data name="LabParameterAuto" xml:space="preserve">
+    <value>自动</value>
+  </data>
+  <data name="LabParameterInspection" xml:space="preserve">
+    <value>视觉检测</value>
+  </data>
+  <data name="LabParameterSerial" xml:space="preserve">
+    <value>设备序列号</value>
+  </data>
+  <data name="LabParameterReadOnly" xml:space="preserve">
+    <value>出厂标识不可写</value>
+  </data>
+  <data name="LabParameterUnknownDevice" xml:space="preserve">
+    <value>未知模拟设备。</value>
+  </data>
+  <data name="LabParameterNoPermission" xml:space="preserve">
+    <value>当前身份无参数写权限。</value>
+  </data>
+  <data name="LabParameterWrongDevice" xml:space="preserve">
+    <value>设备不匹配。</value>
+  </data>
+  <data name="LabParameterConflict" xml:space="preserve">
+    <value>模拟设备已被其他终端修改。</value>
+  </data>
+  <data name="LabParameterInvalidField" xml:space="preserve">
+    <value>字段、类型、范围或只读状态无效。</value>
+  </data>
+  <data name="LabParameterMaintenance" xml:space="preserve">
+    <value>模拟维护锁拒绝写入。</value>
+  </data>
+  <data name="LabParameterConfirmationLost" xml:space="preserve">
+    <value>模拟设备已应用，但确认报文丢失；请读回。</value>
+  </data>
+</root>

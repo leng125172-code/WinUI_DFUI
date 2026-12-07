@@ -126,18 +126,6 @@
                         Style="{StaticResource WorkbenchRailItem}" LabelAutomationId="TasksNavLabel"
                         IconData="M3,2 H21 V24 H3 Z M6,5 V8 H9 V5 Z M11,5 V8 H18 V5 Z M6,11 V14 H9 V11 Z M11,11 V14 H18 V11 Z M6,17 V20 H9 V17 Z M11,17 V20 H18 V17 Z"
                         AutomationProperties.Name="任务中心" AutomationProperties.AutomationId="TasksNav" />
-                    <controls:IndustrialNavigationRailItem RouteKey="Inputs" Content="输入与选择"
-                        Style="{StaticResource WorkbenchRailItem}" LabelAutomationId="InputsNavLabel"
-                        IconData="M2,3 H22 V10 H2 Z M5,5 V8 H7 V5 Z M2,14 H9 V21 H2 Z M13,16 H22 V19 H13 Z"
-                        AutomationProperties.Name="输入与选择" AutomationProperties.AutomationId="InputsNav" />
-                    <controls:IndustrialNavigationRailItem RouteKey="Feedback" Content="反馈与状态"
-                        Style="{StaticResource WorkbenchRailItem}" LabelAutomationId="FeedbackNavLabel"
-                        IconData="M2,2 H22 V18 H13 L7,24 V18 H2 Z M6,6 V9 H18 V6 Z M6,12 V15 H15 V12 Z"
-                        AutomationProperties.Name="反馈与状态" AutomationProperties.AutomationId="FeedbackNav" />
-                    <controls:IndustrialNavigationRailItem x:Uid="LabNav" RouteKey="ControlLab"
-                        Style="{StaticResource WorkbenchRailItem}" LabelAutomationId="ControlLabNavLabel"
-                        IconData="M2,2 H22 V22 H2 Z M5,5 V10 H10 V5 Z M14,5 V10 H19 V5 Z M5,14 V19 H10 V14 Z M14,14 V19 H19 V14 Z"
-                        AutomationProperties.AutomationId="ControlLabNav" />
                     <controls:IndustrialNavigationRailItem RouteKey="Settings" Content="应用设置"
                         Style="{StaticResource WorkbenchRailItem}" LabelAutomationId="SettingsNavLabel"
                         IconData="M1,2 H23 V5 H1 Z M7,0 H11 V7 H7 Z M1,11 H23 V14 H1 Z M15,9 H19 V16 H15 Z M1,20 H23 V23 H1 Z M5,18 H9 V25 H5 Z"

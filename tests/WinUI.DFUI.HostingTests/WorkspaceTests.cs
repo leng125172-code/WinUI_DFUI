@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using WinUI.DFUI.Controls;
 using WinUI.DFUI.Storage;
-using WinUI.DFUI.Demo;
+using WinUI.DFUI.Gallery.Samples.Legacy;
 
 namespace WinUI.DFUI.HostingTests;
 

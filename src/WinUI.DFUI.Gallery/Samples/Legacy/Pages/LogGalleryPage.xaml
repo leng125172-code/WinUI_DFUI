@@ -1,0 +1,18 @@
+<Page x:Class="WinUI.DFUI.Gallery.Samples.Legacy.Pages.LogGalleryPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="using:WinUI.DFUI.Controls">
+    <controls:IndustrialPageLayout x:Name="GalleryWrap" AutomationProperties.AutomationId="LogPageLayout" AutomationProperties.Name="{Binding Title,ElementName=PageHeader}">
+        <controls:IndustrialPageLayout.Header><controls:IndustrialSectionHeader x:Name="PageHeader" Title="日志查看" Code="LOGS" Subtitle="复用 ILogger；有界快照、暂停显示与显式详情复制。" TitleAutomationId="LogGalleryTitle"/></controls:IndustrialPageLayout.Header>
+        <controls:IndustrialPageLayout.Toolbar><StackPanel Orientation="Horizontal" Spacing="8"><Button x:Name="BackButton" Content="返回表格" Click="OnBack" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Left" AutomationProperties.AutomationId="LogGalleryBack"/><Button Content="告警处理" Click="OnAlarms" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="AlarmGalleryOpen"/></StackPanel></controls:IndustrialPageLayout.Toolbar>
+        <controls:IndustrialLogView ItemsSource="{x:Bind ViewModel.Rows, Mode=OneWay}" SelectedItem="{x:Bind ViewModel.Selected, Mode=TwoWay}" CopyCommand="{x:Bind CopyCommand}" State="{x:Bind ToState(ViewModel.HasRows), Mode=OneWay}" AutomationProperties.Name="诊断日志" AutomationProperties.AutomationId="DiagnosticLogs">
+            <controls:IndustrialLogView.Header><StackPanel Padding="10" Spacing="6">
+                <TextBox Text="{x:Bind ViewModel.Filter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="筛选消息、来源或异常详情" Style="{StaticResource DfTextBox}" AutomationProperties.AutomationId="LogFilter"/>
+                <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <ComboBox SelectedIndex="{x:Bind ViewModel.MinimumSelection, Mode=TwoWay}" Style="{StaticResource DfComboBox}" AutomationProperties.AutomationId="LogLevel"><ComboBoxItem Content="所有级别"/><ComboBoxItem Content="警告及以上"/><ComboBoxItem Content="错误及以上"/><ComboBoxItem Content="仅严重错误"/></ComboBox>
+                    <ToggleSwitch Grid.Column="1" Header="暂停显示" IsOn="{x:Bind ViewModel.IsPaused, Mode=TwoWay}" Style="{StaticResource DfToggleSwitch}" AutomationProperties.AutomationId="LogPause"/>
+                </Grid>
+                <StackPanel Orientation="Horizontal" Spacing="8"><Button x:Name="BurstButton" Content="后台写入 10000 条" Click="OnBurst" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="LogBurst"/><Button Content="清空内存日志" Command="{x:Bind ViewModel.ClearCommand}" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="LogClear"/><Button Content="清除选择" Command="{x:Bind ViewModel.ClearSelectionCommand}" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="LogClearSelection"/></StackPanel>
+                <TextBlock x:Name="Operation" Text="等待操作。" Style="{StaticResource DfBody}" TextWrapping="Wrap" AutomationProperties.AutomationId="LogOperation"/>
+            </StackPanel></controls:IndustrialLogView.Header>
+            <controls:IndustrialLogView.Footer><TextBlock Margin="10,0,10,8" Text="{x:Bind ViewModel.Status, Mode=OneWay}" TextWrapping="Wrap" Style="{StaticResource DfBody}" AutomationProperties.AutomationId="LogStatus"/></controls:IndustrialLogView.Footer>
+        </controls:IndustrialLogView>
+    </controls:IndustrialPageLayout>
+</Page>

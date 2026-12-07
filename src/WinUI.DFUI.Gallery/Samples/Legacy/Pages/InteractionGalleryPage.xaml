@@ -1,0 +1,29 @@
+<Page x:Class="WinUI.DFUI.Gallery.Samples.Legacy.Pages.InteractionGalleryPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:WinUI.DFUI.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled" AutomationProperties.AutomationId="InteractionGalleryScroll">
+        <StackPanel x:Name="GalleryWrap" Padding="28,22,28,26" Spacing="16">
+            <controls:IndustrialSectionHeader x:Uid="InteractionHeader" Code="INTERACTIONS" TitleAutomationId="InteractionGalleryTitle" />
+            <Button x:Uid="InteractionBack" x:Name="BackButton" Click="OnBack" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Left" AutomationProperties.AutomationId="InteractionGalleryBack" />
+            <TextBlock x:Uid="InteractionDescription" TextWrapping="Wrap" Style="{StaticResource DfBody}" />
+            <TextBlock x:Uid="InteractionShortcutDescription" TextWrapping="Wrap" Style="{StaticResource DfBody}" AutomationProperties.AutomationId="InteractionShortcutDescription" />
+            <Grid x:Name="Actions" ColumnSpacing="12" RowSpacing="10" MaxWidth="620" HorizontalAlignment="Stretch">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <Button Grid.Row="0" Grid.Column="0" x:Name="ConfirmButton" x:Uid="InteractionConfirm" Tag="confirm" Click="OnAction" HorizontalAlignment="Stretch" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="InteractionConfirm" />
+                <Button Grid.Row="0" Grid.Column="1" x:Uid="InteractionText" Tag="text" Click="OnAction" HorizontalAlignment="Stretch" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="InteractionText" />
+                <Button Grid.Row="1" Grid.Column="0" x:Uid="InteractionNumber" Tag="number" Click="OnAction" HorizontalAlignment="Stretch" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="InteractionNumber" />
+                <Button Grid.Row="1" Grid.Column="1" x:Uid="InteractionOpen" Tag="open" Click="OnAction" HorizontalAlignment="Stretch" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="InteractionOpen" />
+                <Button Grid.Row="2" Grid.Column="0" x:Uid="InteractionSave" Tag="save" Click="OnAction" HorizontalAlignment="Stretch" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="InteractionSave" />
+                <Button Grid.Row="2" Grid.Column="1" x:Uid="InteractionFolder" Tag="folder" Click="OnAction" HorizontalAlignment="Stretch" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="InteractionFolder" />
+                <Button Grid.Row="3" Grid.Column="0" x:Uid="InteractionBusy" Tag="busy" Click="OnAction" HorizontalAlignment="Stretch" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="InteractionBusy" />
+                <Button Grid.Row="3" Grid.Column="1" x:Uid="InteractionFailure" Tag="failure" Click="OnAction" HorizontalAlignment="Stretch" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="InteractionFailure" />
+                <Button Grid.Row="4" Grid.Column="0" x:Uid="InteractionCancel" Tag="cancel" Click="OnAction" HorizontalAlignment="Stretch" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="InteractionCancel" />
+                <Button Grid.Row="4" Grid.Column="1" x:Uid="InteractionMixed" Tag="mixed" Click="OnAction" HorizontalAlignment="Stretch" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="InteractionMixed" />
+                <Button Grid.Row="5" Grid.ColumnSpan="2" x:Uid="InteractionReAuth" Tag="review" Click="OnAction" HorizontalAlignment="Stretch" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="InteractionReAuth" />
+            </Grid>
+            <TextBox x:Name="Outcome" x:Uid="InteractionOutcome" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" Style="{StaticResource DfTextBox}" AutomationProperties.AutomationId="InteractionOutcome" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

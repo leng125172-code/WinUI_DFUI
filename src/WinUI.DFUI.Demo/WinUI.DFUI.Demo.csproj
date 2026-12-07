@@ -14,7 +14,6 @@
   <ItemGroup Condition="'$(DfuiDemoAcceptance)' == 'true'">
     <Compile Include="../../tests/WinUI.DFUI.DemoAcceptance/CachedThemeObserver.cs" Link="CachedThemeObserver.cs" />
     <Compile Include="../../tests/WinUI.DFUI.DemoAcceptance/SettingsRegressionObserver.cs" Link="SettingsRegressionObserver.cs" />
-    <Compile Include="../../tests/WinUI.DFUI.DemoAcceptance/InteractionLifecycleObserver.cs" Link="InteractionLifecycleObserver.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Strings\en-US\Resources.resw" LogicalName="Dfui.Demo.en-US.resw" />

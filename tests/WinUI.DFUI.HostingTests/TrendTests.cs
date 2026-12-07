@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using WinUI.DFUI.Trends;
-using WinUI.DFUI.Demo.Trends;
+using WinUI.DFUI.Gallery.Samples.Legacy.Trends;
 namespace WinUI.DFUI.HostingTests;
 [TestClass]
 public sealed class TrendTests

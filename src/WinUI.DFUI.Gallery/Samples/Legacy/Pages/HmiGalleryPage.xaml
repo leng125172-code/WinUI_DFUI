@@ -1,0 +1,27 @@
+<Page x:Class="WinUI.DFUI.Gallery.Samples.Legacy.Pages.HmiGalleryPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:WinUI.DFUI.Controls">
+    <c:IndustrialPageLayout AutomationProperties.AutomationId="HmiPageLayout">
+        <c:IndustrialPageLayout.Header><c:IndustrialSectionHeader x:Uid="HmiGalleryHeader" Code="HMI INSTRUMENTS" TitleAutomationId="HmiGalleryTitle"/></c:IndustrialPageLayout.Header>
+        <c:IndustrialPageLayout.Toolbar><Button x:Uid="HmiGalleryBack" Click="OnBack" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Left" AutomationProperties.AutomationId="HmiGalleryBack"/></c:IndustrialPageLayout.Toolbar>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled" AutomationProperties.AutomationId="HmiGalleryScroll">
+            <StackPanel Spacing="16" Padding="3">
+                <TextBlock x:Uid="HmiGalleryHint" Style="{StaticResource DfBody}" TextWrapping="Wrap"/>
+                <NumberBox x:Uid="HmiGalleryInput" Value="{Binding Value,Mode=TwoWay}" Minimum="-100" Maximum="100" SmallChange="0.5" SpinButtonPlacementMode="Inline" Style="{StaticResource DfNumberBox}" AutomationProperties.AutomationId="HmiGalleryInput"/>
+                <Grid ColumnSpacing="8" RowSpacing="8">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <Button x:Uid="HmiNormal" Tag="Normal" Click="OnSample" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="HmiNormal"/>
+                    <Button x:Uid="HmiWarning" Grid.Column="1" Tag="Warning" Click="OnSample" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="HmiWarning"/>
+                    <Button x:Uid="HmiFault" Grid.Column="2" Tag="Fault" Click="OnSample" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="HmiFault"/>
+                    <Button x:Uid="HmiAbove" Grid.Row="1" Tag="Above" Click="OnSample" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="HmiAbove"/>
+                    <Button x:Uid="HmiMissing" Grid.Row="1" Grid.Column="1" Tag="Missing" Click="OnSample" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="HmiMissing"/>
+                </Grid>
+                <Grid x:Name="GaugeGrid" ColumnSpacing="16" RowSpacing="16" SizeChanged="OnGaugeSizeChanged">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition x:Name="SecondGaugeColumn" Width="*"/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <c:IndustrialRadialGauge x:Name="PressureGauge" x:Uid="HmiPressure" Unit="MPa" Value="{Binding Value}" Minimum="0" Maximum="10" WarningThreshold="6" FaultThreshold="8" ValueFormat="F1" AutomationProperties.AutomationId="HmiPressureGauge"/>
+                    <c:IndustrialRadialGauge x:Name="LevelGauge" x:Uid="HmiLevel" Grid.Column="1" Mode="Level" Unit="%" Value="{Binding Level}" Minimum="0" Maximum="100" WarningThreshold="60" FaultThreshold="80" ValueFormat="F0" AutomationProperties.AutomationId="HmiLevelGauge"/>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+    </c:IndustrialPageLayout>
+</Page>

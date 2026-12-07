@@ -1,0 +1,29 @@
+<Page x:Class="WinUI.DFUI.Gallery.Samples.Legacy.Pages.PaginationGalleryPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:WinUI.DFUI.Controls" xmlns:data="using:WinUI.DFUI.Gallery.Samples.Legacy.Paging">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled" AutomationProperties.AutomationId="PaginationGalleryScroll">
+        <StackPanel x:Name="GalleryWrap" Spacing="14" Padding="28,22,28,26">
+            <controls:IndustrialSectionHeader Title="分页与数据加载" Code="PAGINATION" Subtitle="应用持有页码；异步加载采用最后一次请求，离页取消。" TitleAutomationId="PaginationGalleryTitle" />
+            <Button x:Name="BackButton" Content="返回导航与命令" Click="OnBack" HorizontalAlignment="Left" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="PaginationGalleryBack" />
+            <Button Content="数据列表" Click="OnDataList" HorizontalAlignment="Left" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="DataListGalleryOpen" />
+            <ComboBox Header="每页条数" SelectedIndex="{x:Bind ViewModel.PageSizeSelection, Mode=TwoWay}" HorizontalAlignment="Left" Style="{StaticResource DfComboBox}" AutomationProperties.AutomationId="PaginationPageSize">
+                <ComboBoxItem Content="5 条" /><ComboBoxItem Content="10 条" /><ComboBoxItem Content="20 条" />
+            </ComboBox>
+            <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <Button Content="模拟失败" Click="OnFailure" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="PaginationFail" />
+                <Button Grid.Column="1" Content="快速切页" Click="OnRace" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="PaginationRace" />
+            </Grid>
+            <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <Button Content="空数据" Click="OnEmpty" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="PaginationEmptyData" />
+                <Button Grid.Column="1" Content="恢复数据" Click="OnRestore" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="PaginationRestore" />
+            </Grid>
+            <controls:IndustrialPagination PageIndex="{x:Bind ViewModel.PageIndex, Mode=OneWay}" PageCount="{x:Bind ViewModel.PageCount, Mode=OneWay}" IsBusy="{x:Bind ViewModel.IsBusy, Mode=OneWay}" RequestCommand="{x:Bind ViewModel.RequestCommand}" AutomationProperties.AutomationId="PaginationPager" />
+            <TextBlock Text="{x:Bind ViewModel.Status, Mode=OneWay}" TextWrapping="Wrap" Style="{StaticResource DfBody}" AutomationProperties.AutomationId="PaginationLoadStatus" />
+            <controls:IndustrialStateView State="{x:Bind ToViewState(ViewModel.State), Mode=OneWay}" Description="{x:Bind ViewModel.Status, Mode=OneWay}" RetryCommand="{x:Bind ViewModel.RetryCommand}" AutomationProperties.AutomationId="PaginationState">
+                <ListView ItemsSource="{x:Bind ViewModel.Rows, Mode=OneWay}" SelectionMode="Single" MaxHeight="300" HorizontalContentAlignment="Stretch" AutomationProperties.AutomationId="PaginationRows">
+                    <ListView.ItemTemplate><DataTemplate x:DataType="data:DeviceRow"><StackPanel Orientation="Horizontal" Spacing="16" Padding="8"><TextBlock Text="{x:Bind Id}" /><TextBlock Text="{x:Bind Name}" /></StackPanel></DataTemplate></ListView.ItemTemplate>
+                </ListView>
+            </controls:IndustrialStateView>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

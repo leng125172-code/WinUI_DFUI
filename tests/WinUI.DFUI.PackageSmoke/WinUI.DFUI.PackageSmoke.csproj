@@ -22,12 +22,18 @@
     <DefineConstants>$(DefineConstants);SMOKE_CONTROLS</DefineConstants>
   </PropertyGroup>
   <ItemGroup Condition="'$(SmokeControls)' == 'true'">
-    <Compile Include="../../src/WinUI.DFUI.Demo/ControlLab/*.cs" Link="LabFixtures/%(Filename)%(Extension)" />
-    <Compile Include="../../src/WinUI.DFUI.Demo/Pages/ControlLabPage.xaml.cs" Link="LabFixtures/ControlLabPage.xaml.cs" />
-    <Page Include="../../src/WinUI.DFUI.Demo/Pages/ControlLabPage.xaml" Link="LabFixtures/ControlLabPage.xaml" />
-    <Compile Include="../../src/WinUI.DFUI.Demo/Pages/WorkbenchPages.cs" Link="LabFixtures/WorkbenchPages.cs" />
-    <Compile Include="../../src/WinUI.DFUI.Demo/Parameters/DemoParameterAdapter.cs" Link="LabFixtures/DemoParameterAdapter.cs" />
-    <Compile Include="../../src/WinUI.DFUI.Demo/Localization/DemoText.cs" Link="LabFixtures/DemoText.cs" />
+    <Compile Include="../../src/WinUI.DFUI.Gallery/Samples/ControlLab/*.cs" Link="LabFixtures/%(Filename)%(Extension)" />
+    <Compile Include="../../src/WinUI.DFUI.Gallery/Samples/Legacy/Pages/ControlLabPage.xaml.cs" Link="LabFixtures/ControlLabPage.xaml.cs" />
+    <Page Include="../../src/WinUI.DFUI.Gallery/Samples/Legacy/Pages/ControlLabPage.xaml" Link="LabFixtures/ControlLabPage.xaml" />
+    <Compile Include="../../src/WinUI.DFUI.Gallery/Samples/Legacy/Pages/WorkbenchPages.cs" Link="LabFixtures/WorkbenchPages.cs" />
+    <Compile Include="../../src/WinUI.DFUI.Gallery/Samples/Parameters/DemoParameterAdapter.cs" Link="LabFixtures/DemoParameterAdapter.cs" />
+    <Compile Include="../../src/WinUI.DFUI.Gallery/Samples/Legacy/Localization/LegacyText.cs" Link="LabFixtures/LegacyText.cs" />
+    <Compile Include="../../src/WinUI.DFUI.Gallery/Samples/GallerySampleText.cs" Link="SampleRecipes/GallerySampleText.cs" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/Strings/en-US/Resources.resw" LogicalName="Dfui.GallerySamples.en-US.resw" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/Strings/zh-CN/Resources.resw" LogicalName="Dfui.GallerySamples.zh-CN.resw" />
+
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/Legacy/Strings/en-US/Resources.resw" LogicalName="Dfui.GalleryLegacy.en-US.resw" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/Legacy/Strings/zh-CN/Resources.resw" LogicalName="Dfui.GalleryLegacy.zh-CN.resw" />
     <Compile Include="../../src/WinUI.DFUI.Demo/DemoExportTask.cs" Link="LabFixtures/DemoExportTask.cs" />
     <Compile Include="../../src/WinUI.DFUI.Demo/DemoAuthenticator.cs" Link="LabFixtures/DemoAuthenticator.cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/Strings/en-US/Resources.resw" LogicalName="Dfui.Demo.en-US.resw" />

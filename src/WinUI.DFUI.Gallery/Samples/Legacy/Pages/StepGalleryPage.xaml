@@ -1,0 +1,19 @@
+<Page x:Class="WinUI.DFUI.Gallery.Samples.Legacy.Pages.StepGalleryPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:WinUI.DFUI.Controls">
+    <c:IndustrialPageLayout AutomationProperties.AutomationId="StepPageLayout">
+        <c:IndustrialPageLayout.Header><c:IndustrialSectionHeader x:Uid="StepGalleryHeader" Code="PROCESS / SEQUENCE" TitleAutomationId="StepGalleryTitle"/></c:IndustrialPageLayout.Header>
+        <c:IndustrialPageLayout.Toolbar>
+            <Grid ColumnSpacing="8" RowSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <Button x:Uid="StepGalleryBack" Click="OnBack" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="StepGalleryBack"/>
+                <Button x:Name="Advance" x:Uid="StepGalleryAdvance" Grid.Column="1" Click="OnAdvance" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="StepGalleryAdvance"/>
+                <Button x:Name="Fail" x:Uid="StepGalleryFault" Grid.Column="2" Click="OnFault" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="StepGalleryFault"/>
+                <Button x:Name="Retry" x:Uid="StepGalleryRetry" Grid.Row="1" Click="OnRetry" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="StepGalleryRetry"/>
+                <Button x:Uid="StepGalleryReset" Grid.Row="1" Grid.Column="1" Click="OnReset" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="StepGalleryReset"/>
+                <Button x:Uid="StepGalleryLong" Grid.Row="1" Grid.Column="2" Click="OnLongLabel" Style="{StaticResource DfPlainButton}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="StepGalleryLong"/>
+            </Grid>
+        </c:IndustrialPageLayout.Toolbar>
+        <Grid RowSpacing="12"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <TextBlock x:Uid="StepGalleryHint" Style="{StaticResource DfBody}" TextWrapping="Wrap"/>
+            <c:IndustrialStepIndicator x:Name="Indicator" Grid.Row="1" AutomationProperties.AutomationId="StepGalleryIndicator"/>
+        </Grid>
+    </c:IndustrialPageLayout>
+</Page>

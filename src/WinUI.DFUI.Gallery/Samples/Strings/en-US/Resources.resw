@@ -1,0 +1,327 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="StepLoad" xml:space="preserve">
+    <value>Load</value>
+  </data>
+  <data name="StepProcess" xml:space="preserve">
+    <value>Process</value>
+  </data>
+  <data name="StepInspect" xml:space="preserve">
+    <value>Quality check</value>
+  </data>
+  <data name="LabTopicShell" xml:space="preserve">
+    <value>Page layout and metrics</value>
+  </data>
+  <data name="LabTopicRail" xml:space="preserve">
+    <value>Navigation rail</value>
+  </data>
+  <data name="LabTopicCarousel" xml:space="preserve">
+    <value>Feature carousel</value>
+  </data>
+  <data name="LabTopicStartup" xml:space="preserve">
+    <value>Startup progress</value>
+  </data>
+  <data name="LabTopicLogin" xml:space="preserve">
+    <value>Login view</value>
+  </data>
+  <data name="LabTopicWorkspace" xml:space="preserve">
+    <value>Workspace tabs</value>
+  </data>
+  <data name="LabTopicTasks" xml:space="preserve">
+    <value>Runtime tasks</value>
+  </data>
+  <data name="LabTopicNotifications" xml:space="preserve">
+    <value>Window notifications</value>
+  </data>
+  <data name="LabTopicList" xml:space="preserve">
+    <value>Data list</value>
+  </data>
+  <data name="LabTopicTable" xml:space="preserve">
+    <value>Data table and columns</value>
+  </data>
+  <data name="LabTopicPagination" xml:space="preserve">
+    <value>Pagination</value>
+  </data>
+  <data name="LabTopicTree" xml:space="preserve">
+    <value>Tree and details</value>
+  </data>
+  <data name="LabTopicForm" xml:space="preserve">
+    <value>Form and validation</value>
+  </data>
+  <data name="LabTopicParameters" xml:space="preserve">
+    <value>Parameter editor</value>
+  </data>
+  <data name="LabTopicTrend" xml:space="preserve">
+    <value>Trend chart</value>
+  </data>
+  <data name="LabTopicAlarms" xml:space="preserve">
+    <value>Alarm list</value>
+  </data>
+  <data name="LabTopicAlarmBanner" xml:space="preserve">
+    <value>Alarm banner</value>
+  </data>
+  <data name="LabTopicLogs" xml:space="preserve">
+    <value>Log view</value>
+  </data>
+  <data name="LabTopicState" xml:space="preserve">
+    <value>Content states</value>
+  </data>
+  <data name="LabTopicConfirm" xml:space="preserve">
+    <value>Safe confirmation</value>
+  </data>
+  <data name="LabTopicNumPad" xml:space="preserve">
+    <value>Numeric keypad</value>
+  </data>
+  <data name="LabTopicGauge" xml:space="preserve">
+    <value>Radial and level gauges</value>
+  </data>
+  <data name="LabTopicLeds" xml:space="preserve">
+    <value>IO status matrix</value>
+  </data>
+  <data name="LabTopicSteps" xml:space="preserve">
+    <value>Process steps</value>
+  </data>
+  <data name="LabTitle" xml:space="preserve">
+    <value>Control lab</value>
+  </data>
+  <data name="LabSubtitle" xml:space="preserve">
+    <value>Explore existing controls, change real states and copy samples. Previews use independent instances and simulated data.</value>
+  </data>
+  <data name="LabNav.Content" xml:space="preserve">
+    <value>Control lab</value>
+  </data>
+  <data name="LabNav.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Control lab</value>
+  </data>
+  <data name="LabSearch" xml:space="preserve">
+    <value>Search controls</value>
+  </data>
+  <data name="LabSearchHint" xml:space="preserve">
+    <value>Name or type, e.g. Table or gauge</value>
+  </data>
+  <data name="LabCategory" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="LabCategoryAll" xml:space="preserve">
+    <value>All categories</value>
+  </data>
+  <data name="LabCategoryWorkbench" xml:space="preserve">
+    <value>Workbench</value>
+  </data>
+  <data name="LabCategoryData" xml:space="preserve">
+    <value>Data</value>
+  </data>
+  <data name="LabCategoryInteraction" xml:space="preserve">
+    <value>Interaction</value>
+  </data>
+  <data name="LabCategoryHmi" xml:space="preserve">
+    <value>HMI</value>
+  </data>
+  <data name="LabExample" xml:space="preserve">
+    <value>Example</value>
+  </data>
+  <data name="LabState" xml:space="preserve">
+    <value>Preview state</value>
+  </data>
+  <data name="LabTheme" xml:space="preserve">
+    <value>Application theme</value>
+  </data>
+  <data name="LabAccent" xml:space="preserve">
+    <value>Application accent</value>
+  </data>
+  <data name="LabRole" xml:space="preserve">
+    <value>Demo session role</value>
+  </data>
+  <data name="LabThemeSystem" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="LabThemeLight" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="LabThemeDark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="LabAccentYellow" xml:space="preserve">
+    <value>Signal yellow</value>
+  </data>
+  <data name="LabAccentOrange" xml:space="preserve">
+    <value>Safety orange</value>
+  </data>
+  <data name="LabAccentCyan" xml:space="preserve">
+    <value>Protocol cyan</value>
+  </data>
+  <data name="LabAccentGreen" xml:space="preserve">
+    <value>Precision green</value>
+  </data>
+  <data name="LabAccentBlue" xml:space="preserve">
+    <value>Cobalt blue</value>
+  </data>
+  <data name="LabRoleOperator" xml:space="preserve">
+    <value>Operator</value>
+  </data>
+  <data name="LabRoleEngineer" xml:space="preserve">
+    <value>Engineer</value>
+  </data>
+  <data name="LabRoleAdministrator" xml:space="preserve">
+    <value>Administrator</value>
+  </data>
+  <data name="LabRoleHint" xml:space="preserve">
+    <value>Role changes replace this Demo login session and create audit records, using public demo accounts only. Theme and accent preferences are saved.</value>
+  </data>
+  <data name="LabProtectedAction" xml:space="preserve">
+    <value>Check engineer parameter-write access</value>
+  </data>
+  <data name="LabOpenTopic" xml:space="preserve">
+    <value>Open full example</value>
+  </data>
+  <data name="LabCopyXaml" xml:space="preserve">
+    <value>Copy XAML</value>
+  </data>
+  <data name="LabCopyCSharp" xml:space="preserve">
+    <value>Copy C#</value>
+  </data>
+  <data name="LabStateDefault" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="LabStateDisabled" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
+  <data name="LabStateEmpty" xml:space="preserve">
+    <value>Empty</value>
+  </data>
+  <data name="LabStateBusy" xml:space="preserve">
+    <value>Busy</value>
+  </data>
+  <data name="LabStateError" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="LabStateSlide" xml:space="preserve">
+    <value>Slide confirmation</value>
+  </data>
+  <data name="LabStateWarning" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="LabStateFault" xml:space="preserve">
+    <value>Fault</value>
+  </data>
+  <data name="LabStateNoValue" xml:space="preserve">
+    <value>No value</value>
+  </data>
+  <data name="LabSampleTitle" xml:space="preserve">
+    <value>Simulated line A</value>
+  </data>
+  <data name="LabSampleDescription" xml:space="preserve">
+    <value>Laboratory data; no field device is connected.</value>
+  </data>
+  <data name="LabSampleError" xml:space="preserve">
+    <value>Enter a valid line name.</value>
+  </data>
+  <data name="LabConfirmLabel" xml:space="preserve">
+    <value>Confirm simulated action</value>
+  </data>
+  <data name="LabConfirmed" xml:space="preserve">
+    <value>Simulated action confirmed.</value>
+  </data>
+  <data name="LabNoResults" xml:space="preserve">
+    <value>No matching controls. Try another name or category.</value>
+  </data>
+  <data name="LabPreviewFailed" xml:space="preserve">
+    <value>The preview could not complete. Details were recorded in the application log.</value>
+  </data>
+  <data name="LabCopied" xml:space="preserve">
+    <value>Sample copied.</value>
+  </data>
+  <data name="LabCopyFailed" xml:space="preserve">
+    <value>Could not write to the clipboard. Try again later.</value>
+  </data>
+  <data name="LabRoleChanged" xml:space="preserve">
+    <value>Demo session changed and permissions updated.</value>
+  </data>
+  <data name="LabRoleFailed" xml:space="preserve">
+    <value>Demo session could not be changed. See the application log.</value>
+  </data>
+  <data name="LabPermissionGranted" xml:space="preserve">
+    <value>The current session has engineer parameter-write access.</value>
+  </data>
+  <data name="LabPermissionDenied" xml:space="preserve">
+    <value>The current session does not have this permission.</value>
+  </data>
+  <data name="LabShowNotification" xml:space="preserve">
+    <value>Show a lab notification</value>
+  </data>
+  <data name="LabNotificationShown" xml:space="preserve">
+    <value>Notification submitted to the current window.</value>
+  </data>
+  <data name="LabStartTask" xml:space="preserve">
+    <value>Start simulated export task</value>
+  </data>
+  <data name="LabTaskStarted" xml:space="preserve">
+    <value>Simulated export queued.</value>
+  </data>
+  <data name="LabCode" xml:space="preserve">
+    <value>CONTROL LAB</value>
+  </data>
+  <data name="LabXamlTab" xml:space="preserve">
+    <value>XAML</value>
+  </data>
+  <data name="LabCSharpTab" xml:space="preserve">
+    <value>C#</value>
+  </data>
+  <data name="LabParameterCycle" xml:space="preserve">
+    <value>Acquisition interval</value>
+  </data>
+  <data name="LabParameterPressure" xml:space="preserve">
+    <value>Target pressure</value>
+  </data>
+  <data name="LabParameterMode" xml:space="preserve">
+    <value>Run mode</value>
+  </data>
+  <data name="LabParameterManual" xml:space="preserve">
+    <value>Manual</value>
+  </data>
+  <data name="LabParameterAuto" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="LabParameterInspection" xml:space="preserve">
+    <value>Visual inspection</value>
+  </data>
+  <data name="LabParameterSerial" xml:space="preserve">
+    <value>Device serial number</value>
+  </data>
+  <data name="LabParameterReadOnly" xml:space="preserve">
+    <value>Factory identifier is read-only</value>
+  </data>
+  <data name="LabParameterUnknownDevice" xml:space="preserve">
+    <value>Unknown simulated device.</value>
+  </data>
+  <data name="LabParameterNoPermission" xml:space="preserve">
+    <value>The current identity cannot write parameters.</value>
+  </data>
+  <data name="LabParameterWrongDevice" xml:space="preserve">
+    <value>Device does not match.</value>
+  </data>
+  <data name="LabParameterConflict" xml:space="preserve">
+    <value>The simulated device was changed by another client.</value>
+  </data>
+  <data name="LabParameterInvalidField" xml:space="preserve">
+    <value>Invalid field, type, range, or read-only state.</value>
+  </data>
+  <data name="LabParameterMaintenance" xml:space="preserve">
+    <value>Simulated maintenance lock rejected the write.</value>
+  </data>
+  <data name="LabParameterConfirmationLost" xml:space="preserve">
+    <value>The simulated device applied the write but confirmation was lost; read back to reconcile.</value>
+  </data>
+</root>

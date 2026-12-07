@@ -15,7 +15,7 @@ public static class GalleryParameterCode
         using var stream = typeof(GalleryParameterCode).Assembly.GetManifestResourceStream("Dfui.Gallery.ParameterAdapter.cs")
             ?? throw new InvalidOperationException("Missing shared parameter adapter source.");
         using var reader = new StreamReader(stream);
-        string adapter = reader.ReadToEnd().Replace("namespace WinUI.DFUI.Demo.Parameters;", "namespace DfuiParameterExample;", StringComparison.Ordinal);
+        string adapter = reader.ReadToEnd().Replace("namespace WinUI.DFUI.Gallery.Samples.Parameters;", "namespace DfuiParameterExample;", StringComparison.Ordinal);
         string labels = string.Join(",\n", LabelKeys.Select(k => "        [" + JsonSerializer.Serialize(k) + "] = " + JsonSerializer.Serialize(text(k))));
         return "using System;\nusing System.IO;\nusing System.Linq;\nusing System.Collections.Generic;\nusing System.Threading;\nusing System.Threading.Tasks;\nusing Microsoft.Extensions.DependencyInjection;\nusing WinUI.DFUI.Controls;\n" + adapter + "\n" +
             "public static class ParameterExample\n{\n    private static readonly IReadOnlyDictionary<string,string> Labels = new Dictionary<string,string>\n    {\n" + labels + "\n    };\n" +

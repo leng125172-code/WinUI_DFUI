@@ -19,7 +19,7 @@ internal static class GalleryCatalog
         ["Input", "Navigation", "Data", "Hmi", "Feedback", "Security", "Storage", "Start"]);
     internal static IReadOnlyList<GalleryEntry> Entries { get; } = Array.AsReadOnly<GalleryEntry>(
     [
-        new("inputs", "Input", "NativeInput", "Core", "TextBox ComboBox ToggleSwitch Slider"),
+        new("inputs", "Input", "NativeInput", "Controls", "TextBox ComboBox ToggleSwitch Slider"),
         new("form", "Input", "IndustrialFormField", "Controls", "IndustrialValidationSummary"),
         new("parameters", "Input", "IndustrialParameterEditor", "Controls", ""),
         new("numpad", "Input", "IndustrialNumPad", "Controls", ""),

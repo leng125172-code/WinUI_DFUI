@@ -1,5 +1,5 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using WinUI.DFUI.Demo.Paging;
+using WinUI.DFUI.Gallery.Samples.Legacy.Paging;
 
 namespace WinUI.DFUI.HostingTests;
 
