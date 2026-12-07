@@ -33,7 +33,19 @@
        <TextBlock x:Name="ActivityHint" Visibility="Collapsed" TextWrapping="Wrap" Style="{StaticResource DfSecondaryText}"/>
        <NumberBox x:Name="ServiceValue" ValueChanged="OnServiceValue" ValidationMode="Disabled" SpinButtonPlacementMode="Compact" AutomationProperties.AutomationId="GalleryServiceValue"/>
        <TextBlock x:Name="ServiceValidation" Visibility="Collapsed" TextWrapping="Wrap" Style="{StaticResource DfSecondaryText}" AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="GalleryServiceValidation"/>
-       <Slider x:Name="Value" Minimum="0" Maximum="100" Value="35" ValueChanged="OnValue" AutomationProperties.AutomationId="GalleryValue"/>
+       <StackPanel x:Name="LiveProperties" Spacing="12" Visibility="Collapsed">
+        <TextBox x:Name="LiveLabel" MaxLength="64" TextChanged="OnLiveText" AutomationProperties.AutomationId="GalleryLiveLabel"/>
+        <TextBox x:Name="LiveTextValue" MaxLength="64" TextChanged="OnLiveText" AutomationProperties.AutomationId="GalleryLiveTextValue"/>
+        <TextBox x:Name="LiveUnit" MaxLength="32" TextChanged="OnLiveText" AutomationProperties.AutomationId="GalleryLiveUnit"/>
+        <ComboBox x:Name="LiveStatus" HorizontalAlignment="Stretch" SelectionChanged="OnLiveChoice" AutomationProperties.AutomationId="GalleryLiveStatus"/>
+        <ToggleSwitch x:Name="LiveAccent" Toggled="OnLiveToggle" AutomationProperties.AutomationId="GalleryLiveAccent"/>
+        <ComboBox x:Name="LiveGaugeMode" HorizontalAlignment="Stretch" SelectionChanged="OnLiveChoice" AutomationProperties.AutomationId="GalleryLiveGaugeMode"/>
+        <ComboBox x:Name="LiveSeverity" HorizontalAlignment="Stretch" SelectionChanged="OnLiveChoice" AutomationProperties.AutomationId="GalleryLiveSeverity"/>
+        <ToggleSwitch x:Name="LiveIndeterminate" Toggled="OnLiveToggle" AutomationProperties.AutomationId="GalleryLiveIndeterminate"/>
+        <ToggleSwitch x:Name="LiveOpen" Toggled="OnLiveToggle" AutomationProperties.AutomationId="GalleryLiveOpen"/>
+       </StackPanel>
+       <TextBlock x:Name="ValueLabel" Style="{StaticResource DfSecondaryText}" Visibility="Collapsed"/>
+       <Slider x:Name="Value" Minimum="0" Maximum="100" Value="35" StepFrequency="1" ValueChanged="OnValue" AutomationProperties.AutomationId="GalleryValue"/>
        <ComboBox x:Name="Role" HorizontalAlignment="Stretch" SelectionChanged="OnRole" AutomationProperties.AutomationId="GalleryRole"/>
        <StackPanel x:Name="AccessProperties" Spacing="12" Visibility="Collapsed">
         <ComboBox x:Name="AccessRequiredRole" HorizontalAlignment="Stretch" SelectionChanged="OnAccessRole" AutomationProperties.AutomationId="GalleryAccessRequiredRole"/>

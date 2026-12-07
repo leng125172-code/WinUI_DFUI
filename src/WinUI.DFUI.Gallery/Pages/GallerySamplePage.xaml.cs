@@ -89,7 +89,6 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
         State.SelectedIndex = Math.Max(0, states.ToList().IndexOf(_state));
         Role.Items.Clear(); foreach (string role in new[] { "None", "Operator", "Engineer", "Administrator" }) Role.Items.Add(_session.Get("Role" + role));
         Role.SelectedIndex = (int)(_services.GetRequiredService<IDfuiAuthService>().CurrentSession?.Role ?? DfuiRole.None);
-        Value.Visibility = _entry.Id == "gauge" ? Visibility.Visible : Visibility.Collapsed;
         Role.Visibility = RoleHint.Visibility = _entry.Category == "Security" || _entry.Id == "parameters" ? Visibility.Visible : Visibility.Collapsed;
         State.Visibility = _entry.Id == "getting-started" ? Visibility.Collapsed : Visibility.Visible;
         CSharpTab.Content = _entry.Id == "getting-started" ? "CLI" : "C#";
@@ -97,6 +96,7 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
         LocalizeTableOptions();
         LocalizeActivityOptions();
         LocalizeSecurityOptions();
+        LocalizeLiveOptions();
         UpdateServiceAvailability();
         _syncing = false;
     }
@@ -114,7 +114,8 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
         var selection = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token); _selection = selection;
         try
         {
-            if (_entry.Id == "table") CreateTablePreview();
+            if (GalleryLivePreviewCode.Supports(_entry.Id)) CreateLivePreview();
+            else if (_entry.Id == "table") CreateTablePreview();
             else if (LegacyId is { } id)
             {
                 var example = ControlLabCatalog.Find(id);
@@ -130,9 +131,7 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
             if (selection.IsCancellationRequested || !ReferenceEquals(_selection, selection)) return;
             ApplyActivityOptions(); UpdateServiceCode();
             PreviewHost.IsEnabled = _state != "Disabled";
-            if (_preview?.View is IndustrialRadialGauge gauge && _state is "Warning" or "Fault" or "NoValue")
-            { _syncing = true; Value.Value = double.IsFinite(gauge.Value) ? gauge.Value : 0; _syncing = false; }
-            UpdateGauge(); ShowCode();
+            ShowCode();
         }
         catch (OperationCanceledException) when (selection.IsCancellationRequested) { }
         catch (Exception error)
@@ -146,12 +145,9 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
         if (_entry.Id == "access") { CreateAccessPreview(); return; }
         string body = _entry.Id switch
         {
-            "metric" => "<c:IndustrialMetricCard Title=\"LINE-A\" Value=\"35\" Unit=\"MPa\"/>",
-            "status" => "<c:IndustrialStatusBadge Label=\"LINE-A\" Status=\"Ready\"/>",
             "heading" => "<c:IndustrialSectionHeader Title=\"DFUI\" Code=\"SECTION / 01\"/>",
             "inputs" => GalleryNativeInputCode.Xaml(_session.Get("ToggleOn"), _session.Get("ToggleOff")),
             "tabs" => "<TabView IsAddTabButtonVisible=\"False\"><TabViewItem Header=\"LINE-A\" IsClosable=\"False\"><TextBox Text=\"LINE-A\"/></TabViewItem><TabViewItem Header=\"LINE-B\" IsClosable=\"False\"><TextBox Text=\"LINE-B\"/></TabViewItem></TabView>",
-            "feedback" => "<StackPanel Spacing=\"12\"><ProgressBar Value=\"65\"/><InfoBar IsOpen=\"True\" Title=\"DFUI\" Severity=\"Informational\"/></StackPanel>",
             _ => "<TextBlock x:Name=\"Guide\" TextWrapping=\"Wrap\"/>"
         };
         _xaml = "<Grid xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" xmlns:c=\"using:WinUI.DFUI.Controls\">\n" + body + "\n</Grid>";
@@ -169,23 +165,19 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
         };
     }
     private void ShowCode() => _code.SetCode(_language == CodeLanguage.Xaml ? _xaml : _csharp, _language);
-    private void UpdateGauge()
-    {
-        if (_preview?.View is not IndustrialRadialGauge gauge) return;
-        if (_state is "Warning" or "Fault" or "NoValue") return;
-        gauge.Value = Value.Value;
-        string old = _xaml;
-        _xaml = new System.Text.RegularExpressions.Regex(" Value=\"[^\"]*\"").Replace(_xaml, " Value=\"" + Value.Value.ToString(CultureInfo.InvariantCulture) + "\"", 1);
-        _csharp = _csharp.Replace(old, _xaml, StringComparison.Ordinal);
-    }
     private void OnState(object sender, SelectionChangedEventArgs args)
-    { if (!_syncing && State.SelectedItem is ComboBoxItem { Tag: string state }) { _state = state; ShowPreview(); } }
+    { if (!_syncing && State.SelectedItem is ComboBoxItem { Tag: string state }) { _state = state; ApplyLiveState(); ShowPreview(); } }
     private void OnValue(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs args)
     { if (!_syncing)
         {
-            _state = "Default";
-            _syncing = true; State.SelectedIndex = 0; _syncing = false;
-            UpdateGauge(); ShowCode();
+            if (_entry.Id == "gauge")
+            {
+                _state = _state == "Disabled" ? "Disabled" : "Default";
+                _syncing = true; State.SelectedIndex = _state == "Disabled" ? 1 : 0; _syncing = false;
+                _liveOptions = _liveOptions with { GaugeValue = Value.Value };
+            }
+            else if (_entry.Id == "feedback") _liveOptions = _liveOptions with { Progress = Value.Value };
+            UpdateLivePreview();
         } }
     private async void OnRole(object sender, SelectionChangedEventArgs args)
     {
@@ -316,7 +308,7 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
     {
         _navigation = context.Navigation;
         var entry = GalleryCatalog.Find((string)context.Parameter!);
-        if (_entry.Id != entry.Id) { _state = "Default"; _serviceValue = double.NaN; _serviceValueInitialized = false; _action = ""; Outcome.Text = ""; }
+        if (_entry.Id != entry.Id) { _state = "Default"; _serviceValue = double.NaN; _serviceValueInitialized = false; _action = ""; Outcome.Text = ""; _liveOptions = new(Label: entry.Id == "feedback" ? "DFUI" : "LINE-A"); }
         _entry = entry;
         if (_entry.Id == "getting-started") _language = CodeLanguage.CSharp;
         if (IsLoaded) { Localize(); ShowPreview(); }

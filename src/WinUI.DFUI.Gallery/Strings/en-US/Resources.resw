@@ -544,4 +544,23 @@
   <data name="NavigationUnavailable" xml:space="preserve"><value>No navigation context is attached to this page.</value></data>
   <data name="NavigationCompleted" xml:space="preserve"><value>Navigation completed</value></data>
   <data name="NavigationRejected" xml:space="preserve"><value>The frame rejected this navigation.</value></data>
+  <data name="LiveLabel" xml:space="preserve"><value>Title / label</value></data>
+  <data name="LiveValue" xml:space="preserve"><value>Value</value></data>
+  <data name="LiveUnit" xml:space="preserve"><value>Unit</value></data>
+  <data name="LiveStatus" xml:space="preserve"><value>Semantic status</value></data>
+  <data name="LiveAccent" xml:space="preserve"><value>Accent bar</value></data>
+  <data name="LiveGaugeMode" xml:space="preserve"><value>Gauge mode</value></data>
+  <data name="LiveSeverity" xml:space="preserve"><value>Severity</value></data>
+  <data name="LiveIndeterminate" xml:space="preserve"><value>Indeterminate progress</value></data>
+  <data name="LiveOpen" xml:space="preserve"><value>Show information bar</value></data>
+  <data name="LiveNeutral" xml:space="preserve"><value>Neutral</value></data>
+  <data name="LiveReady" xml:space="preserve"><value>Ready</value></data>
+  <data name="LiveAttention" xml:space="preserve"><value>Attention</value></data>
+  <data name="LiveFault" xml:space="preserve"><value>Fault</value></data>
+  <data name="LiveRadial" xml:space="preserve"><value>Radial</value></data>
+  <data name="LiveLevel" xml:space="preserve"><value>Level</value></data>
+  <data name="LiveInformational" xml:space="preserve"><value>Information</value></data>
+  <data name="LiveSuccess" xml:space="preserve"><value>Success</value></data>
+  <data name="LiveWarning" xml:space="preserve"><value>Warning</value></data>
+  <data name="LiveError" xml:space="preserve"><value>Error</value></data>
 </root>

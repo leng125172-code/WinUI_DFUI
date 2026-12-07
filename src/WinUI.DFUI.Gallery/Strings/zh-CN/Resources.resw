@@ -544,4 +544,23 @@
   <data name="NavigationUnavailable" xml:space="preserve"><value>当前页面没有附加的导航上下文。</value></data>
   <data name="NavigationCompleted" xml:space="preserve"><value>导航已完成</value></data>
   <data name="NavigationRejected" xml:space="preserve"><value>当前框架页拒绝了这次导航。</value></data>
+  <data name="LiveLabel" xml:space="preserve"><value>标题 / 标签</value></data>
+  <data name="LiveValue" xml:space="preserve"><value>数值</value></data>
+  <data name="LiveUnit" xml:space="preserve"><value>单位</value></data>
+  <data name="LiveStatus" xml:space="preserve"><value>语义状态</value></data>
+  <data name="LiveAccent" xml:space="preserve"><value>强调色条</value></data>
+  <data name="LiveGaugeMode" xml:space="preserve"><value>仪表模式</value></data>
+  <data name="LiveSeverity" xml:space="preserve"><value>信息等级</value></data>
+  <data name="LiveIndeterminate" xml:space="preserve"><value>不确定进度</value></data>
+  <data name="LiveOpen" xml:space="preserve"><value>显示信息条</value></data>
+  <data name="LiveNeutral" xml:space="preserve"><value>中性</value></data>
+  <data name="LiveReady" xml:space="preserve"><value>就绪</value></data>
+  <data name="LiveAttention" xml:space="preserve"><value>注意</value></data>
+  <data name="LiveFault" xml:space="preserve"><value>故障</value></data>
+  <data name="LiveRadial" xml:space="preserve"><value>环形</value></data>
+  <data name="LiveLevel" xml:space="preserve"><value>液位</value></data>
+  <data name="LiveInformational" xml:space="preserve"><value>提示</value></data>
+  <data name="LiveSuccess" xml:space="preserve"><value>成功</value></data>
+  <data name="LiveWarning" xml:space="preserve"><value>警告</value></data>
+  <data name="LiveError" xml:space="preserve"><value>错误</value></data>
 </root>

@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "诊断/导航示例通过552项宿主、48项模型、真实NuGet代码消费者和Win11导出/取消/返回验收；跟踪本批双架构CI，继续阶段1其余实时属性与完整系统矩阵，再按顺序精简Demo、增强双模板。桌面已更新到前批双架构全绿0981b04。",
+  "nextStep": "指标/状态/反馈/仪表实时属性通过Linux与Win11各53项模型、真实NuGet消费者7项检查和交互验收；前批52333b7双架构CI全绿，跟踪本批CI并继续阶段1完整系统矩阵，再依次精简Demo与增强双模板。",
   "repositoryVisibility": "public"
 }
