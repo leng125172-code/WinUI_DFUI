@@ -98,6 +98,7 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
         LocalizeSecurityOptions();
         LocalizeLiveOptions();
         UpdateServiceAvailability();
+        UpdatePreviewLayout();
         _syncing = false;
     }
     private void OnAuthSession(object? sender, DfuiUserSession? session)
@@ -300,10 +301,18 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
         if (_busy) Outcome.Text = _session.Get("SampleCancelling");
     }
     private void OnSizeChanged(object sender, SizeChangedEventArgs args)
+        => UpdatePreviewLayout();
+    private void UpdatePreviewLayout()
     {
-        bool compact = args.NewSize.Width < 820;
+        bool hasProperties = PropertiesContent.Children.OfType<FrameworkElement>().Any(element =>
+            element != PropertiesTitle && element.Visibility == Visibility.Visible &&
+            (element is not TextBlock text || !string.IsNullOrWhiteSpace(text.Text)));
+        bool compact = PreviewLayout.ActualWidth < 820;
+        PropertiesPanel.Visibility = hasProperties ? Visibility.Visible : Visibility.Collapsed;
         Grid.SetColumn(PropertiesPanel, compact ? 0 : 1); Grid.SetRow(PropertiesPanel, compact ? 1 : 0);
-        PropertiesColumn.Width = compact ? new GridLength(0) : new GridLength(280);
+        PropertiesColumn.Width = !hasProperties || compact ? new GridLength(0) : new GridLength(280);
+        PreviewLayout.ColumnSpacing = hasProperties && !compact ? 20 : 0;
+        PreviewLayout.RowSpacing = hasProperties ? 16 : 0;
     }
     public void OnNavigatedTo(DfuiNavigationContext context)
     {

@@ -198,7 +198,7 @@ try {
         Select-Combo 'GalleryTheme' $theme
         foreach ($sample in $samples) {
             Navigate $sample[0] $sample[1] $sample[2]
-            if (!(ById 'PropertiesTitle')) { throw 'Live properties panel missing.' }
+            if ($sample[1] -ne 'getting-started' -and !(ById 'PropertiesTitle')) { throw 'Live properties panel missing.' }
             $prefix = $theme + '-' + $sample[1]
             $xaml = Copy-Code $prefix 'XAML'; $csharp = Copy-Code $prefix 'C#'
             if ($sample[1] -ne 'getting-started') {
