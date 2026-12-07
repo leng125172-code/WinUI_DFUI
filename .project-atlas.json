@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "快速上手紧凑布局6195e8d已通过64项模型测试、真实包和Win11宽窄窗/双语/浅深色/复制回归，388文件校验后已更新桌面Gallery；跟踪双架构CI47791336392。阶段1仍已验收，保留阶段2未提交样例迁移并接着完成Demo精简、双模板和main合并。",
+  "nextStep": "阶段2候选896381c已迁出20对旧Gallery页及实验室/专用模型，模型66/66、宿主最终554/554、真实包实验室76项和CI47795739340双架构通过；补齐新Gallery实窗、普通Demo最终包、设备副窗复用/关闭及系统桌面收口，再完成双模板和main合并。",
   "repositoryVisibility": "public"
 }

@@ -4,7 +4,7 @@
 
 按 [展厅与模板目标书](WinUI.DFUI-gallery-and-templates-goal.md) 执行，基线为 main `9650d77` / 2.0.0，工作分支 `feature/gallery-and-templates`。原商业能力目标已经完成，本文件仅跟踪新的展厅与模板任务。
 
-**阶段 1 已验收，阶段 2～4 未开始交付。** [阶段 1 汇总](GALLERY_STAGE1_ACCEPTANCE.md) 核对独立展厅、真实包、八类主题/DPI矩阵与最终组合体验；代码 `f211ed8` 的 x64 / 原生 ARM64 CI 全绿。本轮再次运行模型 64/64，汇总验证器返回 `PASS_STAGE1_ACCEPTANCE`。下一步按顺序迁出旧 Gallery 页面并精简 Demo；双模板和最终 main 合并仍未完成。
+**阶段 1 已验收，阶段 2 候选正在验收，阶段 3～4 未交付。** [阶段 1 汇总](GALLERY_STAGE1_ACCEPTANCE.md) 核对独立展厅、真实包、八类主题/DPI矩阵与最终组合体验。阶段 2 代码 `896381c` 已迁出 20 对旧示例页、实验室页和专用模型，模型 66/66、宿主最终 554/554、真实包实验室 76 项及双架构 CI 通过；[阶段 2 候选记录](GALLERY_STAGE2_PROGRESS.md) 继续跟踪最终桌面专项。双模板和最终 main 合并仍未完成。
 
 ## 用户布局反馈：快速上手页
 
