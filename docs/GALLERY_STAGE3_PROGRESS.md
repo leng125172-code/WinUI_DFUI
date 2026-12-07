@@ -38,11 +38,22 @@
 
 `9d01947` 的 2.1.0 本地候选已完成整个解决方案 0 警告/错误构建和八工程实际安装、生成、构建、发布。但真实启动发现语言通知误用了 `Windows.Globalization` 同名 API，它在未打包应用中抛出 InvalidOperationException。已改用框架与 Gallery 实际使用的 `Microsoft.Windows.Globalization` API；原候选不能计为桌面通过。此修正须重新验证工作台启动、语言、最终 CI 和包来源，原失败回执保留。
 
+## 7807c1c 语言修正实窗复验
+
+- 精确提交重新打包模板，并逐文件核对内容；使用新私有模板 hive 安装，重新生成默认鉴权和无鉴权 + SQLite + HMI 两工程，两者构建/发布退出码均为 0。
+- 实际启动默认工作台，账号密码示例被明确拒绝，导航保持禁用。无鉴权工程直接进入总览；切换英文后，真实框架弹窗出现 Confirm / Cancel，分别操作后得到 Confirmed / Canceled，不再因系统同名 API 启动失败。
+- 设置保存为深色、协议青、英文、固定侧栏，正常关闭并重启同一工程，实际仍为英文且弹窗按钮一致；配置内容 SHA256 与写入时间均未改变。后台任务在切换到监控页后继续运行，同一执行记录由 Running 变为 Succeeded；HMI 显示 65 MPa 模拟量。
+- 两工程发布的五份库 DLL 与各自真实 2.1.0 `.nupkg` 中的 DLL SHA256 一致。库来源仍是本地 `9d01947` 开发包，该提交至 `7807c1c` 仅模板和文档变化，库源码不变；此包不作为正式发布产物，最终 CI 包的仓库元数据与交付仍须独立核对。
+- 本地模型重新严格构建：0 警告 / 0 错误，68 / 68 通过。测试应用正常退出，QA 进程 0，用户原 Gallery 仍运行；Cua 会话已结束，没有改变 OS 主题、DPI 或执行策略。
+- [CI 47822791023](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/47822791023) 对 `9d01947` 双架构全绿，但不能覆盖运行时修正。最终源码 `7807c1c` 的 [CI 47825095372](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/47825095372) 仍在运行，尚未计通过。
+
+本机验证器返回 `PASS_MRT_WORKBENCH_LOCAL`；证据 `work/gallery-and-templates/stage3-mrt21/local-proof.zip`，SHA256 `8c47c0a941209df8c2ed94c538763f1a8924dec1f45c1fa23c1179dea37f0cd1`。旧候选八工程/启动失败原件单独保留于 `stage3-release21/local-proof.zip`，SHA256 `4b83ea38983f807faabddc7cf1b5e84afb71839b0eee5ca6c09e0d008edb0e26`。阶段 3 尚未验收。
+
 上述复验的本机证据位于 `work/gallery-and-templates/stage3-final`，未将本机 QA 回执上传公共仓库。
 
 ## 仍待完成
 
 1. 2.1.0 候选自己的真实包矩阵与双架构 CI，验证包版本、提交来源与内容一致。
-2. 2.1.0 工作台语言通知修正的实窗复验，并保留最终包的启动、弹窗和设置恢复证据。
+2. 用最终 CI 包完成提交来源、内容与交付复核，不将已通过的本地开发包冒充正式发布包。
 3. Gallery 本地包命令复制/消费与双模板入口的最终交付验收。
 4. 完成阶段 3 后再进入阶段 4 最终系统/双应用验收、文档、API 增量转正及 main 合并。

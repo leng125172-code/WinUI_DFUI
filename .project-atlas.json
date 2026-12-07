@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "阶段1、2已验收。efc1d17双模板通过双架构CI47817056847、本地八工程构建发布及重启恢复。推进兼容2.0.0 API的2.1.0本地包交付，复验语言通知修正、Gallery本地包命令与新候选矩阵；阶段3尚未验收，随后阶段4与main合并。",
+  "nextStep": "阶段1、2已验收。阶段3本地2.1.0八工程构建发布通过；7807c1c修正未打包工作台语言API，双分支启动/登录拒绝/英文弹窗/跨页任务/设置重启恢复已实测，模型68/68。核对最终CI47825095372及正式包来源，完成Gallery本地安装命令消费与交付，再做阶段4及main合并。",
   "repositoryVisibility": "public"
 }
