@@ -36,6 +36,8 @@
 - 发现工作台自有文字切换英文后，框架弹窗按钮仍是中文。2.1.0 候选补充 `ApplicationLanguages.PrimaryLanguageOverride`，仍需真实包桌面复验。
 - 2.1.0 命令与版本合同模型测试：严格构建 0 警告 / 0 错误，68 / 68 通过，0 失败 / 0 跳过。一次断言参数顺序触发分析器错误，已修正并重跑严格构建成功，旧失败日志不计通过。
 
+`9d01947` 的 2.1.0 本地候选已完成整个解决方案 0 警告/错误构建和八工程实际安装、生成、构建、发布。但真实启动发现语言通知误用了 `Windows.Globalization` 同名 API，它在未打包应用中抛出 InvalidOperationException。已改用框架与 Gallery 实际使用的 `Microsoft.Windows.Globalization` API；原候选不能计为桌面通过。此修正须重新验证工作台启动、语言、最终 CI 和包来源，原失败回执保留。
+
 上述复验的本机证据位于 `work/gallery-and-templates/stage3-final`，未将本机 QA 回执上传公共仓库。
 
 ## 仍待完成
