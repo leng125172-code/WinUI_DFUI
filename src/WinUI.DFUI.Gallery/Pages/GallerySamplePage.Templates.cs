@@ -1,58 +1,157 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Markup;
 using WinUI.DFUI.Gallery.Models;
+using Windows.ApplicationModel.DataTransfer;
 
 namespace WinUI.DFUI.Gallery.Pages;
 
 public sealed partial class GallerySamplePage
 {
     private GalleryTemplateCommand _template = new();
-    private TextBox? _projectName, _packageVersion, _commandText;
+    private TextBox? _projectName, _packageVersion, _installCommand, _createCommand;
     private ComboBox? _templateChoice;
     private CheckBox? _sqlite, _hmi, _demoAuth, _withAuth;
-    private TextBlock? _templateStatus;
+    private TextBlock? _templateStatus, _templateCopied;
+    private Button? _templateCopy;
+    private Grid? _generatorRoot;
     private bool _buildingGenerator;
 
     private void CreateCommandGenerator()
     {
         _buildingGenerator = true;
-        var panel = new StackPanel { Spacing = 12 };
-        _templateChoice = new() { Header = _session.Get("Template"), HorizontalAlignment = HorizontalAlignment.Stretch };
+        var root = (Grid)XamlReader.Load("""
+            <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  ColumnSpacing="24" RowSpacing="20">
+              <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition x:Name="CommandColumn" Width="1.15*"/></Grid.ColumnDefinitions>
+              <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+              <StackPanel x:Name="Form" Spacing="16">
+                <StackPanel Spacing="6">
+                  <TextBlock x:Name="SetupTitle" FontSize="18" FontWeight="SemiBold" Style="{StaticResource DfBody}"/>
+                  <TextBlock x:Name="SetupHint" TextWrapping="Wrap" Style="{StaticResource DfSecondaryText}"/>
+                </StackPanel>
+                <ComboBox x:Name="Choice" HorizontalAlignment="Stretch" Style="{StaticResource DfComboBox}" AutomationProperties.AutomationId="GalleryTemplateChoice"/>
+                <Grid ColumnSpacing="12">
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="140"/></Grid.ColumnDefinitions>
+                  <TextBox x:Name="Name" MaxLength="80" Style="{StaticResource DfTextBox}" AutomationProperties.AutomationId="GalleryProjectName"/>
+                  <TextBox x:Name="Version" Grid.Column="1" MaxLength="128" Style="{StaticResource DfTextBox}" AutomationProperties.AutomationId="GalleryPackageVersion"/>
+                </Grid>
+                <StackPanel Spacing="8">
+                  <TextBlock x:Name="OptionsTitle" Style="{StaticResource DfBody}" FontWeight="SemiBold"/>
+                  <Grid ColumnSpacing="12" RowSpacing="4">
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <CheckBox x:Name="Sqlite" Style="{StaticResource DfCheckBox}" AutomationProperties.AutomationId="GalleryTemplateSqlite"/>
+                    <CheckBox x:Name="Hmi" Grid.Column="1" Style="{StaticResource DfCheckBox}" AutomationProperties.AutomationId="GalleryTemplateHmi"/>
+                    <CheckBox x:Name="DemoAuth" Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource DfCheckBox}" AutomationProperties.AutomationId="GalleryTemplateDemoAuth"/>
+                    <CheckBox x:Name="WithAuth" Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource DfCheckBox}" AutomationProperties.AutomationId="GalleryTemplateWithAuth"/>
+                  </Grid>
+                </StackPanel>
+              </StackPanel>
+              <Border x:Name="Commands" Grid.Column="1" BorderBrush="{ThemeResource DfLine}" BorderThickness="1" Background="{ThemeResource DfSubtleSurface}" Padding="20" VerticalAlignment="Top">
+                <StackPanel Spacing="12">
+                  <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <TextBlock x:Name="CommandTitle" FontSize="18" FontWeight="SemiBold" Style="{StaticResource DfBody}" VerticalAlignment="Center"/>
+                    <Button x:Name="CopyCommands" Grid.Column="1" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="GalleryTemplateCopy"/>
+                  </Grid>
+                  <TextBlock x:Name="InstallStep" Style="{StaticResource DfSecondaryText}"/>
+                  <TextBox x:Name="InstallCommand" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="52" FontFamily="Consolas" FontSize="13" Style="{StaticResource DfTextBox}" AutomationProperties.AutomationId="GalleryInstallCommand"/>
+                  <TextBlock x:Name="CreateStep" Style="{StaticResource DfSecondaryText}"/>
+                  <TextBox x:Name="CreateCommand" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="76" FontFamily="Consolas" FontSize="13" Style="{StaticResource DfTextBox}" AutomationProperties.AutomationId="GalleryCreateCommand"/>
+                  <TextBlock x:Name="Status" TextWrapping="Wrap" Style="{StaticResource DfSecondaryText}" AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="GalleryTemplateStatus"/>
+                  <TextBlock x:Name="Copied" Style="{StaticResource DfSecondaryText}" AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="GalleryTemplateCopied"/>
+                </StackPanel>
+              </Border>
+            </Grid>
+            """);
+        _generatorRoot = root;
+        T Find<T>(string name) where T : FrameworkElement => (T)root.FindName(name);
+        foreach (var (name, key) in new[] { ("SetupTitle", "TemplateSetupTitle"), ("SetupHint", "TemplateSetupHint"),
+            ("OptionsTitle", "TemplateOptionsTitle"), ("CommandTitle", "TemplateCommandTitle"), ("InstallStep", "TemplateInstallStep"), ("CreateStep", "TemplateCreateStep") })
+            Find<TextBlock>(name).Text = _session.Get(key);
+        _templateChoice = Find<ComboBox>("Choice"); _templateChoice.Header = _session.Get("Template");
         _templateChoice.Items.Add("dfui-app"); _templateChoice.Items.Add("dfui-workbench"); _templateChoice.SelectedIndex = (int)_template.Template;
-        _projectName = new() { Header = _session.Get("ProjectName"), Text = _template.Name, MaxLength = 80 };
-        _packageVersion = new() { Header = _session.Get("PackageVersion"), Text = _template.Version, MaxLength = 128 };
-        _sqlite = new() { Content = "--with-sqlite", IsChecked = _template.WithSqlite };
-        _hmi = new() { Content = "--with-hmi", IsChecked = _template.WithHmi };
-        _demoAuth = new() { Content = "--demo-auth", IsChecked = _template.DemoAuth };
-        _withAuth = new() { Content = "--with-auth", IsChecked = _template.WithAuth };
-        _templateStatus = new() { TextWrapping = TextWrapping.Wrap };
-        _commandText = new() { IsReadOnly = true, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Consolas") };
-        foreach (FrameworkElement item in new FrameworkElement[] { _templateChoice, _projectName, _packageVersion, _sqlite, _hmi, _demoAuth, _withAuth, _templateStatus, _commandText }) panel.Children.Add(item);
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_projectName, "GalleryProjectName");
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_templateChoice, "GalleryTemplateChoice");
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_commandText, "GalleryGeneratedCommand");
+        _projectName = Find<TextBox>("Name"); _projectName.Header = _session.Get("ProjectName"); _projectName.Text = _template.Name;
+        _packageVersion = Find<TextBox>("Version"); _packageVersion.Header = _session.Get("PackageVersion"); _packageVersion.Text = _template.Version;
+        _sqlite = Find<CheckBox>("Sqlite"); _sqlite.Content = _session.Get("TemplateSqlite"); _sqlite.IsChecked = _template.WithSqlite;
+        _hmi = Find<CheckBox>("Hmi"); _hmi.Content = _session.Get("TemplateHmi"); _hmi.IsChecked = _template.WithHmi;
+        _demoAuth = Find<CheckBox>("DemoAuth"); _demoAuth.Content = _session.Get("TemplateDemoAuth"); _demoAuth.IsChecked = _template.DemoAuth;
+        _withAuth = Find<CheckBox>("WithAuth"); _withAuth.Content = _session.Get("TemplateWithAuth"); _withAuth.IsChecked = _template.WithAuth;
+        _templateStatus = Find<TextBlock>("Status"); _templateCopied = Find<TextBlock>("Copied");
+        _installCommand = Find<TextBox>("InstallCommand"); _createCommand = Find<TextBox>("CreateCommand");
+        AutomationProperties.SetName(_installCommand, _session.Get("TemplateInstallStep")); AutomationProperties.SetName(_createCommand, _session.Get("TemplateCreateStep"));
+        _templateCopy = Find<Button>("CopyCommands"); _templateCopy.Content = _session.Get("TemplateCopyCommands"); _templateCopy.Click += OnCopyTemplateCommands;
         _templateChoice.SelectionChanged += (_, _) => UpdateCommands();
         _projectName.TextChanged += (_, _) => UpdateCommands(); _packageVersion.TextChanged += (_, _) => UpdateCommands();
         foreach (var option in new[] { _sqlite, _hmi, _demoAuth, _withAuth })
         { option.Checked += (_, _) => UpdateCommands(); option.Unchecked += (_, _) => UpdateCommands(); }
-        PreviewHost.Content = panel; _buildingGenerator = false; UpdateCommands();
+        var form = Find<StackPanel>("Form"); var commands = Find<Border>("Commands"); var column = (ColumnDefinition)root.FindName("CommandColumn");
+        root.SizeChanged += (_, args) =>
+        {
+            bool compact = args.NewSize.Width < 760;
+            column.Width = compact ? new GridLength(0) : new GridLength(1.15, GridUnitType.Star);
+            Grid.SetColumnSpan(form, compact ? 2 : 1); Grid.SetColumn(commands, compact ? 0 : 1);
+            Grid.SetColumnSpan(commands, compact ? 2 : 1); Grid.SetRow(commands, compact ? 1 : 0);
+            root.ColumnSpacing = compact ? 0 : 24; root.RowSpacing = compact ? 20 : 0;
+        };
+        FrameworkElement? viewport = null;
+        SizeChangedEventHandler resize = (_, _) =>
+        {
+            if (ReferenceEquals(_generatorRoot, root) && viewport is not null)
+                PreviewLayout.Width = Math.Min(1120, viewport.ActualWidth);
+        };
+        root.Loaded += (_, _) =>
+        {
+            if (!ReferenceEquals(_generatorRoot, root)) return;
+            viewport = PreviewLayout.Parent as FrameworkElement;
+            if (viewport is not null)
+            {
+                viewport.SizeChanged += resize;
+                PreviewLayout.Width = Math.Min(1120, viewport.ActualWidth);
+            }
+            PreviewLayout.MaxWidth = 1120; PreviewLayout.HorizontalAlignment = HorizontalAlignment.Left;
+            CodeSection.Visibility = Visibility.Collapsed;
+        };
+        root.Unloaded += (_, _) =>
+        {
+            if (viewport is not null) viewport.SizeChanged -= resize;
+            if (!ReferenceEquals(_generatorRoot, root)) return;
+            _generatorRoot = null; PreviewLayout.MaxWidth = double.PositiveInfinity;
+            PreviewLayout.Width = double.NaN;
+            PreviewLayout.HorizontalAlignment = HorizontalAlignment.Stretch; CodeSection.Visibility = Visibility.Visible;
+        };
+        PreviewHost.Content = root; _buildingGenerator = false; UpdateCommands();
     }
     private void UpdateCommands()
     {
-        if (_buildingGenerator || _templateChoice is null || _projectName is null || _packageVersion is null || _commandText is null || _templateStatus is null) return;
-        Copied.Text = "";
+        if (_buildingGenerator || _templateChoice is null || _projectName is null || _packageVersion is null || _installCommand is null || _createCommand is null || _templateStatus is null || _templateCopy is null || _templateCopied is null) return;
+        Copied.Text = _templateCopied.Text = "";
         _template = new((GalleryTemplate)_templateChoice.SelectedIndex, _projectName.Text, _packageVersion.Text, _sqlite?.IsChecked == true, _hmi?.IsChecked == true, _demoAuth?.IsChecked == true, _withAuth?.IsChecked == true);
         if (_demoAuth is not null) _demoAuth.Visibility = _template.Template == GalleryTemplate.App ? Visibility.Visible : Visibility.Collapsed;
         if (_withAuth is not null) _withAuth.Visibility = _template.Template == GalleryTemplate.Workbench ? Visibility.Visible : Visibility.Collapsed;
         try
         {
-            _csharp = _template.InstallCommand + "\n\n" + _template.CreateCommand;
-            _commandText.Text = _csharp;
+            _installCommand.Text = _template.InstallCommand; _createCommand.Text = _template.CreateCommand;
+            _csharp = _installCommand.Text + "\n\n" + _createCommand.Text;
             _templateStatus.Text = _session.Get(_template.IsAvailable ? "TemplateReady" : "TemplatePending");
-            Copy.IsEnabled = _template.IsAvailable;
+            Copy.IsEnabled = _templateCopy.IsEnabled = _template.IsAvailable;
         }
         catch (ArgumentException)
-        { _csharp = ""; _commandText.Text = ""; _templateStatus.Text = _session.Get("TemplateInvalid"); Copy.IsEnabled = false; }
+        { _csharp = _installCommand.Text = _createCommand.Text = ""; _templateStatus.Text = _session.Get("TemplateInvalid"); Copy.IsEnabled = _templateCopy.IsEnabled = false; }
         ShowCode();
+    }
+    private void OnCopyTemplateCommands(object sender, RoutedEventArgs args)
+    {
+        if (_templateCopy?.IsEnabled != true || _templateCopied is null || _csharp.Length == 0) return;
+        try
+        {
+            _templateCopy.Focus(FocusState.Programmatic);
+            var data = new DataPackage(); data.SetText(_csharp); Clipboard.SetContent(data);
+            _templateCopied.Text = _session.Get("Copied");
+        }
+        catch (Exception error) { _logger.LogWarning(error, "Template command copy failed"); _templateCopied.Text = _session.Get("Failed"); }
     }
 }

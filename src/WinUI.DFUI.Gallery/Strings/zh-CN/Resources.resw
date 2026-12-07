@@ -478,10 +478,10 @@
     <value>DFUI 版本</value>
   </data>
   <data name="TemplateReady" xml:space="preserve">
-    <value>命令已生成，可在代码区复制。</value>
+    <value>配置有效，可复制命令。</value>
   </data>
   <data name="TemplatePending" xml:space="preserve">
-    <value>完整工作台模板将在阶段 3 交付。当前仅预览命令，尚不提供复制运行。</value>
+    <value>此模板暂未提供。当前仅预览命令，请选择 dfui-app 创建项目。</value>
   </data>
   <data name="TemplateInvalid" xml:space="preserve">
     <value>名称应以字母或下划线开头，仅含字母、数字、点、下划线和短横线；版本使用 2.0.0 或 2.1.0-preview.1 等格式。</value>
@@ -563,4 +563,15 @@
   <data name="LiveSuccess" xml:space="preserve"><value>成功</value></data>
   <data name="LiveWarning" xml:space="preserve"><value>警告</value></data>
   <data name="LiveError" xml:space="preserve"><value>错误</value></data>
+  <data name="TemplateSetupTitle" xml:space="preserve"><value>项目配置</value></data>
+  <data name="TemplateSetupHint" xml:space="preserve"><value>选择模板与所需模块，生成一个新的 DFUI 应用。</value></data>
+  <data name="TemplateOptionsTitle" xml:space="preserve"><value>可选模块</value></data>
+  <data name="TemplateSqlite" xml:space="preserve"><value>SQLite 数据存储</value></data>
+  <data name="TemplateHmi" xml:space="preserve"><value>HMI 监控控件</value></data>
+  <data name="TemplateDemoAuth" xml:space="preserve"><value>演示登录</value></data>
+  <data name="TemplateWithAuth" xml:space="preserve"><value>账号登录</value></data>
+  <data name="TemplateCommandTitle" xml:space="preserve"><value>生成命令</value></data>
+  <data name="TemplateInstallStep" xml:space="preserve"><value>01  安装模板</value></data>
+  <data name="TemplateCreateStep" xml:space="preserve"><value>02  创建项目</value></data>
+  <data name="TemplateCopyCommands" xml:space="preserve"><value>复制命令</value></data>
 </root>

@@ -200,7 +200,17 @@ try {
             Navigate $sample[0] $sample[1] $sample[2]
             if ($sample[1] -ne 'getting-started' -and !(ById 'PropertiesTitle')) { throw 'Live properties panel missing.' }
             $prefix = $theme + '-' + $sample[1]
-            $xaml = Copy-Code $prefix 'XAML'; $csharp = Copy-Code $prefix 'C#'
+            if ($sample[1] -eq 'getting-started') {
+                Button 'GalleryTemplateCopy'
+                Wait-Until { $e = ById 'GalleryTemplateCopied'; if ($e -and $e.Current.Name -eq 'Copied') { $true } } 'template copy feedback' | Out-Null
+                $text = [Windows.Forms.Clipboard]::GetText().Replace("`r`n", "`n")
+                $install = (ById 'GalleryInstallCommand').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value
+                $create = (ById 'GalleryCreateCommand').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value
+                if ($text -ne ($install + "`n`n" + $create)) { throw 'Copied template commands differ from the preview.' }
+                [IO.File]::WriteAllText((Join-Path $OutputDirectory ($prefix + '.cli.txt')), $text)
+                Record "copy.$prefix.CLI" $text.Length
+            }
+            else { $xaml = Copy-Code $prefix 'XAML'; $csharp = Copy-Code $prefix 'C#' }
             if ($sample[1] -ne 'getting-started') {
                 Select-Combo 'GalleryState' 'Disabled'
                 Record "state.$prefix.disabled"
