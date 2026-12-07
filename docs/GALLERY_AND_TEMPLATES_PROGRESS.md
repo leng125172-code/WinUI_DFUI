@@ -4,9 +4,9 @@
 
 按 [展厅与模板目标书](WinUI.DFUI-gallery-and-templates-goal.md) 执行，基线为 main `9650d77` / 2.0.0，工作分支 `feature/gallery-and-templates`。原商业能力目标已经完成，本文件仅跟踪新的展厅与模板任务。
 
-**阶段 1、2 已验收，阶段 3～4 未交付。** [阶段 1 汇总](GALLERY_STAGE1_ACCEPTANCE.md) 核对独立展厅、真实包、八类主题/DPI矩阵与最终组合体验。[阶段 2 汇总](GALLERY_STAGE2_PROGRESS.md) 记录迁移 `896381c`、副窗主题修正 `7928165`、普通 Demo 和迁移后 Gallery 桌面验收及入口交付；最终验证器返回 `PASS_STAGE2_FINAL`，CI `47803940540` 的 x64 / 原生 ARM64 全绿。下一步实现和实测双模板，最终系统验收与 main 合并仍未完成。
+**阶段 1、2、3 已验收，阶段 4 未完成。** [阶段 1 汇总](GALLERY_STAGE1_ACCEPTANCE.md) 核对独立展厅、真实包、八类主题/DPI矩阵与最终组合体验。[阶段 2 汇总](GALLERY_STAGE2_PROGRESS.md) 记录 Demo 精简、普通桌面与副窗回归及入口交付。[阶段 3 汇总](GALLERY_STAGE3_ACCEPTANCE.md) 记录双模板最终包、两架构各八工程、宿主各 556/556、复制命令真实消费和新版 Gallery 桌面交付。下一步为最终回归、文档/API 转正与 main 合并。
 
-[阶段 3 候选记录](GALLERY_STAGE3_PROGRESS.md)：兼容 2.0.0 API 的 2.1.0 本地包已通过严格解决方案构建、八工程生成/构建/发布；实窗发现并修正语言 API 误用，`7807c1c` 两工作台分支已重新验收启动、登录拒绝、英文弹窗、跨页任务与设置重启恢复。模型测试 68 / 68，最终 CI `47825095372` 与 Gallery 本地包指引消费/交付仍待完成，不提前签阶段 3 完成。
+[阶段 3 过程记录](GALLERY_STAGE3_PROGRESS.md) 保留语言 API 启动失败及修正、开发包与最终 CI 包的区别。最终 `7807c1c` 的 CI `47825095372` 全绿，验证器为 `PASS_STAGE3_FINAL`；模型 68/68，409 文件交付逐项校验，旧 Gallery、Demo 与入口备份保留。2.1.0 为配套本地包交付，未宣称上传 NuGet.org。
 
 ## 用户布局反馈：快速上手页（6195e8d 历史记录）
 
