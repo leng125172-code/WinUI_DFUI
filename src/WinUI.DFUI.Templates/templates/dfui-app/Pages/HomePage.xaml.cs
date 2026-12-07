@@ -45,31 +45,38 @@ public sealed partial class HomePage : Page
     }
     private async void OnStartTask(object sender, RoutedEventArgs args)
     {
+        var lifetime = _viewLifetime;
+        if (lifetime is null) return;
+        var token = lifetime.Token;
         TaskButton.IsEnabled = false;
         try
         {
-            var token = _viewLifetime?.Token ?? new CancellationToken(true);
             var result = await _tasks.Enqueue("sample.task").Completion.WaitAsync(token);
+            if (!IsLoaded || !ReferenceEquals(_viewLifetime, lifetime) || token.IsCancellationRequested) return;
             Outcome.Title = AppText.Get(result.State == DfuiTaskState.Succeeded ? "TaskCompleted" : "TaskStopped");
             Outcome.IsOpen = true;
         }
         catch (OperationCanceledException) { }
-        catch (Exception error) { _logger.LogError(error, "Task request failed"); if (IsLoaded) ShowFailure(); }
-        finally { if (IsLoaded) TaskButton.IsEnabled = true; }
+        catch (Exception error) { _logger.LogError(error, "Task request failed"); if (IsLoaded && ReferenceEquals(_viewLifetime, lifetime) && !token.IsCancellationRequested) ShowFailure(); }
+        finally { if (IsLoaded && ReferenceEquals(_viewLifetime, lifetime) && !token.IsCancellationRequested) TaskButton.IsEnabled = true; }
     }
     private async void OnDialog(object sender, RoutedEventArgs args)
     {
+        var lifetime = _viewLifetime;
+        if (lifetime is null) return;
+        var token = lifetime.Token;
         var context = DfuiDialogs.FindWindowContext(this);
         if (context is null) { ShowFailure(); return; }
         try
         {
             var result = await context.ShowAsync(new() { Title = AppText.Get("DialogTitle"), Message = AppText.Get("DialogMessage") },
-                _viewLifetime?.Token ?? new CancellationToken(true));
+                token);
+            if (!IsLoaded || !ReferenceEquals(_viewLifetime, lifetime) || token.IsCancellationRequested) return;
             Outcome.Title = AppText.Get(result.Status == DfuiDialogStatus.Accepted ? "Accepted" : "Canceled");
             Outcome.IsOpen = true;
         }
         catch (OperationCanceledException) { }
-        catch (Exception error) { _logger.LogError(error, "Dialog request failed"); if (IsLoaded) ShowFailure(); }
+        catch (Exception error) { _logger.LogError(error, "Dialog request failed"); if (IsLoaded && ReferenceEquals(_viewLifetime, lifetime) && !token.IsCancellationRequested) ShowFailure(); }
     }
     private void OnTheme(object sender, RoutedEventArgs args) =>
         _theme.SetTheme(_theme.ActualTheme == ElementTheme.Dark ? DfuiThemeMode.Light : DfuiThemeMode.Dark);

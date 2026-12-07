@@ -21,6 +21,10 @@
     <Compile Include="../../src/WinUI.DFUI.Templates/templates/dfui-app/SampleTask.cs" Link="TemplateFixtures/SampleTask.cs" />
     <Compile Include="../../src/WinUI.DFUI.Templates/templates/dfui-app/SampleAuthenticator.cs" Link="TemplateFixtures/SampleAuthenticator.cs" />
     <Compile Include="../../src/WinUI.DFUI.Templates/templates/dfui-app/AppText.cs" Link="TemplateFixtures/AppText.cs" />
+    <Compile Include="../../src/WinUI.DFUI.Templates/templates/dfui-workbench/WorkbenchAuthenticator.cs" Link="TemplateFixtures/WorkbenchAuthenticator.cs" />
+    <Compile Include="../../src/WinUI.DFUI.Templates/templates/dfui-workbench/WorkbenchText.cs" Link="TemplateFixtures/WorkbenchText.cs" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Templates/templates/dfui-workbench/Strings/en-US/Resources.resw" LogicalName="DFUI_APP_NAMESPACE.Workbench.en-US.resw" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Templates/templates/dfui-workbench/Strings/zh-CN/Resources.resw" LogicalName="DFUI_APP_NAMESPACE.Workbench.zh-CN.resw" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Templates/templates/dfui-app/Strings/en-US/Resources.resw" LogicalName="DFUI_APP_NAMESPACE.en-US.resw" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Templates/templates/dfui-app/Strings/zh-CN/Resources.resw" LogicalName="DFUI_APP_NAMESPACE.zh-CN.resw" />
     <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\WorkspaceGalleryPersistence.cs" Link="Fixtures\WorkspaceGalleryPersistence.cs" />

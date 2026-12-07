@@ -1,0 +1,71 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "WinUI DFUI contributors",
+  "classifications": [
+    "Desktop",
+    "WinUI",
+    "DFUI"
+  ],
+  "identity": "WinUI.DFUI.Workbench.CSharp",
+  "name": "DFUI industrial WinUI workbench",
+  "shortName": "dfui-workbench",
+  "sourceName": "DfuiWorkbench",
+  "preferNameDirectory": true,
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "guids": [
+    "781c71db-3481-4807-8a23-911d83c2ee7a"
+  ],
+  "symbols": {
+    "with-sqlite": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Include SQLite audit and telemetry persistence."
+    },
+    "with-hmi": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Include an existing DFUI radial gauge example."
+    },
+    "dfui-version": {
+      "type": "parameter",
+      "datatype": "string",
+      "defaultValue": "2.0.0",
+      "replaces": "DFUI_PACKAGE_VERSION",
+      "description": "DFUI NuGet version to consume."
+    },
+    "app-namespace": {
+      "type": "derived",
+      "valueSource": "name",
+      "valueTransform": "safe_namespace",
+      "replaces": "DFUI_APP_NAMESPACE"
+    },
+    "with-auth": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "true",
+      "description": "Include sign-in and lock screen; connect WorkbenchAuthenticator to your identity provider."
+    }
+  },
+  "sources": [
+    {
+      "modifiers": [
+        {
+          "condition": "(!with-auth)",
+          "exclude": [
+            "WorkbenchAuthenticator.cs"
+          ]
+        }
+      ]
+    }
+  ],
+  "primaryOutputs": [
+    {
+      "path": "DfuiWorkbench.csproj"
+    }
+  ]
+}

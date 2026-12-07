@@ -1,0 +1,35 @@
+<Window x:Class="DFUI_APP_NAMESPACE.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:df="using:WinUI.DFUI.Controls">
+  <Grid x:Name="Root" Background="{ThemeResource DfCanvas}">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+    <TitleBar x:Name="AppTitleBar" Title="DfuiWorkbench" Style="{StaticResource DfTitleBar}"
+        IsPaneToggleButtonVisible="True" PaneToggleRequested="OnToggleRail" AutomationProperties.AutomationId="AppTitleBar">
+      <TitleBar.Content><TextBlock x:Name="SessionLabel" Style="{StaticResource DfSecondaryText}" TextTrimming="CharacterEllipsis"/></TitleBar.Content>
+    </TitleBar>
+    <df:IndustrialNavigationRail x:Name="Rail" Grid.Row="1" IsEnabled="False" CompactWidth="72" ExpandedWidth="220" ExpansionChanged="OnRailExpansion">
+      <df:IndustrialNavigationRail.Brand>
+        <StackPanel Margin="16,20,8,20" Spacing="4">
+          <TextBlock Text="DF" FontSize="28" FontWeight="Bold" Style="{StaticResource DfBody}"/>
+          <TextBlock x:Name="RailBrand" Text="DfuiWorkbench" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Style="{StaticResource DfSecondaryText}"/>
+        </StackPanel>
+      </df:IndustrialNavigationRail.Brand>
+      <df:IndustrialNavigationRail.MenuItems>
+        <df:IndustrialNavigationRailItem x:Name="HomeItem" RouteKey="home" Glyph="&#xE80F;" AutomationProperties.AutomationId="HomeRoute"/>
+        <df:IndustrialNavigationRailItem x:Name="MonitorItem" RouteKey="monitor" Glyph="&#xE9D9;" AutomationProperties.AutomationId="MonitorRoute"/>
+        <df:IndustrialNavigationRailItem x:Name="SettingsItem" RouteKey="settings" Glyph="&#xE713;" AutomationProperties.AutomationId="SettingsRoute"/>
+      </df:IndustrialNavigationRail.MenuItems>
+      <!--#if (with-auth)-->
+      <df:IndustrialNavigationRail.FooterItems>
+        <df:IndustrialNavigationRailItem x:Name="LockItem" Glyph="&#xE72E;" Click="OnLock" AutomationProperties.AutomationId="LockWorkbench"/>
+      </df:IndustrialNavigationRail.FooterItems>
+      <!--#endif-->
+      <Frame x:Name="PageFrame"/>
+    </df:IndustrialNavigationRail>
+    <!--#if (with-auth)-->
+    <df:IndustrialLoginView Grid.Row="1" x:Name="Login" IsEnabled="False" AutomationProperties.AutomationId="LoginGate"/>
+    <!--#endif-->
+    <df:StartupOverlay Grid.RowSpan="2" x:Name="Startup" AutomationProperties.AutomationId="StartupOverlay"/>
+  </Grid>
+</Window>

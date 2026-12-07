@@ -14,6 +14,24 @@ namespace WinUI.DFUI.HostingTests;
 public sealed class TemplateTests
 {
     [TestMethod]
+    public async Task WorkbenchAdapterDoesNotAcceptTheStarterExampleAccount()
+    {
+        foreach (var kind in Enum.GetValues<DfuiLoginKind>())
+        {
+            var result = await new WorkbenchAuthenticator().AuthenticateAsync(new(kind, "operator", "dfui-demo"));
+            Assert.IsFalse(result.Succeeded);
+            Assert.IsNull(result.Session);
+        }
+    }
+
+    [TestMethod]
+    public async Task WorkbenchAdapterHonorsCancellation()
+    {
+        await Assert.ThrowsExactlyAsync<OperationCanceledException>(() =>
+            new WorkbenchAuthenticator().AuthenticateAsync(new(DfuiLoginKind.Password, "operator", "dfui-demo"), new CancellationToken(true)));
+    }
+
+    [TestMethod]
     public async Task ExplicitTemplateAuthenticatorRejectsOtherCredentialsAndModes()
     {
         var auth = new SampleAuthenticator();

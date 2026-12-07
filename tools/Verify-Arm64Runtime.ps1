@@ -40,7 +40,7 @@ foreach ($image in $hosting, $plainDriver, $sqlCipher, $encryptedDriver, $runtim
 }
 $templateRoot = Join-Path $root 'arm64-template'
 $templateReport = Get-Content "$templateRoot/verification.json" -Raw | ConvertFrom-Json
-if ($templateReport.Result -ne 'PASS' -or $templateReport.Platform -ne 'ARM64' -or $templateReport.IndependentProjectCount -ne 4) {
+if ($templateReport.Result -ne 'PASS' -or $templateReport.Platform -ne 'ARM64' -or $templateReport.IndependentProjectCount -ne 8 -or ($templateReport.Templates -join ',') -ne 'dfui-app,dfui-workbench') {
     throw 'The generated ARM64 template applications were not built successfully.'
 }
 $templateImages = @()

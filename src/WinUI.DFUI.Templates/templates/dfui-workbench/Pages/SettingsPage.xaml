@@ -1,0 +1,18 @@
+<Page x:Class="DFUI_APP_NAMESPACE.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:df="using:WinUI.DFUI.Controls">
+  <df:IndustrialPageLayout>
+    <df:IndustrialPageLayout.Header><TextBlock x:Name="Heading" Style="{StaticResource DfFeatureTitleText}"/></df:IndustrialPageLayout.Header>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="20" MaxWidth="640" HorizontalAlignment="Left">
+        <TextBlock x:Name="Hint" Style="{StaticResource DfSecondaryText}" TextWrapping="Wrap"/>
+        <ComboBox x:Name="Theme" SelectionChanged="OnTheme" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="ThemeChoice"/>
+        <ComboBox x:Name="Accent" SelectionChanged="OnAccent" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="AccentChoice"/>
+        <ComboBox x:Name="LanguageChoice" SelectionChanged="OnLanguage" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="LanguageChoice"/>
+        <Button x:Name="SaveButton" Style="{StaticResource DfPlainButton}" Click="OnSave" AutomationProperties.AutomationId="SaveSettings"/>
+        <InfoBar x:Name="Outcome" IsClosable="False" AutomationProperties.AutomationId="SettingsOutcome"/>
+      </StackPanel>
+    </ScrollViewer>
+  </df:IndustrialPageLayout>
+</Page>

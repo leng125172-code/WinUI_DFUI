@@ -1,0 +1,144 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <data name="Home" xml:space="preserve">
+    <value>应用总览</value>
+  </data>
+  <data name="Activity" xml:space="preserve">
+    <value>任务与日志</value>
+  </data>
+  <data name="Hmi" xml:space="preserve">
+    <value>HMI 仪表</value>
+  </data>
+  <data name="Intro" xml:space="preserve">
+    <value>DFUI 托管应用已就绪，服务与页面通过依赖注入注册。</value>
+  </data>
+  <data name="Notify" xml:space="preserve">
+    <value>发送通知</value>
+  </data>
+  <data name="StartTask" xml:space="preserve">
+    <value>运行示例任务</value>
+  </data>
+  <data name="OpenDialog" xml:space="preserve">
+    <value>打开确认弹窗</value>
+  </data>
+  <data name="ToggleTheme" xml:space="preserve">
+    <value>切换浅色 / 深色</value>
+  </data>
+  <data name="SignOut" xml:space="preserve">
+    <value>退出登录</value>
+  </data>
+  <data name="NotificationTitle" xml:space="preserve">
+    <value>窗口通知</value>
+  </data>
+  <data name="NotificationMessage" xml:space="preserve">
+    <value>此通知属于当前活动的 DFUI 窗口。</value>
+  </data>
+  <data name="TaskCompleted" xml:space="preserve">
+    <value>示例任务已完成</value>
+  </data>
+  <data name="TaskStopped" xml:space="preserve">
+    <value>示例任务已停止</value>
+  </data>
+  <data name="TaskProgress" xml:space="preserve">
+    <value>正在运行示例任务</value>
+  </data>
+  <data name="DialogTitle" xml:space="preserve">
+    <value>确认示例操作</value>
+  </data>
+  <data name="DialogMessage" xml:space="preserve">
+    <value>是否继续此示例操作？</value>
+  </data>
+  <data name="Accepted" xml:space="preserve">
+    <value>已确认</value>
+  </data>
+  <data name="Canceled" xml:space="preserve">
+    <value>已取消</value>
+  </data>
+  <data name="OperationFailed" xml:space="preserve">
+    <value>操作未能完成，请查看应用日志。</value>
+  </data>
+  <data name="StartupFailure" xml:space="preserve">
+    <value>应用启动失败，请查看应用日志。</value>
+  </data>
+  <data name="SampleUser" xml:space="preserve">
+    <value>示例操作员</value>
+  </data>
+  <data name="SampleSession" xml:space="preserve">
+    <value>本地示例账号</value>
+  </data>
+  <data name="SignInFailure" xml:space="preserve">
+    <value>示例账号验证未通过。</value>
+  </data>
+  <data name="RefreshLogs" xml:space="preserve">
+    <value>刷新日志</value>
+  </data>
+  <data name="Pressure" xml:space="preserve">
+    <value>示例压力</value>
+  </data>
+  <data name="Monitor" xml:space="preserve">
+    <value>监控与任务</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>应用设置</value>
+  </data>
+  <data name="Simulation" xml:space="preserve">
+    <value>模拟数据 · 未连接设备</value>
+  </data>
+  <data name="Lock" xml:space="preserve">
+    <value>锁屏 / 切换账号</value>
+  </data>
+  <data name="SignInRequired" xml:space="preserve">
+    <value>请登录工作台</value>
+  </data>
+  <data name="Starting" xml:space="preserve">
+    <value>正在启动工作台</value>
+  </data>
+  <data name="ConnectIdentityProvider" xml:space="preserve">
+    <value>请先在 WorkbenchAuthenticator 中接入鉴权服务。</value>
+  </data>
+  <data name="WorkbenchIntro" xml:space="preserve">
+    <value>工业工作台已就绪。这里调用真实的窗口通知、后台任务和弹窗服务；设备通讯由应用自行接入。</value>
+  </data>
+  <data name="Theme" xml:space="preserve">
+    <value>主题</value>
+  </data>
+  <data name="Accent" xml:space="preserve">
+    <value>主题色</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>界面语言</value>
+  </data>
+  <data name="SaveSettings" xml:space="preserve">
+    <value>保存设置</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>设置已保存</value>
+  </data>
+  <data name="System" xml:space="preserve">
+    <value>跟随系统</value>
+  </data>
+  <data name="Light" xml:space="preserve">
+    <value>浅色</value>
+  </data>
+  <data name="Dark" xml:space="preserve">
+    <value>深色</value>
+  </data>
+  <data name="Yellow" xml:space="preserve">
+    <value>信号黄</value>
+  </data>
+  <data name="Orange" xml:space="preserve">
+    <value>安全橙</value>
+  </data>
+  <data name="Cyan" xml:space="preserve">
+    <value>协议青</value>
+  </data>
+  <data name="Green" xml:space="preserve">
+    <value>精密绿</value>
+  </data>
+  <data name="Blue" xml:space="preserve">
+    <value>钴蓝</value>
+  </data>
+  <data name="SettingsHint" xml:space="preserve">
+    <value>外观即时应用，点击保存后下次启动恢复。</value>
+  </data>
+</root>
