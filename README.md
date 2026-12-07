@@ -12,7 +12,7 @@ DF 意为“东风”，取自辛弃疾《青玉案·元夕》：“东风夜放
 
 `WinUI.DFUI.Gallery` 是独立的免登录控件展厅：八类目录、实时搜索、交互预览、属性调节、格式化并着色的 XAML / C#、代码复制和主题/语言切换。`WinUI.DFUI.Demo` 是独立的装配线整机参考，只保留业务页面与设备副窗。两者复用正式库，不共享应用源码。
 
-Gallery 与双模板以兼容 2.0.0 API 的 **2.1.0 配套本地包**交付；不假定 NuGet.org 存在这些包。阶段 1～3 已验收，阶段 4 正在进行，当前验收与 main 状态见 [进度汇总](docs/GALLERY_AND_TEMPLATES_PROGRESS.md) 和 [双模板验收](docs/GALLERY_STAGE3_ACCEPTANCE.md)。2.0.0 原始交付保持不变。
+Gallery 与双模板以兼容 2.0.0 API 的 **2.1.0 配套本地包**交付；不假定 NuGet.org 存在这些包。阶段 1～3 及阶段 4 最终候选已验收交付，main 合并与其严格 CI 是最后门槛，详见 [进度汇总](docs/GALLERY_AND_TEMPLATES_PROGRESS.md)、[双模板验收](docs/GALLERY_STAGE3_ACCEPTANCE.md) 和 [最终验收](docs/GALLERY_STAGE4_ACCEPTANCE.md)。2.0.0 原始交付保持不变。
 
 在 Windows 从仓库运行展厅：
 

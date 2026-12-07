@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "阶段1至3已验收并交付Gallery与双模板。阶段4已补README、双模板页头及唯一兼容API增量转正，本地模型严格构建0警告错误、68/68。运行要求Shipped API与原生ARM64的最终双架构CI，补最终包双应用桌面汇总后合入main并核对五项停止条件。",
+  "nextStep": "阶段1至3及阶段4最终候选已验收交付。319cdc3严格CI47834710299双架构全绿，宿主各556/556、模型68/68、两架构各八模板工程；最终包双应用桌面与409/397文件入口交付通过。合入main并核对main严格双架构CI和五项停止条件。",
   "repositoryVisibility": "public"
 }
