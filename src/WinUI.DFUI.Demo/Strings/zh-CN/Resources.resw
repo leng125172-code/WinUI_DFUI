@@ -225,4 +225,19 @@
   <data name="LabCode" xml:space="preserve"><value>CONTROL LAB</value></data>
   <data name="LabXamlTab" xml:space="preserve"><value>XAML</value></data>
   <data name="LabCSharpTab" xml:space="preserve"><value>C#</value></data>
+  <data name="LabParameterCycle" xml:space="preserve"><value>采集周期</value></data>
+  <data name="LabParameterPressure" xml:space="preserve"><value>目标气压</value></data>
+  <data name="LabParameterMode" xml:space="preserve"><value>运行模式</value></data>
+  <data name="LabParameterManual" xml:space="preserve"><value>手动</value></data>
+  <data name="LabParameterAuto" xml:space="preserve"><value>自动</value></data>
+  <data name="LabParameterInspection" xml:space="preserve"><value>视觉检测</value></data>
+  <data name="LabParameterSerial" xml:space="preserve"><value>设备序列号</value></data>
+  <data name="LabParameterReadOnly" xml:space="preserve"><value>出厂标识不可写</value></data>
+  <data name="LabParameterUnknownDevice" xml:space="preserve"><value>未知模拟设备。</value></data>
+  <data name="LabParameterNoPermission" xml:space="preserve"><value>当前身份无参数写权限。</value></data>
+  <data name="LabParameterWrongDevice" xml:space="preserve"><value>设备不匹配。</value></data>
+  <data name="LabParameterConflict" xml:space="preserve"><value>模拟设备已被其他终端修改。</value></data>
+  <data name="LabParameterInvalidField" xml:space="preserve"><value>字段、类型、范围或只读状态无效。</value></data>
+  <data name="LabParameterMaintenance" xml:space="preserve"><value>模拟维护锁拒绝写入。</value></data>
+  <data name="LabParameterConfirmationLost" xml:space="preserve"><value>模拟设备已应用，但确认报文丢失；请读回。</value></data>
 </root>

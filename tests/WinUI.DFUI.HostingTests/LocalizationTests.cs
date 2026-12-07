@@ -3,6 +3,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Microsoft.Windows.Globalization;
 using WinUI.DFUI.Controls;
 using WinUI.DFUI.Localization;
+using WinUI.DFUI.Parameters;
 
 namespace WinUI.DFUI.HostingTests;
 
@@ -42,6 +43,24 @@ public sealed class LocalizationTests
             Assert.AreEqual(chinese ? "运行任务" : "Runtime tasks", ControlsText.Get("TaskPanelName"));
             Assert.AreEqual(chinese ? "降序" : "descending", ControlsText.Get("TableDescending"));
             Assert.AreEqual(chinese ? "正在加载" : "Loading", ControlsText.Get("StateBusyTitle"));
+            var readOnly = new DfuiParameterDraft(new("serial", "Serial", DfuiParameterKind.Text, isReadOnly: true, readOnlyReason: "FACTORY"), DfuiParameterValue.Text("A"));
+            Assert.AreEqual(chinese ? "只读：FACTORY" : "Read-only: FACTORY", readOnly.Description);
+            var number = new DfuiParameterDefinition("pressure", "Pressure", DfuiParameterKind.Integer, "MPa", 0, 100, 1);
+            Assert.AreEqual(chinese ? "需要数值。" : "A numeric value is required.", number.Validate(DfuiParameterValue.Boolean(true)));
+            var draft = new DfuiParameterDraft(number, DfuiParameterValue.Number(35));
+            draft.Text = "NaN";
+            Assert.IsFalse(draft.TryGetValue(out _, out string error));
+            Assert.AreEqual(chinese ? "请输入使用小数点的有效数值，不支持指数、NaN 或无穷大。" : "Enter an invariant decimal number (no exponent, NaN or Infinity).", error);
+            using var session = new DfuiParameterEditSession(new LocalizedParameterAdapter(), "TEST", () => true, () => "TEST");
+            Assert.AreEqual(chinese ? "请先读取设备参数。" : "Read the device before editing.", session.Status);
+            session.SetActive(true); session.ReadAsync().GetAwaiter().GetResult();
+            Assert.AreEqual(chinese ? "已读取设备修订 1。" : "Read device revision 1.", session.Status);
         }
+    }
+    private sealed class LocalizedParameterAdapter : IDfuiParameterAdapter
+    {
+        public Task<DfuiParameterSnapshot> ReadAsync(string deviceId, CancellationToken token) => Task.FromResult(new DfuiParameterSnapshot("TEST", 1,
+            [new("value", "Value", DfuiParameterKind.Integer, minimum: 0, maximum: 100, step: 1)], new Dictionary<string,DfuiParameterValue> { ["value"] = DfuiParameterValue.Number(35) }));
+        public Task<DfuiParameterWriteResult> WriteAsync(DfuiParameterWriteRequest request, CancellationToken token) => throw new NotSupportedException();
     }
 }

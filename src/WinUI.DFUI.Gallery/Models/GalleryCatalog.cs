@@ -4,6 +4,12 @@ internal sealed record GalleryEntry(string Id, string Category, string TypeName,
 {
     public string TitleKey => "Sample_" + Id;
     public string DescriptionKey => "Description_" + Id;
+    public string Glyph => Category switch
+    {
+        "Input" => "\uE70F", "Navigation" => "\uE8A5", "Data" => "\uE8F1", "Hmi" => "\uE9D9",
+        "Feedback" => "\uE7F4", "Security" => "\uE72E", "Storage" => "\uE713", "Start" => "\uE8A7",
+        _ => throw new InvalidOperationException("Unknown Gallery category.")
+    };
 }
 
 /// <summary>Metadata only: never retains a page, preview, DI scope or event subscription.</summary>

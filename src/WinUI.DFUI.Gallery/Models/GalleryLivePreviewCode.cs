@@ -30,7 +30,7 @@ public static class GalleryLivePreviewCode
         {
             "metric" => $"<c:IndustrialMetricCard x:Name=\"LiveSample\" Title=\"{label}\" Value=\"{Escape(options.TextValue)}\" Unit=\"{unit}\" Status=\"{options.Status}\" ShowAccent=\"{Bool(options.ShowAccent)}\"{enabled}/>",
             "status" => $"<c:IndustrialStatusBadge x:Name=\"LiveSample\" Label=\"{label}\" Status=\"{options.Status}\"{enabled}/>",
-            "feedback" => $"<StackPanel Spacing=\"12\"><ProgressBar x:Name=\"LiveProgress\" Value=\"{Number(options.Progress)}\" IsIndeterminate=\"{Bool(options.IsIndeterminate)}\"{enabled}/><InfoBar x:Name=\"LiveInfo\" Title=\"{label}\" IsOpen=\"{Bool(options.IsOpen)}\" IsClosable=\"False\" Severity=\"{options.Severity}\"{enabled}/></StackPanel>",
+            "feedback" => $"<StackPanel Spacing=\"12\"><ProgressBar Style=\"{{StaticResource DfProgressBar}}\" x:Name=\"LiveProgress\" Value=\"{Number(options.Progress)}\" IsIndeterminate=\"{Bool(options.IsIndeterminate)}\"{enabled}/><InfoBar Style=\"{{StaticResource DfInfoBar}}\" x:Name=\"LiveInfo\" Title=\"{label}\" IsOpen=\"{Bool(options.IsOpen)}\" IsClosable=\"False\" Severity=\"{options.Severity}\"{enabled}/></StackPanel>",
             _ => $"<c:IndustrialRadialGauge x:Name=\"LiveSample\" Label=\"{label}\" Unit=\"{unit}\" Value=\"{Number(options.GaugeValue)}\" Minimum=\"0\" Maximum=\"100\" WarningThreshold=\"60\" FaultThreshold=\"80\" Mode=\"{options.GaugeMode}\"{enabled}/>"
         };
         return "<Grid xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" xmlns:c=\"using:WinUI.DFUI.Controls\">\n" + body + "\n</Grid>";

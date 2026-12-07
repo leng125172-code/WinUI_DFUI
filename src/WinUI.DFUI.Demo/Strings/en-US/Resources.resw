@@ -225,4 +225,19 @@
   <data name="LabCode" xml:space="preserve"><value>CONTROL LAB</value></data>
   <data name="LabXamlTab" xml:space="preserve"><value>XAML</value></data>
   <data name="LabCSharpTab" xml:space="preserve"><value>C#</value></data>
+  <data name="LabParameterCycle" xml:space="preserve"><value>Acquisition interval</value></data>
+  <data name="LabParameterPressure" xml:space="preserve"><value>Target pressure</value></data>
+  <data name="LabParameterMode" xml:space="preserve"><value>Run mode</value></data>
+  <data name="LabParameterManual" xml:space="preserve"><value>Manual</value></data>
+  <data name="LabParameterAuto" xml:space="preserve"><value>Automatic</value></data>
+  <data name="LabParameterInspection" xml:space="preserve"><value>Visual inspection</value></data>
+  <data name="LabParameterSerial" xml:space="preserve"><value>Device serial number</value></data>
+  <data name="LabParameterReadOnly" xml:space="preserve"><value>Factory identifier is read-only</value></data>
+  <data name="LabParameterUnknownDevice" xml:space="preserve"><value>Unknown simulated device.</value></data>
+  <data name="LabParameterNoPermission" xml:space="preserve"><value>The current identity cannot write parameters.</value></data>
+  <data name="LabParameterWrongDevice" xml:space="preserve"><value>Device does not match.</value></data>
+  <data name="LabParameterConflict" xml:space="preserve"><value>The simulated device was changed by another client.</value></data>
+  <data name="LabParameterInvalidField" xml:space="preserve"><value>Invalid field, type, range, or read-only state.</value></data>
+  <data name="LabParameterMaintenance" xml:space="preserve"><value>Simulated maintenance lock rejected the write.</value></data>
+  <data name="LabParameterConfirmationLost" xml:space="preserve"><value>The simulated device applied the write but confirmation was lost; read back to reconcile.</value></data>
 </root>

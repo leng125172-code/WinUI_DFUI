@@ -15,6 +15,9 @@
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Models/GalleryTableData.cs" LogicalName="Dfui.Gallery.TableData.cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/GalleryTablePreview.cs" LogicalName="Dfui.Gallery.TablePreview.cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/GalleryDiagnosticsSample.cs" LogicalName="Dfui.Gallery.DiagnosticsSample.cs" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/Parameters/DemoParameterAdapter.cs" LogicalName="Dfui.Gallery.ParameterAdapter.cs" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/Strings/en-US/Resources.resw" LogicalName="Gallery.Demo.en-US.resw" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/Strings/zh-CN/Resources.resw" LogicalName="Gallery.Demo.zh-CN.resw" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Strings/en-US/Resources.resw" LogicalName="Gallery.en-US.resw" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Strings/zh-CN/Resources.resw" LogicalName="Gallery.zh-CN.resw" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Core/Notifications/IDfuiNotificationService.cs" LogicalName="Gallery.NotificationContract.cs" />

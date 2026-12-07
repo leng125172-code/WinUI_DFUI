@@ -40,8 +40,8 @@ public sealed class DfuiParameterDraft : ObservableObject
     public bool UsesText => Definition.Kind is DfuiParameterKind.Integer or DfuiParameterKind.Decimal or DfuiParameterKind.Text;
     public bool UsesBoolean => Definition.Kind == DfuiParameterKind.Boolean;
     public bool UsesChoice => Definition.Kind == DfuiParameterKind.Choice;
-    public string Description => string.Join(" · ", new[] { Definition.Unit, Definition.Minimum is {} min ? $"{min}..{Definition.Maximum}; step {Definition.Step}" : "", Definition.IsReadOnly ? "Read-only: " + Definition.ReadOnlyReason : "" }.Where(x => x.Length != 0));
-    private void CheckWritable() { if (Definition.IsReadOnly) throw new InvalidOperationException("This parameter is read-only."); }
+    public string Description => string.Join(" · ", new[] { Definition.Unit, Definition.Minimum is {} min ? ParameterText.Format("DescriptionRange", min, Definition.Maximum, Definition.Step) : "", Definition.IsReadOnly ? ParameterText.Format("DescriptionReadOnly", Definition.ReadOnlyReason) : "" }.Where(x => x.Length != 0));
+    private void CheckWritable() { if (Definition.IsReadOnly) throw new InvalidOperationException(ParameterText.Get("ReadOnlyError")); }
     public bool TryGetValue(out DfuiParameterValue? value, out string error)
     {
         value = null;
@@ -49,13 +49,13 @@ public sealed class DfuiParameterDraft : ObservableObject
         {
             case DfuiParameterKind.Integer:
             case DfuiParameterKind.Decimal:
-                if (!decimal.TryParse(Text, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var n)) { error = "Enter an invariant decimal number (no exponent, NaN or Infinity)."; return false; }
+                if (!decimal.TryParse(Text, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var n)) { error = ParameterText.Get("InvalidNumber"); return false; }
                 value = DfuiParameterValue.Number(n); break;
             case DfuiParameterKind.Boolean: value = DfuiParameterValue.Boolean(BooleanValue); break;
             case DfuiParameterKind.Choice: value = DfuiParameterValue.Choice(ChoiceKey); break;
             case DfuiParameterKind.Text: value = DfuiParameterValue.Text(Text); break;
         }
-        error = value is null ? "Unsupported parameter kind." : Definition.Validate(value);
+        error = value is null ? ParameterText.Get("UnsupportedKind") : Definition.Validate(value);
         return error.Length == 0;
     }
 }
@@ -77,7 +77,7 @@ public sealed class DfuiParameterEditSession : ObservableObject, IDisposable
     private long _generation;
     private bool _active = true, _busy, _writing, _dispatched, _needsReadback, _disposed;
     private DfuiParameterEditState _state;
-    private string _status = "Read the device before editing.";
+    private string _status = ParameterText.Get("Prompt");
     public DfuiParameterEditSession(IDfuiParameterAdapter adapter, string deviceId, Func<bool> canWrite, Func<string> actor)
     {
         ArgumentNullException.ThrowIfNull(adapter); ArgumentNullException.ThrowIfNull(canWrite); ArgumentNullException.ThrowIfNull(actor);
@@ -131,7 +131,7 @@ public sealed class DfuiParameterEditSession : ObservableObject, IDisposable
     {
         if (args.PropertyName is not (nameof(DfuiParameterDraft.Text) or nameof(DfuiParameterDraft.BooleanValue) or nameof(DfuiParameterDraft.ChoiceKey))) return;
         ++_generation; if (_busy) CancelPending();
-        ClearErrors(); if (!_needsReadback) Set(DfuiParameterEditState.Idle, "Draft changed; device baseline retained."); else Notify();
+        ClearErrors(); if (!_needsReadback) Set(DfuiParameterEditState.Idle, ParameterText.Get("DraftChanged")); else Notify();
     }
     private bool Current(long generation, CancellationTokenSource request) => !_disposed && _active && generation == _generation && !request.IsCancellationRequested;
     private CancellationTokenSource Begin(bool writing)
@@ -157,17 +157,17 @@ public sealed class DfuiParameterEditSession : ObservableObject, IDisposable
     public async Task ReadAsync(bool discardDraft = false)
     {
         if (!CanRead) return;
-        if (IsDirty && !discardDraft) { Set(DfuiParameterEditState.Error, "Draft retained. Explicitly discard it before device readback."); return; }
-        var request = Begin(false); long generation = _generation; Set(DfuiParameterEditState.Reading, "Reading device…");
+        if (IsDirty && !discardDraft) { Set(DfuiParameterEditState.Error, ParameterText.Get("RetainDraft")); return; }
+        var request = Begin(false); long generation = _generation; Set(DfuiParameterEditState.Reading, ParameterText.Get("Reading"));
         try
         {
             if (!Current(generation, request)) return;
             var snapshot = await _adapter.ReadAsync(DeviceId, request.Token).ConfigureAwait(true);
             if (!Current(generation, request)) return;
-            VerifySnapshot(snapshot); Replace(snapshot); _needsReadback = false; Set(DfuiParameterEditState.Idle, $"Read device revision {snapshot.Revision}.");
+            VerifySnapshot(snapshot); Replace(snapshot); _needsReadback = false; Set(DfuiParameterEditState.Idle, ParameterText.Format("ReadRevision", snapshot.Revision));
         }
         catch (OperationCanceledException) when (request.IsCancellationRequested) { }
-        catch (Exception error) { if (Current(generation, request)) Set(DfuiParameterEditState.Error, "Read failed: " + error.Message); }
+        catch (Exception error) { if (Current(generation, request)) Set(DfuiParameterEditState.Error, ParameterText.Format("ReadFailed", error.Message)); }
         finally { Finish(request); }
     }
     public async Task SaveAsync()
@@ -180,23 +180,23 @@ public sealed class DfuiParameterEditSession : ObservableObject, IDisposable
             if (!row.TryGetValue(out var value, out var error)) { row.Error = error; _errors.Add(new(row.Definition.Key, row.Definition.Label + ": " + error)); }
             else if (!value!.Equals(_baseline!.Values[row.Definition.Key]))
             {
-                if (row.Definition.IsReadOnly) { row.Error = "Parameter is read-only."; _errors.Add(new(row.Definition.Key, row.Error)); }
+                if (row.Definition.IsReadOnly) { row.Error = ParameterText.Get("ReadOnlyField"); _errors.Add(new(row.Definition.Key, row.Error)); }
                 else changes.Add(row.Definition.Key, value);
             }
         }
-        if (_errors.Count != 0) { Set(DfuiParameterEditState.Error, "Correct the draft errors before writing."); return; }
+        if (_errors.Count != 0) { Set(DfuiParameterEditState.Error, ParameterText.Get("CorrectErrors")); return; }
         if (changes.Count == 0) return;
         DfuiParameterWriteRequest payload;
         try { if (!HasWriteAccess) { RefreshAccess(); return; } payload = new(DeviceId, _baseline!.Revision, Guid.NewGuid(), _actor(), changes); }
-        catch (Exception error) { Set(DfuiParameterEditState.Error, "Write was not dispatched: " + error.Message); return; }
+        catch (Exception error) { Set(DfuiParameterEditState.Error, ParameterText.Format("NotDispatched", error.Message)); return; }
         if (_disposed || !_active || _generation != draftGeneration) return;
-        var request = Begin(true); long generation = _generation; Set(DfuiParameterEditState.Saving, "Waiting for device confirmation…");
+        var request = Begin(true); long generation = _generation; Set(DfuiParameterEditState.Saving, ParameterText.Get("Waiting"));
         try
         {
             if (!Current(generation, request)) return;
             bool authorized = HasWriteAccess;
             if (!Current(generation, request)) return;
-            if (!authorized) { Set(DfuiParameterEditState.Error, "Write was not dispatched: permission changed."); return; }
+            if (!authorized) { Set(DfuiParameterEditState.Error, ParameterText.Get("PermissionChanged")); return; }
             _dispatched = true;
             var result = await _adapter.WriteAsync(payload, request.Token).ConfigureAwait(true);
             if (!Current(generation, request)) return;
@@ -211,32 +211,32 @@ public sealed class DfuiParameterEditSession : ObservableObject, IDisposable
                         var after = snapshot.Definitions.SingleOrDefault(d => d.Key == key);
                         if (after is null || before.Kind != after.Kind || before.Unit != after.Unit) throw new InvalidDataException("Applied confirmation omitted or changed a submitted field.");
                     }
-                    Replace(snapshot); _needsReadback = false; Set(DfuiParameterEditState.Applied, $"Device confirmed revision {snapshot.Revision}."); break;
+                    Replace(snapshot); _needsReadback = false; Set(DfuiParameterEditState.Applied, ParameterText.Format("Confirmed", snapshot.Revision)); break;
                 case DfuiParameterWriteStatus.Rejected:
-                    Set(DfuiParameterEditState.Error, "Device rejected changes; draft retained. " + result.Message); break;
+                    Set(DfuiParameterEditState.Error, ParameterText.Format("Rejected", result.Message)); break;
                 case DfuiParameterWriteStatus.Conflict:
-                    _needsReadback = true; Set(DfuiParameterEditState.Conflict, "Device revision conflict; draft retained. Explicit readback is required. " + result.Message); break;
+                    _needsReadback = true; Set(DfuiParameterEditState.Conflict, ParameterText.Format("Conflict", result.Message)); break;
                 default:
-                    _needsReadback = true; Set(DfuiParameterEditState.Unconfirmed, "Device outcome unconfirmed; readback is required. " + result.Message); break;
+                    _needsReadback = true; Set(DfuiParameterEditState.Unconfirmed, ParameterText.Format("Unconfirmed", result.Message)); break;
             }
         }
         catch (OperationCanceledException) when (request.IsCancellationRequested) { }
         catch (Exception error)
-        { if (Current(generation, request)) { _needsReadback = true; Set(DfuiParameterEditState.Unconfirmed, "Write outcome unconfirmed: " + error.Message); } }
+        { if (Current(generation, request)) { _needsReadback = true; Set(DfuiParameterEditState.Unconfirmed, ParameterText.Format("OutcomeUnknown", error.Message)); } }
         finally { Finish(request); }
     }
     public void ResetDraft()
     {
         if (_disposed || !_active || _busy || _baseline is null) return;
         Replace(_baseline); Set(_needsReadback ? DfuiParameterEditState.Unconfirmed : DfuiParameterEditState.Idle,
-            _needsReadback ? "Last confirmed values restored; device readback is still required." : "Draft restored to last confirmed values.");
+            _needsReadback ? ParameterText.Get("RestoreNeedsRead") : ParameterText.Get("Restored"));
     }
     public void CancelPending()
     {
         if (_disposed || !_busy) return;
         ++_generation;
-        if (_writing && _dispatched) { _needsReadback = true; Set(DfuiParameterEditState.Unconfirmed, "Write cancellation requested; device may have applied it. Await settlement, then read back."); }
-        else Set(DfuiParameterEditState.Idle, _writing ? "Write canceled before dispatch; device adapter was not called." : "Read cancellation requested; existing draft retained.");
+        if (_writing && _dispatched) { _needsReadback = true; Set(DfuiParameterEditState.Unconfirmed, ParameterText.Get("CancelSent")); }
+        else Set(DfuiParameterEditState.Idle, _writing ? ParameterText.Get("CancelBeforeDispatch") : ParameterText.Get("CancelRead"));
         _request?.Cancel();
     }
     public void SetActive(bool active)

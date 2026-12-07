@@ -42,4 +42,35 @@
   <data name="AuthInvalidCredentials" xml:space="preserve">
     <value>登录凭证无效。</value>
   </data>
+  <data name="ParameterDescriptionRange" xml:space="preserve"><value>{0}..{1}；步长 {2}</value></data>
+  <data name="ParameterDescriptionReadOnly" xml:space="preserve"><value>只读：{0}</value></data>
+  <data name="ParameterReadOnlyError" xml:space="preserve"><value>该参数为只读。</value></data>
+  <data name="ParameterInvalidNumber" xml:space="preserve"><value>请输入使用小数点的有效数值，不支持指数、NaN 或无穷大。</value></data>
+  <data name="ParameterUnsupportedKind" xml:space="preserve"><value>不支持的参数类型。</value></data>
+  <data name="ParameterNumberRequired" xml:space="preserve"><value>需要数值。</value></data>
+  <data name="ParameterRangeRequired" xml:space="preserve"><value>数值必须位于 {0}..{1} {2} 范围内。</value></data>
+  <data name="ParameterIntegerRequired" xml:space="preserve"><value>需要整数。</value></data>
+  <data name="ParameterStepRequired" xml:space="preserve"><value>数值必须与步长 {0} 对齐。</value></data>
+  <data name="ParameterInvalidValue" xml:space="preserve"><value>数值类型或选项无效。</value></data>
+  <data name="ParameterPrompt" xml:space="preserve"><value>请先读取设备参数。</value></data>
+  <data name="ParameterDraftChanged" xml:space="preserve"><value>草稿已修改，设备基线保留。</value></data>
+  <data name="ParameterRetainDraft" xml:space="preserve"><value>草稿已保留，读回设备前请明确丢弃草稿。</value></data>
+  <data name="ParameterReading" xml:space="preserve"><value>正在读取设备…</value></data>
+  <data name="ParameterReadRevision" xml:space="preserve"><value>已读取设备修订 {0}。</value></data>
+  <data name="ParameterReadFailed" xml:space="preserve"><value>读取失败：{0}</value></data>
+  <data name="ParameterReadOnlyField" xml:space="preserve"><value>参数为只读。</value></data>
+  <data name="ParameterCorrectErrors" xml:space="preserve"><value>请先修正草稿错误再写入。</value></data>
+  <data name="ParameterNotDispatched" xml:space="preserve"><value>写入未发送：{0}</value></data>
+  <data name="ParameterWaiting" xml:space="preserve"><value>正在等待设备确认…</value></data>
+  <data name="ParameterPermissionChanged" xml:space="preserve"><value>权限已变化，写入未发送。</value></data>
+  <data name="ParameterConfirmed" xml:space="preserve"><value>设备已确认修订 {0}。</value></data>
+  <data name="ParameterRejected" xml:space="preserve"><value>设备拒绝修改，草稿已保留。{0}</value></data>
+  <data name="ParameterConflict" xml:space="preserve"><value>设备修订冲突，草稿已保留，需要明确读回。{0}</value></data>
+  <data name="ParameterUnconfirmed" xml:space="preserve"><value>设备结果未确认，需要读回。{0}</value></data>
+  <data name="ParameterOutcomeUnknown" xml:space="preserve"><value>写入结果未确认：{0}</value></data>
+  <data name="ParameterRestoreNeedsRead" xml:space="preserve"><value>已恢复最后确认值，仍需读回设备。</value></data>
+  <data name="ParameterRestored" xml:space="preserve"><value>草稿已恢复为最后确认值。</value></data>
+  <data name="ParameterCancelSent" xml:space="preserve"><value>已请求取消写入，但设备可能已应用；请等待操作结束后读回。</value></data>
+  <data name="ParameterCancelBeforeDispatch" xml:space="preserve"><value>写入已在发送前取消，未调用设备适配器。</value></data>
+  <data name="ParameterCancelRead" xml:space="preserve"><value>已请求取消读取，现有草稿保留。</value></data>
 </root>

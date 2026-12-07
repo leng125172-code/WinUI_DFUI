@@ -14,6 +14,7 @@
     <EmbeddedResource Include="Models/GalleryTableData.cs" LogicalName="Dfui.Gallery.TableData.cs" />
     <EmbeddedResource Include="Samples/GalleryTablePreview.cs" LogicalName="Dfui.Gallery.TablePreview.cs" />
     <EmbeddedResource Include="Samples/GalleryDiagnosticsSample.cs" LogicalName="Dfui.Gallery.DiagnosticsSample.cs" />
+    <EmbeddedResource Include="../WinUI.DFUI.Demo/Parameters/DemoParameterAdapter.cs" LogicalName="Dfui.Gallery.ParameterAdapter.cs" />
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" PrivateAssets="all" />
     <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />

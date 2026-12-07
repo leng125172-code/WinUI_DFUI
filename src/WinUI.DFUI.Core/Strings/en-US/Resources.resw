@@ -42,4 +42,35 @@
   <data name="AuthInvalidCredentials" xml:space="preserve">
     <value>Invalid sign-in credentials.</value>
   </data>
+  <data name="ParameterDescriptionRange" xml:space="preserve"><value>{0}..{1}; step {2}</value></data>
+  <data name="ParameterDescriptionReadOnly" xml:space="preserve"><value>Read-only: {0}</value></data>
+  <data name="ParameterReadOnlyError" xml:space="preserve"><value>This parameter is read-only.</value></data>
+  <data name="ParameterInvalidNumber" xml:space="preserve"><value>Enter an invariant decimal number (no exponent, NaN or Infinity).</value></data>
+  <data name="ParameterUnsupportedKind" xml:space="preserve"><value>Unsupported parameter kind.</value></data>
+  <data name="ParameterNumberRequired" xml:space="preserve"><value>A numeric value is required.</value></data>
+  <data name="ParameterRangeRequired" xml:space="preserve"><value>Value must be within {0}..{1} {2}.</value></data>
+  <data name="ParameterIntegerRequired" xml:space="preserve"><value>An integer is required.</value></data>
+  <data name="ParameterStepRequired" xml:space="preserve"><value>Value must align to step {0}.</value></data>
+  <data name="ParameterInvalidValue" xml:space="preserve"><value>Value type or choice is invalid.</value></data>
+  <data name="ParameterPrompt" xml:space="preserve"><value>Read the device before editing.</value></data>
+  <data name="ParameterDraftChanged" xml:space="preserve"><value>Draft changed; device baseline retained.</value></data>
+  <data name="ParameterRetainDraft" xml:space="preserve"><value>Draft retained. Explicitly discard it before device readback.</value></data>
+  <data name="ParameterReading" xml:space="preserve"><value>Reading device…</value></data>
+  <data name="ParameterReadRevision" xml:space="preserve"><value>Read device revision {0}.</value></data>
+  <data name="ParameterReadFailed" xml:space="preserve"><value>Read failed: {0}</value></data>
+  <data name="ParameterReadOnlyField" xml:space="preserve"><value>Parameter is read-only.</value></data>
+  <data name="ParameterCorrectErrors" xml:space="preserve"><value>Correct the draft errors before writing.</value></data>
+  <data name="ParameterNotDispatched" xml:space="preserve"><value>Write was not dispatched: {0}</value></data>
+  <data name="ParameterWaiting" xml:space="preserve"><value>Waiting for device confirmation…</value></data>
+  <data name="ParameterPermissionChanged" xml:space="preserve"><value>Write was not dispatched: permission changed.</value></data>
+  <data name="ParameterConfirmed" xml:space="preserve"><value>Device confirmed revision {0}.</value></data>
+  <data name="ParameterRejected" xml:space="preserve"><value>Device rejected changes; draft retained. {0}</value></data>
+  <data name="ParameterConflict" xml:space="preserve"><value>Device revision conflict; draft retained. Explicit readback is required. {0}</value></data>
+  <data name="ParameterUnconfirmed" xml:space="preserve"><value>Device outcome unconfirmed; readback is required. {0}</value></data>
+  <data name="ParameterOutcomeUnknown" xml:space="preserve"><value>Write outcome unconfirmed: {0}</value></data>
+  <data name="ParameterRestoreNeedsRead" xml:space="preserve"><value>Last confirmed values restored; device readback is still required.</value></data>
+  <data name="ParameterRestored" xml:space="preserve"><value>Draft restored to last confirmed values.</value></data>
+  <data name="ParameterCancelSent" xml:space="preserve"><value>Write cancellation requested; device may have applied it. Await settlement, then read back.</value></data>
+  <data name="ParameterCancelBeforeDispatch" xml:space="preserve"><value>Write canceled before dispatch; device adapter was not called.</value></data>
+  <data name="ParameterCancelRead" xml:space="preserve"><value>Read cancellation requested; existing draft retained.</value></data>
 </root>

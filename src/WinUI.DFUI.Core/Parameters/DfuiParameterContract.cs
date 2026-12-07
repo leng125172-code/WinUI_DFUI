@@ -78,11 +78,11 @@ public sealed class DfuiParameterDefinition
         ArgumentNullException.ThrowIfNull(value);
         if (Kind is DfuiParameterKind.Integer or DfuiParameterKind.Decimal)
         {
-            if (value.Kind != DfuiParameterValueKind.Number || value.NumericValue is not { } n) return "A numeric value is required.";
-            if (n < Minimum || n > Maximum) return $"Value must be within {Minimum}..{Maximum} {Unit}.";
-            if (Kind == DfuiParameterKind.Integer && decimal.Truncate(n) != n) return "An integer is required.";
+            if (value.Kind != DfuiParameterValueKind.Number || value.NumericValue is not { } n) return ParameterText.Get("NumberRequired");
+            if (n < Minimum || n > Maximum) return ParameterText.Format("RangeRequired", Minimum, Maximum, Unit);
+            if (Kind == DfuiParameterKind.Integer && decimal.Truncate(n) != n) return ParameterText.Get("IntegerRequired");
             static decimal Mod(decimal n, decimal step) { decimal r = n % step; return r < 0 ? r + step : r; }
-            if (Mod(n, Step!.Value) != Mod(Minimum!.Value, Step.Value)) return $"Value must align to step {Step}.";
+            if (Mod(n, Step!.Value) != Mod(Minimum!.Value, Step.Value)) return ParameterText.Format("StepRequired", Step);
             return "";
         }
         return Kind switch
@@ -90,7 +90,7 @@ public sealed class DfuiParameterDefinition
             DfuiParameterKind.Boolean when value.Kind == DfuiParameterValueKind.Boolean => "",
             DfuiParameterKind.Text when value.Kind == DfuiParameterValueKind.Text => "",
             DfuiParameterKind.Choice when value.Kind == DfuiParameterValueKind.Choice && Options.Any(x => x.Key == value.TextValue) => "",
-            _ => "Value type or choice is invalid."
+            _ => ParameterText.Get("InvalidValue")
         };
     }
 }

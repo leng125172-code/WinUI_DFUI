@@ -39,7 +39,7 @@ public sealed class WorkbenchModule : IDfuiModule
         services.AddDfuiPage<NumPadGalleryPage>(WorkbenchRoutes.NumPad, ServiceLifetime.Singleton);
         services.AddDfuiPage<ConfirmationGalleryPage>(WorkbenchRoutes.Confirmation, ServiceLifetime.Singleton);
         services.AddDfuiLogBuffer();
-        services.AddSingleton<DemoParameterAdapter>();
+        services.AddSingleton(s => new DemoParameterAdapter(s.GetRequiredService<IDfuiAuthorizationService>(), s.GetRequiredService<IDfuiAuthService>(), Localization.DemoText.Get));
         services.AddDfuiPage<ParameterGalleryPage,ParameterGalleryViewModel>(WorkbenchRoutes.Parameters,ServiceLifetime.Singleton);
         services.AddDfuiTrends(options => { options.Definitions.Add(new("wave","演示波形","°C")); options.Definitions.Add(new("cycle","实时节拍","s")); options.Definitions.Add(new("pressure","实时气压","MPa")); });
         services.AddDfuiPage<TrendGalleryPage, TrendGalleryViewModel>(WorkbenchRoutes.Trends, ServiceLifetime.Singleton);

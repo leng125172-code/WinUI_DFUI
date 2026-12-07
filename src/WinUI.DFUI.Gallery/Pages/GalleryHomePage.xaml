@@ -16,7 +16,10 @@
      <GridView.ItemTemplate><DataTemplate>
       <Border Width="260" MinHeight="172" Padding="18" BorderThickness="1" BorderBrush="{ThemeResource DfLine}" Background="{ThemeResource DfSurface}">
        <StackPanel Spacing="8">
-        <TextBlock Text="{Binding Title}" Style="{StaticResource DfBody}" FontSize="18" TextWrapping="Wrap"/>
+        <Grid ColumnSpacing="10"><Grid.ColumnDefinitions><ColumnDefinition Width="24"/><ColumnDefinition/></Grid.ColumnDefinitions>
+         <FontIcon Glyph="{Binding Glyph}" FontSize="20" VerticalAlignment="Top" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw"/>
+         <TextBlock Grid.Column="1" Text="{Binding Title}" Style="{StaticResource DfBody}" FontSize="18" TextWrapping="Wrap"/>
+        </Grid>
         <TextBlock Text="{Binding TypeName}" FontFamily="Consolas" FontSize="11" TextTrimming="CharacterEllipsis"/>
         <TextBlock Text="{Binding Description}" Style="{StaticResource DfSecondaryText}" TextWrapping="Wrap" MaxLines="2"/>
         <TextBlock Text="{Binding Package}" FontSize="10" Style="{StaticResource DfSecondaryText}"/>

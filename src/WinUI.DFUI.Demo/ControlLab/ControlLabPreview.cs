@@ -146,7 +146,7 @@ internal sealed class ControlLabPreview : IDisposable
                 result = Load(example.PrimaryType, disabled + " Height=\"480\"", setup: "// Demo-only adapter, registered in the Demo application.\nvar auth = services.GetRequiredService<WinUI.DFUI.Security.IDfuiAuthService>();\nvar authorization = services.GetRequiredService<WinUI.DFUI.Security.IDfuiAuthorizationService>();\nvar session = new WinUI.DFUI.Parameters.DfuiParameterEditSession(\n    new WinUI.DFUI.Demo.Parameters.DemoParameterAdapter(authorization, auth),\n    \"SIM-LINE-A\", () => authorization.IsAuthorized(WinUI.DFUI.Security.DfuiRole.Engineer, \"Parameters.Write\"),\n    () => auth.CurrentSession?.Account ?? \"\");\nsample.Session = session;\nsession.SetActive(true);\nawait session.ReadAsync();\n// Dispose session when removing the preview.\n");
                 var auth = services.GetRequiredService<IDfuiAuthService>();
                 var authorization = services.GetRequiredService<IDfuiAuthorizationService>();
-                var session = new DfuiParameterEditSession(new DemoParameterAdapter(authorization, auth), "SIM-LINE-A", () => authorization.IsAuthorized(DfuiRole.Engineer, "Parameters.Write"), () => auth.CurrentSession?.Account ?? "");
+                var session = new DfuiParameterEditSession(new DemoParameterAdapter(authorization, auth, T), "SIM-LINE-A", () => authorization.IsAuthorized(DfuiRole.Engineer, "Parameters.Write"), () => auth.CurrentSession?.Account ?? "");
                 result._parameters = session; result._owned.Add(session);
                 ((IndustrialParameterEditor)result.View).Session = session;
                 break;

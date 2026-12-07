@@ -202,7 +202,8 @@ public sealed partial class MainWindow : Window
 public sealed class GalleryTile
 {
     internal GalleryTile(GalleryEntry entry, GallerySession session)
-    { Id = entry.Id; Title = session.Get(entry.TitleKey); Description = session.Get(entry.DescriptionKey); TypeName = entry.TypeName; Package = "WinUI.DFUI." + entry.Package; }
+    { Id = entry.Id; Title = session.Get(entry.TitleKey); Description = session.Get(entry.DescriptionKey); TypeName = entry.TypeName; Package = "WinUI.DFUI." + entry.Package; Glyph = entry.Glyph; }
+    public string Glyph { get; }
     public string Id { get; }
     public string Title { get; }
     public string TypeName { get; }

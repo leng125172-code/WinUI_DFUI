@@ -125,6 +125,7 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
                 if (_preview.View is IndustrialNotificationCenter center) center.WindowContext = DfuiNotifications.FindWindowContext(this);
                 if (_preview.View is IndustrialLoginView login) login.BindAuthService(_services.GetRequiredService<IDfuiAuthService>());
                 await _preview.InitializeAsync(selection.Token);
+                if (_entry.Id == "parameters") _csharp = GalleryParameterCode.CSharp(WinUI.DFUI.Demo.Localization.DemoText.Get);
             }
             else CreateSupplement();
             if (_entry.Id == "getting-started") CreateCommandGenerator();
@@ -145,9 +146,9 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
         if (_entry.Id == "access") { CreateAccessPreview(); return; }
         string body = _entry.Id switch
         {
-            "heading" => "<c:IndustrialSectionHeader Title=\"DFUI\" Code=\"SECTION / 01\"/>",
-            "inputs" => GalleryNativeInputCode.Xaml(_session.Get("ToggleOn"), _session.Get("ToggleOff")),
-            "tabs" => "<TabView IsAddTabButtonVisible=\"False\"><TabViewItem Header=\"LINE-A\" IsClosable=\"False\"><TextBox Text=\"LINE-A\"/></TabViewItem><TabViewItem Header=\"LINE-B\" IsClosable=\"False\"><TextBox Text=\"LINE-B\"/></TabViewItem></TabView>",
+            "heading" => "<c:IndustrialSectionHeader" + (_state == "Disabled" ? " IsEnabled=\"False\"" : "") + " Title=\"DFUI\" Code=\"SECTION / 01\"/>",
+            "inputs" => GalleryNativeInputCode.Xaml(_session.Get("ToggleOn"), _session.Get("ToggleOff"), _state == "Disabled"),
+            "tabs" => "<TabView" + (_state == "Disabled" ? " IsEnabled=\"False\"" : "") + " Style=\"{StaticResource DfTabView}\" IsAddTabButtonVisible=\"False\"><TabViewItem Style=\"{StaticResource DfTabViewItem}\" Header=\"LINE-A\" IsClosable=\"False\"><TextBox Style=\"{StaticResource DfTextBox}\" Text=\"LINE-A\"/></TabViewItem><TabViewItem Style=\"{StaticResource DfTabViewItem}\" Header=\"LINE-B\" IsClosable=\"False\"><TextBox Style=\"{StaticResource DfTextBox}\" Text=\"LINE-B\"/></TabViewItem></TabView>",
             _ => "<TextBlock x:Name=\"Guide\" TextWrapping=\"Wrap\"/>"
         };
         _xaml = "<Grid xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" xmlns:c=\"using:WinUI.DFUI.Controls\">\n" + body + "\n</Grid>";
