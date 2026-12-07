@@ -15,6 +15,7 @@ internal static class WorkbenchText
     {
         if (language is not ("zh-CN" or "en-US")) throw new ArgumentException("Unsupported language.", nameof(language));
         _language = language;
+        Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = language;
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
         CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.CurrentUICulture;
         Changed?.Invoke();

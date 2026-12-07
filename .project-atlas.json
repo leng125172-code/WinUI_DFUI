@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "阶段1和2已验收；阶段3候选efc1d17已实现工作台与双模板八工程矩阵，实际生成8工程/8独立AppId/2版本覆盖通过，v3两登录分支Win11 x64构建0警告错误并完成首轮实窗。核对CI47817056847与v4最终包桌面/重启复验，完成双模板交付后再做阶段4及main合并；未覆盖公开2.0.0包。",
+  "nextStep": "阶段1、2已验收。efc1d17双模板通过双架构CI47817056847、本地八工程构建发布及重启恢复。推进兼容2.0.0 API的2.1.0本地包交付，复验语言通知修正、Gallery本地包命令与新候选矩阵；阶段3尚未验收，随后阶段4与main合并。",
   "repositoryVisibility": "public"
 }

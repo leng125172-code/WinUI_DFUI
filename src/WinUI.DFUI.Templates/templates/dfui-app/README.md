@@ -7,7 +7,7 @@ dotnet build -c Release -p:Platform=x64
 dotnet publish -c Release -p:Platform=ARM64 -r win-arm64 --self-contained false
 ```
 
-For an unpublished DFUI development version, supply its local package directory using `-p:RestoreAdditionalProjectSources=<feed-directory>`. No project reference or path back to the DFUI repository is required.
+When consuming the companion local DFUI package bundle, supply its local package directory using `-p:RestoreAdditionalProjectSources=<feed-directory>`. No project reference or path back to the DFUI repository is required.
 
 ## Authentication
 

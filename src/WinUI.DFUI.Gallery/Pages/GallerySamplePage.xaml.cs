@@ -162,7 +162,7 @@ public sealed partial class GallerySamplePage : Page, IDfuiNavigationAware
             "diagnostics" => GalleryWindowServiceCode.Diagnostics(_session.Get(_entry.TitleKey), _session.Get(_entry.DescriptionKey)),
             "navigation" => GalleryWindowServiceCode.Navigation,
             "configuration" => "var store = services.GetRequiredService<IDfuiConfigStore>();\nvar snapshot = store.Snapshot;\n// Use UpdateAsync to persist changes.",
-            "getting-started" => "dotnet new install WinUI.DFUI.Templates::2.0.0\ndotnet new dfui-app -n MyApp --with-sqlite --with-hmi\n// dfui-workbench is being added in stage 3; not yet available.",
+            "getting-started" => new GalleryTemplateCommand().InstallCommand + "\n" + new GalleryTemplateCommand(Template: GalleryTemplate.Workbench).CreateCommand,
             _ => "using Microsoft.UI.Xaml.Markup;\nusing WinUI.DFUI.Controls;\n\nvar sample = (Microsoft.UI.Xaml.FrameworkElement)XamlReader.Load(\n    \"\"\"\n" + _xaml + "\n\"\"\");"
         };
     }

@@ -367,7 +367,7 @@
     <value>通过右侧按钮调用当前窗口的实际框架服务。示例只使用展厅自己的模拟身份和数据。</value>
   </data>
   <data name="GettingStartedGuide" xml:space="preserve">
-    <value>使用 WinUI.DFUI.Templates 创建起步工程。完整工作台模板将在阶段 3 加入；此处不会将尚未提供的模板显示为可安装。</value>
+    <value>解压配套包到 packages 文件夹，安装其中的本地模板，然后创建起步工程或工业工作台。</value>
   </data>
   <data name="ServiceAction" xml:space="preserve">
     <value>体验操作</value>
@@ -475,10 +475,10 @@
     <value>项目名称</value>
   </data>
   <data name="PackageVersion" xml:space="preserve">
-    <value>DFUI 版本</value>
+    <value>DFUI 库版本</value>
   </data>
   <data name="TemplateReady" xml:space="preserve">
-    <value>配置有效，可复制命令。</value>
+    <value>命令已就绪。创建后用 packages 文件夹作为本地 NuGet 源构建。</value>
   </data>
   <data name="TemplatePending" xml:space="preserve">
     <value>此模板暂未提供。当前仅预览命令，请选择 dfui-app 创建项目。</value>
@@ -709,7 +709,7 @@
     <value>项目配置</value>
   </data>
   <data name="TemplateSetupHint" xml:space="preserve">
-    <value>选择模板与所需模块，生成一个新的 DFUI 应用。</value>
+    <value>先将配套包解压到 packages 文件夹，再从其父目录运行下方命令。模板包为 2.1.0，库版本可另选。</value>
   </data>
   <data name="TemplateOptionsTitle" xml:space="preserve">
     <value>可选模块</value>
@@ -730,7 +730,7 @@
     <value>生成命令</value>
   </data>
   <data name="TemplateInstallStep" xml:space="preserve">
-    <value>01  安装模板</value>
+    <value>01  安装本地模板包</value>
   </data>
   <data name="TemplateCreateStep" xml:space="preserve">
     <value>02  创建项目</value>

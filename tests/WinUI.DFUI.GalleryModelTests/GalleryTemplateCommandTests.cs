@@ -1,4 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System.Text.Json;
+using System.Xml.Linq;
 using WinUI.DFUI.Gallery.Models;
 
 namespace WinUI.DFUI.GalleryModelTests;
@@ -10,10 +12,10 @@ public sealed class GalleryTemplateCommandTests
     public void StarterDefaultAndFullOptionsProduceSupportedParameters()
     {
         var minimal = new GalleryTemplateCommand();
-        Assert.AreEqual("dotnet new dfui-app -n MyApp --dfui-version 2.0.0", minimal.CreateCommand);
-        Assert.AreEqual("dotnet new install WinUI.DFUI.Templates::2.0.0", minimal.InstallCommand);
+        Assert.AreEqual("dotnet new dfui-app -n MyApp -o MyApp --dfui-version 2.1.0", minimal.CreateCommand);
+        Assert.AreEqual("dotnet new install \".\\packages\\WinUI.DFUI.Templates.2.1.0.nupkg\"", minimal.InstallCommand);
         var full = minimal with { Name = "Plant.Console", WithSqlite = true, WithHmi = true, DemoAuth = true };
-        Assert.AreEqual("dotnet new dfui-app -n Plant.Console --dfui-version 2.0.0 --with-sqlite --with-hmi --demo-auth", full.CreateCommand);
+        Assert.AreEqual("dotnet new dfui-app -n Plant.Console -o Plant.Console --dfui-version 2.1.0 --with-sqlite --with-hmi --demo-auth", full.CreateCommand);
         Assert.IsFalse(full.CreateCommand.Contains("--with-auth", StringComparison.Ordinal));
     }
     [TestMethod]
@@ -28,7 +30,7 @@ public sealed class GalleryTemplateCommandTests
     public void PrereleaseVersionIsPreserved()
     {
         var command = new GalleryTemplateCommand(Version: "2.1.0-preview.1+build.7");
-        StringAssert.Contains(command.InstallCommand, "::2.1.0-preview.1+build.7");
+        StringAssert.Contains(command.InstallCommand, "WinUI.DFUI.Templates.2.1.0.nupkg");
         StringAssert.Contains(command.CreateCommand, "--dfui-version 2.1.0-preview.1+build.7");
     }
     [TestMethod]
@@ -42,10 +44,37 @@ public sealed class GalleryTemplateCommandTests
         }
     }
     [TestMethod]
-    public void AvailabilityDoesNotAdvertiseAnUndeliveredTemplate()
+    public void BothDeliveredDefinitionsAreAvailable()
     {
         Assert.IsTrue(new GalleryTemplateCommand().IsAvailable);
-        Assert.IsFalse(new GalleryTemplateCommand(Template: GalleryTemplate.Workbench).IsAvailable);
+        Assert.IsTrue(new GalleryTemplateCommand(Template: GalleryTemplate.Workbench).IsAvailable);
+    }
+    [TestMethod]
+    public void CompatibleOldLibraryDoesNotSelectAnOldTemplatePackage()
+    {
+        var command = new GalleryTemplateCommand(Template: GalleryTemplate.Workbench, Version: "2.0.0");
+        StringAssert.Contains(command.InstallCommand, "Templates.2.1.0.nupkg");
+        StringAssert.Contains(command.CreateCommand, "dfui-workbench");
+        StringAssert.Contains(command.CreateCommand, "--dfui-version 2.0.0");
+    }
+    [TestMethod]
+    public void PackedDefinitionsAndGalleryUseTheSameDeliveryVersion()
+    {
+        string Read(string name)
+        {
+            using var stream = typeof(GalleryTemplateCommandTests).Assembly.GetManifestResourceStream("TemplateVersions." + name)!;
+            using var reader = new StreamReader(stream);
+            return reader.ReadToEnd();
+        }
+        var version = XElement.Parse(Read("Build.props")).Descendants("DfuiPackageVersion").Single().Value;
+        Assert.AreEqual(GalleryTemplateCommand.TemplatePackageVersion, version);
+        Assert.AreEqual(version, new GalleryTemplateCommand().Version);
+        foreach (var template in new[] { "dfui-app", "dfui-workbench" })
+        {
+            using var definition = JsonDocument.Parse(Read(template + ".json"));
+            Assert.AreEqual(template, definition.RootElement.GetProperty("shortName").GetString());
+            Assert.AreEqual(version, definition.RootElement.GetProperty("symbols").GetProperty("dfui-version").GetProperty("defaultValue").GetString());
+        }
     }
     [TestMethod]
     public void ActionsAreWindowScopedAndCollectionsCannotBeMutated()

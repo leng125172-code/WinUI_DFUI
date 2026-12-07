@@ -7,7 +7,7 @@ dotnet build -c Release -p:Platform=x64 -warnaserror
 dotnet publish -c Release -p:Platform=ARM64 -r win-arm64 --self-contained false
 ```
 
-For an unpublished development version, add `-p:RestoreAdditionalProjectSources=<feed-directory>` when restoring/building. There are no repository project references or post-generation scripts.
+When consuming the companion local DFUI package bundle, add `-p:RestoreAdditionalProjectSources=<feed-directory>` when restoring/building. There are no repository project references or post-generation scripts.
 
 ## Authentication
 

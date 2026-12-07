@@ -6,7 +6,7 @@
    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
    <Border Background="{ThemeResource DfSurface}" BorderBrush="{ThemeResource DfLine}" BorderThickness="1" Padding="24">
     <StackPanel Spacing="10">
-     <TextBlock Text="WinUI.DFUI 2.0" Style="{StaticResource DfBody}" FontSize="28"/>
+     <TextBlock Text="WinUI.DFUI 2.1" Style="{StaticResource DfBody}" FontSize="28"/>
      <TextBlock x:Name="Intro" Style="{StaticResource DfSecondaryText}" TextWrapping="Wrap"/>
      <Button x:Name="GettingStarted" Click="OnGettingStarted" HorizontalAlignment="Left" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="GalleryGettingStarted"/>
     </StackPanel>

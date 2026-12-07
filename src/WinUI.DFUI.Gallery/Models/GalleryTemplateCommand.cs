@@ -6,19 +6,21 @@ internal enum GalleryTemplate { App, Workbench }
 
 /// <summary>Produces a reviewable PowerShell command; never invokes the template engine.</summary>
 internal sealed record GalleryTemplateCommand(
-    GalleryTemplate Template = GalleryTemplate.App, string Name = "MyApp", string Version = "2.0.0",
+    GalleryTemplate Template = GalleryTemplate.App, string Name = "MyApp", string Version = "2.1.0",
     bool WithSqlite = false, bool WithHmi = false, bool DemoAuth = false, bool WithAuth = true)
 {
-    // Enabled only when the corresponding packed definition is delivered in stage 3.
-    internal static bool WorkbenchAvailable => false;
+    internal const string TemplatePackageVersion = "2.1.0";
+    internal static bool WorkbenchAvailable => true;
     internal bool IsAvailable => Template == GalleryTemplate.App || WorkbenchAvailable;
-    internal string InstallCommand { get { Validate(); return "dotnet new install WinUI.DFUI.Templates::" + Version; } }
+    // Distributed as a package bundle; do not assume the package exists on nuget.org.
+    // Library overrides must not switch to an older template without workbench support.
+    internal string InstallCommand { get { Validate(); return "dotnet new install \".\\packages\\WinUI.DFUI.Templates." + TemplatePackageVersion + ".nupkg\""; } }
     internal string CreateCommand
     {
         get
         {
             Validate();
-            string command = "dotnet new " + (Template == GalleryTemplate.App ? "dfui-app" : "dfui-workbench") + " -n " + Name + " --dfui-version " + Version;
+            string command = "dotnet new " + (Template == GalleryTemplate.App ? "dfui-app" : "dfui-workbench") + " -n " + Name + " -o " + Name + " --dfui-version " + Version;
             if (WithSqlite) command += " --with-sqlite";
             if (WithHmi) command += " --with-hmi";
             if (Template == GalleryTemplate.App && DemoAuth) command += " --demo-auth";

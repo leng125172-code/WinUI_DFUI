@@ -367,7 +367,7 @@
     <value>Use the right-hand action to call the real framework service for this window. Samples use isolated Gallery identities and data.</value>
   </data>
   <data name="GettingStartedGuide" xml:space="preserve">
-    <value>Create a starter project with WinUI.DFUI.Templates. The workbench template is added in stage 3; it is not advertised as installable yet.</value>
+    <value>Extract the package bundle into a packages folder, install the local template, then create a starter app or industrial workbench.</value>
   </data>
   <data name="ServiceAction" xml:space="preserve">
     <value>Sample action</value>
@@ -475,10 +475,10 @@
     <value>Project name</value>
   </data>
   <data name="PackageVersion" xml:space="preserve">
-    <value>DFUI version</value>
+    <value>DFUI library version</value>
   </data>
   <data name="TemplateReady" xml:space="preserve">
-    <value>Configuration is valid. Commands are ready to copy.</value>
+    <value>Commands are ready. Build the new project using the packages folder as a local NuGet source.</value>
   </data>
   <data name="TemplatePending" xml:space="preserve">
     <value>This template is not available yet. Preview only; choose dfui-app to create a project.</value>
@@ -709,7 +709,7 @@
     <value>Project setup</value>
   </data>
   <data name="TemplateSetupHint" xml:space="preserve">
-    <value>Choose a template and modules for a new DFUI application.</value>
+    <value>Extract the bundle into a packages folder and run these commands from its parent. The template package is 2.1.0; the library version can be selected separately.</value>
   </data>
   <data name="TemplateOptionsTitle" xml:space="preserve">
     <value>Optional modules</value>
@@ -730,7 +730,7 @@
     <value>Generated commands</value>
   </data>
   <data name="TemplateInstallStep" xml:space="preserve">
-    <value>01  Install template</value>
+    <value>01  Install local template package</value>
   </data>
   <data name="TemplateCreateStep" xml:space="preserve">
     <value>02  Create project</value>

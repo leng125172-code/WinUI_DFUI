@@ -9,6 +9,9 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="../../Directory.Build.props" LogicalName="TemplateVersions.Build.props" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Templates/templates/dfui-app/.template.config/template.json" LogicalName="TemplateVersions.dfui-app.json" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Templates/templates/dfui-workbench/.template.config/template.json" LogicalName="TemplateVersions.dfui-workbench.json" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/WinUI.DFUI.Demo.csproj" LogicalName="Boundaries.Demo.csproj" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/WinUI.DFUI.Gallery.csproj" LogicalName="Boundaries.Gallery.csproj" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/MainWindow.xaml" LogicalName="Boundaries.Demo.xaml" />
