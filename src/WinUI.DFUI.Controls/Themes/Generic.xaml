@@ -346,7 +346,7 @@
                 <ControlTemplate TargetType="controls:IndustrialTaskPanel">
                     <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
                         <ListView x:Name="PART_List" ItemsSource="{TemplateBinding Items}" ItemTemplate="{TemplateBinding ItemTemplate}"
-                                  SelectionMode="None" IsItemClickEnabled="True" HorizontalContentAlignment="Stretch" AutomationProperties.Name="Tasks" />
+                                  SelectionMode="None" IsItemClickEnabled="True" HorizontalContentAlignment="Stretch" />
                     </Border>
                 </ControlTemplate>
             </Setter.Value>
@@ -398,7 +398,7 @@
                     <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
                         <ListView x:Name="PART_List" ItemsSource="{TemplateBinding PresentedItems}" ItemTemplate="{TemplateBinding ItemTemplate}"
                                   SelectionMode="None" IsItemClickEnabled="False" HorizontalContentAlignment="Stretch"
-                                  AutomationProperties.Name="Notifications" />
+                                  />
                     </Border>
                 </ControlTemplate>
             </Setter.Value>
@@ -423,7 +423,6 @@
                             </InfoBar.ActionButton>
                         </InfoBar>
                         <Button Grid.Column="1" x:Name="PART_Dismiss" Content="&#x2715;" VerticalAlignment="Top"
-                                AutomationProperties.Name="Dismiss notification" ToolTipService.ToolTip="Dismiss notification"
                                 Visibility="{Binding Notification.IsOpen, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DfOptionalVisibility}}" />
                         <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{TemplateBinding StatusText}" Foreground="{ThemeResource DfQuiet}" FontSize="11" />
                     </Grid>

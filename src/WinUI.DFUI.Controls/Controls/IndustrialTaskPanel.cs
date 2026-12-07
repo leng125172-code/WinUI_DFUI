@@ -56,6 +56,7 @@ public class IndustrialTaskPanel : Control, IDisposable
     private int _generation, _pending;
     private bool _disposed;
     private ListView? _list;
+    private readonly LocalizedControlDefault _listName = new(AutomationProperties.NameProperty);
 
     public IndustrialTaskPanel()
     {
@@ -79,6 +80,12 @@ public class IndustrialTaskPanel : Control, IDisposable
         base.OnApplyTemplate();
         _list = GetTemplateChild("PART_List") as ListView;
         if (_list is not null) _list.ItemClick += OnItemClick;
+        UpdateListName();
+    }
+    private void UpdateListName()
+    {
+        if (_list is not null) _listName.Apply(_list, string.IsNullOrEmpty(AutomationProperties.GetName(this))
+            ? ControlsText.Get("TaskPanelName") : AutomationProperties.GetName(this));
     }
     private void OnItemClick(object sender, ItemClickEventArgs args)
     {
@@ -98,6 +105,7 @@ public class IndustrialTaskPanel : Control, IDisposable
     private void Attach()
     {
         Detach();
+        UpdateListName();
         if (_disposed || TaskService is null) return;
         int generation = _generation;
         if (MessageBus is { } messages)
@@ -138,6 +146,7 @@ public class IndustrialTaskPanel : Control, IDisposable
     }
     private void Refresh()
     {
+        UpdateListName();
         if (TaskService is null) { _items.Clear(); return; }
         var snapshots = TaskService.GetSnapshots()
             .Where(item => string.IsNullOrEmpty(DefinitionId) || item.DefinitionId == DefinitionId)
@@ -169,10 +178,16 @@ public class IndustrialTaskCard : Control
     public static readonly DependencyProperty OperationMessageProperty = DependencyProperty.Register(nameof(OperationMessage), typeof(string), typeof(IndustrialTaskCard), new PropertyMetadata(""));
     public static readonly DependencyProperty RetrySourceTextProperty = DependencyProperty.Register(nameof(RetrySourceText), typeof(string), typeof(IndustrialTaskCard), new PropertyMetadata(""));
     private Button? _cancel, _retry;
+    private readonly LocalizedControlDefault _cancelText = new(ContentControl.ContentProperty);
+    private readonly LocalizedControlDefault _retryText = new(ContentControl.ContentProperty);
     /// <summary>Raised after an accepted retry, on the owning UI thread. The original card remains bound to its original execution.</summary>
     public event EventHandler<DfuiTaskHandle>? ExecutionRetried;
 
-    public IndustrialTaskCard() => DefaultStyleKey = typeof(IndustrialTaskCard);
+    public IndustrialTaskCard()
+    {
+        DefaultStyleKey = typeof(IndustrialTaskCard);
+        Loaded += (_, _) => UpdateText();
+    }
     public DfuiTaskSnapshot? Snapshot { get => (DfuiTaskSnapshot?)GetValue(SnapshotProperty); set => SetValue(SnapshotProperty, value); }
     public IDfuiTaskService? TaskService { get => (IDfuiTaskService?)GetValue(TaskServiceProperty); set => SetValue(TaskServiceProperty, value); }
     public string StatusText => (string)GetValue(StatusTextProperty);
@@ -186,11 +201,19 @@ public class IndustrialTaskCard : Control
         var snapshot = card.Snapshot;
         if ((args.OldValue as DfuiTaskSnapshot)?.ExecutionId != snapshot?.ExecutionId)
             card.SetValue(OperationMessageProperty, "");
-        card.SetValue(StatusTextProperty, snapshot is null ? "" : ControlsText.Get(
-            snapshot is { CancellationRequested: true, State: DfuiTaskState.Running } ? "TaskCanceling" : "Task" + snapshot.State));
+        card.UpdateText();
         card.SetValue(CanCancelProperty, snapshot is { CancellationRequested: false, State: DfuiTaskState.Queued or DfuiTaskState.Running });
         card.SetValue(CanRetryProperty, snapshot is { State: DfuiTaskState.Failed or DfuiTaskState.Canceled });
-        card.SetValue(RetrySourceTextProperty, snapshot?.RetryOfExecutionId is { } retryOf ? ControlsText.Get("TaskRetrySource") + " " + retryOf : "");
+    }
+    private void UpdateText()
+    {
+        var snapshot = Snapshot;
+        SetValue(StatusTextProperty, snapshot is null ? "" : ControlsText.Get(
+            snapshot is { CancellationRequested: true, State: DfuiTaskState.Running } ? "TaskCanceling" : "Task" + snapshot.State));
+        SetValue(RetrySourceTextProperty, snapshot?.RetryOfExecutionId is { } retryOf ? ControlsText.Get("TaskRetrySource") + " " + retryOf : "");
+        if (!string.IsNullOrEmpty(OperationMessage)) SetValue(OperationMessageProperty, ControlsText.Get("TaskOperationUnavailable"));
+        if (_cancel is not null) _cancelText.Apply(_cancel, ControlsText.Get("TaskCancel"));
+        if (_retry is not null) _retryText.Apply(_retry, ControlsText.Get("TaskRetry"));
     }
     protected override void OnApplyTemplate()
     {
@@ -199,8 +222,9 @@ public class IndustrialTaskCard : Control
         base.OnApplyTemplate();
         _cancel = GetTemplateChild("PART_Cancel") as Button;
         _retry = GetTemplateChild("PART_Retry") as Button;
-        if (_cancel is not null) { _cancel.Click += OnCancel; _cancel.Content = ControlsText.Get("TaskCancel"); }
-        if (_retry is not null) { _retry.Click += OnRetry; _retry.Content = ControlsText.Get("TaskRetry"); }
+        if (_cancel is not null) _cancel.Click += OnCancel;
+        if (_retry is not null) _retry.Click += OnRetry;
+        UpdateText();
     }
     private IDfuiTaskService? ResolveService()
     {

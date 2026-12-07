@@ -322,4 +322,5 @@
   <data name="WorkspaceClose.Content" xml:space="preserve"><value>Close selected</value></data>
   <data name="WorkspacePrimaryTabs.AutomationProperties.Name" xml:space="preserve"><value>Primary documents</value></data>
   <data name="WorkspaceSecondaryTabs.AutomationProperties.Name" xml:space="preserve"><value>Comparison documents</value></data>
+  <data name="NotificationDismiss" xml:space="preserve"><value>Dismiss notification</value></data>
 </root>

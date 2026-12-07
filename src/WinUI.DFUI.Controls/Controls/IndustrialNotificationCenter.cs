@@ -66,6 +66,8 @@ public class IndustrialNotificationCenter : Control
         typeof(DataTemplate), typeof(IndustrialNotificationCenter), new PropertyMetadata(null));
     private readonly ObservableCollection<DfuiNotificationSnapshot> _items = [];
     private IDfuiNotificationWindow? _scope;
+    private ListView? _list;
+    private readonly LocalizedControlDefault _listName = new(AutomationProperties.NameProperty);
     internal IDfuiNotificationWindow? ActiveContext => _scope ?? WindowContext ?? DfuiNotifications.FindWindowContext(this);
 
     public IndustrialNotificationCenter()
@@ -80,6 +82,17 @@ public class IndustrialNotificationCenter : Control
     public object? ItemsSource { get => GetValue(ItemsSourceProperty); set => SetValue(ItemsSourceProperty, value); }
     public object? PresentedItems => GetValue(PresentedItemsProperty);
     public DataTemplate? ItemTemplate { get => (DataTemplate?)GetValue(ItemTemplateProperty); set => SetValue(ItemTemplateProperty, value); }
+    protected override void OnApplyTemplate()
+    {
+        base.OnApplyTemplate();
+        _list = GetTemplateChild("PART_List") as ListView;
+        UpdateListName();
+    }
+    private void UpdateListName()
+    {
+        if (_list is not null) _listName.Apply(_list, string.IsNullOrEmpty(AutomationProperties.GetName(this))
+            ? ControlsText.Get("NotificationCenterName") : AutomationProperties.GetName(this));
+    }
     protected override AutomationPeer OnCreateAutomationPeer() => new NotificationCenterPeer(this);
     private sealed class NotificationCenterPeer(IndustrialNotificationCenter center) : FrameworkElementAutomationPeer(center)
     {
@@ -96,6 +109,7 @@ public class IndustrialNotificationCenter : Control
     private void Attach()
     {
         Detach();
+        UpdateListName();
         if (ItemsSource is not null) return;
         _scope = WindowContext ?? DfuiNotifications.FindWindowContext(this);
         if (_scope is null) return;
@@ -112,6 +126,7 @@ public class IndustrialNotificationCenter : Control
     private void OnChanged(object? sender, EventArgs args) => Refresh();
     private void Refresh()
     {
+        UpdateListName();
         if (_scope is null) return;
         var snapshots = _scope.GetSnapshots().Where(item => IncludeHistory || item.IsOpen).ToArray();
         var ids = snapshots.Select(item => item.Id).ToHashSet();
@@ -137,7 +152,13 @@ public class IndustrialNotificationCard : Control
         typeof(string), typeof(IndustrialNotificationCard), new PropertyMetadata(""));
     private Button? _action, _dismiss;
     private InfoBar? _info;
-    public IndustrialNotificationCard() => DefaultStyleKey = typeof(IndustrialNotificationCard);
+    private readonly LocalizedControlDefault _dismissName = new(AutomationProperties.NameProperty);
+    private readonly LocalizedControlDefault _dismissTip = new(ToolTipService.ToolTipProperty);
+    public IndustrialNotificationCard()
+    {
+        DefaultStyleKey = typeof(IndustrialNotificationCard);
+        Loaded += (_, _) => UpdateSeverity();
+    }
     public DfuiNotificationSnapshot? Notification { get => (DfuiNotificationSnapshot?)GetValue(NotificationProperty); set => SetValue(NotificationProperty, value); }
     public IDfuiNotificationWindow? WindowContext { get => (IDfuiNotificationWindow?)GetValue(WindowContextProperty); set => SetValue(WindowContextProperty, value); }
     public string StatusText => (string)GetValue(StatusTextProperty);
@@ -156,6 +177,11 @@ public class IndustrialNotificationCard : Control
     private static void OnNotificationChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) => ((IndustrialNotificationCard)sender).UpdateSeverity();
     private void UpdateSeverity()
     {
+        if (_dismiss is not null)
+        {
+            string label = ControlsText.Get("NotificationDismiss");
+            _dismissName.Apply(_dismiss, label); _dismissTip.Apply(_dismiss, label);
+        }
         SetValue(StatusTextProperty, Notification is { } snapshot ? ControlsText.Get("Notification" + snapshot.State) : "");
         if (_info is not null) _info.Severity = Notification?.Severity switch
         {

@@ -1,1 +1,2 @@
 #nullable enable
+override WinUI.DFUI.Controls.IndustrialNotificationCenter.OnApplyTemplate() -> void

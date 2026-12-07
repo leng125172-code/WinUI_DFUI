@@ -37,6 +37,9 @@ public sealed class LocalizationTests
         {
             ApplicationLanguages.PrimaryLanguageOverride = chinese ? "zh-CN" : "en-US";
             Assert.AreEqual(chinese ? "工作台已就绪" : "Workbench ready", DfuiStringCatalog.Core.Get("StartupReady"));
+            Assert.AreEqual(chinese ? "关闭通知" : "Dismiss notification", ControlsText.Get("NotificationDismiss"));
+            Assert.AreEqual(chinese ? "通知中心" : "Notification center", ControlsText.Get("NotificationCenterName"));
+            Assert.AreEqual(chinese ? "运行任务" : "Runtime tasks", ControlsText.Get("TaskPanelName"));
             Assert.AreEqual(chinese ? "降序" : "descending", ControlsText.Get("TableDescending"));
             Assert.AreEqual(chinese ? "正在加载" : "Loading", ControlsText.Get("StateBusyTitle"));
         }
