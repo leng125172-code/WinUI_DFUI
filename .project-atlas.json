@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "阶段1至3及阶段4最终候选已验收交付。319cdc3严格CI47834710299双架构全绿，宿主各556/556、模型68/68、两架构各八模板工程；最终包双应用桌面与409/397文件入口交付通过。合入main并核对main严格双架构CI和五项停止条件。",
+  "nextStep": "Gallery 与双模板阶段1至4已验收并合入main，严格CI47844951267双架构全绿，五项停止条件全部满足。后续工业平台和设备通讯路线属于独立范围，本目标不继续扩展。",
   "repositoryVisibility": "public"
 }
