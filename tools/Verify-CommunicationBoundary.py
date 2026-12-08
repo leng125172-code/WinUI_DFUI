@@ -30,11 +30,11 @@ def check_content(path, content, vendor_hashes):
 
 
 def verify(root, inventory):
-    data = json.loads(inventory.read_text())
+    data = json.loads(inventory.read_text(encoding='utf-8-sig'))
     vendor_hashes = {row['sha256'] for key in ('netstandardCompileInputs', 'net45CompileInputs') for row in data[key]}
     dispositions = inventory.with_name('HSL_13_0_4_SOURCE_DISPOSITION.csv')
     if dispositions.exists():
-        with dispositions.open(newline='') as source:
+        with dispositions.open(newline='', encoding='utf-8-sig') as source:
             vendor_hashes.update(row['SHA256'] for row in csv.DictReader(source))
     checked = 0
     # Check staged bytes as well: a clean working copy cannot hide a staged leak.

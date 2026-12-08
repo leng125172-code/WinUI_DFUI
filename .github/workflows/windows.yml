@@ -32,7 +32,10 @@ jobs:
         with:
           persist-credentials: false
       - name: Reject licensed communication implementation in public Git
-        run: python tools/Verify-CommunicationBoundary.py
+        run: |
+          python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p test_communication_boundary.py -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/Verify-CommunicationBoundary.py
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'

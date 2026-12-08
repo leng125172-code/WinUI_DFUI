@@ -10,7 +10,7 @@ def git(root, *args):
 
 root = Path(__file__).resolve().parents[1]
 config = root/'.private/workspace.json'
-settings = json.loads(config.read_text())
+settings = json.loads(config.read_text(encoding='utf-8-sig'))
 private = Path(settings['privateRepositoryPath']).resolve()
 if private == root.resolve() or private.is_relative_to(root.resolve()):
     raise ValueError('Private repository must be an independent checkout outside the public repository')
@@ -28,7 +28,7 @@ git(private, 'check-ignore', 'framework.local.json')
 git(root, 'check-ignore', '.private/workspace.json')
 if git(root, 'ls-files', '.private'):
     raise ValueError('Private workspace configuration is tracked publicly')
-reference = json.loads((private/'FRAMEWORK_REF.json').read_text())
+reference = json.loads((private/'FRAMEWORK_REF.json').read_text(encoding='utf-8-sig'))
 if reference['baselineCommit'] != settings['publicBaseline']:
     raise ValueError('Framework baseline differs between repositories')
 print(json.dumps({'Status': 'PASS_COMMUNICATION_WORKSPACE_ASSOCIATION',
