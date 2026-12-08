@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "通讯P0 SDK/分发核实继续。故障决策297项严格x64/原生ARM64 CI通过；显式Host重连/真实释放/世代与跨世代有界OperationId历史本地330/330，默认禁用。接着核对本批CI、完成完整模拟器及P1综合/真实包验收，再推进全协议、DFUI桥接和最终验收；未发布通讯NuGet。",
+  "nextStep": "通讯P0 SDK/分发核实继续。Host重连330项严格x64/原生ARM64 CI通过；独立点位模拟器新增40项，本地370/370。接着核对新CI、完成P1综合/真实包、可选设备策略和持续运行资源报告，再推进全协议、DFUI桥接和最终验收；未发布通讯NuGet。",
   "repositoryVisibility": "public"
 }

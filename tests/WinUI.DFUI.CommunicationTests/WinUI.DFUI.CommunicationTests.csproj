@@ -14,6 +14,7 @@
     <ProjectReference Include="../../src/WinUI.DFUI.Communication.Abstractions/WinUI.DFUI.Communication.Abstractions.csproj" />
     <ProjectReference Include="../../src/WinUI.DFUI.Communication.TestKit/WinUI.DFUI.Communication.TestKit.csproj" />
     <ProjectReference Include="../../src/WinUI.DFUI.Communication/WinUI.DFUI.Communication.csproj" />
+    <ProjectReference Include="../../src/WinUI.DFUI.Communication.Simulator/WinUI.DFUI.Communication.Simulator.csproj" />
     <PackageReference Include="MSTest.TestFramework" />
     <PackageReference Include="MSTest.TestAdapter" />
   </ItemGroup>
