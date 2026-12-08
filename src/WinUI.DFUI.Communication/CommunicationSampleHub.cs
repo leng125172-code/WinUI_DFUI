@@ -5,7 +5,7 @@ namespace WinUI.DFUI.Communication;
 
 public enum CommunicationSampleOverflow { LatestPerPoint, DropOldest }
 public enum CommunicationSampleStreamAdmission { Created, DuplicateDevice, CapacityFull, Closed }
-public enum CommunicationSampleSubscriptionAdmission { Created, CapacityFull, Closed }
+public enum CommunicationSampleSubscriptionAdmission { Created, CapacityFull, Closed, NotReady }
 public enum CommunicationSamplePublishAdmission { Accepted, WrongSession, UnknownPoint, Closed }
 public enum CommunicationSampleSessionChange { Replaced, AlreadyCurrent, Rejected, Closed }
 public sealed record CommunicationSampleStreamRegistration(CommunicationSampleStreamAdmission Admission, CommunicationSampleStream? Stream);

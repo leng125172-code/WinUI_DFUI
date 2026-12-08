@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "通讯P0目录/SDK/分发核实继续。154项批次原生ARM64夹具竞态已修正待远端复验；新增显式有界读数批次/订阅与Host总额度、会话序列栅栏，累计本地178/178，严格x64/ARM64交叉构建零警告错误。订阅尚未接入owner/真实采集，默认不连接/禁写；接着完成读写统一调度、真实读停止、重连与完整模拟器，未发布通讯NuGet。",
+  "nextStep": "通讯P0目录/SDK/分发核实继续。178项严格x64/原生ARM64 CI通过；独立owner轮询/读写串行与真实读停止本地205/205，默认不连接/禁写。接着完成Host采集配置、scope/根释放验证、重连与完整模拟器、全协议和最终验收；未发布通讯NuGet。",
   "repositoryVisibility": "public"
 }

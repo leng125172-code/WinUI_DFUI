@@ -52,6 +52,7 @@ public sealed class CommunicationCommandQueue : IAsyncDisposable
     private readonly CommunicationCommandQueueOptions _options;
     private readonly CommunicationIoKind _kind;
     private readonly CommunicationCommandCapacity? _capacity;
+    private readonly SemaphoreSlim? _serial;
     private readonly Queue<Entry> _pending = [];
     private readonly HashSet<Guid> _remembered = [];
     // Only wake notifications may coalesce; actual commands live in the bounded queue above.
@@ -69,11 +70,17 @@ public sealed class CommunicationCommandQueue : IAsyncDisposable
 
     public CommunicationCommandQueue(CommunicationSessionId session, ICommunicationWriteExecutor executor,
         CommunicationIoBudget budget, CommunicationCommandQueueOptions? options, CommunicationIoKind kind, CommunicationCommandCapacity? capacity)
+        : this(session, executor, budget, options, kind, capacity, null) { }
+
+    internal CommunicationCommandQueue(CommunicationSessionId session, ICommunicationWriteExecutor executor,
+        CommunicationIoBudget budget, CommunicationCommandQueueOptions? options, CommunicationIoKind kind,
+        CommunicationCommandCapacity? capacity, SemaphoreSlim? serial)
     {
         ArgumentNullException.ThrowIfNull(session); ArgumentNullException.ThrowIfNull(executor); ArgumentNullException.ThrowIfNull(budget);
         if (!Enum.IsDefined(kind)) throw new ArgumentOutOfRangeException(nameof(kind));
         _session = session; _executor = executor; _budget = budget; _options = options ?? new(); _kind = kind;
         _capacity = capacity;
+        _serial = serial;
     }
 
     public Task Completion { get { lock (_gate) return _worker ?? _completion.Task; } }
@@ -183,10 +190,13 @@ public sealed class CommunicationCommandQueue : IAsyncDisposable
     {
         var failure = CommunicationCommandFailure.None;
         CommunicationIoLease? lease = null;
+        var ownsSerial = false;
         try
         {
             if (entry.Reason == CommunicationWriteFailure.None)
             {
+                if (_serial is not null)
+                { await _serial.WaitAsync(entry.Token).ConfigureAwait(false); ownsSerial = true; }
                 var admission = await _budget.AcquireAsync(_kind, entry.Token).ConfigureAwait(false);
                 lease = admission.Lease;
                 if (admission.Admission != CommunicationIoAdmission.Granted)
@@ -213,7 +223,7 @@ public sealed class CommunicationCommandQueue : IAsyncDisposable
             if (remaining) SettleRemaining(entry.Ticket.Attempt, entry.Reason == CommunicationWriteFailure.None ? CommunicationWriteFailure.TransportFailure : entry.Reason);
             return entry.Ticket.Result(failure);
         }
-        finally { lease?.Dispose(); }
+        finally { lease?.Dispose(); if (ownsSerial) _serial!.Release(); }
     }
 
     private static void SettleRemaining(CommunicationWriteAttempt attempt, CommunicationWriteFailure reason)

@@ -2,7 +2,7 @@
 
 net10.0、无 WinForms/WinUI/Core/Controls/厂商 SDK 依赖。依赖独立 Abstractions 与标准 Microsoft.Extensions.Hosting，目前不可打包、API未冻结。
 
-Host部分实现标准 DI/Options 注册、启动校验、不可变配置目录及真实会话监管。`EnableConnections` 默认false，不创建工厂/会话/启动工作任务。显式启用时，`Host.StartAsync`只安排后台启动；应用通过`CommunicationSupervisor.Ready`观察设备就绪，不以Host已启动代替握手成功。所有配置设备暂按必需设备处理，任一启动或运行故障触发同批回滚。当前没有可选设备策略、采集或自动重连。
+Host部分实现标准 DI/Options 注册、启动校验、不可变配置目录及真实会话监管。`EnableConnections` 默认false，不创建工厂/会话/启动工作任务。显式启用时，`Host.StartAsync`只安排后台启动；应用通过`CommunicationSupervisor.Ready`观察设备就绪，不以Host已启动代替握手成功。所有配置设备暂按必需设备处理，任一启动或运行故障触发同批回滚。当前没有可选设备策略、Host采集配置或自动重连；独立owner可显式启用下述轮询。
 
 ```csharp
 using Microsoft.Extensions.DependencyInjection;
@@ -62,8 +62,10 @@ Options.CommandCapacity新增Host级命令总条数/逻辑字节预算，默认1
 
 Owner Stop先在入口拒绝新命令，取消并等待实际executor和SDK取消回调，随后才执行session.Stop/Stopped/Dispose；scope和租约最后释放。独立控制任务在队列收尾阻塞时仍能于宽限后Abort；Abort返回不代表原调用完成。根Host异步Dispose遵循同一收尾。直接使用独立队列的调用方仍自行保留executor/scope与共享预算，不属于Host自动托管对象。
 
-新增`CommunicationSampleBatch`和显式`CommunicationSampleHub`有界订阅原语，详见[读数订阅边界](../../docs/communication/SAMPLE_SUBSCRIPTIONS.md)。按固定点位与精确会话/序列过滤，订阅各自合并最新值或保留最近序列，条数/逻辑字节与Hub预留均有限；DisposeAsync等实际读者退出才归还订阅额度。Options.SampleHub配置首个固定快照，根异步Dispose关闭Hub。当前未接入owner/实际采集，Host.Stop尚不代表手工发布源已停止，不能据此声明读IO或协议驱动已通过。
+新增`CommunicationSampleBatch`和显式`CommunicationSampleHub`有界订阅原语，详见[读数订阅边界](../../docs/communication/SAMPLE_SUBSCRIPTIONS.md)。按固定点位与精确会话/序列过滤，订阅各自合并最新值或保留最近序列，条数/逻辑字节与Hub预留均有限；DisposeAsync等实际读者退出才归还订阅额度。Options.SampleHub配置首个固定快照，根异步Dispose关闭Hub。现可由独立owner通过显式CommunicationPollingExecution创建并拥有stream；Host配置/监管尚未启动采集，Host.Stop不承诺停止任意手工源或外部owner，不据此声明协议驱动已通过。
 
-后续仍需采集/写入统一入口与真实读停止、可选设备策略、重连退避、授权审计/读回、完整模拟器和真实包消费。模拟合同测试不计现场验收；手动时钟不作实时压力/长稳证据。
+独立owner轮询现已接入同会话读写串行、共享IO预算及真实读/取消回调停止，详见[单设备轮询](../../docs/communication/OWNED_POLLING.md)。沿用默认不采集/不连接，显式配置才启用；本批205项均为内存合同测试。
+
+后续仍需Host采集配置/根释放接线、可选设备策略、重连退避、授权审计/读回、完整模拟器和真实包消费。模拟合同测试不计现场验收；手动时钟不作实时压力/长稳证据。
 
 详见 [设备通讯设计](../../docs/architecture/device-communication.md)。
