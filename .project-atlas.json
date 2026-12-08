@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "通讯P0继续：私有索引614输入/597公开类/202候选能力项，SDK-RID证据已列明，角色/配置仍待逐项核实。独立BCL读数合同首片12/12、0警告错误，未打包；提交Windows x64/原生ARM64 CI，随后继续Host/模拟器及全协议适配。",
+  "nextStep": "通讯P0继续：614输入/597公开类保全，211候选能力，24项静态分类依据、1项传输歧义；目录9项与隔离门禁4项测试通过。首片BCL读数合同12项；严格Windows x64/原生ARM64 CI运行47966460052。继续完整目录核实、Host/模拟器和全协议适配，未发布通讯包。",
   "repositoryVisibility": "public"
 }
