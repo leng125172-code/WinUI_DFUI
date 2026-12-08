@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "依据真实net10核心诊断处理平台辅助与弃用API，继续OpenSSL SDK警告/完整ABI、许可兼容和依赖闭包核实；复核仍运行的86b63f0八小时诊断，再推进完整内核、全协议与DFUI桥接。",
+  "nextStep": "优先用真实netstandard2.1条件行为评估完整内核重建，处理原生上下文/BIO所有权及失败回滚、完整ABI/SDK警告/分发与授权兼容；复核仍运行的86b63f0八小时诊断，后续完成全协议和DFUI桥接。",
   "repositoryVisibility": "public"
 }
