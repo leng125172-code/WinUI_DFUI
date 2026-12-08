@@ -11,7 +11,8 @@ public sealed class CommunicationSupervisorException(CommunicationSupervisorFail
     : Exception($"Communication supervisor failed ({failure}).")
 { public CommunicationSupervisorFailure Failure { get; } = failure; }
 public sealed record CommunicationManagedSessionSnapshot(string DeviceId, CommunicationSessionId Session,
-    bool HasScope, bool HasLease, bool ScopeDisposalAttempted, CommunicationSessionSnapshot? Owner);
+    bool HasScope, bool HasLease, bool ScopeDisposalAttempted, CommunicationSessionSnapshot? Owner)
+{ public CommunicationCommandQueueSnapshot? Commands { get; init; } }
 public sealed record CommunicationSupervisorSnapshot(CommunicationSupervisorState State, int ActiveStarts,
     int PeakConcurrentStarts, IReadOnlyList<CommunicationManagedSessionSnapshot> Devices,
     IReadOnlyList<CommunicationSupervisorFailure> Failures);
@@ -31,6 +32,8 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
     private readonly ILoggerFactory _loggers;
     private readonly IReadOnlyDictionary<string, CommunicationSessionRegistration> _registrations;
     private readonly Entry[] _entries;
+    private readonly IReadOnlyDictionary<string, Entry> _devices;
+    private readonly CommunicationIoBudget _ioBudget;
     private readonly CancellationTokenSource _lifetime = new();
     private readonly TaskCompletionSource _stop = Signal();
     private readonly TaskCompletionSource _ready = Signal();
@@ -47,11 +50,12 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
 
     internal CommunicationSupervisor(CommunicationConfiguration configuration, IServiceScopeFactory scopeFactory,
         CommunicationResourceLeases leases, TimeProvider clock, ILoggerFactory loggers,
-        IEnumerable<CommunicationSessionRegistration> registrations)
+        IEnumerable<CommunicationSessionRegistration> registrations, CommunicationIoBudget ioBudget)
     {
         _configuration = configuration; _scopeFactory = scopeFactory; _leases = leases; _clock = clock; _loggers = loggers;
         _registrations = registrations.ToDictionary(r => r.Capability.Id, StringComparer.Ordinal);
         _entries = configuration.Devices.Values.Select(d => new Entry(d, new(d.DeviceId, 1, Guid.NewGuid()))).ToArray();
+        _devices = _entries.ToDictionary(e => e.Definition.DeviceId, StringComparer.Ordinal); _ioBudget = ioBudget;
         _cancel = new(CancelAsync, LazyThreadSafetyMode.ExecutionAndPublication);
         _dispose = new(DisposeCoreAsync, LazyThreadSafetyMode.ExecutionAndPublication);
         Observe(_ready.Task); Observe(_completion.Task); Observe(_released.Task);
@@ -60,6 +64,20 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
     public Task Ready => _ready.Task;
     public Task Completion { get { lock (_gate) return _worker ?? _completion.Task; } }
     public Task ResourcesReleased => _released.Task;
+
+    public CommunicationCommandSubmission TryEnqueue(CommunicationWriteRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        lock (_gate)
+        {
+            if (_stop.Task.IsCompleted) return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.Stopping);
+            if (!_configuration.EnableWrites) return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.WritesDisabled);
+            if (!_devices.TryGetValue(request.Session.DeviceId, out var entry) || entry.Identity != request.Session)
+                return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.WrongSession);
+            if (!_ready.Task.IsCompletedSuccessfully) return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.NotReady);
+            return entry.Owner?.TryEnqueue(request, cancellationToken) ?? CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.NotReady);
+        }
+    }
 
     public CommunicationSupervisorSnapshot GetSnapshot()
     {
@@ -70,7 +88,8 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
         {
             CommunicationSessionOwner? owner; bool scope, lease, attempted;
             lock (_gate) { owner = e.Owner; scope = e.Scope.HasValue; lease = e.Leases.Count != 0; attempted = e.ScopeDisposalAttempted; }
-            return new CommunicationManagedSessionSnapshot(e.Definition.DeviceId, e.Identity, scope, lease, attempted, owner?.GetSnapshot());
+            return new CommunicationManagedSessionSnapshot(e.Definition.DeviceId, e.Identity, scope, lease, attempted, owner?.GetSnapshot())
+            { Commands = owner?.GetCommandSnapshot() };
         }).ToArray();
         return new(state, active, peak, Array.AsReadOnly(devices), Array.AsReadOnly(failures));
     }
@@ -187,7 +206,9 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
                 catch { Fail(CommunicationSupervisorFailure.FactoryResolutionFailed); RequestStop(); await ReleaseScopeAsync(entry).ConfigureAwait(false); return; }
                 if (_stop.Task.IsCompleted) { await ReleaseScopeAsync(entry).ConfigureAwait(false); return; }
                 var owner = new CommunicationSessionOwner(factory, entry.Definition, entry.Identity,
-                    _configuration.SessionOptions, _clock, _loggers.CreateLogger<CommunicationSessionOwner>());
+                    _configuration.SessionOptions, _clock, _loggers.CreateLogger<CommunicationSessionOwner>(),
+                    _configuration.EnableWrites ? new CommunicationCommandExecution(_ioBudget, _configuration.CommandQueue,
+                        _registrations[entry.Definition.CapabilityId].CommandIoKind) : null);
                 try { await owner.StartAsync(_lifetime.Token).ConfigureAwait(false); }
                 catch (OperationCanceledException) when (_stop.Task.IsCompleted) { _ = owner.StopAsync(); }
                 lock (_gate) entry.Owner = owner;
@@ -211,8 +232,13 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
 
     private async Task ObserveOwnerAsync(Entry entry, CommunicationSessionOwner owner)
     {
+        // Propagate a required-device failure even if that device's actual shutdown is blocked.
+        // Completion/ResourcesReleased still independently gate scope and lease release below.
+        await Task.WhenAny(owner.Completion, owner.FailureObserved).ConfigureAwait(false);
+        var reported = owner.FailureObserved.IsCompletedSuccessfully;
+        if (reported) { Fail(CommunicationSupervisorFailure.SessionFailed); RequestStop(); }
         try { await owner.Completion.ConfigureAwait(false); }
-        catch { Fail(CommunicationSupervisorFailure.SessionFailed); RequestStop(); }
+        catch { if (!reported) { Fail(CommunicationSupervisorFailure.SessionFailed); RequestStop(); } }
         if (!owner.ResourcesReleased.IsCompletedSuccessfully) return; // Keep scope + lease in quarantine.
         try { await owner.DisposeAsync().ConfigureAwait(false); }
         catch (CommunicationSessionLifecycleException) { /* Lifecycle error already retained; physical release is independently confirmed. */ }

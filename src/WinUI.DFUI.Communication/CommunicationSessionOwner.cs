@@ -8,7 +8,7 @@ public enum CommunicationSessionState { Created, Creating, Opening, Online, Stop
 public enum CommunicationSessionFailure
 {
     FactoryFailed, FactoryTimedOut, OpenFailed, OpenTimedOut, StopFailed, StoppedSignalFailed,
-    AbortFailed, DisposeFailed, CancellationCallbackFailed, ControlFailed, TransportStoppedUnexpectedly
+    AbortFailed, DisposeFailed, CancellationCallbackFailed, ControlFailed, TransportStoppedUnexpectedly, CommandDrainFailed
 }
 
 public sealed class CommunicationSessionOwnerOptions
@@ -46,7 +46,8 @@ public sealed record CommunicationSessionSnapshot(CommunicationSessionId Session
 /// Single-use, explicit per-device lifetime owner. Not a Host supervisor, endpoint lease registry,
 /// polling loop or global concurrency limiter. The caller retains factory dependencies until
 /// Completion settles AND ResourcesReleased succeeds. Two fixed background tasks per started
-/// owner keep driver lifecycle and interrupt control off the caller thread; no per-command tasks.
+/// owner keep driver lifecycle and interrupt control off the caller thread. Explicit write opt-in
+/// adds one fixed command worker, drained before session Stop/Dispose; no per-command tasks.
 /// </summary>
 public sealed class CommunicationSessionOwner : IAsyncDisposable
 {
@@ -56,10 +57,13 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
     private readonly CommunicationSessionOwnerOptions _options;
     private readonly TimeProvider _clock;
     private readonly ILogger<CommunicationSessionOwner> _logger;
+    private readonly CommunicationCommandExecution? _commandExecution;
+    private CommunicationCommandQueue? _commands;
     private readonly CancellationTokenSource _lifetime = new();
     private readonly TaskCompletionSource _ready = NewSignal();
     private readonly TaskCompletionSource _completion = NewSignal();
     private readonly TaskCompletionSource _released = NewSignal();
+    private readonly TaskCompletionSource<CommunicationSessionFailure> _failureObserved = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource _stop = NewSignal();
     private readonly TaskCompletionSource _creationStarted = NewSignal();
     private readonly TaskCompletionSource _openStarted = NewSignal();
@@ -83,6 +87,11 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
     public CommunicationSessionOwner(ICommunicationSessionFactory factory, CommunicationDeviceDefinition definition,
         CommunicationSessionId session, CommunicationSessionOwnerOptions? options = null,
         TimeProvider? timeProvider = null, ILogger<CommunicationSessionOwner>? logger = null)
+        : this(factory, definition, session, options, timeProvider, logger, null) { }
+
+    public CommunicationSessionOwner(ICommunicationSessionFactory factory, CommunicationDeviceDefinition definition,
+        CommunicationSessionId session, CommunicationSessionOwnerOptions? options,
+        TimeProvider? timeProvider, ILogger<CommunicationSessionOwner>? logger, CommunicationCommandExecution? commandExecution)
     {
         ArgumentNullException.ThrowIfNull(factory);
         ArgumentNullException.ThrowIfNull(definition);
@@ -91,6 +100,7 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
         _factory = factory; _definition = definition; Session = session;
         _options = options ?? new(); _clock = timeProvider ?? TimeProvider.System;
         _logger = logger ?? NullLogger<CommunicationSessionOwner>.Instance;
+        _commandExecution = commandExecution;
         _cancel = new(CancelLifetimeAsync, LazyThreadSafetyMode.ExecutionAndPublication);
         _dispose = new(DisposeCoreAsync, LazyThreadSafetyMode.ExecutionAndPublication);
         ObserveFault(_ready.Task); ObserveFault(_completion.Task); ObserveFault(_released.Task);
@@ -102,6 +112,28 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
     public Task Completion { get { lock (_gate) return _worker ?? _completion.Task; } }
     /// <summary>Successful only when owned IO is ended and session disposal succeeded.</summary>
     public Task ResourcesReleased => _released.Task;
+    /// <summary>First observed lifecycle failure; completion of this signal is NOT physical release.</summary>
+    public Task<CommunicationSessionFailure> FailureObserved => _failureObserved.Task;
+
+    public CommunicationCommandQueueSnapshot? GetCommandSnapshot()
+    {
+        CommunicationCommandQueue? commands;
+        lock (_gate) commands = _commands;
+        return commands?.GetSnapshot();
+    }
+
+    public CommunicationCommandSubmission TryEnqueue(CommunicationWriteRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        lock (_gate)
+        {
+            if (request.Session != Session) return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.WrongSession);
+            if (_stop.Task.IsCompleted) return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.Stopping);
+            if (_commandExecution is null) return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.WritesDisabled);
+            if (!_ready.Task.IsCompletedSuccessfully) return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.NotReady);
+            return _commands?.TryEnqueue(request, cancellationToken) ?? CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.NotSupported);
+        }
+    }
 
     public CommunicationSessionSnapshot GetSnapshot()
     {
@@ -137,15 +169,18 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
 
     private void RequestStop(bool onlyWhileStarting = false)
     {
-        bool notStarted;
+        bool notStarted; CommunicationCommandQueue? commands;
         lock (_gate)
         {
             if (onlyWhileStarting && _ready.Task.IsCompletedSuccessfully) return;
             _stop.TrySetResult();
             _ready.TrySetCanceled();
             notStarted = !_started;
+            commands = _commands;
             if (!_completion.Task.IsCompleted) _state = CommunicationSessionState.Stopping;
         }
+        // Admission is already closed at the owner gate; queue cancellation does no SDK work inline.
+        if (commands is not null) _ = commands.StopAsync();
         // CancelAsync never runs arbitrary SDK cancellation callbacks inline on the UI caller.
         // Lazy retains the task; RunAsync observes it before disposal.
         _ = _cancel.Value;
@@ -178,7 +213,7 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
     private async Task RunAsync()
     {
         ICommunicationSessionLifetime? session = null;
-        bool safeToDispose = false, disposalSucceeded = false;
+        bool safeToDispose = false, disposalSucceeded = false, commandsDrained = true, commandDrainAttempted = false;
         try
         {
             if (!_stop.Task.IsCompleted)
@@ -215,7 +250,15 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
                     lock (_gate)
                     {
                         if (!_stop.Task.IsCompleted)
-                        { _state = CommunicationSessionState.Online; _ready.TrySetResult(); }
+                        {
+                            if (_commandExecution is { } execution && session is ICommunicationWriteExecutor writer)
+                            {
+                                _commands = new(Session, writer, execution.Budget, execution.QueueOptions, execution.Kind);
+                                commandsDrained = false;
+                                _commands.Start();
+                            }
+                            _state = CommunicationSessionState.Online; _ready.TrySetResult();
+                        }
                     }
                     if (_ready.Task.IsCompletedSuccessfully) _startupCancellation.Dispose();
                 }
@@ -239,7 +282,12 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
                 { RecordFailure(CommunicationSessionFailure.TransportStoppedUnexpectedly); RequestStop(); }
             }
             await _stop.Task.ConfigureAwait(false);
-            if (session is not null)
+            if (_commands is { } commands)
+            {
+                commandDrainAttempted = true;
+                commandsDrained = await DrainCommandsAsync(commands).ConfigureAwait(false);
+            }
+            if (session is not null && commandsDrained)
             {
                 EnterCall(CommunicationSessionState.Stopping);
                 try
@@ -260,10 +308,15 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
                 finally { LeaveCall(); }
             }
         }
+        catch { RecordFailure(CommunicationSessionFailure.ControlFailed); RequestStop(); }
         finally
         {
             _attached.TrySetResult(session);
             _openFinished.TrySetResult();
+            RequestStop();
+            // An unexpected lifecycle exception must also close/drain an already-published queue.
+            if (_commands is { } commands && !commandDrainAttempted)
+                commandsDrained = await DrainCommandsAsync(commands).ConfigureAwait(false);
             await _cancel.Value.ConfigureAwait(false);
             _shutdownChecksFinished.TrySetResult();
             if (_control is not null) await _control.ConfigureAwait(false);
@@ -289,10 +342,19 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
             }
             if (session is null || disposalSucceeded) _released.TrySetResult();
             else _released.TrySetException(new CommunicationSessionLifecycleException(
-                safeToDispose ? CommunicationSessionFailure.DisposeFailed : CommunicationSessionFailure.StoppedSignalFailed));
+                    !commandsDrained ? CommunicationSessionFailure.CommandDrainFailed :
+                    safeToDispose ? CommunicationSessionFailure.DisposeFailed : CommunicationSessionFailure.StoppedSignalFailed));
             if (failure is { } reason) _completion.TrySetException(new CommunicationSessionLifecycleException(reason));
             else _completion.TrySetResult();
         }
+    }
+
+    private async Task<bool> DrainCommandsAsync(CommunicationCommandQueue commands)
+    {
+        EnterCall(CommunicationSessionState.Stopping);
+        try { await commands.StopAsync().ConfigureAwait(false); return true; }
+        catch { RecordFailure(CommunicationSessionFailure.CommandDrainFailed); return false; }
+        finally { LeaveCall(); }
     }
 
     private async Task ControlAsync()
@@ -368,7 +430,7 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
 
     private void RecordFailure(CommunicationSessionFailure failure)
     {
-        lock (_gate) _failures.Add(failure);
+        lock (_gate) { _failures.Add(failure); _failureObserved.TrySetResult(failure); }
         LogFailure(failure);
     }
 
@@ -381,6 +443,7 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
             else
             { if (_openTimedOut) return; _openTimedOut = true; }
             _failures.Add(failure);
+            _failureObserved.TrySetResult(failure);
             _ready.TrySetException(new CommunicationSessionLifecycleException(failure));
             _stop.TrySetResult();
             _state = CommunicationSessionState.Stopping;

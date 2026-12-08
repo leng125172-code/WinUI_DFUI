@@ -3,7 +3,7 @@ using WinUI.DFUI.Communication.Abstractions;
 
 namespace WinUI.DFUI.Communication;
 
-public enum CommunicationCommandAdmission { Accepted, QueueFull, Stopping, WrongSession, DuplicateOperation, DeduplicationCapacityReached, Cancelled }
+public enum CommunicationCommandAdmission { Accepted, QueueFull, Stopping, WrongSession, DuplicateOperation, DeduplicationCapacityReached, Cancelled, WritesDisabled, NotReady, NotSupported }
 public enum CommunicationCommandFailure { None, AdmissionRejected, Cancelled, Stopping, ExecutorFailed, IncompleteEvidence, BudgetUnavailable, CancellationCallbackFailed }
 public sealed record CommunicationCommandResult(Guid OperationId, CommunicationSessionId Session,
     CommunicationCommandFailure Failure, IReadOnlyDictionary<string, CommunicationPointWriteProgress> Progress);
@@ -40,7 +40,8 @@ public sealed class CommunicationCommandTicket
 /// <summary>
 /// Explicit single-session scheduling primitive. Construction is cold; Start creates one fixed
 /// background worker. The caller retains executor/scope/transport until Completion after Stop.
-/// Not yet attached to Host session ownership, authorization, audit, readback or reconnect.
+/// SessionOwner can own this queue. Standalone callers retain executor lifetime themselves.
+/// Authorization, audit, readback and reconnect are separate integration work.
 /// </summary>
 public sealed class CommunicationCommandQueue : IAsyncDisposable
 {
@@ -104,6 +105,14 @@ public sealed class CommunicationCommandQueue : IAsyncDisposable
             }
             _rejected++;
         }
+        return Reject(ticket, admission);
+    }
+
+    internal static CommunicationCommandSubmission Reject(CommunicationWriteRequest request, CommunicationCommandAdmission admission)
+        => Reject(new CommunicationCommandTicket(request), admission);
+
+    private static CommunicationCommandSubmission Reject(CommunicationCommandTicket ticket, CommunicationCommandAdmission admission)
+    {
         var reason = admission switch
         {
             CommunicationCommandAdmission.Stopping => CommunicationWriteFailure.Stopping,
@@ -111,6 +120,9 @@ public sealed class CommunicationCommandQueue : IAsyncDisposable
             CommunicationCommandAdmission.Cancelled => CommunicationWriteFailure.Cancelled,
             CommunicationCommandAdmission.DuplicateOperation => CommunicationWriteFailure.DuplicateOperation,
             CommunicationCommandAdmission.DeduplicationCapacityReached => CommunicationWriteFailure.DeduplicationCapacityReached,
+            CommunicationCommandAdmission.WritesDisabled => CommunicationWriteFailure.PermissionDenied,
+            CommunicationCommandAdmission.NotReady => CommunicationWriteFailure.NotReady,
+            CommunicationCommandAdmission.NotSupported => CommunicationWriteFailure.UnsupportedOperation,
             _ => CommunicationWriteFailure.QueueFull
         };
         ticket.Attempt.RejectUnsent(reason); ticket.Complete(ticket.Result(CommunicationCommandFailure.AdmissionRejected));

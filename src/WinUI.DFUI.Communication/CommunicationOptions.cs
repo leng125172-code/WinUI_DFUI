@@ -16,6 +16,8 @@ public sealed class CommunicationOptions
     private int _maximumConcurrentStarts = 4;
     private CommunicationSessionOwnerOptions _sessionOptions = new();
     private CommunicationIoBudgetOptions _ioBudget = new();
+    private CommunicationCommandQueueOptions _commandQueue = new();
+    private bool _enableWrites;
     private CommunicationConfiguration? _snapshot;
 
     public int MaximumDevices
@@ -38,6 +40,17 @@ public sealed class CommunicationOptions
     {
         get { lock (_gate) return _ioBudget; }
         set { ArgumentNullException.ThrowIfNull(value); lock (_gate) { RequireMutable(); _ioBudget = value; } }
+    }
+    public CommunicationCommandQueueOptions CommandQueue
+    {
+        get { lock (_gate) return _commandQueue; }
+        set { ArgumentNullException.ThrowIfNull(value); lock (_gate) { RequireMutable(); _commandQueue = value; } }
+    }
+    /// <summary>Default false. Scheduling opt-in only; does not grant field/actor authorization.</summary>
+    public bool EnableWrites
+    {
+        get { lock (_gate) return _enableWrites; }
+        set { lock (_gate) { RequireMutable(); _enableWrites = value; } }
     }
     /// <summary>Explicit activation; disabled by default.</summary>
     public bool EnableConnections
@@ -71,6 +84,7 @@ public sealed class CommunicationOptions
         {
             if (_snapshot is not null) return ValidateOptionsResult.Success;
             var errors = new List<string>();
+            if (_enableWrites && !_enableConnections) errors.Add("EnableWrites requires EnableConnections.");
             if (_maximumDevices is < 1 or > 4096) errors.Add("MaximumDevices must be in [1,4096].");
             if (_devices.Count > _maximumDevices) errors.Add("Device configuration exceeds MaximumDevices.");
             if (_maximumConcurrentStarts is < 1 or > 64) errors.Add("MaximumConcurrentStarts must be in [1,64].");
@@ -91,7 +105,7 @@ public sealed class CommunicationOptions
                         if (!resources.Add(resource)) errors.Add($"Device '{device.DeviceId}' conflicts with another device resource.");
             }
             if (errors.Count != 0) return ValidateOptionsResult.Fail(errors);
-            _snapshot = new CommunicationConfiguration(_devices, capabilities.Values, _enableConnections, _maximumConcurrentStarts, _sessionOptions, _ioBudget);
+            _snapshot = new CommunicationConfiguration(_devices, capabilities.Values, _enableConnections, _maximumConcurrentStarts, _sessionOptions, _ioBudget, _enableWrites, _commandQueue);
             return ValidateOptionsResult.Success;
         }
     }

@@ -1,14 +1,24 @@
 # 有界命令与 IO 预算原语（未冻结发布）
 
-本批是自主编写、无UI/厂商依赖的P1调度原语，不是HSL驱动或已完成的通讯Host。默认注册不连接、不发送。`CommunicationIoBudget`由`AddDfuiCommunication`按Host注册一份，通过不可变`CommunicationOptions.IoBudget`配置；它只管理主动参与的调用，**不自动拦截已有驱动IO**。`CommunicationCommandQueue`尚未接入`CommunicationSessionOwner`/监管器；不能在此阶段声明Host Stop已覆盖通讯写入。
+本批是自主编写、无UI/厂商依赖的P1调度实现，不是HSL驱动或已完成的通讯Host。默认注册不连接、不发送。`CommunicationIoBudget`由`AddDfuiCommunication`按Host注册一份，通过不可变`CommunicationOptions.IoBudget`配置；它只管理主动参与的调用，**不自动拦截已有驱动IO**。命令队列现已接入CommunicationSessionOwner/监管器，Host托管写命令有实际收尾测试；完整采集/订阅/重连仍未完成。
 
 ## 容量与执行
 
 - IO预算默认最多8个在途，其中同步回退最多2个，等待申请最多256个；硬上限分别256、总并发值、4096，等待可设0。总预算和同步子预算同时检查，不能把两者相加当总量。等待满/已停止明确返回不同Admission，不默默排无限等待。
 - 每队列对应一个明确的设备/世代/连接ID，构造冷、Start后一个固定后台任务，串行FIFO执行。同步回退的阻塞发生在此工作任务，必须按真实能力选择`SynchronousFallback`，不能把同步SDK标为异步规避子预算；没有每命令Task.Run。
-- 默认每队列最多64项、4MiB逻辑变长负载，两个预算都包括排队和在途命令。硬上限4096项、256MiB。字节数按既有`PayloadSizeBytes`口径，不是CLR堆或协议帧大小；Host全部队列合计字节预算仍待接线阶段补充。
+- 默认每队列最多64项、4MiB逻辑变长负载，两个预算都包括排队和在途命令。硬上限4096项、256MiB。字节数按既有`PayloadSizeBytes`口径，不是CLR堆或协议帧大小；Host全部队列合计字节预算仍待补充。
 - `TryEnqueue`显式返回Accepted/QueueFull/Stopping/WrongSession/Cancelled等结果。Accepted只代表本地收下；executor必须在每个外部效果之前调用`TryBeginSend`，失败不得发送。队列只合并唤醒信号，实际命令不使用DropOldest/DropWrite。
-- executor由调用方提供且归属同一会话。队列、executor、scope/transport必须保留到队列实际Completion；之后才可交给生命周期所有者断开/释放。这项所有权顺序尚待Host集成测试，不能只创建两个独立对象就声称安全接线。
+- 独立队列的executor由调用方提供且归属同一会话，调用方保留所有依赖到实际Completion。Host托管路径只使用同一lifetime实例上的可选executor，由owner保持唯一队列并在session.Stop之前等待真实队列收尾；scope/租约继续在session实际释放之后清理。
+
+## Host 接线与默认禁写
+
+EnableWrites默认false，true必须同时EnableConnections=true，否则在工厂构造前拒绝配置。全部必需设备Ready前，Supervisor.TryEnqueue返回NotReady；停止后为Stopping；旧世代/连接ID或未配置设备为WrongSession。未启用写入为WritesDisabled（PermissionDenied），只读/消息/服务器lifetime未实现可选写接口则NotSupported。开关不代表设备、点位、Actor权限或现场写入授权已经通过，完整授权/审计桥仍待P4实现。
+
+owner在Open实际返回后、发布Ready之前创建并启动唯一命令队列，借用Host同一IO预算，使用Options.CommandQueue。工厂注册可声明commandIoKind，旧注册重载保守选择SynchronousFallback；不能把同步SDK冒充异步。启动Open/Stop/Abort有各自生命周期控制，目前共享预算覆盖托管命令，不等于所有采集/握手IO统一限流。
+
+owner的请求停止标记与命令入口共用状态锁，随后关闭队列。等待原executor、SDK取消回调和所有排队项结算后，才调用session.Stop/Stopped/Dispose。独立控制任务在队列或回调阻塞时仍会于宽限后请求Abort，不把Abort返回当停止成功。会话未知释放/队列异常不能释放scope或租约；根Host异步Dispose先等待监管器，再停止其借用的预算。
+
+FailureObserved是首次生命周期故障通知，监管器据此及时停止同批设备，即使报错设备仍卡在写入收尾；Completion/ResourcesReleased仍只按实际收尾结算。普通命令结果失败单独保留在Ticket，不自动重放或伪造读回；设备生命周期错误与命令业务结果不能混淆。
 
 ## 写入证据与不重放
 
@@ -32,4 +42,6 @@ Stop永久关闭队列 admission，拒绝剩余未发送项，取消在途项并
 
 首轮集成测试的额外预算申请曾挡住被测命令，手动结束该测试进程并改为被动观察Waiting状态后全量通过；这是测试等待错误，没有绕过生产容量限制。手动关卡不作为压力/长稳时长。
 
-后续：队列与会话所有者真实接线、采集/写入统一入口及Host总容量、授权/审计/权威读回、超时、重连/旧世代、订阅/慢消费者、完整模拟器和真实通讯包消费。原框架包消费和旧批次CI不替代本批/通讯NuGet验收。
+接线批次累计140/140，新增20项验证默认禁写/只读角色、全部设备就绪、旧连接拒绝、实际写入/SDK回调先于Stop/Dispose收尾、宽限Abort不虚报完成、故障设备在途时及时停止同批、共享总/同步预算、根Host异步Dispose与停止提交竞争。全部使用受控内存夹具，未连接端口/厂商SDK/真实设备。
+
+后续：采集/写入统一入口及Host总容量、授权/审计/权威读回、超时、重连/旧世代、订阅/慢消费者、完整模拟器和真实通讯包消费。原框架包消费和旧批次CI不替代本批/通讯NuGet验收。

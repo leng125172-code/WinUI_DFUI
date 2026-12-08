@@ -8,7 +8,7 @@ public enum CommunicationWriteStage { PendingSend, RejectedBeforeSend, Sent, Ack
 public enum CommunicationWriteFailure
 {
     None, Cancelled, TimedOut, QueueFull, Stopping, RevisionConflict, PermissionDenied, TransportFailure,
-    WrongSession, DuplicateOperation, DeduplicationCapacityReached
+    WrongSession, DuplicateOperation, DeduplicationCapacityReached, NotReady, UnsupportedOperation
 }
 
 public sealed record CommunicationPointWriteProgress(CommunicationWriteStage Stage, CommunicationWriteFailure Failure);

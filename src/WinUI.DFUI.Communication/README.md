@@ -28,7 +28,7 @@ await host.StopAsync();
 - 启动工作任务固定为`min(MaximumConcurrentStarts,设备数)`，默认并发4，上限64。Ready超时不释放仍在执行原Open的启动名额；先确认原调用真实结束。该预算仅约束启动，不能冒充读写/串口同步执行的全局预算。
 - 每设备独立AsyncServiceScope解析工厂，保留scope、owner和全部租约；只有owner实际Completion结算且ResourcesReleased成功，才Dispose scope并归还租约。scope部分Dispose失败只尝试一次、保留租约并明确失败；未知会话释放状态保留scope/owner，不启动替代连接。
 - Stop令牌仅取消调用者等待，不中止收尾。根Host的异步Dispose继续等待真实设备调用、owner任务、scope清理及取消回调。工厂构造必须冷且及时返回；设备IO依赖必须Scoped或会话自持有。子scope无法保住任意根Singleton SDK句柄，注册隐藏在委托中的共享SDK资源也必须遵守此合同。
-- 在线会话的Stopped信号提前结束会记录TransportStoppedUnexpectedly并触发同批停止；Stopped失败继续隔离，不能把异常当资源成功释放。监管快照只含设备/会话标识、状态、持有标记和分类错误，不导出原始endpoint或参数。
+- 在线会话的Stopped信号提前结束会记录TransportStoppedUnexpectedly并触发同批停止；FailureObserved在首次生命周期故障时通知监管器，不等待故障设备漫长收尾。Stopped失败继续隔离，不能把异常当资源成功释放。监管快照只含设备/会话标识、状态、持有标记、命令队列计数和分类错误，不导出原始endpoint或参数。
 
 若应用直接使用`CommunicationSessionOwner`，工厂及依赖仍由调用方负责保留；Host监管不接管任意外部创建的owner。更完整的边界与验证见[执行进度](../../docs/communication/COMMUNICATION_PROGRESS.md)。
 
@@ -54,8 +54,12 @@ await host.StopAsync();
 
 单个owner本身不是Host设备注册表或全局预算器；Host监管提供上文的接线、scope保留、Host内租约与启动预算。跨Host/进程的物理串口或原生SDK独占仍须具体适配器/操作系统提供证据。
 
-新增显式`CommunicationIoBudget`及`CommunicationCommandQueue`原语，详见[有界命令与预算边界](../../docs/communication/COMMAND_SCHEDULING_PRIMITIVES.md)。预算按Host注册并可通过Options.IoBudget配置，队列仍须调用方显式构造/Start/Stop、保留executor和scope到真实Completion；**尚未接入生命周期所有者，不宣称Host Stop已覆盖写命令**。它们不自动拦截驱动或采集IO。
+`CommunicationIoBudget`和`CommunicationCommandQueue`现已接入会话所有者，详见[有界命令与预算边界](../../docs/communication/COMMAND_SCHEDULING_PRIMITIVES.md)。EnableConnections、EnableWrites缺省均false；EnableWrites=true必须同时启用连接。只有全部必需设备Ready后，`CommunicationSupervisor.TryEnqueue`才接单。会话实现可选ICommunicationWriteExecutor才创建唯一命令队列，否则明确NotSupported；不强迫只读/服务器角色实现寄存器写入。开关只是调度使能，不代替设备/点位/Actor授权、审计或现场写入范围确认。
 
-后续仍需队列/预算与会话所有者接线、Host总容量、可选设备策略、重连退避、有界采集/订阅、授权审计/读回、完整模拟器和真实包消费。模拟合同测试不计现场验收；手动时钟不作实时压力/长稳证据。
+预算按Host共享，可通过Options.IoBudget配置；Options.CommandQueue设置每设备条数/逻辑字节与OperationId历史容量。工厂注册可额外声明commandIoKind；原三参数注册保守按SynchronousFallback约束命令，明确真实异步驱动后才可声明Asynchronous。启动握手仍用独立启动预算，采集IO尚未接入命令预算，不将其冒充所有驱动IO均受约束。
+
+Owner Stop先在入口拒绝新命令，取消并等待实际executor和SDK取消回调，随后才执行session.Stop/Stopped/Dispose；scope和租约最后释放。独立控制任务在队列收尾阻塞时仍能于宽限后Abort；Abort返回不代表原调用完成。根Host异步Dispose遵循同一收尾。直接使用独立队列的调用方仍自行保留executor/scope与共享预算，不属于Host自动托管对象。
+
+后续仍需Host总待办字节容量、采集/写入统一入口、可选设备策略、重连退避、有界采集/订阅、授权审计/读回、完整模拟器和真实包消费。模拟合同测试不计现场验收；手动时钟不作实时压力/长稳证据。
 
 详见 [设备通讯设计](../../docs/architecture/device-communication.md)。
