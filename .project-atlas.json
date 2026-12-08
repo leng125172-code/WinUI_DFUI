@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "私有宏入口/C-long适配已通过Linux受控C互操作、592源严格编译和172项回归；继续Windows LLP64/原生ARM64实际分支、真实SDK与完整ABI/RID加载、授权运行和核心/插件闭包，并核对八小时观测、推进全协议与桥接。",
+  "nextStep": "私有绑定Windows x64/原生ARM64受控CI已核验，本地176项回归通过；继续真实OpenSSL与完整ABI/RID加载、在途停止、授权身份兼容及核心/插件闭包，复核八小时观测，推进真实包、全协议和DFUI桥接。",
   "repositoryVisibility": "public"
 }
