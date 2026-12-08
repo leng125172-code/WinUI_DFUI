@@ -1,8 +1,8 @@
-# WinUI.DFUI.Communication — Host 配置首片
+# WinUI.DFUI.Communication — Host 配置与单设备生命周期首片
 
 net10.0、无 WinForms/WinUI/Core/Controls/厂商 SDK 依赖。依赖独立 Abstractions 与标准 Microsoft.Extensions.Hosting，目前不可打包、API未冻结。
 
-本批只实现标准 DI/Options 注册、启动校验与不可变配置目录，不含实际会话监管、连接/停止、重连、采集或队列。`EnableConnections` 默认false；当前显式设true会在启动校验报错，避免把空服务当已连接。没有添加空的通讯 IHostedService。
+Host部分实现标准 DI/Options 注册、启动校验与不可变配置目录，尚无Host级自动会话监管。`EnableConnections` 默认false；当前显式设true仍在启动校验报错。没有添加空的通讯 IHostedService。另有显式使用的`CommunicationSessionOwner`，执行单设备Create/Open/Stop/Stopped/Dispose生命周期，见下文；它不自动连接配置中的设备。
 
 ```csharp
 using Microsoft.Extensions.DependencyInjection;
@@ -28,8 +28,21 @@ await host.StopAsync();
 - 即使外部清空monitor缓存并创建另一份Options，`CommunicationConfiguration`仍取原固定快照，包括目录第一次解析发生在缓存清空之后的情况。所有公开集合、设备定义、参数和能力元数据均只读；不共享可变静态目录。
 - 当前是startup-only API，不提供自动IConfiguration绑定、配置热重载、命名配置或运行中endpoint替换。修改配置应重建Host；不能把monitor的新值当活动设备已经重配。
 
-新增生命周期接口只定义未来契约：工厂Create必须返回未启动对象，Open显式启动；RequestAbort不等于完成停止，Stopped仅在在途调用/资源真正释放后成功完成。本批没有实现这些方法或证明具体驱动符合契约。
+生命周期接口已有单设备所有者与受控夹具验证，但尚无具体协议驱动；不凭此声明SDK/硬件符合契约。
 
-后续仍需实际监管/所有权、启动回滚、超时/取消、重连退避、有界采集/订阅、停止与资源释放、日志诊断，以及完整模拟器和真实包消费。模拟合同测试不计现场验收。
+## 单设备所有者的已实现范围
+
+`CommunicationSessionOwner`构造不调用工厂。显式Start只安排两个固定后台任务（生命周期与中断控制），不等待握手；Ready单独表示就绪。一个实例只启动一次，重复活动Start幂等，停止后禁止重新启动。全部驱动方法在状态锁外运行，Create/Open/Stop/Stopped按顺序实际等待；没有每条读写额外Task.Run。
+
+- 工厂与Open分别计时，默认各10秒；停止宽限默认2秒，允许立即中断。成功返回也核对单调时钟，定时回调迟到不能吞掉已超预算的启动。完成必须早于截止点，恰到截止点视为超时。超时请求取消和Abort，不使原调用凭空完成。
+- Start令牌只取消未完成的启动；Ready成功后解除注册，之后取消该令牌不能停止在线会话。Stop令牌只取消调用方的等待，实际收尾保留。尚未就绪时请求Stop会取消Ready等待，但不把Completion/ResourcesReleased提前完成。
+- 真正的Open与Stop调用都已返回、Stopped成功、Abort实际调用和SDK取消回调都已结束，才尝试Dispose一次。若Stop/Abort报错但最终Stopped与Dispose均成功，资源释放可成功，生命周期错误仍保留并使Completion失败。
+- Stopped信号失败或Dispose失败时，ResourcesReleased失败、所有权标志保留，不重复Dispose、不自动重试/重连。Completion结束或失败本身不等于资源释放；必须看ResourcesReleased.IsCompletedSuccessfully。
+- 调用方提供冷工厂，所有者不拥有该工厂及其DI依赖。必须保留它们，直到Completion结算且ResourcesReleased成功。未知释放状态需保留会话/依赖并修复或隔离不可靠驱动，不能直接释放scope或启动替代连接。Dispose等待真实收尾，不能保证唤醒不合作的SDK。
+- 快照只含身份、状态、生命周期/中断在途数、动作计数及分类错误。默认日志和对外异常不复制厂商异常消息/InnerException；日志提供者失败不能跳过物理回滚。
+
+这不是Host设备注册表、endpoint租约或全局并发限制器；也没有读写队列、重连、订阅或采集。一个owner的独占不替代跨owner/Host的地址冲突保护。Host自动接线/工厂scope保活/全局预算仍须另行实现，所以EnableConnections的拒绝门禁继续保留。
+
+后续仍需Host全局监管与启动回滚、endpoint租约/工厂scope保活、全局限流、重连退避、有界采集/订阅、写入调度、完整模拟器和真实包消费。模拟合同测试不计现场验收；手动时钟不作实时压力/长稳证据。
 
 详见 [设备通讯设计](../../docs/architecture/device-communication.md)。

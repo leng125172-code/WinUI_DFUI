@@ -1,0 +1,394 @@
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+using WinUI.DFUI.Communication.Abstractions;
+
+namespace WinUI.DFUI.Communication;
+
+public enum CommunicationSessionState { Created, Creating, Opening, Online, Stopping, Aborting, Stopped, Faulted }
+public enum CommunicationSessionFailure
+{
+    FactoryFailed, FactoryTimedOut, OpenFailed, OpenTimedOut, StopFailed, StoppedSignalFailed,
+    AbortFailed, DisposeFailed, CancellationCallbackFailed, ControlFailed
+}
+
+public sealed class CommunicationSessionOwnerOptions
+{
+    public CommunicationSessionOwnerOptions(TimeSpan? openTimeout = null, TimeSpan? stopGracePeriod = null, TimeSpan? factoryTimeout = null)
+    {
+        FactoryTimeout = factoryTimeout ?? TimeSpan.FromSeconds(10);
+        if (FactoryTimeout <= TimeSpan.Zero || FactoryTimeout > TimeSpan.FromMinutes(10))
+            throw new ArgumentOutOfRangeException(nameof(factoryTimeout));
+        OpenTimeout = openTimeout ?? TimeSpan.FromSeconds(10);
+        StopGracePeriod = stopGracePeriod ?? TimeSpan.FromSeconds(2);
+        if (OpenTimeout <= TimeSpan.Zero || OpenTimeout > TimeSpan.FromMinutes(10))
+            throw new ArgumentOutOfRangeException(nameof(openTimeout));
+        if (StopGracePeriod < TimeSpan.Zero || StopGracePeriod > TimeSpan.FromMinutes(1))
+            throw new ArgumentOutOfRangeException(nameof(stopGracePeriod));
+    }
+    public TimeSpan FactoryTimeout { get; }
+    public TimeSpan OpenTimeout { get; }
+    public TimeSpan StopGracePeriod { get; }
+}
+
+/// <summary>A sanitized lifecycle error. Vendor exception messages/inner exceptions are not copied.</summary>
+public sealed class CommunicationSessionLifecycleException(CommunicationSessionFailure failure)
+    : Exception($"Communication session lifecycle failed ({failure}).")
+{
+    public CommunicationSessionFailure Failure { get; } = failure;
+}
+
+public sealed record CommunicationSessionSnapshot(CommunicationSessionId Session, CommunicationSessionState State,
+    bool StopRequested, bool HasOwnedSession, int ActiveLifecycleCalls, int ActiveAbortCalls,
+    int CreateCalls, int OpenCalls, int StopCalls, int AbortCalls, int DisposeAttempts,
+    IReadOnlyList<CommunicationSessionFailure> Failures, int DiagnosticFailures);
+
+/// <summary>
+/// Single-use, explicit per-device lifetime owner. Not a Host supervisor, endpoint lease registry,
+/// polling loop or global concurrency limiter. The caller retains factory dependencies until
+/// Completion settles AND ResourcesReleased succeeds. Two fixed background tasks per started
+/// owner keep driver lifecycle and interrupt control off the caller thread; no per-command tasks.
+/// </summary>
+public sealed class CommunicationSessionOwner : IAsyncDisposable
+{
+    private readonly object _gate = new();
+    private readonly ICommunicationSessionFactory _factory;
+    private readonly CommunicationDeviceDefinition _definition;
+    private readonly CommunicationSessionOwnerOptions _options;
+    private readonly TimeProvider _clock;
+    private readonly ILogger<CommunicationSessionOwner> _logger;
+    private readonly CancellationTokenSource _lifetime = new();
+    private readonly TaskCompletionSource _ready = NewSignal();
+    private readonly TaskCompletionSource _completion = NewSignal();
+    private readonly TaskCompletionSource _released = NewSignal();
+    private readonly TaskCompletionSource _stop = NewSignal();
+    private readonly TaskCompletionSource _creationStarted = NewSignal();
+    private readonly TaskCompletionSource _openStarted = NewSignal();
+    private readonly TaskCompletionSource _openFinished = NewSignal();
+    private readonly TaskCompletionSource _shutdownChecksFinished = NewSignal();
+    private readonly TaskCompletionSource<ICommunicationSessionLifetime?> _attached = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly List<CommunicationSessionFailure> _failures = [];
+    private readonly Lazy<Task> _cancel;
+    private readonly Lazy<Task> _dispose;
+    private long _creationTimestamp, _openTimestamp;
+    private Task? _worker;
+    private Task? _control;
+    private CancellationTokenRegistration _startupCancellation;
+    private CommunicationSessionState _state;
+    private bool _started;
+    private bool _disposeRequested;
+    private bool _ownsSession;
+    private bool _factoryTimedOut, _openTimedOut;
+    private int _activeCalls, _activeAbort, _creates, _opens, _stops, _aborts, _disposes, _diagnosticFailures;
+
+    public CommunicationSessionOwner(ICommunicationSessionFactory factory, CommunicationDeviceDefinition definition,
+        CommunicationSessionId session, CommunicationSessionOwnerOptions? options = null,
+        TimeProvider? timeProvider = null, ILogger<CommunicationSessionOwner>? logger = null)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        ArgumentNullException.ThrowIfNull(definition);
+        ArgumentNullException.ThrowIfNull(session);
+        if (definition.DeviceId != session.DeviceId) throw new ArgumentException("Session and device identities differ.", nameof(session));
+        _factory = factory; _definition = definition; Session = session;
+        _options = options ?? new(); _clock = timeProvider ?? TimeProvider.System;
+        _logger = logger ?? NullLogger<CommunicationSessionOwner>.Instance;
+        _cancel = new(CancelLifetimeAsync, LazyThreadSafetyMode.ExecutionAndPublication);
+        _dispose = new(DisposeCoreAsync, LazyThreadSafetyMode.ExecutionAndPublication);
+        ObserveFault(_ready.Task); ObserveFault(_completion.Task); ObserveFault(_released.Task);
+    }
+
+    public CommunicationSessionId Session { get; }
+    public Task Ready => _ready.Task;
+    /// <summary>All owned tasks have actually ended. Lifecycle errors fault this task.</summary>
+    public Task Completion { get { lock (_gate) return _worker ?? _completion.Task; } }
+    /// <summary>Successful only when owned IO is ended and session disposal succeeded.</summary>
+    public Task ResourcesReleased => _released.Task;
+
+    public CommunicationSessionSnapshot GetSnapshot()
+    {
+        lock (_gate) return new(Session, _state, _stop.Task.IsCompleted, _ownsSession, _activeCalls, _activeAbort,
+            _creates, _opens, _stops, _aborts, _disposes, Array.AsReadOnly(_failures.ToArray()), _diagnosticFailures);
+    }
+
+    /// <summary>Queues startup without waiting for Ready. This token cancels pending startup only;
+    /// after Ready it cannot stop the online lifetime. Use StopAsync for that.</summary>
+    public Task StartAsync(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_gate)
+        {
+            if (_disposeRequested || _stop.Task.IsCompleted) throw new InvalidOperationException("A stopped owner cannot restart; retain its ownership until resources are released.");
+            if (_started) return Task.CompletedTask;
+            _started = true; _state = CommunicationSessionState.Creating;
+            _startupCancellation = cancellationToken.UnsafeRegister(static state => ((CommunicationSessionOwner)state!).RequestStop(onlyWhileStarting: true), this);
+            _control = Task.Run(ControlAsync);
+            _worker = Task.Run(RunObservedAsync);
+            ObserveFault(_worker);
+        }
+        return Task.CompletedTask;
+    }
+
+    public Task StopAsync(CancellationToken cancellationToken = default)
+    {
+        RequestStop(); // Request persists even when the caller cancels only its own wait.
+        return Completion.WaitAsync(cancellationToken);
+    }
+
+    public ValueTask DisposeAsync() => new(_dispose.Value);
+
+    private void RequestStop(bool onlyWhileStarting = false)
+    {
+        bool notStarted;
+        lock (_gate)
+        {
+            if (onlyWhileStarting && _ready.Task.IsCompletedSuccessfully) return;
+            _stop.TrySetResult();
+            _ready.TrySetCanceled();
+            notStarted = !_started;
+            if (!_completion.Task.IsCompleted) _state = CommunicationSessionState.Stopping;
+        }
+        // CancelAsync never runs arbitrary SDK cancellation callbacks inline on the UI caller.
+        // Lazy retains the task; RunAsync observes it before disposal.
+        _ = _cancel.Value;
+        if (notStarted)
+        {
+            _ready.TrySetCanceled();
+            lock (_gate) _state = CommunicationSessionState.Stopped;
+            _released.TrySetResult(); _completion.TrySetResult();
+        }
+    }
+
+    private async Task CancelLifetimeAsync()
+    {
+        try { await _lifetime.CancelAsync().ConfigureAwait(false); }
+        catch { RecordFailure(CommunicationSessionFailure.CancellationCallbackFailed); }
+    }
+
+    private async Task RunObservedAsync()
+    {
+        try { await RunAsync().ConfigureAwait(false); }
+        catch
+        {
+            RecordFailure(CommunicationSessionFailure.ControlFailed);
+            var error = new CommunicationSessionLifecycleException(CommunicationSessionFailure.ControlFailed);
+            _ready.TrySetException(error); _released.TrySetException(error); _completion.TrySetException(error);
+        }
+        await _completion.Task.ConfigureAwait(false);
+    }
+
+    private async Task RunAsync()
+    {
+        ICommunicationSessionLifetime? session = null;
+        bool safeToDispose = false, disposalSucceeded = false;
+        try
+        {
+            if (!_stop.Task.IsCompleted)
+            {
+                EnterCall(CommunicationSessionState.Creating);
+                try
+                {
+                    lock (_gate) _creates++;
+                    _creationTimestamp = _clock.GetTimestamp();
+                    _creationStarted.TrySetResult();
+                    session = _factory.Create(_definition, Session)
+                        ?? throw new InvalidOperationException("The factory returned no session.");
+                    lock (_gate) _ownsSession = true;
+                    if (!_stop.Task.IsCompleted && _clock.GetElapsedTime(_creationTimestamp) >= _options.FactoryTimeout)
+                        ReportTimeout(CommunicationSessionFailure.FactoryTimedOut);
+                }
+                catch { RecordFailure(CommunicationSessionFailure.FactoryFailed); }
+                finally { LeaveCall(); }
+            }
+            _attached.TrySetResult(session);
+            if (session is not null && !_stop.Task.IsCompleted)
+            {
+                EnterCall(CommunicationSessionState.Opening);
+                try
+                {
+                    lock (_gate) _opens++;
+                    _openTimestamp = _clock.GetTimestamp();
+                    _openStarted.TrySetResult();
+                    await session.OpenAsync(_lifetime.Token).ConfigureAwait(false);
+                    if (!_stop.Task.IsCompleted && _clock.GetElapsedTime(_openTimestamp) >= _options.OpenTimeout)
+                        ReportTimeout(CommunicationSessionFailure.OpenTimedOut);
+                    lock (_gate)
+                    {
+                        if (!_stop.Task.IsCompleted)
+                        { _state = CommunicationSessionState.Online; _ready.TrySetResult(); }
+                    }
+                    if (_ready.Task.IsCompletedSuccessfully) _startupCancellation.Dispose();
+                }
+                catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { }
+                catch { RecordFailure(CommunicationSessionFailure.OpenFailed); }
+                finally { LeaveCall(); }
+            }
+            _openFinished.TrySetResult();
+            if (!_ready.Task.IsCompleted)
+            {
+                CommunicationSessionFailure? failure;
+                lock (_gate) failure = _failures.Count == 0 ? null : _failures[0];
+                if (failure is { } reason) _ready.TrySetException(new CommunicationSessionLifecycleException(reason));
+                else _ready.TrySetCanceled();
+                RequestStop();
+            }
+            await _stop.Task.ConfigureAwait(false);
+            if (session is not null)
+            {
+                EnterCall(CommunicationSessionState.Stopping);
+                try
+                {
+                    lock (_gate) _stops++;
+                    await session.StopAsync(CancellationToken.None).ConfigureAwait(false);
+                }
+                catch { RecordFailure(CommunicationSessionFailure.StopFailed); }
+                finally { LeaveCall(); }
+
+                EnterCall(CommunicationSessionState.Stopping);
+                try
+                {
+                    await session.Stopped.ConfigureAwait(false);
+                    safeToDispose = true;
+                }
+                catch { RecordFailure(CommunicationSessionFailure.StoppedSignalFailed); }
+                finally { LeaveCall(); }
+            }
+        }
+        finally
+        {
+            _attached.TrySetResult(session);
+            _openFinished.TrySetResult();
+            await _cancel.Value.ConfigureAwait(false);
+            _shutdownChecksFinished.TrySetResult();
+            if (_control is not null) await _control.ConfigureAwait(false);
+            if (session is not null && safeToDispose)
+            {
+                EnterCall(CommunicationSessionState.Stopping);
+                try
+                {
+                    lock (_gate) _disposes++;
+                    await session.DisposeAsync().ConfigureAwait(false);
+                    disposalSucceeded = true;
+                    lock (_gate) _ownsSession = false;
+                }
+                catch { RecordFailure(CommunicationSessionFailure.DisposeFailed); }
+                finally { LeaveCall(); }
+            }
+            _startupCancellation.Dispose();
+            CommunicationSessionFailure? failure;
+            lock (_gate)
+            {
+                failure = _failures.Count == 0 ? null : _failures[0];
+                _state = failure is null ? CommunicationSessionState.Stopped : CommunicationSessionState.Faulted;
+            }
+            if (session is null || disposalSucceeded) _released.TrySetResult();
+            else _released.TrySetException(new CommunicationSessionLifecycleException(
+                safeToDispose ? CommunicationSessionFailure.DisposeFailed : CommunicationSessionFailure.StoppedSignalFailed));
+            if (failure is { } reason) _completion.TrySetException(new CommunicationSessionLifecycleException(reason));
+            else _completion.TrySetResult();
+        }
+    }
+
+    private async Task ControlAsync()
+    {
+        try
+        {
+            bool timedOut = false;
+            await Task.WhenAny(_creationStarted.Task, _stop.Task, _shutdownChecksFinished.Task).ConfigureAwait(false);
+            if (_creationStarted.Task.IsCompleted && await DeadlineExpiredAsync(_attached.Task, _creationTimestamp,
+                    _options.FactoryTimeout, false).ConfigureAwait(false))
+            {
+                timedOut = true;
+                ReportTimeout(CommunicationSessionFailure.FactoryTimedOut);
+            }
+            if (!timedOut && !_stop.Task.IsCompleted)
+            {
+                await Task.WhenAny(_openStarted.Task, _openFinished.Task, _stop.Task, _shutdownChecksFinished.Task).ConfigureAwait(false);
+                if (_openStarted.Task.IsCompleted && await DeadlineExpiredAsync(_openFinished.Task, _openTimestamp,
+                        _options.OpenTimeout, true).ConfigureAwait(false))
+                {
+                    timedOut = true;
+                    ReportTimeout(CommunicationSessionFailure.OpenTimedOut);
+                }
+            }
+            if (!timedOut)
+                await Task.WhenAny(_stop.Task, _shutdownChecksFinished.Task).ConfigureAwait(false);
+            if (_shutdownChecksFinished.Task.IsCompleted) return;
+            lock (_gate) timedOut |= _factoryTimedOut || _openTimedOut;
+
+            using var graceCancellation = new CancellationTokenSource();
+            var grace = Task.Delay(timedOut ? TimeSpan.Zero : _options.StopGracePeriod, _clock, graceCancellation.Token);
+            await Task.WhenAny(grace, _shutdownChecksFinished.Task).ConfigureAwait(false);
+            await graceCancellation.CancelAsync().ConfigureAwait(false);
+            if (_shutdownChecksFinished.Task.IsCompleted) return;
+            if (await Task.WhenAny(_attached.Task, _shutdownChecksFinished.Task).ConfigureAwait(false) != _attached.Task) return;
+            var session = await _attached.Task.ConfigureAwait(false);
+            if (session is null || _shutdownChecksFinished.Task.IsCompleted) return;
+            lock (_gate) { _state = CommunicationSessionState.Aborting; _activeAbort++; _aborts++; }
+            try { session.RequestAbort(); }
+            catch { RecordFailure(CommunicationSessionFailure.AbortFailed); }
+            finally { lock (_gate) _activeAbort--; }
+        }
+        catch
+        {
+            RecordFailure(CommunicationSessionFailure.ControlFailed);
+            RequestStop();
+        }
+    }
+
+    private async Task<bool> DeadlineExpiredAsync(Task phaseFinished, long startedAt, TimeSpan budget, bool opening)
+    {
+        if (phaseFinished.IsCompleted || _stop.Task.IsCompleted || _shutdownChecksFinished.Task.IsCompleted ||
+            (opening && _ready.Task.IsCompletedSuccessfully)) return false;
+        var remaining = budget - _clock.GetElapsedTime(startedAt);
+        using var cancellation = new CancellationTokenSource();
+        var deadline = Task.Delay(remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero, _clock, cancellation.Token);
+        var first = await Task.WhenAny(deadline, phaseFinished, _stop.Task, _shutdownChecksFinished.Task).ConfigureAwait(false);
+        await cancellation.CancelAsync().ConfigureAwait(false);
+        return first == deadline && !phaseFinished.IsCompleted && !_stop.Task.IsCompleted &&
+            !_shutdownChecksFinished.Task.IsCompleted && !(opening && _ready.Task.IsCompletedSuccessfully);
+    }
+
+    private async Task DisposeCoreAsync()
+    {
+        lock (_gate) _disposeRequested = true;
+        try { await StopAsync().ConfigureAwait(false); }
+        finally { _lifetime.Dispose(); }
+    }
+
+    private void EnterCall(CommunicationSessionState state)
+    { lock (_gate) { _state = state; _activeCalls++; } }
+    private void LeaveCall() { lock (_gate) _activeCalls--; }
+
+    private void RecordFailure(CommunicationSessionFailure failure)
+    {
+        lock (_gate) _failures.Add(failure);
+        LogFailure(failure);
+    }
+
+    private void ReportTimeout(CommunicationSessionFailure failure)
+    {
+        lock (_gate)
+        {
+            if (failure == CommunicationSessionFailure.FactoryTimedOut)
+            { if (_factoryTimedOut) return; _factoryTimedOut = true; }
+            else
+            { if (_openTimedOut) return; _openTimedOut = true; }
+            _failures.Add(failure);
+            _ready.TrySetException(new CommunicationSessionLifecycleException(failure));
+            _stop.TrySetResult();
+            _state = CommunicationSessionState.Stopping;
+        }
+        _ = _cancel.Value;
+        LogFailure(failure);
+    }
+
+    private void LogFailure(CommunicationSessionFailure failure)
+    {
+        try { _logger.LogWarning("Communication device {DeviceId} lifecycle failure {Failure}.", Session.DeviceId, failure); }
+        catch { lock (_gate) _diagnosticFailures++; }
+    }
+
+    private static TaskCompletionSource NewSignal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private static void ObserveFault(Task task)
+        => _ = task.ContinueWith(static finished => { _ = finished.Exception; }, CancellationToken.None,
+            TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+}

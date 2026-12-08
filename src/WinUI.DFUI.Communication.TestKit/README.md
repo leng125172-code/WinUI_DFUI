@@ -7,3 +7,9 @@ Each requested point has an explicit behavior: apply and ACK, apply then disconn
 Cancellation before the sending fence rejects unsent points. Once crossed, cancellation cannot assert the write was never sent. The after-send gate intentionally ignores cancellation until released: cancelling the outer token does not complete an operation that has not unwound. The trace records simulated send count and point-by-point progress. The `SimulatedValues` dictionary is test instrumentation, not authoritative device readback, and no ACK is converted into `Applied`.
 
 The request retains its actor/revision/correlation metadata. This harness does not validate authorization, implement compare-and-swap, own a real connection, schedule polling, reconnect, prove transport abort, or replace Host start/stop/resource tests. Those remain separate P1 work. Never report these scenarios as device or protocol wire/loopback acceptance.
+
+## Controlled lifetime and clock fixtures
+
+`ControlledSessionLifetime` is an in-memory adversarial driver lifetime with gates for Open, Stop, Stopped, Abort, Dispose and cancellation callbacks. It can return a premature Stopped signal, ignore cancellation, block a synchronous interrupt, or fail individual phases. Counters and event order expose actual fixture method exit, not just cancelled outer waits. Fault fixtures have no OS handles; intentionally unknown-release cases must remain unknown rather than be counted as successful cleanup.
+
+`ManualCommunicationTimeProvider` explicitly advances deadlines and can model delayed timer dispatch by advancing time without invoking timers. It supports deterministic lifecycle contracts; no virtual duration counts toward 8-hour/26-hour real-time soak acceptance. Neither fixture opens a port, loads a vendor SDK or tests HSL licensing. Host-wide scope lifetimes, endpoint exclusivity and concurrency remain outside these fixtures' acceptance scope.
