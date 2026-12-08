@@ -15,6 +15,10 @@
 /tools/tests/test_communication_sdk_smoke.py text eol=lf
 /.github/workflows/communication-sdk.yml text eol=lf
 /tools/openssl-native-smoke/** text eol=lf
+/tools/openssl-managed-abi/** text eol=lf
+/tools/Verify-OpenSslManagedAbi.py text eol=lf
+/tools/tests/test_openssl_managed_abi.py text eol=lf
+/.github/workflows/openssl-managed-abi.yml text eol=lf
 /tools/Verify-OpenSslNative.py text eol=lf
 /tools/tests/test_openssl_native.py text eol=lf
 /.github/workflows/openssl-native.yml text eol=lf

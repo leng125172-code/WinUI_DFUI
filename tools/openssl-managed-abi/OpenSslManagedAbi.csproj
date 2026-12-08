@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseWinUI>false</UseWinUI><UseWPF>false</UseWPF><UseWindowsForms>false</UseWindowsForms>
+    <TargetPlatformMinVersion/><WindowsSdkPackageVersion/>
+    <IsPackable>false</IsPackable><SelfContained>false</SelfContained><UseAppHost>false</UseAppHost>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <DisableImplicitLibraryPacksFolder>true</DisableImplicitLibraryPacksFolder>
+    <DisableImplicitNuGetFallbackFolder>true</DisableImplicitNuGetFallbackFolder>
+  </PropertyGroup>
+  <ItemGroup><Compile Include="Program.cs"/><AssemblyMetadata Include="DfuiOpenSslAbiFingerprint" Value="$(DfuiOpenSslAbiFingerprint)"/></ItemGroup>
+  <Target Name="RequireAbiFingerprint" BeforeTargets="CoreCompile">
+    <Error Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(DfuiOpenSslAbiFingerprint)', '^[a-f0-9]{64}$'))" Text="Actual diagnostic source fingerprint required."/>
+  </Target>
+</Project>
