@@ -197,6 +197,60 @@ def verify_runtime(report: dict, packages: list[dict], publish: Path, architectu
         require(assemblies[identity].get("InformationalVersion", "").endswith("+" + commit), "Loaded DLL source revision differs.")
 
 
+def verify_thread_observations(report: dict, rows: list[dict]) -> None:
+    require(report.get("ThreadObservationSchemaVersion") == 1 and
+            report.get("ThreadObservationScope") == "NON_ATOMIC_CONTEXT_NOT_OS_THREAD_ATTRIBUTION",
+            "Thread observation scope/schema is missing or expanded.")
+    fields = ("ProcessThreads", "PoolThreads", "PoolPending", "PoolCompleted", "AvailableWorkerCapacity", "MinimumWorkerCapacity",
+              "MaximumWorkerCapacity", "AvailableIoCapacity", "MinimumIoCapacity", "MaximumIoCapacity", "ManagedEntries",
+              "OwnedSessions", "Scopes", "Leases", "ActiveLifecycleCalls", "ActiveAbortCalls", "PollingLoopsStarted",
+              "PollingReadsActive", "CommandLoopsStarted", "ProbeTasksTotal", "ProbeTasksRunning", "ProbeTasksSucceeded",
+              "ProbeTasksFaulted", "ProbeTasksCancelled")
+    def valid(observation):
+        require(isinstance(observation, dict) and all(type(observation.get(k)) is int and observation[k] >= 0 for k in fields),
+                "Thread observation counters are missing/invalid.")
+        require(all(type(observation.get(k)) is bool for k in ("SupervisorCompleted", "ResourcesReleased")),
+                "Thread observation completion flags are invalid.")
+        require(observation["ProbeTasksTotal"] == 3 and sum(observation[k] for k in
+                ("ProbeTasksRunning", "ProbeTasksSucceeded", "ProbeTasksFaulted", "ProbeTasksCancelled")) == 3,
+                "Probe task status accounting differs.")
+        for kind in ("Worker", "Io"):
+            maximum = observation["Maximum" + kind + "Capacity"]
+            require(observation["Minimum" + kind + "Capacity"] <= maximum and observation["Available" + kind + "Capacity"] <= maximum,
+                    "Thread pool capacity counters differ.")
+    observations = []
+    for row in rows:
+        observation = row.get("ThreadObservation"); valid(observation); observations.append(observation)
+        devices = row["Devices"]
+        require(all(isinstance(d, dict) and type(d.get("HasScope")) is bool and type(d.get("HasLease")) is bool and
+                all(d.get(k) is None or isinstance(d[k], dict) for k in ("Owner", "Polling", "Commands")) for d in devices),
+                "Thread device snapshot shapes are invalid.")
+        require(all((d.get("Owner") is None or type(d["Owner"].get("HasOwnedSession")) is bool and
+                    all(type(d["Owner"].get(k)) is int and d["Owner"][k] >= 0 for k in ("ActiveLifecycleCalls", "ActiveAbortCalls"))) and
+                    (d.get("Polling") is None or all(type(d["Polling"].get(k)) is bool for k in ("Started", "Reading"))) and
+                    (d.get("Commands") is None or type(d["Commands"].get("Started")) is bool) for d in devices),
+                "Thread owner/loop snapshot fields are invalid.")
+        require(observation["ProcessThreads"] == row["Resource"].get("Threads") and observation["ManagedEntries"] == len(devices),
+                "Thread observation does not match resource/session rows.")
+        expected = {"OwnedSessions": sum((d.get("Owner") or {}).get("HasOwnedSession") is True for d in devices),
+                    "Scopes": sum(d.get("HasScope") is True for d in devices), "Leases": sum(d.get("HasLease") is True for d in devices),
+                    "ActiveLifecycleCalls": sum((d.get("Owner") or {}).get("ActiveLifecycleCalls", 0) for d in devices),
+                    "ActiveAbortCalls": sum((d.get("Owner") or {}).get("ActiveAbortCalls", 0) for d in devices),
+                    "PollingLoopsStarted": sum((d.get("Polling") or {}).get("Started") is True for d in devices),
+                    "PollingReadsActive": sum((d.get("Polling") or {}).get("Reading") is True for d in devices),
+                    "CommandLoopsStarted": sum((d.get("Commands") or {}).get("Started") is True for d in devices)}
+        require(all(observation[k] == value for k, value in expected.items()), "Thread ownership counters differ from device snapshots.")
+    require(observations and report.get("InitialThreadObservation") == observations[0] and
+            report.get("LastThreadObservation") == observations[-1], "Thread observation summary differs from raw rows.")
+    require(all(a["PoolCompleted"] <= b["PoolCompleted"] for a, b in zip(observations, observations[1:])),
+            "Thread pool completed-work counter went backwards.")
+    final = report.get("AfterTeardownThreadObservation"); valid(final)
+    require(final["SupervisorCompleted"] is True and final["ResourcesReleased"] is True and final["ProbeTasksSucceeded"] == 3 and
+            all(final[k] == 0 for k in ("OwnedSessions", "Scopes", "Leases", "ActiveLifecycleCalls", "ActiveAbortCalls", "PollingReadsActive",
+                                       "ProbeTasksRunning", "ProbeTasksFaulted", "ProbeTasksCancelled")),
+            "Thread ownership/workers did not finish after teardown.")
+
+
 def verify_short_load(report: dict, output: Path, architecture: str, seconds: int) -> None:
     require(2 <= seconds <= 120 and report.get("RequestedSeconds") == seconds and
             report.get("ActualSeconds", 0) >= seconds and report.get("stoppedEarly") is False,
@@ -229,6 +283,7 @@ def verify_short_load(report: dict, output: Path, architecture: str, seconds: in
     require(2 <= len(rows) == report.get("ResourceRows") and all(len(r.get("Subscriptions", [])) == 60 and
             len(r.get("Devices", [])) == 20 and r.get("Resource", {}).get("Subscriptions") == 60 for r in rows),
             "Resource observation file does not match the summary topology/count.")
+    verify_thread_observations(report, rows)
 
 
 def verify_lifecycle(report: dict, output: Path, architecture: str, cycles: int) -> None:
@@ -325,6 +380,10 @@ def execute(output: Path, architecture: str, load_seconds: int = 0, sdk_preview:
                       not {"bin", "obj"}.intersection(p.relative_to(ROOT / "src" / identity).parts))
     fingerprint = digest(b"".join(str(p.relative_to(ROOT)).replace("\\", "/").encode("utf-8") + b"\0" + p.read_bytes() for p in sorted(inputs)))
     if sdk_preview: verify_committed_inputs(inputs, commit)
+    consumer_inputs = sorted((ROOT / "tools/communication-package-consumer").glob("*.cs"))
+    consumer_bytes = {str(p.relative_to(ROOT)).replace("\\", "/"): p.read_bytes() for p in consumer_inputs}
+    consumer_fingerprint = digest(b"".join(name.encode("utf-8") + b"\0" + raw for name, raw in sorted(consumer_bytes.items())))
+    if sdk_preview: verify_committed_inputs(consumer_inputs, commit)
     properties = ["-p:RepositoryCommit=" + commit, "-p:SourceRevisionId=" + commit]
     if sdk_preview: properties.extend(("-p:DfuiCommunicationPreviewPack=true", "-p:DfuiCommunicationPreviewVersion=" + version))
     run(["dotnet", "build", "tests/WinUI.DFUI.CommunicationTests", "-c", "Release", "-p:Platform=" + architecture,
@@ -460,6 +519,9 @@ def execute(output: Path, architecture: str, load_seconds: int = 0, sdk_preview:
               "defaultProductionPackagingUnchanged": True, "stableApiPromoted": False,
               "explicitSdkPreviewPack": sdk_preview, "packages": packages, "consumer": actual}
     report["committedInputBytesVerified"] = sdk_preview
+    require(all((ROOT / name).read_bytes() == raw for name, raw in consumer_bytes.items()), "Consumer source changed during verification.")
+    report["consumerSourceFingerprint"] = consumer_fingerprint
+    report["consumerSources"] = [{"path": name, "sha256": digest(raw)} for name, raw in sorted(consumer_bytes.items())]
     (output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report
 

@@ -150,8 +150,19 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
     def load_evidence(self):
         receipt = {"OperationId": "fixture-operation-1", "Stage": "Acknowledged"}
         (self.root / "command-receipts.jsonl").write_text(json.dumps(receipt) + "\n", encoding="utf-8")
-        row = {"Subscriptions": [{}] * 60, "Devices": [{}] * 20, "Resource": {"Subscriptions": 60}}
+        observation = {"ProcessThreads": 12, "PoolThreads": 2, "PoolPending": 0, "PoolCompleted": 100,
+                       "AvailableWorkerCapacity": 6, "MinimumWorkerCapacity": 1, "MaximumWorkerCapacity": 8,
+                       "AvailableIoCapacity": 8, "MinimumIoCapacity": 1, "MaximumIoCapacity": 8,
+                       "ManagedEntries": 20, "OwnedSessions": 20, "Scopes": 20, "Leases": 20, "ActiveLifecycleCalls": 0,
+                       "ActiveAbortCalls": 0, "PollingLoopsStarted": 20, "PollingReadsActive": 0, "CommandLoopsStarted": 20,
+                       "ProbeTasksTotal": 3, "ProbeTasksRunning": 3, "ProbeTasksSucceeded": 0, "ProbeTasksFaulted": 0,
+                       "ProbeTasksCancelled": 0, "SupervisorCompleted": False, "ResourcesReleased": False}
+        devices = [{"HasScope": True, "HasLease": True, "Owner": {"HasOwnedSession": True, "ActiveLifecycleCalls": 0, "ActiveAbortCalls": 0},
+                    "Polling": {"Started": True, "Reading": False}, "Commands": {"Started": True}} for _ in range(20)]
+        row = {"Subscriptions": [{}] * 60, "Devices": devices, "Resource": {"Subscriptions": 60, "Threads": 12}, "ThreadObservation": observation}
         (self.root / "resources.jsonl").write_text((json.dumps(row) + "\n") * 2, encoding="utf-8")
+        final = dict(observation, OwnedSessions=0, Scopes=0, Leases=0, ProbeTasksRunning=0, ProbeTasksSucceeded=3,
+                     SupervisorCompleted=True, ResourcesReleased=True)
         return {"RequestedSeconds": 5, "ActualSeconds": 5.01, "stoppedEarly": False, "Result": "PASS", "Failure": None,
                 "Mode": "software_simulation_only_no_vendor_or_field", "EightHourResourceQualification": "NOT_RUN_DURATION_BELOW_8H_OR_INCOMPLETE",
                 "ProcessArchitecture": "X64", "Devices": 20, "PointsPerDevice": 100, "ResourcesReleased": True,
@@ -160,7 +171,42 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
                 "FinalSampleHub": {"Streams": 0, "Points": 0, "Subscriptions": 0, "ReservedBufferBytes": 0},
                 "SubscriptionStatistics": [{"Disposed": True, "BufferedSamples": 0, "BufferedBytes": 0,
                                             "Offered": 10, "Delivered": 6, "Coalesced": 2, "Dropped": 2}] * 60,
-                "AcceptedCommands": 1, "AcknowledgedCommands": 1, "CommandReceipts": 1, "ResourceRows": 2}
+                "AcceptedCommands": 1, "AcknowledgedCommands": 1, "CommandReceipts": 1, "ResourceRows": 2,
+                "ThreadObservationSchemaVersion": 1, "ThreadObservationScope": "NON_ATOMIC_CONTEXT_NOT_OS_THREAD_ATTRIBUTION",
+                "InitialThreadObservation": observation, "LastThreadObservation": observation, "AfterTeardownThreadObservation": final}
+
+    def test_thread_context_cannot_be_omitted_or_claim_exact_attribution(self):
+        report = self.load_evidence()
+        for changed in ({"ThreadObservationSchemaVersion": None}, {"ThreadObservationScope": "EXACT_THREAD_ATTRIBUTION"}):
+            with self.assertRaisesRegex(ValueError, "scope/schema"):
+                VERIFIER.verify_short_load(dict(report, **changed), self.root, "x64", 5)
+
+    def test_thread_summary_must_match_actual_observation_rows(self):
+        report = self.load_evidence(); report["InitialThreadObservation"]["PoolThreads"] = 3
+        with self.assertRaisesRegex(ValueError, "summary differs"):
+            VERIFIER.verify_short_load(report, self.root, "x64", 5)
+
+    def test_thread_task_and_session_release_cannot_be_hidden(self):
+        for field, value in (("ProbeTasksRunning", 1), ("OwnedSessions", 1), ("SupervisorCompleted", False)):
+            report = self.load_evidence(); report["AfterTeardownThreadObservation"][field] = value
+            with self.assertRaises(ValueError):VERIFIER.verify_short_load(report, self.root, "x64", 5)
+
+    def test_raw_thread_context_requires_real_counter_types_and_owner_consistency(self):
+        for field, value in (("PoolThreads", True), ("PoolPending", -1), ("OwnedSessions", 19), ("AvailableWorkerCapacity", 9)):
+            report = self.load_evidence(); path = self.root / "resources.jsonl"
+            rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+            rows[0]["ThreadObservation"][field] = value
+            path.write_text("".join(json.dumps(r)+"\n" for r in rows), encoding="utf-8")
+            with self.assertRaises(ValueError):VERIFIER.verify_short_load(report, self.root, "x64", 5)
+
+    def test_thread_pool_counter_cannot_go_backwards(self):
+        report = self.load_evidence(); path = self.root / "resources.jsonl"
+        rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+        rows[1]["ThreadObservation"]["PoolCompleted"] = 99
+        path.write_text("".join(json.dumps(r)+"\n" for r in rows), encoding="utf-8")
+        report["LastThreadObservation"] = rows[1]["ThreadObservation"]
+        with self.assertRaisesRegex(ValueError, "went backwards"):
+            VERIFIER.verify_short_load(report, self.root, "x64", 5)
 
     def test_short_load_cannot_claim_long_duration_or_native_architecture(self):
         report = self.load_evidence()

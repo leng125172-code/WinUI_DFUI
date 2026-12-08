@@ -12,6 +12,13 @@ internal static class CommunicationLoadProbe
 {
     private sealed record ResourceRow(double Seconds, long WorkingSet, long PrivateBytes, long ManagedBytes,
         int Threads, int Handles, int Subscriptions, long ReservedBytes, int IoActive, int Commands, long PublishedSamples);
+    private sealed record ThreadObservation(int ProcessThreads, int PoolThreads, long PoolPending, long PoolCompleted,
+        int AvailableWorkerCapacity, int MinimumWorkerCapacity, int MaximumWorkerCapacity,
+        int AvailableIoCapacity, int MinimumIoCapacity, int MaximumIoCapacity,
+        int ManagedEntries, int OwnedSessions, int Scopes, int Leases, int ActiveLifecycleCalls, int ActiveAbortCalls,
+        int PollingLoopsStarted, int PollingReadsActive, int CommandLoopsStarted,
+        int ProbeTasksTotal, int ProbeTasksRunning, int ProbeTasksSucceeded, int ProbeTasksFaulted, int ProbeTasksCancelled,
+        bool SupervisorCompleted, bool ResourcesReleased);
 
     public static async Task RunAsync(string architecture, int seconds, string outputDirectory)
     {
@@ -45,6 +52,7 @@ internal static class CommunicationLoadProbe
         var leases = host.Services.GetRequiredService<CommunicationResourceLeases>();
         var fast = new List<CommunicationSampleSubscription>(); var slow = new List<CommunicationSampleSubscription>(); var fifo = new List<CommunicationSampleSubscription>();
         var resources = new List<ResourceRow>(4096); var baselineReads = new Dictionary<string, long>();
+        var threadObservations = new List<ThreadObservation>(4096);
         using var lifetime = new CancellationTokenSource(); var tasks = new List<Task>();
         long accepted = 0, acknowledged = 0, receipts = 0; double stopMilliseconds = 0, trafficDrainMilliseconds = 0;
         var tailWatch = new Stopwatch(); var startedUtc = DateTimeOffset.UtcNow;
@@ -147,13 +155,15 @@ internal static class CommunicationLoadProbe
             var row = new ResourceRow(watch.Elapsed.TotalSeconds, process.WorkingSet64, process.PrivateMemorySize64, GC.GetTotalMemory(false), process.Threads.Count,
                 handles, sampleHub.Subscriptions, sampleHub.ReservedBufferBytes, io.Active, commands.Outstanding, sampleHub.AcceptedSamples);
             resources.Add(row);
+            var threadObservation = ObserveThreads(snapshot, row.Threads); threadObservations.Add(threadObservation);
             var stats = fast.Concat(slow).Concat(fifo).Select(s => s.GetSnapshot()).ToArray();
             foreach (var s in stats) Ensure(s.Offered == s.Delivered + s.Coalesced + s.Dropped + s.BufferedSamples, "Subscription accounting mismatch.");
             Ensure(stats.All(s => s.BufferedSamples <= 128 && s.BufferedBytes <= 65_536) && sampleHub.Subscriptions == 60, "Subscription budget changed.");
             Ensure(commands.Outstanding <= 1 && io.Waiting <= 256, "Work queue exceeded probe topology.");
             await resourceFile.WriteLineAsync(JsonSerializer.Serialize(new { Resource = row, Utc = DateTimeOffset.UtcNow, CommandsAccepted = Interlocked.Read(ref accepted),
                 CommandsAcknowledged = Interlocked.Read(ref acknowledged), Receipts = Interlocked.Read(ref receipts), Io = io, CommandCapacity = commands,
-                SampleHub = sampleHub, Devices = snapshot.Devices.Select(d => new { d.DeviceId, d.State, d.Polling }), Subscriptions = stats }));
+                SampleHub = sampleHub, ThreadObservation = threadObservation,
+                Devices = snapshot.Devices.Select(d => new { d.DeviceId, d.State, d.HasScope, d.HasLease, d.Owner, d.Commands, d.Polling }), Subscriptions = stats }));
             await resourceFile.FlushAsync(); Ensure(resourceFile.BaseStream.Length <= 67_108_864, "Resource observation file budget exceeded.");
             var progress = JsonSerializer.Serialize(new { State = "Running", Mode = "software_simulation_only", RequestedSeconds = seconds,
                 ElapsedSeconds = watch.Elapsed.TotalSeconds, ProcessId = Environment.ProcessId, Last = row });
@@ -161,7 +171,30 @@ internal static class CommunicationLoadProbe
             File.Move(Path.Combine(output, "progress.json.new"), Path.Combine(output, "progress.json"), true);
         }
 
+        ThreadObservation ObserveThreads(CommunicationSupervisorSnapshot snapshot, int processThreads)
+        {
+            // Independent, non-atomic context counters. Available capacity is not
+            // the number of active threads; async loops are not dedicated OS threads.
+            // Started flags describe loop creation, not per-loop Task completion.
+            ThreadPool.GetAvailableThreads(out var availableWorkers, out var availableIo);
+            ThreadPool.GetMinThreads(out var minimumWorkers, out var minimumIo);
+            ThreadPool.GetMaxThreads(out var maximumWorkers, out var maximumIo);
+            var statuses = tasks.Select(t => t.Status).ToArray();
+            return new(processThreads, ThreadPool.ThreadCount, ThreadPool.PendingWorkItemCount, ThreadPool.CompletedWorkItemCount,
+                availableWorkers, minimumWorkers, maximumWorkers, availableIo, minimumIo, maximumIo,
+                snapshot.Devices.Count, snapshot.Devices.Count(d => d.Owner?.HasOwnedSession == true),
+                snapshot.Devices.Count(d => d.HasScope), snapshot.Devices.Count(d => d.HasLease),
+                snapshot.Devices.Sum(d => d.Owner?.ActiveLifecycleCalls ?? 0), snapshot.Devices.Sum(d => d.Owner?.ActiveAbortCalls ?? 0),
+                snapshot.Devices.Count(d => d.Polling?.Started == true), snapshot.Devices.Count(d => d.Polling?.Reading == true),
+                snapshot.Devices.Count(d => d.Commands?.Started == true), statuses.Length,
+                statuses.Count(s => s is not (TaskStatus.RanToCompletion or TaskStatus.Faulted or TaskStatus.Canceled)),
+                statuses.Count(s => s == TaskStatus.RanToCompletion), statuses.Count(s => s == TaskStatus.Faulted), statuses.Count(s => s == TaskStatus.Canceled),
+                runtime.Completion.IsCompletedSuccessfully, runtime.ResourcesReleased.IsCompletedSuccessfully);
+        }
+
         // Summary is intentionally written only after real host/worker teardown.
+        using var finalProcess = Process.GetCurrentProcess(); finalProcess.Refresh();
+        var afterTeardownThreads = ObserveThreads(runtime.GetSnapshot(), finalProcess.Threads.Count);
         var finalSubscriptions = fast.Concat(slow).Concat(fifo).Select(s => s.GetSnapshot()).ToArray();
         var reads = catalog.Devices.Keys.Select(id => new { DeviceId = id, Reads = catalog.GetSnapshot(id).SuccessfulReads - baselineReads.GetValueOrDefault(id),
             Active = catalog.GetSnapshot(id).ActiveSession is not null }).ToArray();
@@ -194,6 +227,9 @@ internal static class CommunicationLoadProbe
             PeakHandlesOrFds = resources.Count == 0 ? 0 : resources.Max(r => r.Handles), HandlesMetric = OperatingSystem.IsLinux() ? "OpenFileDescriptors" : "ProcessHandleCount",
             InitialResource = resources.FirstOrDefault(), FinalResource = resources.LastOrDefault(),
             StableBaselineRows = first, StableEndRows = last, MemoryQualificationMetric = "WorkingSet",
+            ThreadObservationSchemaVersion = 1, ThreadObservationScope = "NON_ATOMIC_CONTEXT_NOT_OS_THREAD_ATTRIBUTION",
+            InitialThreadObservation = threadObservations.FirstOrDefault(), LastThreadObservation = threadObservations.LastOrDefault(),
+            AfterTeardownThreadObservation = afterTeardownThreads,
             WarmupSeconds = 3600, StableObservationSeconds = Math.Max(0, elapsed - 3600), MemoryGrowth = memoryGrowth,
             RssHalfHourMedians = buckets, LongestStrictlyIncreasingMedianRun = longest,
             EightHourResourceQualification = !eligible ? "NOT_RUN_DURATION_BELOW_8H_OR_INCOMPLETE" : integrity && stable ? "PASS" : "FAIL_OR_REQUIRES_REVIEW",
