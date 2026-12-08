@@ -74,4 +74,6 @@ Owner Stop先在入口拒绝新命令，取消并等待实际executor和SDK取�
 
 后续仍需P1综合与真实包验收、授权审计/读回、持续运行入口与资源采样、全协议适配。模拟合同测试不计现场验收；手动时钟不作实时压力/长稳证据。
 
+新增[本地验证包与独立Console消费者](../../docs/communication/LOCAL_PACKAGE_CONSUMER.md)：从严格fresh build生成四个真实本地NuGet容器，隔离feed/cache、只PackageReference、核对DLL/PDB/包摘要及实际装载/原生进程架构。Linux x64实际消费通过；生产项目继续不可打包/API未冻结，不把该验证入口当作正式发布或完整P1验收。
+
 详见 [设备通讯设计](../../docs/architecture/device-communication.md)。

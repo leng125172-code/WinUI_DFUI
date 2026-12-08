@@ -1,0 +1,253 @@
+#!/usr/bin/env python3
+"""Local validation packages of real, strictly built own assemblies; never a release/push entry."""
+from __future__ import annotations
+
+import argparse
+import base64
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import uuid
+import xml.etree.ElementTree as ET
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+IDS = tuple("WinUI.DFUI." + name for name in (
+    "Communication.Abstractions", "Communication", "Communication.Simulator", "Communication.TestKit"))
+FORBIDDEN = ("microsoft.ui.xaml", "windowsdesktop", "windowsappsdk", "winforms", "hslcommunication",
+             "winui.dfui.core", "winui.dfui.controls", "communitytoolkit.winui")
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise ValueError(message)
+
+
+def digest(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def sha512(data: bytes) -> str:
+    return base64.b64encode(hashlib.sha512(data).digest()).decode("ascii")
+
+
+def load_json(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
+def text(parent: ET.Element, name: str) -> str:
+    node = parent.find("{*}" + name)
+    require(node is not None and node.text is not None, "Missing NuGet metadata: " + name)
+    return node.text  # type: ignore[union-attr,return-value]
+
+
+def verify_package(path: Path, identity: str, version: str, commit: str, assembly: bytes,
+                   dependencies: dict[str, str], symbols: bytes) -> dict:
+    raw = path.read_bytes()
+    with zipfile.ZipFile(path) as archive:
+        names = archive.namelist()
+        require(len(names) == len(set(names)), "Duplicate package archive entry.")
+        allowed = {identity + ".nuspec", "lib/net10.0/" + identity + ".dll", "lib/net10.0/" + identity + ".pdb",
+                   "README.md", "[Content_Types].xml", "_rels/.rels"}
+        require(all(n in allowed or re.fullmatch(r"package/services/metadata/core-properties/[A-Za-z0-9]+\.psmdcp", n)
+                    for n in names), "Package contains an unexpected file.")
+        metadata = ET.fromstring(archive.read(identity + ".nuspec")).find("{*}metadata")
+        require(metadata is not None, "Missing package metadata.")
+        require(text(metadata, "id") == identity and text(metadata, "version") == version, "Wrong package identity/version.")
+        license_node = metadata.find("{*}license")
+        require(license_node is not None and license_node.get("type") == "expression" and license_node.text == "AGPL-3.0-only", "Wrong own-code license.")
+        repository = metadata.find("{*}repository")
+        require(repository is not None and repository.get("commit") == commit and repository.get("type") == "git", "Wrong repository commit.")
+        groups = metadata.findall("{*}dependencies/{*}group")
+        require(len(groups) == 1 and groups[0].get("targetFramework") == "net10.0", "Wrong dependency target framework.")
+        dependency_nodes = metadata.findall("{*}dependencies/{*}group/{*}dependency")
+        actual_dependencies = {d.get("id"): d.get("version") for d in dependency_nodes}
+        require(len(actual_dependencies) == len(dependency_nodes), "Duplicate package dependency.")
+        require(actual_dependencies == dependencies, "Wrong package dependency set/ranges.")
+        require(archive.read("lib/net10.0/" + identity + ".dll") == assembly, "Package DLL differs from strict build.")
+        pdb = archive.read("lib/net10.0/" + identity + ".pdb")
+        require(pdb[:4] == b"BSJB", "Expected a portable PDB.")
+        require(pdb == symbols, "Package PDB differs from strict build.")
+        require(b"LOCAL VALIDATION ONLY" in archive.read("README.md"), "Validation-only notice missing.")
+    return {"id": identity, "version": version, "file": path.name, "sha256": digest(raw), "sha512": sha512(raw),
+            "assemblySha256": digest(assembly), "pdbSha256": digest(symbols), "repositoryCommit": commit, "dependencies": dependencies}
+
+
+def verify_assets(assets: dict, packages: list[dict], cache: Path) -> None:
+    folders = list(assets.get("packageFolders", {}))
+    require(len(folders) == 1 and Path(folders[0]).resolve() == cache.resolve(), "Consumer did not use only the isolated cache.")
+    libraries = assets.get("libraries", {})
+    require(not any(v.get("type") == "project" for v in libraries.values()), "Consumer contains a ProjectReference.")
+    require(not any(b in key.lower() for key in libraries for b in FORBIDDEN), "Consumer contains UI/vendor dependencies.")
+    require(set(assets["project"]["frameworks"]) == {"net10.0"}, "Consumer inherited a Windows framework.")
+    require(all(set(f.get("frameworkReferences", {})) <= {"Microsoft.NETCore.App"}
+                for f in assets["project"]["frameworks"].values()), "Consumer contains a desktop framework reference.")
+    require(not any(".App.Runtime." in dependency.get("name", "")
+                    for framework in assets["project"]["frameworks"].values()
+                    for dependency in framework.get("downloadDependencies", [])), "Portable consumer unexpectedly requested platform runtime packs.")
+    require({key.split("/")[0] for key in libraries if key.lower().startswith("winui.dfui.")} == {p["id"] for p in packages}, "Unexpected own-code package dependency.")
+    for package in packages:
+        key = package["id"] + "/" + package["version"]
+        library = libraries.get(key, {})
+        require(library.get("type") == "package", "Own library was not resolved as a real package: " + key)
+        require(library.get("sha512", "").removeprefix("sha512-") == package["sha512"], "Assets content hash mismatch: " + key)
+        directory = cache / package["id"].lower() / package["version"].lower()
+        filename = package["id"].lower() + "." + package["version"].lower() + ".nupkg"
+        require((directory / (filename + ".sha512")).read_text(encoding="utf-8-sig").strip() == package["sha512"], "Cache sidecar hash mismatch.")
+        require(sha512((directory / filename).read_bytes()) == package["sha512"], "Cached archive differs from local feed.")
+
+
+def verify_runtime(report: dict, packages: list[dict], publish: Path, architecture: str, commit: str) -> None:
+    require(report.get("Result") == "PASS" and report.get("Mode") == "software_simulation_only", "Consumer did not pass software smoke.")
+    require(report.get("ProcessArchitecture", "").lower() == architecture.lower(), "Wrong native runtime process architecture.")
+    for name in ("ResourcesReleased", "ColdRegistration", "OptionalFailureIsolated", "OldOperationNotReplayed"):
+        require(report.get(name) is True, "Consumer semantic evidence missing: " + name)
+    require(report.get("Generation") == 2 and report.get("Writes") == 3, "Wrong reconnect/no-replay evidence.")
+    counts = report.get("ReleasedCounts", {})
+    require(set(counts) == {"IoActive", "OutstandingCommands", "Leases", "Streams", "Subscriptions", "ReservedBufferBytes"} and
+            all(value == 0 for value in counts.values()), "Runtime resource counts did not return to zero.")
+    assemblies = {a["Name"]: a for a in report.get("Assemblies", [])}
+    require(set(assemblies) == set(IDS), "Wrong set of actually loaded own assemblies.")
+    deps = load_json(publish / "CommunicationPackageConsumer.deps.json")
+    require(deps.get("runtimeTarget", {}).get("name") == ".NETCoreApp,Version=v10.0", "Consumer is not the portable framework-dependent probe.")
+    runtime_options = load_json(publish / "CommunicationPackageConsumer.runtimeconfig.json")["runtimeOptions"]
+    frameworks = runtime_options.get("frameworks", [runtime_options.get("framework", {})])
+    require(any(f.get("name") == "Microsoft.NETCore.App" for f in frameworks) and "includedFrameworks" not in runtime_options,
+            "Consumer bundled a runtime instead of using the installed framework.")
+    for package in packages:
+        identity = package["id"]
+        key = identity + "/" + package["version"]
+        require(deps.get("libraries", {}).get(key, {}).get("type") == "package", "Published deps lost package provenance.")
+        require(digest((publish / (identity + ".dll")).read_bytes()) == package["assemblySha256"], "Published DLL differs from package.")
+        require(assemblies[identity]["Sha256"] == package["assemblySha256"], "Actually loaded DLL differs from package.")
+        require(assemblies[identity].get("LoadedFromApplicationDirectory") is True, "Assembly loaded from outside the published application.")
+        require(assemblies[identity].get("InformationalVersion", "").endswith("+" + commit), "Loaded DLL source revision differs.")
+
+
+def isolated_directory(path: Path) -> None:
+    path.mkdir(parents=True, exist_ok=False)
+    for name in ("Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props"):
+        (path / name).write_text("<Project />\n", encoding="utf-8")
+
+
+def write_xml(path: Path, root: ET.Element) -> None:
+    ET.indent(root)
+    ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
+
+
+def run(args: list[str], log: Path, *, cwd: Path = ROOT, env: dict | None = None) -> None:
+    log.parent.mkdir(parents=True, exist_ok=True)
+    with log.open("w", encoding="utf-8") as stream:
+        result = subprocess.run(args, cwd=cwd, env=env, stdout=stream, stderr=subprocess.STDOUT, timeout=300, check=False)
+    require(result.returncode == 0, "Command failed; inspect " + str(log))
+
+
+def execute(output: Path, architecture: str) -> dict:
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, encoding="utf-8").strip()
+    dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT))
+    version = "0.0.0-local.g" + commit[:12] + ".n" + uuid.uuid4().hex[:8]
+    output.mkdir(parents=True, exist_ok=False)
+    feed = output / "feed"; feed.mkdir()
+    build = output / "build"; logs = output / "logs"; cache = output / "cache"
+    inputs = [ROOT / p for p in ("Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props")]
+    for identity in IDS:
+        project = ET.parse(ROOT / "src" / identity / (identity + ".csproj"))
+        require(project.findtext(".//IsPackable") == "false", "Validation entry is for non-packable prototypes; use the release gate for a production package.")
+        inputs.extend(p for p in (ROOT / "src" / identity).rglob("*") if p.suffix in (".cs", ".csproj") and not {"bin", "obj"}.intersection(p.relative_to(ROOT / "src" / identity).parts))
+    fingerprint = digest(b"".join(str(p.relative_to(ROOT)).replace("\\", "/").encode("utf-8") + b"\0" + p.read_bytes() for p in sorted(inputs)))
+    run(["dotnet", "build", "tests/WinUI.DFUI.CommunicationTests", "-c", "Release", "-p:Platform=" + architecture,
+         "--artifacts-path", str(build), "-p:RepositoryCommit=" + commit, "-p:SourceRevisionId=" + commit, "-warnaserror"], logs / "strict-source-build.log")
+    binaries = {}
+    for identity in IDS:
+        candidates = list((build / "bin" / identity).rglob(identity + ".dll"))
+        require(len(candidates) == 1, "Expected exactly one fresh built assembly: " + identity)
+        binaries[identity] = candidates[0]
+        assets = load_json(build / "obj" / identity / "project.assets.json")
+        require(not any(b in key.lower() for key in assets["libraries"] for b in FORBIDDEN), "Source library dependency graph contains UI/vendor.")
+
+    pack = output / "pack"; isolated_directory(pack)
+    (pack / "ValidationPack.csproj").write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net10.0</TargetFramework><IsPackable>true</IsPackable><IncludeBuildOutput>false</IncludeBuildOutput><ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally></PropertyGroup></Project>\n', encoding="utf-8")
+    (pack / "README.md").write_text("# LOCAL VALIDATION ONLY\n\nNot a published package or stable API release. Only original DFUI assemblies; no HSL/vendor implementation.\nOwn code: AGPL-3.0-only. Repository: https://github.com/leng125172-code/WinUI_DFUI\nCommit: " + commit + "\n", encoding="utf-8")
+    config = ET.Element("configuration"); sources = ET.SubElement(config, "packageSources"); ET.SubElement(sources, "clear")
+    ET.SubElement(sources, "add", key="local", value=str(feed)); ET.SubElement(sources, "add", key="nuget.org", value="https://api.nuget.org/v3/index.json")
+    mapping = ET.SubElement(config, "packageSourceMapping")
+    local = ET.SubElement(mapping, "packageSource", key="local"); ET.SubElement(local, "package", pattern="WinUI.DFUI.Communication*")
+    upstream = ET.SubElement(mapping, "packageSource", key="nuget.org"); ET.SubElement(upstream, "package", pattern="*")
+    config_path = output / "NuGet.config"; write_xml(config_path, config)
+    run(["dotnet", "restore", str(pack / "ValidationPack.csproj"), "--configfile", str(config_path), "--packages", str(output / "pack-cache"), "-warnaserror"], logs / "pack-restore.log")
+    central = ET.parse(ROOT / "Directory.Packages.props")
+    hosting_version = next(n.get("Version") for n in central.findall(".//PackageVersion") if n.get("Include") == "Microsoft.Extensions.Hosting")
+    require(hosting_version is not None and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", hosting_version), "Hosting version must be an explicit central version.")
+    packages = []
+    for identity in IDS:
+        dependencies = {} if identity == IDS[0] else {IDS[0]: "[" + version + "]"}
+        if identity == "WinUI.DFUI.Communication": dependencies["Microsoft.Extensions.Hosting"] = "[" + hosting_version + "]"
+        root = ET.Element("package"); meta = ET.SubElement(root, "metadata")
+        for name, value in (("id", identity), ("version", version), ("authors", "DFUI contributors"), ("description", "LOCAL VALIDATION ONLY: original DFUI communication assembly; not a stable release."), ("readme", "README.md")):
+            ET.SubElement(meta, name).text = value
+        ET.SubElement(meta, "license", type="expression").text = "AGPL-3.0-only"
+        ET.SubElement(meta, "repository", type="git", url="https://github.com/leng125172-code/WinUI_DFUI", commit=commit)
+        group = ET.SubElement(ET.SubElement(meta, "dependencies"), "group", targetFramework="net10.0")
+        for key, value in dependencies.items(): ET.SubElement(group, "dependency", id=key, version=value)
+        files = ET.SubElement(root, "files")
+        for extension in (".dll", ".pdb"):
+            ET.SubElement(files, "file", src=str(binaries[identity].with_suffix(extension)), target="lib/net10.0/")
+        ET.SubElement(files, "file", src=str(pack / "README.md"), target="README.md")
+        spec = pack / (identity + ".nuspec"); write_xml(spec, root)
+        run(["dotnet", "pack", str(pack / "ValidationPack.csproj"), "--no-build", "-c", "Release", "-o", str(feed), "-p:NuspecFile=" + str(spec), "-warnaserror"], logs / (identity + "-pack.log"))
+        path = feed / (identity + "." + version + ".nupkg")
+        packages.append(verify_package(path, identity, version, commit, binaries[identity].read_bytes(), dependencies,
+                                       binaries[identity].with_suffix(".pdb").read_bytes()))
+    require(len(list(feed.glob("*.nupkg"))) == 4, "Unexpected validation package count.")
+
+    consumer = output / "consumer"; isolated_directory(consumer)
+    project = ET.Element("Project", Sdk="Microsoft.NET.Sdk"); props = ET.SubElement(project, "PropertyGroup")
+    for name, value in (("TargetFramework", "net10.0"), ("OutputType", "Exe"), ("SelfContained", "false"), ("UseAppHost", "false"), ("Nullable", "enable"), ("ImplicitUsings", "enable"), ("ManagePackageVersionsCentrally", "false"), ("TreatWarningsAsErrors", "true")):
+        ET.SubElement(props, name).text = value
+    references = ET.SubElement(project, "ItemGroup")
+    for identity in IDS[1:]: ET.SubElement(references, "PackageReference", Include=identity, Version="[" + version + "]")
+    project_path = consumer / "CommunicationPackageConsumer.csproj"; write_xml(project_path, project)
+    shutil.copyfile(ROOT / "tools/communication-package-consumer/Program.cs", consumer / "Program.cs")
+    runtime = ("win" if sys.platform == "win32" else "osx" if sys.platform == "darwin" else "linux") + "-" + architecture.lower()
+    env = dict(os.environ, NUGET_PACKAGES=str(cache)); publish = output / "publish"
+    run(["dotnet", "restore", str(project_path), "--configfile", str(config_path), "--packages", str(cache), "--force-evaluate", "-warnaserror"], logs / "consumer-restore.log", cwd=consumer, env=env)
+    verify_assets(load_json(consumer / "obj/project.assets.json"), packages, cache)
+    run(["dotnet", "publish", str(project_path), "-c", "Release", "--self-contained", "false", "--no-restore", "-o", str(publish), "-warnaserror"], logs / "consumer-publish.log", cwd=consumer, env=env)
+    runtime_report = output / "runtime-report.json"
+    run(["dotnet", str(publish / "CommunicationPackageConsumer.dll"), architecture, str(runtime_report)], logs / "consumer-runtime.log", cwd=publish, env=env)
+    actual = load_json(runtime_report); verify_runtime(actual, packages, publish, architecture, commit)
+    sdk = subprocess.check_output(["dotnet", "--version"], cwd=ROOT, text=True, encoding="utf-8").strip()
+    report = {"result": "PASS", "scope": "local_validation_packages_not_release_or_field_acceptance", "sourceCommit": commit,
+              "sourceCommitBaseline": commit, "sdkVersion": sdk,
+              "globalJsonSha256": digest((ROOT / "global.json").read_bytes()) if (ROOT / "global.json").exists() else None,
+              "worktreeDirty": dirty, "librarySourceFingerprint": fingerprint, "platform": architecture, "executionPlatform": runtime,
+              "publishMode": "portable_framework_dependent",
+              "productionPackableOrApiGatesChanged": False, "packages": packages, "consumer": actual}
+    (output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    return report
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--platform", choices=("x64", "ARM64"), default="x64")
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    suffix = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8]
+    output = (args.output or ROOT / "artifacts" / ("communication-package-" + args.platform.lower() + "-" + suffix)).resolve()
+    try:
+        result = execute(output, args.platform)
+    except (ValueError, OSError, subprocess.SubprocessError, KeyError, zipfile.BadZipFile) as error:
+        print("FAIL_COMMUNICATION_PACKAGE_CONSUMER " + str(error), file=sys.stderr)
+        raise SystemExit(1) from error
+    print(json.dumps({"result": result["result"], "mode": result["scope"], "packages": len(result["packages"]),
+                      "architecture": result["consumer"]["ProcessArchitecture"], "report": str(output / "report.json")}))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,138 @@
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using WinUI.DFUI.Communication;
+using WinUI.DFUI.Communication.Abstractions;
+using WinUI.DFUI.Communication.Simulator;
+using WinUI.DFUI.Communication.TestKit;
+
+if (args.Length != 2) throw new ArgumentException("Expected architecture and result path.");
+var expectedArchitecture = args[0];
+Check(RuntimeInformation.ProcessArchitecture.ToString().Equals(expectedArchitecture, StringComparison.OrdinalIgnoreCase), "Native process architecture differs.");
+var deadline = TimeSpan.FromSeconds(15);
+CommunicationDeviceDefinition Definition(string id) => new(id, "Simulated device", SimulatorSessionFactory.CapabilityId, null, CommunicationResourceIdentity.Named("simulation", id));
+var device = new SimulatorDevice("main", [new SimulatorPoint("setpoint", CommunicationValue.FromInt64(1), true),
+    new SimulatorPoint("flag", CommunicationValue.FromBoolean(false), signal: SimulatorSignal.Toggle)],
+    [new SimulatorFault(SimulatorOperation.Write, 2, disconnectAfterWrite: CommunicationFailureKind.TransientTransport)], allowWrites: true);
+var auxiliary = new SimulatorDevice("auxiliary", [new SimulatorPoint("P", CommunicationValue.FromInt64(2))],
+    [new SimulatorFault(SimulatorOperation.Open, 1, failureBefore: CommunicationFailureKind.LicenseDenied)]);
+var catalog = new SimulatorCatalog([device, auxiliary]);
+var builder = new HostApplicationBuilder(new HostApplicationBuilderSettings { DisableDefaults = true });
+builder.Logging.ClearProviders();
+builder.ConfigureContainer(new DefaultServiceProviderFactory(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true }));
+builder.Services.AddSingleton(catalog);
+builder.Services.AddDfuiCommunicationSessionFactory<SimulatorSessionFactory>(SimulatorSessionFactory.CapabilityId, "PointClient", "SimulatedMemory", CommunicationIoKind.Asynchronous, CommunicationIoKind.Asynchronous);
+builder.Services.AddDfuiCommunication(o =>
+{
+    o.EnableConnections = true; o.EnablePolling = true; o.EnableWrites = true;
+    o.Reconnect = new(true, initialDelay: TimeSpan.FromMilliseconds(100), jitterFraction: 0);
+    o.AddDevice(Definition("main")); o.AddPolling(new("main", device.ReadPlan, new(TimeSpan.FromMilliseconds(20))));
+});
+builder.Services.AddDfuiCommunication(o =>
+{
+    o.AddDevice(Definition("auxiliary")); o.AddDevicePolicy(new("auxiliary", CommunicationDeviceRequirement.Optional));
+});
+var host = builder.Build();
+long generation = 0;
+Dictionary<string, long> releasedCounts = [];
+try
+{
+    Check(catalog.GetSnapshot("main").OpenCalls == 0, "Registration or Build opened a device.");
+    await host.StartAsync();
+    var runtime = host.Services.GetRequiredService<CommunicationSupervisor>(); await runtime.Ready.WaitAsync(deadline);
+    await Until(() => runtime.GetSnapshot().Devices.Single(d => d.DeviceId == "auxiliary").State == CommunicationManagedSessionState.Faulted);
+    Check(runtime.GetSnapshot().State == CommunicationSupervisorState.Degraded, "Optional failure was hidden or globally fatal.");
+    Check(runtime.GetSnapshot().Failures.Count == 0, "Optional safe failure incorrectly became global.");
+    var firstSession = Current(); var oldSubscription = runtime.TrySubscribe(firstSession).Subscription ?? throw new InvalidOperationException("Subscription unavailable.");
+    await ValueFrom(oldSubscription, 1);
+    var acknowledged = runtime.TryEnqueue(Write(firstSession, 42));
+    Check(acknowledged.Admission == CommunicationCommandAdmission.Accepted, "Healthy required device rejected a write.");
+    Check((await acknowledged.Ticket.Completion.WaitAsync(deadline)).Progress["setpoint"].Stage == CommunicationWriteStage.Acknowledged, "Missing ACK evidence.");
+    await ValueFrom(oldSubscription, 42); // Actual simulated read after ACK; not DFUI Applied.
+    var unknownRequest = Write(firstSession, 99); var unknown = runtime.TryEnqueue(unknownRequest);
+    Check((await unknown.Ticket.Completion.WaitAsync(deadline)).Progress["setpoint"].Stage == CommunicationWriteStage.Indeterminate, "Disconnect incorrectly claimed known write outcome.");
+    await Until(() => Current().Generation == 2 && runtime.GetSnapshot().Devices.Single(d => d.DeviceId == "main").State == CommunicationManagedSessionState.Online);
+    generation = Current().Generation;
+    Check(Current().ConnectionId != firstSession.ConnectionId, "Reconnect reused connection identity.");
+    Check(catalog.GetSnapshot("main").WriteCalls == 2, "A command was replayed.");
+    Check(runtime.TryEnqueue(unknownRequest).Admission == CommunicationCommandAdmission.WrongSession, "Old session accepted.");
+    var retargeted = new CommunicationWriteRequest(Current(), unknownRequest.OperationId, unknownRequest.Actor, null, unknownRequest.Changes);
+    Check(runtime.TryEnqueue(retargeted).Admission == CommunicationCommandAdmission.DuplicateOperation, "Retargeted operation ID replay accepted.");
+    while (!(await oldSubscription.ReadAsync().WaitAsync(deadline)).Completed) { }
+    await oldSubscription.DisposeAsync();
+    await using var fresh = runtime.TrySubscribe(Current()).Subscription ?? throw new InvalidOperationException("Fresh subscription unavailable.");
+    await ValueFrom(fresh, 99);
+    var final = runtime.TryEnqueue(Write(Current(), 111));
+    Check((await final.Ticket.Completion.WaitAsync(deadline)).Progress["setpoint"].Stage == CommunicationWriteStage.Acknowledged, "New generation write failed.");
+    await ValueFrom(fresh, 111);
+    await host.StopAsync().WaitAsync(deadline);
+    Check(runtime.ResourcesReleased.IsCompletedSuccessfully, "Host did not prove resource release.");
+    Check(host.Services.GetRequiredService<CommunicationIoBudget>().GetSnapshot().Active == 0, "IO permit leaked.");
+    Check(host.Services.GetRequiredService<CommunicationCommandCapacity>().GetSnapshot().Outstanding == 0, "Command capacity leaked.");
+    Check(host.Services.GetRequiredService<CommunicationResourceLeases>().Count == 0, "Device lease leaked.");
+    var samples = host.Services.GetRequiredService<CommunicationSampleHub>().GetSnapshot();
+    Check(samples.Streams == 0 && samples.Subscriptions == 0 && samples.ReservedBufferBytes == 0, "Sample resources leaked.");
+    Check(catalog.Devices.Keys.All(id => catalog.GetSnapshot(id).ActiveSession is null), "Simulator claim leaked.");
+    releasedCounts = new()
+    {
+        ["IoActive"] = host.Services.GetRequiredService<CommunicationIoBudget>().GetSnapshot().Active,
+        ["OutstandingCommands"] = host.Services.GetRequiredService<CommunicationCommandCapacity>().GetSnapshot().Outstanding,
+        ["Leases"] = host.Services.GetRequiredService<CommunicationResourceLeases>().Count,
+        ["Streams"] = samples.Streams, ["Subscriptions"] = samples.Subscriptions, ["ReservedBufferBytes"] = samples.ReservedBufferBytes
+    };
+
+    CommunicationSessionId Current() => runtime.GetSnapshot().Devices.Single(d => d.DeviceId == "main").Session;
+}
+finally { await ((IAsyncDisposable)host).DisposeAsync().AsTask().WaitAsync(deadline); }
+
+// Default registration is separately cold; enabling packages must not enable connections.
+var coldCatalog = new SimulatorCatalog([device]);
+var coldBuilder = new HostApplicationBuilder(new HostApplicationBuilderSettings { DisableDefaults = true }); coldBuilder.Logging.ClearProviders();
+coldBuilder.Services.AddSingleton(coldCatalog);
+coldBuilder.Services.AddDfuiCommunicationSessionFactory<SimulatorSessionFactory>(SimulatorSessionFactory.CapabilityId, "PointClient", "SimulatedMemory");
+coldBuilder.Services.AddDfuiCommunication(o => o.AddDevice(Definition("main")));
+var coldHost = coldBuilder.Build();
+try
+{
+    await coldHost.StartAsync(); var cold = coldHost.Services.GetRequiredService<CommunicationSupervisor>(); await cold.Ready.WaitAsync(deadline);
+    Check(cold.GetSnapshot().State == CommunicationSupervisorState.Disabled && coldCatalog.GetSnapshot("main").OpenCalls == 0, "Default activation was not cold.");
+    await coldHost.StopAsync().WaitAsync(deadline);
+}
+finally { await ((IAsyncDisposable)coldHost).DisposeAsync().AsTask().WaitAsync(deadline); }
+
+var assemblies = new[] { typeof(CommunicationValue).Assembly, typeof(CommunicationSupervisor).Assembly,
+    typeof(SimulatorCatalog).Assembly, typeof(ControlledSessionLifetime).Assembly }.Select(a => new
+{
+    Name = a.GetName().Name!, File = Path.GetFileName(a.Location), Sha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(a.Location))).ToLowerInvariant(),
+    LoadedFromApplicationDirectory = string.Equals(Path.GetDirectoryName(a.Location), Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory),
+        OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal),
+    ModuleVersionId = a.ManifestModule.ModuleVersionId.ToString(), InformationalVersion = a.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+}).ToArray();
+var report = new { Result = "PASS", Mode = "software_simulation_only", ProcessArchitecture = RuntimeInformation.ProcessArchitecture.ToString(),
+    OsArchitecture = RuntimeInformation.OSArchitecture.ToString(), Generation = generation, Writes = catalog.GetSnapshot("main").WriteCalls,
+    ResourcesReleased = true, ReleasedCounts = releasedCounts, ColdRegistration = true, OptionalFailureIsolated = true, OldOperationNotReplayed = true, Assemblies = assemblies };
+await File.WriteAllTextAsync(args[1], JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));
+Console.WriteLine("PASS_COMMUNICATION_PACKAGE_CONSUMER " + JsonSerializer.Serialize(report));
+
+static void Check(bool value, string message) { if (!value) throw new InvalidOperationException(message); }
+static CommunicationWriteRequest Write(CommunicationSessionId session, long value) => new(session, Guid.NewGuid(), "package-smoke-simulation", null,
+    [KeyValuePair.Create("setpoint", CommunicationValue.FromInt64(value))]);
+static async Task Until(Func<bool> condition)
+{
+    using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+    while (!condition()) await Task.Delay(10, timeout.Token);
+}
+static async Task ValueFrom(CommunicationSampleSubscription subscription, long expected)
+{
+    using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+    while (true)
+    {
+        var result = await subscription.ReadAsync(cancellationToken: timeout.Token);
+        Check(!result.Completed, "Reading unexpectedly ended.");
+        if (result.Samples.Any(s => s.PointId == "setpoint" && s.Quality == CommunicationQuality.Good && Equals(s.Value?.ToObject(), expected))) return;
+    }
+}

@@ -196,3 +196,19 @@ Host重连提交`550da99`的严格CI [48013712855](https://github.com/leng125172
 新增38项，累计本地408/408、零失败/跳过，覆盖模块累积/快照/冷失败/上限、默认Required、优先/0Required、启动/在线/晚到授权、Optional重连/耗尽、双向入口、原IO/回调/启动槽与Stop各阶段、未知写不转移/去重和不安全收尾全局失败。首轮28项通过；扩展定向75项中1项因夹具未等命令取消栅栏、ACK先到而失败，补精确ticket阶段同步后全量408通过；同类旧夹具也补同步，未改生产写入语义、删除用例或降低最终门槛。
 
 严格x64/ARM64交叉构建、8份原PublicAPI、四个项目依赖图及公私门禁另留证。本批严格双架构CI独立派发核对；旧模拟器370项CI按其源码单独核对。没有厂商改造/加载、通讯NuGet发布、现场或Win11/实时压力/8h/26h验收。P1综合、真实包/持续运行资源采样、P0 SDK/分发与P2～P5仍待完成。
+
+必需/可选设备提交`01c138d`的严格CI [48020275949](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48020275949)已核对：x64与原生ARM64均success，各408项通讯测试全通过；x64原Hosting556项通过，日志ZIP保留。本结果不覆盖以下新消费者代码。
+
+## 四个真实本地验证包与独立Console消费
+
+新增专用验证入口，不改四生产项目IsPackable=false、不添加空API基线或降低原正式七包门禁。隔离的metadata-only SDK pack容器只装本次fresh严格构建的自主DLL/PDB，带唯一local预览版本、精确依赖/来源commit/AGPL通知；本地验证feed与正式feed分开，没有push命令。详见[包消费证据链](LOCAL_PACKAGE_CONSUMER.md)。
+
+Consumer只有PackageReference，使用自己的构建/版本配置和清空隐式源的新NuGet.config、新包缓存。四个包的assets/cache/feed SHA512、严格构建/包/发布/实际加载DLL SHA256与SourceRevision逐项匹配；PDB也比对完整字节，而非只看格式头。程序断言实际ProcessArchitecture、加载目录和停止计数；报告记录SDK、global.json、源码指纹与dirty状态，不把本地未提交快照冒充干净commit。
+
+本地Linux x64四包还原/严格publish/实际运行PASS：默认冷注册、Optional安全故障隔离、采集/ACK后独立模拟读取、应用后断线Indeterminate、新Generation/旧ID不重放、旧订阅结束、新操作继续，Stop后六类计数均0。最终包/PDB证据补强后又完成入口复验，真实源构建0警告/错误；fresh build对应408项合同通过。十一项负面证据测试通过，覆盖来源/缓存/ProjectReference/装载/架构/资源与PDB篡改；它们不替代真实运行。
+
+独立复核补上PDB完整字节一致性、SDK/global.json工具链记录；增加发布目录装载和实际归零计数，保留各轮成功产物。新CI将于x64及原生Windows ARM64各自构建/封包/消费并上传证据，尚未将新入口标为双架构通过。没有正式通讯包发布、厂商实现/SDK装载或现场/Win11交互/实时压力/8h/26h验收；P1综合/正式包与持续资源报告、P0 SDK/分发及P2～P5仍待完成。
+
+用户另反馈Gallery/Demo WinUI启动慢：只读核对桌面入口和配置，确认Demo三次220ms阶段等待加标称840ms揭幕动画约1.5s；Gallery不走这段流程，首窗/首页仍需分段计时。见[只读启动核查](../performance/GALLERY_DEMO_STARTUP_FINDINGS.md)。本批没有改用户UI配置/部署或恢复旧Gallery目标。
+
+最终复验中一次RID定向还原在下载额外.NET/ASP.NET运行时包时300秒超时，未当通过。公共BCL包消费者现明确采用portable框架依赖DLL（SelfContained=false、UseAppHost=false），由各平台原生.NET实际运行并检查ProcessArchitecture；新增检查拒绝平台框架包下载/捆绑。没有关闭NuGet审计、降警告或绕过任何厂商SDK/RID门禁；最终入口结果独立核对。

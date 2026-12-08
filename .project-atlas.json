@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "通讯P0 SDK/分发核实继续。模拟器370项双架构CI独立核对；必需/可选设备、降级就绪和故障隔离新增38项，本地408/408。接着核对本批CI、完成P1综合/真实包与持续运行资源报告，再推进全协议、DFUI桥接和最终验收；未发布通讯NuGet。",
+  "nextStep": "通讯P0 SDK/分发核实继续。设备策略408项严格x64/原生ARM64 CI通过；四个自主本地验证NuGet包的独立Console已在Linux x64实际消费，十一项反假阳性检查通过。核对本批新CI、完成P1综合/正式API包与持续资源报告，再推进全协议和DFUI桥接；Gallery/Demo启动已定位部分演示等待，尚待实际分段计时。未发布通讯NuGet。",
   "repositoryVisibility": "public"
 }
