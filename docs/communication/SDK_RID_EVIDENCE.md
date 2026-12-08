@@ -31,3 +31,11 @@
 [OpenSSL官方Windows构建说明](https://raw.githubusercontent.com/openssl/openssl/openssl-3.5/NOTES-WINDOWS.md)提供x64和ARM64构建目标，[官方来源页](https://openssl-library.org/source/)说明3+系列采用Apache 2.0；本轮没有构建/供应OpenSSL资产或验证现有PInvoke ABI，不能据此标记S7Plus运行通过。当前上游OPC SDK的许可信息也不能自动套用到旧的、不透明的附件。
 
 工具只输出声明引用/PE/CLR标志与PInvoke模块名，不证明CLR绑定、原生依赖闭包、强名称签名或实际架构执行；无托管元数据的PE显式拒绝，输出不允许覆盖输入或manifest。详细二进制元数据、来源/摘要回执及35项本地检查（全部通过，无跳过）保存在私有伴生仓库。任何声明UI引用均保留为迁移门槛，不混入公开无UI包。厂商编译/合同/报文/硬件仍NotRun，P0整体未完成。
+
+## 无UI迁移候选接续（尚未选用）
+
+已固定并静态检查官方[ADS 7.0.453](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads/7.0.453)与[OPC UA Client 2.0.3](https://www.nuget.org/packages/OPCFoundation.NetStandard.Opc.Ua.Client/2.0.3)包，存来源/SHA512及精确net10资产。两个选定DLL均未发现已知直接Forms/绘图引用；尚未检查完整依赖闭包、编译或执行SDK，不据此声明整链无UI/原生ARM64支持。
+
+ADS候选在客户端类型、句柄类型、异步结果和数组/字符串参数方面需要显式迁移；不能仅替换DLL。OPC候选的精确net10组声明Microsoft.Extensions 11依赖，当前框架受测基线为10.0.15，必须做兼容性验证或寻找适当替代，未自动升级/降级依赖。两包许可声明与acceptance要求已单独记录，不扩展到旧附件或独立原生组件。
+
+新增离线候选包审核器检查固定摘要、ID/版本、ZIP路径/大小/数量、license及精确TFM，分别记录lib/ref资产和原始依赖范围，不运行包targets或解析成“闭包已通过”。47项本地工具/目录检查通过，无跳过；两个真实候选包在该有限静态范围通过，生产选用与运行/协议验收均仍为否。详情仅留私有目录，不覆盖原13.0.4固定输入。
