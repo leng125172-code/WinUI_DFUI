@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "在私有派生工作区最小处理实际重建定位的3处警告，保持原始输入/授权不变，再验证真实DLL身份、无UI依赖、原生所有权/ABI及授权兼容；复核仍运行的八小时诊断并推进全协议和桥接。",
+  "nextStep": "私有592源最小派生候选已严格编译并通过静态身份检查；继续核对全部原生SDK供应/许可、所有权与ABI、授权运行兼容和完整核心/插件闭包，复核原进程八小时诊断，再推进真实包、全协议及桥接。",
   "repositoryVisibility": "public"
 }
