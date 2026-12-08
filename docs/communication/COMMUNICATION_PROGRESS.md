@@ -270,3 +270,15 @@ ca0eca2 CI48036476492的Windows x64作业已success，原生ARM64仍在运行，
 下载3770cde远端SDK产物时，README与Linux/git原始字节不同，规范文本相同：Windows工作副本CRLF。进一步用真正MetadataReader读取PDB：CommunicationDeviceDefinition.cs文档checksum匹配CRLF，不匹配Git LF。此为实际来源校验缺口；旧CI功能通过保留，未把旧符号补称为对应Git源码。没有放宽到只比规范文本来掩盖问题。
 
 新增定向.gitattributes固定自主通讯源/包输入LF；SDK入口逐项核对工作文件与Git blob原字节，不仅检查clean状态。PDB工具读取各tracked document的SHA256与提交源比对，已用四库本地LF正例和真实旧Windows CRLF反例验证（反例退出1）；SDK每次运行还注入一个错误checksum，要求真实拒绝。生成的3类SDK源单列，未混入已跟踪代码。原框架8API和产品库C#代码未改，未发布通讯NuGet/装载厂商实现。37项隔离/包证据单测通过；新干净提交/双架构来源复验尚待完成。
+
+## Windows 符号来源闭环与生命周期语义对账
+
+0300eb5 的[严格 CI 48048015741](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48048015741)已完成：x64/原生 ARM64 两作业均 success，各408通讯合同及fresh SDK包消费者通过；x64原Hosting556项通过。实际下载两份SDK产物，ZIP SHA256与GitHub artifact digest一致；4包/4符号、依赖/SourceLink、发布/实际加载DLL、5秒负载原始回执/资源与20轮双Host循环再次独立校验通过。每架构800创建/800销毁、830接受=820ACK+10不确定，实际账目归零。
+
+两架构实际PDB报告各37个tracked文档对应0300eb5的Git blob，故意错误checksum反例均退出1/CommittedSourceChecksumMismatch。下载后的符号又由Linux x64 MetadataReader静态读取并按该Git提交核对；这是补充字节复核，不冒称Linux执行了原生ARM64程序。原始ZIP、日志、独立摘要保存在本地artifacts/communication-p0；旧CRLF缺口的证据仍保留，不将旧批次改判来源合格。
+
+本批新增[生命周期语义候选](LIFETIME_CONTRACT.md)，逐项核对Create/Ready、启动与停止token、Abort、真实IO/回调drain、Stop/Stopped/Dispose、scope/lease、写阶段与配置固定。故障通知XML原“first online-fault”可能误导为只允许Ready后完成，按已有测试澄清为session-fault；无签名或运行行为变更。完整本地408项合同0失败/跳过，严格构建0警告/错误，37项包/隔离检查通过；原8API及通讯草案清单均未改。新文档/注释不冒称已由旧0300eb5 CI覆盖。
+
+私有目录完成另外3个候选的角色/配置来源/寿命观察，现597个符号、211个稳定能力ID全部保留，已复核角色27项，另有1项传输歧义。配置引用按来源variant解析声明类型/只读属性，拒绝不存在成员、值字段和伪造运行通过；15项私有元数据检查通过。审查确认“构造不显式Connect”不保证没有同步域名解析，后续适配器必须把此类初始化延迟到受管Open。详细厂商符号/配置/证据仅留私有仓库；本批未编译、装载、导入或修改厂商实现，各编译/适配/报文/硬件状态仍NotRun。
+
+原48799bf八小时模拟观测仍运行，未替换/重启、未有最终报告；8h结果不自动扩大到新源码、UI或授权26h。P1正式合同/API/版本、P0 SDK/分发、完整协议、DFUI桥接和P5交付均待完成；未NuGet推送、未改虚拟机入口、未合入任一main。
