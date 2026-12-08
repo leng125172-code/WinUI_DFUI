@@ -39,6 +39,8 @@ Free-call counters are not an allocator leak audit or callback/drain proof.
 
 The workflow retains source fingerprints, SDK/DLL hashes, toolchain identity,
 export listings, compiler/runtime logs and the upstream license. It does not
-upload native binaries, sources or device data. Wrong architecture and expanded
-acceptance claims are rejected. P0/P2/P3 platform, ABI, TLS, lifecycle and
+upload native binaries, sources or device data. A mismatching architecture
+argument is rejected; this does not execute an opposite-architecture binary.
+Actual native OS/process matching is checked in the successful execution.
+Expanded acceptance claims are rejected. P0/P2/P3 platform, ABI, TLS, lifecycle and
 distribution gates remain separate from this diagnostic result.

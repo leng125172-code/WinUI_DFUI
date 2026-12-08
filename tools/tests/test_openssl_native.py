@@ -9,6 +9,7 @@ import struct
 import tarfile
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[2]
 spec=importlib.util.spec_from_file_location('native_sdk',ROOT/'tools/Verify-OpenSslNative.py')
@@ -83,6 +84,19 @@ class NativeEvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):sdk.machine(p)
         p.write_bytes(b'not a PE')
         with self.assertRaises(ValueError):sdk.machine(p)
+
+    def test_native_tool_resolution_uses_child_path_and_records_failure(self):
+        executable=str(self.root/'reviewed-tool.exe');env={'PATH':'reviewed-child-path'}
+        with patch.object(sdk.shutil,'which',return_value=executable) as lookup:
+            with patch.object(sdk.subprocess,'run',return_value=type('Result',(),{'returncode':0})()) as invoke:
+                sdk.run(['nmake.exe','/nologo','build_sw'],self.root/'run.log',self.root,env)
+                lookup.assert_called_once_with('nmake.exe',path='reviewed-child-path')
+                self.assertEqual(invoke.call_args.args[0],[executable,'/nologo','build_sw'])
+        with patch.object(sdk.shutil,'which',return_value=None):
+            with patch.object(sdk.subprocess,'run') as invoke:
+                with self.assertRaisesRegex(ValueError,'Missing child-environment tool'):
+                    sdk.run(['nmake.exe'],self.root/'missing.log',self.root,env)
+                invoke.assert_not_called()
 
 
 if __name__=='__main__':unittest.main()

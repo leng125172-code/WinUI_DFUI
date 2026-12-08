@@ -63,6 +63,13 @@ def unpack(archive,destination,lock):
 
 
 def run(command,log,cwd,env,timeout=1800,accept=(0,)):
+    # Windows CreateProcess does not use the supplied child's PATH to locate
+    # an unqualified executable. Resolve against the reviewed child toolchain
+    # explicitly instead of silently falling back to a parent tool installation.
+    if not Path(command[0]).is_absolute():
+        executable=shutil.which(command[0],path=env['PATH'])
+        require(executable is not None,'Missing child-environment tool: '+command[0])
+        command=[executable,*command[1:]]
     with log.open('w',encoding='utf-8') as output:
         p=subprocess.run(command,cwd=cwd,env=env,stdout=output,stderr=subprocess.STDOUT,timeout=timeout)
     require(p.returncode in accept,'Command failed: '+log.name+'; exit '+str(p.returncode))
@@ -148,7 +155,8 @@ def main():
         paths=list(source.glob('lib'+kind+'-3*.dll'));require(len(paths)==1,'Ambiguous SDK DLL: '+kind)
         dll=paths[0];require(machine(dll)==MACHINES[args.expected],'SDK DLL machine mismatch')
         run(['dumpbin.exe','/nologo','/exports',str(dll)],out/(kind+'-exports.log'),source,env,60)
-        dlls.append({'File':dll.name,'Sha256':sha(dll.read_bytes()),'Machine':machine(dll)})
+        dlls.append({'Library':'lib'+kind,'File':dll.name,'Sha256':sha(dll.read_bytes()),'Machine':machine(dll),
+                     'ExportsFile':kind+'-exports.log','ExportsSha256':sha((out/(kind+'-exports.log')).read_bytes())})
     require(all(re.fullmatch(r'lib(crypto|ssl)-3(-x64|-arm64)?\.dll',d['File']) for d in dlls),'Unexpected DLL name')
     (out/'source_fingerprint.h').write_text('#define DFUI_SOURCE_FINGERPRINT "'+fp+'"\n'+
         '#define DFUI_CRYPTO_DLL "'+dlls[0]['File']+'"\n#define DFUI_SSL_DLL "'+dlls[1]['File']+'"\n',encoding='utf-8')
@@ -169,7 +177,7 @@ def main():
     shutil.copyfile(source/'LICENSE.txt',out/'LICENSE-OpenSSL.txt')
     write(out/'report.json',{'Status':'PASS_OPENSSL_NATIVE_DIAGNOSTIC_LIMITED','SourceFingerprint':fp,'Inputs':rows,
           'SdkSource':lock,'Archive':archive_info,'ConfigureTarget':target,'Runtime':result,'Dlls':dlls,
-          'ProbeSha256':sha(executable.read_bytes()),'WrongArchitectureRejected':True,
+          'ProbeSha256':sha(executable.read_bytes()),'WrongArchitectureArgumentRejected':True,
           'UpstreamFullTestSuiteRun':False,'IndependentPgpTrustAccepted':False,'ProductionOrVendorAbiAccepted':False,
           'Scope':'Standalone no-asm diagnostic SDK; memory objects only; no vendor binding, TLS handshake, wire protocol or hardware acceptance'})
     print('PASS_OPENSSL_NATIVE_DIAGNOSTIC_LIMITED: '+args.expected)
