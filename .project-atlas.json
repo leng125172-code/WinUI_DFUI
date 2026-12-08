@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "复验Windows x64/原生ARM64的LF输入与PDB文档Git源码checksum；核对双Host循环新CI和原48799bf八小时报告，再收口P1正式合同/API/包兼容。P0 SDK/分发及全协议/DFUI桥接仍待完成。",
+  "nextStep": "依据真实net10核心诊断处理平台辅助与弃用API，继续OpenSSL SDK警告/完整ABI、许可兼容和依赖闭包核实；复核仍运行的86b63f0八小时诊断，再推进完整内核、全协议与DFUI桥接。",
   "repositoryVisibility": "public"
 }
