@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "核对通讯API清单批次的双架构CI和同提交真实包消费；复核八小时48799bf观测，再冻结P1生命周期语义与生产API/包。P0 SDK/分发及全部协议/DFUI桥接继续保留；Gallery/Demo启动分段计时未完成。",
+  "nextStep": "核对SDK预览实际打包/符号/消费者的双架构CI和干净提交证据；继续八小时48799bf资源观测，再收口P1生命周期语义与正式API/包兼容。P0 SDK/分发和全部协议/DFUI桥接保留。",
   "repositoryVisibility": "public"
 }

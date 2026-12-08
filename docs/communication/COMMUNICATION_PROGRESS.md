@@ -236,3 +236,17 @@ Consumer只有PackageReference，使用自己的构建/版本配置和清空隐�
 上一批48799bf CI48033722868的Windows x64整个作业已success，ARM64仍在运行；不提前声明双架构通过。八小时软件观测继续运行原48799bf同源发布物，尚无结束报告，不因新源码编译而覆盖/重启。P1正式API/包与综合验收、P0 SDK/分发及P2～P5仍待完成。
 
 上一批[严格CI48033722868](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48033722868)的两个作业现均success（build-test-pack与test-native-arm64）；属于48799bf，不覆盖本批API改动。x64真实产物ZIP摘要与GitHub artifact digest一致，四份发布DLL与包报告/实际加载报告SHA256一致，实际X64，5.05秒/5条回执、HostStop12.82ms、资源归零。原产物未上传runtimeconfig原文件，本批CI补上传它；不伪造旧产物中不存在的证据。
+
+## 真实 SDK 预览包、符号与消费门禁
+
+四个原工程新增显式SDK预览开关，默认csproj仍IsPackable=false；只允许独立0.0.0-sdkpreview.g提交前缀.n随机版本、匹配来源和既定四ID，拒绝正式版本、全局包身份覆盖、来源不匹配或源码嵌入。与根打包分析器条件互斥，不重复添加；根2.1.0/原七包五符号/RequireShippedApi门禁不变。详见[SDK预览构建](SDK_PREVIEW_BUILD.md)。
+
+验证器新增actual_sdk_project_pack模式，fresh严格构建并实际运行该批408合同，然后直接SDK pack四csproj，检查4nupkg+4snupkg、清单/许可/README/图标、DLL/PDB完整字节、公开SourceLink同提交映射负载。SDK原生依赖是最低版本，明确不称exact闭区间；Console对四个包全部exact pin并验证缓存/实际装载摘要。SDK模式现要求干净提交，拒绝dirty工作区，防止PDB来源链接指向不对应HEAD；原metadata-only验证模式保留回归。没有NuGet push/release或虚拟机覆盖动作。
+
+候选SDK实际四包/四符号/新缓存Console/5秒负载通过，SDK同次408项全通过；默认模式回归与ARM64交叉构建通过。28项隔离/包证据单测通过，源码副本11个真实构建用例通过（正常/API三种拒绝+SDK七种拒绝）。新SDK校验涵盖来源/稳定版本、私有或错误SourceLink、夹带源、DLL/PDB/依赖与映射负载、dirty在创建产物前拒绝；候选dirty结果不算干净提交证明，最终提交后复验独立记录。
+
+首次脚本迁移候选在打包前因legacy restore被错误放在共享路径而UnboundLocalError，未计通过；修正到legacy分支后两个模式实际回归通过。未用吞异常/关审计或改生产合同语义处理。初轮SourceLink复核发现dirty来源问题后增加严格拒绝，未隐瞒为匹配提交。
+
+ca0eca2 CI48036476492的Windows x64作业已success，原生ARM64仍在运行，属于上一批API清单代码而非新SDK模式。本批新CI与干净提交复验待核对。原48799bf八小时软件观测仍继续，未替换发布物、不冒充新批次/现场长稳。P1正式合同冻结/生产包门禁、P0 SDK/分发与P2～P5仍待完成。
+
+上一批ca0eca2的[严格CI48036476492](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48036476492)两个作业现均success，x64/原生ARM64均已完成；本结果覆盖API清单/原metadata-only消费者，不覆盖本批新增实际SDK打包开关。

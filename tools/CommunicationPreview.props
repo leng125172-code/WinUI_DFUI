@@ -1,0 +1,44 @@
+<Project>
+  <!-- Opt in only for these original-code projects. This does not change the framework release. -->
+  <PropertyGroup Condition="'$(DfuiCommunicationPreviewPack)' == 'true'">
+    <IsPackable>true</IsPackable>
+    <Version>$(DfuiCommunicationPreviewVersion)</Version>
+    <PackageVersion>$(DfuiCommunicationPreviewVersion)</PackageVersion>
+    <PackageId>$(MSBuildProjectName)</PackageId>
+    <Authors>DFUI contributors</Authors>
+    <Description>SDK PREVIEW ONLY: original DFUI no-UI communication contracts and runtime. Draft APIs; no HSL implementation or license.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseExpression>AGPL-3.0-only</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/leng125172-code/WinUI_DFUI</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/leng125172-code/WinUI_DFUI</PackageProjectUrl>
+    <IncludeSource>false</IncludeSource>
+    <EmbedUntrackedSources>false</EmbedUntrackedSources>
+    <EmbedAllSources>false</EmbedAllSources>
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(DfuiCommunicationPreviewPack)' == 'true'">
+    <None Include="$(MSBuildThisFileDirectory)../docs/communication/SDK_PREVIEW_PACKAGE.md" Pack="true" PackagePath="/README.md" />
+    <None Include="$(MSBuildThisFileDirectory)../LICENSE" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <Target Name="RequireCommunicationPreviewIdentity" BeforeTargets="CollectPackageReferences;PrepareForBuild;GenerateNuspec;Pack"
+          Condition="'$(IsPackable)' == 'true'">
+    <Error Condition="'$(DfuiCommunicationPreviewPack)' != 'true'"
+           Text="Communication SDK packaging requires explicit DfuiCommunicationPreviewPack=true." />
+    <Error Condition="'$(MSBuildProjectName)' != 'WinUI.DFUI.Communication.Abstractions' and '$(MSBuildProjectName)' != 'WinUI.DFUI.Communication' and '$(MSBuildProjectName)' != 'WinUI.DFUI.Communication.Simulator' and '$(MSBuildProjectName)' != 'WinUI.DFUI.Communication.TestKit'"
+           Text="The communication preview switch is restricted to four original-code projects." />
+    <Error Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(DfuiCommunicationPreviewVersion)', '^0\.0\.0-sdkpreview\.g[0-9a-f]{12}\.n[0-9a-f]{8}$'))"
+           Text="Communication previews require an explicit unique 0.0.0-sdkpreview.gCOMMIT12.nNONCE8 version; stable framework versions are forbidden." />
+    <Error Condition="'$(Version)' != '$(DfuiCommunicationPreviewVersion)' or '$(PackageVersion)' != '$(DfuiCommunicationPreviewVersion)' or '$(PackageId)' != '$(MSBuildProjectName)'"
+           Text="Communication preview identity must not be overridden by release/global package properties." />
+    <Error Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(RepositoryCommit)', '^[0-9a-f]{40}$')) or '$(RepositoryCommit)' != '$(SourceRevisionId)'"
+           Text="Communication preview packaging requires matching explicit RepositoryCommit and SourceRevisionId." />
+    <PropertyGroup>
+      <_DfuiPreviewSourcePrefix>$([System.String]::Copy('$(RepositoryCommit)').Substring(0, 12))</_DfuiPreviewSourcePrefix>
+    </PropertyGroup>
+    <Error Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(DfuiCommunicationPreviewVersion)', '^0\.0\.0-sdkpreview\.g$(_DfuiPreviewSourcePrefix)\.n[0-9a-f]{8}$'))"
+           Text="Communication preview version source prefix must match RepositoryCommit." />
+    <Error Condition="'$(IncludeSource)' == 'true' or '$(EmbedUntrackedSources)' == 'true' or '$(EmbedAllSources)' == 'true'"
+           Text="Communication SDK previews must not include or embed source files." />
+  </Target>
+</Project>

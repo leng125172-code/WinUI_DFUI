@@ -4,6 +4,8 @@
 
 四个生产通讯工程继续IsPackable=false，原正式打包/API门禁没有修改。独立metadata-only封包工程只作为本地测试容器：装入本次严格构建的真实DLL/PDB，声明精确依赖，不另外编译替代实现。验证feed与正式七包feed完全分开；脚本没有push入口。版本为`0.0.0-local.g{commit}.n{nonce}`，每次不同，不会复用同版本缓存或伪装稳定2.1.0。
 
+新增[实际 SDK 预览模式](SDK_PREVIEW_BUILD.md)：加 `--sdk-preview` 后从四个真实 csproj 直接生成 nupkg/snupkg，默认打包状态不变。此模式要求干净提交，拒绝工作区内容与 SourceLink 来源不符；不手写/改写 nuspec。报告明确区分 `actual_sdk_project_pack` 与早期 `metadata_only_validation_wrapper`，两种验证都不算正式发布。
+
 ## 执行
 
 在仓库根目录、安装.NET 10和Python后运行：
@@ -39,7 +41,7 @@ ARM64机器使用`--platform ARM64`。脚本运行发布后的Console并要求�
 
 十六项证据测试会拒绝：DLL/PDB非本次构建、额外包文件、错误源码/依赖元数据、ProjectReference或错误缓存、缓存内容被改但sidecar未改、进程架构错误、发布/加载DLL不同、从发布目录外装载、资源未归零及错误源码修订。新增五项覆盖短负载的虚假时长/长稳声明、错误架构、资源/订阅账目、缺失/重复命令回执与资源行；直接核对实际 JSONL，不只信报告中的 PASS。它们是校验器的单测，不替代实际包运行。
 
-可选 `--load-seconds 2..120` 使用同次发布物运行真实时钟的 20 设备/2000 点/60 订阅软件负载。CI 两个平台各运行 5 秒，详细负载、八小时入口与判定限制见[资源观测说明](LOAD_OBSERVATION.md)。短测不算长稳通过。
+可选 `--load-seconds 2..120` 使用同次发布物运行真实时钟的 20 设备/2000 点/60 订阅软件负载。CI 两个平台现各执行 SDK 预览模式和 5 秒短负载，保留包/符号/来源证据；旧 metadata-only 模式仍可回归。详细负载、八小时入口与判定限制见[资源观测说明](LOAD_OBSERVATION.md)。短测不算长稳通过。
 
 ## 范围和未完成项
 

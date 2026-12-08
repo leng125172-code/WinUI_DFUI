@@ -26,7 +26,7 @@ def verify(output: Path, architecture: str) -> dict:
     clone = output / "source"; clone.mkdir()
     declarations = {}
     for name in ("Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props",
-                 "tools/CommunicationApi.targets", "tools/LibraryAnalyzers.globalconfig"):
+                 "tools/CommunicationApi.targets", "tools/CommunicationPreview.props", "tools/LibraryAnalyzers.globalconfig"):
         target = clone / name; target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, target)
     target_xml = ET.parse(clone / "tools/CommunicationApi.targets")
@@ -49,11 +49,11 @@ def verify(output: Path, architecture: str) -> dict:
         require(counts["Shipped"] == 0 and counts["Unshipped"] > 0, "Draft APIs must be fully recorded as Unshipped, not falsely promoted.")
         declarations[identity] = counts
     project = clone / "src" / IDS[0] / (IDS[0] + ".csproj")
-    def build(case: str, expected: str | None = None) -> dict:
+    def build(case: str, expected: str | None = None, properties: tuple[str, ...] = ()) -> dict:
         log = output / (case + ".log")
         with log.open("w", encoding="utf-8") as stream:
             result = subprocess.run(["dotnet", "build", str(project), "-c", "Release", "-p:Platform=" + architecture,
-                                     "-warnaserror", "-t:Rebuild"], cwd=clone, stdout=stream, stderr=subprocess.STDOUT, timeout=120)
+                                     "-warnaserror", "-t:Rebuild", *properties], cwd=clone, stdout=stream, stderr=subprocess.STDOUT, timeout=120)
         text = log.read_text(encoding="utf-8-sig")
         require(result.returncode == 0 if expected is None else result.returncode != 0 and expected in text,
                 "API guard case did not produce its required result: " + case + "; inspect " + str(log))
@@ -67,8 +67,19 @@ def verify(output: Path, architecture: str) -> dict:
     with shipped.open("a", encoding="utf-8") as stream:
         stream.write("WinUI.DFUI.Communication.Abstractions.NonexistentApi\n")
     cases.append(build("missing-declared-symbol", "RS0017")); shipped.write_bytes(shipped_original)
-    (directory / "PublicAPI.Unshipped.txt").unlink()
+    unshipped = directory / "PublicAPI.Unshipped.txt"; unshipped_original = unshipped.read_bytes(); unshipped.unlink()
     cases.append(build("missing-baseline", "Communication API tracking requires both Shipped and Unshipped files"))
+    unshipped.write_bytes(unshipped_original)
+    preview = ("-p:DfuiCommunicationPreviewPack=true",)
+    valid = (*preview, "-p:DfuiCommunicationPreviewVersion=0.0.0-sdkpreview.gaaaaaaaaaaaa.n00000001",
+             "-p:RepositoryCommit=" + "a" * 40, "-p:SourceRevisionId=" + "a" * 40)
+    cases.append(build("sdk-preview-missing-opt-in", "requires explicit DfuiCommunicationPreviewPack=true", ("-p:IsPackable=true",)))
+    cases.append(build("sdk-preview-missing-version", "require an explicit unique", preview))
+    cases.append(build("sdk-preview-stable-version", "require an explicit unique", (*preview, "-p:DfuiCommunicationPreviewVersion=2.1.0")))
+    cases.append(build("sdk-preview-global-identity", "identity must not be overridden", (*valid, "-p:PackageVersion=2.1.0")))
+    cases.append(build("sdk-preview-version-source-prefix", "version source prefix must match", (*valid, "-p:DfuiCommunicationPreviewVersion=0.0.0-sdkpreview.gbbbbbbbbbbbb.n00000001")))
+    cases.append(build("sdk-preview-source-embedding", "must not include or embed source files", (*valid, "-p:IncludeSource=true")))
+    cases.append(build("sdk-preview-missing-source-commit", "requires matching explicit RepositoryCommit", (*preview, "-p:DfuiCommunicationPreviewVersion=0.0.0-sdkpreview.gaaaaaaaaaaaa.n00000001", "-p:RepositoryCommit=", "-p:SourceRevisionId=")))
     report = {"Result": "PASS", "Scope": "own_communication_draft_api_tracking_not_release_or_field", "Architecture": architecture,
               "SourceCommit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, encoding="utf-8").strip(),
               "WorktreeDirty": bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT)),

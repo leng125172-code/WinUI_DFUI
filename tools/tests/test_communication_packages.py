@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest import mock
 import xml.etree.ElementTree as ET
 import zipfile
 
@@ -200,6 +201,74 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
         (self.root / "resources.jsonl").write_text("", encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "Resource observation file"):
             VERIFIER.verify_short_load(report, self.root, "x64", 5)
+
+    def sdk_package(self):
+        identity = VERIFIER.IDS[0]; version = "0.0.0-sdkpreview.gaaaaaaaaaaaa.n00000001"
+        source_link = json.dumps({"documents": {"/_/*": "https://raw.githubusercontent.com/leng125172-code/WinUI_DFUI/" + self.commit + "/*"}})
+        assembly = b"own-sdk-unit-assembly-not-a-runtime-dll"; symbols = b"BSJBunit-fixture" + source_link.encode("utf-8")
+        path = self.root / "sdk.nupkg"; symbols_path = self.root / "sdk.snupkg"
+        for archive_path, is_symbols in ((path, False), (symbols_path, True)):
+            root = ET.Element("package"); meta = ET.SubElement(root, "metadata")
+            for key, value in (("id", identity), ("version", version), ("description", "SDK PREVIEW ONLY"), ("readme", "README.md")):
+                ET.SubElement(meta, key).text = value
+            ET.SubElement(meta, "license", type="expression").text = "AGPL-3.0-only"
+            ET.SubElement(meta, "repository", type="git", commit=self.commit, url="https://github.com/leng125172-code/WinUI_DFUI")
+            ET.SubElement(ET.SubElement(meta, "dependencies"), "group", targetFramework="net10.0")
+            if is_symbols: ET.SubElement(ET.SubElement(meta, "packageTypes"), "packageType", name="SymbolsPackage")
+            with zipfile.ZipFile(archive_path, "w") as archive:
+                archive.writestr(identity + ".nuspec", ET.tostring(root))
+                archive.writestr("lib/net10.0/" + identity + (".pdb" if is_symbols else ".dll"), symbols if is_symbols else assembly)
+                if not is_symbols:
+                    for name, source in (("README.md", "docs/communication/SDK_PREVIEW_PACKAGE.md"), ("LICENSE", "LICENSE"), ("icon.png", "assets/PackageIcon.png")):
+                        archive.writestr(name, (VERIFIER.ROOT / source).read_bytes())
+        return dict(path=path, symbols_path=symbols_path, identity=identity, version=version, commit=self.commit,
+                    assembly=assembly, symbols=symbols, dependencies={}, source_link=source_link)
+
+    def test_sdk_preview_rejects_dirty_source_before_creating_any_package_output(self):
+        output = self.root / "not-created"
+        with mock.patch.object(VERIFIER.subprocess, "check_output", side_effect=[self.commit + "\n", b" M changed.cs\n"]):
+            with self.assertRaisesRegex(ValueError, "clean committed worktree"):
+                VERIFIER.execute(output, "x64", sdk_preview=True)
+        self.assertFalse(output.exists())
+
+    def test_sdk_preview_rejects_stable_or_foreign_source_identity(self):
+        args = self.sdk_package(); VERIFIER.verify_sdk_package(**args)
+        with self.assertRaisesRegex(ValueError, "isolated from stable"):
+            VERIFIER.verify_sdk_package(**dict(args, version="2.1.0"))
+        with self.assertRaisesRegex(ValueError, "public source commit"):
+            VERIFIER.verify_sdk_package(**dict(args, commit="b" * 40))
+        with self.assertRaisesRegex(ValueError, "version source prefix"):
+            VERIFIER.verify_sdk_package(**dict(args, version="0.0.0-sdkpreview.gbbbbbbbbbbbb.n00000001"))
+
+    def test_sdk_preview_source_link_cannot_point_to_private_or_unrelated_source(self):
+        args = self.sdk_package()
+        for link in ("file:///private/source/*", "https://example.com/source/*"):
+            with self.subTest(link=link), self.assertRaisesRegex(ValueError, "public source commit"):
+                VERIFIER.verify_sdk_package(**dict(args, source_link=json.dumps({"documents": {"/_/*": link}})))
+
+    def test_sdk_preview_rejects_source_files_in_regular_or_symbol_package(self):
+        for key in ("path", "symbols_path"):
+            args = self.sdk_package()
+            with zipfile.ZipFile(args[key], "a") as archive: archive.writestr("src/unexpected.cs", b"not allowed")
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "unexpected files or source"):
+                VERIFIER.verify_sdk_package(**args)
+
+    def test_sdk_preview_symbols_must_match_strict_build(self):
+        args = self.sdk_package()
+        with self.assertRaisesRegex(ValueError, "symbol PDB differs"):
+            VERIFIER.verify_sdk_package(**dict(args, symbols=args["symbols"] + b"changed-build"))
+
+    def test_sdk_preview_rejects_dll_or_dependency_mismatch(self):
+        args = self.sdk_package()
+        with self.assertRaisesRegex(ValueError, "SDK DLL differs"):
+            VERIFIER.verify_sdk_package(**dict(args, assembly=b"another-build"))
+        with self.assertRaisesRegex(ValueError, "dependencies differ"):
+            VERIFIER.verify_sdk_package(**dict(args, dependencies={"Unexpected.Driver": "1.0.0"}))
+
+    def test_sdk_preview_requires_checked_source_link_payload_in_the_pdb(self):
+        args = self.sdk_package()
+        with self.assertRaisesRegex(ValueError, "PDB does not contain"):
+            VERIFIER.verify_sdk_package(**dict(args, symbols=b"BSJBwithout-the-checked-map"))
 
 
 if __name__ == "__main__":
