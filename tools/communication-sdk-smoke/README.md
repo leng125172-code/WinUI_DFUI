@@ -19,7 +19,8 @@ packages into a dedicated cache and builds with warnings as errors. It binds
 the program to the SHA256 of its source/configuration/lock file and verifier.
 It compares the three loaded managed assemblies with the Windows runtime
 payloads in the restored packages, verifies root package identity/source/MIT
-declarations and archive/cache/lock integrity, and tests wrong-architecture
+declarations, pins the three reviewed signed ZIP SHA256 values, checks the
+archive/cache/lock evidence, and tests wrong-architecture
 rejection. This is not an independent certificate-trust verification or an
 audit of every transitive package licence or native ABI. The pinned packages'
 managed Windows payloads are architecture neutral; their hashes do not prove
@@ -39,6 +40,11 @@ hardware compatibility, SDK migration equivalence or complete native ABI.
 These remain separate tests. `DevicePortsOpened`, `PortIoPerformed`,
 `SerialCloseWakeupOrDrainAccepted` and `CompleteProtocolOrNativeAbiAccepted`
 remain false in a successful report.
+
+The project disables the SDK's implicit workload library-packs and legacy
+fallback package folders. A runner's preinstalled workload cache must not add
+a second source to this NuGet.org-only experiment. The verifier rejects other
+sources and saves the actual restore graph even when validation fails.
 
 The dedicated `communication-sdk.yml` workflow runs the same verifier on x64
 and native `windows-11-arm`. It uploads JSON/log evidence, not vendor sources,

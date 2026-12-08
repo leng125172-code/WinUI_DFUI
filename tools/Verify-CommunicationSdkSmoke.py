@@ -17,6 +17,14 @@ FILES=['CommunicationSdkSmoke.csproj','Program.cs','Directory.Build.props','Dire
        'Directory.Packages.props','NuGet.config','packages.lock.json']
 NUGET='https://api.nuget.org/v3/index.json'
 DIRECT={'System.IO.Ports':'10.0.15','Newtonsoft.Json':'13.0.4','Microsoft.Extensions.Hosting':'10.0.15'}
+# Reviewed NuGet.org archives, including their repository signatures. Signed
+# NuGet contentHash is not the SHA512 of the complete signed ZIP. Pin its
+# actual bytes too; matching editable cache/lock metadata alone is insufficient.
+ARCHIVES={
+    'System.IO.Ports/10.0.15':'5961a4c1946e4115cb32c4bb3d37e7b3362ca9905c934edc9c92b5283bd07fb5',
+    'Newtonsoft.Json/13.0.4':'f09081d457405baf35a973fa0c50d6bf272ed683f2568c5a620a49da952f6529',
+    'Microsoft.Extensions.Hosting/10.0.15':'66ac14c505e612f376a2fe5fcfec992588b6a4c1ce82c64a427fe24aa447502c',
+}
 EXPORTS={'CreateFileW','GetCommState','SetCommState','SetCommTimeouts','CancelIoEx','CloseHandle'}
 
 
@@ -61,7 +69,7 @@ def loaded_package_hashes(assets,lock,cache):
     framework=assets['project']['frameworks']['net10.0']
     require(set(framework.get('frameworkReferences',{}))=={'Microsoft.NETCore.App'},'UI/extra framework reference')
     require(set(framework['dependencies'])==set(DIRECT),'Unexpected direct dependencies')
-    require(set(assets['project']['restore']['sources'])=={NUGET},'Unexpected restore source')
+    require(set(assets['project']['restore']['sources'])=={NUGET},'Unexpected restore source: '+repr(sorted(assets['project']['restore']['sources'])))
     require(len(assets['packageFolders'])==1 and Path(next(iter(assets['packageFolders']))).resolve()==cache.resolve(),'Unexpected package cache')
     require(all(lib['type']=='package' for lib in assets['libraries'].values()),'ProjectReference in isolated consumer')
     require(not any(term in key.lower() for key in assets['libraries'] for term in
@@ -77,6 +85,7 @@ def loaded_package_hashes(assets,lock,cache):
         archive=directory/(identity.lower()+'.'+version+'.nupkg')
         require(not archive.is_symlink() and archive.stat().st_size<=64*1024*1024,'Invalid archive')
         raw=archive.read_bytes()
+        require(sha(raw)==ARCHIVES[key],'Archive differs from reviewed NuGet.org bytes')
         require((directory/(archive.name+'.sha512')).read_text(encoding='utf-8-sig').strip()==
                 base64.b64encode(hashlib.sha512(raw).digest()).decode(),'Archive SHA512 mismatch')
         metadata=read(directory/'.nupkg.metadata')
@@ -121,6 +130,9 @@ def main():
     run(['dotnet','restore',str(project),'--configfile',str(SOURCE/'NuGet.config'),
          '--packages',str(cache),'--locked-mode','-warnaserror'],out/'restore.log')
     assets=read(SOURCE/'obj/project.assets.json')
+    # Preserve the actual restore graph before validation so a rejected source
+    # or framework graph is diagnosable from the job's evidence artifact.
+    (out/'project.assets.json').write_text(json.dumps(assets,indent=2)+'\n',encoding='utf-8')
     hashes,packages=loaded_package_hashes(assets,read(SOURCE/'packages.lock.json'),cache)
     publish=out/'publish'
     run(['dotnet','publish',str(project),'-c','Release','--no-restore','--self-contained','false',
