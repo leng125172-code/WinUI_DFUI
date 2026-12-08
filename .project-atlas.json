@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "通讯P0目录/SDK核实继续；旧读数合同批次x64+原生ARM64严格CI全绿。本批读写合同和受控写故障TestKit本地33/33，零警告错误，无UI/厂商依赖，待严格双架构CI。随后建立Generic Host注册/监管、完整模拟器及真实停止测试；未发布通讯包。",
+  "nextStep": "通讯P0目录/SDK/分发核实继续；读写/TestKit33项严格x64+原生ARM64 CI已全绿。Host注册/校验首片本地52/52，零警告错误，未启用连接；送本批严格双架构CI。接着实现真实会话监管、停止/释放及完整模拟器，未发布通讯NuGet。",
   "repositoryVisibility": "public"
 }

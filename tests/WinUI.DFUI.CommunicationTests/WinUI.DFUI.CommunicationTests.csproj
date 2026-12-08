@@ -13,6 +13,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/WinUI.DFUI.Communication.Abstractions/WinUI.DFUI.Communication.Abstractions.csproj" />
     <ProjectReference Include="../../src/WinUI.DFUI.Communication.TestKit/WinUI.DFUI.Communication.TestKit.csproj" />
+    <ProjectReference Include="../../src/WinUI.DFUI.Communication/WinUI.DFUI.Communication.csproj" />
     <PackageReference Include="MSTest.TestFramework" />
     <PackageReference Include="MSTest.TestAdapter" />
   </ItemGroup>
