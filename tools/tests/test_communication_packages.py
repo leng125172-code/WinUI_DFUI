@@ -3,6 +3,7 @@ import copy
 import importlib.util
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest import mock
@@ -389,6 +390,35 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
         path = self.root / "Example.cs"; path.write_bytes(b"first\nsecond\n")
         with mock.patch.object(VERIFIER, "ROOT", self.root), mock.patch.object(VERIFIER.subprocess, "check_output", return_value=path.read_bytes()):
             VERIFIER.verify_committed_inputs([path], self.commit)
+
+    def test_real_autocrlf_checkout_preserves_all_bound_consumer_sources(self):
+        origin = self.root / "origin"; origin.mkdir()
+        empty_attributes = self.root / "empty-attributes"; empty_attributes.write_bytes(b"")
+        def git(directory, *args):
+            return subprocess.run(["git", "-C", str(directory), "-c", "core.attributesFile=" + str(empty_attributes),
+                                   "-c", "commit.gpgsign=false", *args], check=True, capture_output=True, text=True, encoding="utf-8")
+        git(origin, "init", "--quiet")
+        (origin / ".gitattributes").write_bytes((VERIFIER.ROOT / ".gitattributes").read_bytes())
+        sources = list((VERIFIER.ROOT / "tools/communication-package-consumer").glob("*.cs"))
+        self.assertGreaterEqual(len(sources), 4)
+        for source in sources:
+            target = origin / source.relative_to(VERIFIER.ROOT); target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(source.read_bytes())
+        (origin / "uncovered.cs").write_bytes(b"first\nsecond\n")
+        git(origin, "add", ".")
+        git(origin, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "--quiet", "-m", "fixture")
+        checkout = self.root / "checkout"
+        subprocess.run(["git", "clone", "--quiet", "--no-local", "-c", "core.autocrlf=true",
+                        "-c", "core.attributesFile=" + str(empty_attributes), str(origin), str(checkout)],
+                       check=True, capture_output=True, text=True, encoding="utf-8")
+        commit = git(checkout, "rev-parse", "HEAD").stdout.strip()
+        paths = [checkout / source.relative_to(VERIFIER.ROOT) for source in sources]
+        self.assertTrue(all(b"\r\n" not in path.read_bytes() for path in paths))
+        with mock.patch.object(VERIFIER, "ROOT", checkout):
+            VERIFIER.verify_committed_inputs(paths, commit)
+            self.assertIn(b"\r\n", (checkout / "uncovered.cs").read_bytes())
+            with self.assertRaisesRegex(ValueError, "differs from committed bytes"):
+                VERIFIER.verify_committed_inputs([checkout / "uncovered.cs"], commit)
 
 
 if __name__ == "__main__":
