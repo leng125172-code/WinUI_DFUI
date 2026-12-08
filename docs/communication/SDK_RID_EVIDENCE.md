@@ -49,3 +49,13 @@ ADS候选在客户端类型、句柄类型、异步结果和数组/字符串参�
 NuGet资产文件声明的38个编译/运行/RID托管DLL均已静态核对，已知直接UI引用0；但ADS的Abstractions仍声明`TcAmsServer.dll`与`kernel32.dll`，Host所带日志/Windows系统服务资产也有Windows系统原生导入。**未选出native包载荷，不代表没有原生供应要求**。这些动态路径、路由器/ABI、x64/原生ARM64和分发仍待核实；没有将I386托管PE头误作实际架构运行证明。审计不独立重建NuGet选择规则或验证CLR动态绑定。
 
 63项私有工具/目录/完整性检查通过，0失败/跳过。源码、锁文件、专用探针和详细回执仅存私有仓库；原13.0.4输入及原厂授权未修改，未发布通讯包。P0仍未整体关闭，SDK生产选用/协议/设备状态均不提升；原48799bf八小时软件观察继续原进程，不计为本批SDK或新版源码长稳。
+
+## ADS通道澄清与OPC维护版编译接续（2026-12-08）
+
+ADS的`TcAmsServer.dll`声明不能直接解释为所有调用都必然加载原生DLL。固定XML与[官方ChannelPortType文档](https://infosys.beckhoff.com/content/1033/tc3_ads.net/21454555275.html)分别列出TCP loopback、Unix socket和PInvoke通道；[官方.NET路由器文档](https://infosys.beckhoff.com/content/1033/tc3_ads.net/9409008395.html)提供独立路由器选项。尚未部署路由器、执行SDK或证明指定通道不加载原生模块，不能把文档选项记为Windows/native ARM64运行通过；需要原生模式时仍须核对其供应/架构/分发。
+
+新增独立候选[OPC UA Client 1.5.378.196](https://www.nuget.org/packages/OPCFoundation.NetStandard.Opc.Ua.Client/1.5.378.196)，保留原2.0.3候选及其未接受的11系列依赖证据，不替换生产依赖。真实官方包在隔离缓存还原并锁定35包，OPC系列统一1.5.378.196、Microsoft.Extensions统一10.0.15；严格Release编译两次0警告/错误。该本地编译图解决了先前候选的Host系列不一致，不证明运行、设备或完整协议适配。探针没有入口，未调用任何SDK客户端方法。
+
+全部35包签名ZIP完整性/CMS数学签名、原始摘要/内容哈希及所选载荷一致；37个托管资产的已知直接UI引用0。OPC Core仍声明Windows证书API `CRYPT32.dll`，无native包载荷不等于无原生路径。包内MIT通知及接受要求已核对，证书信任/撤销、旧附件与组合分发、原生平台均未独立接受。
+
+私有工具回归65项通过，0失败/跳过；ADS原编译图复验通过，新增两种SDK的根/依赖族独立门禁。旧OPC插件88个公开方法的类型、读写/异步/连接及实际释放要求已保留在私有迁移清单，编译探针不冒充这些行为全部完成。P0仍未关闭，无HSL改造/构建/装载、现场操作、发布或main合并；八小时原进程继续，不回填SDK长稳。
