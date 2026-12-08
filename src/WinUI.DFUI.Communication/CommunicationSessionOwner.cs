@@ -33,16 +33,25 @@ public sealed class CommunicationSessionOwnerOptions
 }
 
 /// <summary>A sanitized lifecycle error. Vendor exception messages/inner exceptions are not copied.</summary>
-public sealed class CommunicationSessionLifecycleException(CommunicationSessionFailure failure)
-    : Exception($"Communication session lifecycle failed ({failure}).")
+public sealed class CommunicationSessionLifecycleException : Exception
 {
-    public CommunicationSessionFailure Failure { get; } = failure;
+    public CommunicationSessionLifecycleException(CommunicationSessionFailure failure) : this(failure, CommunicationSessionFault.DefaultKind(failure)) { }
+    public CommunicationSessionLifecycleException(CommunicationSessionFailure failure, CommunicationFailureKind kind)
+        : base($"Communication session lifecycle failed ({failure}).")
+    {
+        if (!Enum.IsDefined(failure)) throw new ArgumentOutOfRangeException(nameof(failure));
+        if (!Enum.IsDefined(kind)) throw new ArgumentOutOfRangeException(nameof(kind));
+        Failure = failure; Kind = kind;
+    }
+    public CommunicationSessionFailure Failure { get; }
+    public CommunicationFailureKind Kind { get; }
 }
 
 public sealed record CommunicationSessionSnapshot(CommunicationSessionId Session, CommunicationSessionState State,
     bool StopRequested, bool HasOwnedSession, int ActiveLifecycleCalls, int ActiveAbortCalls,
     int CreateCalls, int OpenCalls, int StopCalls, int AbortCalls, int DisposeAttempts,
-    IReadOnlyList<CommunicationSessionFailure> Failures, int DiagnosticFailures);
+    IReadOnlyList<CommunicationSessionFailure> Failures, int DiagnosticFailures)
+{ public IReadOnlyList<CommunicationSessionFault> Faults { get; init; } = Array.Empty<CommunicationSessionFault>(); }
 
 /// <summary>
 /// Single-use, explicit per-device lifetime owner. Not a Host supervisor, endpoint lease registry,
@@ -78,6 +87,7 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
     private readonly TaskCompletionSource _shutdownChecksFinished = NewSignal();
     private readonly TaskCompletionSource<ICommunicationSessionLifetime?> _attached = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly List<CommunicationSessionFailure> _failures = [];
+    private readonly List<CommunicationSessionFault> _faults = [];
     private readonly Lazy<Task> _cancel;
     private readonly Lazy<Task> _dispose;
     private long _creationTimestamp, _openTimestamp;
@@ -167,7 +177,8 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
     public CommunicationSessionSnapshot GetSnapshot()
     {
         lock (_gate) return new(Session, _state, _stop.Task.IsCompleted, _ownsSession, _activeCalls, _activeAbort,
-            _creates, _opens, _stops, _aborts, _disposes, Array.AsReadOnly(_failures.ToArray()), _diagnosticFailures);
+            _creates, _opens, _stops, _aborts, _disposes, Array.AsReadOnly(_failures.ToArray()), _diagnosticFailures)
+            { Faults = Array.AsReadOnly(_faults.ToArray()) };
     }
 
     /// <summary>Queues startup without waiting for Ready. This token cancels pending startup only;
@@ -262,7 +273,7 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
                     if (!_stop.Task.IsCompleted && _clock.GetElapsedTime(_creationTimestamp) >= _options.FactoryTimeout)
                         ReportTimeout(CommunicationSessionFailure.FactoryTimedOut);
                 }
-                catch { RecordFailure(CommunicationSessionFailure.FactoryFailed); }
+                catch (Exception error) { RecordFailure(CommunicationSessionFailure.FactoryFailed, CommunicationSessionFault.Classify(error)); }
                 finally { LeaveCall(); }
             }
             _attached.TrySetResult(session);
@@ -292,7 +303,7 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
                                     throw new CommunicationSessionLifecycleException(CommunicationSessionFailure.ReadStreamUnavailable);
                                 _samples = registration.Stream;
                                 _polling = new(Session, reader, acquisition, _samples, _ioSerial, _clock,
-                                    reason => { RecordFailure(reason); RequestStop(); });
+                                    (reason, kind) => { RecordFailure(reason, kind); RequestStop(); });
                                 readsDrained = false;
                             }
                             if (_commandExecution is { } execution && session is ICommunicationWriteExecutor writer)
@@ -307,17 +318,17 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
                     }
                     if (_ready.Task.IsCompletedSuccessfully) _startupCancellation.Dispose();
                 }
-                catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { }
-                catch (CommunicationSessionLifecycleException error) { RecordFailure(error.Failure); }
-                catch { RecordFailure(CommunicationSessionFailure.OpenFailed); }
+                catch (OperationCanceledException error) when (_lifetime.IsCancellationRequested && error.CancellationToken == _lifetime.Token) { }
+                catch (CommunicationSessionLifecycleException error) { RecordFailure(error.Failure, error.Kind); }
+                catch (Exception error) { RecordFailure(CommunicationSessionFailure.OpenFailed, CommunicationSessionFault.Classify(error)); }
                 finally { LeaveCall(); }
             }
             _openFinished.TrySetResult();
             if (!_ready.Task.IsCompleted)
             {
-                CommunicationSessionFailure? failure;
-                lock (_gate) failure = _failures.Count == 0 ? null : _failures[0];
-                if (failure is { } reason) _ready.TrySetException(new CommunicationSessionLifecycleException(reason));
+                CommunicationSessionFault? failure;
+                lock (_gate) failure = _faults.Count == 0 ? null : _faults[0];
+                if (failure is { } reason) _ready.TrySetException(new CommunicationSessionLifecycleException(reason.Failure, reason.Kind));
                 else _ready.TrySetCanceled();
                 RequestStop();
             }
@@ -346,7 +357,7 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
                     lock (_gate) _stops++;
                     await session.StopAsync(CancellationToken.None).ConfigureAwait(false);
                 }
-                catch { RecordFailure(CommunicationSessionFailure.StopFailed); }
+                catch (Exception error) { RecordFailure(CommunicationSessionFailure.StopFailed, CommunicationSessionFault.Classify(error)); }
                 finally { LeaveCall(); }
 
                 EnterCall(CommunicationSessionState.Stopping);
@@ -355,7 +366,7 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
                     await session.Stopped.ConfigureAwait(false);
                     safeToDispose = true;
                 }
-                catch { RecordFailure(CommunicationSessionFailure.StoppedSignalFailed); }
+                catch (Exception error) { RecordFailure(CommunicationSessionFailure.StoppedSignalFailed, CommunicationSessionFault.Classify(error)); }
                 finally { LeaveCall(); }
             }
         }
@@ -385,14 +396,14 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
                     disposalSucceeded = true;
                     lock (_gate) _ownsSession = false;
                 }
-                catch { RecordFailure(CommunicationSessionFailure.DisposeFailed); }
+                catch (Exception error) { RecordFailure(CommunicationSessionFailure.DisposeFailed, CommunicationSessionFault.Classify(error)); }
                 finally { LeaveCall(); }
             }
             _startupCancellation.Dispose();
-            CommunicationSessionFailure? failure;
+            CommunicationSessionFault? failure;
             lock (_gate)
             {
-                failure = _failures.Count == 0 ? null : _failures[0];
+                failure = _faults.Count == 0 ? null : _faults[0];
                 _state = failure is null ? CommunicationSessionState.Stopped : CommunicationSessionState.Faulted;
             }
             if (session is null || disposalSucceeded) _released.TrySetResult();
@@ -400,7 +411,7 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
                     !commandsDrained ? CommunicationSessionFailure.CommandDrainFailed :
                     !readsDrained ? CommunicationSessionFailure.ReadDrainFailed :
                     safeToDispose ? CommunicationSessionFailure.DisposeFailed : CommunicationSessionFailure.StoppedSignalFailed));
-            if (failure is { } reason) _completion.TrySetException(new CommunicationSessionLifecycleException(reason));
+            if (failure is { } reason) _completion.TrySetException(new CommunicationSessionLifecycleException(reason.Failure, reason.Kind));
             else _completion.TrySetResult();
         }
     }
@@ -492,10 +503,12 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
     { lock (_gate) { _state = state; _activeCalls++; } }
     private void LeaveCall() { lock (_gate) _activeCalls--; }
 
-    private void RecordFailure(CommunicationSessionFailure failure)
+    private void RecordFailure(CommunicationSessionFailure failure, CommunicationFailureKind? kind = null)
     {
-        lock (_gate) { _failures.Add(failure); _failureObserved.TrySetResult(failure); }
-        LogFailure(failure);
+        var category = kind ?? CommunicationSessionFault.DefaultKind(failure);
+        var fault = new CommunicationSessionFault(failure, category);
+        lock (_gate) { _failures.Add(failure); _faults.Add(fault); _failureObserved.TrySetResult(failure); }
+        LogFailure(failure, category);
     }
 
     private void ReportTimeout(CommunicationSessionFailure failure)
@@ -507,18 +520,19 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
             else
             { if (_openTimedOut) return; _openTimedOut = true; }
             _failures.Add(failure);
+            _faults.Add(new(failure, CommunicationSessionFault.DefaultKind(failure)));
             _failureObserved.TrySetResult(failure);
             _ready.TrySetException(new CommunicationSessionLifecycleException(failure));
             _stop.TrySetResult();
             _state = CommunicationSessionState.Stopping;
         }
         _ = _cancel.Value;
-        LogFailure(failure);
+        LogFailure(failure, CommunicationSessionFault.DefaultKind(failure));
     }
 
-    private void LogFailure(CommunicationSessionFailure failure)
+    private void LogFailure(CommunicationSessionFailure failure, CommunicationFailureKind kind)
     {
-        try { _logger.LogWarning("Communication device {DeviceId} lifecycle failure {Failure}.", Session.DeviceId, failure); }
+        try { _logger.LogWarning("Communication device {DeviceId} lifecycle failure {Failure}, category {Kind}.", Session.DeviceId, failure, kind); }
         catch { lock (_gate) _diagnosticFailures++; }
     }
 

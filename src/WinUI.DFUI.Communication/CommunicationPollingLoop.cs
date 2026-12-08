@@ -12,7 +12,7 @@ internal sealed class CommunicationPollingLoop
     private readonly CommunicationSampleStream _stream;
     private readonly SemaphoreSlim _serial;
     private readonly TimeProvider _clock;
-    private readonly Action<CommunicationSessionFailure> _fail;
+    private readonly Action<CommunicationSessionFailure, CommunicationFailureKind> _fail;
     private readonly CancellationTokenSource _waiting = new();
     private readonly Lazy<Task> _cancelWait;
     private readonly Dictionary<string, long> _sequences;
@@ -23,7 +23,7 @@ internal sealed class CommunicationPollingLoop
 
     internal CommunicationPollingLoop(CommunicationSessionId session, ICommunicationReadExecutor reader,
         CommunicationPollingExecution execution, CommunicationSampleStream stream, SemaphoreSlim serial,
-        TimeProvider clock, Action<CommunicationSessionFailure> fail)
+        TimeProvider clock, Action<CommunicationSessionFailure, CommunicationFailureKind> fail)
     {
         _session = session; _reader = reader; _execution = execution; _stream = stream; _serial = serial; _clock = clock; _fail = fail;
         _sequences = execution.Plan.Points.Keys.ToDictionary(p => p, _ => -1L, StringComparer.Ordinal);
@@ -59,7 +59,7 @@ internal sealed class CommunicationPollingLoop
                 if (!Stopping) await Task.Delay(_execution.Options.Interval, _clock, _waiting.Token).ConfigureAwait(false);
             }
         }
-        catch (OperationCanceledException) when (Stopping) { }
+        catch (OperationCanceledException error) when (Stopping && _waiting.IsCancellationRequested && error.CancellationToken == _waiting.Token) { }
         catch { Fail(CommunicationSessionFailure.ReadFailed); }
         finally
         {
@@ -98,8 +98,10 @@ internal sealed class CommunicationPollingLoop
                 if (call.Finish(_clock.GetElapsedTime(started) >= _execution.Options.ReadTimeout) && !Stopping)
                     Fail(CommunicationSessionFailure.ReadTimedOut);
             }
-            catch (OperationCanceledException) when (Stopping) { call.Finish(false); }
-            catch { call.Finish(false); if (!Stopping) Fail(CommunicationSessionFailure.ReadFailed); }
+            catch (OperationCanceledException error) when (Stopping && call.Token.IsCancellationRequested && error.CancellationToken == call.Token) { call.Finish(false); }
+            // A real late failure is still evidence, even after timeout/stop. In particular a
+            // delayed license/configuration error must not be hidden by an earlier timeout.
+            catch (Exception error) { call.Finish(false); Fail(CommunicationSessionFailure.ReadFailed, CommunicationSessionFault.Classify(error)); }
             finally
             {
                 await deadlineCancellation.CancelAsync().ConfigureAwait(false);
@@ -127,7 +129,7 @@ internal sealed class CommunicationPollingLoop
             await Task.Delay(_execution.Options.ReadTimeout, _clock, cancellationToken).ConfigureAwait(false);
             if (!Stopping && call.Timeout()) Fail(CommunicationSessionFailure.ReadTimedOut);
         }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
+        catch (OperationCanceledException error) when (cancellationToken.IsCancellationRequested && error.CancellationToken == cancellationToken) { }
         catch { Fail(CommunicationSessionFailure.ReadFailed); }
     }
 
@@ -142,7 +144,8 @@ internal sealed class CommunicationPollingLoop
         return true;
     }
 
-    private void Fail(CommunicationSessionFailure reason) => _fail(reason);
+    private void Fail(CommunicationSessionFailure reason, CommunicationFailureKind? kind = null)
+        => _fail(reason, kind ?? CommunicationSessionFault.DefaultKind(reason));
 
     private sealed class ReadCall
     {
