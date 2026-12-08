@@ -10,7 +10,7 @@ public enum CommunicationSessionFailure
     FactoryFailed, FactoryTimedOut, OpenFailed, OpenTimedOut, StopFailed, StoppedSignalFailed,
     AbortFailed, DisposeFailed, CancellationCallbackFailed, ControlFailed, TransportStoppedUnexpectedly, CommandDrainFailed,
     ReadNotSupported, ReadStreamUnavailable, ReadFailed, ReadTimedOut, ReadEvidenceInvalid, ReadBudgetUnavailable,
-    ReadCancellationCallbackFailed, ReadDrainFailed
+    ReadCancellationCallbackFailed, ReadDrainFailed, TransportReportedFailure
 }
 
 public sealed class CommunicationSessionOwnerOptions
@@ -148,7 +148,7 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
     {
         lock (_gate)
         {
-            if (_stop.Task.IsCompleted) return new(CommunicationSampleSubscriptionAdmission.Closed, null);
+            if (_stop.Task.IsCompleted || _failureObserved.Task.IsCompleted) return new(CommunicationSampleSubscriptionAdmission.Closed, null);
             if (!_ready.Task.IsCompletedSuccessfully) return new(CommunicationSampleSubscriptionAdmission.NotReady, null);
             return _samples?.TrySubscribe(options) ?? new(CommunicationSampleSubscriptionAdmission.Closed, null);
         }
@@ -167,7 +167,7 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
         lock (_gate)
         {
             if (request.Session != Session) return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.WrongSession);
-            if (_stop.Task.IsCompleted) return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.Stopping);
+            if (_stop.Task.IsCompleted || _failureObserved.Task.IsCompleted) return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.Stopping);
             if (_commandExecution is null) return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.WritesDisabled);
             if (!_ready.Task.IsCompletedSuccessfully) return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.NotReady);
             return _commands?.TryEnqueue(request, cancellationToken) ?? CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.NotSupported);
@@ -255,6 +255,8 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
     private async Task RunAsync()
     {
         ICommunicationSessionLifetime? session = null;
+        Task<CommunicationFailureKind>? transportFailure = null;
+        var transportFailureObserved = false;
         bool safeToDispose = false, disposalSucceeded = false, commandsDrained = true, commandDrainAttempted = false;
         bool readsDrained = true, readDrainAttempted = false;
         try
@@ -286,9 +288,16 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
                     _openTimestamp = _clock.GetTimestamp();
                     _openStarted.TrySetResult();
                     await session.OpenAsync(_lifetime.Token).ConfigureAwait(false);
+                    if (session is ICommunicationSessionFaultSource source)
+                        transportFailure = source.Failure ?? throw new InvalidOperationException("The fault source returned no task.");
                     if (!_stop.Task.IsCompleted && _clock.GetElapsedTime(_openTimestamp) >= _options.OpenTimeout)
                         ReportTimeout(CommunicationSessionFailure.OpenTimedOut);
-                    if (!_stop.Task.IsCompleted && session.Stopped.IsCompleted)
+                    if (!_stop.Task.IsCompleted && transportFailure?.IsCompleted == true)
+                    {
+                        transportFailureObserved = true;
+                        await ReportTransportFailureAsync(transportFailure).ConfigureAwait(false);
+                    }
+                    else if (!_stop.Task.IsCompleted && session.Stopped.IsCompleted)
                     { RecordFailure(CommunicationSessionFailure.TransportStoppedUnexpectedly); RequestStop(); }
                     lock (_gate)
                     {
@@ -334,9 +343,14 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
             }
             if (session is not null)
             {
-                await Task.WhenAny(_stop.Task, session.Stopped).ConfigureAwait(false);
+                if (transportFailure is null) await Task.WhenAny(_stop.Task, session.Stopped).ConfigureAwait(false);
+                else await Task.WhenAny(_stop.Task, session.Stopped, transportFailure).ConfigureAwait(false);
                 if (!_stop.Task.IsCompleted)
-                { RecordFailure(CommunicationSessionFailure.TransportStoppedUnexpectedly); RequestStop(); }
+                {
+                    if (transportFailure?.IsCompleted == true)
+                    { transportFailureObserved = true; await ReportTransportFailureAsync(transportFailure).ConfigureAwait(false); }
+                    else { RecordFailure(CommunicationSessionFailure.TransportStoppedUnexpectedly); RequestStop(); }
+                }
             }
             await _stop.Task.ConfigureAwait(false);
             if (_polling is { } polling)
@@ -399,6 +413,11 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
                 catch (Exception error) { RecordFailure(CommunicationSessionFailure.DisposeFailed, CommunicationSessionFault.Classify(error)); }
                 finally { LeaveCall(); }
             }
+            // A read timeout/failure may have initiated Stop before this notification arrived.
+            // Preserve completed late evidence after real drain; never wait for a healthy source
+            // that legitimately has no failure notification on normal shutdown.
+            if (!transportFailureObserved && transportFailure?.IsCompleted == true)
+                await ReportTransportFailureAsync(transportFailure).ConfigureAwait(false);
             _startupCancellation.Dispose();
             CommunicationSessionFault? failure;
             lock (_gate)
@@ -422,6 +441,15 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
         try { await commands.StopAsync().ConfigureAwait(false); return true; }
         catch { RecordFailure(CommunicationSessionFailure.CommandDrainFailed); return false; }
         finally { LeaveCall(); }
+    }
+
+    private async Task ReportTransportFailureAsync(Task<CommunicationFailureKind> signal)
+    {
+        var kind = CommunicationFailureKind.Unknown;
+        try { var reported = await signal.ConfigureAwait(false); if (Enum.IsDefined(reported)) kind = reported; }
+        catch { /* A broken notification is unknown, never inferred to be a network fault. */ }
+        RecordFailure(CommunicationSessionFailure.TransportReportedFailure, kind);
+        RequestStop();
     }
 
     private async Task<bool> DrainReadsAsync(CommunicationPollingLoop polling)

@@ -28,9 +28,9 @@ public sealed record CommunicationReconnectPlan(CommunicationReconnectDecision D
 
 /// <summary>
 /// Pure bounded retry eligibility/backoff calculation, NOT a reconnect loop or release proof.
-/// It starts no task/timer/connection and transfers no command. A future runner must first await
-/// actual owner Completion, ResourcesReleased and factory-scope/lease cleanup before retrying.
-/// Not yet wired into Host Options/Supervisor; default policy is disabled.
+/// It starts no task/timer/connection and transfers no command. Supervisor invokes it only after
+/// actual owner Completion, ResourcesReleased and factory-scope/lease cleanup for a retry. Earlier
+/// evaluation may only reject a terminal fault. Configured through Options.Reconnect; disabled by default.
 /// </summary>
 public sealed class CommunicationReconnectPolicy(CommunicationReconnectOptions? options = null)
 {
@@ -57,7 +57,7 @@ public sealed class CommunicationReconnectPolicy(CommunicationReconnectOptions? 
             if (fault.Failure is not (CommunicationSessionFailure.FactoryFailed or CommunicationSessionFailure.FactoryTimedOut or
                 CommunicationSessionFailure.OpenFailed or CommunicationSessionFailure.OpenTimedOut or
                 CommunicationSessionFailure.ReadFailed or CommunicationSessionFailure.ReadTimedOut or
-                CommunicationSessionFailure.TransportStoppedUnexpectedly)) blocking ??= fault;
+                CommunicationSessionFailure.TransportStoppedUnexpectedly or CommunicationSessionFailure.TransportReportedFailure)) blocking ??= fault;
             if (fault.Kind is not (CommunicationFailureKind.TransientTransport or CommunicationFailureKind.Timeout)) blocking ??= fault;
         }
         if (count == 0) return Stop(CommunicationReconnectDecision.NoFailure);

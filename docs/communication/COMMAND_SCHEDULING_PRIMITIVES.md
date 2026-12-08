@@ -63,3 +63,5 @@ Stop永久关闭队列 admission，拒绝剩余未发送项，取消在途项并
 Host显式采集现已[接入配置/根释放](HOST_POLLING.md)，累计本地233项通过，读写分别声明IO模式但共享同一Host预算。
 
 后续：授权/审计/权威读回、重连/旧世代、完整模拟器和真实通讯包消费。原框架包消费和旧批次CI不替代本批/通讯NuGet验收。
+
+Host显式重连后，Supervisor每设备的已接受OperationId历史跨当前Host所有世代保留，复用CommandQueue.MaximumRememberedOperations上限，不淘汰；当前队列快照只含本世代历史，Supervisor快照另给总记忆数。旧队列不复制到新owner，改指向新Session的已知ID也被拒绝。此内存历史不代表跨重启持久去重，见[重连边界](HOST_RECONNECT.md)。

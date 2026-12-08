@@ -20,6 +20,7 @@ public sealed class CommunicationOptions
     private CommunicationCommandQueueOptions _commandQueue = new();
     private CommunicationCommandCapacityOptions _commandCapacity = new();
     private CommunicationSampleHubOptions _sampleHub = new();
+    private CommunicationReconnectOptions _reconnect = new();
     private bool _enableWrites;
     private bool _enablePolling;
     private CommunicationConfiguration? _snapshot;
@@ -59,6 +60,11 @@ public sealed class CommunicationOptions
     {
         get { lock (_gate) return _sampleHub; }
         set { ArgumentNullException.ThrowIfNull(value); lock (_gate) { RequireMutable(); _sampleHub = value; } }
+    }
+    public CommunicationReconnectOptions Reconnect
+    {
+        get { lock (_gate) return _reconnect; }
+        set { ArgumentNullException.ThrowIfNull(value); lock (_gate) { RequireMutable(); _reconnect = value; } }
     }
     /// <summary>Default false. Scheduling opt-in only; does not grant field/actor authorization.</summary>
     public bool EnableWrites
@@ -119,6 +125,7 @@ public sealed class CommunicationOptions
             if (_snapshot is not null) return ValidateOptionsResult.Success;
             var errors = new List<string>();
             if (_enableWrites && !_enableConnections) errors.Add("EnableWrites requires EnableConnections.");
+            if (_reconnect.Enabled && !_enableConnections) errors.Add("Enabled Reconnect requires EnableConnections.");
             if (_enablePolling && !_enableConnections) errors.Add("EnablePolling requires EnableConnections.");
             if (_enablePolling && _polling.Count == 0) errors.Add("EnablePolling requires at least one explicit polling plan.");
             if (_maximumDevices is < 1 or > 4096) errors.Add("MaximumDevices must be in [1,4096].");
@@ -158,7 +165,7 @@ public sealed class CommunicationOptions
             if (_enablePolling && (_polling.Count > _sampleHub.MaximumStreams || pollingPoints > _sampleHub.MaximumPoints || identityBytes > _sampleHub.MaximumPointIdentityBytes))
                 errors.Add("Configured polling exceeds the shared sample stream/point/identity budget.");
             if (errors.Count != 0) return ValidateOptionsResult.Fail(errors);
-            _snapshot = new CommunicationConfiguration(_devices, capabilities.Values, _enableConnections, _maximumConcurrentStarts, _sessionOptions, _ioBudget, _enableWrites, _commandQueue, _commandCapacity, _sampleHub, _enablePolling, _polling);
+            _snapshot = new CommunicationConfiguration(_devices, capabilities.Values, _enableConnections, _maximumConcurrentStarts, _sessionOptions, _ioBudget, _enableWrites, _commandQueue, _commandCapacity, _sampleHub, _enablePolling, _polling, _reconnect);
             return ValidateOptionsResult.Success;
         }
     }

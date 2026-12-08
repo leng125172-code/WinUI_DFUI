@@ -1,6 +1,6 @@
 # Host 显式采集配置与统一资源监管
 
-当前为自主无厂商依赖的 P1 原型，不可打包、API 未冻结；没有 HSL 驱动、报文或实机支持声明。它在[单设备轮询](OWNED_POLLING.md)基础上接入标准 Host 配置、共享资源和完整收尾。重连、可选设备策略与完整故障模拟器仍待完成。
+当前为自主无厂商依赖的 P1 原型，不可打包、API 未冻结；没有 HSL 驱动、报文或实机支持声明。它在[单设备轮询](OWNED_POLLING.md)基础上接入标准 Host 配置、共享资源和完整收尾。自动重连现已显式[接入Host](HOST_RECONNECT.md)，默认关闭；可选设备策略与完整故障模拟器仍待完成。
 
 ## 注册、配置与启用
 
@@ -18,7 +18,7 @@
 
 Supervisor 把固定配置、当前唯一 Session、同一 Host 的 IO 预算和 SampleHub 交给同一 owner；工厂依赖仍在该设备的 AsyncServiceScope 中。Open 真正成功后才能建立 stream/启动采集。若实际 session 没有实现读取合同，则 ReadNotSupported 明确失败并回滚，不提供空采集器。
 
-每个 owner Ready 后即可开始自己的采集；其他必需设备可能仍在握手。Supervisor.Ready 等所有必需 owner 就绪，但不保证第一份好质量读数已到达。对外 `Supervisor.TrySubscribe(session, options)` 要求全体必需设备 Ready，并精确匹配 DeviceId/Generation/ConnectionId；页面不用自行注册同名流或拿到原 executor。
+每个 owner Ready 后即可开始自己的采集；其他必需设备可能仍在握手。Supervisor.Ready首次等所有必需owner当前就绪，但不保证第一份好质量读数已到达；之后该Task保留历史结果，重连阶段用当前State观察，新增入口仍检查所有设备当前在线。对外 `Supervisor.TrySubscribe(session, options)` 要求全体必需设备 Ready，并精确匹配 DeviceId/Generation/ConnectionId；页面不用自行注册同名流或拿到原 executor。
 
 | 订阅结果 | 语义 |
 | --- | --- |
