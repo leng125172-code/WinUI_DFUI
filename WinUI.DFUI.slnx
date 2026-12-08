@@ -9,6 +9,7 @@
   </Configurations>
   <Project Path="src/WinUI.DFUI.Templates/WinUI.DFUI.Templates.csproj" />
   <Project Path="src/WinUI.DFUI.Core/WinUI.DFUI.Core.csproj" />
+  <Project Path="src/WinUI.DFUI.Communication.Abstractions/WinUI.DFUI.Communication.Abstractions.csproj" />
   <Project Path="src/WinUI.DFUI.Controls/WinUI.DFUI.Controls.csproj" />
   <Project Path="src/WinUI.DFUI.Fonts.NotoSansSC/WinUI.DFUI.Fonts.NotoSansSC.csproj" />
   <Project Path="src/WinUI.DFUI.Storage.Sqlite/WinUI.DFUI.Storage.Sqlite.csproj" />
@@ -17,4 +18,5 @@
   <Project Path="src/WinUI.DFUI.Gallery/WinUI.DFUI.Gallery.csproj" />
   <Project Path="tests/WinUI.DFUI.HostingTests/WinUI.DFUI.HostingTests.csproj" />
   <Project Path="tests/WinUI.DFUI.GalleryModelTests/WinUI.DFUI.GalleryModelTests.csproj" />
+  <Project Path="tests/WinUI.DFUI.CommunicationTests/WinUI.DFUI.CommunicationTests.csproj" />
 </Solution>

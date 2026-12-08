@@ -1,0 +1,17 @@
+# P0：SDK/RID 来源证据
+
+固定来源 HSL 13.0.4，SHA256 以来源清单为准。本表是静态事实与后续验证门槛，不是运行支持声明；不改变用户已确认的源码二改许可或私有保管要求。
+
+| 模块 | 已见事实 | 当前结论与后续验证 |
+| --- | --- | --- |
+| S7Plus / OpenSSL | `Core/Security/OpenSslNative.cs:9–25` 使用 `#if true` 的 UInt64 size_t 和 `libcrypto-3-x64.dll` / `libssl-3-x64.dll`；导入 Cdecl；S7Plus 调用 OpenSslConnect | 不是 RID 自适应加载；固定归档未附 OpenSSL DLL。保留协议，核对 OpenSSL 来源/许可、x64/ARM64 资源、ABI 和生命周期后再做具体适配，不能假设 ARM64 可直接加载 x64 DLL |
+| TwinCAT ADS 插件 | net462 / AnyCPU，依赖 `Beckhoff.TwinCAT.Ads` 4.4.78 的 `lib/net462/TwinCAT.Ads.dll`；SDK DLL 未附在归档 | 需要恢复依赖并评估当前 API/目标框架、运行环境及分发条款。AnyCPU 不证明原生依赖可在任意架构运行，也不意味着核心 HSL 的其他 ADS 实现一并不可用 |
+| OPC UA 插件 | net462，附 Opc.Ua.Core、Client、ClientControls、Configuration、OpcUaHelper 五 DLL；引用包含旧程序集版本，无现代 RID 组织 | 文件存在不等于 net10 或无 UI 运行兼容。先核对所需 API/引用图和许可，不把 UI ClientControls 混进无界面运行层；保留能力，评估无 UI 依赖或兼容方案 |
+| Modbus 插件 | MyModbus 主要提供构帧/解析入口，无自身连接所有权 | 目录项应登记 CodecPlugin / HostProvidedTransport，不误当独立可连接客户端；底层 transport 由宿主管理 |
+| 通用标准内核 | 原工程 net45/netstandard2.0/netstandard2.1，声明 Newtonsoft.Json 13.0.1 与标准目标下的 System.IO.Ports 6.0.0 | 尚未构建/装载厂商库；标准目标/托管代码不证明串口运行依赖覆盖全部 RID。后续核查实际包资产/设备/关闭唤醒 |
+
+固定归档共有六份动态库：上述 OPC UA 五 DLL 及旧 Demo 的 zxing.dll；未发现 OpenSSL 或 TwinCAT SDK DLL。此结论仅针对本次固定归档，不能推断用户整台虚拟机没有其他安装。
+
+用户许可允许二改但禁止开源，厂商内容和依赖评估产物保持在私有伴生仓库；不得删除授权校验、用空实现跳过 SDK、或删协议来过验收。派生 NuGet 如发布仍须满足 [发布门禁](HSL_NUGET_RELEASE_REQUIREMENTS.md)。
+
+这些约束属于具体驱动/插件集成门槛，不是独立 BCL 合同、Generic Host 运行时和模拟器必须引用的依赖。独立底座可先验证，但 P0/P2/P3 不得因此整体标记通过。

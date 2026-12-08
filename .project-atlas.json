@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "通讯P0进行中：用户确认完整源码/二次修改授权且禁止开源；已创建Private伴生仓库、配置本地双向Git关联和忽略/源码边界检查。605核心+9插件源输入已验证；继续能力级目录、SDK/RID及独立Host合同，厂商实现只进入私有仓库。",
+  "nextStep": "通讯P0继续：私有索引614输入/597公开类/202候选能力项，SDK-RID证据已列明，角色/配置仍待逐项核实。独立BCL读数合同首片12/12、0警告错误，未打包；提交Windows x64/原生ARM64 CI，随后继续Host/模拟器及全协议适配。",
   "repositoryVisibility": "public"
 }
