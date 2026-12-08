@@ -60,6 +60,24 @@ class BoundaryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Private source path'):
             boundary.verify(self.root, self.inventory)
 
+    def test_additional_metadata_bytes_are_rejected_after_rename(self):
+        import hashlib
+        content = b'original fixture metadata, not licensed code'
+        data = json.loads(self.inventory.read_text(encoding='utf-8-sig'))
+        data['additionalSourceDigests'] = [hashlib.sha256(content).hexdigest()]
+        self.inventory.write_text(json.dumps(data), encoding='utf-8')
+        self.stage('renamed-metadata.txt', content)
+        with self.assertRaisesRegex(ValueError, 'Licensed upstream source bytes'):
+            boundary.verify(self.root, self.inventory)
+
+    def test_malformed_additional_digest_list_is_rejected(self):
+        data = json.loads(self.inventory.read_text(encoding='utf-8-sig'))
+        for digests in [None, 3, [True], ['z'*64], ['a'*64, 'a'*64]]:
+            data['additionalSourceDigests'] = digests
+            self.inventory.write_text(json.dumps(data), encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'Malformed additional'):
+                boundary.verify(self.root, self.inventory)
+
 
 if __name__ == '__main__':
     unittest.main()

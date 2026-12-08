@@ -3,6 +3,12 @@
   "status": "ReadOnlyInventory_NotBuilt_NotDeviceVerified",
   "archiveName": "HslCommunication-v13.0.4-源代码.zip",
   "archiveSha256": "757dd69432b13dcd82873e99d45ad3f854f0ef06aab728947ddf873d960fa489",
+  "additionalSourceDigestsScope": "Three additional plugin assembly metadata inputs found by project reconciliation; hashes only, not implementation or runtime acceptance. Original 614-entry source index remains scoped to its original inputs.",
+  "additionalSourceDigests": [
+    "378fcb858571255f6ae0d26c2e36104bdce98372c1d3031b8d18a5fed0f79c5a",
+    "1e2d7492f91be1fc16f19b238ab06694641375fc0b78ccba1cc97d66483edfa0",
+    "2d3a795cd15ebf52ad81d0d705463e5a810423fdfd8605da764ceead201c9180"
+  ],
   "zipEntries": 3443,
   "csprojCount": 29,
   "netstandardCompileInputs": [

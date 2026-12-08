@@ -32,6 +32,11 @@ def check_content(path, content, vendor_hashes):
 def verify(root, inventory):
     data = json.loads(inventory.read_text(encoding='utf-8-sig'))
     vendor_hashes = {row['sha256'] for key in ('netstandardCompileInputs', 'net45CompileInputs') for row in data[key]}
+    additional = data.get('additionalSourceDigests', [])
+    if not isinstance(additional, list) or any(not isinstance(digest, str) or
+            re.fullmatch(r'[0-9a-f]{64}', digest) is None for digest in additional) or len(additional) != len(set(additional)):
+        raise ValueError('Malformed additional licensed source digests')
+    vendor_hashes.update(additional)
     dispositions = inventory.with_name('HSL_13_0_4_SOURCE_DISPOSITION.csv')
     if dispositions.exists():
         with dispositions.open(newline='', encoding='utf-8-sig') as source:
