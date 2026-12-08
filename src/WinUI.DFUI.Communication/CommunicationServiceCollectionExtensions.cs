@@ -32,6 +32,7 @@ public static class CommunicationServiceCollectionExtensions
                 return provider.GetRequiredService<CommunicationConfigurationState>().Snapshot;
             });
             services.TryAddSingleton<CommunicationResourceLeases>();
+            services.TryAddSingleton(provider => new CommunicationIoBudget(provider.GetRequiredService<CommunicationConfiguration>().IoBudget));
             services.TryAddSingleton(provider => new CommunicationSupervisor(
                 provider.GetRequiredService<CommunicationConfiguration>(), provider.GetRequiredService<IServiceScopeFactory>(),
                 provider.GetRequiredService<CommunicationResourceLeases>(), provider.GetRequiredService<TimeProvider>(),

@@ -54,6 +54,8 @@ await host.StopAsync();
 
 单个owner本身不是Host设备注册表或全局预算器；Host监管提供上文的接线、scope保留、Host内租约与启动预算。跨Host/进程的物理串口或原生SDK独占仍须具体适配器/操作系统提供证据。
 
-后续仍需读写全局预算、可选设备策略、重连退避、有界采集/订阅、写入调度、完整模拟器和真实包消费。模拟合同测试不计现场验收；手动时钟不作实时压力/长稳证据。
+新增显式`CommunicationIoBudget`及`CommunicationCommandQueue`原语，详见[有界命令与预算边界](../../docs/communication/COMMAND_SCHEDULING_PRIMITIVES.md)。预算按Host注册并可通过Options.IoBudget配置，队列仍须调用方显式构造/Start/Stop、保留executor和scope到真实Completion；**尚未接入生命周期所有者，不宣称Host Stop已覆盖写命令**。它们不自动拦截驱动或采集IO。
+
+后续仍需队列/预算与会话所有者接线、Host总容量、可选设备策略、重连退避、有界采集/订阅、授权审计/读回、完整模拟器和真实包消费。模拟合同测试不计现场验收；手动时钟不作实时压力/长稳证据。
 
 详见 [设备通讯设计](../../docs/architecture/device-communication.md)。

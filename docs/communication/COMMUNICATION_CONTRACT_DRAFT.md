@@ -1,6 +1,6 @@
 # 独立通讯合同设计草案 0
 
-状态：独立合同设计；单设备生命周期首片78项已通过严格x64/原生ARM64 CI；新增Host生命周期监管后累计99项本地测试通过，本批CI待核验。完整采集/命令/订阅/重连/模拟器仍未实现，未冻结 PublicAPI、不含厂商源码。详见 [执行进度](COMMUNICATION_PROGRESS.md)，不代表 P0/P1 整体或 HSL 驱动已验收。以下按批次记录历史边界，以最后的Host监管一节为当前状态。
+状态：独立合同设计；Host生命周期监管99项已通过严格x64/原生ARM64 CI；新增有界命令/IO预算原语后累计120项本地测试通过，新批CI待核验。队列与生命周期接线、采集/订阅/重连/完整模拟器仍未实现，未冻结 PublicAPI、不含厂商源码。详见 [执行进度](COMMUNICATION_PROGRESS.md)，不代表 P0/P1 整体或 HSL 驱动已验收。以下按批次记录历史边界，当前新增原语见末节。
 
 ## 身份、能力与拥有者
 
@@ -94,3 +94,9 @@ Completion是所有者实际任务的结算，可能失败；ResourcesReleased�
 Stop取消仅影响当前等待，根Host异步Dispose继续真实收尾。只有owner.Completion结算、ResourcesReleased成功、scope成功Dispose，才归还资源租约。scope部分Dispose失败不重复调用并保留租约；会话释放未知保留scope/owner/租约。在线Stopped意外结束会记录失败并停止同批，Stopped失败不冒充成功释放。监管异常不复制SDK消息/InnerException或endpoint。
 
 本批99项累计测试覆盖启动并发、超时占用、scope保留、部分构造/释放失败、根Host异步Dispose、运行中终止、同批回滚、资源规范化/组原子性与多Host。具体证据见执行进度，通讯NuGet、厂商驱动及整个P1仍未验收。
+
+## 有界命令与 IO 预算原语
+
+新增显式单会话命令队列、包含在途的条数/逻辑字节容量、可参与的Host内总/同步IO预算及有界等待。接受不等于发送，满载/停止/旧会话/重复ID/去重容量满均明确返回；已发送后取消仍不确定，实际executor及SDK取消回调返回前不结算Ticket或归还名额。不自动ACK、Applied、重放或持久审计。
+
+累计120项本地软件测试通过；完整行为和当前缺口见[调度原语说明](COMMAND_SCHEDULING_PRIMITIVES.md)。队列未与生命周期所有者接线，单队列不重放不是Host/重连/重启的全局幂等；尚无采集、读写统一入口、Host总待办字节容量或真实协议验收。

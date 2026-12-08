@@ -15,6 +15,7 @@ public sealed class CommunicationOptions
     private bool _enableConnections;
     private int _maximumConcurrentStarts = 4;
     private CommunicationSessionOwnerOptions _sessionOptions = new();
+    private CommunicationIoBudgetOptions _ioBudget = new();
     private CommunicationConfiguration? _snapshot;
 
     public int MaximumDevices
@@ -32,6 +33,11 @@ public sealed class CommunicationOptions
     {
         get { lock (_gate) return _sessionOptions; }
         set { ArgumentNullException.ThrowIfNull(value); lock (_gate) { RequireMutable(); _sessionOptions = value; } }
+    }
+    public CommunicationIoBudgetOptions IoBudget
+    {
+        get { lock (_gate) return _ioBudget; }
+        set { ArgumentNullException.ThrowIfNull(value); lock (_gate) { RequireMutable(); _ioBudget = value; } }
     }
     /// <summary>Explicit activation; disabled by default.</summary>
     public bool EnableConnections
@@ -85,7 +91,7 @@ public sealed class CommunicationOptions
                         if (!resources.Add(resource)) errors.Add($"Device '{device.DeviceId}' conflicts with another device resource.");
             }
             if (errors.Count != 0) return ValidateOptionsResult.Fail(errors);
-            _snapshot = new CommunicationConfiguration(_devices, capabilities.Values, _enableConnections, _maximumConcurrentStarts, _sessionOptions);
+            _snapshot = new CommunicationConfiguration(_devices, capabilities.Values, _enableConnections, _maximumConcurrentStarts, _sessionOptions, _ioBudget);
             return ValidateOptionsResult.Success;
         }
     }
