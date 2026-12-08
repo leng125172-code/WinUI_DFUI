@@ -402,3 +402,11 @@ ca0eca2 CI48036476492的Windows x64作业已success，原生ARM64仍在运行，
 同源新八小时诊断已在独立目录启动（源码86b63f0，UTC 2026-12-08 18:17:04，原时长/预热/门槛），尚无终态报告；新双架构CI48128429607正在运行。二者都不替代旧失败、不等同当前长稳或厂商/现场通过。未修改或输出厂商实现、改变虚拟机/DMS入口、发布生产包或合入main。
 
 首轮CI48128429607因Windows消费源码CRLF签出与严格Git字节绑定不符失败，ARM64跳过；不是通过。修正源1ce8d77增加消费C#的LF规则，真实autocrlf签出/控制文件拒绝回归通过，包证据测试39项通过。新双架构CI48130204190待核对；原86b63f0八小时诊断进程保持运行，程序和资源门槛未改。
+
+## 2026-12-09 签出修正双架构结果与独立ABI候选
+
+修正源1ce8d77的[Windows CI48130204190](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48130204190)已completed/success，x64作业147704022616和原生ARM64作业147712972307均success，核对范围见[线程观测](P1_THREAD_OBSERVATION.md)。原失败保留；本次没有请求正式Shipped API门禁。原86b63f0新八小时诊断持续运行约35分钟，尚无终态，未重启、改变预热或放宽资源判据。
+
+独立自主ABI候选a87f1d8已推送，不含厂商源码或绑定实现；公共SDK头核对了C-long/size_t及宏替代。15项OpenSSL检查（8新增+7既有）和6项公开边界回归通过，托管严格构建0警告/错误，原8份API字节不变。[新CI48135458026](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48135458026)已触发x64/原生ARM64矩阵，结果未接受；Linux构建/负例不等同Windows互操作运行。详见[SDK范围](SDK_RID_EVIDENCE.md)和[探针说明](../../tools/openssl-managed-abi/README.md)。
+
+P0仍未关闭：完整依赖闭包、厂商实际绑定与SDK警告/分发等待解决。P1长稳/API正式兼容验收及P2～P5尚未完成；私有实现未修改、输出/装载/执行，未连接设备、变更DMS/桌面入口、发布生产包或合入任一main。
