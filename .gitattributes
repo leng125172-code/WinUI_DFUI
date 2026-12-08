@@ -9,3 +9,7 @@
 /tools/LibraryAnalyzers.globalconfig text eol=lf
 /docs/communication/SDK_PREVIEW_PACKAGE.md text eol=lf
 /LICENSE text eol=lf
+/tools/communication-sdk-smoke/** text eol=lf
+/tools/Verify-CommunicationSdkSmoke.py text eol=lf
+/tools/tests/test_communication_sdk_smoke.py text eol=lf
+/.github/workflows/communication-sdk.yml text eol=lf
