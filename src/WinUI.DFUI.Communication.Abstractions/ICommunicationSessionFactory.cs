@@ -11,7 +11,7 @@ public interface ICommunicationSessionFactory
     ICommunicationSessionLifetime Create(CommunicationDeviceDefinition definition, CommunicationSessionId session);
 }
 
-/// <summary>Draft lifetime contract only; the configuration registry does not execute these methods.</summary>
+/// <summary>Draft lifetime contract; only explicit owner or enabled Host startup executes it.</summary>
 public interface ICommunicationSessionLifetime : IAsyncDisposable
 {
     /// <summary>Opens explicitly and completes when ready or failed. A token does not prove IO stopped.</summary>

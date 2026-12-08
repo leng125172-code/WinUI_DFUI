@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "通讯P0目录/SDK/分发核实继续。Host配置52项已通过严格x64+原生ARM64 CI；单设备生命周期原语本地78/78、零警告错误，保留真实在途/失败所有权，待本批严格双架构CI。接着接入Host全局registry/并发/DI scope保活及完整模拟器，EnableConnections仍不自动连接，未发布通讯NuGet。",
+  "nextStep": "通讯P0目录/SDK/分发核实继续。单设备生命周期78项已通过严格x64+原生ARM64 CI；Host生命周期监管累计本地99/99，严格构建和ARM64交叉构建零警告错误，待新批次严格双架构CI。默认不连接，显式启用具备scope保留、Host内资源租约和启动预算；接着完成全局IO预算、采集/命令/订阅/重连及完整模拟器，未发布通讯NuGet。",
   "repositoryVisibility": "public"
 }

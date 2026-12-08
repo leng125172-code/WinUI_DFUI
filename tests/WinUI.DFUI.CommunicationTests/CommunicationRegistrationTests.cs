@@ -31,7 +31,7 @@ public sealed class CommunicationRegistrationTests
         builder.Services.AddDfuiCommunication(options => { second++; options.AddDevice(Device("B")); });
         Assert.AreEqual(1, builder.Services.Count(d => d.ServiceType == typeof(IValidateOptions<CommunicationOptions>)));
         Assert.AreEqual(1, builder.Services.Count(d => d.ServiceType == typeof(CommunicationConfiguration)));
-        Assert.AreEqual(0, builder.Services.Count(d => d.ServiceType == typeof(IHostedService)));
+        Assert.AreEqual(1, builder.Services.Count(d => d.ServiceType == typeof(IHostedService)));
         using var host = builder.Build();
         Assert.AreEqual(0, first); Assert.AreEqual(0, second); Assert.AreEqual(0, probe.Constructions);
         await host.StartAsync();
@@ -138,14 +138,14 @@ public sealed class CommunicationRegistrationTests
     }
 
     [TestMethod]
-    public async Task ExplicitConnectionActivationFailsRatherThanPretendingASupervisorAlreadyExists()
+    public async Task ExplicitConnectionActivationRequiresCanonicalResourcesBeforeConstructingFactories()
     {
         var builder = Builder(); var probe = new FactoryProbe(); builder.Services.AddSingleton(probe);
         builder.Services.AddDfuiCommunicationSessionFactory<ProbeFactory>("sim:register", "RegisterClient", "Memory");
         builder.Services.AddDfuiCommunication(o => { o.AddDevice(Device("A")); o.EnableConnections = true; });
         using var host = builder.Build();
         var error = await Assert.ThrowsExactlyAsync<OptionsValidationException>(() => host.StartAsync());
-        StringAssert.Contains(error.Message, "supervisor");
+        StringAssert.Contains(error.Message, "resource identity");
         Assert.AreEqual(0, probe.Constructions); Assert.AreEqual(0, probe.Creations);
     }
 

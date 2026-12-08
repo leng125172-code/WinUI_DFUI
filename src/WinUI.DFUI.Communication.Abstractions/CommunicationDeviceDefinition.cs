@@ -9,10 +9,31 @@ public sealed class CommunicationDeviceDefinition
     private static readonly UTF8Encoding StrictUtf8 = new(false, true);
     public CommunicationDeviceDefinition(string deviceId, string displayName, string capabilityId,
         IEnumerable<KeyValuePair<string, string>>? parameters = null)
+        : this(deviceId, displayName, capabilityId, parameters, (CommunicationResourceIdentity?)null) { }
+
+    public CommunicationDeviceDefinition(string deviceId, string displayName, string capabilityId,
+        IEnumerable<KeyValuePair<string, string>>? parameters, CommunicationResourceIdentity? resource)
+        : this(deviceId, displayName, capabilityId, parameters, resource is null ? [] : [resource]) { }
+
+    public static CommunicationDeviceDefinition ForResources(string deviceId, string displayName, string capabilityId,
+        IEnumerable<CommunicationResourceIdentity> resources, IEnumerable<KeyValuePair<string, string>>? parameters = null)
+        => new(deviceId, displayName, capabilityId, parameters, resources);
+
+    private CommunicationDeviceDefinition(string deviceId, string displayName, string capabilityId,
+        IEnumerable<KeyValuePair<string, string>>? parameters, IEnumerable<CommunicationResourceIdentity> resources)
     {
         DeviceId = ValidateIdentity(deviceId, 128, nameof(deviceId));
         DisplayName = ValidateIdentity(displayName, 256, nameof(displayName));
         CapabilityId = ValidateIdentity(capabilityId, 256, nameof(capabilityId));
+        ArgumentNullException.ThrowIfNull(resources);
+        var resourceCopy = new HashSet<CommunicationResourceIdentity>();
+        foreach (var item in resources)
+        {
+            ArgumentNullException.ThrowIfNull(item);
+            if (resourceCopy.Count == 16 || !resourceCopy.Add(item))
+                throw new ArgumentException("Resource identities must be unique and at most 16 per device.", nameof(resources));
+        }
+        Resources = Array.AsReadOnly(resourceCopy.ToArray());
         var copy = new Dictionary<string, string>(StringComparer.Ordinal);
         long size = 0;
         if (parameters is not null)
@@ -32,6 +53,8 @@ public sealed class CommunicationDeviceDefinition
     public string DeviceId { get; }
     public string DisplayName { get; }
     public string CapabilityId { get; }
+    public CommunicationResourceIdentity? Resource => Resources.FirstOrDefault();
+    public IReadOnlyList<CommunicationResourceIdentity> Resources { get; }
     public IReadOnlyDictionary<string, string> Parameters { get; }
 
     internal static string ValidateIdentity(string value, int maximumLength, string parameterName)

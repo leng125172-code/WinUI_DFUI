@@ -50,6 +50,25 @@ public sealed class CommunicationSessionOwnerTests
     }
 
     [TestMethod]
+    public async Task TransportAlreadyStoppedDuringOpenCannotBecomeReadyOrDisposeBeforeOpenReturns()
+    {
+        var session = new ControlledSessionLifetime(new() { HoldOpen = true }); var owner = Owner(Factory(session));
+        try
+        {
+            await owner.StartAsync(); await session.OpenGate.Reached.WaitAsync(Budget);
+            session.ConfirmStopped();
+            Assert.IsFalse(owner.Ready.IsCompleted); Assert.IsFalse(owner.ResourcesReleased.IsCompleted);
+            Assert.AreEqual(0, session.DisposeCalls);
+            session.OpenGate.Release();
+            await Assert.ThrowsExactlyAsync<CommunicationSessionLifecycleException>(async () => await owner.Completion.WaitAsync(Budget));
+            Assert.IsFalse(owner.Ready.IsCompletedSuccessfully); Assert.IsTrue(owner.ResourcesReleased.IsCompletedSuccessfully);
+            Assert.IsTrue(owner.GetSnapshot().Failures.Contains(CommunicationSessionFailure.TransportStoppedUnexpectedly));
+            Assert.AreEqual(1, session.StopCalls); Assert.AreEqual(1, session.DisposeCalls);
+        }
+        finally { await Cleanup(owner, session); }
+    }
+
+    [TestMethod]
     public async Task StopWaitsForTheActualStopMethodEvenIfStoppedWasSignalledEarly()
     {
         var session = new ControlledSessionLifetime(new() { HoldStop = true }); var owner = Owner(Factory(session));

@@ -1,8 +1,8 @@
-# WinUI.DFUI.Communication — Host 配置与单设备生命周期首片
+# WinUI.DFUI.Communication — Host 生命周期监管原型
 
 net10.0、无 WinForms/WinUI/Core/Controls/厂商 SDK 依赖。依赖独立 Abstractions 与标准 Microsoft.Extensions.Hosting，目前不可打包、API未冻结。
 
-Host部分实现标准 DI/Options 注册、启动校验与不可变配置目录，尚无Host级自动会话监管。`EnableConnections` 默认false；当前显式设true仍在启动校验报错。没有添加空的通讯 IHostedService。另有显式使用的`CommunicationSessionOwner`，执行单设备Create/Open/Stop/Stopped/Dispose生命周期，见下文；它不自动连接配置中的设备。
+Host部分实现标准 DI/Options 注册、启动校验、不可变配置目录及真实会话监管。`EnableConnections` 默认false，不创建工厂/会话/启动工作任务。显式启用时，`Host.StartAsync`只安排后台启动；应用通过`CommunicationSupervisor.Ready`观察设备就绪，不以Host已启动代替握手成功。所有配置设备暂按必需设备处理，任一启动或运行故障触发同批回滚。当前没有可选设备策略、采集或自动重连。
 
 ```csharp
 using Microsoft.Extensions.DependencyInjection;
@@ -19,7 +19,18 @@ await host.StopAsync();
 
 每次 `AddDfuiCommunication(configure)` 保留该次配置回调，核心注册保持一份；设备通过 `options.AddDevice(new CommunicationDeviceDefinition(...))` 累积。任何重复DeviceId（包括相同配置）均报错，不后注册覆盖。不同模块应各注册自己的唯一设备。默认256设备，配置上限4096；单设备参数最多64项/64KiB逻辑UTF-8，值不进入默认错误文本。
 
-`AddDfuiCommunicationSessionFactory<TFactory>(capabilityId, role, transport)` 只登记不可变能力元数据和闭合具体工厂类型。完全相同登记去重，不同能力不互相覆盖；同能力ID但类型/角色/传输冲突会在启动校验拒绝。它不构造工厂、创建会话或打开端口。工厂默认Singleton；已有同类型注册遵循TryAdd保留。具体解析/Scope/会话所有权仍待真实监管实现验证，不能凭元数据声称驱动可运行。独立codec不能伪装成会话所有者。
+`AddDfuiCommunicationSessionFactory<TFactory>(capabilityId, role, transport)` 登记不可变能力元数据和闭合具体工厂类型。完全相同登记去重，不同能力不互相覆盖；同能力ID但类型/角色/传输冲突会在启动校验拒绝。注册不构造工厂、创建会话或打开端口。工厂默认Scoped；已有Scoped/Transient注册遵循TryAdd保留，拒绝根Singleton工厂（也在启动校验检查后来模块的覆盖）。独立codec不能伪装成会话所有者。
+
+## Host 监管与资源所有权
+
+- 显式启用时，每设备必须提供独立于原始参数的`CommunicationResourceIdentity`；多资源设备使用`CommunicationDeviceDefinition.ForResources`，最多16个唯一资源。TCP/UDP的客户端与监听角色分开，已知DNS大小写/末尾点、IP和COM别名规范化，规范化冲突在启动前拒绝。构造与校验不解析DNS、不打开端口。
+- `CommunicationResourceLeases`按Host隔离，整组资源原子获取；释放以独立租约令牌核对，旧句柄不能释放新所有者。它不是跨进程串口锁；DNS别名、通配监听重叠、Unix符号链接及SDK特有别名仍须适配器明确仲裁，不声称这些已解决。
+- 启动工作任务固定为`min(MaximumConcurrentStarts,设备数)`，默认并发4，上限64。Ready超时不释放仍在执行原Open的启动名额；先确认原调用真实结束。该预算仅约束启动，不能冒充读写/串口同步执行的全局预算。
+- 每设备独立AsyncServiceScope解析工厂，保留scope、owner和全部租约；只有owner实际Completion结算且ResourcesReleased成功，才Dispose scope并归还租约。scope部分Dispose失败只尝试一次、保留租约并明确失败；未知会话释放状态保留scope/owner，不启动替代连接。
+- Stop令牌仅取消调用者等待，不中止收尾。根Host的异步Dispose继续等待真实设备调用、owner任务、scope清理及取消回调。工厂构造必须冷且及时返回；设备IO依赖必须Scoped或会话自持有。子scope无法保住任意根Singleton SDK句柄，注册隐藏在委托中的共享SDK资源也必须遵守此合同。
+- 在线会话的Stopped信号提前结束会记录TransportStoppedUnexpectedly并触发同批停止；Stopped失败继续隔离，不能把异常当资源成功释放。监管快照只含设备/会话标识、状态、持有标记和分类错误，不导出原始endpoint或参数。
+
+若应用直接使用`CommunicationSessionOwner`，工厂及依赖仍由调用方负责保留；Host监管不接管任意外部创建的owner。更完整的边界与验证见[执行进度](../../docs/communication/COMMUNICATION_PROGRESS.md)。
 
 ## Options 与快照边界
 
@@ -41,8 +52,8 @@ await host.StopAsync();
 - 调用方提供冷工厂，所有者不拥有该工厂及其DI依赖。必须保留它们，直到Completion结算且ResourcesReleased成功。未知释放状态需保留会话/依赖并修复或隔离不可靠驱动，不能直接释放scope或启动替代连接。Dispose等待真实收尾，不能保证唤醒不合作的SDK。
 - 快照只含身份、状态、生命周期/中断在途数、动作计数及分类错误。默认日志和对外异常不复制厂商异常消息/InnerException；日志提供者失败不能跳过物理回滚。
 
-这不是Host设备注册表、endpoint租约或全局并发限制器；也没有读写队列、重连、订阅或采集。一个owner的独占不替代跨owner/Host的地址冲突保护。Host自动接线/工厂scope保活/全局预算仍须另行实现，所以EnableConnections的拒绝门禁继续保留。
+单个owner本身不是Host设备注册表或全局预算器；Host监管提供上文的接线、scope保留、Host内租约与启动预算。跨Host/进程的物理串口或原生SDK独占仍须具体适配器/操作系统提供证据。
 
-后续仍需Host全局监管与启动回滚、endpoint租约/工厂scope保活、全局限流、重连退避、有界采集/订阅、写入调度、完整模拟器和真实包消费。模拟合同测试不计现场验收；手动时钟不作实时压力/长稳证据。
+后续仍需读写全局预算、可选设备策略、重连退避、有界采集/订阅、写入调度、完整模拟器和真实包消费。模拟合同测试不计现场验收；手动时钟不作实时压力/长稳证据。
 
 详见 [设备通讯设计](../../docs/architecture/device-communication.md)。

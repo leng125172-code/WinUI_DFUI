@@ -8,7 +8,7 @@ public enum CommunicationSessionState { Created, Creating, Opening, Online, Stop
 public enum CommunicationSessionFailure
 {
     FactoryFailed, FactoryTimedOut, OpenFailed, OpenTimedOut, StopFailed, StoppedSignalFailed,
-    AbortFailed, DisposeFailed, CancellationCallbackFailed, ControlFailed
+    AbortFailed, DisposeFailed, CancellationCallbackFailed, ControlFailed, TransportStoppedUnexpectedly
 }
 
 public sealed class CommunicationSessionOwnerOptions
@@ -210,6 +210,8 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
                     await session.OpenAsync(_lifetime.Token).ConfigureAwait(false);
                     if (!_stop.Task.IsCompleted && _clock.GetElapsedTime(_openTimestamp) >= _options.OpenTimeout)
                         ReportTimeout(CommunicationSessionFailure.OpenTimedOut);
+                    if (!_stop.Task.IsCompleted && session.Stopped.IsCompleted)
+                    { RecordFailure(CommunicationSessionFailure.TransportStoppedUnexpectedly); RequestStop(); }
                     lock (_gate)
                     {
                         if (!_stop.Task.IsCompleted)
@@ -229,6 +231,12 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
                 if (failure is { } reason) _ready.TrySetException(new CommunicationSessionLifecycleException(reason));
                 else _ready.TrySetCanceled();
                 RequestStop();
+            }
+            if (session is not null)
+            {
+                await Task.WhenAny(_stop.Task, session.Stopped).ConfigureAwait(false);
+                if (!_stop.Task.IsCompleted)
+                { RecordFailure(CommunicationSessionFailure.TransportStoppedUnexpectedly); RequestStop(); }
             }
             await _stop.Task.ConfigureAwait(false);
             if (session is not null)

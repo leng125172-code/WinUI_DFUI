@@ -7,16 +7,21 @@ namespace WinUI.DFUI.Communication;
 public sealed class CommunicationConfiguration
 {
     internal CommunicationConfiguration(IEnumerable<CommunicationDeviceDefinition> devices,
-        IEnumerable<CommunicationSessionCapability> capabilities)
+        IEnumerable<CommunicationSessionCapability> capabilities, bool enableConnections,
+        int maximumConcurrentStarts, CommunicationSessionOwnerOptions sessionOptions)
     {
         Devices = new ReadOnlyDictionary<string, CommunicationDeviceDefinition>(
             devices.ToDictionary(d => d.DeviceId, StringComparer.Ordinal));
         SessionCapabilities = new ReadOnlyDictionary<string, CommunicationSessionCapability>(
             capabilities.ToDictionary(c => c.Id, StringComparer.Ordinal));
+        EnableConnections = enableConnections; MaximumConcurrentStarts = maximumConcurrentStarts; SessionOptions = sessionOptions;
     }
 
     public IReadOnlyDictionary<string, CommunicationDeviceDefinition> Devices { get; }
     public IReadOnlyDictionary<string, CommunicationSessionCapability> SessionCapabilities { get; }
+    public bool EnableConnections { get; }
+    public int MaximumConcurrentStarts { get; }
+    public CommunicationSessionOwnerOptions SessionOptions { get; }
 }
 
 internal sealed class CommunicationConfigurationState

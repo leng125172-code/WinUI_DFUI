@@ -1,6 +1,6 @@
 # 独立通讯合同设计草案 0
 
-状态：独立合同设计；会话/类型化值/读数和写入请求/逐点发送栅栏首片已实现，读写/TestKit33项已通过严格双架构CI；Host配置52项已通过严格双架构CI；新增单设备生命周期所有者后累计78项本地测试通过；Host全局监管/完整模拟器等其余部分仍为设计草案，未冻结 PublicAPI、不含厂商源码。详见 [执行进度](COMMUNICATION_PROGRESS.md)，不代表 P0/P1 整体或 HSL 驱动已验收。
+状态：独立合同设计；单设备生命周期首片78项已通过严格x64/原生ARM64 CI；新增Host生命周期监管后累计99项本地测试通过，本批CI待核验。完整采集/命令/订阅/重连/模拟器仍未实现，未冻结 PublicAPI、不含厂商源码。详见 [执行进度](COMMUNICATION_PROGRESS.md)，不代表 P0/P1 整体或 HSL 驱动已验收。以下按批次记录历史边界，以最后的Host监管一节为当前状态。
 
 ## 身份、能力与拥有者
 
@@ -82,3 +82,15 @@ Completion是所有者实际任务的结算，可能失败；ResourcesReleased�
 工厂与其DI依赖不由该原语拥有；调用方须保留到Completion结算且ResourcesReleased成功。Host全局registry、endpoint租约、factory/scope保活、跨设备全局并发限制尚未接入，本批不启用Host的EnableConnections门禁，不声称多Host/端口所有权已经完成。
 
 新增26项生命周期测试，累计78/78；受控夹具可故意阻塞、提前错误信号或抛错，手动时钟只用于软件合同。没有实设备/SDK验收，不作为真实压力/长稳时长。本批仍须独立严格x64/原生ARM64 CI，P1整体未完成。
+
+## 已实现的 Host 生命周期监管（未冻结发布）
+
+`CommunicationSupervisor`由真正的IHostedService转发Start/Stop。默认禁用，显式启用才以固定数量工作任务打开配置设备；Ready与Host.Start返回分开，全部设备暂为必需设备，任何启动/在线终止故障触发同批停止。启动预算默认4、上限64，仅约束启动，不替代采集/命令全局IO预算。启动失败后要等待原调用及清理实际完成才归还名额。
+
+每设备独立scope、owner和资源组租约，先原子获取整组，再构造Scoped/Transient工厂。拒绝根单例工厂，包括后来模块的注册覆盖；工厂构造必须冷且及时返回，设备IO依赖必须Scoped或由session持有。不能保证任意根Singleton SDK句柄、闭包或共享对象被scope保住。
+
+资源身份不从可能含凭据的原始参数推断；已知DNS大小写/末尾点、IP与COM别名规范化。Host内租约按不重复令牌释放，不实现跨进程串口锁；DNS别名、通配监听、Unix链接、SDK特殊别名仍由适配器处理。多Host的软件状态隔离不是物理资源允许并发使用的证据。
+
+Stop取消仅影响当前等待，根Host异步Dispose继续真实收尾。只有owner.Completion结算、ResourcesReleased成功、scope成功Dispose，才归还资源租约。scope部分Dispose失败不重复调用并保留租约；会话释放未知保留scope/owner/租约。在线Stopped意外结束会记录失败并停止同批，Stopped失败不冒充成功释放。监管异常不复制SDK消息/InnerException或endpoint。
+
+本批99项累计测试覆盖启动并发、超时占用、scope保留、部分构造/释放失败、根Host异步Dispose、运行中终止、同批回滚、资源规范化/组原子性与多Host。具体证据见执行进度，通讯NuGet、厂商驱动及整个P1仍未验收。

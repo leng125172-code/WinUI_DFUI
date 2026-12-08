@@ -13,6 +13,8 @@ public sealed class CommunicationOptions
     private readonly List<CommunicationDeviceDefinition> _devices = [];
     private int _maximumDevices = 256;
     private bool _enableConnections;
+    private int _maximumConcurrentStarts = 4;
+    private CommunicationSessionOwnerOptions _sessionOptions = new();
     private CommunicationConfiguration? _snapshot;
 
     public int MaximumDevices
@@ -21,7 +23,17 @@ public sealed class CommunicationOptions
         set { lock (_gate) { RequireMutable(); _maximumDevices = value; } }
     }
 
-    /// <summary>Explicit activation. This first slice rejects true until the real supervisor exists.</summary>
+    public int MaximumConcurrentStarts
+    {
+        get { lock (_gate) return _maximumConcurrentStarts; }
+        set { lock (_gate) { RequireMutable(); _maximumConcurrentStarts = value; } }
+    }
+    public CommunicationSessionOwnerOptions SessionOptions
+    {
+        get { lock (_gate) return _sessionOptions; }
+        set { ArgumentNullException.ThrowIfNull(value); lock (_gate) { RequireMutable(); _sessionOptions = value; } }
+    }
+    /// <summary>Explicit activation; disabled by default.</summary>
     public bool EnableConnections
     {
         get { lock (_gate) return _enableConnections; }
@@ -55,20 +67,25 @@ public sealed class CommunicationOptions
             var errors = new List<string>();
             if (_maximumDevices is < 1 or > 4096) errors.Add("MaximumDevices must be in [1,4096].");
             if (_devices.Count > _maximumDevices) errors.Add("Device configuration exceeds MaximumDevices.");
-            if (_enableConnections) errors.Add("Connection activation is unavailable: the session supervisor has not been implemented.");
+            if (_maximumConcurrentStarts is < 1 or > 64) errors.Add("MaximumConcurrentStarts must be in [1,64].");
             var capabilities = new Dictionary<string, CommunicationSessionCapability>(StringComparer.Ordinal);
             foreach (var registration in registrations)
                 if (!capabilities.TryAdd(registration.Capability.Id, registration.Capability))
                     errors.Add($"Conflicting session capability '{registration.Capability.Id}'.");
             var devices = new HashSet<string>(StringComparer.Ordinal);
+            var resources = new HashSet<CommunicationResourceIdentity>();
             foreach (var device in _devices)
             {
                 if (!devices.Add(device.DeviceId)) errors.Add($"Duplicate device identity '{device.DeviceId}'.");
                 if (!capabilities.ContainsKey(device.CapabilityId))
                     errors.Add($"Device '{device.DeviceId}' references unregistered session capability '{device.CapabilityId}'.");
+                if (_enableConnections && device.Resources.Count == 0) errors.Add($"Device '{device.DeviceId}' requires an explicit canonical resource identity.");
+                if (_enableConnections)
+                    foreach (var resource in device.Resources)
+                        if (!resources.Add(resource)) errors.Add($"Device '{device.DeviceId}' conflicts with another device resource.");
             }
             if (errors.Count != 0) return ValidateOptionsResult.Fail(errors);
-            _snapshot = new CommunicationConfiguration(_devices, capabilities.Values);
+            _snapshot = new CommunicationConfiguration(_devices, capabilities.Values, _enableConnections, _maximumConcurrentStarts, _sessionOptions);
             return ValidateOptionsResult.Success;
         }
     }
