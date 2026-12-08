@@ -12,14 +12,21 @@ public sealed class CommunicationSupervisorException(CommunicationSupervisorFail
 { public CommunicationSupervisorFailure Failure { get; } = failure; }
 public sealed record CommunicationManagedSessionSnapshot(string DeviceId, CommunicationSessionId Session,
     bool HasScope, bool HasLease, bool ScopeDisposalAttempted, CommunicationSessionSnapshot? Owner)
-{ public CommunicationCommandQueueSnapshot? Commands { get; init; } }
+{
+    public CommunicationCommandQueueSnapshot? Commands { get; init; }
+    public CommunicationPollingSnapshot? Polling { get; init; }
+}
 public sealed record CommunicationSupervisorSnapshot(CommunicationSupervisorState State, int ActiveStarts,
     int PeakConcurrentStarts, IReadOnlyList<CommunicationManagedSessionSnapshot> Devices,
     IReadOnlyList<CommunicationSupervisorFailure> Failures)
-{ public CommunicationCommandCapacitySnapshot? CommandCapacity { get; init; } }
+{
+    public CommunicationCommandCapacitySnapshot? CommandCapacity { get; init; }
+    public CommunicationSampleHubSnapshot? Samples { get; init; }
+}
 
 /// <summary>
-/// Host-local required-device startup/shutdown supervision. It bounds startup, not command/telemetry IO.
+/// Host-local required-device supervision, configured polling and commands. Startup has a separate
+/// bound; active read/write IO participates in the borrowed shared IO budget.
 /// Device IO dependencies must be scoped or session-owned; a child scope cannot retain arbitrary
 /// root singleton SDK handles. Unknown resource release retains the scope and lease, never retries.
 /// </summary>
@@ -36,6 +43,7 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
     private readonly IReadOnlyDictionary<string, Entry> _devices;
     private readonly CommunicationIoBudget _ioBudget;
     private readonly CommunicationCommandCapacity _commandCapacity;
+    private readonly CommunicationSampleHub _sampleHub;
     private readonly CancellationTokenSource _lifetime = new();
     private readonly TaskCompletionSource _stop = Signal();
     private readonly TaskCompletionSource _ready = Signal();
@@ -52,13 +60,15 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
 
     internal CommunicationSupervisor(CommunicationConfiguration configuration, IServiceScopeFactory scopeFactory,
         CommunicationResourceLeases leases, TimeProvider clock, ILoggerFactory loggers,
-        IEnumerable<CommunicationSessionRegistration> registrations, CommunicationIoBudget ioBudget, CommunicationCommandCapacity commandCapacity)
+        IEnumerable<CommunicationSessionRegistration> registrations, CommunicationIoBudget ioBudget,
+        CommunicationCommandCapacity commandCapacity, CommunicationSampleHub sampleHub)
     {
         _configuration = configuration; _scopeFactory = scopeFactory; _leases = leases; _clock = clock; _loggers = loggers;
         _registrations = registrations.ToDictionary(r => r.Capability.Id, StringComparer.Ordinal);
         _entries = configuration.Devices.Values.Select(d => new Entry(d, new(d.DeviceId, 1, Guid.NewGuid()))).ToArray();
         _devices = _entries.ToDictionary(e => e.Definition.DeviceId, StringComparer.Ordinal); _ioBudget = ioBudget;
         _commandCapacity = commandCapacity;
+        _sampleHub = sampleHub;
         _cancel = new(CancelAsync, LazyThreadSafetyMode.ExecutionAndPublication);
         _dispose = new(DisposeCoreAsync, LazyThreadSafetyMode.ExecutionAndPublication);
         Observe(_ready.Task); Observe(_completion.Task); Observe(_released.Task);
@@ -67,6 +77,21 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
     public Task Ready => _ready.Task;
     public Task Completion { get { lock (_gate) return _worker ?? _completion.Task; } }
     public Task ResourcesReleased => _released.Task;
+
+    public CommunicationSampleSubscriptionRegistration TrySubscribe(CommunicationSessionId session, CommunicationSampleSubscriptionOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        lock (_gate)
+        {
+            if (_stop.Task.IsCompleted) return new(CommunicationSampleSubscriptionAdmission.Closed, null);
+            if (!_configuration.EnablePolling) return new(CommunicationSampleSubscriptionAdmission.PollingDisabled, null);
+            if (!_devices.TryGetValue(session.DeviceId, out var entry) || entry.Identity != session)
+                return new(CommunicationSampleSubscriptionAdmission.WrongSession, null);
+            if (!_configuration.Polling.ContainsKey(session.DeviceId)) return new(CommunicationSampleSubscriptionAdmission.NotSupported, null);
+            if (!_ready.Task.IsCompletedSuccessfully) return new(CommunicationSampleSubscriptionAdmission.NotReady, null);
+            return entry.Owner?.TrySubscribe(options) ?? new(CommunicationSampleSubscriptionAdmission.NotReady, null);
+        }
+    }
 
     public CommunicationCommandSubmission TryEnqueue(CommunicationWriteRequest request, CancellationToken cancellationToken = default)
     {
@@ -92,9 +117,10 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
             CommunicationSessionOwner? owner; bool scope, lease, attempted;
             lock (_gate) { owner = e.Owner; scope = e.Scope.HasValue; lease = e.Leases.Count != 0; attempted = e.ScopeDisposalAttempted; }
             return new CommunicationManagedSessionSnapshot(e.Definition.DeviceId, e.Identity, scope, lease, attempted, owner?.GetSnapshot())
-            { Commands = owner?.GetCommandSnapshot() };
+            { Commands = owner?.GetCommandSnapshot(), Polling = owner?.GetPollingSnapshot() };
         }).ToArray();
-        return new(state, active, peak, Array.AsReadOnly(devices), Array.AsReadOnly(failures)) { CommandCapacity = _commandCapacity.GetSnapshot() };
+        return new(state, active, peak, Array.AsReadOnly(devices), Array.AsReadOnly(failures))
+        { CommandCapacity = _commandCapacity.GetSnapshot(), Samples = _sampleHub.GetSnapshot() };
     }
 
     public Task StartAsync(CancellationToken cancellationToken = default)
@@ -211,7 +237,10 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
                 var owner = new CommunicationSessionOwner(factory, entry.Definition, entry.Identity,
                     _configuration.SessionOptions, _clock, _loggers.CreateLogger<CommunicationSessionOwner>(),
                     _configuration.EnableWrites ? new CommunicationCommandExecution(_ioBudget, _configuration.CommandQueue,
-                        _registrations[entry.Definition.CapabilityId].CommandIoKind, _commandCapacity) : null);
+                        _registrations[entry.Definition.CapabilityId].CommandIoKind, _commandCapacity) : null,
+                    _configuration.EnablePolling && _configuration.Polling.TryGetValue(entry.Definition.DeviceId, out var polling)
+                        ? new CommunicationPollingExecution(polling.Plan, _ioBudget, _sampleHub, polling.Options,
+                            _registrations[entry.Definition.CapabilityId].ReadIoKind) : null);
                 try { await owner.StartAsync(_lifetime.Token).ConfigureAwait(false); }
                 catch (OperationCanceledException) when (_stop.Task.IsCompleted) { _ = owner.StopAsync(); }
                 lock (_gate) entry.Owner = owner;

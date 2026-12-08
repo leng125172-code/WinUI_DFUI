@@ -39,7 +39,10 @@ public static class CommunicationServiceCollectionExtensions
                 provider.GetRequiredService<CommunicationConfiguration>(), provider.GetRequiredService<IServiceScopeFactory>(),
                 provider.GetRequiredService<CommunicationResourceLeases>(), provider.GetRequiredService<TimeProvider>(),
                 provider.GetRequiredService<ILoggerFactory>(), provider.GetServices<CommunicationSessionRegistration>(),
-                provider.GetRequiredService<CommunicationIoBudget>(), provider.GetRequiredService<CommunicationCommandCapacity>()));
+                provider.GetRequiredService<CommunicationIoBudget>(), provider.GetRequiredService<CommunicationCommandCapacity>(),
+                // Resolve before capturing the supervisor so root async disposal drains owners
+                // before disposing the borrowed Hub, regardless of first external resolution.
+                provider.GetRequiredService<CommunicationSampleHub>()));
             services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, CommunicationHostedService>());
         }
         // Core registration is idempotent; module configuration is deliberately cumulative.
@@ -55,16 +58,26 @@ public static class CommunicationServiceCollectionExtensions
         string capabilityId, string role, string transport, CommunicationIoKind commandIoKind) where TFactory : class, ICommunicationSessionFactory
         => AddDfuiCommunicationSessionFactory(services, typeof(TFactory), capabilityId, role, transport, commandIoKind);
 
+    public static IServiceCollection AddDfuiCommunicationSessionFactory<TFactory>(this IServiceCollection services,
+        string capabilityId, string role, string transport, CommunicationIoKind commandIoKind, CommunicationIoKind readIoKind)
+        where TFactory : class, ICommunicationSessionFactory
+        => AddDfuiCommunicationSessionFactory(services, typeof(TFactory), capabilityId, role, transport, commandIoKind, readIoKind);
+
     public static IServiceCollection AddDfuiCommunicationSessionFactory(this IServiceCollection services, Type factoryType,
         string capabilityId, string role, string transport)
         => AddDfuiCommunicationSessionFactory(services, factoryType, capabilityId, role, transport, CommunicationIoKind.SynchronousFallback);
 
     public static IServiceCollection AddDfuiCommunicationSessionFactory(this IServiceCollection services, Type factoryType,
         string capabilityId, string role, string transport, CommunicationIoKind commandIoKind)
+        => AddDfuiCommunicationSessionFactory(services, factoryType, capabilityId, role, transport, commandIoKind, CommunicationIoKind.SynchronousFallback);
+
+    public static IServiceCollection AddDfuiCommunicationSessionFactory(this IServiceCollection services, Type factoryType,
+        string capabilityId, string role, string transport, CommunicationIoKind commandIoKind, CommunicationIoKind readIoKind)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(factoryType);
         if (!Enum.IsDefined(commandIoKind)) throw new ArgumentOutOfRangeException(nameof(commandIoKind));
+        if (!Enum.IsDefined(readIoKind)) throw new ArgumentOutOfRangeException(nameof(readIoKind));
         if (!factoryType.IsClass || factoryType.IsAbstract || factoryType.ContainsGenericParameters ||
             !typeof(ICommunicationSessionFactory).IsAssignableFrom(factoryType))
             throw new ArgumentException("A closed concrete session factory type is required.", nameof(factoryType));
@@ -75,16 +88,17 @@ public static class CommunicationServiceCollectionExtensions
         var existing = services.Where(d => d.ServiceType == typeof(CommunicationSessionRegistration))
             .Select(d => d.ImplementationInstance).OfType<CommunicationSessionRegistration>();
         if (existing.Any(r => r.FactoryType == factoryType && r.Capability.Id == capabilityId &&
-                             r.Capability.Role == role && r.Capability.Transport == transport && r.CommandIoKind == commandIoKind)) return services;
+                             r.Capability.Role == role && r.Capability.Transport == transport && r.CommandIoKind == commandIoKind && r.ReadIoKind == readIoKind)) return services;
         services.TryAdd(ServiceDescriptor.Scoped(factoryType, factoryType));
-        services.AddSingleton(new CommunicationSessionRegistration(factoryType, capability, commandIoKind));
+        services.AddSingleton(new CommunicationSessionRegistration(factoryType, capability, commandIoKind, readIoKind));
         return services;
     }
 
     private sealed class CommunicationCoreRegistration { }
 }
 
-internal sealed record CommunicationSessionRegistration(Type FactoryType, CommunicationSessionCapability Capability, CommunicationIoKind CommandIoKind);
+internal sealed record CommunicationSessionRegistration(Type FactoryType, CommunicationSessionCapability Capability,
+    CommunicationIoKind CommandIoKind, CommunicationIoKind ReadIoKind);
 
 internal sealed class CommunicationFactoryOwnership(ServiceDescriptor[] descriptors)
 {

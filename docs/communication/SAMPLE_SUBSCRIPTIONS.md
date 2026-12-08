@@ -1,6 +1,6 @@
 # 有界读数批次与订阅原语（未冻结发布）
 
-本批为自主编写的无UI软件合同与内存分发实现，不是HSL驱动、采集循环或完整P1。`AddDfuiCommunication`按Host注册一份`CommunicationSampleHub`，由首个有效`Options.SampleHub`快照配置；构造/注册不连接设备。Hub本身需应用显式注册流并发布批次；独立SessionOwner现可显式创建并拥有轮询流，见[单设备采集](OWNED_POLLING.md)。Host采集配置和重连监管仍未接线。根Host异步Dispose会结束已解析Hub的缓冲与读者，但不能据此声称Host.Stop已经停止真实采集源。
+本批为自主编写的无UI软件合同与内存分发实现，不是HSL驱动、采集循环或完整P1。`AddDfuiCommunication`按Host注册一份`CommunicationSampleHub`，由首个有效`Options.SampleHub`快照配置；构造/注册不连接设备。Hub本身需应用显式注册流并发布批次；独立SessionOwner现可显式创建并拥有轮询流，见[单设备采集](OWNED_POLLING.md)。Host采集配置现已接入统一监管，见[Host采集](HOST_POLLING.md)；自动重连仍未实现。根Host异步Dispose会结束已解析Hub的缓冲与读者，但不能据此声称Host.Stop已经停止真实采集源。
 
 ## 输入与固定状态边界
 
@@ -38,4 +38,4 @@ Complete关闭发布/新增订阅，允许已缓冲数据读完后返回Complete
 
 上一总容量批次ff5fac6的CI 47990148082：x64通过，原生ARM64在既有取消回调测试读取未发布的Task引用时空引用（153/154）。夹具现增加显式ExecutionPublished握手，不加延时、不跳过或降低最低测试数；后续产物缺失是测试失败阻断发布的结果。失败日志保留；后续178项提交60f7360的CI 47993878799已在x64/原生ARM64各178项全部通过，包含该修正，不改写旧提交失败。
 
-独立owner现已接入读写串行、实际读/取消回调停止和读超时，累计205项本地通过；后续仍需Host采集配置/根释放接线、重连/抖动、完整模拟器、P0 SDK/分发核实及P2～P5全协议、桥接、真实包/桌面和压力长稳交付。
+独立owner现已接入读写串行、实际读/取消回调停止和读超时，后续Host配置/根释放接线已在233项批次本地验证；仍需重连/抖动、完整模拟器、P0 SDK/分发核实及P2～P5全协议、桥接、真实包/桌面和压力长稳交付。

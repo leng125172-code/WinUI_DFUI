@@ -1,6 +1,6 @@
 # WinUI.DFUI 通讯库二次精简与 Host 集成目标书
 
-日期：2026-12-08。状态：**目标已启动，当前执行P0；来源核对通过；用户确认允许二改、禁止开源，公私分库已配置**。进展见[P0核实](communication/P0_SOURCE_AND_RIGHTS_STATUS.md)及[执行进度](communication/COMMUNICATION_PROGRESS.md)。未进入厂商源码改造；有界订阅178项已通过严格x64/原生ARM64 CI，之前154项批次的ARM64夹具竞态修正已随之复验。新增独立owner轮询、读写串行和真实读停止后本地累计205项通过；Host采集配置/根释放、重连/完整模拟器和P1整阶段验收尚未完成。
+日期：2026-12-08。状态：**目标已启动，当前执行P0；来源核对通过；用户确认允许二改、禁止开源，公私分库已配置**。进展见[P0核实](communication/P0_SOURCE_AND_RIGHTS_STATUS.md)及[执行进度](communication/COMMUNICATION_PROGRESS.md)。未进入厂商源码改造；有界订阅178项已通过严格x64/原生ARM64 CI；205项owner轮询批次也已通过严格x64/原生ARM64 CI。Host采集配置/统一监管/根释放接线后本地累计233项通过；重连/完整模拟器和P1整阶段验收尚未完成。
 
 ## 用户补充授权与公私分库约束（2026-12-08，优先于原草案的公开交付假设）
 

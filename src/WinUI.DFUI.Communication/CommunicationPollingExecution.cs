@@ -16,9 +16,10 @@ public sealed class CommunicationPollingOptions
 }
 
 /// <summary>
-/// Explicit standalone owner polling opt-in. Budget and hub are borrowed and must outlive the owner.
-/// The owner creates/owns its stream and shares a per-session serial gate with writes. This does not
-/// configure Host-wide acquisition, authorize a real endpoint or force message/server roles to poll.
+/// Explicit per-owner polling opt-in. Budget and hub are borrowed and must outlive the owner.
+/// The owner creates/owns its stream and shares a per-session serial gate with writes. Supervisor
+/// builds this from explicit Host polling configuration. It grants no real endpoint authorization
+/// and does not force message/server roles to poll.
 /// </summary>
 public sealed class CommunicationPollingExecution
 {

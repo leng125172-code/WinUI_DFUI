@@ -9,7 +9,8 @@ public sealed class CommunicationConfiguration
     internal CommunicationConfiguration(IEnumerable<CommunicationDeviceDefinition> devices,
         IEnumerable<CommunicationSessionCapability> capabilities, bool enableConnections,
         int maximumConcurrentStarts, CommunicationSessionOwnerOptions sessionOptions, CommunicationIoBudgetOptions ioBudget,
-        bool enableWrites, CommunicationCommandQueueOptions commandQueue, CommunicationCommandCapacityOptions commandCapacity, CommunicationSampleHubOptions sampleHub)
+        bool enableWrites, CommunicationCommandQueueOptions commandQueue, CommunicationCommandCapacityOptions commandCapacity,
+        CommunicationSampleHubOptions sampleHub, bool enablePolling, IEnumerable<CommunicationPollingDefinition> polling)
     {
         Devices = new ReadOnlyDictionary<string, CommunicationDeviceDefinition>(
             devices.ToDictionary(d => d.DeviceId, StringComparer.Ordinal));
@@ -20,6 +21,8 @@ public sealed class CommunicationConfiguration
         EnableWrites = enableWrites; CommandQueue = commandQueue;
         CommandCapacity = commandCapacity;
         SampleHub = sampleHub;
+        EnablePolling = enablePolling;
+        Polling = new ReadOnlyDictionary<string, CommunicationPollingDefinition>(polling.ToDictionary(p => p.DeviceId, StringComparer.Ordinal));
     }
 
     public IReadOnlyDictionary<string, CommunicationDeviceDefinition> Devices { get; }
@@ -32,6 +35,8 @@ public sealed class CommunicationConfiguration
     public CommunicationCommandQueueOptions CommandQueue { get; }
     public CommunicationCommandCapacityOptions CommandCapacity { get; }
     public CommunicationSampleHubOptions SampleHub { get; }
+    public bool EnablePolling { get; }
+    public IReadOnlyDictionary<string, CommunicationPollingDefinition> Polling { get; }
 }
 
 internal sealed class CommunicationConfigurationState

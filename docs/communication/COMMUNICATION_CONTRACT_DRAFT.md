@@ -1,6 +1,6 @@
 # 独立通讯合同设计草案 0
 
-状态：独立合同设计；有界订阅178项已通过严格x64/原生ARM64 CI，包含之前154项ARM64夹具Task发布竞态修正。新增独立owner采集/读写串行、超时和真实读停止后累计205项本地通过；Host采集配置/根释放、重连/完整模拟器尚未完成，未冻结PublicAPI、不含厂商源码。详见[执行进度](COMMUNICATION_PROGRESS.md)，不代表P0/P1整体或HSL驱动已验收。以下按批次记录历史边界。
+状态：独立合同设计；有界订阅178项已通过严格x64/原生ARM64 CI；205项owner轮询批次也已通过严格x64/原生ARM64 CI。新增Host采集配置、统一监管和根释放后累计233项本地通过；重连/完整模拟器尚未完成，未冻结PublicAPI、不含厂商源码。详见[执行进度](COMMUNICATION_PROGRESS.md)，不代表P0/P1整体或HSL驱动已验收。以下按批次记录历史边界。
 
 ## 身份、能力与拥有者
 
@@ -128,3 +128,7 @@ Stop取消仅影响当前等待，根Host异步Dispose继续真实收尾。只�
 ## 单设备采集接线
 
 新增显式ReadPlan/ReadExecutor与owner polling context，读写共用串行入口与共享IO预算；固定延迟不补跑，返回证据先校验，真实读/SDK取消回调退出后才关闭与释放。具体默认、边界和未覆盖项见[单设备轮询](OWNED_POLLING.md)。Host全局采集接线仍待完成，不将独立owner等同于根Host托管采集。
+
+## Host 显式采集接线
+
+独立owner采集现已通过EnablePolling/AddPolling接入Host首个固定配置、共享Hub/IO预算与Supervisor，读写分别声明模式；根释放先排空真实读/回调再释放scope/租约与Hub。默认不开启采集，具体边界见[Host采集](HOST_POLLING.md)，并不代表重连或协议支持已完成。

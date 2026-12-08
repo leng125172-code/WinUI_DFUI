@@ -5,7 +5,7 @@ namespace WinUI.DFUI.Communication;
 
 public enum CommunicationSampleOverflow { LatestPerPoint, DropOldest }
 public enum CommunicationSampleStreamAdmission { Created, DuplicateDevice, CapacityFull, Closed }
-public enum CommunicationSampleSubscriptionAdmission { Created, CapacityFull, Closed, NotReady }
+public enum CommunicationSampleSubscriptionAdmission { Created, CapacityFull, Closed, NotReady, WrongSession, PollingDisabled, NotSupported }
 public enum CommunicationSamplePublishAdmission { Accepted, WrongSession, UnknownPoint, Closed }
 public enum CommunicationSampleSessionChange { Replaced, AlreadyCurrent, Rejected, Closed }
 public sealed record CommunicationSampleStreamRegistration(CommunicationSampleStreamAdmission Admission, CommunicationSampleStream? Stream);
@@ -54,7 +54,8 @@ public sealed class CommunicationSampleSubscriptionOptions
 /// <summary>
 /// Bounded explicit telemetry primitive, not a poller/driver or a command/alarm/audit channel.
 /// Registered point identities fence sequence memory. No publisher callbacks or background tasks.
-/// Host registration does not attach a stream to SessionOwner or connect any device.
+/// Construction/registration is cold. Supervisor may explicitly configure owner-scoped polling;
+/// the Hub itself does not own SDK calls or producers.
 /// </summary>
 public sealed class CommunicationSampleHub : IAsyncDisposable
 {

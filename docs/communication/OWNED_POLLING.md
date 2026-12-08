@@ -1,6 +1,6 @@
 # 单设备所有者轮询与真实读停止
 
-当前为自主无厂商依赖的 P1 原型，不可打包、API 未冻结。显式向独立 `CommunicationSessionOwner` 传入 `CommunicationPollingExecution` 才启用；**Host 的 Options/Supervisor 尚未配置或启动采集**。不能把本批接线当作 Host 全局采集或协议适配已经交付。
+当前为自主无厂商依赖的 P1 原型，不可打包、API 未冻结。独立 `CommunicationSessionOwner` 通过显式 `CommunicationPollingExecution` 启用；Host 已可从显式 Options 创建并监管同一类 owner，见[Host 采集接线](HOST_POLLING.md)。本文件说明底层所有权，不代表完整 P1 或协议适配已经交付。
 
 ## 合同与边界
 
@@ -26,7 +26,7 @@ owner 的生命周期/中断两个固定任务保持不变；显式写入增加�
 
 Stop 关闭命令和样本发布入口，取消等待/读操作，等**原始读 Task 和实际取消回调**退出，再允许后续 transport Stop/Stopped/Dispose。SDK 取消通过 CancelAsync 转发，不在调用 Stop 的界面线程同步执行任意回调；回调阻塞/抛错也有回归。调用者取消 Stop 的等待不会丢弃这份所有权；不合作的读会继续保留会话/预算，直到真实退出，不能报告成功释放。
 
-owner 从借用的 Hub 为当前 Session/固定点集注册并拥有 stream，在读写均实际排空后注销它，等待订阅读任务真正结束才释放 stream 额度。Hub 与 IO 预算及工厂依赖由调用方保活，必须晚于 owner 释放。原 Host 只管理自身配置产生的 owner，不接管外部创建实例，故 `Host.Stop` 当前不承诺停止这些独立 owner。
+owner 从借用的 Hub 为当前 Session/固定点集注册并拥有 stream，在读写均实际排空后注销它，等待订阅读任务真正结束才释放 stream 额度。Hub 与 IO 预算及工厂依赖由调用方保活，必须晚于 owner 释放。原 Host 只管理自身配置产生的 owner，不接管外部创建实例，故 `Host.Stop` 不承诺停止这些外部独立 owner；Host自身配置产生的owner则由Supervisor停止。
 
 调用方通过 owner.TrySubscribe 获得有界订阅；页面 Dispose 只注销订阅，不停止应用级轮询。无订阅时不缓存重放值，仍计 UnobservedSamples。停止开始先 Complete 发布流，阻止迟到读数发布，最后 Dispose 会清空尚未消费缓冲并唤醒读者；已返回给消费者的历史结果不能撤回，后续桥接仍须核对 Session。
 
@@ -34,4 +34,4 @@ owner 从借用的 Hub 为当前 Session/固定点集注册并拥有 stream，�
 
 新增 27 项，累计本地 205/205、零失败/零跳过。覆盖：输入边界与冷构造、握手前不读、可选读取/明确失败、类型/会话/点集/字节/序列校验、坏质量、读写互斥、固定延迟不补跑、慢订阅、取消订阅、全局预算等待、停止等待取消、阻塞读/取消回调、回调抛错、同步回退/迟到计时器、超时/Abort 不早释放、停止后拒绝迟到发布及排队写不发送。
 
-全部采用内存夹具/手动时钟，不是 HSL、报文、现场、压力或 8/26 小时长稳证据。Host 配置/根释放与 scope 的采集接线、重连、完整故障模拟器、协议适配、SDK/分发核实和后续包/桥接验收继续待完成。之前基线批次与本批新 CI 必须按对应提交分别核对。
+全部采用内存夹具/手动时钟，不是 HSL、报文、现场、压力或 8/26 小时长稳证据。后续Host配置/根释放与scope接线已在233项批次本地验证，详见Host说明；重连、完整故障模拟器、协议适配、SDK/分发核实和后续包/桥接验收继续待完成。之前基线批次与本批新 CI 必须按对应提交分别核对。
