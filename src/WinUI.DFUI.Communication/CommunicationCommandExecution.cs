@@ -9,12 +9,18 @@ public sealed class CommunicationCommandExecution
 {
     public CommunicationCommandExecution(CommunicationIoBudget budget, CommunicationCommandQueueOptions? queueOptions = null,
         CommunicationIoKind kind = CommunicationIoKind.SynchronousFallback)
+        : this(budget, queueOptions, kind, null) { }
+
+    public CommunicationCommandExecution(CommunicationIoBudget budget, CommunicationCommandQueueOptions? queueOptions,
+        CommunicationIoKind kind, CommunicationCommandCapacity? capacity)
     {
         ArgumentNullException.ThrowIfNull(budget);
         if (!Enum.IsDefined(kind)) throw new ArgumentOutOfRangeException(nameof(kind));
         Budget = budget; QueueOptions = queueOptions ?? new(); Kind = kind;
+        Capacity = capacity;
     }
     public CommunicationIoBudget Budget { get; }
     public CommunicationCommandQueueOptions QueueOptions { get; }
     public CommunicationIoKind Kind { get; }
+    public CommunicationCommandCapacity? Capacity { get; }
 }

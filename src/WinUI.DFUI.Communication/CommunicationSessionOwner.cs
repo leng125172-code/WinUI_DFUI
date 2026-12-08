@@ -253,7 +253,7 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
                         {
                             if (_commandExecution is { } execution && session is ICommunicationWriteExecutor writer)
                             {
-                                _commands = new(Session, writer, execution.Budget, execution.QueueOptions, execution.Kind);
+                                _commands = new(Session, writer, execution.Budget, execution.QueueOptions, execution.Kind, execution.Capacity);
                                 commandsDrained = false;
                                 _commands.Start();
                             }

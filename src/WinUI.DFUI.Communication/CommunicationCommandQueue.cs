@@ -3,7 +3,7 @@ using WinUI.DFUI.Communication.Abstractions;
 
 namespace WinUI.DFUI.Communication;
 
-public enum CommunicationCommandAdmission { Accepted, QueueFull, Stopping, WrongSession, DuplicateOperation, DeduplicationCapacityReached, Cancelled, WritesDisabled, NotReady, NotSupported }
+public enum CommunicationCommandAdmission { Accepted, QueueFull, Stopping, WrongSession, DuplicateOperation, DeduplicationCapacityReached, Cancelled, WritesDisabled, NotReady, NotSupported, HostCapacityFull }
 public enum CommunicationCommandFailure { None, AdmissionRejected, Cancelled, Stopping, ExecutorFailed, IncompleteEvidence, BudgetUnavailable, CancellationCallbackFailed }
 public sealed record CommunicationCommandResult(Guid OperationId, CommunicationSessionId Session,
     CommunicationCommandFailure Failure, IReadOnlyDictionary<string, CommunicationPointWriteProgress> Progress);
@@ -51,6 +51,7 @@ public sealed class CommunicationCommandQueue : IAsyncDisposable
     private readonly CommunicationIoBudget _budget;
     private readonly CommunicationCommandQueueOptions _options;
     private readonly CommunicationIoKind _kind;
+    private readonly CommunicationCommandCapacity? _capacity;
     private readonly Queue<Entry> _pending = [];
     private readonly HashSet<Guid> _remembered = [];
     // Only wake notifications may coalesce; actual commands live in the bounded queue above.
@@ -64,10 +65,15 @@ public sealed class CommunicationCommandQueue : IAsyncDisposable
 
     public CommunicationCommandQueue(CommunicationSessionId session, ICommunicationWriteExecutor executor,
         CommunicationIoBudget budget, CommunicationCommandQueueOptions? options = null, CommunicationIoKind kind = CommunicationIoKind.Asynchronous)
+        : this(session, executor, budget, options, kind, null) { }
+
+    public CommunicationCommandQueue(CommunicationSessionId session, ICommunicationWriteExecutor executor,
+        CommunicationIoBudget budget, CommunicationCommandQueueOptions? options, CommunicationIoKind kind, CommunicationCommandCapacity? capacity)
     {
         ArgumentNullException.ThrowIfNull(session); ArgumentNullException.ThrowIfNull(executor); ArgumentNullException.ThrowIfNull(budget);
         if (!Enum.IsDefined(kind)) throw new ArgumentOutOfRangeException(nameof(kind));
         _session = session; _executor = executor; _budget = budget; _options = options ?? new(); _kind = kind;
+        _capacity = capacity;
     }
 
     public Task Completion { get { lock (_gate) return _worker ?? _completion.Task; } }
@@ -86,7 +92,6 @@ public sealed class CommunicationCommandQueue : IAsyncDisposable
     public CommunicationCommandSubmission TryEnqueue(CommunicationWriteRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var ticket = new CommunicationCommandTicket(request);
         CommunicationCommandAdmission admission;
         lock (_gate)
         {
@@ -99,13 +104,22 @@ public sealed class CommunicationCommandQueue : IAsyncDisposable
                 CommunicationCommandAdmission.Accepted;
             if (admission == CommunicationCommandAdmission.Accepted)
             {
+                // Allocate local storage before reserving shared capacity; local rejections do
+                // not consume Host capacity or dedupe IDs. Only accepted queue entries hold leases.
+                _pending.EnsureCapacity(_pending.Count + 1); _remembered.EnsureCapacity(_remembered.Count + 1);
+                var reservation = _capacity?.TryReserve(request.PayloadSizeBytes);
+                if (reservation is not null && reservation.Admission != CommunicationCommandCapacityAdmission.Granted)
+                { _rejected++; return Reject(request, CommunicationCommandAdmission.HostCapacityFull); }
+                CommunicationCommandTicket ticket; Entry entry;
+                try { ticket = new(request); entry = new(ticket, cancellationToken, reservation?.Lease); }
+                catch { reservation?.Lease?.Dispose(); throw; }
                 _remembered.Add(request.OperationId); _outstanding++; _bytes += request.PayloadSizeBytes; _accepted++;
-                _pending.Enqueue(new(ticket, cancellationToken));
+                _pending.Enqueue(entry);
                 _wake.Writer.TryWrite(true); return new(admission, ticket);
             }
             _rejected++;
         }
-        return Reject(ticket, admission);
+        return Reject(request, admission);
     }
 
     internal static CommunicationCommandSubmission Reject(CommunicationWriteRequest request, CommunicationCommandAdmission admission)
@@ -156,7 +170,11 @@ public sealed class CommunicationCommandQueue : IAsyncDisposable
             if (entry is null) { await _wake.Reader.ReadAsync().ConfigureAwait(false); continue; }
             if (stopping) entry.Cancel(CommunicationWriteFailure.Stopping);
             var result = await ExecuteAsync(entry).ConfigureAwait(false);
-            lock (_gate) { _active = null; _outstanding--; _bytes -= entry.Ticket.Attempt.Request.PayloadSizeBytes; _completed++; }
+            lock (_gate)
+            {
+                _active = null; _outstanding--; _bytes -= entry.Ticket.Attempt.Request.PayloadSizeBytes; _completed++;
+                entry.CapacityLease?.Dispose();
+            }
             entry.Ticket.Complete(result);
         }
     }
@@ -213,13 +231,14 @@ public sealed class CommunicationCommandQueue : IAsyncDisposable
         private readonly Lazy<Task> _cancel;
         private CommunicationWriteFailure _reason;
         private bool _closed;
-        public Entry(CommunicationCommandTicket ticket, CancellationToken caller)
+        public Entry(CommunicationCommandTicket ticket, CancellationToken caller, CommunicationCommandCapacityLease? capacityLease)
         {
-            Ticket = ticket;
+            Ticket = ticket; CapacityLease = capacityLease;
             _cancel = new(CancelAsync, LazyThreadSafetyMode.ExecutionAndPublication);
             _caller = caller.UnsafeRegister(_ => Cancel(CommunicationWriteFailure.Cancelled), null);
         }
         public CommunicationCommandTicket Ticket { get; }
+        public CommunicationCommandCapacityLease? CapacityLease { get; }
         public CancellationToken Token => _cancellation.Token;
         public CommunicationWriteFailure Reason { get { lock (_gate) return _reason; } }
         public bool CallbackFailed { get; private set; }

@@ -10,7 +10,7 @@ using WinUI.DFUI.Communication.TestKit;
 namespace WinUI.DFUI.CommunicationTests;
 
 [TestClass]
-public sealed class CommunicationOwnedCommandTests
+public sealed partial class CommunicationOwnedCommandTests
 {
     private static readonly TimeSpan Deadline = TimeSpan.FromSeconds(10);
     private static readonly CommunicationSessionOwnerOptions LongGrace = new(TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1));
@@ -20,7 +20,8 @@ public sealed class CommunicationOwnedCommandTests
 
     private static (IHost Host, Probe Probe) Build(ICommunicationSessionLifetime[] sessions, bool writes = true, bool connections = true,
         CommunicationSessionOwnerOptions? ownerOptions = null, CommunicationIoBudgetOptions? budget = null,
-        CommunicationCommandQueueOptions? queue = null, CommunicationIoKind[]? kinds = null, TimeProvider? clock = null)
+        CommunicationCommandQueueOptions? queue = null, CommunicationIoKind[]? kinds = null, TimeProvider? clock = null,
+        CommunicationCommandCapacityOptions? capacity = null)
     {
         var probe = new Probe(sessions); var builder = new HostApplicationBuilder(new HostApplicationBuilderSettings { DisableDefaults = true });
         builder.Logging.ClearProviders();
@@ -34,6 +35,7 @@ public sealed class CommunicationOwnedCommandTests
         {
             o.EnableConnections = connections; o.EnableWrites = writes; o.SessionOptions = ownerOptions ?? LongGrace;
             o.IoBudget = budget ?? new(); o.CommandQueue = queue ?? new();
+            o.CommandCapacity = capacity ?? new();
             for (var i = 0; i < sessions.Length; i++) o.AddDevice(new("D" + i, "模拟" + i, "fixture:writer-" + i, null, CommunicationResourceIdentity.Named("memory", "D" + i)));
         });
         return (builder.Build(), probe);

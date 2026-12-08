@@ -15,7 +15,8 @@ public sealed record CommunicationManagedSessionSnapshot(string DeviceId, Commun
 { public CommunicationCommandQueueSnapshot? Commands { get; init; } }
 public sealed record CommunicationSupervisorSnapshot(CommunicationSupervisorState State, int ActiveStarts,
     int PeakConcurrentStarts, IReadOnlyList<CommunicationManagedSessionSnapshot> Devices,
-    IReadOnlyList<CommunicationSupervisorFailure> Failures);
+    IReadOnlyList<CommunicationSupervisorFailure> Failures)
+{ public CommunicationCommandCapacitySnapshot? CommandCapacity { get; init; } }
 
 /// <summary>
 /// Host-local required-device startup/shutdown supervision. It bounds startup, not command/telemetry IO.
@@ -34,6 +35,7 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
     private readonly Entry[] _entries;
     private readonly IReadOnlyDictionary<string, Entry> _devices;
     private readonly CommunicationIoBudget _ioBudget;
+    private readonly CommunicationCommandCapacity _commandCapacity;
     private readonly CancellationTokenSource _lifetime = new();
     private readonly TaskCompletionSource _stop = Signal();
     private readonly TaskCompletionSource _ready = Signal();
@@ -50,12 +52,13 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
 
     internal CommunicationSupervisor(CommunicationConfiguration configuration, IServiceScopeFactory scopeFactory,
         CommunicationResourceLeases leases, TimeProvider clock, ILoggerFactory loggers,
-        IEnumerable<CommunicationSessionRegistration> registrations, CommunicationIoBudget ioBudget)
+        IEnumerable<CommunicationSessionRegistration> registrations, CommunicationIoBudget ioBudget, CommunicationCommandCapacity commandCapacity)
     {
         _configuration = configuration; _scopeFactory = scopeFactory; _leases = leases; _clock = clock; _loggers = loggers;
         _registrations = registrations.ToDictionary(r => r.Capability.Id, StringComparer.Ordinal);
         _entries = configuration.Devices.Values.Select(d => new Entry(d, new(d.DeviceId, 1, Guid.NewGuid()))).ToArray();
         _devices = _entries.ToDictionary(e => e.Definition.DeviceId, StringComparer.Ordinal); _ioBudget = ioBudget;
+        _commandCapacity = commandCapacity;
         _cancel = new(CancelAsync, LazyThreadSafetyMode.ExecutionAndPublication);
         _dispose = new(DisposeCoreAsync, LazyThreadSafetyMode.ExecutionAndPublication);
         Observe(_ready.Task); Observe(_completion.Task); Observe(_released.Task);
@@ -91,7 +94,7 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
             return new CommunicationManagedSessionSnapshot(e.Definition.DeviceId, e.Identity, scope, lease, attempted, owner?.GetSnapshot())
             { Commands = owner?.GetCommandSnapshot() };
         }).ToArray();
-        return new(state, active, peak, Array.AsReadOnly(devices), Array.AsReadOnly(failures));
+        return new(state, active, peak, Array.AsReadOnly(devices), Array.AsReadOnly(failures)) { CommandCapacity = _commandCapacity.GetSnapshot() };
     }
 
     public Task StartAsync(CancellationToken cancellationToken = default)
@@ -208,7 +211,7 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
                 var owner = new CommunicationSessionOwner(factory, entry.Definition, entry.Identity,
                     _configuration.SessionOptions, _clock, _loggers.CreateLogger<CommunicationSessionOwner>(),
                     _configuration.EnableWrites ? new CommunicationCommandExecution(_ioBudget, _configuration.CommandQueue,
-                        _registrations[entry.Definition.CapabilityId].CommandIoKind) : null);
+                        _registrations[entry.Definition.CapabilityId].CommandIoKind, _commandCapacity) : null);
                 try { await owner.StartAsync(_lifetime.Token).ConfigureAwait(false); }
                 catch (OperationCanceledException) when (_stop.Task.IsCompleted) { _ = owner.StopAsync(); }
                 lock (_gate) entry.Owner = owner;

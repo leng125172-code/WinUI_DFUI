@@ -9,7 +9,7 @@ public sealed class CommunicationConfiguration
     internal CommunicationConfiguration(IEnumerable<CommunicationDeviceDefinition> devices,
         IEnumerable<CommunicationSessionCapability> capabilities, bool enableConnections,
         int maximumConcurrentStarts, CommunicationSessionOwnerOptions sessionOptions, CommunicationIoBudgetOptions ioBudget,
-        bool enableWrites, CommunicationCommandQueueOptions commandQueue)
+        bool enableWrites, CommunicationCommandQueueOptions commandQueue, CommunicationCommandCapacityOptions commandCapacity)
     {
         Devices = new ReadOnlyDictionary<string, CommunicationDeviceDefinition>(
             devices.ToDictionary(d => d.DeviceId, StringComparer.Ordinal));
@@ -18,6 +18,7 @@ public sealed class CommunicationConfiguration
         EnableConnections = enableConnections; MaximumConcurrentStarts = maximumConcurrentStarts; SessionOptions = sessionOptions;
         IoBudget = ioBudget;
         EnableWrites = enableWrites; CommandQueue = commandQueue;
+        CommandCapacity = commandCapacity;
     }
 
     public IReadOnlyDictionary<string, CommunicationDeviceDefinition> Devices { get; }
@@ -28,6 +29,7 @@ public sealed class CommunicationConfiguration
     public CommunicationIoBudgetOptions IoBudget { get; }
     public bool EnableWrites { get; }
     public CommunicationCommandQueueOptions CommandQueue { get; }
+    public CommunicationCommandCapacityOptions CommandCapacity { get; }
 }
 
 internal sealed class CommunicationConfigurationState

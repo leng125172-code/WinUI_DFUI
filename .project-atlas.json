@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "通讯P0目录/SDK/分发核实继续。命令/预算原语120项已通过严格双架构CI；队列已由owner托管，默认禁写，全体Ready后接单，先真实排空写入/SDK回调再释放。累计本地140/140、严格x64/ARM64交叉构建零警告错误，待新批严格双架构CI。接着补齐Host总容量、采集/订阅/重连与完整模拟器，未发布通讯NuGet。",
+  "nextStep": "通讯P0目录/SDK/分发核实继续。Host接线140项已通过严格双架构CI；新增Host共享命令条数/逻辑字节总容量，真实排空后归还，累计本地154/154、严格x64/ARM64交叉构建零警告错误，待新批严格双架构CI。默认不连接/禁写；接着补齐采集/订阅容量、读写统一调度、重连与完整模拟器，未发布通讯NuGet。",
   "repositoryVisibility": "public"
 }

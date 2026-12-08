@@ -58,8 +58,10 @@ await host.StopAsync();
 
 预算按Host共享，可通过Options.IoBudget配置；Options.CommandQueue设置每设备条数/逻辑字节与OperationId历史容量。工厂注册可额外声明commandIoKind；原三参数注册保守按SynchronousFallback约束命令，明确真实异步驱动后才可声明Asynchronous。启动握手仍用独立启动预算，采集IO尚未接入命令预算，不将其冒充所有驱动IO均受约束。
 
+Options.CommandCapacity新增Host级命令总条数/逻辑字节预算，默认1024项/16MiB，含排队、等待IO及在途写入。所有托管设备队列共享同一CommunicationCommandCapacity；每设备预算与Host总预算须同时满足，Host满返回HostCapacityFull（点位原因为QueueFull），不记入去重历史。SDK调用和取消回调实际结束、队列项真正移除后才归还容量；取消外层等待或Abort不能提前归还。快照区分条数/字节拒绝计数，不含请求内容；容量不是进程实际堆大小或会话资源释放证明。
+
 Owner Stop先在入口拒绝新命令，取消并等待实际executor和SDK取消回调，随后才执行session.Stop/Stopped/Dispose；scope和租约最后释放。独立控制任务在队列收尾阻塞时仍能于宽限后Abort；Abort返回不代表原调用完成。根Host异步Dispose遵循同一收尾。直接使用独立队列的调用方仍自行保留executor/scope与共享预算，不属于Host自动托管对象。
 
-后续仍需Host总待办字节容量、采集/写入统一入口、可选设备策略、重连退避、有界采集/订阅、授权审计/读回、完整模拟器和真实包消费。模拟合同测试不计现场验收；手动时钟不作实时压力/长稳证据。
+后续仍需采集/写入统一入口与采集/订阅容量、可选设备策略、重连退避、有界采集/订阅、授权审计/读回、完整模拟器和真实包消费。模拟合同测试不计现场验收；手动时钟不作实时压力/长稳证据。
 
 详见 [设备通讯设计](../../docs/architecture/device-communication.md)。

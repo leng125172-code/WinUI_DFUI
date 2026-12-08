@@ -33,11 +33,12 @@ public static class CommunicationServiceCollectionExtensions
             });
             services.TryAddSingleton<CommunicationResourceLeases>();
             services.TryAddSingleton(provider => new CommunicationIoBudget(provider.GetRequiredService<CommunicationConfiguration>().IoBudget));
+            services.TryAddSingleton(provider => new CommunicationCommandCapacity(provider.GetRequiredService<CommunicationConfiguration>().CommandCapacity));
             services.TryAddSingleton(provider => new CommunicationSupervisor(
                 provider.GetRequiredService<CommunicationConfiguration>(), provider.GetRequiredService<IServiceScopeFactory>(),
                 provider.GetRequiredService<CommunicationResourceLeases>(), provider.GetRequiredService<TimeProvider>(),
                 provider.GetRequiredService<ILoggerFactory>(), provider.GetServices<CommunicationSessionRegistration>(),
-                provider.GetRequiredService<CommunicationIoBudget>()));
+                provider.GetRequiredService<CommunicationIoBudget>(), provider.GetRequiredService<CommunicationCommandCapacity>()));
             services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, CommunicationHostedService>());
         }
         // Core registration is idempotent; module configuration is deliberately cumulative.
