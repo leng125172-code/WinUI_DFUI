@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "优先用真实netstandard2.1条件行为评估完整内核重建，处理原生上下文/BIO所有权及失败回滚、完整ABI/SDK警告/分发与授权兼容；复核仍运行的86b63f0八小时诊断，后续完成全协议和DFUI桥接。",
+  "nextStep": "在私有派生工作区最小处理实际重建定位的3处警告，保持原始输入/授权不变，再验证真实DLL身份、无UI依赖、原生所有权/ABI及授权兼容；复核仍运行的八小时诊断并推进全协议和桥接。",
   "repositoryVisibility": "public"
 }
