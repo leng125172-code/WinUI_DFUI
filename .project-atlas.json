@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "核对双Host循环消费者的干净提交/双架构CI与旧48799bf八小时资源报告；收口P1生命周期语义、正式API/版本及包兼容。P0 SDK/分发、全协议与DFUI桥接仍待完成。",
+  "nextStep": "复验Windows x64/原生ARM64的LF输入与PDB文档Git源码checksum；核对双Host循环新CI和原48799bf八小时报告，再收口P1正式合同/API/包兼容。P0 SDK/分发及全协议/DFUI桥接仍待完成。",
   "repositoryVisibility": "public"
 }

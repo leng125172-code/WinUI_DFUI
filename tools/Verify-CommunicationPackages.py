@@ -297,6 +297,13 @@ def run(args: list[str], log: Path, *, cwd: Path = ROOT, env: dict | None = None
     require(result.returncode == 0, "Command failed; inspect " + str(log))
 
 
+def verify_committed_inputs(inputs: list[Path], commit: str) -> None:
+    for path in inputs:
+        relative = str(path.relative_to(ROOT)).replace("\\", "/")
+        blob = subprocess.check_output(["git", "show", commit + ":" + relative], cwd=ROOT)
+        require(path.read_bytes() == blob, "SDK input differs from committed bytes (check LF checkout): " + relative)
+
+
 def execute(output: Path, architecture: str, load_seconds: int = 0, sdk_preview: bool = False, lifecycle_cycles: int = 0) -> dict:
     require(load_seconds == 0 or 2 <= load_seconds <= 120, "Inline load verification must be 2..120 seconds.")
     require(lifecycle_cycles == 0 or 2 <= lifecycle_cycles <= 100, "Inline lifecycle verification must be 2..100 cycles.")
@@ -307,7 +314,7 @@ def execute(output: Path, architecture: str, load_seconds: int = 0, sdk_preview:
     output.mkdir(parents=True, exist_ok=False)
     feed = output / "feed"; feed.mkdir()
     build = output / "build"; logs = output / "logs"; cache = output / "cache"
-    inputs = [ROOT / p for p in ("Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props",
+    inputs = [ROOT / p for p in (".gitattributes", "Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props",
                                "tools/CommunicationApi.targets", "tools/CommunicationPreview.props", "tools/LibraryAnalyzers.globalconfig",
                                "docs/communication/SDK_PREVIEW_PACKAGE.md", "LICENSE", "assets/PackageIcon.png")]
     for identity in IDS:
@@ -317,6 +324,7 @@ def execute(output: Path, architecture: str, load_seconds: int = 0, sdk_preview:
                       (p.suffix in (".cs", ".csproj") or p.name in ("PublicAPI.Shipped.txt", "PublicAPI.Unshipped.txt")) and
                       not {"bin", "obj"}.intersection(p.relative_to(ROOT / "src" / identity).parts))
     fingerprint = digest(b"".join(str(p.relative_to(ROOT)).replace("\\", "/").encode("utf-8") + b"\0" + p.read_bytes() for p in sorted(inputs)))
+    if sdk_preview: verify_committed_inputs(inputs, commit)
     properties = ["-p:RepositoryCommit=" + commit, "-p:SourceRevisionId=" + commit]
     if sdk_preview: properties.extend(("-p:DfuiCommunicationPreviewPack=true", "-p:DfuiCommunicationPreviewVersion=" + version))
     run(["dotnet", "build", "tests/WinUI.DFUI.CommunicationTests", "-c", "Release", "-p:Platform=" + architecture,
@@ -384,6 +392,7 @@ def execute(output: Path, architecture: str, load_seconds: int = 0, sdk_preview:
     shutil.copyfile(ROOT / "tools/communication-package-consumer/Program.cs", consumer / "Program.cs")
     shutil.copyfile(ROOT / "tools/communication-package-consumer/CommunicationLoadProbe.cs", consumer / "CommunicationLoadProbe.cs")
     shutil.copyfile(ROOT / "tools/communication-package-consumer/CommunicationLifecycleProbe.cs", consumer / "CommunicationLifecycleProbe.cs")
+    shutil.copyfile(ROOT / "tools/communication-package-consumer/CommunicationPdbProbe.cs", consumer / "CommunicationPdbProbe.cs")
     runtime = ("win" if sys.platform == "win32" else "osx" if sys.platform == "darwin" else "linux") + "-" + architecture.lower()
     env = dict(os.environ, NUGET_PACKAGES=str(cache)); publish = output / "publish"
     run(["dotnet", "restore", str(project_path), "--configfile", str(config_path), "--packages", str(cache), "--force-evaluate", "-warnaserror"], logs / "consumer-restore.log", cwd=consumer, env=env)
@@ -392,6 +401,36 @@ def execute(output: Path, architecture: str, load_seconds: int = 0, sdk_preview:
     runtime_report = output / "runtime-report.json"
     run(["dotnet", str(publish / "CommunicationPackageConsumer.dll"), architecture, str(runtime_report)], logs / "consumer-runtime.log", cwd=publish, env=env)
     actual = load_json(runtime_report); verify_runtime(actual, packages, publish, architecture, commit)
+    pdb_report = None
+    if sdk_preview:
+        pdb_inputs = []
+        for identity in IDS:
+            sources = {}
+            for source in (ROOT / "src" / identity).rglob("*.cs"):
+                if {"bin", "obj"}.intersection(source.relative_to(ROOT / "src" / identity).parts): continue
+                relative = str(source.relative_to(ROOT)).replace("\\", "/")
+                sources["/_/" + relative] = digest(subprocess.check_output(["git", "show", commit + ":" + relative], cwd=ROOT))
+            pdb_inputs.append({"Id": identity, "PdbPath": str(binaries[identity].with_suffix(".pdb")), "SourceChecksums": sources})
+        manifest = output / "pdb-inputs.json"; manifest.write_text(json.dumps({"SourceCommit": commit, "Packages": pdb_inputs}), encoding="utf-8")
+        result_path = output / "pdb-report.json"
+        run(["dotnet", str(publish / "CommunicationPackageConsumer.dll"), "pdb-check", architecture, str(manifest), str(result_path)], logs / "consumer-pdb.log", cwd=publish, env=env)
+        pdb_report = load_json(result_path)
+        require(pdb_report.get("Result") == "PASS" and pdb_report.get("SourceCommit") == commit and
+                pdb_report.get("ProcessArchitecture", "").lower() == architecture.lower() and
+                {p.get("Id") for p in pdb_report.get("Packages", [])} == set(IDS) and
+                all(p.get("Failure") is None and p.get("TrackedDocuments", 0) > 0 for p in pdb_report["Packages"]), "PDB document checksums did not match committed sources.")
+        negative_inputs = json.loads(json.dumps(pdb_inputs))
+        checksum_key = next(iter(negative_inputs[0]["SourceChecksums"]))
+        negative_inputs[0]["SourceChecksums"][checksum_key] = "0" * 64
+        negative_manifest = output / "pdb-negative-inputs.json"
+        negative_manifest.write_text(json.dumps({"SourceCommit": commit, "Packages": negative_inputs}), encoding="utf-8")
+        negative_report = output / "pdb-negative-report.json"
+        with (logs / "consumer-pdb-negative.log").open("w", encoding="utf-8") as stream:
+            negative = subprocess.run(["dotnet", str(publish / "CommunicationPackageConsumer.dll"), "pdb-check", architecture,
+                str(negative_manifest), str(negative_report)], cwd=publish, env=env, stdout=stream, stderr=subprocess.STDOUT, timeout=60)
+        evidence = load_json(negative_report)
+        require(negative.returncode == 1 and evidence.get("Result") == "FAIL" and any(
+                p.get("Failure") == "CommittedSourceChecksumMismatch" for p in evidence.get("Packages", [])), "PDB inspector failed to reject a forged committed-source checksum.")
     load_report = None
     if load_seconds:
         load_output = output / "load"; load_output.mkdir()
@@ -417,8 +456,10 @@ def execute(output: Path, architecture: str, load_seconds: int = 0, sdk_preview:
               "dependencyPolicy": "SDK minimum bounds; consumer pins all four packages exactly" if sdk_preview else "exact validation-wrapper bounds",
               "shortLoad": load_report,
               "lifecycle": lifecycle_report,
+              "pdbSourceChecksums": pdb_report,
               "defaultProductionPackagingUnchanged": True, "stableApiPromoted": False,
               "explicitSdkPreviewPack": sdk_preview, "packages": packages, "consumer": actual}
+    report["committedInputBytesVerified"] = sdk_preview
     (output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report
 

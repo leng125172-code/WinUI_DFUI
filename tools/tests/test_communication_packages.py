@@ -333,6 +333,17 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "native architecture"):
             VERIFIER.verify_lifecycle(report, self.root, "ARM64", 2)
 
+    def test_sdk_input_must_match_git_blob_not_only_clean_status(self):
+        path = self.root / "Example.cs"; path.write_bytes(b"first\r\nsecond\r\n")
+        with mock.patch.object(VERIFIER, "ROOT", self.root), mock.patch.object(VERIFIER.subprocess, "check_output", return_value=b"first\nsecond\n"):
+            with self.assertRaisesRegex(ValueError, "differs from committed bytes"):
+                VERIFIER.verify_committed_inputs([path], self.commit)
+
+    def test_sdk_input_accepts_exact_committed_bytes(self):
+        path = self.root / "Example.cs"; path.write_bytes(b"first\nsecond\n")
+        with mock.patch.object(VERIFIER, "ROOT", self.root), mock.patch.object(VERIFIER.subprocess, "check_output", return_value=path.read_bytes()):
+            VERIFIER.verify_committed_inputs([path], self.commit)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -69,6 +69,9 @@ jobs:
           path: |
             artifacts/communication-package-x64/report.json
             artifacts/communication-package-x64/runtime-report.json
+            artifacts/communication-package-x64/pdb-report.json
+            artifacts/communication-package-x64/pdb-inputs.json
+            artifacts/communication-package-x64/pdb-negative-report.json
             artifacts/communication-package-x64/logs/*.log
             artifacts/communication-package-x64/feed/*.nupkg
             artifacts/communication-package-x64/consumer/obj/project.assets.json
@@ -240,6 +243,9 @@ jobs:
           path: |
             artifacts/communication-package-arm64/report.json
             artifacts/communication-package-arm64/runtime-report.json
+            artifacts/communication-package-arm64/pdb-report.json
+            artifacts/communication-package-arm64/pdb-inputs.json
+            artifacts/communication-package-arm64/pdb-negative-report.json
             artifacts/communication-package-arm64/logs/*.log
             artifacts/communication-package-arm64/feed/*.nupkg
             artifacts/communication-package-arm64/consumer/obj/project.assets.json

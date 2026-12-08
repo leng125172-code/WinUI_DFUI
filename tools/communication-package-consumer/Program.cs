@@ -20,6 +20,11 @@ if (args.Length == 4 && args[0] == "cycles")
     await CommunicationLifecycleProbe.RunAsync(args[1], int.Parse(args[2], System.Globalization.CultureInfo.InvariantCulture), args[3]);
     return;
 }
+if (args.Length == 4 && args[0] == "pdb-check")
+{
+    await CommunicationPdbProbe.RunAsync(args[1], args[2], args[3]);
+    return;
+}
 if (args.Length != 2) throw new ArgumentException("Expected architecture and result path.");
 var expectedArchitecture = args[0];
 Check(RuntimeInformation.ProcessArchitecture.ToString().Equals(expectedArchitecture, StringComparison.OrdinalIgnoreCase), "Native process architecture differs.");

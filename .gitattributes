@@ -1,0 +1,11 @@
+# Keep original communication package inputs identical to Git blobs on every build host.
+/.gitattributes text eol=lf
+/src/WinUI.DFUI.Communication*/** text eol=lf
+/Directory.Build.props text eol=lf
+/Directory.Build.targets text eol=lf
+/Directory.Packages.props text eol=lf
+/tools/Communication*.props text eol=lf
+/tools/Communication*.targets text eol=lf
+/tools/LibraryAnalyzers.globalconfig text eol=lf
+/docs/communication/SDK_PREVIEW_PACKAGE.md text eol=lf
+/LICENSE text eol=lf

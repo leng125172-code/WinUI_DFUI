@@ -41,3 +41,5 @@ dotnet artifacts/communication-cycles-example/publish/CommunicationPackageConsum
 先前已验证的3770cde四包供离线工具候选编译：100轮、200个Host、4000个会话均销毁；接受4150、ACK4100、Indeterminate50，约51.7秒。逐行校验通过；这不是新源码的fresh包还原，最终干净提交会重新打包/消费。首轮工具编译因误写既有快照属性名报4个CS1061，按真实PublicAPI改为ActiveOperation/AbortRequests后通过，未修改产品API来迁就探针，失败记录保留。
 
 P1正式合同/版本与包兼容、P0 SDK/分发、全协议与DFUI桥接继续待完成。运行中的48799bf八小时发布物保持原样；新循环报告不替代它，也不冒充新提交已运行8小时。
+
+8203fd2 干净提交已用新缓存实际SDK4包/4符号完成同批408合同、5秒负载和100轮循环：4000创建/4000销毁、4150接受=4100ACK+50不确定，资源归零。远端本批CI独立核对；另发现旧Windows产物SourceLink源码checksum受CRLF影响，按[来源修正](SDK_PREVIEW_BUILD.md#跨平台换行符修正)继续收口，不能把循环功能通过当符号来源已通过。
