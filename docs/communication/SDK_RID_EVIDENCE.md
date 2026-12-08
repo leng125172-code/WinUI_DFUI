@@ -67,3 +67,11 @@ ADS的`TcAmsServer.dll`声明不能直接解释为所有调用都必然加载原
 对固定HSL的32项原生导入形成私有逐项审查，发现3项名称在所选官方头文件中为宏、没有对应同名函数导出声明，以及4个声明中6处Windows C long/unsigned long与托管64位类型的宽度差异。[Microsoft类型表](https://learn.microsoft.com/en-us/cpp/cpp/data-type-ranges?view=msvc-170)明确Windows C long为32位。此结果不是实际DLL导出/全部ABI或设备失败证明；后续必须修正绑定或核实兼容shim，并验证目标DLL、分配器/回调/资源与x64/native ARM64，不能只更换DLL名。未修改HSL绑定、未运行OpenSSL构建脚本或原生代码。
 
 Win11只读查询成功；有限的本地C路径和3个预设工具位置未找到相关编译工具，不等于整机穷举缺失。未安装工具、改变PATH/注册表或影响DMS及桌面入口。供应环境和原生构建继续待完成。88项私有工具/目录回归通过，0失败/跳过；结果与SDK运行、协议、现场及长稳状态分开。
+
+## 串口与JSON依赖真实包编译接续（2026-12-08）
+
+原固定工程的JSON13.0.1和标准目标串口6.0.0声明保持不变；另建无入口、无厂商工程引用的独立编译探针，以实际官方[System.IO.Ports10.0.15](https://www.nuget.org/packages/System.IO.Ports/10.0.15)、[Newtonsoft.Json13.0.4](https://www.nuget.org/packages/Newtonsoft.Json/13.0.4)和Host10.0.15验证候选组合，不是生产升级或修改原库。隔离缓存初次还原47包后锁定还原成功，Release严格编译两次0警告/错误；配置/事件/同步字节IO/流异步签名/生命周期及JSON形状均只是未调用的方法，未构造或打开任何串口。
+
+47包摘要、签名ZIP完整性和CMS数学签名与锁文件/缓存/所选载荷一致，5份微软构建导入沿用已审核摘要。34个托管资产已知直接UI引用0；串口的Windows实现声明kernel32导入，Unix实现声明自身原生库。16个原生RID候选资产分别核对摘要、ELF/Mach-O文件头与RID名称的架构对应；没有加载、运行或证明OS依赖/ABI兼容。可移植资产图列出的RID不是本项目通过的平台，AnyCPU/IL PE也不等于ARM64实测。
+
+包内MIT声明及通知要求单独记录；证书信任/撤销、组合分发及SDK实际平台仍未接受。串口同步占用预算、关闭唤醒、事件/流/端口实际释放，以及全源编译和JSON行为兼容仍是后续门槛；有CancellationToken参数不能证明原有同步/Task.Run路径可以取消。厂商源和加密授权未改，原八小时软件观测不计为本批SDK长稳，P0整体继续未完成。本批工具回归结果见[执行进度](COMMUNICATION_PROGRESS.md)。
