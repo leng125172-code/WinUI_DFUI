@@ -75,6 +75,7 @@ public sealed class CommunicationValue
 /// <summary>A typed reading with explicit quality, reception time and connection fence.</summary>
 public sealed class CommunicationSample
 {
+    private static readonly System.Text.UTF8Encoding StrictUtf8 = new(false, true);
     public CommunicationSample(CommunicationSessionId session, string pointId, long sequence,
         CommunicationQuality quality, CommunicationValue? value,
         DateTimeOffset receivedAt, DateTimeOffset? sourceTimestamp = null)
@@ -83,6 +84,9 @@ public sealed class CommunicationSample
         ArgumentException.ThrowIfNullOrWhiteSpace(pointId);
         if (pointId.Length > 256 || pointId.Trim() != pointId)
             throw new ArgumentException("Point identity must be trimmed and at most 256 characters.", nameof(pointId));
+        long identityBytes;
+        try { identityBytes = (long)StrictUtf8.GetByteCount(pointId) + StrictUtf8.GetByteCount(session.DeviceId); }
+        catch (System.Text.EncoderFallbackException) { throw new ArgumentException("Sample identities must contain valid Unicode.", nameof(pointId)); }
         if (sequence < 0) throw new ArgumentOutOfRangeException(nameof(sequence));
         if (!Enum.IsDefined(quality)) throw new ArgumentOutOfRangeException(nameof(quality));
         if (quality == CommunicationQuality.Good && value is null)
@@ -94,6 +98,7 @@ public sealed class CommunicationSample
         Value = value;
         ReceivedAt = receivedAt;
         SourceTimestamp = sourceTimestamp;
+        PayloadSizeBytes = identityBytes + (value?.PayloadSizeBytes ?? 0);
     }
 
     public CommunicationSessionId Session { get; }
@@ -103,6 +108,8 @@ public sealed class CommunicationSample
     public CommunicationValue? Value { get; }
     public DateTimeOffset ReceivedAt { get; }
     public DateTimeOffset? SourceTimestamp { get; }
+    /// <summary>Logical bytes: UTF-8 device + point identities + typed value payload; not CLR/wire size.</summary>
+    public long PayloadSizeBytes { get; }
 
     /// <summary>Uses the receiving clock, not a possibly unsynchronized device clock.</summary>
     public bool IsFreshAt(DateTimeOffset now, TimeSpan maximumAge)

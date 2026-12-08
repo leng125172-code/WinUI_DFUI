@@ -18,6 +18,7 @@ public sealed class CommunicationOptions
     private CommunicationIoBudgetOptions _ioBudget = new();
     private CommunicationCommandQueueOptions _commandQueue = new();
     private CommunicationCommandCapacityOptions _commandCapacity = new();
+    private CommunicationSampleHubOptions _sampleHub = new();
     private bool _enableWrites;
     private CommunicationConfiguration? _snapshot;
 
@@ -51,6 +52,11 @@ public sealed class CommunicationOptions
     {
         get { lock (_gate) return _commandCapacity; }
         set { ArgumentNullException.ThrowIfNull(value); lock (_gate) { RequireMutable(); _commandCapacity = value; } }
+    }
+    public CommunicationSampleHubOptions SampleHub
+    {
+        get { lock (_gate) return _sampleHub; }
+        set { ArgumentNullException.ThrowIfNull(value); lock (_gate) { RequireMutable(); _sampleHub = value; } }
     }
     /// <summary>Default false. Scheduling opt-in only; does not grant field/actor authorization.</summary>
     public bool EnableWrites
@@ -111,7 +117,7 @@ public sealed class CommunicationOptions
                         if (!resources.Add(resource)) errors.Add($"Device '{device.DeviceId}' conflicts with another device resource.");
             }
             if (errors.Count != 0) return ValidateOptionsResult.Fail(errors);
-            _snapshot = new CommunicationConfiguration(_devices, capabilities.Values, _enableConnections, _maximumConcurrentStarts, _sessionOptions, _ioBudget, _enableWrites, _commandQueue, _commandCapacity);
+            _snapshot = new CommunicationConfiguration(_devices, capabilities.Values, _enableConnections, _maximumConcurrentStarts, _sessionOptions, _ioBudget, _enableWrites, _commandQueue, _commandCapacity, _sampleHub);
             return ValidateOptionsResult.Success;
         }
     }

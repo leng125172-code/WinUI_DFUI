@@ -62,6 +62,8 @@ Options.CommandCapacity新增Host级命令总条数/逻辑字节预算，默认1
 
 Owner Stop先在入口拒绝新命令，取消并等待实际executor和SDK取消回调，随后才执行session.Stop/Stopped/Dispose；scope和租约最后释放。独立控制任务在队列收尾阻塞时仍能于宽限后Abort；Abort返回不代表原调用完成。根Host异步Dispose遵循同一收尾。直接使用独立队列的调用方仍自行保留executor/scope与共享预算，不属于Host自动托管对象。
 
-后续仍需采集/写入统一入口与采集/订阅容量、可选设备策略、重连退避、有界采集/订阅、授权审计/读回、完整模拟器和真实包消费。模拟合同测试不计现场验收；手动时钟不作实时压力/长稳证据。
+新增`CommunicationSampleBatch`和显式`CommunicationSampleHub`有界订阅原语，详见[读数订阅边界](../../docs/communication/SAMPLE_SUBSCRIPTIONS.md)。按固定点位与精确会话/序列过滤，订阅各自合并最新值或保留最近序列，条数/逻辑字节与Hub预留均有限；DisposeAsync等实际读者退出才归还订阅额度。Options.SampleHub配置首个固定快照，根异步Dispose关闭Hub。当前未接入owner/实际采集，Host.Stop尚不代表手工发布源已停止，不能据此声明读IO或协议驱动已通过。
+
+后续仍需采集/写入统一入口与真实读停止、可选设备策略、重连退避、授权审计/读回、完整模拟器和真实包消费。模拟合同测试不计现场验收；手动时钟不作实时压力/长稳证据。
 
 详见 [设备通讯设计](../../docs/architecture/device-communication.md)。

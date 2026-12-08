@@ -22,8 +22,10 @@ public sealed class CommunicationCommandQueueTests
     }
     private sealed class Executor(Func<CommunicationWriteAttempt, CancellationToken, Task> execute) : ICommunicationWriteExecutor
     {
-        public Task? LastExecution { get; private set; }
-        public Task ExecuteAsync(CommunicationWriteAttempt attempt, CancellationToken token) => LastExecution = execute(attempt, token);
+        private readonly TaskCompletionSource<Task> _published = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public Task<Task> ExecutionPublished => _published.Task;
+        public Task ExecuteAsync(CommunicationWriteAttempt attempt, CancellationToken token)
+        { var execution = execute(attempt, token); _published.TrySetResult(execution); return execution; }
     }
 
     [TestMethod]
@@ -304,8 +306,11 @@ public sealed class CommunicationCommandQueueTests
         try
         {
             queue.Start(); var submission = queue.TryEnqueue(Request(session), cancel.Token); await entered.Task.WaitAsync(Deadline);
+            // The delegate's entry signal can precede returning its Task to this wrapper on ARM64.
+            // Await an explicit publication boundary rather than racing a nullable field read.
+            var originalCall = await executor.ExecutionPublished.WaitAsync(Deadline);
             await Task.Run(cancel.Cancel).WaitAsync(Deadline); await callback.Task.WaitAsync(Deadline);
-            releaseIo.TrySetResult(); await executor.LastExecution!.WaitAsync(Deadline);
+            releaseIo.TrySetResult(); await originalCall.WaitAsync(Deadline);
             Assert.IsFalse(submission.Ticket.Completion.IsCompleted); Assert.AreEqual(1, budget.GetSnapshot().Active);
             releaseCallback.Set(); await submission.Ticket.Completion.WaitAsync(Deadline); Assert.AreEqual(0, budget.GetSnapshot().Active);
         }
