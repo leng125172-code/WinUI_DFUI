@@ -21,3 +21,13 @@
 额外检查了预设OpenSSL/Beckhoff/TwinCAT/Git安装位置、Tools及匹配NuGet缓存目录；本次实际存在并枚举的根只有`C:\Tools`，未找到目标SDK DLL，扫描错误0，未截断。该探针只按目标文件名筛选，并在命中时读取PE/版本/摘要；不执行SDK、不读取授权内容、不改安装或DMS设置。原归档内的OPC UA附件事实不变，归档不因未解压到本次已扫根就消失。
 
 这是有限路径核对，不是整台虚拟机的穷举或缺失证明。前两次无效探针（过滤未生效/解析错误）不计入证据；有效范围/结果保存在私有本地产物中。OpenSSL原生资产、ADS依赖恢复、OPC UA引用图及各自分发许可仍需进一步核实，不能标记SDK运行支持通过。
+
+## 2026-12-08 二进制声明依赖核查
+
+新增自主、无UI的静态PE元数据读取工具，在摘要/大小/路径校验后读取归档内6个DLL；不装载程序集、不执行目标代码或原生模块。已确认OPC UA附带helper本身及Configuration都声明WinForms/绘图引用，helper还引用ClientControls；因此单独删除ClientControls不足以证明无UI依赖。所需无UI替代链、旧附件许可和运行兼容仍待验证，不删除OPC UA能力。
+
+另从官方NuGet恢复[Beckhoff.TwinCAT.Ads 4.4.78](https://www.nuget.org/packages/Beckhoff.TwinCAT.Ads/4.4.78)，仅用于静态审查，不改变原归档“未附ADS DLL”的事实。包SHA512与NuGet HTTPS blob元数据一致，尚未做包签名验证。nuspec声明MIT，但不能推导独立TwinCAT安装/路由器原生组件也已获分发权。恢复的旧SDK同样声明WinForms引用与路由器原生导入，不接受为未经修改的net10/无UI/原生ARM64运行依赖。下一步应保留插件操作能力并验证合适的无UI SDK迁移。
+
+[OpenSSL官方Windows构建说明](https://raw.githubusercontent.com/openssl/openssl/openssl-3.5/NOTES-WINDOWS.md)提供x64和ARM64构建目标，[官方来源页](https://openssl-library.org/source/)说明3+系列采用Apache 2.0；本轮没有构建/供应OpenSSL资产或验证现有PInvoke ABI，不能据此标记S7Plus运行通过。当前上游OPC SDK的许可信息也不能自动套用到旧的、不透明的附件。
+
+工具只输出声明引用/PE/CLR标志与PInvoke模块名，不证明CLR绑定、原生依赖闭包、强名称签名或实际架构执行；无托管元数据的PE显式拒绝，输出不允许覆盖输入或manifest。详细二进制元数据、来源/摘要回执及35项本地检查（全部通过，无跳过）保存在私有伴生仓库。任何声明UI引用均保留为迁移门槛，不混入公开无UI包。厂商编译/合同/报文/硬件仍NotRun，P0整体未完成。
