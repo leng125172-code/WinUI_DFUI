@@ -26,6 +26,7 @@ public enum CommunicationValueKind { Boolean, Int64, UInt64, Float64, Decimal, T
 /// <summary>Immutable point data. Variable-size values are budgeted by the runtime.</summary>
 public sealed class CommunicationValue
 {
+    private static readonly System.Text.UTF8Encoding StrictUtf8 = new(false, true);
     private readonly object _value;
 
     private CommunicationValue(CommunicationValueKind kind, object value)
@@ -35,6 +36,16 @@ public sealed class CommunicationValue
     }
 
     public CommunicationValueKind Kind { get; }
+
+    /// <summary>Logical payload budget, not protocol wire size or CLR heap size.</summary>
+    public int PayloadSizeBytes => _value switch
+    {
+        byte[] bytes => bytes.Length,
+        string text => StrictUtf8.GetByteCount(text),
+        bool => 1,
+        decimal => 16,
+        _ => 8
+    };
     public static CommunicationValue FromBoolean(bool value) => new(CommunicationValueKind.Boolean, value);
     public static CommunicationValue FromInt64(long value) => new(CommunicationValueKind.Int64, value);
     public static CommunicationValue FromUInt64(ulong value) => new(CommunicationValueKind.UInt64, value);
@@ -49,6 +60,9 @@ public sealed class CommunicationValue
     public static CommunicationValue FromText(string value)
     {
         ArgumentNullException.ThrowIfNull(value);
+        try { _ = StrictUtf8.GetByteCount(value); }
+        catch (System.Text.EncoderFallbackException error)
+        { throw new ArgumentException("Text values must contain valid Unicode.", nameof(value), error); }
         return new(CommunicationValueKind.Text, value);
     }
 

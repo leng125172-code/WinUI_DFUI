@@ -22,6 +22,7 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   DOTNET_DISABLE_GUI_ERRORS: '1'
   DFUI_MINIMUM_HOSTING_TESTS: '556'
+  DFUI_MINIMUM_COMMUNICATION_TESTS: '33'
 
 jobs:
   build-test-pack:
@@ -44,7 +45,7 @@ jobs:
       - name: Run Gallery model tests
         run: dotnet run --project tests/WinUI.DFUI.GalleryModelTests -c Release -p:Platform=x64 --no-build -- --progress off
       - name: Run vendor-independent communication contract tests
-        run: dotnet run --project tests/WinUI.DFUI.CommunicationTests -c Release -p:Platform=x64 --no-build -- --progress off
+        run: dotnet run --project tests/WinUI.DFUI.CommunicationTests -c Release -p:Platform=x64 --no-build -- --progress off --minimum-expected-tests $env:DFUI_MINIMUM_COMMUNICATION_TESTS
       - name: Run hosting tests
         run: dotnet test --project tests/WinUI.DFUI.HostingTests/WinUI.DFUI.HostingTests.csproj -c Release --no-build -p:Platform=x64 --report-trx --results-directory artifacts/test-results --minimum-expected-tests $env:DFUI_MINIMUM_HOSTING_TESTS
       - name: Pack NuGet and symbols
@@ -192,7 +193,7 @@ jobs:
       - name: Build communication contracts on native ARM64
         run: dotnet build tests/WinUI.DFUI.CommunicationTests -c Release -p:Platform=ARM64 -warnaserror
       - name: Run communication contracts on native ARM64
-        run: dotnet run --project tests/WinUI.DFUI.CommunicationTests -c Release -p:Platform=ARM64 --no-build -- --progress off
+        run: dotnet run --project tests/WinUI.DFUI.CommunicationTests -c Release -p:Platform=ARM64 --no-build -- --progress off --minimum-expected-tests $env:DFUI_MINIMUM_COMMUNICATION_TESTS
       - uses: actions/download-artifact@v8
         with:
           name: windows-arm64-probes
