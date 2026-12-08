@@ -6,7 +6,7 @@ using WinUI.DFUI.Communication.Abstractions;
 
 namespace WinUI.DFUI.Communication;
 
-public enum CommunicationSupervisorState { Created, Disabled, Starting, Running, Stopping, Stopped, Faulted, Reconnecting }
+public enum CommunicationSupervisorState { Created, Disabled, Starting, Running, Stopping, Stopped, Faulted, Reconnecting, Degraded }
 public enum CommunicationSupervisorFailure { LeaseConflict, FactoryResolutionFailed, StartupFailed, SessionFailed, ScopeDisposeFailed, ControlFailed, ReconnectExhausted }
 public enum CommunicationManagedSessionState { Created, Starting, Online, Draining, Backoff, Stopped, Faulted }
 public sealed class CommunicationSupervisorException(CommunicationSupervisorFailure failure)
@@ -22,6 +22,7 @@ public sealed record CommunicationManagedSessionSnapshot(string DeviceId, Commun
     public CommunicationReconnectPlan? LastReconnectPlan { get; init; }
     public IReadOnlyList<CommunicationSessionFault> LastFaults { get; init; } = Array.Empty<CommunicationSessionFault>();
     public int RememberedOperations { get; init; }
+    public CommunicationDeviceRequirement Requirement { get; init; }
 }
 public sealed record CommunicationSupervisorSnapshot(CommunicationSupervisorState State, int ActiveStarts,
     int PeakConcurrentStarts, IReadOnlyList<CommunicationManagedSessionSnapshot> Devices,
@@ -32,7 +33,7 @@ public sealed record CommunicationSupervisorSnapshot(CommunicationSupervisorStat
 }
 
 /// <summary>
-/// Host-local required-device supervision, configured polling and commands. Startup has a separate
+/// Host-local required/optional-device supervision, configured polling and commands. Startup has a separate
 /// bound; active read/write IO participates in the borrowed shared IO budget.
 /// Device IO dependencies must be scoped or session-owned; a child scope cannot retain arbitrary
 /// root singleton SDK handles. Unknown resource release retains the scope and lease, never retries.
@@ -76,7 +77,8 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
     {
         _configuration = configuration; _scopeFactory = scopeFactory; _leases = leases; _clock = clock; _loggers = loggers;
         _registrations = registrations.ToDictionary(r => r.Capability.Id, StringComparer.Ordinal);
-        _entries = configuration.Devices.Values.Select(d => new Entry(d, new(d.DeviceId, 1, Guid.NewGuid()))).ToArray();
+        _entries = configuration.Devices.Values.Select(d => new Entry(d, new(d.DeviceId, 1, Guid.NewGuid()),
+            configuration.DevicePolicies.TryGetValue(d.DeviceId, out var policy) ? policy.Requirement : CommunicationDeviceRequirement.Required)).ToArray();
         _devices = _entries.ToDictionary(e => e.Definition.DeviceId, StringComparer.Ordinal); _ioBudget = ioBudget;
         _commandCapacity = commandCapacity;
         _sampleHub = sampleHub;
@@ -101,7 +103,7 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
             if (!_devices.TryGetValue(session.DeviceId, out var entry) || entry.Identity != session)
                 return new(CommunicationSampleSubscriptionAdmission.WrongSession, null);
             if (!_configuration.Polling.ContainsKey(session.DeviceId)) return new(CommunicationSampleSubscriptionAdmission.NotSupported, null);
-            if (!_ready.Task.IsCompletedSuccessfully || !AllOnline()) return new(CommunicationSampleSubscriptionAdmission.NotReady, null);
+            if (!_ready.Task.IsCompletedSuccessfully || !AllRequiredOnline() || !IsOnline(entry)) return new(CommunicationSampleSubscriptionAdmission.NotReady, null);
             return entry.Owner?.TrySubscribe(options) ?? new(CommunicationSampleSubscriptionAdmission.NotReady, null);
         }
     }
@@ -115,7 +117,7 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
             if (!_configuration.EnableWrites) return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.WritesDisabled);
             if (!_devices.TryGetValue(request.Session.DeviceId, out var entry) || entry.Identity != request.Session)
                 return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.WrongSession);
-            if (!_ready.Task.IsCompletedSuccessfully || !AllOnline()) return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.NotReady);
+            if (!_ready.Task.IsCompletedSuccessfully || !AllRequiredOnline() || !IsOnline(entry)) return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.NotReady);
             if (entry.Operations.Contains(request.OperationId)) return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.DuplicateOperation);
             if (entry.Operations.Count == _configuration.CommandQueue.MaximumRememberedOperations)
                 return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.DeduplicationCapacityReached);
@@ -142,7 +144,7 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
                 operations = e.Operations.Count;
             }
             return new CommunicationManagedSessionSnapshot(e.Definition.DeviceId, identity, scope, lease, attempted, owner?.GetSnapshot())
-            { Commands = owner?.GetCommandSnapshot(), Polling = owner?.GetPollingSnapshot(), State = phase, RetriesUsed = retries, LastReconnectPlan = plan, LastFaults = faults, RememberedOperations = operations };
+            { Commands = owner?.GetCommandSnapshot(), Polling = owner?.GetPollingSnapshot(), State = phase, RetriesUsed = retries, LastReconnectPlan = plan, LastFaults = faults, RememberedOperations = operations, Requirement = e.Requirement };
         }).ToArray();
         return new(state, active, peak, Array.AsReadOnly(devices), Array.AsReadOnly(failures))
         { CommandCapacity = _commandCapacity.GetSnapshot(), Samples = _sampleHub.GetSnapshot() };
@@ -196,8 +198,11 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
         catch { Fail(CommunicationSupervisorFailure.ControlFailed); }
     }
 
-    private bool AllOnline() => _entries.All(e => e.State == CommunicationManagedSessionState.Online &&
-        e.Owner is { } owner && owner.Ready.IsCompletedSuccessfully && !owner.FailureObserved.IsCompleted && !owner.Completion.IsCompleted);
+    private static bool IsOnline(Entry entry) => entry.State == CommunicationManagedSessionState.Online &&
+        entry.Owner is { } owner && owner.Ready.IsCompletedSuccessfully && !owner.FailureObserved.IsCompleted && !owner.Completion.IsCompleted;
+    private bool AllRequiredOnline() => _entries.All(e => e.Requirement == CommunicationDeviceRequirement.Optional || IsOnline(e));
+    private CommunicationSupervisorState OnlineState() => !AllRequiredOnline() ? CommunicationSupervisorState.Reconnecting :
+        _entries.All(IsOnline) ? CommunicationSupervisorState.Running : CommunicationSupervisorState.Degraded;
 
     private void SetState(Entry entry, CommunicationManagedSessionState state)
     {
@@ -205,7 +210,7 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
         {
             entry.State = state;
             if (!_stop.Task.IsCompleted && _ready.Task.IsCompletedSuccessfully)
-                _state = AllOnline() ? CommunicationSupervisorState.Running : CommunicationSupervisorState.Reconnecting;
+                _state = OnlineState();
             _changed.Writer.TryWrite(true);
         }
     }
@@ -218,7 +223,7 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
             // One fixed asynchronous loop per configured device. Only admitted attempts may
             // construct a scope/factory; the shared startup slots bound real handshakes.
             Task predecessor = Task.CompletedTask;
-            devices = _entries.Select(entry =>
+            devices = _entries.OrderBy(e => e.Requirement).Select(entry =>
             {
                 var admitted = Signal(); var previous = predecessor; predecessor = admitted.Task;
                 return Task.Run(() => RunDeviceAsync(entry, previous, admitted));
@@ -227,8 +232,8 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
             {
                 var becameReady = false;
                 lock (_gate)
-                    if (!_stop.Task.IsCompleted && _failures.Count == 0 && AllOnline())
-                    { _state = CommunicationSupervisorState.Running; becameReady = _ready.TrySetResult(); }
+                    if (!_stop.Task.IsCompleted && _failures.Count == 0 && AllRequiredOnline())
+                    { _state = OnlineState(); becameReady = _ready.TrySetResult(); }
                 if (becameReady) _startupCancellation.Dispose();
                 await _changed.Reader.ReadAsync().ConfigureAwait(false);
             }
@@ -331,7 +336,11 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
                 {
                     var preliminary = _reconnect.Evaluate(owner.GetSnapshot().Faults, entry.RetriesUsed);
                     if (preliminary.Decision != CommunicationReconnectDecision.RetryEligible)
-                    { lock (_gate) entry.LastReconnectPlan = preliminary; Fail(RetryFailure(preliminary)); RequestStop(); }
+                    {
+                        lock (_gate) entry.LastReconnectPlan = preliminary;
+                        if (entry.Requirement == CommunicationDeviceRequirement.Required || owner.GetSnapshot().Faults.Any(CommunicationReconnectPolicy.IsUnsafeLifecycle))
+                        { Fail(RetryFailure(preliminary)); RequestStop(); }
+                    }
                 }
                 cleanupAttempted = true;
                 released = await FinishAttemptAsync(entry, owner).ConfigureAwait(false);
@@ -358,7 +367,10 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
             catch { Fail(CommunicationSupervisorFailure.ControlFailed); RequestStop(); return; }
             lock (_gate) { entry.LastFaults = faults; entry.LastReconnectPlan = plan; }
             if (plan.Decision != CommunicationReconnectDecision.RetryEligible)
-            { Fail(RetryFailure(plan)); RequestStop(); SetState(entry, CommunicationManagedSessionState.Faulted); return; }
+            {
+                if (entry.Requirement == CommunicationDeviceRequirement.Required) { Fail(RetryFailure(plan)); RequestStop(); }
+                SetState(entry, CommunicationManagedSessionState.Faulted); return;
+            }
             lock (_gate) entry.RetriesUsed = plan.RetryNumber;
             SetState(entry, CommunicationManagedSessionState.Backoff);
             try { await Task.Delay(plan.Delay, _clock, _lifetime.Token).ConfigureAwait(false); }
@@ -388,6 +400,8 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
         try { await owner.Completion.ConfigureAwait(false); }
         catch { /* Full sanitized evidence is retained on this owner, not inferred from this exception. */ }
         lock (_gate) entry.LastFaults = owner.GetSnapshot().Faults;
+        if (entry.Requirement == CommunicationDeviceRequirement.Optional && owner.GetSnapshot().Faults.Any(CommunicationReconnectPolicy.IsUnsafeLifecycle))
+        { Fail(CommunicationSupervisorFailure.SessionFailed); RequestStop(); }
         if (!owner.ResourcesReleased.IsCompletedSuccessfully)
         { Fail(CommunicationSupervisorFailure.SessionFailed); RequestStop(); return false; }
         try { await owner.DisposeAsync().ConfigureAwait(false); }
@@ -432,9 +446,10 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
     private static TaskCompletionSource Signal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
     private static void Observe(Task task) => _ = task.ContinueWith(static t => { _ = t.Exception; }, CancellationToken.None,
         TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
-    private sealed class Entry(CommunicationDeviceDefinition definition, CommunicationSessionId identity)
+    private sealed class Entry(CommunicationDeviceDefinition definition, CommunicationSessionId identity, CommunicationDeviceRequirement requirement)
     {
         public CommunicationDeviceDefinition Definition { get; } = definition;
+        public CommunicationDeviceRequirement Requirement { get; } = requirement;
         public CommunicationSessionId Identity = identity;
         public AsyncServiceScope? Scope;
         public IReadOnlyList<CommunicationResourceLease> Leases = [];

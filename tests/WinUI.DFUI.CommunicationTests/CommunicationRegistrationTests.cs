@@ -27,8 +27,8 @@ public sealed class CommunicationRegistrationTests
         var builder = Builder(); var probe = new FactoryProbe(); var first = 0; var second = 0;
         builder.Services.AddSingleton(probe);
         builder.Services.AddDfuiCommunicationSessionFactory<ProbeFactory>("sim:register", "RegisterClient", "Memory");
-        builder.Services.AddDfuiCommunication(options => { first++; options.AddDevice(Device("A")); });
-        builder.Services.AddDfuiCommunication(options => { second++; options.AddDevice(Device("B")); });
+        builder.Services.AddDfuiCommunication(options => { first++; options.AddDevice(Device("A")); options.AddDevicePolicy(new("A", CommunicationDeviceRequirement.Optional)); });
+        builder.Services.AddDfuiCommunication(options => { second++; options.AddDevice(Device("B")); options.AddDevicePolicy(new("B")); });
         Assert.AreEqual(1, builder.Services.Count(d => d.ServiceType == typeof(IValidateOptions<CommunicationOptions>)));
         Assert.AreEqual(1, builder.Services.Count(d => d.ServiceType == typeof(CommunicationConfiguration)));
         Assert.AreEqual(1, builder.Services.Count(d => d.ServiceType == typeof(IHostedService)));
@@ -37,6 +37,9 @@ public sealed class CommunicationRegistrationTests
         await host.StartAsync();
         var catalog = host.Services.GetRequiredService<CommunicationConfiguration>();
         Assert.AreEqual(2, catalog.Devices.Count);
+        Assert.AreEqual(2, catalog.DevicePolicies.Count);
+        Assert.AreEqual(CommunicationDeviceRequirement.Optional, catalog.DevicePolicies["A"].Requirement);
+        Assert.AreEqual(CommunicationDeviceRequirement.Required, catalog.DevicePolicies["B"].Requirement);
         Assert.AreEqual(1, first); Assert.AreEqual(1, second);
         Assert.AreSame(catalog, host.Services.GetRequiredService<CommunicationConfiguration>());
         Assert.AreEqual(0, probe.Constructions); Assert.AreEqual(0, probe.Creations);

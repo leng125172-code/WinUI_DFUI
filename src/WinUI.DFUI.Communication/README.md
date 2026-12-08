@@ -2,7 +2,7 @@
 
 net10.0、无 WinForms/WinUI/Core/Controls/厂商 SDK 依赖。依赖独立 Abstractions 与标准 Microsoft.Extensions.Hosting，目前不可打包、API未冻结。
 
-Host部分实现标准 DI/Options 注册、启动校验、不可变配置目录及真实会话监管。`EnableConnections` 默认false，不创建工厂/会话/启动工作任务。显式启用时，`Host.StartAsync`只安排后台启动；应用通过`CommunicationSupervisor.Ready`观察设备就绪，不以Host已启动代替握手成功。所有配置设备暂按必需设备处理，任一启动或运行故障触发同批回滚。现有显式Host采集配置与统一读写监管，EnablePolling默认false；自动重连由Options.Reconnect显式启用、默认关闭；可选设备策略仍待完成。
+Host部分实现标准 DI/Options 注册、启动校验、不可变配置目录及真实会话监管。`EnableConnections` 默认false，不创建工厂/会话/启动工作任务。显式启用时，`Host.StartAsync`只安排后台启动；应用通过`CommunicationSupervisor.Ready`观察必需设备就绪，不以Host已启动代替握手成功。设备默认Required，Optional通过AddDevicePolicy显式声明；安全会话故障可单设备离线/重连，资源/基础设施错误仍同批回滚。现有显式Host采集配置与统一读写监管，EnablePolling默认false；Options.Reconnect默认关闭。详见[必需/可选设备策略](../../docs/communication/HOST_DEVICE_POLICY.md)。
 
 ```csharp
 using Microsoft.Extensions.DependencyInjection;
@@ -25,7 +25,7 @@ await host.StopAsync();
 
 - 显式启用时，每设备必须提供独立于原始参数的`CommunicationResourceIdentity`；多资源设备使用`CommunicationDeviceDefinition.ForResources`，最多16个唯一资源。TCP/UDP的客户端与监听角色分开，已知DNS大小写/末尾点、IP和COM别名规范化，规范化冲突在启动前拒绝。构造与校验不解析DNS、不打开端口。
 - `CommunicationResourceLeases`按Host隔离，整组资源原子获取；释放以独立租约令牌核对，旧句柄不能释放新所有者。它不是跨进程串口锁；DNS别名、通配监听重叠、Unix符号链接及SDK特有别名仍须适配器明确仲裁，不声称这些已解决。
-- 每设备固定异步循环，初始按配置顺序排队，共享MaximumConcurrentStarts启动名额，默认并发4、上限64。Ready超时不释放仍在执行原Open的启动名额；先确认原调用真实结束。该预算仅约束启动，不能冒充读写/串口同步执行的全局预算。
+- 每设备固定异步循环，初始Required优先、同组按配置顺序排队，共享MaximumConcurrentStarts启动名额，默认并发4、上限64。默认全Required时顺序不变。Ready超时不释放仍在执行原Open的启动名额；先确认原调用真实结束。该预算仅约束启动，不能冒充读写/串口同步执行的全局预算。
 - 每设备独立AsyncServiceScope解析工厂，保留scope、owner和全部租约；只有owner实际Completion结算且ResourcesReleased成功，才Dispose scope并归还租约。scope部分Dispose失败只尝试一次、保留租约并明确失败；未知会话释放状态保留scope/owner，不启动替代连接。
 - Stop令牌仅取消调用者等待，不中止收尾。根Host的异步Dispose继续等待真实设备调用、owner任务、scope清理及取消回调。工厂构造必须冷且及时返回；设备IO依赖必须Scoped或会话自持有。子scope无法保住任意根Singleton SDK句柄，注册隐藏在委托中的共享SDK资源也必须遵守此合同。
 - 在线会话的Stopped信号提前结束会记录TransportStoppedUnexpectedly并触发同批停止；FailureObserved在首次生命周期故障时通知监管器，不等待故障设备漫长收尾。Stopped失败继续隔离，不能把异常当资源成功释放。监管快照只含设备/会话标识、状态、持有标记、命令队列计数和分类错误，不导出原始endpoint或参数。
@@ -70,6 +70,8 @@ Owner Stop先在入口拒绝新命令，取消并等待实际executor和SDK取�
 
 新增独立[内存点位模拟器](../../docs/communication/POINT_SIMULATOR.md)，只引用Abstractions/BCL，接入既有Host采集/命令/重连。点位、seed、脚本和容量固定，模拟存储跨世代保留；明确分离实际应用与ACK，Stop等真实延迟退出。新增40项后累计370项本地通过，包含20设备×100点的手动时钟合同，不是实际吞吐/长稳证据。
 
-后续仍需P1综合与真实包验收、可选设备策略、授权审计/读回、持续运行入口与资源采样、全协议适配。模拟合同测试不计现场验收；手动时钟不作实时压力/长稳证据。
+新增[必需/可选设备策略](../../docs/communication/HOST_DEVICE_POLICY.md)，累计408项本地通过。Ready只要求Required当前在线，新增工作另检查目标在线；Optional离线呈Degraded，逐设备故障保留。所有设备仍参与真实Stop/Dispose，未知释放和不安全收尾不会被可选策略掩盖。
+
+后续仍需P1综合与真实包验收、授权审计/读回、持续运行入口与资源采样、全协议适配。模拟合同测试不计现场验收；手动时钟不作实时压力/长稳证据。
 
 详见 [设备通讯设计](../../docs/architecture/device-communication.md)。

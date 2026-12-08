@@ -12,6 +12,7 @@ public sealed class CommunicationOptions
     private readonly object _gate = new();
     private readonly List<CommunicationDeviceDefinition> _devices = [];
     private readonly List<CommunicationPollingDefinition> _polling = [];
+    private readonly List<CommunicationDevicePolicy> _devicePolicies = [];
     private int _maximumDevices = 256;
     private bool _enableConnections;
     private int _maximumConcurrentStarts = 4;
@@ -91,6 +92,20 @@ public sealed class CommunicationOptions
     public IReadOnlyList<CommunicationPollingDefinition> Polling
     { get { lock (_gate) return Array.AsReadOnly(_polling.ToArray()); } }
 
+    public IReadOnlyList<CommunicationDevicePolicy> DevicePolicies
+    { get { lock (_gate) return Array.AsReadOnly(_devicePolicies.ToArray()); } }
+
+    public void AddDevicePolicy(CommunicationDevicePolicy policy)
+    {
+        ArgumentNullException.ThrowIfNull(policy);
+        lock (_gate)
+        {
+            RequireMutable();
+            if (_devicePolicies.Count == 4096) throw new ArgumentException("Device policy hard limit exceeded.", nameof(policy));
+            _devicePolicies.Add(policy);
+        }
+    }
+
     public void AddPolling(CommunicationPollingDefinition definition)
     {
         ArgumentNullException.ThrowIfNull(definition);
@@ -148,6 +163,12 @@ public sealed class CommunicationOptions
                         if (!resources.Add(resource)) errors.Add($"Device '{device.DeviceId}' conflicts with another device resource.");
             }
             var pollingDevices = new HashSet<string>(StringComparer.Ordinal);
+            var policyDevices = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var policy in _devicePolicies)
+            {
+                if (!policyDevices.Add(policy.DeviceId)) errors.Add($"Duplicate device policy '{policy.DeviceId}'.");
+                if (!devices.Contains(policy.DeviceId)) errors.Add($"Policy device '{policy.DeviceId}' is not registered.");
+            }
             long pollingPoints = 0, identityBytes = 0;
             foreach (var polling in _polling)
             {
@@ -165,7 +186,7 @@ public sealed class CommunicationOptions
             if (_enablePolling && (_polling.Count > _sampleHub.MaximumStreams || pollingPoints > _sampleHub.MaximumPoints || identityBytes > _sampleHub.MaximumPointIdentityBytes))
                 errors.Add("Configured polling exceeds the shared sample stream/point/identity budget.");
             if (errors.Count != 0) return ValidateOptionsResult.Fail(errors);
-            _snapshot = new CommunicationConfiguration(_devices, capabilities.Values, _enableConnections, _maximumConcurrentStarts, _sessionOptions, _ioBudget, _enableWrites, _commandQueue, _commandCapacity, _sampleHub, _enablePolling, _polling, _reconnect);
+            _snapshot = new CommunicationConfiguration(_devices, capabilities.Values, _enableConnections, _maximumConcurrentStarts, _sessionOptions, _ioBudget, _enableWrites, _commandQueue, _commandCapacity, _sampleHub, _enablePolling, _polling, _reconnect, _devicePolicies);
             return ValidateOptionsResult.Success;
         }
     }

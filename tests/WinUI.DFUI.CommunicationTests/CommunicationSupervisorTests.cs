@@ -228,11 +228,14 @@ public sealed class CommunicationSupervisorTests
     }
 
     [TestMethod]
-    public async Task AForeignLeaseConflictDoesNotReleaseTheOtherOwnersLeaseOrConstructAFactory()
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task AForeignLeaseConflictDoesNotReleaseTheOtherOwnersLeaseOrConstructAFactory(bool optional)
     {
         var leases = new CommunicationResourceLeases(); var key = CommunicationResourceIdentity.Named("memory", "D0");
         Assert.IsTrue(leases.TryAcquire(key, new("other", 1, Guid.NewGuid()), out var lease));
-        var probe = new Probe(); var host = MakeHost(probe, leases: leases);
+        var probe = new Probe(); var host = MakeHost(probe, leases: leases,
+            extra: o => { if (optional) o.AddDevicePolicy(new("D0", CommunicationDeviceRequirement.Optional)); });
         try
         {
             await host.StartAsync(); var runtime = host.Services.GetRequiredService<CommunicationSupervisor>();
@@ -312,9 +315,12 @@ public sealed class CommunicationSupervisorTests
     }
 
     [TestMethod]
-    public async Task FactoryResolutionFailureReleasesPartiallyConstructedScopeAndDoesNotCopyItsException()
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task FactoryResolutionFailureReleasesPartiallyConstructedScopeAndDoesNotCopyItsException(bool optional)
     {
-        var probe = new Probe { FailFactoryConstruction = true }; var host = MakeHost(probe);
+        var probe = new Probe { FailFactoryConstruction = true }; var host = MakeHost(probe,
+            extra: o => { if (optional) o.AddDevicePolicy(new("D0", CommunicationDeviceRequirement.Optional)); });
         try
         {
             await host.StartAsync(); var runtime = host.Services.GetRequiredService<CommunicationSupervisor>();

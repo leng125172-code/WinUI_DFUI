@@ -12,7 +12,7 @@
 
 ## 每设备唯一循环与启动预算
 
-每台配置设备只有一个固定异步循环，串行拥有当前尝试和重试；移除了会与新尝试竞争清理的独立旧 pump。循环数受 MaximumDevices 限制，重试不额外 Task.Run。共享 MaximumConcurrentStarts 启动名额约束作用域/工厂构造与握手；初次按配置顺序排队，线程池启动顺序不会使后面的设备越过应当失败的早期设备。
+每台配置设备只有一个固定异步循环，串行拥有当前尝试和重试；移除了会与新尝试竞争清理的独立旧 pump。循环数受 MaximumDevices 限制，重试不额外 Task.Run。共享 MaximumConcurrentStarts 启动名额约束作用域/工厂构造与握手；初次Required优先、同组按配置顺序排队，默认全Required时保持原顺序。可选设备故障与就绪门禁见[设备策略](HOST_DEVICE_POLICY.md)。
 
 握手成功后归还启动名额。握手失败或超时时，要等原 Open/工厂、取消回调、会话与工厂作用域实际清理完，才归还名额；Ready 超时或 Abort 返回不是释放。进入退避后不占启动名额，其他设备仍可启动。重试再次获取同一预算，停止在排队、退避到期及创建前均有检查。
 
@@ -28,7 +28,7 @@
 
 退避结束并确认没有停止，才分配更大的 Generation 和新的 ConnectionId，替换 identity/owner 在同一锁中完成。原 owner 不重新 Start。等待退避时快照保留已释放的上一会话及其诊断，State=Backoff；这不是在线状态。新尝试等待启动名额时，已有新 identity 但没有 owner，仍不接单。
 
-Root Ready 首次完成必须是**当时所有必需 owner 都在线**；不能使用某个已经失败 owner 的历史 Ready。首次完成之后该 Task 是历史启动结果，不会重置；恢复状态由 Supervisor.State（Running/Reconnecting）和每设备 State 表示。新增写/订阅除了精确 Session，还要求所有必需设备当前在线、无已观察故障。owner 自身也在首次故障信号出现后拒绝新入口，覆盖故障信号与 Stop 标记间的短窗口。
+Root Ready 首次完成必须是**当时所有必需 owner 都在线**；不能使用某个已经失败 owner 的历史 Ready。首次完成之后该 Task 是历史启动结果，不会重置；恢复状态由 Supervisor.State（Running/Reconnecting/Degraded）和每设备 State 表示。新增写/订阅除了精确 Session，还要求所有必需设备及目标当前在线、无已观察故障。owner 自身也在首次故障信号出现后拒绝新入口，覆盖故障信号与 Stop 标记间的短窗口。
 
 旧样本流完成并释放，订阅会结束；新 owner 按新 Session 注册新流。旧请求/订阅身份在新世代返回 WrongSession，页面或未来桥接须取得新身份重新订阅。不会把旧数据改标成新连接的读数。
 

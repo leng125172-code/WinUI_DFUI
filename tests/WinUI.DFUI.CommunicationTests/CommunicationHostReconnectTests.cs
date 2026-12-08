@@ -91,6 +91,7 @@ public sealed class CommunicationHostReconnectTests
         var queued = h.Runtime.TryEnqueue(h.Write()); first.Report(CommunicationFailureKind.TransientTransport);
         await Until(() => h.Device().State == CommunicationManagedSessionState.Draining);
         Assert.AreEqual(CommunicationCommandAdmission.NotReady, h.Runtime.TryEnqueue(h.Write()).Admission); Assert.AreEqual(1, h.Probe.Created.Count);
+        await Until(() => sent.Ticket.GetSnapshot()["P"].Stage == CommunicationWriteStage.Indeterminate);
         first.Writer.WriteGate.Release(); await h.Backoff();
         Assert.AreEqual(CommunicationWriteStage.Indeterminate, (await sent.Ticket.Completion).Progress["P"].Stage);
         Assert.AreEqual(CommunicationWriteStage.RejectedBeforeSend, (await queued.Ticket.Completion).Progress["P"].Stage);
@@ -309,7 +310,7 @@ public sealed class CommunicationHostReconnectTests
         h.Clock.Advance(Delay); await h.Runtime.Ready.WaitAsync(Deadline); Assert.IsFalse(h.Probe.UnsafeReplacement);
     }
 
-    private sealed class Harness : IAsyncDisposable
+    internal sealed class Harness : IAsyncDisposable
     {
         public Harness(Attempt[][] attempts, bool reconnect = true, bool connections = true, bool polling = false, bool writes = false,
             int maximumRetries = 3, int starts = 4, int commandHistory = 4096, Action<CommunicationOptions>? extra = null)

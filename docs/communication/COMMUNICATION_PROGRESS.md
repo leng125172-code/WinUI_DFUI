@@ -186,3 +186,13 @@ Host重连提交`550da99`的严格CI [48013712855](https://github.com/leng125172
 新增40项，累计本地370/370、零失败/跳过，覆盖输入/无限集合/预算、七种类型、seed/质量/Schema、独占/错误Claim、Stop令牌与取消模式、Abort/Stop/Dispose并发、写拒绝/CAS/部分ACK/发送阶段、Host跨世代未知写/ID不重放和双Host隔离。20设备×100点/20个虚拟100ms帧实测快/慢/FIFO计数，停止后IO/命令/租约/Hub/计时器归零。首次筛选命令误用不支持的`--filter-class`，返回exit5、未执行测试；按工具帮助改用`--filter`后40项及全量370项通过，未改生产行为或降低门槛来掩盖失败。
 
 严格x64/ARM64交叉构建、8份原PublicAPI、四个无UI依赖图及公私隔离另留证；新双架构CI独立派发核对。当前所有通讯工程仍不可打包，未发布新包、未改造/加载厂商实现，也没有现场/Win11或实时30分钟/8h/26h验收。P1综合、可选设备策略、真实包与持续运行/资源采样、P0 SDK/分发及P2～P5仍待完成，不宣布整阶段完成。
+
+## 必需与可选设备的就绪、降级和故障隔离
+
+新增不可变CommunicationDevicePolicy和Options累积/启动校验/固定快照。默认Required保持旧行为，显式Optional才安全离线/单设备重连。首次Required优先、同组配置顺序稳定，Root Ready只等待Required当前在线，0Required立即就绪但目标未在线不接单。Root Degraded及逐设备Requirement/State/LastFaults可观察，不清掉Optional故障证据。详见[设备策略](HOST_DEVICE_POLICY.md)。
+
+新增工作要求Required全体及目标当前在线；Optional异常不挡健康Required读写，Required重连仍关闭根新增入口。全部设备仍真实Stop/Dispose。未知释放/scope失败，Stop/Stopped/Dispose/Abort、取消回调和读写drain等不安全证据仍全局失败；抽取共享UnsafeLifecycle分类，避免Reconnect关闭时遗漏。DI解析和租约冲突仍为全局基础设施错误。
+
+新增38项，累计本地408/408、零失败/跳过，覆盖模块累积/快照/冷失败/上限、默认Required、优先/0Required、启动/在线/晚到授权、Optional重连/耗尽、双向入口、原IO/回调/启动槽与Stop各阶段、未知写不转移/去重和不安全收尾全局失败。首轮28项通过；扩展定向75项中1项因夹具未等命令取消栅栏、ACK先到而失败，补精确ticket阶段同步后全量408通过；同类旧夹具也补同步，未改生产写入语义、删除用例或降低最终门槛。
+
+严格x64/ARM64交叉构建、8份原PublicAPI、四个项目依赖图及公私门禁另留证。本批严格双架构CI独立派发核对；旧模拟器370项CI按其源码单独核对。没有厂商改造/加载、通讯NuGet发布、现场或Win11/实时压力/8h/26h验收。P1综合、真实包/持续运行资源采样、P0 SDK/分发与P2～P5仍待完成。

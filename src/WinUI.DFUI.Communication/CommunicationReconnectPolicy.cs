@@ -49,11 +49,7 @@ public sealed class CommunicationReconnectPolicy(CommunicationReconnectOptions? 
         {
             if (++count > 128) return Stop(CommunicationReconnectDecision.EvidenceLimitExceeded);
             ArgumentNullException.ThrowIfNull(fault);
-            if (fault.Failure is CommunicationSessionFailure.StopFailed or CommunicationSessionFailure.StoppedSignalFailed or CommunicationSessionFailure.DisposeFailed or
-                CommunicationSessionFailure.AbortFailed or CommunicationSessionFailure.CancellationCallbackFailed or
-                CommunicationSessionFailure.ControlFailed or CommunicationSessionFailure.CommandDrainFailed or
-                CommunicationSessionFailure.ReadDrainFailed or CommunicationSessionFailure.ReadCancellationCallbackFailed)
-                unsafeFault ??= fault;
+            if (IsUnsafeLifecycle(fault)) unsafeFault ??= fault;
             if (fault.Failure is not (CommunicationSessionFailure.FactoryFailed or CommunicationSessionFailure.FactoryTimedOut or
                 CommunicationSessionFailure.OpenFailed or CommunicationSessionFailure.OpenTimedOut or
                 CommunicationSessionFailure.ReadFailed or CommunicationSessionFailure.ReadTimedOut or
@@ -74,4 +70,10 @@ public sealed class CommunicationReconnectPolicy(CommunicationReconnectOptions? 
 
     private static CommunicationReconnectPlan Stop(CommunicationReconnectDecision decision, CommunicationSessionFault? fault = null)
         => new(decision, 0, TimeSpan.Zero, fault);
+
+    internal static bool IsUnsafeLifecycle(CommunicationSessionFault fault) => fault.Failure is
+        CommunicationSessionFailure.StopFailed or CommunicationSessionFailure.StoppedSignalFailed or CommunicationSessionFailure.DisposeFailed or
+        CommunicationSessionFailure.AbortFailed or CommunicationSessionFailure.CancellationCallbackFailed or
+        CommunicationSessionFailure.ControlFailed or CommunicationSessionFailure.CommandDrainFailed or
+        CommunicationSessionFailure.ReadDrainFailed or CommunicationSessionFailure.ReadCancellationCallbackFailed;
 }

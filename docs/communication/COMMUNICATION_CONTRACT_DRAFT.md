@@ -144,3 +144,7 @@ Stop取消仅影响当前等待，根Host异步Dispose继续真实收尾。只�
 ## 独立点位模拟器
 
 无厂商/UI依赖的Simulator现通过原有会话合同接入Host；目录内状态跨世代保留，seed/质量/故障脚本确定，读写独占和状态总容量有界。实际应用与ACK分离，取消和停止按真实延迟完成，不用外层等待代替释放。新增40项后累计370项本地通过；具体[配置、故障顺序与未完成门槛](POINT_SIMULATOR.md)。模拟存储Revision只代表独占内存模型，不证明真实设备CAS；手动时钟不作现场/压力/长稳证据。
+
+## 必需/可选设备策略
+
+默认Required，AddDevicePolicy显式Optional并固定首份配置；首次Required优先，Root Ready只看Required当前在线，目标写/订阅另检查本设备在线。Optional安全会话故障可以离线降级/单设备重连，Root呈Degraded；未知释放、不安全收尾、DI解析与租约等基础设施错误仍全局失败。所有配置设备仍真实Stop/Dispose。新增38项后累计408项本地通过，详见[策略与验证边界](HOST_DEVICE_POLICY.md)。
