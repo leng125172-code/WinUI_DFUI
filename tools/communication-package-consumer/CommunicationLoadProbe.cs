@@ -1,0 +1,211 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using WinUI.DFUI.Communication;
+using WinUI.DFUI.Communication.Abstractions;
+using WinUI.DFUI.Communication.Simulator;
+
+internal static class CommunicationLoadProbe
+{
+    private sealed record ResourceRow(double Seconds, long WorkingSet, long PrivateBytes, long ManagedBytes,
+        int Threads, int Handles, int Subscriptions, long ReservedBytes, int IoActive, int Commands, long PublishedSamples);
+
+    public static async Task RunAsync(string architecture, int seconds, string outputDirectory)
+    {
+        Ensure(seconds is >= 2 and <= 100_000, "Invalid duration.");
+        Ensure(RuntimeInformation.ProcessArchitecture.ToString().Equals(architecture, StringComparison.OrdinalIgnoreCase), "Wrong native process architecture.");
+        var output = Path.GetFullPath(outputDirectory); Directory.CreateDirectory(output);
+        Ensure(!File.Exists(Path.Combine(output, "resources.jsonl")) && !File.Exists(Path.Combine(output, "report.json")), "Probe output already exists.");
+        Ensure(new DriveInfo(Path.GetPathRoot(output)!).AvailableFreeSpace >= 268_435_456, "Insufficient report disk space.");
+        var devices = Enumerable.Range(0, 20).Select(d => new SimulatorDevice("load-" + d,
+            Enumerable.Range(0, 100).Select(p => new SimulatorPoint("P" + p, CommunicationValue.FromInt64(p), p == 0,
+                signal: SimulatorSignal.Counter, cycleLength: 1000)), allowWrites: true, seed: (ulong)d)).ToArray();
+        var catalog = new SimulatorCatalog(devices);
+        var builder = new HostApplicationBuilder(new HostApplicationBuilderSettings { DisableDefaults = true }); builder.Logging.ClearProviders();
+        builder.ConfigureContainer(new DefaultServiceProviderFactory(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true }));
+        builder.Services.AddSingleton(catalog);
+        builder.Services.AddDfuiCommunicationSessionFactory<SimulatorSessionFactory>(SimulatorSessionFactory.CapabilityId, "PointClient", "SimulatedMemory", CommunicationIoKind.Asynchronous, CommunicationIoKind.Asynchronous);
+        builder.Services.AddDfuiCommunication(o =>
+        {
+            o.EnableConnections = o.EnablePolling = o.EnableWrites = true;
+            o.CommandQueue = new(maximumRememberedOperations: 8192);
+            foreach (var device in devices)
+            {
+                o.AddDevice(new(device.Id, "Simulated load device", SimulatorSessionFactory.CapabilityId, null, CommunicationResourceIdentity.Named("simulation", device.Id)));
+                o.AddPolling(new(device.Id, device.ReadPlan, new(TimeSpan.FromMilliseconds(100))));
+            }
+        });
+        var host = builder.Build(); var runtime = host.Services.GetRequiredService<CommunicationSupervisor>();
+        var ioBudget = host.Services.GetRequiredService<CommunicationIoBudget>();
+        var capacity = host.Services.GetRequiredService<CommunicationCommandCapacity>();
+        var hub = host.Services.GetRequiredService<CommunicationSampleHub>();
+        var leases = host.Services.GetRequiredService<CommunicationResourceLeases>();
+        var fast = new List<CommunicationSampleSubscription>(); var slow = new List<CommunicationSampleSubscription>(); var fifo = new List<CommunicationSampleSubscription>();
+        var resources = new List<ResourceRow>(4096); var baselineReads = new Dictionary<string, long>();
+        using var lifetime = new CancellationTokenSource(); var tasks = new List<Task>();
+        long accepted = 0, acknowledged = 0, receipts = 0; double stopMilliseconds = 0, trafficDrainMilliseconds = 0;
+        var tailWatch = new Stopwatch(); var startedUtc = DateTimeOffset.UtcNow;
+        string? failure = null; bool stoppedEarly = false; var watch = new Stopwatch(); double elapsed = 0;
+        await using var resourceFile = Writer(Path.Combine(output, "resources.jsonl"));
+        await using var commandFile = Writer(Path.Combine(output, "command-receipts.jsonl"));
+        try
+        {
+            await host.StartAsync(); await runtime.Ready.WaitAsync(TimeSpan.FromSeconds(15));
+            foreach (var device in runtime.GetSnapshot().Devices)
+            {
+                fast.Add(Subscribe(device.Session, new())); slow.Add(Subscribe(device.Session, new()));
+                fifo.Add(Subscribe(device.Session, new(maximumSamples: 50, overflow: CommunicationSampleOverflow.DropOldest)));
+                baselineReads.Add(device.DeviceId, catalog.GetSnapshot(device.DeviceId).SuccessfulReads);
+            }
+            watch.Start();
+            tasks.Add(Consume(fast, TimeSpan.FromMilliseconds(100))); tasks.Add(Consume(slow, TimeSpan.FromMilliseconds(500))); tasks.Add(Commands());
+            await Capture();
+            var period = seconds <= 300 ? TimeSpan.FromSeconds(1) : TimeSpan.FromSeconds(30);
+            var next = period.TotalSeconds;
+            while (watch.Elapsed.TotalSeconds < seconds)
+            {
+                if (File.Exists(Path.Combine(output, "stop.request"))) { stoppedEarly = true; break; }
+                Ensure(tasks.All(t => !t.IsCompleted), "A fixed consumer/command worker ended early.");
+                Ensure(runtime.GetSnapshot().State == CommunicationSupervisorState.Running, "A required load device left Running.");
+                if (watch.Elapsed.TotalSeconds >= next) { await Capture(); next = watch.Elapsed.TotalSeconds + period.TotalSeconds; }
+                await Task.Delay(100);
+            }
+            elapsed = watch.Elapsed.TotalSeconds;
+            tailWatch.Start();
+            await lifetime.CancelAsync();
+            // Stop traffic generation, but join accepted commands and their receipt writes.
+            await Task.WhenAll(tasks).WaitAsync(TimeSpan.FromSeconds(15));
+            trafficDrainMilliseconds = tailWatch.Elapsed.TotalMilliseconds;
+            await Capture();
+        }
+        catch (Exception error) { failure = error.GetType().Name; elapsed = watch.Elapsed.TotalSeconds; }
+        finally
+        {
+            if (!tailWatch.IsRunning) tailWatch.Start();
+            await lifetime.CancelAsync();
+            var stop = Stopwatch.StartNew();
+            try { await host.StopAsync().WaitAsync(TimeSpan.FromSeconds(10)); }
+            catch (Exception error) { failure ??= "Stop:" + error.GetType().Name; }
+            stopMilliseconds = stop.Elapsed.TotalMilliseconds;
+            try { await Task.WhenAll(tasks).WaitAsync(TimeSpan.FromSeconds(15)); }
+            catch (Exception error) { failure ??= "Workers:" + error.GetType().Name; }
+            try { await ((IAsyncDisposable)host).DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(15)); }
+            catch (Exception error) { failure ??= "Dispose:" + error.GetType().Name; }
+            tailWatch.Stop();
+        }
+        CommunicationSampleSubscription Subscribe(CommunicationSessionId session, CommunicationSampleSubscriptionOptions options)
+        {
+            var result = runtime.TrySubscribe(session, options); Ensure(result.Admission == CommunicationSampleSubscriptionAdmission.Created, "Subscription capacity unavailable.");
+            return result.Subscription!;
+        }
+        async Task Consume(List<CommunicationSampleSubscription> subscriptions, TimeSpan interval)
+        {
+            using var timer = new PeriodicTimer(interval);
+            try
+            {
+                while (await timer.WaitForNextTickAsync(lifetime.Token))
+                    foreach (var subscription in subscriptions)
+                    {
+                        var read = await subscription.ReadAsync(cancellationToken: lifetime.Token);
+                        Ensure(!read.Completed && read.Samples.All(s => s.Quality == CommunicationQuality.Good && s.Value is not null), "Invalid or ended simulated reading.");
+                    }
+            }
+            catch (OperationCanceledException error) when (lifetime.IsCancellationRequested && error.CancellationToken == lifetime.Token) { }
+        }
+        async Task Commands()
+        {
+            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1)); var index = 0;
+            try
+            {
+                while (await timer.WaitForNextTickAsync(lifetime.Token))
+                {
+                    var device = runtime.GetSnapshot().Devices[index++ % devices.Length];
+                    var request = new CommunicationWriteRequest(device.Session, Guid.NewGuid(), "simulation-load-probe", null, [KeyValuePair.Create("P0", CommunicationValue.FromInt64(7))]);
+                    var submission = runtime.TryEnqueue(request); Ensure(submission.Admission == CommunicationCommandAdmission.Accepted, "A load command was rejected.");
+                    Interlocked.Increment(ref accepted);
+                    var result = await submission.Ticket.Completion.WaitAsync(TimeSpan.FromSeconds(10));
+                    Ensure(result.Progress["P0"].Stage == CommunicationWriteStage.Acknowledged, "Missing load command ACK."); Interlocked.Increment(ref acknowledged);
+                    await commandFile.WriteLineAsync(JsonSerializer.Serialize(new { request.OperationId, device.DeviceId, Stage = "Acknowledged", Seconds = watch.Elapsed.TotalSeconds }));
+                    await commandFile.FlushAsync(); Interlocked.Increment(ref receipts);
+                    Ensure(commandFile.BaseStream.Length <= 67_108_864, "Command observation file budget exceeded.");
+                }
+            }
+            catch (OperationCanceledException error) when (lifetime.IsCancellationRequested && error.CancellationToken == lifetime.Token) { }
+        }
+        async Task Capture()
+        {
+            Ensure(resources.Count < 4096, "Resource observation row budget exceeded.");
+            using var process = Process.GetCurrentProcess(); process.Refresh();
+            var snapshot = runtime.GetSnapshot();
+            var sampleHub = hub.GetSnapshot();
+            var io = ioBudget.GetSnapshot();
+            var commands = capacity.GetSnapshot();
+            var handles = OperatingSystem.IsLinux() ? Directory.EnumerateFileSystemEntries("/proc/self/fd").Count() : process.HandleCount;
+            var row = new ResourceRow(watch.Elapsed.TotalSeconds, process.WorkingSet64, process.PrivateMemorySize64, GC.GetTotalMemory(false), process.Threads.Count,
+                handles, sampleHub.Subscriptions, sampleHub.ReservedBufferBytes, io.Active, commands.Outstanding, sampleHub.AcceptedSamples);
+            resources.Add(row);
+            var stats = fast.Concat(slow).Concat(fifo).Select(s => s.GetSnapshot()).ToArray();
+            foreach (var s in stats) Ensure(s.Offered == s.Delivered + s.Coalesced + s.Dropped + s.BufferedSamples, "Subscription accounting mismatch.");
+            Ensure(stats.All(s => s.BufferedSamples <= 128 && s.BufferedBytes <= 65_536) && sampleHub.Subscriptions == 60, "Subscription budget changed.");
+            Ensure(commands.Outstanding <= 1 && io.Waiting <= 256, "Work queue exceeded probe topology.");
+            await resourceFile.WriteLineAsync(JsonSerializer.Serialize(new { Resource = row, Utc = DateTimeOffset.UtcNow, CommandsAccepted = Interlocked.Read(ref accepted),
+                CommandsAcknowledged = Interlocked.Read(ref acknowledged), Receipts = Interlocked.Read(ref receipts), Io = io, CommandCapacity = commands,
+                SampleHub = sampleHub, Devices = snapshot.Devices.Select(d => new { d.DeviceId, d.State, d.Polling }), Subscriptions = stats }));
+            await resourceFile.FlushAsync(); Ensure(resourceFile.BaseStream.Length <= 67_108_864, "Resource observation file budget exceeded.");
+            var progress = JsonSerializer.Serialize(new { State = "Running", Mode = "software_simulation_only", RequestedSeconds = seconds,
+                ElapsedSeconds = watch.Elapsed.TotalSeconds, ProcessId = Environment.ProcessId, Last = row });
+            await File.WriteAllTextAsync(Path.Combine(output, "progress.json.new"), progress);
+            File.Move(Path.Combine(output, "progress.json.new"), Path.Combine(output, "progress.json"), true);
+        }
+
+        // Summary is intentionally written only after real host/worker teardown.
+        var finalSubscriptions = fast.Concat(slow).Concat(fifo).Select(s => s.GetSnapshot()).ToArray();
+        var reads = catalog.Devices.Keys.Select(id => new { DeviceId = id, Reads = catalog.GetSnapshot(id).SuccessfulReads - baselineReads.GetValueOrDefault(id),
+            Active = catalog.GetSnapshot(id).ActiveSession is not null }).ToArray();
+        var fullDuration = !stoppedEarly && elapsed >= seconds;
+        var warm = resources.Where(r => r.Seconds >= 3600).ToArray();
+        var eligible = seconds >= 28_800 && fullDuration && warm.Length >= 20;
+        var first = warm.Take(10).ToArray(); var last = warm.TakeLast(10).ToArray();
+        double? memoryGrowth = eligible ? Median(last.Select(r => r.WorkingSet)) / Median(first.Select(r => r.WorkingSet)) - 1 : null;
+        var buckets = warm.GroupBy(r => (int)((r.Seconds - 3600) / 1800)).Where(g => g.Count() >= 5).Select(g => Median(g.Select(r => r.WorkingSet))).ToArray();
+        var streak = 1; var longest = 1;
+        for (var i = 1; i < buckets.Length; i++) { streak = buckets[i] > buckets[i - 1] ? streak + 1 : 1; longest = Math.Max(longest, streak); }
+        var accounting = finalSubscriptions.All(s => s.Offered == s.Delivered + s.Coalesced + s.Dropped + s.BufferedSamples);
+        double? maxGap = resources.Count < 2 ? null : resources.Zip(resources.Skip(1), (a, b) => b.Seconds - a.Seconds).Max();
+        var finalIo = ioBudget.GetSnapshot(); var finalCapacity = capacity.GetSnapshot(); var finalHub = hub.GetSnapshot();
+        var clean = runtime.ResourcesReleased.IsCompletedSuccessfully && reads.All(r => !r.Active) && finalSubscriptions.All(s => s.Disposed && s.BufferedSamples == 0) &&
+            finalIo.Active == 0 && finalIo.Waiting == 0 && finalCapacity.Outstanding == 0 && finalCapacity.OutstandingBytes == 0 && leases.Count == 0 &&
+            finalHub.Streams == 0 && finalHub.Subscriptions == 0 && finalHub.ReservedBufferBytes == 0 && tasks.All(t => t.IsCompletedSuccessfully);
+        var integrity = failure is null && fullDuration && accepted == acknowledged && acknowledged == receipts && accounting && clean && stopMilliseconds <= 10_000;
+        var stable = eligible && memoryGrowth <= .2 && longest < 6 && maxGap <= 61 && Median(last.Select(r => (long)r.Threads)) <= Median(first.Select(r => (long)r.Threads)) &&
+            Median(last.Select(r => (long)r.Handles)) <= Median(first.Select(r => (long)r.Handles));
+        var summary = new { Result = integrity ? "PASS" : "FAIL", Mode = "software_simulation_only_no_vendor_or_field", RequestedSeconds = seconds,
+            ActualSeconds = elapsed, ProcessArchitecture = RuntimeInformation.ProcessArchitecture.ToString(), Devices = 20, PointsPerDevice = 100,
+            StartedUtc = startedUtc, EndedUtc = DateTimeOffset.UtcNow, LogicalProcessors = Environment.ProcessorCount, DotnetVersion = Environment.Version.ToString(),
+            NominalPollIntervalMilliseconds = 100, ObservedDeviceReadHz = reads.Select(r => new { r.DeviceId, Hz = elapsed > 0 ? r.Reads / elapsed : 0 }),
+            GlobalCommandIntervalSeconds = 1, AcceptedCommands = accepted, AcknowledgedCommands = acknowledged, CommandReceipts = receipts,
+            StopMilliseconds = stopMilliseconds, ResourcesReleased = clean, SubscriptionAccountingBalanced = accounting, ResourceRows = resources.Count,
+            TrafficDrainMilliseconds = trafficDrainMilliseconds, HostTeardownMilliseconds = tailWatch.Elapsed.TotalMilliseconds, MaximumResourceSampleGapSeconds = maxGap,
+            FinalIo = finalIo, FinalCommandCapacity = finalCapacity, FinalSampleHub = finalHub, FinalLeases = leases.Count,
+            PeakWorkingSetBytes = resources.Count == 0 ? 0 : resources.Max(r => r.WorkingSet), PeakThreads = resources.Count == 0 ? 0 : resources.Max(r => r.Threads),
+            PeakHandlesOrFds = resources.Count == 0 ? 0 : resources.Max(r => r.Handles), HandlesMetric = OperatingSystem.IsLinux() ? "OpenFileDescriptors" : "ProcessHandleCount",
+            InitialResource = resources.FirstOrDefault(), FinalResource = resources.LastOrDefault(),
+            StableBaselineRows = first, StableEndRows = last, MemoryQualificationMetric = "WorkingSet",
+            WarmupSeconds = 3600, StableObservationSeconds = Math.Max(0, elapsed - 3600), MemoryGrowth = memoryGrowth,
+            RssHalfHourMedians = buckets, LongestStrictlyIncreasingMedianRun = longest,
+            EightHourResourceQualification = !eligible ? "NOT_RUN_DURATION_BELOW_8H_OR_INCOMPLETE" : integrity && stable ? "PASS" : "FAIL_OR_REQUIRES_REVIEW",
+            stoppedEarly, Failure = failure, SubscriptionStatistics = finalSubscriptions };
+        await File.WriteAllTextAsync(Path.Combine(output, "report.json"), JsonSerializer.Serialize(summary, new JsonSerializerOptions { WriteIndented = true }));
+        await File.WriteAllTextAsync(Path.Combine(output, "progress.json"), JsonSerializer.Serialize(new { State = "Completed", summary.Result, summary.ActualSeconds, summary.EightHourResourceQualification }));
+        Ensure(integrity, "Load probe did not complete cleanly.");
+        Console.WriteLine("PASS_COMMUNICATION_LOAD_PROBE " + JsonSerializer.Serialize(new { Seconds = elapsed, summary.EightHourResourceQualification, summary.StopMilliseconds }));
+    }
+
+    private static StreamWriter Writer(string path) => new(new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.Read, 4096, true));
+    private static void Ensure(bool value, string message) { if (!value) throw new InvalidOperationException(message); }
+    private static double Median(IEnumerable<long> source)
+    { var values = source.Order().ToArray(); return values.Length == 0 ? double.NaN : values.Length % 2 == 1 ? values[values.Length / 2] : values[values.Length / 2 - 1] / 2d + values[values.Length / 2] / 2d; }
+}

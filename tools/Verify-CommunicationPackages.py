@@ -130,6 +130,40 @@ def verify_runtime(report: dict, packages: list[dict], publish: Path, architectu
         require(assemblies[identity].get("InformationalVersion", "").endswith("+" + commit), "Loaded DLL source revision differs.")
 
 
+def verify_short_load(report: dict, output: Path, architecture: str, seconds: int) -> None:
+    require(2 <= seconds <= 120 and report.get("RequestedSeconds") == seconds and
+            report.get("ActualSeconds", 0) >= seconds and report.get("stoppedEarly") is False,
+            "Short load duration is incomplete or differs from the request.")
+    require(report.get("Result") == "PASS" and report.get("Failure") is None and
+            report.get("Mode") == "software_simulation_only_no_vendor_or_field" and
+            report.get("EightHourResourceQualification") == "NOT_RUN_DURATION_BELOW_8H_OR_INCOMPLETE",
+            "Short load smoke is invalid or incorrectly claims long qualification.")
+    require(report.get("ProcessArchitecture", "").lower() == architecture.lower(), "Wrong native load architecture.")
+    require(report.get("Devices") == 20 and report.get("PointsPerDevice") == 100 and
+            report.get("ResourcesReleased") is True and report.get("SubscriptionAccountingBalanced") is True and
+            0 <= report.get("StopMilliseconds", -1) <= 10_000, "Wrong load topology or stop evidence.")
+    zero_fields = {"FinalIo": ("Active", "Waiting"), "FinalCommandCapacity": ("Outstanding", "OutstandingBytes"),
+                   "FinalSampleHub": ("Streams", "Points", "Subscriptions", "ReservedBufferBytes")}
+    require(report.get("FinalLeases") == 0 and all(report.get(group, {}).get(field) == 0
+            for group, fields in zero_fields.items() for field in fields), "Load resources did not return to zero.")
+    subscriptions = report.get("SubscriptionStatistics", [])
+    require(len(subscriptions) == 60 and all(s.get("Disposed") is True and s.get("BufferedSamples") == 0 and
+            s.get("BufferedBytes") == 0 and s.get("Offered", -1) == s.get("Delivered", -2) + s.get("Coalesced", -2) + s.get("Dropped", -2)
+            for s in subscriptions), "Load subscription accounting or disposal evidence differs.")
+    with (output / "command-receipts.jsonl").open(encoding="utf-8-sig") as stream:
+        receipts = [json.loads(line) for line in stream if line.strip()]
+    count = len(receipts)
+    require(count > 0 and len({r["OperationId"] for r in receipts}) == count and
+            all(r.get("Stage") == "Acknowledged" for r in receipts) and
+            all(report.get(field) == count for field in ("AcceptedCommands", "AcknowledgedCommands", "CommandReceipts")),
+            "Command receipt file does not match accepted/acknowledged operations.")
+    with (output / "resources.jsonl").open(encoding="utf-8-sig") as stream:
+        rows = [json.loads(line) for line in stream if line.strip()]
+    require(2 <= len(rows) == report.get("ResourceRows") and all(len(r.get("Subscriptions", [])) == 60 and
+            len(r.get("Devices", [])) == 20 and r.get("Resource", {}).get("Subscriptions") == 60 for r in rows),
+            "Resource observation file does not match the summary topology/count.")
+
+
 def isolated_directory(path: Path) -> None:
     path.mkdir(parents=True, exist_ok=False)
     for name in ("Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props"):
@@ -148,7 +182,8 @@ def run(args: list[str], log: Path, *, cwd: Path = ROOT, env: dict | None = None
     require(result.returncode == 0, "Command failed; inspect " + str(log))
 
 
-def execute(output: Path, architecture: str) -> dict:
+def execute(output: Path, architecture: str, load_seconds: int = 0) -> dict:
+    require(load_seconds == 0 or 2 <= load_seconds <= 120, "Inline load verification must be 2..120 seconds.")
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, encoding="utf-8").strip()
     dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT))
     version = "0.0.0-local.g" + commit[:12] + ".n" + uuid.uuid4().hex[:8]
@@ -214,6 +249,7 @@ def execute(output: Path, architecture: str) -> dict:
     for identity in IDS[1:]: ET.SubElement(references, "PackageReference", Include=identity, Version="[" + version + "]")
     project_path = consumer / "CommunicationPackageConsumer.csproj"; write_xml(project_path, project)
     shutil.copyfile(ROOT / "tools/communication-package-consumer/Program.cs", consumer / "Program.cs")
+    shutil.copyfile(ROOT / "tools/communication-package-consumer/CommunicationLoadProbe.cs", consumer / "CommunicationLoadProbe.cs")
     runtime = ("win" if sys.platform == "win32" else "osx" if sys.platform == "darwin" else "linux") + "-" + architecture.lower()
     env = dict(os.environ, NUGET_PACKAGES=str(cache)); publish = output / "publish"
     run(["dotnet", "restore", str(project_path), "--configfile", str(config_path), "--packages", str(cache), "--force-evaluate", "-warnaserror"], logs / "consumer-restore.log", cwd=consumer, env=env)
@@ -222,12 +258,20 @@ def execute(output: Path, architecture: str) -> dict:
     runtime_report = output / "runtime-report.json"
     run(["dotnet", str(publish / "CommunicationPackageConsumer.dll"), architecture, str(runtime_report)], logs / "consumer-runtime.log", cwd=publish, env=env)
     actual = load_json(runtime_report); verify_runtime(actual, packages, publish, architecture, commit)
+    load_report = None
+    if load_seconds:
+        load_output = output / "load"; load_output.mkdir()
+        run(["dotnet", str(publish / "CommunicationPackageConsumer.dll"), "load", architecture, str(load_seconds), str(load_output)],
+            logs / "consumer-load.log", cwd=publish, env=env)
+        load_report = load_json(load_output / "report.json")
+        verify_short_load(load_report, load_output, architecture, load_seconds)
     sdk = subprocess.check_output(["dotnet", "--version"], cwd=ROOT, text=True, encoding="utf-8").strip()
     report = {"result": "PASS", "scope": "local_validation_packages_not_release_or_field_acceptance", "sourceCommit": commit,
               "sourceCommitBaseline": commit, "sdkVersion": sdk,
               "globalJsonSha256": digest((ROOT / "global.json").read_bytes()) if (ROOT / "global.json").exists() else None,
               "worktreeDirty": dirty, "librarySourceFingerprint": fingerprint, "platform": architecture, "executionPlatform": runtime,
               "publishMode": "portable_framework_dependent",
+              "shortLoad": load_report,
               "productionPackableOrApiGatesChanged": False, "packages": packages, "consumer": actual}
     (output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report
@@ -237,11 +281,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--platform", choices=("x64", "ARM64"), default="x64")
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--load-seconds", type=int, default=0)
     args = parser.parse_args()
     suffix = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8]
     output = (args.output or ROOT / "artifacts" / ("communication-package-" + args.platform.lower() + "-" + suffix)).resolve()
     try:
-        result = execute(output, args.platform)
+        result = execute(output, args.platform, args.load_seconds)
     except (ValueError, OSError, subprocess.SubprocessError, KeyError, zipfile.BadZipFile) as error:
         print("FAIL_COMMUNICATION_PACKAGE_CONSUMER " + str(error), file=sys.stderr)
         raise SystemExit(1) from error

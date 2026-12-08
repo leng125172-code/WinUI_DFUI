@@ -10,6 +10,11 @@ using WinUI.DFUI.Communication.Abstractions;
 using WinUI.DFUI.Communication.Simulator;
 using WinUI.DFUI.Communication.TestKit;
 
+if (args.Length == 4 && args[0] == "load")
+{
+    await CommunicationLoadProbe.RunAsync(args[1], int.Parse(args[2], System.Globalization.CultureInfo.InvariantCulture), args[3]);
+    return;
+}
 if (args.Length != 2) throw new ArgumentException("Expected architecture and result path.");
 var expectedArchitecture = args[0];
 Check(RuntimeInformation.ProcessArchitecture.ToString().Equals(expectedArchitecture, StringComparison.OrdinalIgnoreCase), "Native process architecture differs.");

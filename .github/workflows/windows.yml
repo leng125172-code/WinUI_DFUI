@@ -49,7 +49,7 @@ jobs:
       - name: Check communication package evidence rejection
         run: python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p test_communication_packages.py -v
       - name: Consume isolated communication validation packages on x64
-        run: python tools/Verify-CommunicationPackages.py --platform x64 --output artifacts/communication-package-x64
+        run: python tools/Verify-CommunicationPackages.py --platform x64 --load-seconds 5 --output artifacts/communication-package-x64
       - name: Save x64 communication package consumer evidence
         if: always()
         uses: actions/upload-artifact@v7
@@ -63,6 +63,8 @@ jobs:
             artifacts/communication-package-x64/consumer/obj/project.assets.json
             artifacts/communication-package-x64/publish/*.deps.json
             artifacts/communication-package-x64/publish/WinUI.DFUI.Communication*.dll
+            artifacts/communication-package-x64/load/*.json
+            artifacts/communication-package-x64/load/*.jsonl
       - name: Run hosting tests
         run: dotnet test --project tests/WinUI.DFUI.HostingTests/WinUI.DFUI.HostingTests.csproj -c Release --no-build -p:Platform=x64 --report-trx --results-directory artifacts/test-results --minimum-expected-tests $env:DFUI_MINIMUM_HOSTING_TESTS
       - name: Pack NuGet and symbols
@@ -212,7 +214,7 @@ jobs:
       - name: Run communication contracts on native ARM64
         run: dotnet run --project tests/WinUI.DFUI.CommunicationTests -c Release -p:Platform=ARM64 --no-build -- --progress off --minimum-expected-tests $env:DFUI_MINIMUM_COMMUNICATION_TESTS
       - name: Consume isolated communication validation packages on native ARM64
-        run: python tools/Verify-CommunicationPackages.py --platform ARM64 --output artifacts/communication-package-arm64
+        run: python tools/Verify-CommunicationPackages.py --platform ARM64 --load-seconds 5 --output artifacts/communication-package-arm64
       - name: Save native ARM64 communication package consumer evidence
         if: always()
         uses: actions/upload-artifact@v7
@@ -226,6 +228,8 @@ jobs:
             artifacts/communication-package-arm64/consumer/obj/project.assets.json
             artifacts/communication-package-arm64/publish/*.deps.json
             artifacts/communication-package-arm64/publish/WinUI.DFUI.Communication*.dll
+            artifacts/communication-package-arm64/load/*.json
+            artifacts/communication-package-arm64/load/*.jsonl
       - uses: actions/download-artifact@v8
         with:
           name: windows-arm64-probes

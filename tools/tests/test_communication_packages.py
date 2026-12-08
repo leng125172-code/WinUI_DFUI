@@ -140,6 +140,61 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "bundled a runtime"):
             VERIFIER.verify_runtime(report, packages, publish, "x64", self.commit)
 
+    def load_evidence(self):
+        receipt = {"OperationId": "fixture-operation-1", "Stage": "Acknowledged"}
+        (self.root / "command-receipts.jsonl").write_text(json.dumps(receipt) + "\n", encoding="utf-8")
+        row = {"Subscriptions": [{}] * 60, "Devices": [{}] * 20, "Resource": {"Subscriptions": 60}}
+        (self.root / "resources.jsonl").write_text((json.dumps(row) + "\n") * 2, encoding="utf-8")
+        return {"RequestedSeconds": 5, "ActualSeconds": 5.01, "stoppedEarly": False, "Result": "PASS", "Failure": None,
+                "Mode": "software_simulation_only_no_vendor_or_field", "EightHourResourceQualification": "NOT_RUN_DURATION_BELOW_8H_OR_INCOMPLETE",
+                "ProcessArchitecture": "X64", "Devices": 20, "PointsPerDevice": 100, "ResourcesReleased": True,
+                "SubscriptionAccountingBalanced": True, "StopMilliseconds": 1, "FinalLeases": 0,
+                "FinalIo": {"Active": 0, "Waiting": 0}, "FinalCommandCapacity": {"Outstanding": 0, "OutstandingBytes": 0},
+                "FinalSampleHub": {"Streams": 0, "Points": 0, "Subscriptions": 0, "ReservedBufferBytes": 0},
+                "SubscriptionStatistics": [{"Disposed": True, "BufferedSamples": 0, "BufferedBytes": 0,
+                                            "Offered": 10, "Delivered": 6, "Coalesced": 2, "Dropped": 2}] * 60,
+                "AcceptedCommands": 1, "AcknowledgedCommands": 1, "CommandReceipts": 1, "ResourceRows": 2}
+
+    def test_short_load_cannot_claim_long_duration_or_native_architecture(self):
+        report = self.load_evidence()
+        VERIFIER.verify_short_load(report, self.root, "x64", 5)
+        for changed, pattern in (({"ActualSeconds": 4}, "duration"), ({"stoppedEarly": True}, "duration"),
+                                 ({"EightHourResourceQualification": "PASS"}, "long qualification"),
+                                 ({"ProcessArchitecture": "ARM64"}, "native load architecture")):
+            with self.subTest(changed=changed), self.assertRaisesRegex(ValueError, pattern):
+                VERIFIER.verify_short_load(dict(report, **changed), self.root, "x64", 5)
+
+    def test_short_load_cannot_hide_resources_or_subscription_losses(self):
+        report = self.load_evidence()
+        report["FinalIo"]["Active"] = 1
+        with self.assertRaisesRegex(ValueError, "resources"):
+            VERIFIER.verify_short_load(report, self.root, "x64", 5)
+        report["FinalIo"]["Active"] = 0
+        report["SubscriptionStatistics"][0]["Dropped"] = 0
+        with self.assertRaisesRegex(ValueError, "subscription accounting"):
+            VERIFIER.verify_short_load(report, self.root, "x64", 5)
+
+    def test_short_load_requires_actual_receipts_not_only_summary(self):
+        report = self.load_evidence()
+        (self.root / "command-receipts.jsonl").write_text("", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "receipt file"):
+            VERIFIER.verify_short_load(report, self.root, "x64", 5)
+
+    def test_short_load_rejects_duplicate_operation_receipts(self):
+        report = self.load_evidence()
+        path = self.root / "command-receipts.jsonl"
+        path.write_text(path.read_text(encoding="utf-8") * 2, encoding="utf-8")
+        for field in ("AcceptedCommands", "AcknowledgedCommands", "CommandReceipts"):
+            report[field] = 2
+        with self.assertRaisesRegex(ValueError, "receipt file"):
+            VERIFIER.verify_short_load(report, self.root, "x64", 5)
+
+    def test_short_load_requires_resource_rows_not_only_summary(self):
+        report = self.load_evidence()
+        (self.root / "resources.jsonl").write_text("", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Resource observation file"):
+            VERIFIER.verify_short_load(report, self.root, "x64", 5)
+
 
 if __name__ == "__main__":
     unittest.main()

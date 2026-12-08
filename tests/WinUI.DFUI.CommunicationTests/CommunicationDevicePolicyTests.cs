@@ -335,12 +335,17 @@ public sealed class CommunicationDevicePolicyTests
     public async Task OptionalAbortFailureStillFailsWholeHostAfterOriginalOpenActuallyReturns()
     {
         var optional = new Attempt(lifetime: new() { HoldOpen = true, Faults = ControlledSessionFaults.Abort });
-        await using var h = new Harness([[optional], [new()]], reconnect: false, extra: o =>
+        // AbortFailed may be observed before or after preliminary classification. Keep the
+        // sibling's real Stop held so that both legal schedules retain its lease here.
+        var required = new Attempt(lifetime: new() { HoldStop = true });
+        await using var h = new Harness([[optional], [required]], reconnect: false, extra: o =>
         { OptionalFirst(o); o.SessionOptions = new(TimeSpan.FromSeconds(1), TimeSpan.Zero); }); await h.Start();
         await optional.Lifetime.OpenGate.Reached.WaitAsync(Deadline); await h.Clock.WaitForTimerScheduledAsync(TimeSpan.FromSeconds(1)).WaitAsync(Deadline);
         h.Clock.Advance(TimeSpan.FromSeconds(1)); await optional.Lifetime.AbortGate.Reached.WaitAsync(Deadline);
         Assert.IsFalse(h.Runtime.ResourcesReleased.IsCompleted); Assert.AreEqual(2, h.Leases.Count);
-        optional.Lifetime.OpenGate.Release(); await h.Failed();
+        Assert.IsTrue(h.Device().HasScope); Assert.IsTrue(h.Device().HasLease);
+        optional.Lifetime.OpenGate.Release(); await required.Lifetime.StopGate.Reached.WaitAsync(Deadline);
+        required.Lifetime.StopGate.Release(); await h.Failed();
         Assert.IsTrue(h.Device().LastFaults.Any(f => f.Failure == CommunicationSessionFailure.AbortFailed));
         Assert.AreEqual(1, h.Attempts[1][0].Lifetime.StopCalls); Assert.IsTrue(h.Runtime.ResourcesReleased.IsCompletedSuccessfully);
     }
