@@ -37,7 +37,7 @@ dotnet artifacts/communication-load-example/publish/CommunicationPackageConsumer
 
 持续增长另用半小时中位数序列检查：出现连续 6 档严格递增（约 3 小时）即不自动通过；采样最大间隔 >61 秒也不自动通过。此为可复核的自动初筛，需结合原始趋势复核，不以均值掩盖增长。`Result=PASS` 仅表明负载完整运行和真实收尾；长稳必须另看 `EightHourResourceQualification`，失败项保留 `FAIL_OR_REQUIRES_REVIEW`。
 
-反复创建/销毁、故意不响应设备、Win11 30 分钟 UI 心跳和厂商 ≥26 小时合法授权长稳为独立用例，不能用这个纯内存八小时过程替代。
+[双Host重复创建/销毁](LIFECYCLE_CYCLES.md)已有独立真实包入口，包含UntilAbort软件故障和逐轮释放。它与Win11 30分钟UI心跳、协议/现场不响应设备及厂商 ≥26小时合法授权长稳均单列，不能用这个纯内存八小时过程替代。
 
 ## 本批实际验证
 

@@ -270,6 +270,69 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "PDB does not contain"):
             VERIFIER.verify_sdk_package(**dict(args, symbols=b"BSJBwithout-the-checked-map"))
 
+    def lifecycle_evidence(self):
+        resource = dict(WorkingSet=100, PrivateBytes=100, ManagedBytes=100, Threads=2, Handles=3)
+        rows = []
+        for cycle in (1, 2):
+            hosts = {}
+            for key in ("A", "B"):
+                held = cycle == 2 and key == "A"; ack = 20 if key == "A" else 21; unknown = int(held)
+                hosts[key] = dict(Released=True, Failure=None, CreatedSessions=20, DisposedSessions=20, ActiveOperations=0,
+                    Accepted=ack + unknown, Acknowledged=ack, Indeterminate=unknown, Writes=ack + unknown, AppliedWrites=ack,
+                    StopMilliseconds=100 if held else 1, DisposeMilliseconds=1, HeldOwnershipVerified=held,
+                    Aborts=unknown, StopWaitOutcome="Canceled" if held else "NotRequested",
+                    Counts={f: 0 for f in ("IoActive", "IoWaiting", "Commands", "CommandBytes", "Leases", "Streams", "Points", "PointIdentityBytes", "Subscriptions", "ReservedBytes", "ActiveSessions")})
+            rows.append(dict(Cycle=cycle, UntilAbort=cycle == 2, Isolated=True, QuietAfterDispose=True, Failure=None,
+                             ReadyResource=resource, BusyResource=resource, Process=resource, **hosts))
+        report = dict(Result="PASS", Mode="software_simulation_only_no_vendor_or_field", RequestedCycles=2, CompletedCycles=2, RecordedCycles=2,
+            stoppedEarly=False, Failure=None, ProcessArchitecture="X64", HostsPerCycle=2, DevicesPerHost=20, PointsPerDevice=100,
+            StopGraceMilliseconds=100, QuietObservationMillisecondsPerCycle=250, ResourcesReleased=True, CommandsBalanced=True, ReleaseStateUnknown=False,
+            ProcessMemoryQualification="OBSERVATION_ONLY_NOT_EIGHT_HOUR_QUALIFICATION", CreatedSessions=80, DisposedSessions=80,
+            AcceptedCommands=83, AcknowledgedCommands=82, IndeterminateCommands=1, HeldWriteCycles=1,
+            InitialResource=resource, FinalResource=resource, ObservedPeakWorkingSet=100, ObservedPeakThreads=2, ObservedPeakHandles=3)
+        self.write_cycles(rows)
+        return report, rows
+
+    def write_cycles(self, rows):
+        (self.root / "cycles.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+
+    def test_lifecycle_cannot_claim_incomplete_or_long_qualification(self):
+        report, _ = self.lifecycle_evidence(); VERIFIER.verify_lifecycle(report, self.root, "x64", 2)
+        for change, message in (({"CompletedCycles": 1}, "incomplete"), ({"stoppedEarly": True}, "incomplete"),
+                                ({"ProcessMemoryQualification": "EIGHT_HOUR_PASS"}, "qualification")):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, message):
+                VERIFIER.verify_lifecycle(dict(report, **change), self.root, "x64", 2)
+
+    def test_lifecycle_requires_all_actual_cycles_in_order(self):
+        report, rows = self.lifecycle_evidence(); self.write_cycles([rows[0], rows[0]])
+        with self.assertRaisesRegex(ValueError, "missing, duplicated or out of order"):
+            VERIFIER.verify_lifecycle(report, self.root, "x64", 2)
+
+    def test_lifecycle_false_released_flag_cannot_hide_numeric_resources(self):
+        report, rows = self.lifecycle_evidence(); rows[0]["A"]["Counts"]["Leases"] = 1; self.write_cycles(rows)
+        with self.assertRaisesRegex(ValueError, "resource counts are not zero"):
+            VERIFIER.verify_lifecycle(report, self.root, "x64", 2)
+
+    def test_lifecycle_empty_session_set_is_not_successful_disposal(self):
+        report, rows = self.lifecycle_evidence(); rows[0]["A"]["CreatedSessions"] = rows[0]["A"]["DisposedSessions"] = 0; self.write_cycles(rows)
+        with self.assertRaisesRegex(ValueError, "exact created sessions"):
+            VERIFIER.verify_lifecycle(report, self.root, "x64", 2)
+
+    def test_lifecycle_sent_held_write_must_remain_indeterminate(self):
+        report, rows = self.lifecycle_evidence(); rows[1]["A"]["Acknowledged"] += 1; rows[1]["A"]["Indeterminate"] = 0; self.write_cycles(rows)
+        with self.assertRaisesRegex(ValueError, "command outcomes"):
+            VERIFIER.verify_lifecycle(report, self.root, "x64", 2)
+
+    def test_lifecycle_peak_requires_matching_observed_samples(self):
+        report, _ = self.lifecycle_evidence(); report["ObservedPeakWorkingSet"] = 1
+        with self.assertRaisesRegex(ValueError, "peak differs"):
+            VERIFIER.verify_lifecycle(report, self.root, "x64", 2)
+
+    def test_lifecycle_requires_actual_native_architecture(self):
+        report, _ = self.lifecycle_evidence()
+        with self.assertRaisesRegex(ValueError, "native architecture"):
+            VERIFIER.verify_lifecycle(report, self.root, "ARM64", 2)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -60,7 +60,7 @@ jobs:
             artifacts/communication-api-x64/report.json
             artifacts/communication-api-x64/*.log
       - name: Consume actual SDK communication previews on x64
-        run: python tools/Verify-CommunicationPackages.py --platform x64 --sdk-preview --load-seconds 5 --output artifacts/communication-package-x64
+        run: python tools/Verify-CommunicationPackages.py --platform x64 --sdk-preview --load-seconds 5 --lifecycle-cycles 20 --output artifacts/communication-package-x64
       - name: Save x64 communication package consumer evidence
         if: always()
         uses: actions/upload-artifact@v7
@@ -77,6 +77,8 @@ jobs:
             artifacts/communication-package-x64/publish/WinUI.DFUI.Communication*.dll
             artifacts/communication-package-x64/load/*.json
             artifacts/communication-package-x64/load/*.jsonl
+            artifacts/communication-package-x64/lifecycle/*.json
+            artifacts/communication-package-x64/lifecycle/*.jsonl
             artifacts/communication-package-x64/feed/*.nupkg
             artifacts/communication-package-x64/feed/*.snupkg
             artifacts/communication-package-x64/build/obj/**/*.sourcelink.json
@@ -229,7 +231,7 @@ jobs:
       - name: Run communication contracts on native ARM64
         run: dotnet run --project tests/WinUI.DFUI.CommunicationTests -c Release -p:Platform=ARM64 --no-build -- --progress off --minimum-expected-tests $env:DFUI_MINIMUM_COMMUNICATION_TESTS
       - name: Consume actual SDK communication previews on native ARM64
-        run: python tools/Verify-CommunicationPackages.py --platform ARM64 --sdk-preview --load-seconds 5 --output artifacts/communication-package-arm64
+        run: python tools/Verify-CommunicationPackages.py --platform ARM64 --sdk-preview --load-seconds 5 --lifecycle-cycles 20 --output artifacts/communication-package-arm64
       - name: Save native ARM64 communication package consumer evidence
         if: always()
         uses: actions/upload-artifact@v7
@@ -246,6 +248,8 @@ jobs:
             artifacts/communication-package-arm64/publish/WinUI.DFUI.Communication*.dll
             artifacts/communication-package-arm64/load/*.json
             artifacts/communication-package-arm64/load/*.jsonl
+            artifacts/communication-package-arm64/lifecycle/*.json
+            artifacts/communication-package-arm64/lifecycle/*.jsonl
             artifacts/communication-package-arm64/feed/*.nupkg
             artifacts/communication-package-arm64/feed/*.snupkg
             artifacts/communication-package-arm64/build/obj/**/*.sourcelink.json

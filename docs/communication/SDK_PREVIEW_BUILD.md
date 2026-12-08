@@ -17,6 +17,8 @@ python3 tools/Verify-CommunicationApi.py --platform x64 --output artifacts/commu
 
 ARM64 必须在原生 ARM64 环境运行包消费者。构建参数本身不是架构运行证据；最终由实际 Console 的 ProcessArchitecture 和程序集加载结果确认。入口只写本地/CI 验证产物，没有 NuGet push、release 或安装/替换虚拟机程序的动作。
 
+可选 `--lifecycle-cycles 2..100` 从同次真实包执行[双Host重复创建/启停/销毁](LIFECYCLE_CYCLES.md)，CI各20轮；报告为逐轮实际资源与命令账目，不把循环短测算作长稳。
+
 ## 实际打包与消费证据
 
 1. 新 `--artifacts-path` 严格构建测试和四库，显式独立版本与同一来源提交；公共 API 分析仍启用。预览开启时避免与根打包目标重复添加分析器，PrivateAssets=all 不变。

@@ -231,6 +231,54 @@ def verify_short_load(report: dict, output: Path, architecture: str, seconds: in
             "Resource observation file does not match the summary topology/count.")
 
 
+def verify_lifecycle(report: dict, output: Path, architecture: str, cycles: int) -> None:
+    require(2 <= cycles <= 500 and report.get("RequestedCycles") == cycles and report.get("CompletedCycles") == cycles and
+            report.get("RecordedCycles") == cycles and report.get("stoppedEarly") is False and report.get("Failure") is None,
+            "Lifecycle run is incomplete or failed.")
+    require(report.get("Result") == "PASS" and report.get("Mode") == "software_simulation_only_no_vendor_or_field" and
+            report.get("ProcessArchitecture", "").lower() == architecture.lower(), "Wrong lifecycle result/scope/native architecture.")
+    require(report.get("HostsPerCycle") == 2 and report.get("DevicesPerHost") == 20 and report.get("PointsPerDevice") == 100 and
+            report.get("StopGraceMilliseconds") == 100 and report.get("QuietObservationMillisecondsPerCycle", 0) >= 250,
+            "Lifecycle topology or quiet observation differs.")
+    require(report.get("ResourcesReleased") is True and report.get("CommandsBalanced") is True and report.get("ReleaseStateUnknown") is False and
+            report.get("ProcessMemoryQualification") == "OBSERVATION_ONLY_NOT_EIGHT_HOUR_QUALIFICATION", "Lifecycle release or observation qualification is invalid.")
+    with (output / "cycles.jsonl").open(encoding="utf-8-sig") as stream:
+        rows = [json.loads(line) for line in stream if line.strip()]
+    require(len(rows) == cycles and [r.get("Cycle") for r in rows] == list(range(1, cycles + 1)), "Lifecycle evidence rows are missing, duplicated or out of order.")
+    totals = dict(CreatedSessions=0, DisposedSessions=0, AcceptedCommands=0, AcknowledgedCommands=0, IndeterminateCommands=0)
+    resources = [report.get("InitialResource"), report.get("FinalResource")]
+    for row in rows:
+        held = row["Cycle"] % 2 == 0
+        require(row.get("Failure") is None and row.get("UntilAbort") is held and row.get("Isolated") is True and row.get("QuietAfterDispose") is True,
+                "Lifecycle isolation or held/quiet evidence is invalid.")
+        resources.extend(row.get(field) for field in ("ReadyResource", "BusyResource", "Process"))
+        for key in ("A", "B"):
+            host = row.get(key, {}); expected_held = held and key == "A"
+            require(host.get("Released") is True and host.get("Failure") is None and host.get("CreatedSessions") == 20 and host.get("DisposedSessions") == 20 and
+                    host.get("ActiveOperations") == 0, "Lifecycle host did not release the exact created sessions.")
+            counts = host.get("Counts", {})
+            require(set(counts) == {"IoActive", "IoWaiting", "Commands", "CommandBytes", "Leases", "Streams", "Points", "PointIdentityBytes", "Subscriptions", "ReservedBytes", "ActiveSessions"} and
+                    all(type(v) is int and v == 0 for v in counts.values()), "Lifecycle host resource counts are not zero.")
+            require(0 <= host.get("StopMilliseconds", -1) <= 10_000 and 0 <= host.get("DisposeMilliseconds", -1) <= 15_000,
+                    "Lifecycle actual stop/dispose budget exceeded.")
+            ack = 20 if key == "A" else 21; unknown = 1 if expected_held else 0
+            require(host.get("Accepted") == ack + unknown and host.get("Acknowledged") == ack and host.get("Indeterminate") == unknown and
+                    host.get("Writes") == ack + unknown and host.get("AppliedWrites") == ack and host.get("HeldOwnershipVerified") is expected_held,
+                    "Lifecycle command outcomes or held ownership differ.")
+            require((host.get("Aborts", 0) >= 1 and host.get("StopWaitOutcome") in ("Canceled", "AlreadyCompletedAndReleased")) if expected_held
+                    else host.get("StopWaitOutcome") == "NotRequested", "Lifecycle cancellation/abort evidence is invalid.")
+            for target, source in (("CreatedSessions", "CreatedSessions"), ("DisposedSessions", "DisposedSessions"),
+                                   ("AcceptedCommands", "Accepted"), ("AcknowledgedCommands", "Acknowledged"), ("IndeterminateCommands", "Indeterminate")):
+                totals[target] += host[source]
+    require(all(report.get(field) == value for field, value in totals.items()) and report.get("HeldWriteCycles") == cycles // 2,
+            "Lifecycle summary does not match actual row totals.")
+    require(all(isinstance(r, dict) and all(type(r.get(f)) is int and r[f] > 0 for f in ("WorkingSet", "PrivateBytes", "ManagedBytes", "Threads", "Handles"))
+                for r in resources), "Lifecycle resource samples are absent or invalid.")
+    require(all(report.get(target) == max(r[source] for r in resources) for target, source in
+                (("ObservedPeakWorkingSet", "WorkingSet"), ("ObservedPeakThreads", "Threads"), ("ObservedPeakHandles", "Handles"))),
+            "Lifecycle resource peak differs from observed samples.")
+
+
 def isolated_directory(path: Path) -> None:
     path.mkdir(parents=True, exist_ok=False)
     for name in ("Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props"):
@@ -249,8 +297,9 @@ def run(args: list[str], log: Path, *, cwd: Path = ROOT, env: dict | None = None
     require(result.returncode == 0, "Command failed; inspect " + str(log))
 
 
-def execute(output: Path, architecture: str, load_seconds: int = 0, sdk_preview: bool = False) -> dict:
+def execute(output: Path, architecture: str, load_seconds: int = 0, sdk_preview: bool = False, lifecycle_cycles: int = 0) -> dict:
     require(load_seconds == 0 or 2 <= load_seconds <= 120, "Inline load verification must be 2..120 seconds.")
+    require(lifecycle_cycles == 0 or 2 <= lifecycle_cycles <= 100, "Inline lifecycle verification must be 2..100 cycles.")
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, encoding="utf-8").strip()
     dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT))
     require(not sdk_preview or not dirty, "SDK previews require a clean committed worktree for SourceLink provenance.")
@@ -334,6 +383,7 @@ def execute(output: Path, architecture: str, load_seconds: int = 0, sdk_preview:
     project_path = consumer / "CommunicationPackageConsumer.csproj"; write_xml(project_path, project)
     shutil.copyfile(ROOT / "tools/communication-package-consumer/Program.cs", consumer / "Program.cs")
     shutil.copyfile(ROOT / "tools/communication-package-consumer/CommunicationLoadProbe.cs", consumer / "CommunicationLoadProbe.cs")
+    shutil.copyfile(ROOT / "tools/communication-package-consumer/CommunicationLifecycleProbe.cs", consumer / "CommunicationLifecycleProbe.cs")
     runtime = ("win" if sys.platform == "win32" else "osx" if sys.platform == "darwin" else "linux") + "-" + architecture.lower()
     env = dict(os.environ, NUGET_PACKAGES=str(cache)); publish = output / "publish"
     run(["dotnet", "restore", str(project_path), "--configfile", str(config_path), "--packages", str(cache), "--force-evaluate", "-warnaserror"], logs / "consumer-restore.log", cwd=consumer, env=env)
@@ -349,6 +399,13 @@ def execute(output: Path, architecture: str, load_seconds: int = 0, sdk_preview:
             logs / "consumer-load.log", cwd=publish, env=env)
         load_report = load_json(load_output / "report.json")
         verify_short_load(load_report, load_output, architecture, load_seconds)
+    lifecycle_report = None
+    if lifecycle_cycles:
+        cycle_output = output / "lifecycle"
+        run(["dotnet", str(publish / "CommunicationPackageConsumer.dll"), "cycles", architecture, str(lifecycle_cycles), str(cycle_output)],
+            logs / "consumer-lifecycle.log", cwd=publish, env=env)
+        lifecycle_report = load_json(cycle_output / "report.json")
+        verify_lifecycle(lifecycle_report, cycle_output, architecture, lifecycle_cycles)
     sdk = subprocess.check_output(["dotnet", "--version"], cwd=ROOT, text=True, encoding="utf-8").strip()
     report = {"result": "PASS", "scope": "local_sdk_preview_packages_not_release_or_field_acceptance" if sdk_preview else "local_validation_packages_not_release_or_field_acceptance", "sourceCommit": commit,
               "sourceCommitBaseline": commit, "sdkVersion": sdk,
@@ -359,6 +416,7 @@ def execute(output: Path, architecture: str, load_seconds: int = 0, sdk_preview:
               "freshSdkContractRunnerExecuted": sdk_preview,
               "dependencyPolicy": "SDK minimum bounds; consumer pins all four packages exactly" if sdk_preview else "exact validation-wrapper bounds",
               "shortLoad": load_report,
+              "lifecycle": lifecycle_report,
               "defaultProductionPackagingUnchanged": True, "stableApiPromoted": False,
               "explicitSdkPreviewPack": sdk_preview, "packages": packages, "consumer": actual}
     (output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
@@ -371,11 +429,12 @@ def main() -> None:
     parser.add_argument("--output", type=Path)
     parser.add_argument("--load-seconds", type=int, default=0)
     parser.add_argument("--sdk-preview", action="store_true", help="Pack the four actual SDK projects with an explicit isolated preview identity; never push.")
+    parser.add_argument("--lifecycle-cycles", type=int, default=0, help="Run 2..100 real-time double-Host create/start/stop/dispose cycles from the actual packages.")
     args = parser.parse_args()
     suffix = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8]
     output = (args.output or ROOT / "artifacts" / ("communication-package-" + args.platform.lower() + "-" + suffix)).resolve()
     try:
-        result = execute(output, args.platform, args.load_seconds, args.sdk_preview)
+        result = execute(output, args.platform, args.load_seconds, args.sdk_preview, args.lifecycle_cycles)
     except (ValueError, OSError, subprocess.SubprocessError, KeyError, zipfile.BadZipFile) as error:
         print("FAIL_COMMUNICATION_PACKAGE_CONSUMER " + str(error), file=sys.stderr)
         raise SystemExit(1) from error

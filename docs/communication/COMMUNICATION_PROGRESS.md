@@ -250,3 +250,15 @@ Consumer只有PackageReference，使用自己的构建/版本配置和清空隐�
 ca0eca2 CI48036476492的Windows x64作业已success，原生ARM64仍在运行，属于上一批API清单代码而非新SDK模式。本批新CI与干净提交复验待核对。原48799bf八小时软件观测仍继续，未替换发布物、不冒充新批次/现场长稳。P1正式合同冻结/生产包门禁、P0 SDK/分发与P2～P5仍待完成。
 
 上一批ca0eca2的[严格CI48036476492](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48036476492)两个作业现均success，x64/原生ARM64均已完成；本结果覆盖API清单/原metadata-only消费者，不覆盖本批新增实际SDK打包开关。
+
+## 真实包双 Host 重复启停、在途停止与资源回收
+
+新增Console `cycles` 模式及可选 `--lifecycle-cycles`，沿用实际Runtime/Simulator，不新增产品调度层或UI服务。每轮两个独立Host/Catalog，同20设备×100点；Ready后各自写入和采集，关闭A后B仍完成新写和读回。偶数轮A在Sent后UntilAbort，保留原IO/scope/lease/claim，取消停止等待后仍等真实Host.Stop/根Dispose，最终写保持Indeterminate。本探针StopGrace100ms，不改产品默认2秒。详见[循环资源验收](LIFECYCLE_CYCLES.md)。
+
+准确计数每Host20创建/20销毁；逐轮保存实际IO/等待、命令/字节、租约、流/点/身份字节、订阅/预留字节、活动会话和命令账目，全部核对。250ms静默观察与首/活动/销毁后的进程资源用于补证；内存只观察，不判八小时通过。异常/未记录轮次不算清理已知，提前停止输出FAIL/退出1，不补轮数；无界采样/后台队列未引入。
+
+离线工具候选使用已验证3770cde包：100轮/200Host，4000会话实际销毁、4150接受=4100ACK+50不确定，51.7秒，逐行校验通过；这不是本批fresh包证明。提前停止请求100轮、实际2轮时正常清理，FAIL/退出1、资源归零且校验器拒绝完成声明。首轮4个CS1061因工具误用既有快照属性名，按真实ActiveOperation/AbortRequests修正，不改产品API或压警告。失败日志保留。
+
+35项隔离/包证据测试通过，新增拒绝缺行/重序、空会话假清理、数字资源不零、在途写抹成ACK、错误架构、虚假峰值/长稳资格。本批无产品库代码/API变更，默认不开连接/打包，P0权限/SDK门禁保留。最终干净提交实际SDK再打包、同批408合同与循环复验和新双架构CI需独立核对。
+
+前批3770cde的[严格CI48040148671](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48040148671)已双架构全绿：x64/原生ARM64各408通讯测试0失败/跳过，x64旧Hosting556通过，日志保存。此证据覆盖实际SDK预览4包/4符号/消费，不覆盖本批新增循环。旧48799bf八小时观测仍运行、未替换发布物；P1正式合同/版本与包兼容、P0 SDK/分发、P2～P5继续待完成。
