@@ -1,0 +1,183 @@
+#nullable enable
+override WinUI.DFUI.Communication.Abstractions.CommunicationPointWriteProgress.Equals(object? obj) -> bool
+override WinUI.DFUI.Communication.Abstractions.CommunicationPointWriteProgress.GetHashCode() -> int
+override WinUI.DFUI.Communication.Abstractions.CommunicationPointWriteProgress.ToString() -> string!
+override WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity.Equals(object? obj) -> bool
+override WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity.GetHashCode() -> int
+override WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity.ToString() -> string!
+override WinUI.DFUI.Communication.Abstractions.CommunicationSessionId.Equals(object? obj) -> bool
+override WinUI.DFUI.Communication.Abstractions.CommunicationSessionId.GetHashCode() -> int
+override WinUI.DFUI.Communication.Abstractions.CommunicationSessionId.ToString() -> string!
+static WinUI.DFUI.Communication.Abstractions.CommunicationDeviceDefinition.ForResources(string! deviceId, string! displayName, string! capabilityId, System.Collections.Generic.IEnumerable<WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity!>! resources, System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, string!>>? parameters = null) -> WinUI.DFUI.Communication.Abstractions.CommunicationDeviceDefinition!
+static WinUI.DFUI.Communication.Abstractions.CommunicationPointWriteProgress.operator !=(WinUI.DFUI.Communication.Abstractions.CommunicationPointWriteProgress? left, WinUI.DFUI.Communication.Abstractions.CommunicationPointWriteProgress? right) -> bool
+static WinUI.DFUI.Communication.Abstractions.CommunicationPointWriteProgress.operator ==(WinUI.DFUI.Communication.Abstractions.CommunicationPointWriteProgress? left, WinUI.DFUI.Communication.Abstractions.CommunicationPointWriteProgress? right) -> bool
+static WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity.Named(string! family, string! canonicalName) -> WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity!
+static WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity.operator !=(WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity? left, WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity? right) -> bool
+static WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity.operator ==(WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity? left, WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity? right) -> bool
+static WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity.SerialPort(string! name) -> WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity!
+static WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity.TcpClient(string! host, int port) -> WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity!
+static WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity.TcpListener(string! host, int port) -> WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity!
+static WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity.UdpClient(string! host, int port) -> WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity!
+static WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity.UdpListener(string! host, int port) -> WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity!
+static WinUI.DFUI.Communication.Abstractions.CommunicationSessionId.operator !=(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId? left, WinUI.DFUI.Communication.Abstractions.CommunicationSessionId? right) -> bool
+static WinUI.DFUI.Communication.Abstractions.CommunicationSessionId.operator ==(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId? left, WinUI.DFUI.Communication.Abstractions.CommunicationSessionId? right) -> bool
+static WinUI.DFUI.Communication.Abstractions.CommunicationValue.FromBoolean(bool value) -> WinUI.DFUI.Communication.Abstractions.CommunicationValue!
+static WinUI.DFUI.Communication.Abstractions.CommunicationValue.FromBytes(System.ReadOnlySpan<byte> value) -> WinUI.DFUI.Communication.Abstractions.CommunicationValue!
+static WinUI.DFUI.Communication.Abstractions.CommunicationValue.FromDecimal(decimal value) -> WinUI.DFUI.Communication.Abstractions.CommunicationValue!
+static WinUI.DFUI.Communication.Abstractions.CommunicationValue.FromFloat64(double value) -> WinUI.DFUI.Communication.Abstractions.CommunicationValue!
+static WinUI.DFUI.Communication.Abstractions.CommunicationValue.FromInt64(long value) -> WinUI.DFUI.Communication.Abstractions.CommunicationValue!
+static WinUI.DFUI.Communication.Abstractions.CommunicationValue.FromText(string! value) -> WinUI.DFUI.Communication.Abstractions.CommunicationValue!
+static WinUI.DFUI.Communication.Abstractions.CommunicationValue.FromUInt64(ulong value) -> WinUI.DFUI.Communication.Abstractions.CommunicationValue!
+WinUI.DFUI.Communication.Abstractions.CommunicationDeviceDefinition
+WinUI.DFUI.Communication.Abstractions.CommunicationDeviceDefinition.CapabilityId.get -> string!
+WinUI.DFUI.Communication.Abstractions.CommunicationDeviceDefinition.CommunicationDeviceDefinition(string! deviceId, string! displayName, string! capabilityId) -> void
+WinUI.DFUI.Communication.Abstractions.CommunicationDeviceDefinition.CommunicationDeviceDefinition(string! deviceId, string! displayName, string! capabilityId, System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, string!>>? parameters) -> void
+WinUI.DFUI.Communication.Abstractions.CommunicationDeviceDefinition.CommunicationDeviceDefinition(string! deviceId, string! displayName, string! capabilityId, System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, string!>>? parameters, WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity? resource) -> void
+WinUI.DFUI.Communication.Abstractions.CommunicationDeviceDefinition.DeviceId.get -> string!
+WinUI.DFUI.Communication.Abstractions.CommunicationDeviceDefinition.DisplayName.get -> string!
+WinUI.DFUI.Communication.Abstractions.CommunicationDeviceDefinition.Parameters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+WinUI.DFUI.Communication.Abstractions.CommunicationDeviceDefinition.Resource.get -> WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity?
+WinUI.DFUI.Communication.Abstractions.CommunicationDeviceDefinition.Resources.get -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity!>!
+WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind
+WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind.AuthenticationDenied = 3 -> WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind
+WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind.AuthorizationDenied = 4 -> WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind
+WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind.InvalidConfiguration = 6 -> WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind
+WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind.LicenseDenied = 5 -> WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind
+WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind.ProtocolViolation = 8 -> WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind
+WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind.ResourceFailure = 9 -> WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind
+WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind.Timeout = 2 -> WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind
+WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind.TransientTransport = 1 -> WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind
+WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind.Unknown = 0 -> WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind
+WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind.UnsupportedOperation = 7 -> WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind
+WinUI.DFUI.Communication.Abstractions.CommunicationPointWriteProgress
+WinUI.DFUI.Communication.Abstractions.CommunicationPointWriteProgress.<Clone>$() -> WinUI.DFUI.Communication.Abstractions.CommunicationPointWriteProgress!
+WinUI.DFUI.Communication.Abstractions.CommunicationPointWriteProgress.CommunicationPointWriteProgress(WinUI.DFUI.Communication.Abstractions.CommunicationWriteStage Stage, WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure Failure) -> void
+WinUI.DFUI.Communication.Abstractions.CommunicationPointWriteProgress.Deconstruct(out WinUI.DFUI.Communication.Abstractions.CommunicationWriteStage Stage, out WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure Failure) -> void
+WinUI.DFUI.Communication.Abstractions.CommunicationPointWriteProgress.Equals(WinUI.DFUI.Communication.Abstractions.CommunicationPointWriteProgress? other) -> bool
+WinUI.DFUI.Communication.Abstractions.CommunicationPointWriteProgress.Failure.get -> WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure
+WinUI.DFUI.Communication.Abstractions.CommunicationPointWriteProgress.Failure.init -> void
+WinUI.DFUI.Communication.Abstractions.CommunicationPointWriteProgress.Stage.get -> WinUI.DFUI.Communication.Abstractions.CommunicationWriteStage
+WinUI.DFUI.Communication.Abstractions.CommunicationPointWriteProgress.Stage.init -> void
+WinUI.DFUI.Communication.Abstractions.CommunicationQuality
+WinUI.DFUI.Communication.Abstractions.CommunicationQuality.Bad = 2 -> WinUI.DFUI.Communication.Abstractions.CommunicationQuality
+WinUI.DFUI.Communication.Abstractions.CommunicationQuality.Good = 0 -> WinUI.DFUI.Communication.Abstractions.CommunicationQuality
+WinUI.DFUI.Communication.Abstractions.CommunicationQuality.Stale = 3 -> WinUI.DFUI.Communication.Abstractions.CommunicationQuality
+WinUI.DFUI.Communication.Abstractions.CommunicationQuality.Uncertain = 1 -> WinUI.DFUI.Communication.Abstractions.CommunicationQuality
+WinUI.DFUI.Communication.Abstractions.CommunicationReadPlan
+WinUI.DFUI.Communication.Abstractions.CommunicationReadPlan.CommunicationReadPlan(System.Collections.Generic.IEnumerable<WinUI.DFUI.Communication.Abstractions.CommunicationReadPoint!>! points, WinUI.DFUI.Communication.Abstractions.CommunicationSampleBatchLimits? limits = null) -> void
+WinUI.DFUI.Communication.Abstractions.CommunicationReadPlan.ConfigurationSizeBytes.get -> long
+WinUI.DFUI.Communication.Abstractions.CommunicationReadPlan.Limits.get -> WinUI.DFUI.Communication.Abstractions.CommunicationSampleBatchLimits!
+WinUI.DFUI.Communication.Abstractions.CommunicationReadPlan.Points.get -> System.Collections.Generic.IReadOnlyDictionary<string!, WinUI.DFUI.Communication.Abstractions.CommunicationReadPoint!>!
+WinUI.DFUI.Communication.Abstractions.CommunicationReadPoint
+WinUI.DFUI.Communication.Abstractions.CommunicationReadPoint.Address.get -> string!
+WinUI.DFUI.Communication.Abstractions.CommunicationReadPoint.CommunicationReadPoint(string! pointId, string! address, WinUI.DFUI.Communication.Abstractions.CommunicationValueKind kind, int maximumValueBytes = 1024) -> void
+WinUI.DFUI.Communication.Abstractions.CommunicationReadPoint.ConfigurationSizeBytes.get -> long
+WinUI.DFUI.Communication.Abstractions.CommunicationReadPoint.Kind.get -> WinUI.DFUI.Communication.Abstractions.CommunicationValueKind
+WinUI.DFUI.Communication.Abstractions.CommunicationReadPoint.MaximumValueBytes.get -> int
+WinUI.DFUI.Communication.Abstractions.CommunicationReadPoint.PointId.get -> string!
+WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity
+WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity.<Clone>$() -> WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity!
+WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity.Address.get -> string!
+WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity.Equals(WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity? other) -> bool
+WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity.Kind.get -> string!
+WinUI.DFUI.Communication.Abstractions.CommunicationSample
+WinUI.DFUI.Communication.Abstractions.CommunicationSample.CommunicationSample(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! session, string! pointId, long sequence, WinUI.DFUI.Communication.Abstractions.CommunicationQuality quality, WinUI.DFUI.Communication.Abstractions.CommunicationValue? value, System.DateTimeOffset receivedAt, System.DateTimeOffset? sourceTimestamp = null) -> void
+WinUI.DFUI.Communication.Abstractions.CommunicationSample.IsFreshAt(System.DateTimeOffset now, System.TimeSpan maximumAge) -> bool
+WinUI.DFUI.Communication.Abstractions.CommunicationSample.PayloadSizeBytes.get -> long
+WinUI.DFUI.Communication.Abstractions.CommunicationSample.PointId.get -> string!
+WinUI.DFUI.Communication.Abstractions.CommunicationSample.Quality.get -> WinUI.DFUI.Communication.Abstractions.CommunicationQuality
+WinUI.DFUI.Communication.Abstractions.CommunicationSample.ReceivedAt.get -> System.DateTimeOffset
+WinUI.DFUI.Communication.Abstractions.CommunicationSample.Sequence.get -> long
+WinUI.DFUI.Communication.Abstractions.CommunicationSample.Session.get -> WinUI.DFUI.Communication.Abstractions.CommunicationSessionId!
+WinUI.DFUI.Communication.Abstractions.CommunicationSample.SourceTimestamp.get -> System.DateTimeOffset?
+WinUI.DFUI.Communication.Abstractions.CommunicationSample.Value.get -> WinUI.DFUI.Communication.Abstractions.CommunicationValue?
+WinUI.DFUI.Communication.Abstractions.CommunicationSampleBatch
+WinUI.DFUI.Communication.Abstractions.CommunicationSampleBatch.CommunicationSampleBatch(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! session, System.Collections.Generic.IEnumerable<WinUI.DFUI.Communication.Abstractions.CommunicationSample!>! samples, WinUI.DFUI.Communication.Abstractions.CommunicationSampleBatchLimits? limits = null) -> void
+WinUI.DFUI.Communication.Abstractions.CommunicationSampleBatch.PayloadSizeBytes.get -> long
+WinUI.DFUI.Communication.Abstractions.CommunicationSampleBatch.Samples.get -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Communication.Abstractions.CommunicationSample!>!
+WinUI.DFUI.Communication.Abstractions.CommunicationSampleBatch.Session.get -> WinUI.DFUI.Communication.Abstractions.CommunicationSessionId!
+WinUI.DFUI.Communication.Abstractions.CommunicationSampleBatchLimits
+WinUI.DFUI.Communication.Abstractions.CommunicationSampleBatchLimits.CommunicationSampleBatchLimits(int maximumSamples = 256, int maximumPayloadBytes = 65536) -> void
+WinUI.DFUI.Communication.Abstractions.CommunicationSampleBatchLimits.MaximumPayloadBytes.get -> int
+WinUI.DFUI.Communication.Abstractions.CommunicationSampleBatchLimits.MaximumSamples.get -> int
+WinUI.DFUI.Communication.Abstractions.CommunicationSessionCapability
+WinUI.DFUI.Communication.Abstractions.CommunicationSessionCapability.CommunicationSessionCapability(string! id, string! role, string! transport) -> void
+WinUI.DFUI.Communication.Abstractions.CommunicationSessionCapability.Id.get -> string!
+WinUI.DFUI.Communication.Abstractions.CommunicationSessionCapability.Role.get -> string!
+WinUI.DFUI.Communication.Abstractions.CommunicationSessionCapability.Transport.get -> string!
+WinUI.DFUI.Communication.Abstractions.CommunicationSessionId
+WinUI.DFUI.Communication.Abstractions.CommunicationSessionId.<Clone>$() -> WinUI.DFUI.Communication.Abstractions.CommunicationSessionId!
+WinUI.DFUI.Communication.Abstractions.CommunicationSessionId.CommunicationSessionId(string! deviceId, long generation, System.Guid connectionId) -> void
+WinUI.DFUI.Communication.Abstractions.CommunicationSessionId.ConnectionId.get -> System.Guid
+WinUI.DFUI.Communication.Abstractions.CommunicationSessionId.DeviceId.get -> string!
+WinUI.DFUI.Communication.Abstractions.CommunicationSessionId.Equals(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId? other) -> bool
+WinUI.DFUI.Communication.Abstractions.CommunicationSessionId.Generation.get -> long
+WinUI.DFUI.Communication.Abstractions.CommunicationTransportException
+WinUI.DFUI.Communication.Abstractions.CommunicationTransportException.CommunicationTransportException(WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind kind) -> void
+WinUI.DFUI.Communication.Abstractions.CommunicationTransportException.Kind.get -> WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind
+WinUI.DFUI.Communication.Abstractions.CommunicationValue
+WinUI.DFUI.Communication.Abstractions.CommunicationValue.Kind.get -> WinUI.DFUI.Communication.Abstractions.CommunicationValueKind
+WinUI.DFUI.Communication.Abstractions.CommunicationValue.PayloadSizeBytes.get -> int
+WinUI.DFUI.Communication.Abstractions.CommunicationValue.ToObject() -> object!
+WinUI.DFUI.Communication.Abstractions.CommunicationValueKind
+WinUI.DFUI.Communication.Abstractions.CommunicationValueKind.Boolean = 0 -> WinUI.DFUI.Communication.Abstractions.CommunicationValueKind
+WinUI.DFUI.Communication.Abstractions.CommunicationValueKind.Bytes = 6 -> WinUI.DFUI.Communication.Abstractions.CommunicationValueKind
+WinUI.DFUI.Communication.Abstractions.CommunicationValueKind.Decimal = 4 -> WinUI.DFUI.Communication.Abstractions.CommunicationValueKind
+WinUI.DFUI.Communication.Abstractions.CommunicationValueKind.Float64 = 3 -> WinUI.DFUI.Communication.Abstractions.CommunicationValueKind
+WinUI.DFUI.Communication.Abstractions.CommunicationValueKind.Int64 = 1 -> WinUI.DFUI.Communication.Abstractions.CommunicationValueKind
+WinUI.DFUI.Communication.Abstractions.CommunicationValueKind.Text = 5 -> WinUI.DFUI.Communication.Abstractions.CommunicationValueKind
+WinUI.DFUI.Communication.Abstractions.CommunicationValueKind.UInt64 = 2 -> WinUI.DFUI.Communication.Abstractions.CommunicationValueKind
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteAttempt
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteAttempt.CommunicationWriteAttempt(WinUI.DFUI.Communication.Abstractions.CommunicationWriteRequest! request) -> void
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteAttempt.GetSnapshot() -> System.Collections.Generic.IReadOnlyDictionary<string!, WinUI.DFUI.Communication.Abstractions.CommunicationPointWriteProgress!>!
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteAttempt.RejectUnsent(WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure reason) -> int
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteAttempt.Request.get -> WinUI.DFUI.Communication.Abstractions.CommunicationWriteRequest!
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteAttempt.TryAcknowledge(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! ownerSession, string! pointId) -> bool
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteAttempt.TryBeginSend(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! ownerSession, System.Collections.Generic.IEnumerable<string!>! pointIds) -> bool
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteAttempt.TryMarkIndeterminate(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! ownerSession, string! pointId, WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure reason) -> bool
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteAttempt.TryRejectBeforeSend(string! pointId, WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure reason) -> bool
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure.Cancelled = 1 -> WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure.DeduplicationCapacityReached = 10 -> WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure.DuplicateOperation = 9 -> WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure.None = 0 -> WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure.NotReady = 11 -> WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure.PermissionDenied = 6 -> WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure.QueueFull = 3 -> WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure.RevisionConflict = 5 -> WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure.Stopping = 4 -> WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure.TimedOut = 2 -> WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure.TransportFailure = 7 -> WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure.UnsupportedOperation = 12 -> WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure.WrongSession = 8 -> WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteLimits
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteLimits.CommunicationWriteLimits(int maximumPoints = 256, int maximumPayloadBytes = 65536) -> void
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteLimits.MaximumPayloadBytes.get -> int
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteLimits.MaximumPoints.get -> int
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteRequest
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteRequest.Actor.get -> string!
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteRequest.Changes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, WinUI.DFUI.Communication.Abstractions.CommunicationValue!>!
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteRequest.CommunicationWriteRequest(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! session, System.Guid operationId, string! actor, long? expectedRevision, System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, WinUI.DFUI.Communication.Abstractions.CommunicationValue!>>! changes, WinUI.DFUI.Communication.Abstractions.CommunicationWriteLimits? limits = null) -> void
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteRequest.ExpectedRevision.get -> long?
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteRequest.OperationId.get -> System.Guid
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteRequest.PayloadSizeBytes.get -> int
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteRequest.Session.get -> WinUI.DFUI.Communication.Abstractions.CommunicationSessionId!
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteStage
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteStage.Acknowledged = 3 -> WinUI.DFUI.Communication.Abstractions.CommunicationWriteStage
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteStage.Indeterminate = 4 -> WinUI.DFUI.Communication.Abstractions.CommunicationWriteStage
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteStage.PendingSend = 0 -> WinUI.DFUI.Communication.Abstractions.CommunicationWriteStage
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteStage.RejectedBeforeSend = 1 -> WinUI.DFUI.Communication.Abstractions.CommunicationWriteStage
+WinUI.DFUI.Communication.Abstractions.CommunicationWriteStage.Sent = 2 -> WinUI.DFUI.Communication.Abstractions.CommunicationWriteStage
+WinUI.DFUI.Communication.Abstractions.ICommunicationReadExecutor
+WinUI.DFUI.Communication.Abstractions.ICommunicationReadExecutor.ReadAsync(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! session, WinUI.DFUI.Communication.Abstractions.CommunicationReadPlan! plan, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<WinUI.DFUI.Communication.Abstractions.CommunicationSampleBatch!>!
+WinUI.DFUI.Communication.Abstractions.ICommunicationSessionFactory
+WinUI.DFUI.Communication.Abstractions.ICommunicationSessionFactory.Create(WinUI.DFUI.Communication.Abstractions.CommunicationDeviceDefinition! definition, WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! session) -> WinUI.DFUI.Communication.Abstractions.ICommunicationSessionLifetime!
+WinUI.DFUI.Communication.Abstractions.ICommunicationSessionFaultSource
+WinUI.DFUI.Communication.Abstractions.ICommunicationSessionFaultSource.Failure.get -> System.Threading.Tasks.Task<WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind>!
+WinUI.DFUI.Communication.Abstractions.ICommunicationSessionLifetime
+WinUI.DFUI.Communication.Abstractions.ICommunicationSessionLifetime.OpenAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.Abstractions.ICommunicationSessionLifetime.RequestAbort() -> void
+WinUI.DFUI.Communication.Abstractions.ICommunicationSessionLifetime.StopAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.Abstractions.ICommunicationSessionLifetime.Stopped.get -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.Abstractions.ICommunicationWriteExecutor
+WinUI.DFUI.Communication.Abstractions.ICommunicationWriteExecutor.ExecuteAsync(WinUI.DFUI.Communication.Abstractions.CommunicationWriteAttempt! attempt, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!

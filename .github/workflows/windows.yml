@@ -48,6 +48,17 @@ jobs:
         run: dotnet run --project tests/WinUI.DFUI.CommunicationTests -c Release -p:Platform=x64 --no-build -- --progress off --minimum-expected-tests $env:DFUI_MINIMUM_COMMUNICATION_TESTS
       - name: Check communication package evidence rejection
         run: python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p test_communication_packages.py -v
+      - name: Prove communication draft API guards reject drift
+        run: python -X warn_default_encoding -W error::EncodingWarning tools/Verify-CommunicationApi.py --platform x64 --output artifacts/communication-api-x64
+      - name: Save communication API guard evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: communication-api-guards-x64
+          if-no-files-found: error
+          path: |
+            artifacts/communication-api-x64/report.json
+            artifacts/communication-api-x64/*.log
       - name: Consume isolated communication validation packages on x64
         run: python tools/Verify-CommunicationPackages.py --platform x64 --load-seconds 5 --output artifacts/communication-package-x64
       - name: Save x64 communication package consumer evidence
@@ -62,6 +73,7 @@ jobs:
             artifacts/communication-package-x64/feed/*.nupkg
             artifacts/communication-package-x64/consumer/obj/project.assets.json
             artifacts/communication-package-x64/publish/*.deps.json
+            artifacts/communication-package-x64/publish/*.runtimeconfig.json
             artifacts/communication-package-x64/publish/WinUI.DFUI.Communication*.dll
             artifacts/communication-package-x64/load/*.json
             artifacts/communication-package-x64/load/*.jsonl
@@ -227,6 +239,7 @@ jobs:
             artifacts/communication-package-arm64/feed/*.nupkg
             artifacts/communication-package-arm64/consumer/obj/project.assets.json
             artifacts/communication-package-arm64/publish/*.deps.json
+            artifacts/communication-package-arm64/publish/*.runtimeconfig.json
             artifacts/communication-package-arm64/publish/WinUI.DFUI.Communication*.dll
             artifacts/communication-package-arm64/load/*.json
             artifacts/communication-package-arm64/load/*.jsonl

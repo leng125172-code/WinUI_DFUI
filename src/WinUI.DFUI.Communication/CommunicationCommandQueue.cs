@@ -65,11 +65,11 @@ public sealed class CommunicationCommandQueue : IAsyncDisposable
     private long _bytes, _accepted, _rejected, _completed;
 
     public CommunicationCommandQueue(CommunicationSessionId session, ICommunicationWriteExecutor executor,
-        CommunicationIoBudget budget, CommunicationCommandQueueOptions? options = null, CommunicationIoKind kind = CommunicationIoKind.Asynchronous)
+        CommunicationIoBudget budget, CommunicationCommandQueueOptions? options, CommunicationIoKind kind)
         : this(session, executor, budget, options, kind, null) { }
 
     public CommunicationCommandQueue(CommunicationSessionId session, ICommunicationWriteExecutor executor,
-        CommunicationIoBudget budget, CommunicationCommandQueueOptions? options, CommunicationIoKind kind, CommunicationCommandCapacity? capacity)
+        CommunicationIoBudget budget, CommunicationCommandQueueOptions? options = null, CommunicationIoKind kind = CommunicationIoKind.Asynchronous, CommunicationCommandCapacity? capacity = null)
         : this(session, executor, budget, options, kind, capacity, null) { }
 
     internal CommunicationCommandQueue(CommunicationSessionId session, ICommunicationWriteExecutor executor,

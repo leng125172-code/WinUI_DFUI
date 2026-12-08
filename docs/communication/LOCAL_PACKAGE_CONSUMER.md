@@ -24,7 +24,7 @@ ARM64机器使用`--platform ARM64`。脚本运行发布后的Console并要求�
 3. 独立NuGet.config清空隐式源，自己的四包映射到唯一local feed，上游Hosting及标准依赖来自nuget.org。每次使用新的NUGET_PACKAGES目录，消费者重新还原；不借用默认全局包目录或旧obj。
 4. project.assets.json必须只有指定包缓存、无project类型引用，自己的包集合精确为这四个。逐项比较assets content hash、cache sha512 sidecar和实际缓存nupkg字节摘要，避免只信侧文件。
 5. 独立Console严格publish，deps中四库仍为package。实际加载的四个程序集须来自发布目录，其SHA256与包/严格构建一致，InformationalVersion包含相同源码commit；记录MVID、实际进程架构。
-6. 输出`report.json`与`runtime-report.json`、各阶段日志及生成工程。保存sourceCommitBaseline、worktreeDirty、库源码/项目/根构建文件指纹、global.json摘要和实际SDK版本；dirty时不是干净提交快照，不隐瞒本地修改。
+6. 输出`report.json`与`runtime-report.json`、各阶段日志及生成工程。保存sourceCommitBaseline、worktreeDirty、库源码/项目/根构建/API清单/分析器配置指纹、global.json摘要和实际SDK版本；dirty时不是干净提交快照，不隐瞒本地修改。分析器是私有构建依赖，消费端 assets 若出现 PublicApiAnalyzers 会失败；详见[API清单门禁](API_TRACKING.md)。
 
 ## 实际执行的合同
 

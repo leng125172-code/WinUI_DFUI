@@ -85,6 +85,12 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Cached archive differs"):
             VERIFIER.verify_assets(assets, [package], cache)
 
+    def test_consumer_must_not_inherit_private_api_analyzers(self):
+        assets, package, cache, _ = self.assets()
+        assets["libraries"]["Microsoft.CodeAnalysis.PublicApiAnalyzers/5.6.0"] = {"type": "package"}
+        with self.assertRaisesRegex(ValueError, "private API analyzer"):
+            VERIFIER.verify_assets(assets, [package], cache)
+
     def runtime(self):
         publish = self.root / "publish"; publish.mkdir()
         packages = []; loaded = []; libraries = {}

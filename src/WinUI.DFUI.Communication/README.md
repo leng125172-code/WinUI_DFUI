@@ -2,6 +2,8 @@
 
 net10.0、无 WinForms/WinUI/Core/Controls/厂商 SDK 依赖。依赖独立 Abstractions 与标准 Microsoft.Extensions.Hosting，目前不可打包、API未冻结。
 
+四个自主程序集现已启用[公共 API 清单与变更检查](../../docs/communication/API_TRACKING.md)：当前全部记录为 Unshipped，构建会拒绝漏登/失效声明，分析器仅为私有构建依赖；这不等同 API 转正或生产包发布。
+
 Host部分实现标准 DI/Options 注册、启动校验、不可变配置目录及真实会话监管。`EnableConnections` 默认false，不创建工厂/会话/启动工作任务。显式启用时，`Host.StartAsync`只安排后台启动；应用通过`CommunicationSupervisor.Ready`观察必需设备就绪，不以Host已启动代替握手成功。设备默认Required，Optional通过AddDevicePolicy显式声明；安全会话故障可单设备离线/重连，资源/基础设施错误仍同批回滚。现有显式Host采集配置与统一读写监管，EnablePolling默认false；Options.Reconnect默认关闭。详见[必需/可选设备策略](../../docs/communication/HOST_DEVICE_POLICY.md)。
 
 ```csharp

@@ -7,8 +7,11 @@ namespace WinUI.DFUI.Communication.Abstractions;
 public sealed class CommunicationDeviceDefinition
 {
     private static readonly UTF8Encoding StrictUtf8 = new(false, true);
+    public CommunicationDeviceDefinition(string deviceId, string displayName, string capabilityId)
+        : this(deviceId, displayName, capabilityId, null) { }
+
     public CommunicationDeviceDefinition(string deviceId, string displayName, string capabilityId,
-        IEnumerable<KeyValuePair<string, string>>? parameters = null)
+        IEnumerable<KeyValuePair<string, string>>? parameters)
         : this(deviceId, displayName, capabilityId, parameters, (CommunicationResourceIdentity?)null) { }
 
     public CommunicationDeviceDefinition(string deviceId, string displayName, string capabilityId,

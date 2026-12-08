@@ -1,0 +1,781 @@
+#nullable enable
+override WinUI.DFUI.Communication.CommunicationCommandCapacityReservation.Equals(object? obj) -> bool
+override WinUI.DFUI.Communication.CommunicationCommandCapacityReservation.GetHashCode() -> int
+override WinUI.DFUI.Communication.CommunicationCommandCapacityReservation.ToString() -> string!
+override WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot.Equals(object? obj) -> bool
+override WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot.GetHashCode() -> int
+override WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot.ToString() -> string!
+override WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot.Equals(object? obj) -> bool
+override WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot.GetHashCode() -> int
+override WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot.ToString() -> string!
+override WinUI.DFUI.Communication.CommunicationCommandResult.Equals(object? obj) -> bool
+override WinUI.DFUI.Communication.CommunicationCommandResult.GetHashCode() -> int
+override WinUI.DFUI.Communication.CommunicationCommandResult.ToString() -> string!
+override WinUI.DFUI.Communication.CommunicationCommandSubmission.Equals(object? obj) -> bool
+override WinUI.DFUI.Communication.CommunicationCommandSubmission.GetHashCode() -> int
+override WinUI.DFUI.Communication.CommunicationCommandSubmission.ToString() -> string!
+override WinUI.DFUI.Communication.CommunicationIoAcquisition.Equals(object? obj) -> bool
+override WinUI.DFUI.Communication.CommunicationIoAcquisition.GetHashCode() -> int
+override WinUI.DFUI.Communication.CommunicationIoAcquisition.ToString() -> string!
+override WinUI.DFUI.Communication.CommunicationIoBudgetSnapshot.Equals(object? obj) -> bool
+override WinUI.DFUI.Communication.CommunicationIoBudgetSnapshot.GetHashCode() -> int
+override WinUI.DFUI.Communication.CommunicationIoBudgetSnapshot.ToString() -> string!
+override WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.Equals(object? obj) -> bool
+override WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.GetHashCode() -> int
+override WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.ToString() -> string!
+override WinUI.DFUI.Communication.CommunicationPollingSnapshot.Equals(object? obj) -> bool
+override WinUI.DFUI.Communication.CommunicationPollingSnapshot.GetHashCode() -> int
+override WinUI.DFUI.Communication.CommunicationPollingSnapshot.ToString() -> string!
+override WinUI.DFUI.Communication.CommunicationReconnectPlan.Equals(object? obj) -> bool
+override WinUI.DFUI.Communication.CommunicationReconnectPlan.GetHashCode() -> int
+override WinUI.DFUI.Communication.CommunicationReconnectPlan.ToString() -> string!
+override WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.Equals(object? obj) -> bool
+override WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.GetHashCode() -> int
+override WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.ToString() -> string!
+override WinUI.DFUI.Communication.CommunicationSamplePublishResult.Equals(object? obj) -> bool
+override WinUI.DFUI.Communication.CommunicationSamplePublishResult.GetHashCode() -> int
+override WinUI.DFUI.Communication.CommunicationSamplePublishResult.ToString() -> string!
+override WinUI.DFUI.Communication.CommunicationSampleReadResult.Equals(object? obj) -> bool
+override WinUI.DFUI.Communication.CommunicationSampleReadResult.GetHashCode() -> int
+override WinUI.DFUI.Communication.CommunicationSampleReadResult.ToString() -> string!
+override WinUI.DFUI.Communication.CommunicationSampleStreamRegistration.Equals(object? obj) -> bool
+override WinUI.DFUI.Communication.CommunicationSampleStreamRegistration.GetHashCode() -> int
+override WinUI.DFUI.Communication.CommunicationSampleStreamRegistration.ToString() -> string!
+override WinUI.DFUI.Communication.CommunicationSampleStreamSnapshot.Equals(object? obj) -> bool
+override WinUI.DFUI.Communication.CommunicationSampleStreamSnapshot.GetHashCode() -> int
+override WinUI.DFUI.Communication.CommunicationSampleStreamSnapshot.ToString() -> string!
+override WinUI.DFUI.Communication.CommunicationSampleSubscriptionRegistration.Equals(object? obj) -> bool
+override WinUI.DFUI.Communication.CommunicationSampleSubscriptionRegistration.GetHashCode() -> int
+override WinUI.DFUI.Communication.CommunicationSampleSubscriptionRegistration.ToString() -> string!
+override WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.Equals(object? obj) -> bool
+override WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.GetHashCode() -> int
+override WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.ToString() -> string!
+override WinUI.DFUI.Communication.CommunicationSessionFault.Equals(object? obj) -> bool
+override WinUI.DFUI.Communication.CommunicationSessionFault.GetHashCode() -> int
+override WinUI.DFUI.Communication.CommunicationSessionFault.ToString() -> string!
+override WinUI.DFUI.Communication.CommunicationSessionSnapshot.Equals(object? obj) -> bool
+override WinUI.DFUI.Communication.CommunicationSessionSnapshot.GetHashCode() -> int
+override WinUI.DFUI.Communication.CommunicationSessionSnapshot.ToString() -> string!
+override WinUI.DFUI.Communication.CommunicationSupervisorSnapshot.Equals(object? obj) -> bool
+override WinUI.DFUI.Communication.CommunicationSupervisorSnapshot.GetHashCode() -> int
+override WinUI.DFUI.Communication.CommunicationSupervisorSnapshot.ToString() -> string!
+static WinUI.DFUI.Communication.CommunicationCommandCapacityReservation.operator !=(WinUI.DFUI.Communication.CommunicationCommandCapacityReservation? left, WinUI.DFUI.Communication.CommunicationCommandCapacityReservation? right) -> bool
+static WinUI.DFUI.Communication.CommunicationCommandCapacityReservation.operator ==(WinUI.DFUI.Communication.CommunicationCommandCapacityReservation? left, WinUI.DFUI.Communication.CommunicationCommandCapacityReservation? right) -> bool
+static WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot.operator !=(WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot? left, WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot? right) -> bool
+static WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot.operator ==(WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot? left, WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot? right) -> bool
+static WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot.operator !=(WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot? left, WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot? right) -> bool
+static WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot.operator ==(WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot? left, WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot? right) -> bool
+static WinUI.DFUI.Communication.CommunicationCommandResult.operator !=(WinUI.DFUI.Communication.CommunicationCommandResult? left, WinUI.DFUI.Communication.CommunicationCommandResult? right) -> bool
+static WinUI.DFUI.Communication.CommunicationCommandResult.operator ==(WinUI.DFUI.Communication.CommunicationCommandResult? left, WinUI.DFUI.Communication.CommunicationCommandResult? right) -> bool
+static WinUI.DFUI.Communication.CommunicationCommandSubmission.operator !=(WinUI.DFUI.Communication.CommunicationCommandSubmission? left, WinUI.DFUI.Communication.CommunicationCommandSubmission? right) -> bool
+static WinUI.DFUI.Communication.CommunicationCommandSubmission.operator ==(WinUI.DFUI.Communication.CommunicationCommandSubmission? left, WinUI.DFUI.Communication.CommunicationCommandSubmission? right) -> bool
+static WinUI.DFUI.Communication.CommunicationIoAcquisition.operator !=(WinUI.DFUI.Communication.CommunicationIoAcquisition? left, WinUI.DFUI.Communication.CommunicationIoAcquisition? right) -> bool
+static WinUI.DFUI.Communication.CommunicationIoAcquisition.operator ==(WinUI.DFUI.Communication.CommunicationIoAcquisition? left, WinUI.DFUI.Communication.CommunicationIoAcquisition? right) -> bool
+static WinUI.DFUI.Communication.CommunicationIoBudgetSnapshot.operator !=(WinUI.DFUI.Communication.CommunicationIoBudgetSnapshot? left, WinUI.DFUI.Communication.CommunicationIoBudgetSnapshot? right) -> bool
+static WinUI.DFUI.Communication.CommunicationIoBudgetSnapshot.operator ==(WinUI.DFUI.Communication.CommunicationIoBudgetSnapshot? left, WinUI.DFUI.Communication.CommunicationIoBudgetSnapshot? right) -> bool
+static WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.operator !=(WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot? left, WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot? right) -> bool
+static WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.operator ==(WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot? left, WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot? right) -> bool
+static WinUI.DFUI.Communication.CommunicationPollingSnapshot.operator !=(WinUI.DFUI.Communication.CommunicationPollingSnapshot? left, WinUI.DFUI.Communication.CommunicationPollingSnapshot? right) -> bool
+static WinUI.DFUI.Communication.CommunicationPollingSnapshot.operator ==(WinUI.DFUI.Communication.CommunicationPollingSnapshot? left, WinUI.DFUI.Communication.CommunicationPollingSnapshot? right) -> bool
+static WinUI.DFUI.Communication.CommunicationReconnectPlan.operator !=(WinUI.DFUI.Communication.CommunicationReconnectPlan? left, WinUI.DFUI.Communication.CommunicationReconnectPlan? right) -> bool
+static WinUI.DFUI.Communication.CommunicationReconnectPlan.operator ==(WinUI.DFUI.Communication.CommunicationReconnectPlan? left, WinUI.DFUI.Communication.CommunicationReconnectPlan? right) -> bool
+static WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.operator !=(WinUI.DFUI.Communication.CommunicationSampleHubSnapshot? left, WinUI.DFUI.Communication.CommunicationSampleHubSnapshot? right) -> bool
+static WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.operator ==(WinUI.DFUI.Communication.CommunicationSampleHubSnapshot? left, WinUI.DFUI.Communication.CommunicationSampleHubSnapshot? right) -> bool
+static WinUI.DFUI.Communication.CommunicationSamplePublishResult.operator !=(WinUI.DFUI.Communication.CommunicationSamplePublishResult? left, WinUI.DFUI.Communication.CommunicationSamplePublishResult? right) -> bool
+static WinUI.DFUI.Communication.CommunicationSamplePublishResult.operator ==(WinUI.DFUI.Communication.CommunicationSamplePublishResult? left, WinUI.DFUI.Communication.CommunicationSamplePublishResult? right) -> bool
+static WinUI.DFUI.Communication.CommunicationSampleReadResult.operator !=(WinUI.DFUI.Communication.CommunicationSampleReadResult? left, WinUI.DFUI.Communication.CommunicationSampleReadResult? right) -> bool
+static WinUI.DFUI.Communication.CommunicationSampleReadResult.operator ==(WinUI.DFUI.Communication.CommunicationSampleReadResult? left, WinUI.DFUI.Communication.CommunicationSampleReadResult? right) -> bool
+static WinUI.DFUI.Communication.CommunicationSampleStreamRegistration.operator !=(WinUI.DFUI.Communication.CommunicationSampleStreamRegistration? left, WinUI.DFUI.Communication.CommunicationSampleStreamRegistration? right) -> bool
+static WinUI.DFUI.Communication.CommunicationSampleStreamRegistration.operator ==(WinUI.DFUI.Communication.CommunicationSampleStreamRegistration? left, WinUI.DFUI.Communication.CommunicationSampleStreamRegistration? right) -> bool
+static WinUI.DFUI.Communication.CommunicationSampleStreamSnapshot.operator !=(WinUI.DFUI.Communication.CommunicationSampleStreamSnapshot? left, WinUI.DFUI.Communication.CommunicationSampleStreamSnapshot? right) -> bool
+static WinUI.DFUI.Communication.CommunicationSampleStreamSnapshot.operator ==(WinUI.DFUI.Communication.CommunicationSampleStreamSnapshot? left, WinUI.DFUI.Communication.CommunicationSampleStreamSnapshot? right) -> bool
+static WinUI.DFUI.Communication.CommunicationSampleSubscriptionRegistration.operator !=(WinUI.DFUI.Communication.CommunicationSampleSubscriptionRegistration? left, WinUI.DFUI.Communication.CommunicationSampleSubscriptionRegistration? right) -> bool
+static WinUI.DFUI.Communication.CommunicationSampleSubscriptionRegistration.operator ==(WinUI.DFUI.Communication.CommunicationSampleSubscriptionRegistration? left, WinUI.DFUI.Communication.CommunicationSampleSubscriptionRegistration? right) -> bool
+static WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.operator !=(WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot? left, WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot? right) -> bool
+static WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.operator ==(WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot? left, WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot? right) -> bool
+static WinUI.DFUI.Communication.CommunicationServiceCollectionExtensions.AddDfuiCommunication(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<WinUI.DFUI.Communication.CommunicationOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static WinUI.DFUI.Communication.CommunicationServiceCollectionExtensions.AddDfuiCommunicationSessionFactory(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Type! factoryType, string! capabilityId, string! role, string! transport) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static WinUI.DFUI.Communication.CommunicationServiceCollectionExtensions.AddDfuiCommunicationSessionFactory(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Type! factoryType, string! capabilityId, string! role, string! transport, WinUI.DFUI.Communication.CommunicationIoKind commandIoKind) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static WinUI.DFUI.Communication.CommunicationServiceCollectionExtensions.AddDfuiCommunicationSessionFactory(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Type! factoryType, string! capabilityId, string! role, string! transport, WinUI.DFUI.Communication.CommunicationIoKind commandIoKind, WinUI.DFUI.Communication.CommunicationIoKind readIoKind) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static WinUI.DFUI.Communication.CommunicationServiceCollectionExtensions.AddDfuiCommunicationSessionFactory<TFactory>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! capabilityId, string! role, string! transport) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static WinUI.DFUI.Communication.CommunicationServiceCollectionExtensions.AddDfuiCommunicationSessionFactory<TFactory>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! capabilityId, string! role, string! transport, WinUI.DFUI.Communication.CommunicationIoKind commandIoKind) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static WinUI.DFUI.Communication.CommunicationServiceCollectionExtensions.AddDfuiCommunicationSessionFactory<TFactory>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! capabilityId, string! role, string! transport, WinUI.DFUI.Communication.CommunicationIoKind commandIoKind, WinUI.DFUI.Communication.CommunicationIoKind readIoKind) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static WinUI.DFUI.Communication.CommunicationSessionFault.operator !=(WinUI.DFUI.Communication.CommunicationSessionFault? left, WinUI.DFUI.Communication.CommunicationSessionFault? right) -> bool
+static WinUI.DFUI.Communication.CommunicationSessionFault.operator ==(WinUI.DFUI.Communication.CommunicationSessionFault? left, WinUI.DFUI.Communication.CommunicationSessionFault? right) -> bool
+static WinUI.DFUI.Communication.CommunicationSessionSnapshot.operator !=(WinUI.DFUI.Communication.CommunicationSessionSnapshot? left, WinUI.DFUI.Communication.CommunicationSessionSnapshot? right) -> bool
+static WinUI.DFUI.Communication.CommunicationSessionSnapshot.operator ==(WinUI.DFUI.Communication.CommunicationSessionSnapshot? left, WinUI.DFUI.Communication.CommunicationSessionSnapshot? right) -> bool
+static WinUI.DFUI.Communication.CommunicationSupervisorSnapshot.operator !=(WinUI.DFUI.Communication.CommunicationSupervisorSnapshot? left, WinUI.DFUI.Communication.CommunicationSupervisorSnapshot? right) -> bool
+static WinUI.DFUI.Communication.CommunicationSupervisorSnapshot.operator ==(WinUI.DFUI.Communication.CommunicationSupervisorSnapshot? left, WinUI.DFUI.Communication.CommunicationSupervisorSnapshot? right) -> bool
+WinUI.DFUI.Communication.CommunicationCommandAdmission
+WinUI.DFUI.Communication.CommunicationCommandAdmission.Accepted = 0 -> WinUI.DFUI.Communication.CommunicationCommandAdmission
+WinUI.DFUI.Communication.CommunicationCommandAdmission.Cancelled = 6 -> WinUI.DFUI.Communication.CommunicationCommandAdmission
+WinUI.DFUI.Communication.CommunicationCommandAdmission.DeduplicationCapacityReached = 5 -> WinUI.DFUI.Communication.CommunicationCommandAdmission
+WinUI.DFUI.Communication.CommunicationCommandAdmission.DuplicateOperation = 4 -> WinUI.DFUI.Communication.CommunicationCommandAdmission
+WinUI.DFUI.Communication.CommunicationCommandAdmission.HostCapacityFull = 10 -> WinUI.DFUI.Communication.CommunicationCommandAdmission
+WinUI.DFUI.Communication.CommunicationCommandAdmission.NotReady = 8 -> WinUI.DFUI.Communication.CommunicationCommandAdmission
+WinUI.DFUI.Communication.CommunicationCommandAdmission.NotSupported = 9 -> WinUI.DFUI.Communication.CommunicationCommandAdmission
+WinUI.DFUI.Communication.CommunicationCommandAdmission.QueueFull = 1 -> WinUI.DFUI.Communication.CommunicationCommandAdmission
+WinUI.DFUI.Communication.CommunicationCommandAdmission.Stopping = 2 -> WinUI.DFUI.Communication.CommunicationCommandAdmission
+WinUI.DFUI.Communication.CommunicationCommandAdmission.WritesDisabled = 7 -> WinUI.DFUI.Communication.CommunicationCommandAdmission
+WinUI.DFUI.Communication.CommunicationCommandAdmission.WrongSession = 3 -> WinUI.DFUI.Communication.CommunicationCommandAdmission
+WinUI.DFUI.Communication.CommunicationCommandCapacity
+WinUI.DFUI.Communication.CommunicationCommandCapacity.CommunicationCommandCapacity(WinUI.DFUI.Communication.CommunicationCommandCapacityOptions? options = null) -> void
+WinUI.DFUI.Communication.CommunicationCommandCapacity.GetSnapshot() -> WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot!
+WinUI.DFUI.Communication.CommunicationCommandCapacity.TryReserve(int payloadBytes) -> WinUI.DFUI.Communication.CommunicationCommandCapacityReservation!
+WinUI.DFUI.Communication.CommunicationCommandCapacityAdmission
+WinUI.DFUI.Communication.CommunicationCommandCapacityAdmission.ByteLimit = 2 -> WinUI.DFUI.Communication.CommunicationCommandCapacityAdmission
+WinUI.DFUI.Communication.CommunicationCommandCapacityAdmission.CountLimit = 1 -> WinUI.DFUI.Communication.CommunicationCommandCapacityAdmission
+WinUI.DFUI.Communication.CommunicationCommandCapacityAdmission.Granted = 0 -> WinUI.DFUI.Communication.CommunicationCommandCapacityAdmission
+WinUI.DFUI.Communication.CommunicationCommandCapacityLease
+WinUI.DFUI.Communication.CommunicationCommandCapacityLease.Dispose() -> void
+WinUI.DFUI.Communication.CommunicationCommandCapacityOptions
+WinUI.DFUI.Communication.CommunicationCommandCapacityOptions.CommunicationCommandCapacityOptions(int maximumOutstanding = 1024, long maximumOutstandingBytes = 16777216) -> void
+WinUI.DFUI.Communication.CommunicationCommandCapacityOptions.MaximumOutstanding.get -> int
+WinUI.DFUI.Communication.CommunicationCommandCapacityOptions.MaximumOutstandingBytes.get -> long
+WinUI.DFUI.Communication.CommunicationCommandCapacityReservation
+WinUI.DFUI.Communication.CommunicationCommandCapacityReservation.<Clone>$() -> WinUI.DFUI.Communication.CommunicationCommandCapacityReservation!
+WinUI.DFUI.Communication.CommunicationCommandCapacityReservation.Admission.get -> WinUI.DFUI.Communication.CommunicationCommandCapacityAdmission
+WinUI.DFUI.Communication.CommunicationCommandCapacityReservation.Admission.init -> void
+WinUI.DFUI.Communication.CommunicationCommandCapacityReservation.CommunicationCommandCapacityReservation(WinUI.DFUI.Communication.CommunicationCommandCapacityAdmission Admission, WinUI.DFUI.Communication.CommunicationCommandCapacityLease? Lease) -> void
+WinUI.DFUI.Communication.CommunicationCommandCapacityReservation.Deconstruct(out WinUI.DFUI.Communication.CommunicationCommandCapacityAdmission Admission, out WinUI.DFUI.Communication.CommunicationCommandCapacityLease? Lease) -> void
+WinUI.DFUI.Communication.CommunicationCommandCapacityReservation.Equals(WinUI.DFUI.Communication.CommunicationCommandCapacityReservation? other) -> bool
+WinUI.DFUI.Communication.CommunicationCommandCapacityReservation.Lease.get -> WinUI.DFUI.Communication.CommunicationCommandCapacityLease?
+WinUI.DFUI.Communication.CommunicationCommandCapacityReservation.Lease.init -> void
+WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot
+WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot.<Clone>$() -> WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot!
+WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot.Accepted.get -> long
+WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot.Accepted.init -> void
+WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot.ByteLimitRejections.get -> long
+WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot.ByteLimitRejections.init -> void
+WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot.CommunicationCommandCapacitySnapshot(int Outstanding, long OutstandingBytes, int PeakOutstanding, long PeakOutstandingBytes, long Accepted, long Rejected) -> void
+WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot.CountLimitRejections.get -> long
+WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot.CountLimitRejections.init -> void
+WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot.Deconstruct(out int Outstanding, out long OutstandingBytes, out int PeakOutstanding, out long PeakOutstandingBytes, out long Accepted, out long Rejected) -> void
+WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot.Equals(WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot? other) -> bool
+WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot.Outstanding.get -> int
+WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot.Outstanding.init -> void
+WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot.OutstandingBytes.get -> long
+WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot.OutstandingBytes.init -> void
+WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot.PeakOutstanding.get -> int
+WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot.PeakOutstanding.init -> void
+WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot.PeakOutstandingBytes.get -> long
+WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot.PeakOutstandingBytes.init -> void
+WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot.Rejected.get -> long
+WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot.Rejected.init -> void
+WinUI.DFUI.Communication.CommunicationCommandExecution
+WinUI.DFUI.Communication.CommunicationCommandExecution.Budget.get -> WinUI.DFUI.Communication.CommunicationIoBudget!
+WinUI.DFUI.Communication.CommunicationCommandExecution.Capacity.get -> WinUI.DFUI.Communication.CommunicationCommandCapacity?
+WinUI.DFUI.Communication.CommunicationCommandExecution.CommunicationCommandExecution(WinUI.DFUI.Communication.CommunicationIoBudget! budget, WinUI.DFUI.Communication.CommunicationCommandQueueOptions? queueOptions = null, WinUI.DFUI.Communication.CommunicationIoKind kind = WinUI.DFUI.Communication.CommunicationIoKind.SynchronousFallback, WinUI.DFUI.Communication.CommunicationCommandCapacity? capacity = null) -> void
+WinUI.DFUI.Communication.CommunicationCommandExecution.CommunicationCommandExecution(WinUI.DFUI.Communication.CommunicationIoBudget! budget, WinUI.DFUI.Communication.CommunicationCommandQueueOptions? queueOptions, WinUI.DFUI.Communication.CommunicationIoKind kind) -> void
+WinUI.DFUI.Communication.CommunicationCommandExecution.Kind.get -> WinUI.DFUI.Communication.CommunicationIoKind
+WinUI.DFUI.Communication.CommunicationCommandExecution.QueueOptions.get -> WinUI.DFUI.Communication.CommunicationCommandQueueOptions!
+WinUI.DFUI.Communication.CommunicationCommandFailure
+WinUI.DFUI.Communication.CommunicationCommandFailure.AdmissionRejected = 1 -> WinUI.DFUI.Communication.CommunicationCommandFailure
+WinUI.DFUI.Communication.CommunicationCommandFailure.BudgetUnavailable = 6 -> WinUI.DFUI.Communication.CommunicationCommandFailure
+WinUI.DFUI.Communication.CommunicationCommandFailure.CancellationCallbackFailed = 7 -> WinUI.DFUI.Communication.CommunicationCommandFailure
+WinUI.DFUI.Communication.CommunicationCommandFailure.Cancelled = 2 -> WinUI.DFUI.Communication.CommunicationCommandFailure
+WinUI.DFUI.Communication.CommunicationCommandFailure.ExecutorFailed = 4 -> WinUI.DFUI.Communication.CommunicationCommandFailure
+WinUI.DFUI.Communication.CommunicationCommandFailure.IncompleteEvidence = 5 -> WinUI.DFUI.Communication.CommunicationCommandFailure
+WinUI.DFUI.Communication.CommunicationCommandFailure.None = 0 -> WinUI.DFUI.Communication.CommunicationCommandFailure
+WinUI.DFUI.Communication.CommunicationCommandFailure.Stopping = 3 -> WinUI.DFUI.Communication.CommunicationCommandFailure
+WinUI.DFUI.Communication.CommunicationCommandQueue
+WinUI.DFUI.Communication.CommunicationCommandQueue.CommunicationCommandQueue(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! session, WinUI.DFUI.Communication.Abstractions.ICommunicationWriteExecutor! executor, WinUI.DFUI.Communication.CommunicationIoBudget! budget, WinUI.DFUI.Communication.CommunicationCommandQueueOptions? options = null, WinUI.DFUI.Communication.CommunicationIoKind kind = WinUI.DFUI.Communication.CommunicationIoKind.Asynchronous, WinUI.DFUI.Communication.CommunicationCommandCapacity? capacity = null) -> void
+WinUI.DFUI.Communication.CommunicationCommandQueue.CommunicationCommandQueue(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! session, WinUI.DFUI.Communication.Abstractions.ICommunicationWriteExecutor! executor, WinUI.DFUI.Communication.CommunicationIoBudget! budget, WinUI.DFUI.Communication.CommunicationCommandQueueOptions? options, WinUI.DFUI.Communication.CommunicationIoKind kind) -> void
+WinUI.DFUI.Communication.CommunicationCommandQueue.Completion.get -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.CommunicationCommandQueue.DisposeAsync() -> System.Threading.Tasks.ValueTask
+WinUI.DFUI.Communication.CommunicationCommandQueue.GetSnapshot() -> WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot!
+WinUI.DFUI.Communication.CommunicationCommandQueue.Start() -> void
+WinUI.DFUI.Communication.CommunicationCommandQueue.StopAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.CommunicationCommandQueue.TryEnqueue(WinUI.DFUI.Communication.Abstractions.CommunicationWriteRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> WinUI.DFUI.Communication.CommunicationCommandSubmission!
+WinUI.DFUI.Communication.CommunicationCommandQueueOptions
+WinUI.DFUI.Communication.CommunicationCommandQueueOptions.CommunicationCommandQueueOptions(int maximumOutstanding = 64, int maximumOutstandingBytes = 4194304, int maximumRememberedOperations = 4096) -> void
+WinUI.DFUI.Communication.CommunicationCommandQueueOptions.MaximumOutstanding.get -> int
+WinUI.DFUI.Communication.CommunicationCommandQueueOptions.MaximumOutstandingBytes.get -> int
+WinUI.DFUI.Communication.CommunicationCommandQueueOptions.MaximumRememberedOperations.get -> int
+WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot
+WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot.<Clone>$() -> WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot!
+WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot.Accepted.get -> long
+WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot.Accepted.init -> void
+WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot.CommunicationCommandQueueSnapshot(bool Started, bool Stopping, int Outstanding, long OutstandingBytes, int Queued, bool Executing, int RememberedOperations, long Accepted, long Rejected, long Completed) -> void
+WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot.Completed.get -> long
+WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot.Completed.init -> void
+WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot.Deconstruct(out bool Started, out bool Stopping, out int Outstanding, out long OutstandingBytes, out int Queued, out bool Executing, out int RememberedOperations, out long Accepted, out long Rejected, out long Completed) -> void
+WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot.Equals(WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot? other) -> bool
+WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot.Executing.get -> bool
+WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot.Executing.init -> void
+WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot.Outstanding.get -> int
+WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot.Outstanding.init -> void
+WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot.OutstandingBytes.get -> long
+WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot.OutstandingBytes.init -> void
+WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot.Queued.get -> int
+WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot.Queued.init -> void
+WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot.Rejected.get -> long
+WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot.Rejected.init -> void
+WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot.RememberedOperations.get -> int
+WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot.RememberedOperations.init -> void
+WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot.Started.get -> bool
+WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot.Started.init -> void
+WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot.Stopping.get -> bool
+WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot.Stopping.init -> void
+WinUI.DFUI.Communication.CommunicationCommandResult
+WinUI.DFUI.Communication.CommunicationCommandResult.<Clone>$() -> WinUI.DFUI.Communication.CommunicationCommandResult!
+WinUI.DFUI.Communication.CommunicationCommandResult.CommunicationCommandResult(System.Guid OperationId, WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! Session, WinUI.DFUI.Communication.CommunicationCommandFailure Failure, System.Collections.Generic.IReadOnlyDictionary<string!, WinUI.DFUI.Communication.Abstractions.CommunicationPointWriteProgress!>! Progress) -> void
+WinUI.DFUI.Communication.CommunicationCommandResult.Deconstruct(out System.Guid OperationId, out WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! Session, out WinUI.DFUI.Communication.CommunicationCommandFailure Failure, out System.Collections.Generic.IReadOnlyDictionary<string!, WinUI.DFUI.Communication.Abstractions.CommunicationPointWriteProgress!>! Progress) -> void
+WinUI.DFUI.Communication.CommunicationCommandResult.Equals(WinUI.DFUI.Communication.CommunicationCommandResult? other) -> bool
+WinUI.DFUI.Communication.CommunicationCommandResult.Failure.get -> WinUI.DFUI.Communication.CommunicationCommandFailure
+WinUI.DFUI.Communication.CommunicationCommandResult.Failure.init -> void
+WinUI.DFUI.Communication.CommunicationCommandResult.OperationId.get -> System.Guid
+WinUI.DFUI.Communication.CommunicationCommandResult.OperationId.init -> void
+WinUI.DFUI.Communication.CommunicationCommandResult.Progress.get -> System.Collections.Generic.IReadOnlyDictionary<string!, WinUI.DFUI.Communication.Abstractions.CommunicationPointWriteProgress!>!
+WinUI.DFUI.Communication.CommunicationCommandResult.Progress.init -> void
+WinUI.DFUI.Communication.CommunicationCommandResult.Session.get -> WinUI.DFUI.Communication.Abstractions.CommunicationSessionId!
+WinUI.DFUI.Communication.CommunicationCommandResult.Session.init -> void
+WinUI.DFUI.Communication.CommunicationCommandSubmission
+WinUI.DFUI.Communication.CommunicationCommandSubmission.<Clone>$() -> WinUI.DFUI.Communication.CommunicationCommandSubmission!
+WinUI.DFUI.Communication.CommunicationCommandSubmission.Admission.get -> WinUI.DFUI.Communication.CommunicationCommandAdmission
+WinUI.DFUI.Communication.CommunicationCommandSubmission.Admission.init -> void
+WinUI.DFUI.Communication.CommunicationCommandSubmission.CommunicationCommandSubmission(WinUI.DFUI.Communication.CommunicationCommandAdmission Admission, WinUI.DFUI.Communication.CommunicationCommandTicket! Ticket) -> void
+WinUI.DFUI.Communication.CommunicationCommandSubmission.Deconstruct(out WinUI.DFUI.Communication.CommunicationCommandAdmission Admission, out WinUI.DFUI.Communication.CommunicationCommandTicket! Ticket) -> void
+WinUI.DFUI.Communication.CommunicationCommandSubmission.Equals(WinUI.DFUI.Communication.CommunicationCommandSubmission? other) -> bool
+WinUI.DFUI.Communication.CommunicationCommandSubmission.Ticket.get -> WinUI.DFUI.Communication.CommunicationCommandTicket!
+WinUI.DFUI.Communication.CommunicationCommandSubmission.Ticket.init -> void
+WinUI.DFUI.Communication.CommunicationCommandTicket
+WinUI.DFUI.Communication.CommunicationCommandTicket.Completion.get -> System.Threading.Tasks.Task<WinUI.DFUI.Communication.CommunicationCommandResult!>!
+WinUI.DFUI.Communication.CommunicationCommandTicket.GetSnapshot() -> System.Collections.Generic.IReadOnlyDictionary<string!, WinUI.DFUI.Communication.Abstractions.CommunicationPointWriteProgress!>!
+WinUI.DFUI.Communication.CommunicationConfiguration
+WinUI.DFUI.Communication.CommunicationConfiguration.CommandCapacity.get -> WinUI.DFUI.Communication.CommunicationCommandCapacityOptions!
+WinUI.DFUI.Communication.CommunicationConfiguration.CommandQueue.get -> WinUI.DFUI.Communication.CommunicationCommandQueueOptions!
+WinUI.DFUI.Communication.CommunicationConfiguration.DevicePolicies.get -> System.Collections.Generic.IReadOnlyDictionary<string!, WinUI.DFUI.Communication.CommunicationDevicePolicy!>!
+WinUI.DFUI.Communication.CommunicationConfiguration.Devices.get -> System.Collections.Generic.IReadOnlyDictionary<string!, WinUI.DFUI.Communication.Abstractions.CommunicationDeviceDefinition!>!
+WinUI.DFUI.Communication.CommunicationConfiguration.EnableConnections.get -> bool
+WinUI.DFUI.Communication.CommunicationConfiguration.EnablePolling.get -> bool
+WinUI.DFUI.Communication.CommunicationConfiguration.EnableWrites.get -> bool
+WinUI.DFUI.Communication.CommunicationConfiguration.IoBudget.get -> WinUI.DFUI.Communication.CommunicationIoBudgetOptions!
+WinUI.DFUI.Communication.CommunicationConfiguration.MaximumConcurrentStarts.get -> int
+WinUI.DFUI.Communication.CommunicationConfiguration.Polling.get -> System.Collections.Generic.IReadOnlyDictionary<string!, WinUI.DFUI.Communication.CommunicationPollingDefinition!>!
+WinUI.DFUI.Communication.CommunicationConfiguration.Reconnect.get -> WinUI.DFUI.Communication.CommunicationReconnectOptions!
+WinUI.DFUI.Communication.CommunicationConfiguration.SampleHub.get -> WinUI.DFUI.Communication.CommunicationSampleHubOptions!
+WinUI.DFUI.Communication.CommunicationConfiguration.SessionCapabilities.get -> System.Collections.Generic.IReadOnlyDictionary<string!, WinUI.DFUI.Communication.Abstractions.CommunicationSessionCapability!>!
+WinUI.DFUI.Communication.CommunicationConfiguration.SessionOptions.get -> WinUI.DFUI.Communication.CommunicationSessionOwnerOptions!
+WinUI.DFUI.Communication.CommunicationDevicePolicy
+WinUI.DFUI.Communication.CommunicationDevicePolicy.CommunicationDevicePolicy(string! deviceId, WinUI.DFUI.Communication.CommunicationDeviceRequirement requirement = WinUI.DFUI.Communication.CommunicationDeviceRequirement.Required) -> void
+WinUI.DFUI.Communication.CommunicationDevicePolicy.DeviceId.get -> string!
+WinUI.DFUI.Communication.CommunicationDevicePolicy.Requirement.get -> WinUI.DFUI.Communication.CommunicationDeviceRequirement
+WinUI.DFUI.Communication.CommunicationDeviceRequirement
+WinUI.DFUI.Communication.CommunicationDeviceRequirement.Optional = 1 -> WinUI.DFUI.Communication.CommunicationDeviceRequirement
+WinUI.DFUI.Communication.CommunicationDeviceRequirement.Required = 0 -> WinUI.DFUI.Communication.CommunicationDeviceRequirement
+WinUI.DFUI.Communication.CommunicationIoAcquisition
+WinUI.DFUI.Communication.CommunicationIoAcquisition.<Clone>$() -> WinUI.DFUI.Communication.CommunicationIoAcquisition!
+WinUI.DFUI.Communication.CommunicationIoAcquisition.Admission.get -> WinUI.DFUI.Communication.CommunicationIoAdmission
+WinUI.DFUI.Communication.CommunicationIoAcquisition.Admission.init -> void
+WinUI.DFUI.Communication.CommunicationIoAcquisition.CommunicationIoAcquisition(WinUI.DFUI.Communication.CommunicationIoAdmission Admission, WinUI.DFUI.Communication.CommunicationIoLease? Lease) -> void
+WinUI.DFUI.Communication.CommunicationIoAcquisition.Deconstruct(out WinUI.DFUI.Communication.CommunicationIoAdmission Admission, out WinUI.DFUI.Communication.CommunicationIoLease? Lease) -> void
+WinUI.DFUI.Communication.CommunicationIoAcquisition.Equals(WinUI.DFUI.Communication.CommunicationIoAcquisition? other) -> bool
+WinUI.DFUI.Communication.CommunicationIoAcquisition.Lease.get -> WinUI.DFUI.Communication.CommunicationIoLease?
+WinUI.DFUI.Communication.CommunicationIoAcquisition.Lease.init -> void
+WinUI.DFUI.Communication.CommunicationIoAdmission
+WinUI.DFUI.Communication.CommunicationIoAdmission.Granted = 0 -> WinUI.DFUI.Communication.CommunicationIoAdmission
+WinUI.DFUI.Communication.CommunicationIoAdmission.Stopping = 2 -> WinUI.DFUI.Communication.CommunicationIoAdmission
+WinUI.DFUI.Communication.CommunicationIoAdmission.WaitQueueFull = 1 -> WinUI.DFUI.Communication.CommunicationIoAdmission
+WinUI.DFUI.Communication.CommunicationIoBudget
+WinUI.DFUI.Communication.CommunicationIoBudget.AcquireAsync(WinUI.DFUI.Communication.CommunicationIoKind kind, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<WinUI.DFUI.Communication.CommunicationIoAcquisition!>
+WinUI.DFUI.Communication.CommunicationIoBudget.CommunicationIoBudget(WinUI.DFUI.Communication.CommunicationIoBudgetOptions? options = null) -> void
+WinUI.DFUI.Communication.CommunicationIoBudget.DisposeAsync() -> System.Threading.Tasks.ValueTask
+WinUI.DFUI.Communication.CommunicationIoBudget.GetSnapshot() -> WinUI.DFUI.Communication.CommunicationIoBudgetSnapshot!
+WinUI.DFUI.Communication.CommunicationIoBudget.StopAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.CommunicationIoBudgetOptions
+WinUI.DFUI.Communication.CommunicationIoBudgetOptions.CommunicationIoBudgetOptions(int maximumConcurrent = 8, int maximumSynchronous = 2, int maximumWaiters = 256) -> void
+WinUI.DFUI.Communication.CommunicationIoBudgetOptions.MaximumConcurrent.get -> int
+WinUI.DFUI.Communication.CommunicationIoBudgetOptions.MaximumSynchronous.get -> int
+WinUI.DFUI.Communication.CommunicationIoBudgetOptions.MaximumWaiters.get -> int
+WinUI.DFUI.Communication.CommunicationIoBudgetSnapshot
+WinUI.DFUI.Communication.CommunicationIoBudgetSnapshot.<Clone>$() -> WinUI.DFUI.Communication.CommunicationIoBudgetSnapshot!
+WinUI.DFUI.Communication.CommunicationIoBudgetSnapshot.Active.get -> int
+WinUI.DFUI.Communication.CommunicationIoBudgetSnapshot.Active.init -> void
+WinUI.DFUI.Communication.CommunicationIoBudgetSnapshot.CommunicationIoBudgetSnapshot(bool Stopping, int Active, int SynchronousActive, int Waiting, int PeakActive, int PeakSynchronousActive, long Rejected) -> void
+WinUI.DFUI.Communication.CommunicationIoBudgetSnapshot.Deconstruct(out bool Stopping, out int Active, out int SynchronousActive, out int Waiting, out int PeakActive, out int PeakSynchronousActive, out long Rejected) -> void
+WinUI.DFUI.Communication.CommunicationIoBudgetSnapshot.Equals(WinUI.DFUI.Communication.CommunicationIoBudgetSnapshot? other) -> bool
+WinUI.DFUI.Communication.CommunicationIoBudgetSnapshot.PeakActive.get -> int
+WinUI.DFUI.Communication.CommunicationIoBudgetSnapshot.PeakActive.init -> void
+WinUI.DFUI.Communication.CommunicationIoBudgetSnapshot.PeakSynchronousActive.get -> int
+WinUI.DFUI.Communication.CommunicationIoBudgetSnapshot.PeakSynchronousActive.init -> void
+WinUI.DFUI.Communication.CommunicationIoBudgetSnapshot.Rejected.get -> long
+WinUI.DFUI.Communication.CommunicationIoBudgetSnapshot.Rejected.init -> void
+WinUI.DFUI.Communication.CommunicationIoBudgetSnapshot.Stopping.get -> bool
+WinUI.DFUI.Communication.CommunicationIoBudgetSnapshot.Stopping.init -> void
+WinUI.DFUI.Communication.CommunicationIoBudgetSnapshot.SynchronousActive.get -> int
+WinUI.DFUI.Communication.CommunicationIoBudgetSnapshot.SynchronousActive.init -> void
+WinUI.DFUI.Communication.CommunicationIoBudgetSnapshot.Waiting.get -> int
+WinUI.DFUI.Communication.CommunicationIoBudgetSnapshot.Waiting.init -> void
+WinUI.DFUI.Communication.CommunicationIoKind
+WinUI.DFUI.Communication.CommunicationIoKind.Asynchronous = 0 -> WinUI.DFUI.Communication.CommunicationIoKind
+WinUI.DFUI.Communication.CommunicationIoKind.SynchronousFallback = 1 -> WinUI.DFUI.Communication.CommunicationIoKind
+WinUI.DFUI.Communication.CommunicationIoLease
+WinUI.DFUI.Communication.CommunicationIoLease.Dispose() -> void
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.<Clone>$() -> WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot!
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.Commands.get -> WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot?
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.Commands.init -> void
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.CommunicationManagedSessionSnapshot(string! DeviceId, WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! Session, bool HasScope, bool HasLease, bool ScopeDisposalAttempted, WinUI.DFUI.Communication.CommunicationSessionSnapshot? Owner) -> void
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.Deconstruct(out string! DeviceId, out WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! Session, out bool HasScope, out bool HasLease, out bool ScopeDisposalAttempted, out WinUI.DFUI.Communication.CommunicationSessionSnapshot? Owner) -> void
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.DeviceId.get -> string!
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.DeviceId.init -> void
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.Equals(WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot? other) -> bool
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.HasLease.get -> bool
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.HasLease.init -> void
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.HasScope.get -> bool
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.HasScope.init -> void
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.LastFaults.get -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Communication.CommunicationSessionFault!>!
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.LastFaults.init -> void
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.LastReconnectPlan.get -> WinUI.DFUI.Communication.CommunicationReconnectPlan?
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.LastReconnectPlan.init -> void
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.Owner.get -> WinUI.DFUI.Communication.CommunicationSessionSnapshot?
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.Owner.init -> void
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.Polling.get -> WinUI.DFUI.Communication.CommunicationPollingSnapshot?
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.Polling.init -> void
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.RememberedOperations.get -> int
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.RememberedOperations.init -> void
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.Requirement.get -> WinUI.DFUI.Communication.CommunicationDeviceRequirement
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.Requirement.init -> void
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.RetriesUsed.get -> int
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.RetriesUsed.init -> void
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.ScopeDisposalAttempted.get -> bool
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.ScopeDisposalAttempted.init -> void
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.Session.get -> WinUI.DFUI.Communication.Abstractions.CommunicationSessionId!
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.Session.init -> void
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.State.get -> WinUI.DFUI.Communication.CommunicationManagedSessionState
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.State.init -> void
+WinUI.DFUI.Communication.CommunicationManagedSessionState
+WinUI.DFUI.Communication.CommunicationManagedSessionState.Backoff = 4 -> WinUI.DFUI.Communication.CommunicationManagedSessionState
+WinUI.DFUI.Communication.CommunicationManagedSessionState.Created = 0 -> WinUI.DFUI.Communication.CommunicationManagedSessionState
+WinUI.DFUI.Communication.CommunicationManagedSessionState.Draining = 3 -> WinUI.DFUI.Communication.CommunicationManagedSessionState
+WinUI.DFUI.Communication.CommunicationManagedSessionState.Faulted = 6 -> WinUI.DFUI.Communication.CommunicationManagedSessionState
+WinUI.DFUI.Communication.CommunicationManagedSessionState.Online = 2 -> WinUI.DFUI.Communication.CommunicationManagedSessionState
+WinUI.DFUI.Communication.CommunicationManagedSessionState.Starting = 1 -> WinUI.DFUI.Communication.CommunicationManagedSessionState
+WinUI.DFUI.Communication.CommunicationManagedSessionState.Stopped = 5 -> WinUI.DFUI.Communication.CommunicationManagedSessionState
+WinUI.DFUI.Communication.CommunicationOptions
+WinUI.DFUI.Communication.CommunicationOptions.AddDevice(WinUI.DFUI.Communication.Abstractions.CommunicationDeviceDefinition! definition) -> void
+WinUI.DFUI.Communication.CommunicationOptions.AddDevicePolicy(WinUI.DFUI.Communication.CommunicationDevicePolicy! policy) -> void
+WinUI.DFUI.Communication.CommunicationOptions.AddPolling(WinUI.DFUI.Communication.CommunicationPollingDefinition! definition) -> void
+WinUI.DFUI.Communication.CommunicationOptions.CommandCapacity.get -> WinUI.DFUI.Communication.CommunicationCommandCapacityOptions!
+WinUI.DFUI.Communication.CommunicationOptions.CommandCapacity.set -> void
+WinUI.DFUI.Communication.CommunicationOptions.CommandQueue.get -> WinUI.DFUI.Communication.CommunicationCommandQueueOptions!
+WinUI.DFUI.Communication.CommunicationOptions.CommandQueue.set -> void
+WinUI.DFUI.Communication.CommunicationOptions.CommunicationOptions() -> void
+WinUI.DFUI.Communication.CommunicationOptions.DevicePolicies.get -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Communication.CommunicationDevicePolicy!>!
+WinUI.DFUI.Communication.CommunicationOptions.Devices.get -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Communication.Abstractions.CommunicationDeviceDefinition!>!
+WinUI.DFUI.Communication.CommunicationOptions.EnableConnections.get -> bool
+WinUI.DFUI.Communication.CommunicationOptions.EnableConnections.set -> void
+WinUI.DFUI.Communication.CommunicationOptions.EnablePolling.get -> bool
+WinUI.DFUI.Communication.CommunicationOptions.EnablePolling.set -> void
+WinUI.DFUI.Communication.CommunicationOptions.EnableWrites.get -> bool
+WinUI.DFUI.Communication.CommunicationOptions.EnableWrites.set -> void
+WinUI.DFUI.Communication.CommunicationOptions.IoBudget.get -> WinUI.DFUI.Communication.CommunicationIoBudgetOptions!
+WinUI.DFUI.Communication.CommunicationOptions.IoBudget.set -> void
+WinUI.DFUI.Communication.CommunicationOptions.MaximumConcurrentStarts.get -> int
+WinUI.DFUI.Communication.CommunicationOptions.MaximumConcurrentStarts.set -> void
+WinUI.DFUI.Communication.CommunicationOptions.MaximumDevices.get -> int
+WinUI.DFUI.Communication.CommunicationOptions.MaximumDevices.set -> void
+WinUI.DFUI.Communication.CommunicationOptions.Polling.get -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Communication.CommunicationPollingDefinition!>!
+WinUI.DFUI.Communication.CommunicationOptions.Reconnect.get -> WinUI.DFUI.Communication.CommunicationReconnectOptions!
+WinUI.DFUI.Communication.CommunicationOptions.Reconnect.set -> void
+WinUI.DFUI.Communication.CommunicationOptions.SampleHub.get -> WinUI.DFUI.Communication.CommunicationSampleHubOptions!
+WinUI.DFUI.Communication.CommunicationOptions.SampleHub.set -> void
+WinUI.DFUI.Communication.CommunicationOptions.SessionOptions.get -> WinUI.DFUI.Communication.CommunicationSessionOwnerOptions!
+WinUI.DFUI.Communication.CommunicationOptions.SessionOptions.set -> void
+WinUI.DFUI.Communication.CommunicationPollingDefinition
+WinUI.DFUI.Communication.CommunicationPollingDefinition.CommunicationPollingDefinition(string! deviceId, WinUI.DFUI.Communication.Abstractions.CommunicationReadPlan! plan, WinUI.DFUI.Communication.CommunicationPollingOptions? options = null) -> void
+WinUI.DFUI.Communication.CommunicationPollingDefinition.DeviceId.get -> string!
+WinUI.DFUI.Communication.CommunicationPollingDefinition.Options.get -> WinUI.DFUI.Communication.CommunicationPollingOptions!
+WinUI.DFUI.Communication.CommunicationPollingDefinition.Plan.get -> WinUI.DFUI.Communication.Abstractions.CommunicationReadPlan!
+WinUI.DFUI.Communication.CommunicationPollingExecution
+WinUI.DFUI.Communication.CommunicationPollingExecution.Budget.get -> WinUI.DFUI.Communication.CommunicationIoBudget!
+WinUI.DFUI.Communication.CommunicationPollingExecution.CommunicationPollingExecution(WinUI.DFUI.Communication.Abstractions.CommunicationReadPlan! plan, WinUI.DFUI.Communication.CommunicationIoBudget! budget, WinUI.DFUI.Communication.CommunicationSampleHub! hub, WinUI.DFUI.Communication.CommunicationPollingOptions? options = null, WinUI.DFUI.Communication.CommunicationIoKind kind = WinUI.DFUI.Communication.CommunicationIoKind.SynchronousFallback) -> void
+WinUI.DFUI.Communication.CommunicationPollingExecution.Hub.get -> WinUI.DFUI.Communication.CommunicationSampleHub!
+WinUI.DFUI.Communication.CommunicationPollingExecution.Kind.get -> WinUI.DFUI.Communication.CommunicationIoKind
+WinUI.DFUI.Communication.CommunicationPollingExecution.Options.get -> WinUI.DFUI.Communication.CommunicationPollingOptions!
+WinUI.DFUI.Communication.CommunicationPollingExecution.Plan.get -> WinUI.DFUI.Communication.Abstractions.CommunicationReadPlan!
+WinUI.DFUI.Communication.CommunicationPollingOptions
+WinUI.DFUI.Communication.CommunicationPollingOptions.CommunicationPollingOptions(System.TimeSpan? interval = null, System.TimeSpan? readTimeout = null) -> void
+WinUI.DFUI.Communication.CommunicationPollingOptions.Interval.get -> System.TimeSpan
+WinUI.DFUI.Communication.CommunicationPollingOptions.ReadTimeout.get -> System.TimeSpan
+WinUI.DFUI.Communication.CommunicationPollingSnapshot
+WinUI.DFUI.Communication.CommunicationPollingSnapshot.<Clone>$() -> WinUI.DFUI.Communication.CommunicationPollingSnapshot!
+WinUI.DFUI.Communication.CommunicationPollingSnapshot.Attempts.get -> long
+WinUI.DFUI.Communication.CommunicationPollingSnapshot.Attempts.init -> void
+WinUI.DFUI.Communication.CommunicationPollingSnapshot.CommunicationPollingSnapshot(bool Started, bool Stopping, bool Reading, long Attempts, long PublishedBatches, long PublishedSamples) -> void
+WinUI.DFUI.Communication.CommunicationPollingSnapshot.Deconstruct(out bool Started, out bool Stopping, out bool Reading, out long Attempts, out long PublishedBatches, out long PublishedSamples) -> void
+WinUI.DFUI.Communication.CommunicationPollingSnapshot.Equals(WinUI.DFUI.Communication.CommunicationPollingSnapshot? other) -> bool
+WinUI.DFUI.Communication.CommunicationPollingSnapshot.PublishedBatches.get -> long
+WinUI.DFUI.Communication.CommunicationPollingSnapshot.PublishedBatches.init -> void
+WinUI.DFUI.Communication.CommunicationPollingSnapshot.PublishedSamples.get -> long
+WinUI.DFUI.Communication.CommunicationPollingSnapshot.PublishedSamples.init -> void
+WinUI.DFUI.Communication.CommunicationPollingSnapshot.Reading.get -> bool
+WinUI.DFUI.Communication.CommunicationPollingSnapshot.Reading.init -> void
+WinUI.DFUI.Communication.CommunicationPollingSnapshot.Started.get -> bool
+WinUI.DFUI.Communication.CommunicationPollingSnapshot.Started.init -> void
+WinUI.DFUI.Communication.CommunicationPollingSnapshot.Stopping.get -> bool
+WinUI.DFUI.Communication.CommunicationPollingSnapshot.Stopping.init -> void
+WinUI.DFUI.Communication.CommunicationReconnectDecision
+WinUI.DFUI.Communication.CommunicationReconnectDecision.Disabled = 0 -> WinUI.DFUI.Communication.CommunicationReconnectDecision
+WinUI.DFUI.Communication.CommunicationReconnectDecision.EvidenceLimitExceeded = 4 -> WinUI.DFUI.Communication.CommunicationReconnectDecision
+WinUI.DFUI.Communication.CommunicationReconnectDecision.NoFailure = 1 -> WinUI.DFUI.Communication.CommunicationReconnectDecision
+WinUI.DFUI.Communication.CommunicationReconnectDecision.NotRetryable = 2 -> WinUI.DFUI.Communication.CommunicationReconnectDecision
+WinUI.DFUI.Communication.CommunicationReconnectDecision.RetryEligible = 6 -> WinUI.DFUI.Communication.CommunicationReconnectDecision
+WinUI.DFUI.Communication.CommunicationReconnectDecision.RetryLimitReached = 5 -> WinUI.DFUI.Communication.CommunicationReconnectDecision
+WinUI.DFUI.Communication.CommunicationReconnectDecision.UnsafeLifecycle = 3 -> WinUI.DFUI.Communication.CommunicationReconnectDecision
+WinUI.DFUI.Communication.CommunicationReconnectOptions
+WinUI.DFUI.Communication.CommunicationReconnectOptions.CommunicationReconnectOptions(bool enabled = false, int maximumRetries = 3, System.TimeSpan? initialDelay = null, System.TimeSpan? maximumDelay = null, double jitterFraction = 0.2) -> void
+WinUI.DFUI.Communication.CommunicationReconnectOptions.Enabled.get -> bool
+WinUI.DFUI.Communication.CommunicationReconnectOptions.InitialDelay.get -> System.TimeSpan
+WinUI.DFUI.Communication.CommunicationReconnectOptions.JitterFraction.get -> double
+WinUI.DFUI.Communication.CommunicationReconnectOptions.MaximumDelay.get -> System.TimeSpan
+WinUI.DFUI.Communication.CommunicationReconnectOptions.MaximumRetries.get -> int
+WinUI.DFUI.Communication.CommunicationReconnectPlan
+WinUI.DFUI.Communication.CommunicationReconnectPlan.<Clone>$() -> WinUI.DFUI.Communication.CommunicationReconnectPlan!
+WinUI.DFUI.Communication.CommunicationReconnectPlan.BlockingFault.get -> WinUI.DFUI.Communication.CommunicationSessionFault?
+WinUI.DFUI.Communication.CommunicationReconnectPlan.BlockingFault.init -> void
+WinUI.DFUI.Communication.CommunicationReconnectPlan.CommunicationReconnectPlan(WinUI.DFUI.Communication.CommunicationReconnectDecision Decision, int RetryNumber, System.TimeSpan Delay, WinUI.DFUI.Communication.CommunicationSessionFault? BlockingFault) -> void
+WinUI.DFUI.Communication.CommunicationReconnectPlan.Decision.get -> WinUI.DFUI.Communication.CommunicationReconnectDecision
+WinUI.DFUI.Communication.CommunicationReconnectPlan.Decision.init -> void
+WinUI.DFUI.Communication.CommunicationReconnectPlan.Deconstruct(out WinUI.DFUI.Communication.CommunicationReconnectDecision Decision, out int RetryNumber, out System.TimeSpan Delay, out WinUI.DFUI.Communication.CommunicationSessionFault? BlockingFault) -> void
+WinUI.DFUI.Communication.CommunicationReconnectPlan.Delay.get -> System.TimeSpan
+WinUI.DFUI.Communication.CommunicationReconnectPlan.Delay.init -> void
+WinUI.DFUI.Communication.CommunicationReconnectPlan.Equals(WinUI.DFUI.Communication.CommunicationReconnectPlan? other) -> bool
+WinUI.DFUI.Communication.CommunicationReconnectPlan.RetryNumber.get -> int
+WinUI.DFUI.Communication.CommunicationReconnectPlan.RetryNumber.init -> void
+WinUI.DFUI.Communication.CommunicationReconnectPolicy
+WinUI.DFUI.Communication.CommunicationReconnectPolicy.CommunicationReconnectPolicy(WinUI.DFUI.Communication.CommunicationReconnectOptions? options = null) -> void
+WinUI.DFUI.Communication.CommunicationReconnectPolicy.Evaluate(System.Collections.Generic.IEnumerable<WinUI.DFUI.Communication.CommunicationSessionFault!>! faults, int retriesUsed, double jitterUnit = 0.5) -> WinUI.DFUI.Communication.CommunicationReconnectPlan!
+WinUI.DFUI.Communication.CommunicationReconnectPolicy.Options.get -> WinUI.DFUI.Communication.CommunicationReconnectOptions!
+WinUI.DFUI.Communication.CommunicationResourceLease
+WinUI.DFUI.Communication.CommunicationResourceLease.Dispose() -> void
+WinUI.DFUI.Communication.CommunicationResourceLease.IsReleased.get -> bool
+WinUI.DFUI.Communication.CommunicationResourceLease.Owner.get -> WinUI.DFUI.Communication.Abstractions.CommunicationSessionId!
+WinUI.DFUI.Communication.CommunicationResourceLease.Resource.get -> WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity!
+WinUI.DFUI.Communication.CommunicationResourceLeases
+WinUI.DFUI.Communication.CommunicationResourceLeases.CommunicationResourceLeases() -> void
+WinUI.DFUI.Communication.CommunicationResourceLeases.Count.get -> int
+WinUI.DFUI.Communication.CommunicationResourceLeases.TryAcquire(WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity! resource, WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! owner, out WinUI.DFUI.Communication.CommunicationResourceLease? lease) -> bool
+WinUI.DFUI.Communication.CommunicationResourceLeases.TryAcquireAll(System.Collections.Generic.IReadOnlyCollection<WinUI.DFUI.Communication.Abstractions.CommunicationResourceIdentity!>! resources, WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! owner, out System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Communication.CommunicationResourceLease!>! leases) -> bool
+WinUI.DFUI.Communication.CommunicationSampleHub
+WinUI.DFUI.Communication.CommunicationSampleHub.CommunicationSampleHub(WinUI.DFUI.Communication.CommunicationSampleHubOptions? options = null) -> void
+WinUI.DFUI.Communication.CommunicationSampleHub.DisposeAsync() -> System.Threading.Tasks.ValueTask
+WinUI.DFUI.Communication.CommunicationSampleHub.GetSnapshot() -> WinUI.DFUI.Communication.CommunicationSampleHubSnapshot!
+WinUI.DFUI.Communication.CommunicationSampleHub.TryCreateStream(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! session, System.Collections.Generic.IEnumerable<string!>! pointIds) -> WinUI.DFUI.Communication.CommunicationSampleStreamRegistration!
+WinUI.DFUI.Communication.CommunicationSampleHubOptions
+WinUI.DFUI.Communication.CommunicationSampleHubOptions.CommunicationSampleHubOptions(int maximumStreams = 256, int maximumPoints = 65536, long maximumPointIdentityBytes = 4194304, int maximumSubscriptions = 256, long maximumReservedBufferBytes = 16777216, int maximumSubscriptionsPerStream = 16) -> void
+WinUI.DFUI.Communication.CommunicationSampleHubOptions.MaximumPointIdentityBytes.get -> long
+WinUI.DFUI.Communication.CommunicationSampleHubOptions.MaximumPoints.get -> int
+WinUI.DFUI.Communication.CommunicationSampleHubOptions.MaximumReservedBufferBytes.get -> long
+WinUI.DFUI.Communication.CommunicationSampleHubOptions.MaximumStreams.get -> int
+WinUI.DFUI.Communication.CommunicationSampleHubOptions.MaximumSubscriptions.get -> int
+WinUI.DFUI.Communication.CommunicationSampleHubOptions.MaximumSubscriptionsPerStream.get -> int
+WinUI.DFUI.Communication.CommunicationSampleHubSnapshot
+WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.<Clone>$() -> WinUI.DFUI.Communication.CommunicationSampleHubSnapshot!
+WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.AcceptedSamples.get -> long
+WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.AcceptedSamples.init -> void
+WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.Closed.get -> bool
+WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.Closed.init -> void
+WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.CommunicationSampleHubSnapshot(bool Closed, int Streams, int Points, long PointIdentityBytes, int Subscriptions, long ReservedBufferBytes, long AcceptedSamples, long RejectedSessionBatches, long RejectedSequenceSamples, long RejectedPointBatches, long UnobservedSamples, long RejectedRegistrations) -> void
+WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.Deconstruct(out bool Closed, out int Streams, out int Points, out long PointIdentityBytes, out int Subscriptions, out long ReservedBufferBytes, out long AcceptedSamples, out long RejectedSessionBatches, out long RejectedSequenceSamples, out long RejectedPointBatches, out long UnobservedSamples, out long RejectedRegistrations) -> void
+WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.Equals(WinUI.DFUI.Communication.CommunicationSampleHubSnapshot? other) -> bool
+WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.PointIdentityBytes.get -> long
+WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.PointIdentityBytes.init -> void
+WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.Points.get -> int
+WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.Points.init -> void
+WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.RejectedPointBatches.get -> long
+WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.RejectedPointBatches.init -> void
+WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.RejectedRegistrations.get -> long
+WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.RejectedRegistrations.init -> void
+WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.RejectedSequenceSamples.get -> long
+WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.RejectedSequenceSamples.init -> void
+WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.RejectedSessionBatches.get -> long
+WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.RejectedSessionBatches.init -> void
+WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.ReservedBufferBytes.get -> long
+WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.ReservedBufferBytes.init -> void
+WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.Streams.get -> int
+WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.Streams.init -> void
+WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.Subscriptions.get -> int
+WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.Subscriptions.init -> void
+WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.UnobservedSamples.get -> long
+WinUI.DFUI.Communication.CommunicationSampleHubSnapshot.UnobservedSamples.init -> void
+WinUI.DFUI.Communication.CommunicationSampleOverflow
+WinUI.DFUI.Communication.CommunicationSampleOverflow.DropOldest = 1 -> WinUI.DFUI.Communication.CommunicationSampleOverflow
+WinUI.DFUI.Communication.CommunicationSampleOverflow.LatestPerPoint = 0 -> WinUI.DFUI.Communication.CommunicationSampleOverflow
+WinUI.DFUI.Communication.CommunicationSamplePublishAdmission
+WinUI.DFUI.Communication.CommunicationSamplePublishAdmission.Accepted = 0 -> WinUI.DFUI.Communication.CommunicationSamplePublishAdmission
+WinUI.DFUI.Communication.CommunicationSamplePublishAdmission.Closed = 3 -> WinUI.DFUI.Communication.CommunicationSamplePublishAdmission
+WinUI.DFUI.Communication.CommunicationSamplePublishAdmission.UnknownPoint = 2 -> WinUI.DFUI.Communication.CommunicationSamplePublishAdmission
+WinUI.DFUI.Communication.CommunicationSamplePublishAdmission.WrongSession = 1 -> WinUI.DFUI.Communication.CommunicationSamplePublishAdmission
+WinUI.DFUI.Communication.CommunicationSamplePublishResult
+WinUI.DFUI.Communication.CommunicationSamplePublishResult.<Clone>$() -> WinUI.DFUI.Communication.CommunicationSamplePublishResult!
+WinUI.DFUI.Communication.CommunicationSamplePublishResult.AcceptedSamples.get -> int
+WinUI.DFUI.Communication.CommunicationSamplePublishResult.AcceptedSamples.init -> void
+WinUI.DFUI.Communication.CommunicationSamplePublishResult.Admission.get -> WinUI.DFUI.Communication.CommunicationSamplePublishAdmission
+WinUI.DFUI.Communication.CommunicationSamplePublishResult.Admission.init -> void
+WinUI.DFUI.Communication.CommunicationSamplePublishResult.CommunicationSamplePublishResult(WinUI.DFUI.Communication.CommunicationSamplePublishAdmission Admission, int AcceptedSamples, int RejectedSequenceSamples, int Subscribers) -> void
+WinUI.DFUI.Communication.CommunicationSamplePublishResult.Deconstruct(out WinUI.DFUI.Communication.CommunicationSamplePublishAdmission Admission, out int AcceptedSamples, out int RejectedSequenceSamples, out int Subscribers) -> void
+WinUI.DFUI.Communication.CommunicationSamplePublishResult.Equals(WinUI.DFUI.Communication.CommunicationSamplePublishResult? other) -> bool
+WinUI.DFUI.Communication.CommunicationSamplePublishResult.RejectedSequenceSamples.get -> int
+WinUI.DFUI.Communication.CommunicationSamplePublishResult.RejectedSequenceSamples.init -> void
+WinUI.DFUI.Communication.CommunicationSamplePublishResult.Subscribers.get -> int
+WinUI.DFUI.Communication.CommunicationSamplePublishResult.Subscribers.init -> void
+WinUI.DFUI.Communication.CommunicationSampleReadResult
+WinUI.DFUI.Communication.CommunicationSampleReadResult.<Clone>$() -> WinUI.DFUI.Communication.CommunicationSampleReadResult!
+WinUI.DFUI.Communication.CommunicationSampleReadResult.CommunicationSampleReadResult(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! Session, System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Communication.Abstractions.CommunicationSample!>! Samples, bool Completed, WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot! Statistics) -> void
+WinUI.DFUI.Communication.CommunicationSampleReadResult.Completed.get -> bool
+WinUI.DFUI.Communication.CommunicationSampleReadResult.Completed.init -> void
+WinUI.DFUI.Communication.CommunicationSampleReadResult.Deconstruct(out WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! Session, out System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Communication.Abstractions.CommunicationSample!>! Samples, out bool Completed, out WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot! Statistics) -> void
+WinUI.DFUI.Communication.CommunicationSampleReadResult.Equals(WinUI.DFUI.Communication.CommunicationSampleReadResult? other) -> bool
+WinUI.DFUI.Communication.CommunicationSampleReadResult.Samples.get -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Communication.Abstractions.CommunicationSample!>!
+WinUI.DFUI.Communication.CommunicationSampleReadResult.Samples.init -> void
+WinUI.DFUI.Communication.CommunicationSampleReadResult.Session.get -> WinUI.DFUI.Communication.Abstractions.CommunicationSessionId!
+WinUI.DFUI.Communication.CommunicationSampleReadResult.Session.init -> void
+WinUI.DFUI.Communication.CommunicationSampleReadResult.Statistics.get -> WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot!
+WinUI.DFUI.Communication.CommunicationSampleReadResult.Statistics.init -> void
+WinUI.DFUI.Communication.CommunicationSampleSessionChange
+WinUI.DFUI.Communication.CommunicationSampleSessionChange.AlreadyCurrent = 1 -> WinUI.DFUI.Communication.CommunicationSampleSessionChange
+WinUI.DFUI.Communication.CommunicationSampleSessionChange.Closed = 3 -> WinUI.DFUI.Communication.CommunicationSampleSessionChange
+WinUI.DFUI.Communication.CommunicationSampleSessionChange.Rejected = 2 -> WinUI.DFUI.Communication.CommunicationSampleSessionChange
+WinUI.DFUI.Communication.CommunicationSampleSessionChange.Replaced = 0 -> WinUI.DFUI.Communication.CommunicationSampleSessionChange
+WinUI.DFUI.Communication.CommunicationSampleStream
+WinUI.DFUI.Communication.CommunicationSampleStream.Complete() -> void
+WinUI.DFUI.Communication.CommunicationSampleStream.DisposeAsync() -> System.Threading.Tasks.ValueTask
+WinUI.DFUI.Communication.CommunicationSampleStream.GetSnapshot() -> WinUI.DFUI.Communication.CommunicationSampleStreamSnapshot!
+WinUI.DFUI.Communication.CommunicationSampleStream.Publish(WinUI.DFUI.Communication.Abstractions.CommunicationSampleBatch! batch) -> WinUI.DFUI.Communication.CommunicationSamplePublishResult!
+WinUI.DFUI.Communication.CommunicationSampleStream.TryReplaceSession(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! session) -> WinUI.DFUI.Communication.CommunicationSampleSessionChange
+WinUI.DFUI.Communication.CommunicationSampleStream.TrySubscribe(WinUI.DFUI.Communication.CommunicationSampleSubscriptionOptions? options = null) -> WinUI.DFUI.Communication.CommunicationSampleSubscriptionRegistration!
+WinUI.DFUI.Communication.CommunicationSampleStreamAdmission
+WinUI.DFUI.Communication.CommunicationSampleStreamAdmission.CapacityFull = 2 -> WinUI.DFUI.Communication.CommunicationSampleStreamAdmission
+WinUI.DFUI.Communication.CommunicationSampleStreamAdmission.Closed = 3 -> WinUI.DFUI.Communication.CommunicationSampleStreamAdmission
+WinUI.DFUI.Communication.CommunicationSampleStreamAdmission.Created = 0 -> WinUI.DFUI.Communication.CommunicationSampleStreamAdmission
+WinUI.DFUI.Communication.CommunicationSampleStreamAdmission.DuplicateDevice = 1 -> WinUI.DFUI.Communication.CommunicationSampleStreamAdmission
+WinUI.DFUI.Communication.CommunicationSampleStreamRegistration
+WinUI.DFUI.Communication.CommunicationSampleStreamRegistration.<Clone>$() -> WinUI.DFUI.Communication.CommunicationSampleStreamRegistration!
+WinUI.DFUI.Communication.CommunicationSampleStreamRegistration.Admission.get -> WinUI.DFUI.Communication.CommunicationSampleStreamAdmission
+WinUI.DFUI.Communication.CommunicationSampleStreamRegistration.Admission.init -> void
+WinUI.DFUI.Communication.CommunicationSampleStreamRegistration.CommunicationSampleStreamRegistration(WinUI.DFUI.Communication.CommunicationSampleStreamAdmission Admission, WinUI.DFUI.Communication.CommunicationSampleStream? Stream) -> void
+WinUI.DFUI.Communication.CommunicationSampleStreamRegistration.Deconstruct(out WinUI.DFUI.Communication.CommunicationSampleStreamAdmission Admission, out WinUI.DFUI.Communication.CommunicationSampleStream? Stream) -> void
+WinUI.DFUI.Communication.CommunicationSampleStreamRegistration.Equals(WinUI.DFUI.Communication.CommunicationSampleStreamRegistration? other) -> bool
+WinUI.DFUI.Communication.CommunicationSampleStreamRegistration.Stream.get -> WinUI.DFUI.Communication.CommunicationSampleStream?
+WinUI.DFUI.Communication.CommunicationSampleStreamRegistration.Stream.init -> void
+WinUI.DFUI.Communication.CommunicationSampleStreamSnapshot
+WinUI.DFUI.Communication.CommunicationSampleStreamSnapshot.<Clone>$() -> WinUI.DFUI.Communication.CommunicationSampleStreamSnapshot!
+WinUI.DFUI.Communication.CommunicationSampleStreamSnapshot.CommunicationSampleStreamSnapshot(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! Session, bool Completed, int Points, int Subscriptions) -> void
+WinUI.DFUI.Communication.CommunicationSampleStreamSnapshot.Completed.get -> bool
+WinUI.DFUI.Communication.CommunicationSampleStreamSnapshot.Completed.init -> void
+WinUI.DFUI.Communication.CommunicationSampleStreamSnapshot.Deconstruct(out WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! Session, out bool Completed, out int Points, out int Subscriptions) -> void
+WinUI.DFUI.Communication.CommunicationSampleStreamSnapshot.Equals(WinUI.DFUI.Communication.CommunicationSampleStreamSnapshot? other) -> bool
+WinUI.DFUI.Communication.CommunicationSampleStreamSnapshot.Points.get -> int
+WinUI.DFUI.Communication.CommunicationSampleStreamSnapshot.Points.init -> void
+WinUI.DFUI.Communication.CommunicationSampleStreamSnapshot.Session.get -> WinUI.DFUI.Communication.Abstractions.CommunicationSessionId!
+WinUI.DFUI.Communication.CommunicationSampleStreamSnapshot.Session.init -> void
+WinUI.DFUI.Communication.CommunicationSampleStreamSnapshot.Subscriptions.get -> int
+WinUI.DFUI.Communication.CommunicationSampleStreamSnapshot.Subscriptions.init -> void
+WinUI.DFUI.Communication.CommunicationSampleSubscription
+WinUI.DFUI.Communication.CommunicationSampleSubscription.DisposeAsync() -> System.Threading.Tasks.ValueTask
+WinUI.DFUI.Communication.CommunicationSampleSubscription.GetSnapshot() -> WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot!
+WinUI.DFUI.Communication.CommunicationSampleSubscription.ReadAsync(int maximumSamples = 128, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<WinUI.DFUI.Communication.CommunicationSampleReadResult!>!
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionAdmission
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionAdmission.CapacityFull = 1 -> WinUI.DFUI.Communication.CommunicationSampleSubscriptionAdmission
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionAdmission.Closed = 2 -> WinUI.DFUI.Communication.CommunicationSampleSubscriptionAdmission
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionAdmission.Created = 0 -> WinUI.DFUI.Communication.CommunicationSampleSubscriptionAdmission
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionAdmission.NotReady = 3 -> WinUI.DFUI.Communication.CommunicationSampleSubscriptionAdmission
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionAdmission.NotSupported = 6 -> WinUI.DFUI.Communication.CommunicationSampleSubscriptionAdmission
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionAdmission.PollingDisabled = 5 -> WinUI.DFUI.Communication.CommunicationSampleSubscriptionAdmission
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionAdmission.WrongSession = 4 -> WinUI.DFUI.Communication.CommunicationSampleSubscriptionAdmission
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionOptions
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionOptions.CommunicationSampleSubscriptionOptions(int maximumSamples = 128, int maximumPayloadBytes = 65536, WinUI.DFUI.Communication.CommunicationSampleOverflow overflow = WinUI.DFUI.Communication.CommunicationSampleOverflow.LatestPerPoint) -> void
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionOptions.MaximumPayloadBytes.get -> int
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionOptions.MaximumSamples.get -> int
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionOptions.Overflow.get -> WinUI.DFUI.Communication.CommunicationSampleOverflow
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionRegistration
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionRegistration.<Clone>$() -> WinUI.DFUI.Communication.CommunicationSampleSubscriptionRegistration!
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionRegistration.Admission.get -> WinUI.DFUI.Communication.CommunicationSampleSubscriptionAdmission
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionRegistration.Admission.init -> void
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionRegistration.CommunicationSampleSubscriptionRegistration(WinUI.DFUI.Communication.CommunicationSampleSubscriptionAdmission Admission, WinUI.DFUI.Communication.CommunicationSampleSubscription? Subscription) -> void
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionRegistration.Deconstruct(out WinUI.DFUI.Communication.CommunicationSampleSubscriptionAdmission Admission, out WinUI.DFUI.Communication.CommunicationSampleSubscription? Subscription) -> void
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionRegistration.Equals(WinUI.DFUI.Communication.CommunicationSampleSubscriptionRegistration? other) -> bool
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionRegistration.Subscription.get -> WinUI.DFUI.Communication.CommunicationSampleSubscription?
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionRegistration.Subscription.init -> void
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.<Clone>$() -> WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot!
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.BufferedAgeAt(System.DateTimeOffset observedAt) -> System.TimeSpan
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.BufferedBytes.get -> long
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.BufferedBytes.init -> void
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.BufferedSamples.get -> int
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.BufferedSamples.init -> void
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.Coalesced.get -> long
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.Coalesced.init -> void
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.CommunicationSampleSubscriptionSnapshot(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! Session, bool Completed, bool Disposed, bool Reading, int BufferedSamples, long BufferedBytes, int PeakBufferedSamples, long PeakBufferedBytes, long Offered, long Delivered, long Coalesced, long Dropped, System.DateTimeOffset? OldestBufferedReceivedAt) -> void
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.Completed.get -> bool
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.Completed.init -> void
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.Deconstruct(out WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! Session, out bool Completed, out bool Disposed, out bool Reading, out int BufferedSamples, out long BufferedBytes, out int PeakBufferedSamples, out long PeakBufferedBytes, out long Offered, out long Delivered, out long Coalesced, out long Dropped, out System.DateTimeOffset? OldestBufferedReceivedAt) -> void
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.Delivered.get -> long
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.Delivered.init -> void
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.Disposed.get -> bool
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.Disposed.init -> void
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.Dropped.get -> long
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.Dropped.init -> void
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.Equals(WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot? other) -> bool
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.Offered.get -> long
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.Offered.init -> void
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.OldestBufferedReceivedAt.get -> System.DateTimeOffset?
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.OldestBufferedReceivedAt.init -> void
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.PeakBufferedBytes.get -> long
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.PeakBufferedBytes.init -> void
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.PeakBufferedSamples.get -> int
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.PeakBufferedSamples.init -> void
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.Reading.get -> bool
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.Reading.init -> void
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.Session.get -> WinUI.DFUI.Communication.Abstractions.CommunicationSessionId!
+WinUI.DFUI.Communication.CommunicationSampleSubscriptionSnapshot.Session.init -> void
+WinUI.DFUI.Communication.CommunicationServiceCollectionExtensions
+WinUI.DFUI.Communication.CommunicationSessionFailure
+WinUI.DFUI.Communication.CommunicationSessionFailure.AbortFailed = 6 -> WinUI.DFUI.Communication.CommunicationSessionFailure
+WinUI.DFUI.Communication.CommunicationSessionFailure.CancellationCallbackFailed = 8 -> WinUI.DFUI.Communication.CommunicationSessionFailure
+WinUI.DFUI.Communication.CommunicationSessionFailure.CommandDrainFailed = 11 -> WinUI.DFUI.Communication.CommunicationSessionFailure
+WinUI.DFUI.Communication.CommunicationSessionFailure.ControlFailed = 9 -> WinUI.DFUI.Communication.CommunicationSessionFailure
+WinUI.DFUI.Communication.CommunicationSessionFailure.DisposeFailed = 7 -> WinUI.DFUI.Communication.CommunicationSessionFailure
+WinUI.DFUI.Communication.CommunicationSessionFailure.FactoryFailed = 0 -> WinUI.DFUI.Communication.CommunicationSessionFailure
+WinUI.DFUI.Communication.CommunicationSessionFailure.FactoryTimedOut = 1 -> WinUI.DFUI.Communication.CommunicationSessionFailure
+WinUI.DFUI.Communication.CommunicationSessionFailure.OpenFailed = 2 -> WinUI.DFUI.Communication.CommunicationSessionFailure
+WinUI.DFUI.Communication.CommunicationSessionFailure.OpenTimedOut = 3 -> WinUI.DFUI.Communication.CommunicationSessionFailure
+WinUI.DFUI.Communication.CommunicationSessionFailure.ReadBudgetUnavailable = 17 -> WinUI.DFUI.Communication.CommunicationSessionFailure
+WinUI.DFUI.Communication.CommunicationSessionFailure.ReadCancellationCallbackFailed = 18 -> WinUI.DFUI.Communication.CommunicationSessionFailure
+WinUI.DFUI.Communication.CommunicationSessionFailure.ReadDrainFailed = 19 -> WinUI.DFUI.Communication.CommunicationSessionFailure
+WinUI.DFUI.Communication.CommunicationSessionFailure.ReadEvidenceInvalid = 16 -> WinUI.DFUI.Communication.CommunicationSessionFailure
+WinUI.DFUI.Communication.CommunicationSessionFailure.ReadFailed = 14 -> WinUI.DFUI.Communication.CommunicationSessionFailure
+WinUI.DFUI.Communication.CommunicationSessionFailure.ReadNotSupported = 12 -> WinUI.DFUI.Communication.CommunicationSessionFailure
+WinUI.DFUI.Communication.CommunicationSessionFailure.ReadStreamUnavailable = 13 -> WinUI.DFUI.Communication.CommunicationSessionFailure
+WinUI.DFUI.Communication.CommunicationSessionFailure.ReadTimedOut = 15 -> WinUI.DFUI.Communication.CommunicationSessionFailure
+WinUI.DFUI.Communication.CommunicationSessionFailure.StopFailed = 4 -> WinUI.DFUI.Communication.CommunicationSessionFailure
+WinUI.DFUI.Communication.CommunicationSessionFailure.StoppedSignalFailed = 5 -> WinUI.DFUI.Communication.CommunicationSessionFailure
+WinUI.DFUI.Communication.CommunicationSessionFailure.TransportReportedFailure = 20 -> WinUI.DFUI.Communication.CommunicationSessionFailure
+WinUI.DFUI.Communication.CommunicationSessionFailure.TransportStoppedUnexpectedly = 10 -> WinUI.DFUI.Communication.CommunicationSessionFailure
+WinUI.DFUI.Communication.CommunicationSessionFault
+WinUI.DFUI.Communication.CommunicationSessionFault.<Clone>$() -> WinUI.DFUI.Communication.CommunicationSessionFault!
+WinUI.DFUI.Communication.CommunicationSessionFault.CommunicationSessionFault(WinUI.DFUI.Communication.CommunicationSessionFailure failure, WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind kind) -> void
+WinUI.DFUI.Communication.CommunicationSessionFault.Equals(WinUI.DFUI.Communication.CommunicationSessionFault? other) -> bool
+WinUI.DFUI.Communication.CommunicationSessionFault.Failure.get -> WinUI.DFUI.Communication.CommunicationSessionFailure
+WinUI.DFUI.Communication.CommunicationSessionFault.Kind.get -> WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind
+WinUI.DFUI.Communication.CommunicationSessionLifecycleException
+WinUI.DFUI.Communication.CommunicationSessionLifecycleException.CommunicationSessionLifecycleException(WinUI.DFUI.Communication.CommunicationSessionFailure failure) -> void
+WinUI.DFUI.Communication.CommunicationSessionLifecycleException.CommunicationSessionLifecycleException(WinUI.DFUI.Communication.CommunicationSessionFailure failure, WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind kind) -> void
+WinUI.DFUI.Communication.CommunicationSessionLifecycleException.Failure.get -> WinUI.DFUI.Communication.CommunicationSessionFailure
+WinUI.DFUI.Communication.CommunicationSessionLifecycleException.Kind.get -> WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind
+WinUI.DFUI.Communication.CommunicationSessionOwner
+WinUI.DFUI.Communication.CommunicationSessionOwner.CommunicationSessionOwner(WinUI.DFUI.Communication.Abstractions.ICommunicationSessionFactory! factory, WinUI.DFUI.Communication.Abstractions.CommunicationDeviceDefinition! definition, WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! session, WinUI.DFUI.Communication.CommunicationSessionOwnerOptions? options = null, System.TimeProvider? timeProvider = null, Microsoft.Extensions.Logging.ILogger<WinUI.DFUI.Communication.CommunicationSessionOwner!>? logger = null, WinUI.DFUI.Communication.CommunicationCommandExecution? commandExecution = null, WinUI.DFUI.Communication.CommunicationPollingExecution? pollingExecution = null) -> void
+WinUI.DFUI.Communication.CommunicationSessionOwner.CommunicationSessionOwner(WinUI.DFUI.Communication.Abstractions.ICommunicationSessionFactory! factory, WinUI.DFUI.Communication.Abstractions.CommunicationDeviceDefinition! definition, WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! session, WinUI.DFUI.Communication.CommunicationSessionOwnerOptions? options, System.TimeProvider? timeProvider, Microsoft.Extensions.Logging.ILogger<WinUI.DFUI.Communication.CommunicationSessionOwner!>? logger) -> void
+WinUI.DFUI.Communication.CommunicationSessionOwner.CommunicationSessionOwner(WinUI.DFUI.Communication.Abstractions.ICommunicationSessionFactory! factory, WinUI.DFUI.Communication.Abstractions.CommunicationDeviceDefinition! definition, WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! session, WinUI.DFUI.Communication.CommunicationSessionOwnerOptions? options, System.TimeProvider? timeProvider, Microsoft.Extensions.Logging.ILogger<WinUI.DFUI.Communication.CommunicationSessionOwner!>? logger, WinUI.DFUI.Communication.CommunicationCommandExecution? commandExecution) -> void
+WinUI.DFUI.Communication.CommunicationSessionOwner.Completion.get -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.CommunicationSessionOwner.DisposeAsync() -> System.Threading.Tasks.ValueTask
+WinUI.DFUI.Communication.CommunicationSessionOwner.FailureObserved.get -> System.Threading.Tasks.Task<WinUI.DFUI.Communication.CommunicationSessionFailure>!
+WinUI.DFUI.Communication.CommunicationSessionOwner.GetCommandSnapshot() -> WinUI.DFUI.Communication.CommunicationCommandQueueSnapshot?
+WinUI.DFUI.Communication.CommunicationSessionOwner.GetPollingSnapshot() -> WinUI.DFUI.Communication.CommunicationPollingSnapshot?
+WinUI.DFUI.Communication.CommunicationSessionOwner.GetSnapshot() -> WinUI.DFUI.Communication.CommunicationSessionSnapshot!
+WinUI.DFUI.Communication.CommunicationSessionOwner.Ready.get -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.CommunicationSessionOwner.ResourcesReleased.get -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.CommunicationSessionOwner.Session.get -> WinUI.DFUI.Communication.Abstractions.CommunicationSessionId!
+WinUI.DFUI.Communication.CommunicationSessionOwner.StartAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.CommunicationSessionOwner.StopAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.CommunicationSessionOwner.TryEnqueue(WinUI.DFUI.Communication.Abstractions.CommunicationWriteRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> WinUI.DFUI.Communication.CommunicationCommandSubmission!
+WinUI.DFUI.Communication.CommunicationSessionOwner.TrySubscribe(WinUI.DFUI.Communication.CommunicationSampleSubscriptionOptions? options = null) -> WinUI.DFUI.Communication.CommunicationSampleSubscriptionRegistration!
+WinUI.DFUI.Communication.CommunicationSessionOwnerOptions
+WinUI.DFUI.Communication.CommunicationSessionOwnerOptions.CommunicationSessionOwnerOptions(System.TimeSpan? openTimeout = null, System.TimeSpan? stopGracePeriod = null, System.TimeSpan? factoryTimeout = null) -> void
+WinUI.DFUI.Communication.CommunicationSessionOwnerOptions.FactoryTimeout.get -> System.TimeSpan
+WinUI.DFUI.Communication.CommunicationSessionOwnerOptions.OpenTimeout.get -> System.TimeSpan
+WinUI.DFUI.Communication.CommunicationSessionOwnerOptions.StopGracePeriod.get -> System.TimeSpan
+WinUI.DFUI.Communication.CommunicationSessionSnapshot
+WinUI.DFUI.Communication.CommunicationSessionSnapshot.<Clone>$() -> WinUI.DFUI.Communication.CommunicationSessionSnapshot!
+WinUI.DFUI.Communication.CommunicationSessionSnapshot.AbortCalls.get -> int
+WinUI.DFUI.Communication.CommunicationSessionSnapshot.AbortCalls.init -> void
+WinUI.DFUI.Communication.CommunicationSessionSnapshot.ActiveAbortCalls.get -> int
+WinUI.DFUI.Communication.CommunicationSessionSnapshot.ActiveAbortCalls.init -> void
+WinUI.DFUI.Communication.CommunicationSessionSnapshot.ActiveLifecycleCalls.get -> int
+WinUI.DFUI.Communication.CommunicationSessionSnapshot.ActiveLifecycleCalls.init -> void
+WinUI.DFUI.Communication.CommunicationSessionSnapshot.CommunicationSessionSnapshot(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! Session, WinUI.DFUI.Communication.CommunicationSessionState State, bool StopRequested, bool HasOwnedSession, int ActiveLifecycleCalls, int ActiveAbortCalls, int CreateCalls, int OpenCalls, int StopCalls, int AbortCalls, int DisposeAttempts, System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Communication.CommunicationSessionFailure>! Failures, int DiagnosticFailures) -> void
+WinUI.DFUI.Communication.CommunicationSessionSnapshot.CreateCalls.get -> int
+WinUI.DFUI.Communication.CommunicationSessionSnapshot.CreateCalls.init -> void
+WinUI.DFUI.Communication.CommunicationSessionSnapshot.Deconstruct(out WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! Session, out WinUI.DFUI.Communication.CommunicationSessionState State, out bool StopRequested, out bool HasOwnedSession, out int ActiveLifecycleCalls, out int ActiveAbortCalls, out int CreateCalls, out int OpenCalls, out int StopCalls, out int AbortCalls, out int DisposeAttempts, out System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Communication.CommunicationSessionFailure>! Failures, out int DiagnosticFailures) -> void
+WinUI.DFUI.Communication.CommunicationSessionSnapshot.DiagnosticFailures.get -> int
+WinUI.DFUI.Communication.CommunicationSessionSnapshot.DiagnosticFailures.init -> void
+WinUI.DFUI.Communication.CommunicationSessionSnapshot.DisposeAttempts.get -> int
+WinUI.DFUI.Communication.CommunicationSessionSnapshot.DisposeAttempts.init -> void
+WinUI.DFUI.Communication.CommunicationSessionSnapshot.Equals(WinUI.DFUI.Communication.CommunicationSessionSnapshot? other) -> bool
+WinUI.DFUI.Communication.CommunicationSessionSnapshot.Failures.get -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Communication.CommunicationSessionFailure>!
+WinUI.DFUI.Communication.CommunicationSessionSnapshot.Failures.init -> void
+WinUI.DFUI.Communication.CommunicationSessionSnapshot.Faults.get -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Communication.CommunicationSessionFault!>!
+WinUI.DFUI.Communication.CommunicationSessionSnapshot.Faults.init -> void
+WinUI.DFUI.Communication.CommunicationSessionSnapshot.HasOwnedSession.get -> bool
+WinUI.DFUI.Communication.CommunicationSessionSnapshot.HasOwnedSession.init -> void
+WinUI.DFUI.Communication.CommunicationSessionSnapshot.OpenCalls.get -> int
+WinUI.DFUI.Communication.CommunicationSessionSnapshot.OpenCalls.init -> void
+WinUI.DFUI.Communication.CommunicationSessionSnapshot.Session.get -> WinUI.DFUI.Communication.Abstractions.CommunicationSessionId!
+WinUI.DFUI.Communication.CommunicationSessionSnapshot.Session.init -> void
+WinUI.DFUI.Communication.CommunicationSessionSnapshot.State.get -> WinUI.DFUI.Communication.CommunicationSessionState
+WinUI.DFUI.Communication.CommunicationSessionSnapshot.State.init -> void
+WinUI.DFUI.Communication.CommunicationSessionSnapshot.StopCalls.get -> int
+WinUI.DFUI.Communication.CommunicationSessionSnapshot.StopCalls.init -> void
+WinUI.DFUI.Communication.CommunicationSessionSnapshot.StopRequested.get -> bool
+WinUI.DFUI.Communication.CommunicationSessionSnapshot.StopRequested.init -> void
+WinUI.DFUI.Communication.CommunicationSessionState
+WinUI.DFUI.Communication.CommunicationSessionState.Aborting = 5 -> WinUI.DFUI.Communication.CommunicationSessionState
+WinUI.DFUI.Communication.CommunicationSessionState.Created = 0 -> WinUI.DFUI.Communication.CommunicationSessionState
+WinUI.DFUI.Communication.CommunicationSessionState.Creating = 1 -> WinUI.DFUI.Communication.CommunicationSessionState
+WinUI.DFUI.Communication.CommunicationSessionState.Faulted = 7 -> WinUI.DFUI.Communication.CommunicationSessionState
+WinUI.DFUI.Communication.CommunicationSessionState.Online = 3 -> WinUI.DFUI.Communication.CommunicationSessionState
+WinUI.DFUI.Communication.CommunicationSessionState.Opening = 2 -> WinUI.DFUI.Communication.CommunicationSessionState
+WinUI.DFUI.Communication.CommunicationSessionState.Stopped = 6 -> WinUI.DFUI.Communication.CommunicationSessionState
+WinUI.DFUI.Communication.CommunicationSessionState.Stopping = 4 -> WinUI.DFUI.Communication.CommunicationSessionState
+WinUI.DFUI.Communication.CommunicationSupervisor
+WinUI.DFUI.Communication.CommunicationSupervisor.Completion.get -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.CommunicationSupervisor.DisposeAsync() -> System.Threading.Tasks.ValueTask
+WinUI.DFUI.Communication.CommunicationSupervisor.GetSnapshot() -> WinUI.DFUI.Communication.CommunicationSupervisorSnapshot!
+WinUI.DFUI.Communication.CommunicationSupervisor.Ready.get -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.CommunicationSupervisor.ResourcesReleased.get -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.CommunicationSupervisor.StartAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.CommunicationSupervisor.StopAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.CommunicationSupervisor.TryEnqueue(WinUI.DFUI.Communication.Abstractions.CommunicationWriteRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> WinUI.DFUI.Communication.CommunicationCommandSubmission!
+WinUI.DFUI.Communication.CommunicationSupervisor.TrySubscribe(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! session, WinUI.DFUI.Communication.CommunicationSampleSubscriptionOptions? options = null) -> WinUI.DFUI.Communication.CommunicationSampleSubscriptionRegistration!
+WinUI.DFUI.Communication.CommunicationSupervisorException
+WinUI.DFUI.Communication.CommunicationSupervisorException.CommunicationSupervisorException(WinUI.DFUI.Communication.CommunicationSupervisorFailure failure) -> void
+WinUI.DFUI.Communication.CommunicationSupervisorException.Failure.get -> WinUI.DFUI.Communication.CommunicationSupervisorFailure
+WinUI.DFUI.Communication.CommunicationSupervisorFailure
+WinUI.DFUI.Communication.CommunicationSupervisorFailure.ControlFailed = 5 -> WinUI.DFUI.Communication.CommunicationSupervisorFailure
+WinUI.DFUI.Communication.CommunicationSupervisorFailure.FactoryResolutionFailed = 1 -> WinUI.DFUI.Communication.CommunicationSupervisorFailure
+WinUI.DFUI.Communication.CommunicationSupervisorFailure.LeaseConflict = 0 -> WinUI.DFUI.Communication.CommunicationSupervisorFailure
+WinUI.DFUI.Communication.CommunicationSupervisorFailure.ReconnectExhausted = 6 -> WinUI.DFUI.Communication.CommunicationSupervisorFailure
+WinUI.DFUI.Communication.CommunicationSupervisorFailure.ScopeDisposeFailed = 4 -> WinUI.DFUI.Communication.CommunicationSupervisorFailure
+WinUI.DFUI.Communication.CommunicationSupervisorFailure.SessionFailed = 3 -> WinUI.DFUI.Communication.CommunicationSupervisorFailure
+WinUI.DFUI.Communication.CommunicationSupervisorFailure.StartupFailed = 2 -> WinUI.DFUI.Communication.CommunicationSupervisorFailure
+WinUI.DFUI.Communication.CommunicationSupervisorSnapshot
+WinUI.DFUI.Communication.CommunicationSupervisorSnapshot.<Clone>$() -> WinUI.DFUI.Communication.CommunicationSupervisorSnapshot!
+WinUI.DFUI.Communication.CommunicationSupervisorSnapshot.ActiveStarts.get -> int
+WinUI.DFUI.Communication.CommunicationSupervisorSnapshot.ActiveStarts.init -> void
+WinUI.DFUI.Communication.CommunicationSupervisorSnapshot.CommandCapacity.get -> WinUI.DFUI.Communication.CommunicationCommandCapacitySnapshot?
+WinUI.DFUI.Communication.CommunicationSupervisorSnapshot.CommandCapacity.init -> void
+WinUI.DFUI.Communication.CommunicationSupervisorSnapshot.CommunicationSupervisorSnapshot(WinUI.DFUI.Communication.CommunicationSupervisorState State, int ActiveStarts, int PeakConcurrentStarts, System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot!>! Devices, System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Communication.CommunicationSupervisorFailure>! Failures) -> void
+WinUI.DFUI.Communication.CommunicationSupervisorSnapshot.Deconstruct(out WinUI.DFUI.Communication.CommunicationSupervisorState State, out int ActiveStarts, out int PeakConcurrentStarts, out System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot!>! Devices, out System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Communication.CommunicationSupervisorFailure>! Failures) -> void
+WinUI.DFUI.Communication.CommunicationSupervisorSnapshot.Devices.get -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot!>!
+WinUI.DFUI.Communication.CommunicationSupervisorSnapshot.Devices.init -> void
+WinUI.DFUI.Communication.CommunicationSupervisorSnapshot.Equals(WinUI.DFUI.Communication.CommunicationSupervisorSnapshot? other) -> bool
+WinUI.DFUI.Communication.CommunicationSupervisorSnapshot.Failures.get -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Communication.CommunicationSupervisorFailure>!
+WinUI.DFUI.Communication.CommunicationSupervisorSnapshot.Failures.init -> void
+WinUI.DFUI.Communication.CommunicationSupervisorSnapshot.PeakConcurrentStarts.get -> int
+WinUI.DFUI.Communication.CommunicationSupervisorSnapshot.PeakConcurrentStarts.init -> void
+WinUI.DFUI.Communication.CommunicationSupervisorSnapshot.Samples.get -> WinUI.DFUI.Communication.CommunicationSampleHubSnapshot?
+WinUI.DFUI.Communication.CommunicationSupervisorSnapshot.Samples.init -> void
+WinUI.DFUI.Communication.CommunicationSupervisorSnapshot.State.get -> WinUI.DFUI.Communication.CommunicationSupervisorState
+WinUI.DFUI.Communication.CommunicationSupervisorSnapshot.State.init -> void
+WinUI.DFUI.Communication.CommunicationSupervisorState
+WinUI.DFUI.Communication.CommunicationSupervisorState.Created = 0 -> WinUI.DFUI.Communication.CommunicationSupervisorState
+WinUI.DFUI.Communication.CommunicationSupervisorState.Degraded = 8 -> WinUI.DFUI.Communication.CommunicationSupervisorState
+WinUI.DFUI.Communication.CommunicationSupervisorState.Disabled = 1 -> WinUI.DFUI.Communication.CommunicationSupervisorState
+WinUI.DFUI.Communication.CommunicationSupervisorState.Faulted = 6 -> WinUI.DFUI.Communication.CommunicationSupervisorState
+WinUI.DFUI.Communication.CommunicationSupervisorState.Reconnecting = 7 -> WinUI.DFUI.Communication.CommunicationSupervisorState
+WinUI.DFUI.Communication.CommunicationSupervisorState.Running = 3 -> WinUI.DFUI.Communication.CommunicationSupervisorState
+WinUI.DFUI.Communication.CommunicationSupervisorState.Starting = 2 -> WinUI.DFUI.Communication.CommunicationSupervisorState
+WinUI.DFUI.Communication.CommunicationSupervisorState.Stopped = 5 -> WinUI.DFUI.Communication.CommunicationSupervisorState
+WinUI.DFUI.Communication.CommunicationSupervisorState.Stopping = 4 -> WinUI.DFUI.Communication.CommunicationSupervisorState

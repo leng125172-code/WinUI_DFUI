@@ -1,0 +1,134 @@
+#nullable enable
+override WinUI.DFUI.Communication.TestKit.ControlledSessionSettings.Equals(object? obj) -> bool
+override WinUI.DFUI.Communication.TestKit.ControlledSessionSettings.GetHashCode() -> int
+override WinUI.DFUI.Communication.TestKit.ControlledSessionSettings.ToString() -> string!
+override WinUI.DFUI.Communication.TestKit.ControlledWriteSessionSettings.Equals(object? obj) -> bool
+override WinUI.DFUI.Communication.TestKit.ControlledWriteSessionSettings.GetHashCode() -> int
+override WinUI.DFUI.Communication.TestKit.ControlledWriteSessionSettings.ToString() -> string!
+override WinUI.DFUI.Communication.TestKit.ManualCommunicationTimeProvider.CreateTimer(System.Threading.TimerCallback! callback, object? state, System.TimeSpan dueTime, System.TimeSpan period) -> System.Threading.ITimer!
+override WinUI.DFUI.Communication.TestKit.ManualCommunicationTimeProvider.GetTimestamp() -> long
+override WinUI.DFUI.Communication.TestKit.ManualCommunicationTimeProvider.GetUtcNow() -> System.DateTimeOffset
+override WinUI.DFUI.Communication.TestKit.ManualCommunicationTimeProvider.TimestampFrequency.get -> long
+static WinUI.DFUI.Communication.TestKit.ControlledSessionSettings.operator !=(WinUI.DFUI.Communication.TestKit.ControlledSessionSettings? left, WinUI.DFUI.Communication.TestKit.ControlledSessionSettings? right) -> bool
+static WinUI.DFUI.Communication.TestKit.ControlledSessionSettings.operator ==(WinUI.DFUI.Communication.TestKit.ControlledSessionSettings? left, WinUI.DFUI.Communication.TestKit.ControlledSessionSettings? right) -> bool
+static WinUI.DFUI.Communication.TestKit.ControlledWriteSessionSettings.operator !=(WinUI.DFUI.Communication.TestKit.ControlledWriteSessionSettings? left, WinUI.DFUI.Communication.TestKit.ControlledWriteSessionSettings? right) -> bool
+static WinUI.DFUI.Communication.TestKit.ControlledWriteSessionSettings.operator ==(WinUI.DFUI.Communication.TestKit.ControlledWriteSessionSettings? left, WinUI.DFUI.Communication.TestKit.ControlledWriteSessionSettings? right) -> bool
+WinUI.DFUI.Communication.TestKit.CommunicationScenarioGate
+WinUI.DFUI.Communication.TestKit.CommunicationScenarioGate.CommunicationScenarioGate() -> void
+WinUI.DFUI.Communication.TestKit.CommunicationScenarioGate.Reached.get -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.TestKit.CommunicationScenarioGate.Release() -> void
+WinUI.DFUI.Communication.TestKit.ControlledSessionFactory
+WinUI.DFUI.Communication.TestKit.ControlledSessionFactory.ControlledSessionFactory(System.Func<WinUI.DFUI.Communication.Abstractions.CommunicationDeviceDefinition!, WinUI.DFUI.Communication.Abstractions.CommunicationSessionId!, WinUI.DFUI.Communication.Abstractions.ICommunicationSessionLifetime!>! create) -> void
+WinUI.DFUI.Communication.TestKit.ControlledSessionFactory.Create(WinUI.DFUI.Communication.Abstractions.CommunicationDeviceDefinition! definition, WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! session) -> WinUI.DFUI.Communication.Abstractions.ICommunicationSessionLifetime!
+WinUI.DFUI.Communication.TestKit.ControlledSessionFactory.CreateCalls.get -> int
+WinUI.DFUI.Communication.TestKit.ControlledSessionFaults
+WinUI.DFUI.Communication.TestKit.ControlledSessionFaults.Abort = 4 -> WinUI.DFUI.Communication.TestKit.ControlledSessionFaults
+WinUI.DFUI.Communication.TestKit.ControlledSessionFaults.CancellationCallback = 32 -> WinUI.DFUI.Communication.TestKit.ControlledSessionFaults
+WinUI.DFUI.Communication.TestKit.ControlledSessionFaults.Dispose = 8 -> WinUI.DFUI.Communication.TestKit.ControlledSessionFaults
+WinUI.DFUI.Communication.TestKit.ControlledSessionFaults.None = 0 -> WinUI.DFUI.Communication.TestKit.ControlledSessionFaults
+WinUI.DFUI.Communication.TestKit.ControlledSessionFaults.Open = 1 -> WinUI.DFUI.Communication.TestKit.ControlledSessionFaults
+WinUI.DFUI.Communication.TestKit.ControlledSessionFaults.Stop = 2 -> WinUI.DFUI.Communication.TestKit.ControlledSessionFaults
+WinUI.DFUI.Communication.TestKit.ControlledSessionFaults.StoppedSignal = 16 -> WinUI.DFUI.Communication.TestKit.ControlledSessionFaults
+WinUI.DFUI.Communication.TestKit.ControlledSessionLifetime
+WinUI.DFUI.Communication.TestKit.ControlledSessionLifetime.AbortCalls.get -> int
+WinUI.DFUI.Communication.TestKit.ControlledSessionLifetime.AbortGate.get -> WinUI.DFUI.Communication.TestKit.CommunicationScenarioGate!
+WinUI.DFUI.Communication.TestKit.ControlledSessionLifetime.ActiveAbortCalls.get -> int
+WinUI.DFUI.Communication.TestKit.ControlledSessionLifetime.ActiveCancellationCallbacks.get -> int
+WinUI.DFUI.Communication.TestKit.ControlledSessionLifetime.ActiveDisposeCalls.get -> int
+WinUI.DFUI.Communication.TestKit.ControlledSessionLifetime.ActiveOpenCalls.get -> int
+WinUI.DFUI.Communication.TestKit.ControlledSessionLifetime.ActiveStopCalls.get -> int
+WinUI.DFUI.Communication.TestKit.ControlledSessionLifetime.CancellationGate.get -> WinUI.DFUI.Communication.TestKit.CommunicationScenarioGate!
+WinUI.DFUI.Communication.TestKit.ControlledSessionLifetime.ConfirmStopped() -> void
+WinUI.DFUI.Communication.TestKit.ControlledSessionLifetime.ControlledSessionLifetime(WinUI.DFUI.Communication.TestKit.ControlledSessionSettings? settings = null) -> void
+WinUI.DFUI.Communication.TestKit.ControlledSessionLifetime.DisposeAsync() -> System.Threading.Tasks.ValueTask
+WinUI.DFUI.Communication.TestKit.ControlledSessionLifetime.DisposeCalls.get -> int
+WinUI.DFUI.Communication.TestKit.ControlledSessionLifetime.DisposeGate.get -> WinUI.DFUI.Communication.TestKit.CommunicationScenarioGate!
+WinUI.DFUI.Communication.TestKit.ControlledSessionLifetime.Events.get -> System.Collections.Generic.IReadOnlyList<string!>!
+WinUI.DFUI.Communication.TestKit.ControlledSessionLifetime.FailStopped() -> void
+WinUI.DFUI.Communication.TestKit.ControlledSessionLifetime.OpenAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.TestKit.ControlledSessionLifetime.OpenCalls.get -> int
+WinUI.DFUI.Communication.TestKit.ControlledSessionLifetime.OpenFinished.get -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.TestKit.ControlledSessionLifetime.OpenGate.get -> WinUI.DFUI.Communication.TestKit.CommunicationScenarioGate!
+WinUI.DFUI.Communication.TestKit.ControlledSessionLifetime.RequestAbort() -> void
+WinUI.DFUI.Communication.TestKit.ControlledSessionLifetime.StopAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.TestKit.ControlledSessionLifetime.StopCalls.get -> int
+WinUI.DFUI.Communication.TestKit.ControlledSessionLifetime.StopFinished.get -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.TestKit.ControlledSessionLifetime.StopGate.get -> WinUI.DFUI.Communication.TestKit.CommunicationScenarioGate!
+WinUI.DFUI.Communication.TestKit.ControlledSessionLifetime.Stopped.get -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.TestKit.ControlledSessionSettings
+WinUI.DFUI.Communication.TestKit.ControlledSessionSettings.<Clone>$() -> WinUI.DFUI.Communication.TestKit.ControlledSessionSettings!
+WinUI.DFUI.Communication.TestKit.ControlledSessionSettings.ControlledSessionSettings() -> void
+WinUI.DFUI.Communication.TestKit.ControlledSessionSettings.Equals(WinUI.DFUI.Communication.TestKit.ControlledSessionSettings? other) -> bool
+WinUI.DFUI.Communication.TestKit.ControlledSessionSettings.Faults.get -> WinUI.DFUI.Communication.TestKit.ControlledSessionFaults
+WinUI.DFUI.Communication.TestKit.ControlledSessionSettings.Faults.init -> void
+WinUI.DFUI.Communication.TestKit.ControlledSessionSettings.HoldAbort.get -> bool
+WinUI.DFUI.Communication.TestKit.ControlledSessionSettings.HoldAbort.init -> void
+WinUI.DFUI.Communication.TestKit.ControlledSessionSettings.HoldCancellationCallback.get -> bool
+WinUI.DFUI.Communication.TestKit.ControlledSessionSettings.HoldCancellationCallback.init -> void
+WinUI.DFUI.Communication.TestKit.ControlledSessionSettings.HoldDispose.get -> bool
+WinUI.DFUI.Communication.TestKit.ControlledSessionSettings.HoldDispose.init -> void
+WinUI.DFUI.Communication.TestKit.ControlledSessionSettings.HoldOpen.get -> bool
+WinUI.DFUI.Communication.TestKit.ControlledSessionSettings.HoldOpen.init -> void
+WinUI.DFUI.Communication.TestKit.ControlledSessionSettings.HoldStop.get -> bool
+WinUI.DFUI.Communication.TestKit.ControlledSessionSettings.HoldStop.init -> void
+WinUI.DFUI.Communication.TestKit.ControlledSessionSettings.HoldStoppedSignal.get -> bool
+WinUI.DFUI.Communication.TestKit.ControlledSessionSettings.HoldStoppedSignal.init -> void
+WinUI.DFUI.Communication.TestKit.ControlledSessionSettings.HonorOpenCancellation.get -> bool
+WinUI.DFUI.Communication.TestKit.ControlledSessionSettings.HonorOpenCancellation.init -> void
+WinUI.DFUI.Communication.TestKit.ControlledWriteScenario
+WinUI.DFUI.Communication.TestKit.ControlledWriteScenario.ControlledWriteScenario(WinUI.DFUI.Communication.Abstractions.CommunicationWriteRequest! request, System.Collections.Generic.IReadOnlyDictionary<string!, WinUI.DFUI.Communication.TestKit.SimulatedPointWriteBehavior>! behaviors, WinUI.DFUI.Communication.TestKit.CommunicationScenarioGate? beforeSend = null, WinUI.DFUI.Communication.TestKit.CommunicationScenarioGate? afterSend = null, WinUI.DFUI.Communication.TestKit.CommunicationScenarioGate? afterFence = null) -> void
+WinUI.DFUI.Communication.TestKit.ControlledWriteScenario.Request.get -> WinUI.DFUI.Communication.Abstractions.CommunicationWriteRequest!
+WinUI.DFUI.Communication.TestKit.ControlledWriteScenario.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<WinUI.DFUI.Communication.TestKit.SimulatedWriteTrace!>!
+WinUI.DFUI.Communication.TestKit.ControlledWriteSession
+WinUI.DFUI.Communication.TestKit.ControlledWriteSession.ActiveWriteCallbacks.get -> int
+WinUI.DFUI.Communication.TestKit.ControlledWriteSession.ActiveWrites.get -> int
+WinUI.DFUI.Communication.TestKit.ControlledWriteSession.ControlledWriteSession(WinUI.DFUI.Communication.TestKit.ControlledWriteSessionSettings? settings = null) -> void
+WinUI.DFUI.Communication.TestKit.ControlledWriteSession.DisposeAsync() -> System.Threading.Tasks.ValueTask
+WinUI.DFUI.Communication.TestKit.ControlledWriteSession.DisposeOverlappedWrite.get -> bool
+WinUI.DFUI.Communication.TestKit.ControlledWriteSession.Events.get -> System.Collections.Generic.IReadOnlyList<string!>!
+WinUI.DFUI.Communication.TestKit.ControlledWriteSession.ExecuteAsync(WinUI.DFUI.Communication.Abstractions.CommunicationWriteAttempt! attempt, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.TestKit.ControlledWriteSession.Lifetime.get -> WinUI.DFUI.Communication.TestKit.ControlledSessionLifetime!
+WinUI.DFUI.Communication.TestKit.ControlledWriteSession.OpenAsync(System.Threading.CancellationToken token) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.TestKit.ControlledWriteSession.RequestAbort() -> void
+WinUI.DFUI.Communication.TestKit.ControlledWriteSession.StopAsync(System.Threading.CancellationToken token) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.TestKit.ControlledWriteSession.StopOverlappedWrite.get -> bool
+WinUI.DFUI.Communication.TestKit.ControlledWriteSession.Stopped.get -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.TestKit.ControlledWriteSession.WriteCancellationGate.get -> WinUI.DFUI.Communication.TestKit.CommunicationScenarioGate!
+WinUI.DFUI.Communication.TestKit.ControlledWriteSession.WriteFinished.get -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.TestKit.ControlledWriteSession.WriteGate.get -> WinUI.DFUI.Communication.TestKit.CommunicationScenarioGate!
+WinUI.DFUI.Communication.TestKit.ControlledWriteSession.Writes.get -> int
+WinUI.DFUI.Communication.TestKit.ControlledWriteSessionSettings
+WinUI.DFUI.Communication.TestKit.ControlledWriteSessionSettings.<Clone>$() -> WinUI.DFUI.Communication.TestKit.ControlledWriteSessionSettings!
+WinUI.DFUI.Communication.TestKit.ControlledWriteSessionSettings.ControlledWriteSessionSettings() -> void
+WinUI.DFUI.Communication.TestKit.ControlledWriteSessionSettings.Equals(WinUI.DFUI.Communication.TestKit.ControlledWriteSessionSettings? other) -> bool
+WinUI.DFUI.Communication.TestKit.ControlledWriteSessionSettings.FailWrite.get -> bool
+WinUI.DFUI.Communication.TestKit.ControlledWriteSessionSettings.FailWrite.init -> void
+WinUI.DFUI.Communication.TestKit.ControlledWriteSessionSettings.FailWriteCancellationCallback.get -> bool
+WinUI.DFUI.Communication.TestKit.ControlledWriteSessionSettings.FailWriteCancellationCallback.init -> void
+WinUI.DFUI.Communication.TestKit.ControlledWriteSessionSettings.HoldWrite.get -> bool
+WinUI.DFUI.Communication.TestKit.ControlledWriteSessionSettings.HoldWrite.init -> void
+WinUI.DFUI.Communication.TestKit.ControlledWriteSessionSettings.HoldWriteCancellationCallback.get -> bool
+WinUI.DFUI.Communication.TestKit.ControlledWriteSessionSettings.HoldWriteCancellationCallback.init -> void
+WinUI.DFUI.Communication.TestKit.ControlledWriteSessionSettings.Lifetime.get -> WinUI.DFUI.Communication.TestKit.ControlledSessionSettings?
+WinUI.DFUI.Communication.TestKit.ControlledWriteSessionSettings.Lifetime.init -> void
+WinUI.DFUI.Communication.TestKit.ControlledWriteSessionSettings.ReleaseCallbackOnAbort.get -> bool
+WinUI.DFUI.Communication.TestKit.ControlledWriteSessionSettings.ReleaseCallbackOnAbort.init -> void
+WinUI.DFUI.Communication.TestKit.ControlledWriteSessionSettings.ReleaseWriteOnAbort.get -> bool
+WinUI.DFUI.Communication.TestKit.ControlledWriteSessionSettings.ReleaseWriteOnAbort.init -> void
+WinUI.DFUI.Communication.TestKit.ManualCommunicationTimeProvider
+WinUI.DFUI.Communication.TestKit.ManualCommunicationTimeProvider.Advance(System.TimeSpan elapsed) -> void
+WinUI.DFUI.Communication.TestKit.ManualCommunicationTimeProvider.ElapseWithoutRunningTimers(System.TimeSpan elapsed) -> void
+WinUI.DFUI.Communication.TestKit.ManualCommunicationTimeProvider.ManualCommunicationTimeProvider() -> void
+WinUI.DFUI.Communication.TestKit.ManualCommunicationTimeProvider.PendingTimers.get -> int
+WinUI.DFUI.Communication.TestKit.ManualCommunicationTimeProvider.WaitForTimerCreationsAsync(int minimum, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.TestKit.ManualCommunicationTimeProvider.WaitForTimerScheduledAsync(System.TimeSpan dueTime, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.TestKit.SimulatedPointWriteBehavior
+WinUI.DFUI.Communication.TestKit.SimulatedPointWriteBehavior.AcknowledgeWithoutApplying = 2 -> WinUI.DFUI.Communication.TestKit.SimulatedPointWriteBehavior
+WinUI.DFUI.Communication.TestKit.SimulatedPointWriteBehavior.ApplyAndAcknowledge = 0 -> WinUI.DFUI.Communication.TestKit.SimulatedPointWriteBehavior
+WinUI.DFUI.Communication.TestKit.SimulatedPointWriteBehavior.ApplyThenDisconnect = 1 -> WinUI.DFUI.Communication.TestKit.SimulatedPointWriteBehavior
+WinUI.DFUI.Communication.TestKit.SimulatedPointWriteBehavior.RejectBeforeSend = 3 -> WinUI.DFUI.Communication.TestKit.SimulatedPointWriteBehavior
+WinUI.DFUI.Communication.TestKit.SimulatedWriteTrace
+WinUI.DFUI.Communication.TestKit.SimulatedWriteTrace.Progress.get -> System.Collections.Generic.IReadOnlyDictionary<string!, WinUI.DFUI.Communication.Abstractions.CommunicationPointWriteProgress!>!
+WinUI.DFUI.Communication.TestKit.SimulatedWriteTrace.Request.get -> WinUI.DFUI.Communication.Abstractions.CommunicationWriteRequest!
+WinUI.DFUI.Communication.TestKit.SimulatedWriteTrace.SimulatedSendCount.get -> int
+WinUI.DFUI.Communication.TestKit.SimulatedWriteTrace.SimulatedValues.get -> System.Collections.Generic.IReadOnlyDictionary<string!, WinUI.DFUI.Communication.Abstractions.CommunicationValue!>!

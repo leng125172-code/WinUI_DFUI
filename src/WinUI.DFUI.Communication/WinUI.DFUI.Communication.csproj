@@ -13,4 +13,5 @@
     <ProjectReference Include="../WinUI.DFUI.Communication.Abstractions/WinUI.DFUI.Communication.Abstractions.csproj" />
     <PackageReference Include="Microsoft.Extensions.Hosting" />
   </ItemGroup>
+  <Import Project="../../tools/CommunicationApi.targets" />
 </Project>

@@ -10,4 +10,5 @@
     <PlatformTarget>AnyCPU</PlatformTarget>
     <RootNamespace>WinUI.DFUI.Communication.Abstractions</RootNamespace>
   </PropertyGroup>
+  <Import Project="../../tools/CommunicationApi.targets" />
 </Project>

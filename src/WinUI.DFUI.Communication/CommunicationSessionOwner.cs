@@ -102,8 +102,8 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
     private int _activeCalls, _activeAbort, _creates, _opens, _stops, _aborts, _disposes, _diagnosticFailures;
 
     public CommunicationSessionOwner(ICommunicationSessionFactory factory, CommunicationDeviceDefinition definition,
-        CommunicationSessionId session, CommunicationSessionOwnerOptions? options = null,
-        TimeProvider? timeProvider = null, ILogger<CommunicationSessionOwner>? logger = null)
+        CommunicationSessionId session, CommunicationSessionOwnerOptions? options,
+        TimeProvider? timeProvider, ILogger<CommunicationSessionOwner>? logger)
         : this(factory, definition, session, options, timeProvider, logger, null) { }
 
     public CommunicationSessionOwner(ICommunicationSessionFactory factory, CommunicationDeviceDefinition definition,
@@ -112,9 +112,9 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
         : this(factory, definition, session, options, timeProvider, logger, commandExecution, null) { }
 
     public CommunicationSessionOwner(ICommunicationSessionFactory factory, CommunicationDeviceDefinition definition,
-        CommunicationSessionId session, CommunicationSessionOwnerOptions? options,
-        TimeProvider? timeProvider, ILogger<CommunicationSessionOwner>? logger, CommunicationCommandExecution? commandExecution,
-        CommunicationPollingExecution? pollingExecution)
+        CommunicationSessionId session, CommunicationSessionOwnerOptions? options = null,
+        TimeProvider? timeProvider = null, ILogger<CommunicationSessionOwner>? logger = null, CommunicationCommandExecution? commandExecution = null,
+        CommunicationPollingExecution? pollingExecution = null)
     {
         ArgumentNullException.ThrowIfNull(factory);
         ArgumentNullException.ThrowIfNull(definition);

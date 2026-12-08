@@ -85,6 +85,8 @@ def verify_assets(assets: dict, packages: list[dict], cache: Path) -> None:
     libraries = assets.get("libraries", {})
     require(not any(v.get("type") == "project" for v in libraries.values()), "Consumer contains a ProjectReference.")
     require(not any(b in key.lower() for key in libraries for b in FORBIDDEN), "Consumer contains UI/vendor dependencies.")
+    require(not any(key.lower().startswith("microsoft.codeanalysis.publicapianalyzers/") for key in libraries),
+            "Consumer inherited a private API analyzer dependency.")
     require(set(assets["project"]["frameworks"]) == {"net10.0"}, "Consumer inherited a Windows framework.")
     require(all(set(f.get("frameworkReferences", {})) <= {"Microsoft.NETCore.App"}
                 for f in assets["project"]["frameworks"].values()), "Consumer contains a desktop framework reference.")
@@ -190,11 +192,14 @@ def execute(output: Path, architecture: str, load_seconds: int = 0) -> dict:
     output.mkdir(parents=True, exist_ok=False)
     feed = output / "feed"; feed.mkdir()
     build = output / "build"; logs = output / "logs"; cache = output / "cache"
-    inputs = [ROOT / p for p in ("Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props")]
+    inputs = [ROOT / p for p in ("Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props",
+                               "tools/CommunicationApi.targets", "tools/LibraryAnalyzers.globalconfig")]
     for identity in IDS:
         project = ET.parse(ROOT / "src" / identity / (identity + ".csproj"))
         require(project.findtext(".//IsPackable") == "false", "Validation entry is for non-packable prototypes; use the release gate for a production package.")
-        inputs.extend(p for p in (ROOT / "src" / identity).rglob("*") if p.suffix in (".cs", ".csproj") and not {"bin", "obj"}.intersection(p.relative_to(ROOT / "src" / identity).parts))
+        inputs.extend(p for p in (ROOT / "src" / identity).rglob("*") if
+                      (p.suffix in (".cs", ".csproj") or p.name in ("PublicAPI.Shipped.txt", "PublicAPI.Unshipped.txt")) and
+                      not {"bin", "obj"}.intersection(p.relative_to(ROOT / "src" / identity).parts))
     fingerprint = digest(b"".join(str(p.relative_to(ROOT)).replace("\\", "/").encode("utf-8") + b"\0" + p.read_bytes() for p in sorted(inputs)))
     run(["dotnet", "build", "tests/WinUI.DFUI.CommunicationTests", "-c", "Release", "-p:Platform=" + architecture,
          "--artifacts-path", str(build), "-p:RepositoryCommit=" + commit, "-p:SourceRevisionId=" + commit, "-warnaserror"], logs / "strict-source-build.log")

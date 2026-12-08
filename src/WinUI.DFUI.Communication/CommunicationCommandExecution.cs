@@ -7,12 +7,12 @@ namespace WinUI.DFUI.Communication;
 /// </summary>
 public sealed class CommunicationCommandExecution
 {
-    public CommunicationCommandExecution(CommunicationIoBudget budget, CommunicationCommandQueueOptions? queueOptions = null,
-        CommunicationIoKind kind = CommunicationIoKind.SynchronousFallback)
+    public CommunicationCommandExecution(CommunicationIoBudget budget, CommunicationCommandQueueOptions? queueOptions,
+        CommunicationIoKind kind)
         : this(budget, queueOptions, kind, null) { }
 
-    public CommunicationCommandExecution(CommunicationIoBudget budget, CommunicationCommandQueueOptions? queueOptions,
-        CommunicationIoKind kind, CommunicationCommandCapacity? capacity)
+    public CommunicationCommandExecution(CommunicationIoBudget budget, CommunicationCommandQueueOptions? queueOptions = null,
+        CommunicationIoKind kind = CommunicationIoKind.SynchronousFallback, CommunicationCommandCapacity? capacity = null)
     {
         ArgumentNullException.ThrowIfNull(budget);
         if (!Enum.IsDefined(kind)) throw new ArgumentOutOfRangeException(nameof(kind));

@@ -1,0 +1,16 @@
+<Project>
+  <!-- Track the prototype surface before enabling production packaging. No API is shipped yet. -->
+  <PropertyGroup>
+    <WarningsAsErrors>$(WarningsAsErrors);CA2007;RS0016;RS0017;RS0024</WarningsAsErrors>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all"
+                      IncludeAssets="analyzers;build;buildtransitive" />
+    <GlobalAnalyzerConfigFiles Include="$(MSBuildThisFileDirectory)LibraryAnalyzers.globalconfig" />
+  </ItemGroup>
+  <Target Name="RequireCommunicationApiBaseline" BeforeTargets="CoreCompile">
+    <Error Condition="!Exists('$(MSBuildProjectDirectory)/PublicAPI.Shipped.txt') or !Exists('$(MSBuildProjectDirectory)/PublicAPI.Unshipped.txt')"
+           Text="Communication API tracking requires both Shipped and Unshipped files; production packaging remains disabled." />
+  </Target>
+</Project>

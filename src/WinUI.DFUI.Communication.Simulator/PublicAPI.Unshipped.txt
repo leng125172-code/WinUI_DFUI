@@ -1,0 +1,120 @@
+#nullable enable
+const WinUI.DFUI.Communication.Simulator.SimulatorSessionFactory.CapabilityId = "simulator:points" -> string!
+override WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot.Equals(object? obj) -> bool
+override WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot.GetHashCode() -> int
+override WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot.ToString() -> string!
+override WinUI.DFUI.Communication.Simulator.SimulatorSessionSnapshot.Equals(object? obj) -> bool
+override WinUI.DFUI.Communication.Simulator.SimulatorSessionSnapshot.GetHashCode() -> int
+override WinUI.DFUI.Communication.Simulator.SimulatorSessionSnapshot.ToString() -> string!
+static WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot.operator !=(WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot? left, WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot? right) -> bool
+static WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot.operator ==(WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot? left, WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot? right) -> bool
+static WinUI.DFUI.Communication.Simulator.SimulatorSessionSnapshot.operator !=(WinUI.DFUI.Communication.Simulator.SimulatorSessionSnapshot? left, WinUI.DFUI.Communication.Simulator.SimulatorSessionSnapshot? right) -> bool
+static WinUI.DFUI.Communication.Simulator.SimulatorSessionSnapshot.operator ==(WinUI.DFUI.Communication.Simulator.SimulatorSessionSnapshot? left, WinUI.DFUI.Communication.Simulator.SimulatorSessionSnapshot? right) -> bool
+WinUI.DFUI.Communication.Simulator.SimulatorCatalog
+WinUI.DFUI.Communication.Simulator.SimulatorCatalog.Devices.get -> System.Collections.Generic.IReadOnlyDictionary<string!, WinUI.DFUI.Communication.Simulator.SimulatorDevice!>!
+WinUI.DFUI.Communication.Simulator.SimulatorCatalog.Disconnect(string! deviceId, WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind kind = WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind.TransientTransport) -> void
+WinUI.DFUI.Communication.Simulator.SimulatorCatalog.GetSnapshot(string! deviceId) -> WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot!
+WinUI.DFUI.Communication.Simulator.SimulatorCatalog.GetStoredValue(string! deviceId, string! pointId) -> WinUI.DFUI.Communication.Abstractions.CommunicationValue!
+WinUI.DFUI.Communication.Simulator.SimulatorCatalog.ReservedStateBytes.get -> long
+WinUI.DFUI.Communication.Simulator.SimulatorCatalog.SimulatorCatalog(System.Collections.Generic.IEnumerable<WinUI.DFUI.Communication.Simulator.SimulatorDevice!>! devices, int maximumDevices = 256, int maximumPoints = 65536, long maximumReservedStateBytes = 16777216) -> void
+WinUI.DFUI.Communication.Simulator.SimulatorDelayCancellation
+WinUI.DFUI.Communication.Simulator.SimulatorDelayCancellation.Cooperative = 0 -> WinUI.DFUI.Communication.Simulator.SimulatorDelayCancellation
+WinUI.DFUI.Communication.Simulator.SimulatorDelayCancellation.Uninterruptible = 2 -> WinUI.DFUI.Communication.Simulator.SimulatorDelayCancellation
+WinUI.DFUI.Communication.Simulator.SimulatorDelayCancellation.UntilAbort = 1 -> WinUI.DFUI.Communication.Simulator.SimulatorDelayCancellation
+WinUI.DFUI.Communication.Simulator.SimulatorDevice
+WinUI.DFUI.Communication.Simulator.SimulatorDevice.AllowWrites.get -> bool
+WinUI.DFUI.Communication.Simulator.SimulatorDevice.Id.get -> string!
+WinUI.DFUI.Communication.Simulator.SimulatorDevice.Limits.get -> WinUI.DFUI.Communication.Abstractions.CommunicationSampleBatchLimits!
+WinUI.DFUI.Communication.Simulator.SimulatorDevice.Points.get -> System.Collections.Generic.IReadOnlyDictionary<string!, WinUI.DFUI.Communication.Simulator.SimulatorPoint!>!
+WinUI.DFUI.Communication.Simulator.SimulatorDevice.ReadPlan.get -> WinUI.DFUI.Communication.Abstractions.CommunicationReadPlan!
+WinUI.DFUI.Communication.Simulator.SimulatorDevice.Seed.get -> ulong
+WinUI.DFUI.Communication.Simulator.SimulatorDevice.SimulatorDevice(string! id, System.Collections.Generic.IEnumerable<WinUI.DFUI.Communication.Simulator.SimulatorPoint!>! points, System.Collections.Generic.IEnumerable<WinUI.DFUI.Communication.Simulator.SimulatorFault!>? faults = null, bool allowWrites = false, bool supportsCompareAndSwap = false, ulong seed = 0, WinUI.DFUI.Communication.Abstractions.CommunicationSampleBatchLimits? limits = null) -> void
+WinUI.DFUI.Communication.Simulator.SimulatorDevice.SupportsCompareAndSwap.get -> bool
+WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot
+WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot.<Clone>$() -> WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot!
+WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot.ActiveSession.get -> WinUI.DFUI.Communication.Abstractions.CommunicationSessionId?
+WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot.ActiveSession.init -> void
+WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot.AppliedWrites.get -> long
+WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot.AppliedWrites.init -> void
+WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot.Deconstruct(out string! DeviceId, out WinUI.DFUI.Communication.Abstractions.CommunicationSessionId? ActiveSession, out long OpenCalls, out long ReadCalls, out long WriteCalls, out long SuccessfulReads, out long AppliedWrites, out long Revision, out long StateBytes) -> void
+WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot.DeviceId.get -> string!
+WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot.DeviceId.init -> void
+WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot.Equals(WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot? other) -> bool
+WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot.IsSimulation.get -> bool
+WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot.OpenCalls.get -> long
+WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot.OpenCalls.init -> void
+WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot.ReadCalls.get -> long
+WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot.ReadCalls.init -> void
+WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot.Revision.get -> long
+WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot.Revision.init -> void
+WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot.SimulatorDeviceSnapshot(string! DeviceId, WinUI.DFUI.Communication.Abstractions.CommunicationSessionId? ActiveSession, long OpenCalls, long ReadCalls, long WriteCalls, long SuccessfulReads, long AppliedWrites, long Revision, long StateBytes) -> void
+WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot.StateBytes.get -> long
+WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot.StateBytes.init -> void
+WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot.SuccessfulReads.get -> long
+WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot.SuccessfulReads.init -> void
+WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot.WriteCalls.get -> long
+WinUI.DFUI.Communication.Simulator.SimulatorDeviceSnapshot.WriteCalls.init -> void
+WinUI.DFUI.Communication.Simulator.SimulatorFault
+WinUI.DFUI.Communication.Simulator.SimulatorFault.AcknowledgePoints.get -> int?
+WinUI.DFUI.Communication.Simulator.SimulatorFault.ApplyPoints.get -> int?
+WinUI.DFUI.Communication.Simulator.SimulatorFault.Call.get -> long
+WinUI.DFUI.Communication.Simulator.SimulatorFault.Cancellation.get -> WinUI.DFUI.Communication.Simulator.SimulatorDelayCancellation
+WinUI.DFUI.Communication.Simulator.SimulatorFault.Delay.get -> System.TimeSpan
+WinUI.DFUI.Communication.Simulator.SimulatorFault.DisconnectAfterWrite.get -> WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind?
+WinUI.DFUI.Communication.Simulator.SimulatorFault.FailureBefore.get -> WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind?
+WinUI.DFUI.Communication.Simulator.SimulatorFault.Operation.get -> WinUI.DFUI.Communication.Simulator.SimulatorOperation
+WinUI.DFUI.Communication.Simulator.SimulatorFault.ReadQuality.get -> WinUI.DFUI.Communication.Abstractions.CommunicationQuality?
+WinUI.DFUI.Communication.Simulator.SimulatorFault.RejectWrite.get -> WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure?
+WinUI.DFUI.Communication.Simulator.SimulatorFault.SimulatorFault(WinUI.DFUI.Communication.Simulator.SimulatorOperation operation, long call, System.TimeSpan? delay = null, WinUI.DFUI.Communication.Simulator.SimulatorDelayCancellation cancellation = WinUI.DFUI.Communication.Simulator.SimulatorDelayCancellation.Cooperative, WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind? failureBefore = null, WinUI.DFUI.Communication.Abstractions.CommunicationQuality? readQuality = null, int? applyPoints = null, int? acknowledgePoints = null, WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind? disconnectAfterWrite = null, WinUI.DFUI.Communication.Abstractions.CommunicationWriteFailure? rejectWrite = null, WinUI.DFUI.Communication.Simulator.SimulatorWriteDelayPosition writeDelayPosition = WinUI.DFUI.Communication.Simulator.SimulatorWriteDelayPosition.BeforeSend) -> void
+WinUI.DFUI.Communication.Simulator.SimulatorFault.WriteDelayPosition.get -> WinUI.DFUI.Communication.Simulator.SimulatorWriteDelayPosition
+WinUI.DFUI.Communication.Simulator.SimulatorOperation
+WinUI.DFUI.Communication.Simulator.SimulatorOperation.Open = 0 -> WinUI.DFUI.Communication.Simulator.SimulatorOperation
+WinUI.DFUI.Communication.Simulator.SimulatorOperation.Read = 1 -> WinUI.DFUI.Communication.Simulator.SimulatorOperation
+WinUI.DFUI.Communication.Simulator.SimulatorOperation.Write = 2 -> WinUI.DFUI.Communication.Simulator.SimulatorOperation
+WinUI.DFUI.Communication.Simulator.SimulatorPoint
+WinUI.DFUI.Communication.Simulator.SimulatorPoint.CycleLength.get -> int
+WinUI.DFUI.Communication.Simulator.SimulatorPoint.InitialValue.get -> WinUI.DFUI.Communication.Abstractions.CommunicationValue!
+WinUI.DFUI.Communication.Simulator.SimulatorPoint.Quality.get -> WinUI.DFUI.Communication.Abstractions.CommunicationQuality
+WinUI.DFUI.Communication.Simulator.SimulatorPoint.Schema.get -> WinUI.DFUI.Communication.Abstractions.CommunicationReadPoint!
+WinUI.DFUI.Communication.Simulator.SimulatorPoint.Signal.get -> WinUI.DFUI.Communication.Simulator.SimulatorSignal
+WinUI.DFUI.Communication.Simulator.SimulatorPoint.SimulatorPoint(string! id, WinUI.DFUI.Communication.Abstractions.CommunicationValue! initialValue, bool writable = false, int maximumValueBytes = 1024, WinUI.DFUI.Communication.Simulator.SimulatorSignal signal = WinUI.DFUI.Communication.Simulator.SimulatorSignal.Constant, long step = 1, int cycleLength = 100, WinUI.DFUI.Communication.Abstractions.CommunicationQuality quality = WinUI.DFUI.Communication.Abstractions.CommunicationQuality.Good) -> void
+WinUI.DFUI.Communication.Simulator.SimulatorPoint.Step.get -> long
+WinUI.DFUI.Communication.Simulator.SimulatorPoint.Writable.get -> bool
+WinUI.DFUI.Communication.Simulator.SimulatorSession
+WinUI.DFUI.Communication.Simulator.SimulatorSession.DisposeAsync() -> System.Threading.Tasks.ValueTask
+WinUI.DFUI.Communication.Simulator.SimulatorSession.ExecuteAsync(WinUI.DFUI.Communication.Abstractions.CommunicationWriteAttempt! attempt, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.Simulator.SimulatorSession.Failure.get -> System.Threading.Tasks.Task<WinUI.DFUI.Communication.Abstractions.CommunicationFailureKind>!
+WinUI.DFUI.Communication.Simulator.SimulatorSession.GetSnapshot() -> WinUI.DFUI.Communication.Simulator.SimulatorSessionSnapshot!
+WinUI.DFUI.Communication.Simulator.SimulatorSession.OpenAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.Simulator.SimulatorSession.ReadAsync(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! session, WinUI.DFUI.Communication.Abstractions.CommunicationReadPlan! plan, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<WinUI.DFUI.Communication.Abstractions.CommunicationSampleBatch!>!
+WinUI.DFUI.Communication.Simulator.SimulatorSession.RequestAbort() -> void
+WinUI.DFUI.Communication.Simulator.SimulatorSession.Session.get -> WinUI.DFUI.Communication.Abstractions.CommunicationSessionId!
+WinUI.DFUI.Communication.Simulator.SimulatorSession.StopAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.Simulator.SimulatorSession.Stopped.get -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.Simulator.SimulatorSessionFactory
+WinUI.DFUI.Communication.Simulator.SimulatorSessionFactory.Create(WinUI.DFUI.Communication.Abstractions.CommunicationDeviceDefinition! definition, WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! session) -> WinUI.DFUI.Communication.Abstractions.ICommunicationSessionLifetime!
+WinUI.DFUI.Communication.Simulator.SimulatorSessionFactory.SimulatorSessionFactory(WinUI.DFUI.Communication.Simulator.SimulatorCatalog! catalog, System.TimeProvider? timeProvider = null) -> void
+WinUI.DFUI.Communication.Simulator.SimulatorSessionSnapshot
+WinUI.DFUI.Communication.Simulator.SimulatorSessionSnapshot.<Clone>$() -> WinUI.DFUI.Communication.Simulator.SimulatorSessionSnapshot!
+WinUI.DFUI.Communication.Simulator.SimulatorSessionSnapshot.AbortRequests.get -> int
+WinUI.DFUI.Communication.Simulator.SimulatorSessionSnapshot.AbortRequests.init -> void
+WinUI.DFUI.Communication.Simulator.SimulatorSessionSnapshot.ActiveOperation.get -> bool
+WinUI.DFUI.Communication.Simulator.SimulatorSessionSnapshot.ActiveOperation.init -> void
+WinUI.DFUI.Communication.Simulator.SimulatorSessionSnapshot.Deconstruct(out bool Online, out bool Stopping, out bool Disposed, out bool ActiveOperation, out int AbortRequests) -> void
+WinUI.DFUI.Communication.Simulator.SimulatorSessionSnapshot.Disposed.get -> bool
+WinUI.DFUI.Communication.Simulator.SimulatorSessionSnapshot.Disposed.init -> void
+WinUI.DFUI.Communication.Simulator.SimulatorSessionSnapshot.Equals(WinUI.DFUI.Communication.Simulator.SimulatorSessionSnapshot? other) -> bool
+WinUI.DFUI.Communication.Simulator.SimulatorSessionSnapshot.IsSimulation.get -> bool
+WinUI.DFUI.Communication.Simulator.SimulatorSessionSnapshot.Online.get -> bool
+WinUI.DFUI.Communication.Simulator.SimulatorSessionSnapshot.Online.init -> void
+WinUI.DFUI.Communication.Simulator.SimulatorSessionSnapshot.SimulatorSessionSnapshot(bool Online, bool Stopping, bool Disposed, bool ActiveOperation, int AbortRequests) -> void
+WinUI.DFUI.Communication.Simulator.SimulatorSessionSnapshot.Stopping.get -> bool
+WinUI.DFUI.Communication.Simulator.SimulatorSessionSnapshot.Stopping.init -> void
+WinUI.DFUI.Communication.Simulator.SimulatorSignal
+WinUI.DFUI.Communication.Simulator.SimulatorSignal.Constant = 0 -> WinUI.DFUI.Communication.Simulator.SimulatorSignal
+WinUI.DFUI.Communication.Simulator.SimulatorSignal.Counter = 1 -> WinUI.DFUI.Communication.Simulator.SimulatorSignal
+WinUI.DFUI.Communication.Simulator.SimulatorSignal.Toggle = 2 -> WinUI.DFUI.Communication.Simulator.SimulatorSignal
+WinUI.DFUI.Communication.Simulator.SimulatorWriteDelayPosition
+WinUI.DFUI.Communication.Simulator.SimulatorWriteDelayPosition.AfterApply = 2 -> WinUI.DFUI.Communication.Simulator.SimulatorWriteDelayPosition
+WinUI.DFUI.Communication.Simulator.SimulatorWriteDelayPosition.AfterSend = 1 -> WinUI.DFUI.Communication.Simulator.SimulatorWriteDelayPosition
+WinUI.DFUI.Communication.Simulator.SimulatorWriteDelayPosition.BeforeSend = 0 -> WinUI.DFUI.Communication.Simulator.SimulatorWriteDelayPosition

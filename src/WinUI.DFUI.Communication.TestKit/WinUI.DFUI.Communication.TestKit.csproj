@@ -12,4 +12,5 @@
   <ItemGroup>
     <ProjectReference Include="../WinUI.DFUI.Communication.Abstractions/WinUI.DFUI.Communication.Abstractions.csproj" />
   </ItemGroup>
+  <Import Project="../../tools/CommunicationApi.targets" />
 </Project>
