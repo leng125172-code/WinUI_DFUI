@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "Gallery 与双模板阶段1至4已验收并合入main，严格CI47844951267双架构全绿，五项停止条件全部满足。后续工业平台和设备通讯路线属于独立范围，本目标不继续扩展。",
+  "nextStep": "通讯P0进行中：用户确认完整源码/二次修改授权且禁止开源；已创建Private伴生仓库、配置本地双向Git关联和忽略/源码边界检查。605核心+9插件源输入已验证；继续能力级目录、SDK/RID及独立Host合同，厂商实现只进入私有仓库。",
   "repositoryVisibility": "public"
 }
