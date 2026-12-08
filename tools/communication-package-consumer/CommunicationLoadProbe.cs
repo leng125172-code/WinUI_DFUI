@@ -17,7 +17,7 @@ internal static class CommunicationLoadProbe
         int AvailableIoCapacity, int MinimumIoCapacity, int MaximumIoCapacity,
         int ManagedEntries, int OwnedSessions, int Scopes, int Leases, int ActiveLifecycleCalls, int ActiveAbortCalls,
         int PollingLoopsStarted, int PollingReadsActive, int CommandLoopsStarted,
-        int ProbeTasksTotal, int ProbeTasksRunning, int ProbeTasksSucceeded, int ProbeTasksFaulted, int ProbeTasksCancelled,
+        int ProbeTasksTotal, int ProbeTasksIncomplete, int ProbeTasksSucceeded, int ProbeTasksFaulted, int ProbeTasksCancelled,
         bool SupervisorCompleted, bool ResourcesReleased);
 
     public static async Task RunAsync(string architecture, int seconds, string outputDirectory)

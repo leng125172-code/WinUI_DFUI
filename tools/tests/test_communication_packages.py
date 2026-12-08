@@ -155,13 +155,13 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
                        "AvailableIoCapacity": 8, "MinimumIoCapacity": 1, "MaximumIoCapacity": 8,
                        "ManagedEntries": 20, "OwnedSessions": 20, "Scopes": 20, "Leases": 20, "ActiveLifecycleCalls": 0,
                        "ActiveAbortCalls": 0, "PollingLoopsStarted": 20, "PollingReadsActive": 0, "CommandLoopsStarted": 20,
-                       "ProbeTasksTotal": 3, "ProbeTasksRunning": 3, "ProbeTasksSucceeded": 0, "ProbeTasksFaulted": 0,
+                       "ProbeTasksTotal": 3, "ProbeTasksIncomplete": 3, "ProbeTasksSucceeded": 0, "ProbeTasksFaulted": 0,
                        "ProbeTasksCancelled": 0, "SupervisorCompleted": False, "ResourcesReleased": False}
         devices = [{"HasScope": True, "HasLease": True, "Owner": {"HasOwnedSession": True, "ActiveLifecycleCalls": 0, "ActiveAbortCalls": 0},
                     "Polling": {"Started": True, "Reading": False}, "Commands": {"Started": True}} for _ in range(20)]
         row = {"Subscriptions": [{}] * 60, "Devices": devices, "Resource": {"Subscriptions": 60, "Threads": 12}, "ThreadObservation": observation}
         (self.root / "resources.jsonl").write_text((json.dumps(row) + "\n") * 2, encoding="utf-8")
-        final = dict(observation, OwnedSessions=0, Scopes=0, Leases=0, ProbeTasksRunning=0, ProbeTasksSucceeded=3,
+        final = dict(observation, OwnedSessions=0, Scopes=0, Leases=0, ProbeTasksIncomplete=0, ProbeTasksSucceeded=3,
                      SupervisorCompleted=True, ResourcesReleased=True)
         return {"RequestedSeconds": 5, "ActualSeconds": 5.01, "stoppedEarly": False, "Result": "PASS", "Failure": None,
                 "Mode": "software_simulation_only_no_vendor_or_field", "EightHourResourceQualification": "NOT_RUN_DURATION_BELOW_8H_OR_INCOMPLETE",
@@ -187,7 +187,7 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
             VERIFIER.verify_short_load(report, self.root, "x64", 5)
 
     def test_thread_task_and_session_release_cannot_be_hidden(self):
-        for field, value in (("ProbeTasksRunning", 1), ("OwnedSessions", 1), ("SupervisorCompleted", False)):
+        for field, value in (("ProbeTasksIncomplete", 1), ("OwnedSessions", 1), ("SupervisorCompleted", False)):
             report = self.load_evidence(); report["AfterTeardownThreadObservation"][field] = value
             with self.assertRaises(ValueError):VERIFIER.verify_short_load(report, self.root, "x64", 5)
 

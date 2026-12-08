@@ -204,7 +204,7 @@ def verify_thread_observations(report: dict, rows: list[dict]) -> None:
     fields = ("ProcessThreads", "PoolThreads", "PoolPending", "PoolCompleted", "AvailableWorkerCapacity", "MinimumWorkerCapacity",
               "MaximumWorkerCapacity", "AvailableIoCapacity", "MinimumIoCapacity", "MaximumIoCapacity", "ManagedEntries",
               "OwnedSessions", "Scopes", "Leases", "ActiveLifecycleCalls", "ActiveAbortCalls", "PollingLoopsStarted",
-              "PollingReadsActive", "CommandLoopsStarted", "ProbeTasksTotal", "ProbeTasksRunning", "ProbeTasksSucceeded",
+              "PollingReadsActive", "CommandLoopsStarted", "ProbeTasksTotal", "ProbeTasksIncomplete", "ProbeTasksSucceeded",
               "ProbeTasksFaulted", "ProbeTasksCancelled")
     def valid(observation):
         require(isinstance(observation, dict) and all(type(observation.get(k)) is int and observation[k] >= 0 for k in fields),
@@ -212,7 +212,7 @@ def verify_thread_observations(report: dict, rows: list[dict]) -> None:
         require(all(type(observation.get(k)) is bool for k in ("SupervisorCompleted", "ResourcesReleased")),
                 "Thread observation completion flags are invalid.")
         require(observation["ProbeTasksTotal"] == 3 and sum(observation[k] for k in
-                ("ProbeTasksRunning", "ProbeTasksSucceeded", "ProbeTasksFaulted", "ProbeTasksCancelled")) == 3,
+                ("ProbeTasksIncomplete", "ProbeTasksSucceeded", "ProbeTasksFaulted", "ProbeTasksCancelled")) == 3,
                 "Probe task status accounting differs.")
         for kind in ("Worker", "Io"):
             maximum = observation["Maximum" + kind + "Capacity"]
@@ -247,7 +247,7 @@ def verify_thread_observations(report: dict, rows: list[dict]) -> None:
     final = report.get("AfterTeardownThreadObservation"); valid(final)
     require(final["SupervisorCompleted"] is True and final["ResourcesReleased"] is True and final["ProbeTasksSucceeded"] == 3 and
             all(final[k] == 0 for k in ("OwnedSessions", "Scopes", "Leases", "ActiveLifecycleCalls", "ActiveAbortCalls", "PollingReadsActive",
-                                       "ProbeTasksRunning", "ProbeTasksFaulted", "ProbeTasksCancelled")),
+                                       "ProbeTasksIncomplete", "ProbeTasksFaulted", "ProbeTasksCancelled")),
             "Thread ownership/workers did not finish after teardown.")
 
 
