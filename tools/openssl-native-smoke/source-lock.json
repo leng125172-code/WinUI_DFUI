@@ -1,0 +1,11 @@
+{
+  "version": "3.5.10",
+  "commit": "938b2b47eb2a7c2d12fd0f23aa14b560249883ca",
+  "url": "https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz",
+  "bytes": 53337293,
+  "sha256": "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03",
+  "licenseSha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a",
+  "configureOptions": ["shared", "no-asm", "no-makedepend"],
+  "productionSelectionAccepted": false,
+  "pgpSignatureTrustAccepted": false
+}

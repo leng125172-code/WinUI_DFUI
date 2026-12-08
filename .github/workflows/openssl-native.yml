@@ -1,0 +1,54 @@
+name: OpenSSL native diagnostic
+
+on:
+  push:
+    paths:
+      - 'tools/openssl-native-smoke/**'
+      - 'tools/Verify-OpenSslNative.py'
+      - 'tools/tests/test_openssl_native.py'
+      - '.github/workflows/openssl-native.yml'
+  pull_request:
+    paths:
+      - 'tools/openssl-native-smoke/**'
+      - 'tools/Verify-OpenSslNative.py'
+      - 'tools/tests/test_openssl_native.py'
+      - '.github/workflows/openssl-native.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-sdk:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            architecture: x64
+          - runner: windows-11-arm
+            architecture: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check input and evidence rejection
+        run: |
+          python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p test_openssl_native.py -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/Verify-CommunicationBoundary.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build pinned SDK and execute the native local diagnostic
+        run: python tools/Verify-OpenSslNative.py --expected ${{ matrix.architecture }} --output artifacts/openssl-native-${{ matrix.architecture }}
+      - name: Save reports and logs without SDK binaries
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: openssl-native-diagnostic-${{ matrix.architecture }}
+          if-no-files-found: error
+          path: |
+            artifacts/openssl-native-${{ matrix.architecture }}/*.json
+            artifacts/openssl-native-${{ matrix.architecture }}/*.log
+            artifacts/openssl-native-${{ matrix.architecture }}/LICENSE-OpenSSL.txt
