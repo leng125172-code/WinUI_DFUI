@@ -1,6 +1,6 @@
 # HslCommunication 精简与 DFUI Host 集成计划
 
-日期：2026-12-08。状态：**源码审查和实施计划，不是已完成集成**。原审查轮不修改通讯库/DFUI 生产代码，不启动设备连接、不运行下载包内程序，也不修改同步程序。
+日期：2026-12-08。状态：**实施中，不是已完成集成**。当前已完成无厂商P1软件基线及首个私有Modbus/TCP寄存器适配合同批次；后者只使用fake-client证据，不是厂商运行、协议、授权、排空、分发或发布验收。仍不修改同步目录、不自动连接或写入现场设备。
 
 ## 用户补充授权与公私分库约束（2026-12-08，优先于原草案的公开交付假设）
 
@@ -64,12 +64,12 @@ flowchart TD
     Sim[Simulator / TestKit] --> A
 ```
 
-| 拟交付项目/包（均未实现） | 职责和依赖边界 |
+| 交付项目/包（状态以执行进度为准） | 职责和依赖边界 |
 | --- | --- |
 | `WinUI.DFUI.Communication.Abstractions` | BCL 合同、设备/点位/消息/结果/能力；无 Hsl、WinUI、DI、厂商 SDK 类型泄漏 |
 | `WinUI.DFUI.Communication` | Generic Host/DI/Options/ILogger/TimeProvider，设备监管、采集、限流、状态/诊断；不引用 Core/Controls |
 | `WinUI.DFUI.Communication.HslKernel`（名称待许可确认） | 最少且完整的协议依赖闭包，来自许可允许的固定 HSL 快照；独立来源、补丁和许可清单，不冒充官方 HslCommunication 包 |
-| `WinUI.DFUI.Communication.Drivers.Hsl` | 既有协议类型的工厂/配置/能力映射；Hsl OperateResult 不出适配层。初期不为了每个品牌拆几十个 DLL |
+| `WinUI.DFUI.Communication.Drivers.Hsl` | 既有协议类型的工厂/配置/能力映射；Hsl OperateResult 不出适配层。首个私有Modbus/TCP寄存器批次已完成受控合同门，但真实厂商运行和其余目录仍待验收 |
 | 可选 `Serial` / `Native` / `Plugins` 模块 | 串口、S7Plus/OpenSSL、TwinCAT ADS、OPC UA 等独立依赖/RID；客户端与服务器能力均登记，不默认开放监听端口 |
 | `WinUI.DFUI.Communication.DfuiBridge` | 唯一引用现有 Core 的桥；参数/授权/审计/告警/趋势/诊断/消息/UI 调度，不复制已有框架能力 |
 | `Simulator` / `TestKit` | 确定性协议会话/故障注入和本地回环，明确不等同实际 PLC |
