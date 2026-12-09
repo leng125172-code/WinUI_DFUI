@@ -569,3 +569,11 @@ b7ad7ec的CI48195191881双原生作业completed/success，认证ZIP/精确Git来
 独立验证重新读取959条资源记录和全部回执，核对固定包/消费程序摘要、UTC时长、原3600秒预热及原资源判据。稳定期WorkingSet中位数78413824→33036288，线程20→20，句柄117→117，最长递增RSS序列2档、最大采样间隔30.112秒；五项门均通过，确认`EightHourResourceQualification=PASS`。三个观测任务成功，拆除后OwnedSession/Scope/Lease为0，Supervisor/ResourcesReleased为true。原报告SHA256为`7c0f41ed93fd03816d43401291fa59880dd0a1a44e768637889b9d7789f1b784`，详情见[线程观测](P1_THREAD_OBSERVATION.md)。
 
 历史`48799bf`线程20→21的失败证据保持不变。当前HEAD相对`86b63f0`在自主运行时、消费程序和测试路径无变化；本结果仅关闭该批Linux x64纯软件模拟的八小时资源子门，不覆盖HSL/SDK客户端、TLS、设备/现场、Win11 UI、Windows长稳或合法授权26小时。P1正式API/版本/生产包整体以及P0、P2～P5均未完成，不能合入main。
+
+## 2026-12-09 六项复合客户端来源操作合同
+
+私有目录schema 6完成六项复合客户端的来源级合同分解：DLT698两项保留完整读写/地址/安全配置与主动上报，IEC104分开遥测和控制/总召唤，Oriental Motor分开TCP CIP与UDP循环IO，Redis绑定实际RedisSubscribe子连接，Open Protocol绑定六个只读组合对象并按请求、订阅、控制归类。来源分类统计从157明确/54待审推进到**163明确/48待审**；余下48项均为继承多启动模式的服务端合同。
+
+新校验要求候选/祖先/证据绑定组合对象在每个目标变体中逐项处置全部公开自有方法、事件和属性。跨合同排除必须存在唯一真实分配；普通操作不能借helper原因消失，允许的helper固定到精确符号/成员白名单。Open Protocol组合访问属性建模为只读相关对象关系并输出可达合同，不压入单一合同族；去向同时记录兼容主合同及多合同族。终审在多轮纠正IEC104总召唤、Open Protocol查询/订阅错分和排除绕过后未发现新的确定阻塞。
+
+私有完整回归204项0失败/跳过，目录两次重建SHA256均为`f816395e1eb744c9afa78a26d36a8dc22e7c5f23165a61a54925556842be6471`，`git diff --check`通过；私有提交`9b1f2ca37aa78b430156341d260c8a16d8bda28d`已推送。六项仍全部`adapterImplemented=false`、依赖闭包/模块实现false、四级测试`NotRun`、取消/排空`NotVerified`。本批未构建/执行厂商实现、调用授权或连接设备；P0许可/SDK/平台/分发与完整适配、P1～P5仍未完成。
