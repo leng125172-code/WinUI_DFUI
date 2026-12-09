@@ -651,3 +651,11 @@ P0仍未完成：派生二进制适用合同、第三方组件组合分发、生
 TCP、RTU-over-TCP和ASCII-over-TCP的peer EOF/reset也迁入相同同步边界；阻塞写仍保留后续500ms TCP新连接/UDP新报文无重放窗口。fixture连续三轮执行通过，完整私有277项回归通过，Critical/High复审通过。闭集门实际重新执行报告SHA256为`fb43d566ded4df04c4cc6f07c0e9050ae38cdd96b89f42d1367509d090959024`，源码指纹为`e66fef448fb5059a4bc6fc6060b9a5016c5512adf1c00746dc3a85ccd2d89da1`；最大读abort/drain/stop为0.0492/7.0483/6.964ms，最大写abort/drain/stop为0.0185/2.3189/2.2331ms。
 
 该结果只证明固定Linux本机回环中已观测请求对应的UDP客户端端点在受控停止边界释放，不覆盖真实网络的NAT、防火墙、丢包或端口复用行为，也不提升全局生产`promptAbort`、`inFlightDrain`、`boundedStop`。Open阶段中断、线程池饥饿、清理故障、长稳、真实设备、Windows厂商运行、授权及分发继续开放。
+
+## 2026-12-10 Modbus RTU/ASCII 串口合同扩展
+
+私有提交`397edf60b06c2877dd6f698f4853505b800b1d74`将首批适配合同扩展为六项独立能力，新增RTU Serial与ASCII Serial，同时保持TCP/UDP/RTU-over-TCP/ASCII-over-TCP原有物理传输和帧模式边界。串口与网络配置严格互斥，站号限定1～247；工厂`Create`继续冷启动。同步串口打开和清理被放入相互独立的有界私有执行队列，清理准入饱和或一秒内未完成时明确终止失败，不使用共享线程池制造虚假的prompt abort结论。
+
+受控合同门现为36项，新增覆盖串口配置隔离、有界打开、清理队列饱和、仅释放一个队列槽位后的有界失败、阻塞读取下Stop明确失败、关闭失败时活动操作排空，以及释放失败后的资源所有权保留与重试。完整私有277项回归通过，Critical/High终审通过。合同报告SHA256为`878029df672b8930514fd69d27bba8b379f44db7efe062bc6b7097fd879da797`，源码指纹为`9f7ae8d89488184c321237664702619a06734a8224feb3af00ffdfa64b2ee1f8`。固定内核Linux网络回环也重新执行通过，报告SHA256为`e0185e2b0699bb28a5a465f6a1f86ea823d1efc48cbad2573135693ef116baf2`，源码指纹为`efaaf15013bb5fb85c28057b494b69d6776abcc90cf41148163faf847e1b0e98`。
+
+串口合同夹具不构造或加载厂商客户端，`vendorTransportExecuted`、真实串口线缆/设备、Windows厂商运行、授权、再分发与生产验收仍为false；现有固定内核回环仍只覆盖四种网络模式，不能替代串口硬件验收。剩余205项目录候选、P0权利闭环、P1生产包/API验收及P4/P5继续开放，未合入main。
