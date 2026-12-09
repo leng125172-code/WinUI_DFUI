@@ -643,3 +643,11 @@ P0仍未完成：派生二进制适用合同、第三方组件组合分发、生
 两份认证artifact均只包含`report.json`，报告SHA256分别为x64 `10e40015b6a005e4372499035661279a1f71f5de323e8ed208be37e6c97e5f32`、ARM64 `87cba85bb950e1c4cc8beb56ac8754aa95c21c2c3412ab893507fbb7ad69045d`。测量源码指纹一致为`502baebb846445e0b3c6ddc9e50f9ddb0e8ba273407a9f46ae4753f3ca1cddc4`；私有profile门已固定运行、提交、工具链及Python字节，并拒绝架构替换、摘要漂移和状态提升。首轮`48418884267`因workflow上下文无效而无作业失败，第二轮`48419069387`因clean checkout不存在`artifacts/`测试根目录而双架构失败，均保留为历史失败。
 
 本测量不接收、复制、上传或加载HSL派生内核，`vendorKernelPresent`和`vendorTransportExecuted`均为false，只为后续获准的固定内核Windows自托管运行准备精确工具输入。当前Linux回环profile因说明输入更新后重新执行通过，报告SHA256为`c0d6f6c7f864b953e27bee99b07578ae6e986b9a6d4f6f3ba84d1bba7cb88d67`，源码指纹为`5d1dfea3a63c74363ef2c7a71b94a4ffbac63cd08adf339c6424c46c52da50fc`。Windows厂商协议/生命周期、授权、设备、分发、生产RID与main合并仍未接受。
+
+## 2026-12-10 Modbus UDP客户端端点释放
+
+私有提交`7085ea99a7478d66525b15a6ac4cee2a8d979a13`关闭此前未声明的受控UDP端点释放子门。20项阻塞读取与20项阻塞写UDP用例均由独立peer从实际MBAP请求捕获客户端IP和临时端口；真实厂商client的`CloseAsync`及`Dispose`成功返回后，会话在同步`Stopped`成功边界内立即以`ReuseAddress=false`的新UDP socket重新绑定该精确地址和端口，必须成功。Windows路径同时要求`ExclusiveAddressUse=true`。该探针与单调生命周期事件在`Stopped.TrySetResult`之前执行，避免等待方续体调度造成的先后竞态。
+
+TCP、RTU-over-TCP和ASCII-over-TCP的peer EOF/reset也迁入相同同步边界；阻塞写仍保留后续500ms TCP新连接/UDP新报文无重放窗口。fixture连续三轮执行通过，完整私有277项回归通过，Critical/High复审通过。闭集门实际重新执行报告SHA256为`fb43d566ded4df04c4cc6f07c0e9050ae38cdd96b89f42d1367509d090959024`，源码指纹为`e66fef448fb5059a4bc6fc6060b9a5016c5512adf1c00746dc3a85ccd2d89da1`；最大读abort/drain/stop为0.0492/7.0483/6.964ms，最大写abort/drain/stop为0.0185/2.3189/2.2331ms。
+
+该结果只证明固定Linux本机回环中已观测请求对应的UDP客户端端点在受控停止边界释放，不覆盖真实网络的NAT、防火墙、丢包或端口复用行为，也不提升全局生产`promptAbort`、`inFlightDrain`、`boundedStop`。Open阶段中断、线程池饥饿、清理故障、长稳、真实设备、Windows厂商运行、授权及分发继续开放。
