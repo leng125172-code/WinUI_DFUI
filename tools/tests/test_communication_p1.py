@@ -31,6 +31,8 @@ class CommunicationP1GateTests(unittest.TestCase):
         projects = P1.validate_projects()
         self.assertEqual(set(projects), set(P1.PROJECT_IDS))
         self.assertGreater(len(self.inputs), 40)
+        names = [record["path"] for record in self.inputs]
+        self.assertEqual(names, sorted(names))
 
     def test_validate_only_cli_passes_without_creating_evidence_directory(self):
         with tempfile.TemporaryDirectory() as directory:

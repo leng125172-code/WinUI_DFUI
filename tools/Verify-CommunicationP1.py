@@ -92,7 +92,8 @@ def input_paths() -> list[Path]:
     consumer = ROOT / "tools" / "communication-package-consumer"
     paths.extend(p for p in consumer.rglob("*") if p.is_file() and
                  not {"bin", "obj"}.intersection(p.relative_to(consumer).parts) and p.suffix in (".cs", ".csproj"))
-    unique = sorted(set(paths))
+    by_relative = {str(path.relative_to(ROOT)).replace("\\", "/"): path for path in paths}
+    unique = [by_relative[name] for name in sorted(by_relative)]
     require(all(path.is_file() for path in unique), "A required P1 input file is missing.")
     return unique
 
