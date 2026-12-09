@@ -82,37 +82,13 @@ OpenSSL官方3.5.10固定提交的8个许可/头文件/导出输入已核对；3
 
 本批仅完成来源目录和拟议合同族，不是适配器实现或协议验收。六项`adapterImplemented=false`，依赖闭包/模块实现仍false，build/contract/wire/hardware均`NotRun`，取消/排空仍`NotVerified`；未构建或执行厂商代码、未调用授权、未连接或写入设备。私有204项完整工具回归通过，目录两次重建字节一致；P0权限/SDK/平台/分发闭环和P1～P5仍未完成。
 
-## 接续：首批九项服务端模式来源门禁（2026-12-09）
+## 接续：私有服务端来源审查门禁（2026-12-09）
 
-私有来源索引升级schema 3，在公开顶层类中增加非private自有方法的可见性及override/virtual/abstract/sealed元数据，不导出方法体或默认表达式。固定614输入重新生成1172个类型变体、0语法错误且`sourceExecuted=false`；与旧schema 2逐项比较，原11940个public方法声明及构造、属性、事件、继承和符号身份全部保持，新增1747个非public方法声明仅用于绑定服务端protected override。
+私有目录经过多轮fail-closed校验升级，现为schema 10。来源索引保持614个固定输入、1172个类型变体和零语法错误，既有公开声明范围未因服务端审查改变。服务端模式、继承入口、接收路径及条件分支的详细符号、签名、源码位置和事实仅保存在私有仓库；公开侧不复制这些私有来源元数据。
 
-目录schema 7先完成九项服务端来源模式审查：DebugRemote、IEC104、AllenBradley PCCC、AllenBradley、Beckhoff ADS、Fuji Command Setting、Fuji SPH、GE SRTP以TCP为主模式候选，Omron FINS UDP以UDP为主模式候选。每项精确绑定DeviceServer全部启动重载、实际`modeTcp=true/false`分支、无参TCP路径、双端口及四个串口入口，并绑定两个protected override解析/分派签名；传输字段改为受控枚举，拼写错误不能绕过串口/SDK门禁。
+当前211项候选中**187项来源分类明确、24项继续待审**，其中24项已有严格服务端来源记录。最近一轮只接受三项证据无歧义的分类；另六项因存在额外传输模式证据而恢复待审，没有为了提高完成数量而缩窄能力。私有完整214项回归通过，目录两次生成SHA256均为`fbea5d489b204c03d365694b8db9489063166a5e42e9ac25ffc5838c43be0867`；修正提交固定后继续由公开工作区关联。
 
-分类统计由163明确/48待审推进为**172明确/39待审**。九项主模式仍只是`SourceCandidate_NotRuntimeAccepted`，继承替代模式保留为可调用来源面但不向适配器暴露；`adapterContractAccepted`、`acceptedTransportModes`、`runtimeValidated`、`cancellationAndDrainVerified`固定false，`requiresRoleTransportReview`保持true。未启动监听、未执行厂商程序集或协议通信，后续仍需逐模式回环/报文、监听器/会话/定时器所有权和有界排空证据。私有209项完整回归通过，来源索引和目录均重复生成一致；剩余39项服务端模式及P0其余闭环继续开放。
-
-## 接续：候选特定模式证据与六项服务端（2026-12-09）
-
-目录schema 8修正首批九项的证据边界：每个模式声明必须绑定候选自身文件摘要、行号和受控事实。六项没有更强传输说明的旧TCP记录明确改为`AdapterScopeChoice_NotSourceCompatibilityEvidence`并输出`sourceCompatibilityVerified=false`；继承启动API不再被当作候选协议兼容性的证明。Ge SRTP和Fuji Command按明确启动路径保留来源文档模式，Omron FINS UDP按其UDP专用封装差异记录。
-
-新增Siemens S7 TCP，以及Modbus、Fuji SPB、Toyo Puc、Vigor、Omron HostLink五项`Tcp+Serial`来源模式。TCP只作为固定的首批适配器主选，串口模式及全部四个串口启动重载继续保留。精确receive path绑定包括Siemens会话握手、四项专用串口完整性检查；Toyo没有候选专用串口hook，不伪造。Omron FINS UDP返回null的`GetNewNetMessage()`记录为`DatagramFramingDisabled`，不冒充流消息工厂。
-
-分类由172明确/39待审推进到**178明确/33待审**。210项私有完整回归通过，目录重复生成SHA256均为`6b4a8375da896872c9ba19641a75030e928833b83fc14f875f20b8825903899e`，终审无确定阻塞；私有提交`645fa5b1445729a75d8ada2537b7ceaf28af84d4`已推送。15项服务端审查仍全部固定adapter/transport/runtime/drain接受为false；未运行监听、串口、协议、授权或设备，剩余33项及P0许可、SDK、平台与分发闭环继续开放。
-
-## 接续：最近接收路径、握手旁路与六项服务端（2026-12-09）
-
-目录schema 9要求每个接收路径绑定候选继承链中的最近声明owner，不能把祖先声明伪装成叶类或跳过更近override。补齐Allen-Bradley、PCCC、GE SRTP的直接会话握手；Omron HostLink虽继承FINS握手，但构造时关闭connection initialization，因此记录为`SessionHandshakeBypassed`与`ObservedHook_NotAdapterExposed`，并绑定候选行29证据，不让适配器等待不存在的初始化交换。
-
-Modbus TCP分帧改为条件来源观察：行111只证明可写bool属性`UseModbusRtuOverTcp`，行318独立证明false使用消息对象、true返回null并禁用该流消息对象；null分支不冒称UDP或可靠报文边界。新增Fatek、LSis、Panasonic三项`Tcp+Serial`文档模式及串口完成hook，以及Siemens Fetch/Write、Memobus、Yokogawa三项保守TCP适配范围；后三项继续`sourceCompatibilityVerified=false`。
-
-分类由178明确/33待审推进到**184明确/27待审**，共21项服务端来源记录。父任务全量212项回归通过，目录两次生成SHA256均为`529450ae191a6c9d89f7983540afa2c7ba118b3b950eb75665a514857ddd80dc`；终审无确定阻塞，私有提交`64105a44d2bc278cfe58d166e15040cd13007ff2`已推送。所有adapter/transport/runtime/drain接受仍为false；未启动监听、串口、协议、授权或设备，剩余27项和P0至P5继续开放。
-
-## 接续：纯串口与未暴露服务端hook（2026-12-09）
-
-目录schema 10新增九项服务端来源审查，并以fail-closed profile区分可暴露候选路径和仅观察hook。纯Serial分类现在要求顶层传输与primary均为Serial；Temperature Controller不生成不存在的流路径，Melsec Fx Serial不生成不存在的串口完成override。Inovance、Keyence、HostLink C-Mode、Siemens PPI和Digitron的串口完成hook只作为未暴露来源观察，不提升为串口兼容声明。
-
-Melsec Fx Links和Fx Serial的null返回`GetNewNetMessage()`新增独立`StreamFramingDisabled`类型及摘要/行号/事实绑定，禁止错标普通流消息工厂或数据报分帧。HostLink C-Mode和Siemens PPI分别绑定继承链最近的FINS/S7握手声明及候选特定旁路证据；PPI请求中的ACK/确认不替代session handshake。省略观察hook、自动加claim、伪造null证据、错误owner或把旁路改为可执行握手均被负测拒绝。
-
-分类由184明确/27待审推进到**193明确/18待审**，共30项服务端来源记录。私有完整214项回归通过，目录两次生成SHA256均为`6d02e5b274ad2618624bea36b15baceea7c9ba208ef35c1e0d7d18e65cebcc3e`；私有提交`af04577392d3ecc333ef4c0f2e33662647047370`已推送。所有adapter/transport/runtime/drain接受仍为false，build/contract/wire/hardware仍`NotRun`；未执行厂商代码、监听、串口、协议、授权或设备，剩余18项和P0至P5继续开放。
+全部服务端记录仍固定adapter、transport、runtime及drain接受为false，build/contract/wire/hardware仍`NotRun`。本批未执行厂商代码、启动监听或串口、调用授权、收发协议报文或连接设备；P0许可、SDK、平台和分发闭环及P1～P5继续开放。
 
 ## 接续：候选源语义诊断与保全边界（2026-12-09）
 

@@ -578,44 +578,10 @@ b7ad7ec的CI48195191881双原生作业completed/success，认证ZIP/精确Git来
 
 私有完整回归204项0失败/跳过，目录两次重建SHA256均为`f816395e1eb744c9afa78a26d36a8dc22e7c5f23165a61a54925556842be6471`，`git diff --check`通过；私有提交`9b1f2ca37aa78b430156341d260c8a16d8bda28d`已推送。六项仍全部`adapterImplemented=false`、依赖闭包/模块实现false、四级测试`NotRun`、取消/排空`NotVerified`。本批未构建/执行厂商实现、调用授权或连接设备；P0许可/SDK/平台/分发与完整适配、P1～P5仍未完成。
 
-## 2026-12-09 首批九项服务端模式来源门禁
+## 2026-12-09 私有服务端来源审查门禁
 
-私有SourceIndexer升级schema 3，只新增公开顶层类的非private自有方法及可见性/override元数据，不导出方法体或参数默认表达式。固定614输入重新生成1172个类型变体、0语法错误且不执行来源代码；与旧schema 2逐项比较，11940个public方法声明及原构造、属性、事件、继承和符号身份保持，另增加1747个非public声明用于protected override来源绑定。
+私有来源目录经过多轮fail-closed审查升级到schema 10，当前211项候选中**187项来源分类明确、24项继续待审**，其中24项已有服务端来源记录。最近一轮终审撤回六项仍存在传输模式歧义的分类，只保留三项证据无歧义的新增记录；没有为了推进统计而删减或隐藏额外模式。
 
-目录schema 7完成首批九项继承多模式服务端审查：DebugRemote、IEC104、AllenBradley PCCC、AllenBradley、Beckhoff ADS、Fuji Command Setting、Fuji SPH、GE SRTP的TCP主模式，以及Omron FINS UDP的UDP主模式。每项绑定全部DeviceServer启动重载、实际`modeTcp=true/false`分支、无参TCP路径、双端口和四个串口入口；同时在所有目标变体绑定parser/dispatch两个protected override。传输字段改为受控枚举，语义证据固定到来源文件摘要及行号。
+详细类名、成员签名、源码位置、分支事实和继承关系只保存在私有仓库。公开侧仅记录聚合状态：私有完整214项回归通过，目录重复生成一致，SHA256 `fbea5d489b204c03d365694b8db9489063166a5e42e9ac25ffc5838c43be0867`；私有修正提交为`0e5d36505e25a3b508a4c9c608b1549ac7d522fa`。
 
-本批修正终审发现的两项问题：原selector误写`isUseTcp`而未绑定真实参数名，现强制第二参数为`modeTcp: bool`；原无参启动误记歧义模式，现按来源明确为TCP，TCP主类保留为来源候选、UDP主类保留为继承但不暴露入口。分类由163明确/48待审推进到**172明确/39待审**。
-
-私有完整回归209项0失败/跳过；来源索引两次生成完全一致，SHA256 `6e18b7877a54cf6d9368b7dd3fa60ae8d603be62d1d491b71b2bff3cacd84adb`；目录两次生成完全一致，SHA256 `d7f54ac61e8c3d9bad937b0d74f1689dc24e7d82d0ce0ea9d9469431f0050b2f`；终审未发现新的确定阻塞。私有提交`954d2e09ad354da67ead71296b9d11de3e7b0908`已推送。
-
-九项仍固定`adapterContractAccepted=false`、`acceptedTransportModes=false`、`runtimeValidated=false`、`cancellationAndDrainVerified=false`，未启动监听、未执行厂商程序集、协议通信、授权或设备操作。剩余39项服务端模式、P0许可/SDK/分发闭环、真实适配及P1～P5继续开放。
-
-## 2026-12-09 服务端候选模式证据与多模式保全
-
-私有目录schema 8为服务端模式增加候选特定的hash/line/fact门禁，不再用继承的DeviceServer启动入口证明候选协议兼容。首批九项中，六个没有明确来源模式陈述的TCP选择降格为`AdapterScopeChoice_NotSourceCompatibilityEvidence`，生成`sourceCompatibilityVerified=false`；Ge SRTP、Fuji Command和Omron FINS UDP分别保留明确启动路径或UDP专用封装证据。
-
-新增Siemens S7 TCP及五项`Tcp+Serial`：Modbus、Fuji SPB、Toyo Puc、Vigor、Omron HostLink。串口不是从名称推断，必须由候选文档声明；四项专用serial completion、Siemens session handshake和全部直接parser/dispatch在NET451/NETSTANDARD2_1逐变体绑定。Toyo没有专用completion override，未伪造。五项多模式的primary固定为TCP作为首批适配器选择，Serial claim和四个启动重载完整保留；篡改primary会被拒绝。
-
-终审发现Omron FINS UDP的`GetNewNetMessage()`实际返回null，不应标流消息工厂；已改为受控`DatagramFramingDisabled`并增加跨候选滥用负测。分类由172明确/39待审推进到**178明确/33待审**。父任务重新执行全量210项回归通过，目录两次生成一致，SHA256 `6b4a8375da896872c9ba19641a75030e928833b83fc14f875f20b8825903899e`；最终复核无确定阻塞。私有提交`645fa5b1445729a75d8ada2537b7ceaf28af84d4`已推送。
-
-15项仍全部`adapterContractAccepted=false`、`acceptedTransportModes=false`、`runtimeValidated=false`、`cancellationAndDrainVerified=false`。未启动网络/串口监听，未执行厂商程序集、授权、报文或设备操作；剩余33项及P0许可/SDK/分发、实际适配和P1～P5继续开放，未合入main。
-
-## 2026-12-09 最近接收路径与条件分帧门禁
-
-私有目录schema 9将receive path绑定从“候选直接声明”扩展为候选继承链中的**最近声明owner**，同时禁止叶类冒充祖先实现或跳过更近override。由此补齐AllenBradleyServer、AllenBradleyPcccServer和GeSRTPServer的直接session handshake。OmronHostLink的最近握手owner确为OmronFinsServer，但候选构造行29将connection initialization关闭；目录因此记录`SessionHandshakeBypassed`、`ObservedHook_NotAdapterExposed`和候选hash/line证据，而不是可执行握手候选。
-
-ModbusTcpServer不再记录无条件流消息工厂。`ConditionalStreamMessageFactory`分别绑定行111的`UseModbusRtuOverTcp`属性元数据及行318的真实分支：false使用Modbus TCP消息对象，true返回null并禁用该流消息对象；不将null分支称为UDP或可靠运行时帧边界。
-
-新增Fatek、LSis、Panasonic三项`Tcp+Serial`来源模式与专用serial completion；新增Siemens Fetch/Write、Memobus、Yokogawa三项保守TCP首批范围，明确`sourceCompatibilityVerified=false`。Inovance和Keyence因存在未claim的串口hook继续待审，没有为增加数量而忽略。
-
-分类推进到**184明确/27待审**，共21项服务端来源记录。父任务全量212项测试通过，目录重复生成一致，SHA256 `529450ae191a6c9d89f7983540afa2c7ba118b3b950eb75665a514857ddd80dc`；最终复核无确定阻塞。私有提交`64105a44d2bc278cfe58d166e15040cd13007ff2`已推送。
-
-所有21项的adapter/transport/runtime/drain接受保持false，未运行厂商监听、串口、协议、授权或设备操作。剩余27项、P0许可与SDK/分发闭环、真实适配和P1～P5继续开放，未合入main。
-
-## 2026-12-09 纯串口、未暴露hook与禁用流分帧门禁
-
-私有目录升级schema 10，新增九项服务端来源审查。纯`Serial`现在可作为受控顶层传输与primary；Temperature Controller只绑定串口分派/完成路径，不伪造流消息工厂，Melsec Fx Serial以`PipeSerialPort`专用分支作为串口来源证据。Melsec A3C保留文档明确的TCP+串口双模式。
-
-接收路径profile现在显式携带模式与处置。Inovance、Keyence、HostLink C-Mode、Siemens PPI和Digitron的串口完成hook保留为`ObservedHook_NotAdapterExposed`，不自动生成Serial claim。Melsec Fx Links/Fx Serial的null返回流hook新增`StreamFramingDisabled`及精确hash/line/fact证据，不能冒充普通流工厂或UDP分帧。HostLink C-Mode与Siemens PPI分别绑定最近FINS/S7握手owner及候选特定旁路证据；PPI请求内ACK/确认不算session handshake。
-
-分类推进到**193明确/18待审**，共30项服务端来源记录。私有完整214项回归通过，目录重复生成一致，SHA256 `6d02e5b274ad2618624bea36b15baceea7c9ba208ef35c1e0d7d18e65cebcc3e`；私有提交`af04577392d3ecc333ef4c0f2e33662647047370`已推送。九项新增记录及全部既有记录的adapter/transport/runtime/drain接受仍为false，四级运行测试仍`NotRun`；未执行厂商代码、监听、串口、协议、授权或设备操作。剩余18项、P0许可与SDK/分发闭环、真实适配和P1～P5继续开放，未合入main。
+所有服务端来源记录的adapter、transport、runtime和drain接受仍为false，四级运行测试仍`NotRun`。本批未执行厂商代码、启动监听或串口、调用授权、收发协议报文或连接设备。剩余24项来源审查、P0许可与SDK/分发闭环、真实适配和P1～P5继续开放，未合入main。
