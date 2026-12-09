@@ -82,6 +82,14 @@ OpenSSL官方3.5.10固定提交的8个许可/头文件/导出输入已核对；3
 
 本批仅完成来源目录和拟议合同族，不是适配器实现或协议验收。六项`adapterImplemented=false`，依赖闭包/模块实现仍false，build/contract/wire/hardware均`NotRun`，取消/排空仍`NotVerified`；未构建或执行厂商代码、未调用授权、未连接或写入设备。私有204项完整工具回归通过，目录两次重建字节一致；P0权限/SDK/平台/分发闭环和P1～P5仍未完成。
 
+## 接续：首批九项服务端模式来源门禁（2026-12-09）
+
+私有来源索引升级schema 3，在公开顶层类中增加非private自有方法的可见性及override/virtual/abstract/sealed元数据，不导出方法体或默认表达式。固定614输入重新生成1172个类型变体、0语法错误且`sourceExecuted=false`；与旧schema 2逐项比较，原11940个public方法声明及构造、属性、事件、继承和符号身份全部保持，新增1747个非public方法声明仅用于绑定服务端protected override。
+
+目录schema 7先完成九项服务端来源模式审查：DebugRemote、IEC104、AllenBradley PCCC、AllenBradley、Beckhoff ADS、Fuji Command Setting、Fuji SPH、GE SRTP以TCP为主模式候选，Omron FINS UDP以UDP为主模式候选。每项精确绑定DeviceServer全部启动重载、实际`modeTcp=true/false`分支、无参TCP路径、双端口及四个串口入口，并绑定两个protected override解析/分派签名；传输字段改为受控枚举，拼写错误不能绕过串口/SDK门禁。
+
+分类统计由163明确/48待审推进为**172明确/39待审**。九项主模式仍只是`SourceCandidate_NotRuntimeAccepted`，继承替代模式保留为可调用来源面但不向适配器暴露；`adapterContractAccepted`、`acceptedTransportModes`、`runtimeValidated`、`cancellationAndDrainVerified`固定false，`requiresRoleTransportReview`保持true。未启动监听、未执行厂商程序集或协议通信，后续仍需逐模式回环/报文、监听器/会话/定时器所有权和有界排空证据。私有209项完整回归通过，来源索引和目录均重复生成一致；剩余39项服务端模式及P0其余闭环继续开放。
+
 ## 接续：候选源语义诊断与保全边界（2026-12-09）
 
 新增只读、不输出程序集的源语义诊断。官方候选引用/条件符号下，588源集合及加入4份需保全原生相关源的592集合均为0个语义错误；完整605源并集有458个错误，集中在11份旧界面相关源。全部614源和原授权源哈希不变；其余13份输入没有删除或接受移除，三个插件9份源仅哈希核对，明确未做本批语义诊断。详细范围与全部原始警告见[SDK/RID证据](SDK_RID_EVIDENCE.md)。

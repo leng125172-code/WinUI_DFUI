@@ -577,3 +577,15 @@ b7ad7ec的CI48195191881双原生作业completed/success，认证ZIP/精确Git来
 新校验要求候选/祖先/证据绑定组合对象在每个目标变体中逐项处置全部公开自有方法、事件和属性。跨合同排除必须存在唯一真实分配；普通操作不能借helper原因消失，允许的helper固定到精确符号/成员白名单。Open Protocol组合访问属性建模为只读相关对象关系并输出可达合同，不压入单一合同族；去向同时记录兼容主合同及多合同族。终审在多轮纠正IEC104总召唤、Open Protocol查询/订阅错分和排除绕过后未发现新的确定阻塞。
 
 私有完整回归204项0失败/跳过，目录两次重建SHA256均为`f816395e1eb744c9afa78a26d36a8dc22e7c5f23165a61a54925556842be6471`，`git diff --check`通过；私有提交`9b1f2ca37aa78b430156341d260c8a16d8bda28d`已推送。六项仍全部`adapterImplemented=false`、依赖闭包/模块实现false、四级测试`NotRun`、取消/排空`NotVerified`。本批未构建/执行厂商实现、调用授权或连接设备；P0许可/SDK/平台/分发与完整适配、P1～P5仍未完成。
+
+## 2026-12-09 首批九项服务端模式来源门禁
+
+私有SourceIndexer升级schema 3，只新增公开顶层类的非private自有方法及可见性/override元数据，不导出方法体或参数默认表达式。固定614输入重新生成1172个类型变体、0语法错误且不执行来源代码；与旧schema 2逐项比较，11940个public方法声明及原构造、属性、事件、继承和符号身份保持，另增加1747个非public声明用于protected override来源绑定。
+
+目录schema 7完成首批九项继承多模式服务端审查：DebugRemote、IEC104、AllenBradley PCCC、AllenBradley、Beckhoff ADS、Fuji Command Setting、Fuji SPH、GE SRTP的TCP主模式，以及Omron FINS UDP的UDP主模式。每项绑定全部DeviceServer启动重载、实际`modeTcp=true/false`分支、无参TCP路径、双端口和四个串口入口；同时在所有目标变体绑定parser/dispatch两个protected override。传输字段改为受控枚举，语义证据固定到来源文件摘要及行号。
+
+本批修正终审发现的两项问题：原selector误写`isUseTcp`而未绑定真实参数名，现强制第二参数为`modeTcp: bool`；原无参启动误记歧义模式，现按来源明确为TCP，TCP主类保留为来源候选、UDP主类保留为继承但不暴露入口。分类由163明确/48待审推进到**172明确/39待审**。
+
+私有完整回归209项0失败/跳过；来源索引两次生成完全一致，SHA256 `6e18b7877a54cf6d9368b7dd3fa60ae8d603be62d1d491b71b2bff3cacd84adb`；目录两次生成完全一致，SHA256 `d7f54ac61e8c3d9bad937b0d74f1689dc24e7d82d0ce0ea9d9469431f0050b2f`；终审未发现新的确定阻塞。私有提交`954d2e09ad354da67ead71296b9d11de3e7b0908`已推送。
+
+九项仍固定`adapterContractAccepted=false`、`acceptedTransportModes=false`、`runtimeValidated=false`、`cancellationAndDrainVerified=false`，未启动监听、未执行厂商程序集、协议通信、授权或设备操作。剩余39项服务端模式、P0许可/SDK/分发闭环、真实适配及P1～P5继续开放。
