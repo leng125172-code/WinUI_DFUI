@@ -549,3 +549,15 @@ b7ad7ec的CI48195191881双原生作业completed/success，认证ZIP/精确Git来
 完整193项回归0失败/跳过，9项SDK合同/错误平台专项通过；实际链接v5探针严格编译0警告/0错误，精确v5来源及5份篡改recipe拒绝、11份Windows风格签出字节核对通过。以上为本地合同/编译证据，不是Windows SDK运行。新[私有SDK CI48196412229](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/actions/runs/48196412229)源46e7a4b已运行；最终原生x64/ARM64结果及认证产物尚待核验。SDK原生警告/分发、完整上游测试/PGP/生产配置仍未接受；源码和DLL不上传公开仓库/CI。
 
 原8份框架API、固定授权及旧长稳失败摘要保持，八小时软件模拟原进程仍Running约6小时12分钟、无终态。完整ABI/在途停止、授权身份/26小时、SDK供应与核心插件/全协议、真实包/桥接、Win11与main最终交付仍开放。未连接或写入设备、改虚拟机/DMS/体验入口、发布NuGet或合入main。
+
+## 2026-12-09 v5真实SDK终态与v6单所有者操作门双架构验证
+
+[私有SDK CI48196412229](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/actions/runs/48196412229)的Windows x64与原生ARM64作业均completed/success；认证产物、精确Git来源、模块身份与报告已核验。每端完成12个字符串结果案例、6次所有权转交、6个借用案例，以及实际修正连接类的空闲构造/释放边界。该结果仍不接受完整ABI、实际TLS/协议、泄漏审计、授权或生产RID。
+
+私有v6候选进一步修正实际连接类的单会话所有权边界：并发/重入TLS调用明确拒绝，Write批次先完整复制再入队，partial/WANT保持顺序；回调失败、native致命错误与不确定输出把连接置为终态故障。Dispose在TLS操作或回调活跃时立即拒绝，调用方须在真实工作结束后重试；这避免释放竞态和回调等待环，但不是在途排空或有界停机实现。
+
+本地精确派生类通过45个fake-native受控案例并重复20轮；旧v5活动操作/Dispose竞态负例稳定拒绝。完整私有工具回归194项0失败/跳过，实际592源严格编译0警告/0错误，1172个公开声明变体在语法索引覆盖内保持不变。只读终审未发现新的确定阻塞问题。
+
+专用Windows managed矩阵[CI48216519185](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/actions/runs/48216519185)已核验：x64与原生ARM64均严格构建并通过同一45案例及v5负例，认证ZIP摘要、只含JSON/log的产物策略、报告架构字段和全部Git输入原始字节一致。此前CI48214994725虽功能成功，但因Windows签出换行导致输入字节不匹配而明确拒绝；修正`.gitattributes`后才接受新运行。
+
+私有固定提交更新为`d233aff8ce020673be5bb5bca4b3d28a46d53830`。以上仍是fake-native managed操作门证据，不加载真实SDK或完整厂商内核，不执行授权、TLS握手、设备连接或现场写入。P0仍需完成剩余SDK/分发与许可闭环；真实transport interruption、in-flight drain、bounded stop、完整协议适配、真实通讯NuGet/桥接、Win11交互、压力长稳及P1～P5整阶段验收均未完成，未合入任一main。
