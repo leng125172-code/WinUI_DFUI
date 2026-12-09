@@ -611,3 +611,11 @@ ModbusTcpServer不再记录无条件流消息工厂。`ConditionalStreamMessageF
 分类推进到**184明确/27待审**，共21项服务端来源记录。父任务全量212项测试通过，目录重复生成一致，SHA256 `529450ae191a6c9d89f7983540afa2c7ba118b3b950eb75665a514857ddd80dc`；最终复核无确定阻塞。私有提交`64105a44d2bc278cfe58d166e15040cd13007ff2`已推送。
 
 所有21项的adapter/transport/runtime/drain接受保持false，未运行厂商监听、串口、协议、授权或设备操作。剩余27项、P0许可与SDK/分发闭环、真实适配和P1～P5继续开放，未合入main。
+
+## 2026-12-09 纯串口、未暴露hook与禁用流分帧门禁
+
+私有目录升级schema 10，新增九项服务端来源审查。纯`Serial`现在可作为受控顶层传输与primary；Temperature Controller只绑定串口分派/完成路径，不伪造流消息工厂，Melsec Fx Serial以`PipeSerialPort`专用分支作为串口来源证据。Melsec A3C保留文档明确的TCP+串口双模式。
+
+接收路径profile现在显式携带模式与处置。Inovance、Keyence、HostLink C-Mode、Siemens PPI和Digitron的串口完成hook保留为`ObservedHook_NotAdapterExposed`，不自动生成Serial claim。Melsec Fx Links/Fx Serial的null返回流hook新增`StreamFramingDisabled`及精确hash/line/fact证据，不能冒充普通流工厂或UDP分帧。HostLink C-Mode与Siemens PPI分别绑定最近FINS/S7握手owner及候选特定旁路证据；PPI请求内ACK/确认不算session handshake。
+
+分类推进到**193明确/18待审**，共30项服务端来源记录。私有完整214项回归通过，目录重复生成一致，SHA256 `6d02e5b274ad2618624bea36b15baceea7c9ba208ef35c1e0d7d18e65cebcc3e`；私有提交`af04577392d3ecc333ef4c0f2e33662647047370`已推送。九项新增记录及全部既有记录的adapter/transport/runtime/drain接受仍为false，四级运行测试仍`NotRun`；未执行厂商代码、监听、串口、协议、授权或设备操作。剩余18项、P0许可与SDK/分发闭环、真实适配和P1～P5继续开放，未合入main。

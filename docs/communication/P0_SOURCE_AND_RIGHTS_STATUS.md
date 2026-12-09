@@ -106,6 +106,14 @@ Modbus TCP分帧改为条件来源观察：行111只证明可写bool属性`UseMo
 
 分类由178明确/33待审推进到**184明确/27待审**，共21项服务端来源记录。父任务全量212项回归通过，目录两次生成SHA256均为`529450ae191a6c9d89f7983540afa2c7ba118b3b950eb75665a514857ddd80dc`；终审无确定阻塞，私有提交`64105a44d2bc278cfe58d166e15040cd13007ff2`已推送。所有adapter/transport/runtime/drain接受仍为false；未启动监听、串口、协议、授权或设备，剩余27项和P0至P5继续开放。
 
+## 接续：纯串口与未暴露服务端hook（2026-12-09）
+
+目录schema 10新增九项服务端来源审查，并以fail-closed profile区分可暴露候选路径和仅观察hook。纯Serial分类现在要求顶层传输与primary均为Serial；Temperature Controller不生成不存在的流路径，Melsec Fx Serial不生成不存在的串口完成override。Inovance、Keyence、HostLink C-Mode、Siemens PPI和Digitron的串口完成hook只作为未暴露来源观察，不提升为串口兼容声明。
+
+Melsec Fx Links和Fx Serial的null返回`GetNewNetMessage()`新增独立`StreamFramingDisabled`类型及摘要/行号/事实绑定，禁止错标普通流消息工厂或数据报分帧。HostLink C-Mode和Siemens PPI分别绑定继承链最近的FINS/S7握手声明及候选特定旁路证据；PPI请求中的ACK/确认不替代session handshake。省略观察hook、自动加claim、伪造null证据、错误owner或把旁路改为可执行握手均被负测拒绝。
+
+分类由184明确/27待审推进到**193明确/18待审**，共30项服务端来源记录。私有完整214项回归通过，目录两次生成SHA256均为`6d02e5b274ad2618624bea36b15baceea7c9ba208ef35c1e0d7d18e65cebcc3e`；私有提交`af04577392d3ecc333ef4c0f2e33662647047370`已推送。所有adapter/transport/runtime/drain接受仍为false，build/contract/wire/hardware仍`NotRun`；未执行厂商代码、监听、串口、协议、授权或设备，剩余18项和P0至P5继续开放。
+
 ## 接续：候选源语义诊断与保全边界（2026-12-09）
 
 新增只读、不输出程序集的源语义诊断。官方候选引用/条件符号下，588源集合及加入4份需保全原生相关源的592集合均为0个语义错误；完整605源并集有458个错误，集中在11份旧界面相关源。全部614源和原授权源哈希不变；其余13份输入没有删除或接受移除，三个插件9份源仅哈希核对，明确未做本批语义诊断。详细范围与全部原始警告见[SDK/RID证据](SDK_RID_EVIDENCE.md)。
