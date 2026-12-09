@@ -619,3 +619,11 @@ P0仍未完成：派生二进制适用合同、第三方组件组合分发、生
 回环门绑定21项源码/工具输入、固定公开提交与候选内核摘要、完整Linux .NET工具链树摘要、公开/私有Compile闭集、逐组件拒绝符号链接的证据路径，以及20个固定原始NuGet包的离线本地源。构建使用fresh隔离obj/bin和包缓存，pack保持拒绝；最终报告SHA256为`08a1579d1a5b5ec16ea30814817f141c4fa991a2f67ca128a70518b391869657`，源码指纹为`e8eb402c6b93781004aaeb06599896ebeda3b0f9e1d8dec7377d3e60a61e6e66`。完整私有回归264项通过，0失败/跳过；独立Critical/High复审通过。
 
 真实设备、prompt abort、在途排空、有界停止、清理、授权、生产RID、Windows x64/原生ARM64厂商运行、再分发、包交付及main合并仍全部为false。P0权利/分发闭环未因该回环证据改变，剩余207项候选及P4/P5继续开放。
+
+## 2026-12-10 私有HSL Modbus受控生命周期扩展
+
+私有提交`69a16dc380d0835d5473aba2bf7589e07f00be2e`在四项正常回环之外增加四项延迟响应正控制：独立peer持有合法响应至少2.1秒，确认真实厂商读取仍在途后再成功返回。随后四种模式各执行十轮显式`RequestAbort`和十轮仅由`StopAsync`触发中断，共80项阻塞读取用例；每轮均在peer已完整核对请求后开始计时。
+
+受控门要求`RequestAbort`同步返回不超过250ms、已接纳读取以脱敏Bad样本在2秒内排空、`Stopped`在3秒内成功。`Stopped`完成边界立即确认读取任务已完成；TCP、RTU-over-TCP和ASCII-over-TCP还以零等待peer socket状态确认stream已释放，之后才允许测试端释放资源。最终观测最大值分别为0.0485ms、6.309ms和6.0127ms。完整私有回归265项通过，Critical/High独立复审通过；新报告SHA256为`d7082c1dcea820acaace410dffe93ce09364164565e82f5a211948ddecea30f3`，源码指纹为`682f8081fb88d99e74e92a1d2d8936051bfd5cc28167d8eefc5478976ac87f4c`。
+
+该结果只接受当前固定Linux本机回环中的受控读取中断/排空/停止证据。UDP端点释放、阻塞写入、Open阶段中断、线程池饥饿、真实网络/设备、长稳、Windows x64/原生ARM64、授权和分发均未覆盖；profile中的全局生产`promptAbort`、`inFlightDrain`和`boundedStop`继续为false，不据此合入main。
