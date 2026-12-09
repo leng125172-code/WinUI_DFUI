@@ -589,3 +589,13 @@ b7ad7ec的CI48195191881双原生作业completed/success，认证ZIP/精确Git来
 私有完整回归209项0失败/跳过；来源索引两次生成完全一致，SHA256 `6e18b7877a54cf6d9368b7dd3fa60ae8d603be62d1d491b71b2bff3cacd84adb`；目录两次生成完全一致，SHA256 `d7f54ac61e8c3d9bad937b0d74f1689dc24e7d82d0ce0ea9d9469431f0050b2f`；终审未发现新的确定阻塞。私有提交`954d2e09ad354da67ead71296b9d11de3e7b0908`已推送。
 
 九项仍固定`adapterContractAccepted=false`、`acceptedTransportModes=false`、`runtimeValidated=false`、`cancellationAndDrainVerified=false`，未启动监听、未执行厂商程序集、协议通信、授权或设备操作。剩余39项服务端模式、P0许可/SDK/分发闭环、真实适配及P1～P5继续开放。
+
+## 2026-12-09 服务端候选模式证据与多模式保全
+
+私有目录schema 8为服务端模式增加候选特定的hash/line/fact门禁，不再用继承的DeviceServer启动入口证明候选协议兼容。首批九项中，六个没有明确来源模式陈述的TCP选择降格为`AdapterScopeChoice_NotSourceCompatibilityEvidence`，生成`sourceCompatibilityVerified=false`；Ge SRTP、Fuji Command和Omron FINS UDP分别保留明确启动路径或UDP专用封装证据。
+
+新增Siemens S7 TCP及五项`Tcp+Serial`：Modbus、Fuji SPB、Toyo Puc、Vigor、Omron HostLink。串口不是从名称推断，必须由候选文档声明；四项专用serial completion、Siemens session handshake和全部直接parser/dispatch在NET451/NETSTANDARD2_1逐变体绑定。Toyo没有专用completion override，未伪造。五项多模式的primary固定为TCP作为首批适配器选择，Serial claim和四个启动重载完整保留；篡改primary会被拒绝。
+
+终审发现Omron FINS UDP的`GetNewNetMessage()`实际返回null，不应标流消息工厂；已改为受控`DatagramFramingDisabled`并增加跨候选滥用负测。分类由172明确/39待审推进到**178明确/33待审**。父任务重新执行全量210项回归通过，目录两次生成一致，SHA256 `6b4a8375da896872c9ba19641a75030e928833b83fc14f875f20b8825903899e`；最终复核无确定阻塞。私有提交`645fa5b1445729a75d8ada2537b7ceaf28af84d4`已推送。
+
+15项仍全部`adapterContractAccepted=false`、`acceptedTransportModes=false`、`runtimeValidated=false`、`cancellationAndDrainVerified=false`。未启动网络/串口监听，未执行厂商程序集、授权、报文或设备操作；剩余33项及P0许可/SDK/分发、实际适配和P1～P5继续开放，未合入main。

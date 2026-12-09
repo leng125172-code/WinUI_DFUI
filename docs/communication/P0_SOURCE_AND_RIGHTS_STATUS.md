@@ -90,6 +90,14 @@ OpenSSL官方3.5.10固定提交的8个许可/头文件/导出输入已核对；3
 
 分类统计由163明确/48待审推进为**172明确/39待审**。九项主模式仍只是`SourceCandidate_NotRuntimeAccepted`，继承替代模式保留为可调用来源面但不向适配器暴露；`adapterContractAccepted`、`acceptedTransportModes`、`runtimeValidated`、`cancellationAndDrainVerified`固定false，`requiresRoleTransportReview`保持true。未启动监听、未执行厂商程序集或协议通信，后续仍需逐模式回环/报文、监听器/会话/定时器所有权和有界排空证据。私有209项完整回归通过，来源索引和目录均重复生成一致；剩余39项服务端模式及P0其余闭环继续开放。
 
+## 接续：候选特定模式证据与六项服务端（2026-12-09）
+
+目录schema 8修正首批九项的证据边界：每个模式声明必须绑定候选自身文件摘要、行号和受控事实。六项没有更强传输说明的旧TCP记录明确改为`AdapterScopeChoice_NotSourceCompatibilityEvidence`并输出`sourceCompatibilityVerified=false`；继承启动API不再被当作候选协议兼容性的证明。Ge SRTP和Fuji Command按明确启动路径保留来源文档模式，Omron FINS UDP按其UDP专用封装差异记录。
+
+新增Siemens S7 TCP，以及Modbus、Fuji SPB、Toyo Puc、Vigor、Omron HostLink五项`Tcp+Serial`来源模式。TCP只作为固定的首批适配器主选，串口模式及全部四个串口启动重载继续保留。精确receive path绑定包括Siemens会话握手、四项专用串口完整性检查；Toyo没有候选专用串口hook，不伪造。Omron FINS UDP返回null的`GetNewNetMessage()`记录为`DatagramFramingDisabled`，不冒充流消息工厂。
+
+分类由172明确/39待审推进到**178明确/33待审**。210项私有完整回归通过，目录重复生成SHA256均为`6b4a8375da896872c9ba19641a75030e928833b83fc14f875f20b8825903899e`，终审无确定阻塞；私有提交`645fa5b1445729a75d8ada2537b7ceaf28af84d4`已推送。15项服务端审查仍全部固定adapter/transport/runtime/drain接受为false；未运行监听、串口、协议、授权或设备，剩余33项及P0许可、SDK、平台与分发闭环继续开放。
+
 ## 接续：候选源语义诊断与保全边界（2026-12-09）
 
 新增只读、不输出程序集的源语义诊断。官方候选引用/条件符号下，588源集合及加入4份需保全原生相关源的592集合均为0个语义错误；完整605源并集有458个错误，集中在11份旧界面相关源。全部614源和原授权源哈希不变；其余13份输入没有删除或接受移除，三个插件9份源仅哈希核对，明确未做本批语义诊断。详细范围与全部原始警告见[SDK/RID证据](SDK_RID_EVIDENCE.md)。
