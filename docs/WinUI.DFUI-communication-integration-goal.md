@@ -1,6 +1,6 @@
 # WinUI.DFUI 通讯库二次精简与 Host 集成目标书
 
-日期：2026-12-08。状态：**目标已启动，当前执行P0并分批推进P1/P3前置工作；用户确认允许二改、禁止开源，公私分库已配置**。进展见[P0核实](communication/P0_SOURCE_AND_RIGHTS_STATUS.md)及[执行进度](communication/COMMUNICATION_PROGRESS.md)。无厂商P1机器门已由Windows x64/原生ARM64严格验证408/408；同源八小时Linux x64自主模拟通过资源子门，但不覆盖HSL、设备、Win11或授权26小时。私有来源目录已推进至schema 15，211项候选全部完成来源分类；详细来源元数据留在私有仓库，分类本身不是运行支持。首个私有Modbus寄存器批次已分别保留TCP/UDP物理传输与MBAP/RTU/ASCII帧模式，完成27项fake-client合同验证、闭合构建输入和默认不复制厂商二进制的门禁；它们不构成真实HSL运行、Modbus报文、授权、在途排空、再分发或发布验收。P0权利/SDK/授权闭环、P1正式API/生产包及P2～P5仍待完成。
+日期：2026-12-08。状态：**目标已启动，当前执行P0并分批推进P1/P3前置工作；用户确认允许二改、禁止开源，公私分库已配置**。进展见[P0核实](communication/P0_SOURCE_AND_RIGHTS_STATUS.md)及[执行进度](communication/COMMUNICATION_PROGRESS.md)。无厂商P1机器门已由Windows x64/原生ARM64严格验证408/408；同源八小时Linux x64自主模拟通过资源子门，但不覆盖HSL、设备、Win11或授权26小时。私有来源目录已推进至schema 15，211项候选全部完成来源分类；详细来源元数据留在私有仓库，分类本身不是运行支持。首个私有Modbus寄存器批次已分别保留TCP/UDP物理传输与MBAP/RTU/ASCII帧模式，完成27项fake-client合同验证、闭合构建输入和默认不复制厂商二进制的门禁；随后以固定派生内核和独立受控peer完成4项本机回环读写及MBAP/CRC/LRC帧证据。回环证据不构成真实设备、prompt abort、在途排空、有界停止、授权、生产RID、再分发或发布验收。P0权利/SDK/授权闭环、P1正式API/生产包及P2～P5仍待完成。
 
 ## 用户补充授权与公私分库约束（2026-12-08，优先于原草案的公开交付假设）
 
