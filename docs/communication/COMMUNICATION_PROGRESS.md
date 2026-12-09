@@ -561,3 +561,11 @@ b7ad7ec的CI48195191881双原生作业completed/success，认证ZIP/精确Git来
 专用Windows managed矩阵[CI48216519185](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/actions/runs/48216519185)已核验：x64与原生ARM64均严格构建并通过同一45案例及v5负例，认证ZIP摘要、只含JSON/log的产物策略、报告架构字段和全部Git输入原始字节一致。此前CI48214994725虽功能成功，但因Windows签出换行导致输入字节不匹配而明确拒绝；修正`.gitattributes`后才接受新运行。
 
 私有固定提交更新为`d233aff8ce020673be5bb5bca4b3d28a46d53830`。以上仍是fake-native managed操作门证据，不加载真实SDK或完整厂商内核，不执行授权、TLS握手、设备连接或现场写入。P0仍需完成剩余SDK/分发与许可闭环；真实transport interruption、in-flight drain、bounded stop、完整协议适配、真实通讯NuGet/桥接、Win11交互、压力长稳及P1～P5整阶段验收均未完成，未合入任一main。
+
+## 2026-12-09 线程观测版八小时自主模拟终态
+
+`86b63f0`同源真实预览包/独立消费程序的八小时Linux x64软件模拟已自行正常结束：28800.0060965秒、退出码0且未强制终止，28800条命令全部确认，20×100点累计接受572596800个模拟样本；停止53.2099ms、流量排空92.6978ms、Host拆除159.0857ms，最终自主资源归零。
+
+独立验证重新读取959条资源记录和全部回执，核对固定包/消费程序摘要、UTC时长、原3600秒预热及原资源判据。稳定期WorkingSet中位数78413824→33036288，线程20→20，句柄117→117，最长递增RSS序列2档、最大采样间隔30.112秒；五项门均通过，确认`EightHourResourceQualification=PASS`。三个观测任务成功，拆除后OwnedSession/Scope/Lease为0，Supervisor/ResourcesReleased为true。原报告SHA256为`7c0f41ed93fd03816d43401291fa59880dd0a1a44e768637889b9d7789f1b784`，详情见[线程观测](P1_THREAD_OBSERVATION.md)。
+
+历史`48799bf`线程20→21的失败证据保持不变。当前HEAD相对`86b63f0`在自主运行时、消费程序和测试路径无变化；本结果仅关闭该批Linux x64纯软件模拟的八小时资源子门，不覆盖HSL/SDK客户端、TLS、设备/现场、Win11 UI、Windows长稳或合法授权26小时。P1正式API/版本/生产包整体以及P0、P2～P5均未完成，不能合入main。

@@ -1,6 +1,6 @@
 # 长稳线程来源观测接续
 
-日期：2026-12-09。状态：**新增观测、短负载和签出修正后的双架构CI已验证；新八小时诊断仍在运行，资源问题尚未关闭。**
+日期：2026-12-09。状态：**新增观测、短负载和签出修正后的双架构CI已验证；同源八小时自主软件模拟已正常结束并通过原资源门槛。**
 
 历史`48799bf`八小时运行因稳定期进程线程中位数20→21未通过资源门槛，详见[原始复核](P1_EIGHT_HOUR_48799BF_REVIEW.md)。本批保持原报告、预热窗口及资源稳定判据；新增观测用于区分上下文，不替代进程线程数门槛。
 
@@ -32,11 +32,14 @@
 
 最终实际包报告保存在`artifacts/communication-thread-observation-final/report.json`；其消费程序源指纹为`21b3a5c07e26fe2d418fcde012242f781df657d7dbac70dd2d5bafe49eef7896`。中断前已完成的`06675b8`首轮结果另行保留；命名修正后的最终结果属于`86b63f0`，没有重复冒称同一份产物。
 
-## 正在运行的诊断
+## 八小时诊断终态
 
-- 新八小时诊断：来源`86b63f0`的上述实际包/消费程序，独立目录`artifacts/communication-thread-observation-86b63f0-8h/`。UTC 2026-12-08 18:17:04启动，运行时长28800秒，预热3600秒，原资源判据不变。进程/退出/原始记录另存，原48799bf运行未重启或覆盖。当前不作长稳通过声明。
-- 首轮[Windows CI48128429607](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48128429607)在x64实际SDK消费前失败，ARM64被跳过。新加入严格字节绑定的四份消费程序源码未声明固定LF，Windows签出转换导致与Git blob不同；错误日志保留。
-- 修正仅给`tools/communication-package-consumer/*.cs`增加LF签出规则，保留严格字节校验。新增真实临时Git仓库与`core.autocrlf=true`克隆回归：四份消费源码保持Git原字节；未覆盖的控制文件确实转换CRLF并被同一验证器拒绝。包证据回归增加至39项，0失败。
-- 修正源`1ce8d77`的[Windows CI48130204190](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48130204190)已completed/success：x64作业147704022616、原生ARM64作业147712972307均success，含实际SDK预览包消费、合同与Gallery模型/原生运行等检查。未请求最终Shipped API转正门禁。消费程序/运行时代码与已运行的86b63f0相同，新八小时诊断保持原来源和进程，不重启；本次核对运行约35分钟，尚无终态。
+来源`86b63f0`的实际预览包/独立消费程序在`artifacts/communication-thread-observation-86b63f0-8h/`中正常自行结束：UTC 2026-12-08 18:17:04至2026-12-09 02:17:05，实际运行28800.0060965秒，退出码0、未强制终止。28800条命令全部确认；20×100点累计接受572596800个模拟样本，停止53.2099ms、流量排空92.6978ms、Host拆除159.0857ms，最终IO、命令容量、会话、Scope、Lease、订阅和缓冲均归零。
 
-全部负载均为自主模拟器，不含HSL/SDK客户端、实际设备、WinUI交互或26小时授权验收。P0供应/ABI/授权门槛、完整协议适配、DFUI桥接和最终交付仍待完成。
+独立验证重新读取959条资源记录与全部回执，核对原包/消费程序摘要、UTC时长、预热后首尾窗口、半小时WorkingSet中位数、采样间隔、线程/句柄和线程上下文释放。稳定期WorkingSet中位数78413824→33036288（-57.87%），进程线程20→20，句柄117→117，最长严格递增RSS序列2档，最大采样间隔30.112秒；五项原资源门均通过，原报告`EightHourResourceQualification=PASS`得到重算确认。结束后3个探针任务成功，OwnedSession/Scope/Lease均为0，Supervisor完成且ResourcesReleased=true。独立收据为`independent-final-verification.json`，原报告SHA256为`7c0f41ed93fd03816d43401291fa59880dd0a1a44e768637889b9d7789f1b784`。
+
+历史`48799bf`失败报告与判据保持不变；新运行没有改写旧证据。当前HEAD相对`86b63f0`在`src`、消费程序与测试路径没有变化，因此该结果适用于这批自主通讯运行时代码，但仍仅是Linux x64纯软件模拟的八小时资源资格，不包含HSL/SDK客户端、实际设备、TLS、WinUI交互、Windows长稳或合法授权26小时验收。
+
+首轮[Windows CI48128429607](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48128429607)因消费程序源码签出换行不匹配而失败，ARM64被跳过；错误记录保留。修正仅固定`tools/communication-package-consumer/*.cs`为LF并保留严格字节校验，39项证据回归通过。修正源`1ce8d77`的[Windows CI48130204190](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48130204190)已在x64/原生ARM64 completed/success，含实际预览包消费、合同与Gallery模型/原生运行检查；未请求最终Shipped API转正。
+
+P1八小时自主模拟资源子门现有通过证据，但P1正式API/版本/生产包整体仍未验收。P0供应/ABI/授权门槛、完整协议适配、DFUI桥接、真实Win11交互、现场/授权长稳和最终交付继续开放。
