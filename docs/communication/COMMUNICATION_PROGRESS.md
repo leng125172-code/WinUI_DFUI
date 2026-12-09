@@ -627,3 +627,11 @@ P0仍未完成：派生二进制适用合同、第三方组件组合分发、生
 受控门要求`RequestAbort`同步返回不超过250ms、已接纳读取以脱敏Bad样本在2秒内排空、`Stopped`在3秒内成功。`Stopped`完成边界立即确认读取任务已完成；TCP、RTU-over-TCP和ASCII-over-TCP还以零等待peer socket状态确认stream已释放，之后才允许测试端释放资源。最终观测最大值分别为0.0485ms、6.309ms和6.0127ms。完整私有回归265项通过，Critical/High独立复审通过；新报告SHA256为`d7082c1dcea820acaace410dffe93ce09364164565e82f5a211948ddecea30f3`，源码指纹为`682f8081fb88d99e74e92a1d2d8936051bfd5cc28167d8eefc5478976ac87f4c`。
 
 该结果只接受当前固定Linux本机回环中的受控读取中断/排空/停止证据。UDP端点释放、阻塞写入、Open阶段中断、线程池饥饿、真实网络/设备、长稳、Windows x64/原生ARM64、授权和分发均未覆盖；profile中的全局生产`promptAbort`、`inFlightDrain`和`boundedStop`继续为false，不据此合入main。
+
+## 2026-12-10 私有HSL Modbus受控阻塞写扩展
+
+私有提交`0594131d47975841ec8d54160cc5341784c68b3a`增加四项延迟写正控制：独立peer完整接收function-6请求后保持响应至少2.1秒，写任务保持在途，收到精确响应后才返回`Acknowledged`。随后四种模式各执行十轮显式abort和十轮stop触发中断，共80项阻塞写生命周期用例；每轮均在peer核对完整请求且写attempt已进入`Sent`后才中断。
+
+发送栅栏后的中断结果必须保持`Indeterminate/TransportFailure`，不得改判ACK或自动重试。真实厂商客户端的close和dispose成功返回事件由会话在实际`Stopped`成功边界前同步记录并比较单调顺序；原TCP listener或UDP socket随后继续保持500ms，任何新TCP连接或UDP报文都会使证据失败。该静默窗口只证明受控场景500ms内未观察到重放，不宣称无限期无重放。最终报告SHA256为`2919777fd5d3160aacd6fc859513a19ef4ddf514a09e7131e06aa97bb1efc5a3`，源码指纹为`1deb2d754496a1dd999368801b8b2c7a710ee0c863584de9cca988b246ecea2b`；完整私有265项回归通过，Critical/High终审通过。
+
+同步重建的27项fake-client合同报告SHA256为`07da286a62dd5c56ef019df9f9da30fbd573fabdcad335df2993e9dd1d615501`，源码指纹为`195ed2391da3dc199fc4721406c965182d79d29e6307cb07e55d6ec2e17ab9af`。本批仍仅为固定Linux本机回环：UDP端点释放、批量/非寄存器写、Open阶段中断、线程池饥饿、清理故障、长稳、真实设备、Windows双架构、授权、分发和生产包均未接受；全局生产acceptance继续为false，不据此合入main。
