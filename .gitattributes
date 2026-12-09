@@ -1,15 +1,30 @@
 # Keep original communication package inputs identical to Git blobs on every build host.
 /.gitattributes text eol=lf
+/.gitignore text eol=lf
 /src/WinUI.DFUI.Communication*/** text eol=lf
+/tests/WinUI.DFUI.CommunicationTests/** text eol=lf
 /Directory.Build.props text eol=lf
 /Directory.Build.targets text eol=lf
 /Directory.Packages.props text eol=lf
+/global.json text eol=lf
 /tools/Communication*.props text eol=lf
 /tools/Communication*.targets text eol=lf
 /tools/LibraryAnalyzers.globalconfig text eol=lf
 /tools/communication-package-consumer/*.cs text eol=lf
+/tools/Verify-CommunicationApi.py text eol=lf
+/tools/Verify-CommunicationBoundary.py text eol=lf
+/tools/Verify-CommunicationPackages.py text eol=lf
+/tools/Verify-CommunicationP1.py text eol=lf
+/tools/communication-p1-acceptance.json text eol=lf
+/tools/tests/test_communication_p1.py text eol=lf
+/tools/tests/test_communication_packages.py text eol=lf
+/tools/tests/test_communication_boundary.py text eol=lf
+/docs/communication/HSL_13_0_4_SOURCE_INVENTORY.json text eol=lf
+/docs/communication/HSL_13_0_4_SOURCE_DISPOSITION.csv text eol=lf
 /docs/communication/SDK_PREVIEW_PACKAGE.md text eol=lf
 /LICENSE text eol=lf
+/assets/PackageIcon.png binary
+/.github/workflows/communication-p1.yml text eol=lf
 /tools/communication-sdk-smoke/** text eol=lf
 /tools/Verify-CommunicationSdkSmoke.py text eol=lf
 /tools/tests/test_communication_sdk_smoke.py text eol=lf

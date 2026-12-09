@@ -1,0 +1,67 @@
+name: Communication P1 baseline
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: '1'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_DISABLE_GUI_ERRORS: '1'
+
+jobs:
+  p1-software-baseline:
+    name: P1 software baseline (${{ matrix.architecture }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            architecture: x64
+            dotnetArchitecture: x64
+          - runner: windows-11-arm
+            architecture: ARM64
+            dotnetArchitecture: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+          architecture: ${{ matrix.dotnetArchitecture }}
+      - name: Prove the public boundary, P1, and package gates reject widened or stale evidence
+        run: |
+          python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p test_communication_boundary.py -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p 'test_communication_p*.py' -v
+      - name: Verify the exact vendor-independent P1 baseline natively
+        run: python -X warn_default_encoding -W error::EncodingWarning tools/Verify-CommunicationP1.py --platform ${{ matrix.architecture }} --output artifacts/communication-p1-${{ matrix.architecture }}
+      - name: Save P1 baseline evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: communication-p1-${{ matrix.architecture }}
+          if-no-files-found: error
+          path: |
+            artifacts/communication-p1-${{ matrix.architecture }}/report.json
+            artifacts/communication-p1-${{ matrix.architecture }}/logs/*.log
+            artifacts/communication-p1-${{ matrix.architecture }}/api/report.json
+            artifacts/communication-p1-${{ matrix.architecture }}/api/*.log
+            artifacts/communication-p1-${{ matrix.architecture }}/packages/report.json
+            artifacts/communication-p1-${{ matrix.architecture }}/packages/runtime-report.json
+            artifacts/communication-p1-${{ matrix.architecture }}/packages/pdb-report.json
+            artifacts/communication-p1-${{ matrix.architecture }}/packages/pdb-negative-report.json
+            artifacts/communication-p1-${{ matrix.architecture }}/packages/logs/*.log
+            artifacts/communication-p1-${{ matrix.architecture }}/packages/load/*.json
+            artifacts/communication-p1-${{ matrix.architecture }}/packages/load/*.jsonl
+            artifacts/communication-p1-${{ matrix.architecture }}/packages/lifecycle/*.json
+            artifacts/communication-p1-${{ matrix.architecture }}/packages/lifecycle/*.jsonl
+            artifacts/communication-p1-${{ matrix.architecture }}/packages/feed/*.nupkg
+            artifacts/communication-p1-${{ matrix.architecture }}/packages/feed/*.snupkg

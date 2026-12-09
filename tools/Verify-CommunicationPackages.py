@@ -345,11 +345,24 @@ def write_xml(path: Path, root: ET.Element) -> None:
     ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
 
 
-def run(args: list[str], log: Path, *, cwd: Path = ROOT, env: dict | None = None) -> None:
+def parse_test_summary(text_value: str) -> dict[str, int]:
+    values = {}
+    for name in ("total", "failed", "succeeded", "skipped"):
+        match = re.search(r"^\s*" + name + r":\s*(\d+)\s*$", text_value, re.MULTILINE | re.IGNORECASE)
+        require(match is not None, "SDK-preview test summary is missing: " + name)
+        values[name] = int(match.group(1))
+    require(values["total"] == values["succeeded"] + values["failed"] + values["skipped"],
+            "SDK-preview test summary does not balance.")
+    return values
+
+
+def run(args: list[str], log: Path, *, cwd: Path = ROOT, env: dict | None = None) -> str:
     log.parent.mkdir(parents=True, exist_ok=True)
     with log.open("w", encoding="utf-8") as stream:
         result = subprocess.run(args, cwd=cwd, env=env, stdout=stream, stderr=subprocess.STDOUT, timeout=300, check=False)
+    text_value = log.read_text(encoding="utf-8-sig")
     require(result.returncode == 0, "Command failed; inspect " + str(log))
+    return text_value
 
 
 def verify_committed_inputs(inputs: list[Path], commit: str) -> None:
@@ -396,11 +409,16 @@ def execute(output: Path, architecture: str, load_seconds: int = 0, sdk_preview:
         assets = load_json(build / "obj" / identity / "project.assets.json")
         require(not any(b in key.lower() for key in assets["libraries"] for b in FORBIDDEN), "Source library dependency graph contains UI/vendor.")
 
+    sdk_contract_tests = None
     if sdk_preview:
         runners = list((build / "bin" / "WinUI.DFUI.CommunicationTests").rglob("WinUI.DFUI.CommunicationTests.dll"))
         require(len(runners) == 1, "Expected one fresh SDK-preview contract runner.")
-        run(["dotnet", str(runners[0]), "--no-ansi", "--progress", "off", "--minimum-expected-tests", "408", "--timeout", "120s"],
-            logs / "sdk-contract-tests.log")
+        test_env = dict(os.environ, DOTNET_CLI_UI_LANGUAGE="en-US")
+        test_output = run(["dotnet", str(runners[0]), "--no-ansi", "--progress", "off", "--minimum-expected-tests", "408", "--timeout", "120s"],
+                          logs / "sdk-contract-tests.log", env=test_env)
+        sdk_contract_tests = parse_test_summary(test_output)
+        require(sdk_contract_tests == {"total": 408, "failed": 0, "succeeded": 408, "skipped": 0},
+                "SDK-preview contract tests must execute all 408 cases with zero failures and zero skips.")
 
     config = ET.Element("configuration"); sources = ET.SubElement(config, "packageSources"); ET.SubElement(sources, "clear")
     ET.SubElement(sources, "add", key="local", value=str(feed)); ET.SubElement(sources, "add", key="nuget.org", value="https://api.nuget.org/v3/index.json")
@@ -512,6 +530,7 @@ def execute(output: Path, architecture: str, load_seconds: int = 0, sdk_preview:
               "publishMode": "portable_framework_dependent",
               "packageBuildMode": "actual_sdk_project_pack" if sdk_preview else "metadata_only_validation_wrapper",
               "freshSdkContractRunnerExecuted": sdk_preview,
+              "sdkContractTests": sdk_contract_tests,
               "dependencyPolicy": "SDK minimum bounds; consumer pins all four packages exactly" if sdk_preview else "exact validation-wrapper bounds",
               "shortLoad": load_report,
               "lifecycle": lifecycle_report,

@@ -420,6 +420,18 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "differs from committed bytes"):
                 VERIFIER.verify_committed_inputs([checkout / "uncovered.cs"], commit)
 
+    def test_sdk_preview_contract_summary_requires_exact_zero_skip_execution(self):
+        summary = VERIFIER.parse_test_summary("total: 408\nfailed: 0\nsucceeded: 408\nskipped: 0\n")
+        self.assertEqual(summary, {"total": 408, "failed": 0, "succeeded": 408, "skipped": 0})
+        for invalid in (
+            "total: 408\nfailed: 0\nsucceeded: 407\nskipped: 1\n",
+            "total: 408\nfailed: 1\nsucceeded: 407\nskipped: 0\n",
+            "total: 408\nfailed: 0\nsucceeded: 408\n",
+        ):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                parsed = VERIFIER.parse_test_summary(invalid)
+                VERIFIER.require(parsed == {"total": 408, "failed": 0, "succeeded": 408, "skipped": 0}, "not exact")
+
 
 if __name__ == "__main__":
     unittest.main()

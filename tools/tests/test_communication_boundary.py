@@ -2,6 +2,7 @@
 import importlib.util
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -45,6 +46,15 @@ class BoundaryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'HSL namespace/reference'):
             boundary.verify(self.root, self.inventory)
 
+    def test_index_only_nested_private_path_is_rejected_case_insensitively(self):
+        for relative in ('foo/Vendor/placeholder.txt', 'foo/.PRIVATE/placeholder.txt'):
+            with self.subTest(relative=relative):
+                path = self.stage(relative, b'')
+                path.unlink()
+                with self.assertRaisesRegex(ValueError, 'Private source path'):
+                    boundary.verify(self.root, self.inventory)
+                subprocess.run(['git', 'reset', '--quiet', '--', relative], cwd=self.root, check=True)
+
     def test_known_vendor_bytes_rejected_after_rename(self):
         import hashlib
         content = b'fixture source, not vendor code'
@@ -55,8 +65,53 @@ class BoundaryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Licensed upstream source bytes'):
             boundary.verify(self.root, self.inventory)
 
+    def test_known_vendor_bytes_cannot_hide_renamed_in_generated_artifacts(self):
+        import hashlib
+        content = b'fixture source hidden under ignored artifacts'
+        data = json.loads(self.inventory.read_text(encoding='utf-8-sig'))
+        data['netstandardCompileInputs'] = [{'sha256': hashlib.sha256(content).hexdigest()}]
+        self.inventory.write_text(json.dumps(data), encoding='utf-8')
+        path = self.root/'artifacts/renamed.txt'; path.parent.mkdir(); path.write_bytes(content)
+        with self.assertRaisesRegex(ValueError, 'Licensed upstream source bytes'):
+            boundary.verify(self.root, self.inventory)
+
     def test_private_path_rejected_even_with_empty_content(self):
         self.stage('vendor/placeholder.txt', b'')
+        with self.assertRaisesRegex(ValueError, 'Private source path'):
+            boundary.verify(self.root, self.inventory)
+
+    def test_ignored_private_roots_and_global_excludes_cannot_hide_source(self):
+        ignored = self.root/'src/WinUI.DFUI.Communication.HslKernel'
+        ignored.mkdir(parents=True)
+        with self.assertRaisesRegex(ValueError, 'Private source path'):
+            boundary.verify(self.root, self.inventory)
+        ignored.rmdir()
+        hidden = self.root/'hidden/HslLeak.cs'; hidden.parent.mkdir(); hidden.write_bytes(b'namespace HslCommunication.Hidden;')
+        (self.root/'.git/info/exclude').write_text('hidden/\n', encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'HSL namespace/reference'):
+            boundary.verify(self.root, self.inventory)
+
+    def test_generated_and_nested_private_directories_cannot_hide_ignored_source(self):
+        for relative in ('artifacts/HslLeak.cs', 'bin/HslLeak.cs', 'obj/HslLeak.cs', 'foo/.private/HslLeak.cs',
+                         'foo/.PRIVATE/empty.txt', 'foo/Vendor/empty.txt'):
+            with self.subTest(relative=relative):
+                path = self.root/relative; path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b'namespace HslCommunication.Hidden;')
+                with self.assertRaisesRegex(ValueError, 'HSL namespace/reference|Private source path'):
+                    boundary.verify(self.root, self.inventory)
+                top = self.root/relative.split('/')[0]
+                if top.exists(): shutil.rmtree(top)
+
+    def test_fully_qualified_vendor_reference_is_rejected_without_matching_source_hash(self):
+        self.stage('Qualified.cs', b'public sealed class Qualified { global::HslCommunication.SomeType? Value; }')
+        with self.assertRaisesRegex(ValueError, 'HSL namespace/reference'):
+            boundary.verify(self.root, self.inventory)
+
+    def test_only_workspace_association_is_allowed_under_private_directory(self):
+        private = self.root/'.private'; private.mkdir()
+        (private/'workspace.json').write_text('{}\n', encoding='utf-8')
+        boundary.verify(self.root, self.inventory)
+        (private/'hidden.cs').write_text('namespace Independent;\n', encoding='utf-8')
         with self.assertRaisesRegex(ValueError, 'Private source path'):
             boundary.verify(self.root, self.inventory)
 

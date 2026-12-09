@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "scope": "vendor_independent_p1_software_baseline_only",
+  "sourceFingerprintSha256": "1373fe2820d4ce0b058d785a868fb139b0c42015c33793cd9075574083fa8785",
+  "minimumDiscoveredTests": 408,
+  "requiredTestCases": [
+    "CoreRegistrationIsIdempotentAndModuleConfigurationAccumulatesExactlyOnceOnStartup",
+    "IndependentHostsCanUseTheSameDeviceIdentityWithoutSharingTheirCatalogOrOptions",
+    "InvalidConfigurationPreventsOtherHostedServicesFromStarting",
+    "HostStartReturnsWhileHandshakeIsBlockedAndScopeRemainsUntilActualShutdown",
+    "CancellingHostStopWaitDoesNotDisposeTheDeviceScopeOrReturnFalseReleaseSuccess",
+    "RootHostAsyncDisposalDrainsScopedDeviceDependenciesAfterACancelledStopWait",
+    "OldConnectionIdentityIsRejectedWithoutCallingExecutor",
+    "CancellationAfterSendingDoesNotCompleteTicketOrReturnBudgetWhileUnderlyingCallIsBlocked",
+    "ExplicitPollingPublishesRealTypedEvidenceIntoOwnedSubscription",
+    "SlowSubscriberRemainsBoundedWhileOwnerKeepsPolling",
+    "SessionReplacementClearsQueuedOldDataRejectsOldCallbacksAndResetsSequences",
+    "StartupReadyWaitsForRecoveryAndUsesNewScopeAndConnectionIdentity",
+    "SentAndQueuedCommandsNeverTransferAndRetargetedOperationIdsRemainRejected",
+    "OptionalOnlinePermanentFailureIsolatedAndRequiredSubscriptionsRemainAvailable",
+    "HostRecoveryRetainsAppliedStateAndNeverReplaysUnknownCommand",
+    "RealHostUsesSimulatorPollingAndWriteQueueAndReleasesAllReservations",
+    "TwentyDevicesHundredPointsKeepFastAndSlowConsumersBoundedWithExactCounts",
+    "ContractAssemblyDoesNotLoadVendorOrDesktopFrameworkDependencies"
+  ],
+  "packageMode": "sdk_preview_not_release",
+  "apiMode": "tracked_unshipped_not_stable",
+  "claims": {
+    "p1SoftwareBaselineAccepted": true,
+    "p0Complete": false,
+    "p1PhaseComplete": false,
+    "p2Entered": false,
+    "productionReleaseAccepted": false,
+    "stableApiPromoted": false,
+    "protocolAccepted": false,
+    "vendorCodeExecuted": false,
+    "fieldAccepted": false,
+    "longRunAccepted": false,
+    "winUiAccepted": false
+  }
+}
