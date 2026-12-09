@@ -599,3 +599,15 @@ b7ad7ec的CI48195191881双原生作业completed/success，认证ZIP/精确Git来
 终审发现Omron FINS UDP的`GetNewNetMessage()`实际返回null，不应标流消息工厂；已改为受控`DatagramFramingDisabled`并增加跨候选滥用负测。分类由172明确/39待审推进到**178明确/33待审**。父任务重新执行全量210项回归通过，目录两次生成一致，SHA256 `6b4a8375da896872c9ba19641a75030e928833b83fc14f875f20b8825903899e`；最终复核无确定阻塞。私有提交`645fa5b1445729a75d8ada2537b7ceaf28af84d4`已推送。
 
 15项仍全部`adapterContractAccepted=false`、`acceptedTransportModes=false`、`runtimeValidated=false`、`cancellationAndDrainVerified=false`。未启动网络/串口监听，未执行厂商程序集、授权、报文或设备操作；剩余33项及P0许可/SDK/分发、实际适配和P1～P5继续开放，未合入main。
+
+## 2026-12-09 最近接收路径与条件分帧门禁
+
+私有目录schema 9将receive path绑定从“候选直接声明”扩展为候选继承链中的**最近声明owner**，同时禁止叶类冒充祖先实现或跳过更近override。由此补齐AllenBradleyServer、AllenBradleyPcccServer和GeSRTPServer的直接session handshake。OmronHostLink的最近握手owner确为OmronFinsServer，但候选构造行29将connection initialization关闭；目录因此记录`SessionHandshakeBypassed`、`ObservedHook_NotAdapterExposed`和候选hash/line证据，而不是可执行握手候选。
+
+ModbusTcpServer不再记录无条件流消息工厂。`ConditionalStreamMessageFactory`分别绑定行111的`UseModbusRtuOverTcp`属性元数据及行318的真实分支：false使用Modbus TCP消息对象，true返回null并禁用该流消息对象；不将null分支称为UDP或可靠运行时帧边界。
+
+新增Fatek、LSis、Panasonic三项`Tcp+Serial`来源模式与专用serial completion；新增Siemens Fetch/Write、Memobus、Yokogawa三项保守TCP首批范围，明确`sourceCompatibilityVerified=false`。Inovance和Keyence因存在未claim的串口hook继续待审，没有为增加数量而忽略。
+
+分类推进到**184明确/27待审**，共21项服务端来源记录。父任务全量212项测试通过，目录重复生成一致，SHA256 `529450ae191a6c9d89f7983540afa2c7ba118b3b950eb75665a514857ddd80dc`；最终复核无确定阻塞。私有提交`64105a44d2bc278cfe58d166e15040cd13007ff2`已推送。
+
+所有21项的adapter/transport/runtime/drain接受保持false，未运行厂商监听、串口、协议、授权或设备操作。剩余27项、P0许可与SDK/分发闭环、真实适配和P1～P5继续开放，未合入main。

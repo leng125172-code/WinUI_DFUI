@@ -98,6 +98,14 @@ OpenSSL官方3.5.10固定提交的8个许可/头文件/导出输入已核对；3
 
 分类由172明确/39待审推进到**178明确/33待审**。210项私有完整回归通过，目录重复生成SHA256均为`6b4a8375da896872c9ba19641a75030e928833b83fc14f875f20b8825903899e`，终审无确定阻塞；私有提交`645fa5b1445729a75d8ada2537b7ceaf28af84d4`已推送。15项服务端审查仍全部固定adapter/transport/runtime/drain接受为false；未运行监听、串口、协议、授权或设备，剩余33项及P0许可、SDK、平台与分发闭环继续开放。
 
+## 接续：最近接收路径、握手旁路与六项服务端（2026-12-09）
+
+目录schema 9要求每个接收路径绑定候选继承链中的最近声明owner，不能把祖先声明伪装成叶类或跳过更近override。补齐Allen-Bradley、PCCC、GE SRTP的直接会话握手；Omron HostLink虽继承FINS握手，但构造时关闭connection initialization，因此记录为`SessionHandshakeBypassed`与`ObservedHook_NotAdapterExposed`，并绑定候选行29证据，不让适配器等待不存在的初始化交换。
+
+Modbus TCP分帧改为条件来源观察：行111只证明可写bool属性`UseModbusRtuOverTcp`，行318独立证明false使用消息对象、true返回null并禁用该流消息对象；null分支不冒称UDP或可靠报文边界。新增Fatek、LSis、Panasonic三项`Tcp+Serial`文档模式及串口完成hook，以及Siemens Fetch/Write、Memobus、Yokogawa三项保守TCP适配范围；后三项继续`sourceCompatibilityVerified=false`。
+
+分类由178明确/33待审推进到**184明确/27待审**，共21项服务端来源记录。父任务全量212项回归通过，目录两次生成SHA256均为`529450ae191a6c9d89f7983540afa2c7ba118b3b950eb75665a514857ddd80dc`；终审无确定阻塞，私有提交`64105a44d2bc278cfe58d166e15040cd13007ff2`已推送。所有adapter/transport/runtime/drain接受仍为false；未启动监听、串口、协议、授权或设备，剩余27项和P0至P5继续开放。
+
 ## 接续：候选源语义诊断与保全边界（2026-12-09）
 
 新增只读、不输出程序集的源语义诊断。官方候选引用/条件符号下，588源集合及加入4份需保全原生相关源的592集合均为0个语义错误；完整605源并集有458个错误，集中在11份旧界面相关源。全部614源和原授权源哈希不变；其余13份输入没有删除或接受移除，三个插件9份源仅哈希核对，明确未做本批语义诊断。详细范围与全部原始警告见[SDK/RID证据](SDK_RID_EVIDENCE.md)。
