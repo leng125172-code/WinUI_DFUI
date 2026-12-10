@@ -261,7 +261,9 @@ def run(args: list[str], log: Path, *, cwd: Path = ROOT, env: dict | None = None
     with log.open("w", encoding="utf-8") as stream:
         result = subprocess.run(args, cwd=cwd, env=env, stdout=stream, stderr=subprocess.STDOUT, timeout=300, check=False)
     output = log.read_text(encoding="utf-8-sig")
-    require(result.returncode == 0, "Command failed; inspect " + str(log))
+    if result.returncode != 0:
+        tail = output[-8000:].strip()
+        raise ValueError("Command failed; inspect " + str(log) + ("\n" + tail if tail else ""))
     return output
 
 
