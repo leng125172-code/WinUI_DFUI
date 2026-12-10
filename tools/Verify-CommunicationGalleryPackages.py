@@ -33,6 +33,7 @@ CORE_VERSION = "2.1.0"
 TFM = "net10.0-windows10.0.26100"
 PROJECT_TFM = "net10.0-windows10.0.26100.0"
 WINDOWS_SDK_PACKAGE_VERSION = "10.0.26100.57"
+PORTABLE_RUNTIME_PROPERTIES = ["-p:SelfContained=false", "-p:UseAppHost=false"]
 
 
 def require(condition: bool, message: str) -> None:
@@ -698,7 +699,7 @@ if (!passed) Environment.ExitCode = 1;
     gallery_project = ROOT / "src" / "WinUI.DFUI.Gallery" / "WinUI.DFUI.Gallery.csproj"
     gallery_build = output / "gallery-build"; gallery_publish = output / "gallery-publish"
     gallery_properties = ["-p:Platform=" + platform, "-p:DfuiFromPackage=true",
-                          "-p:DfuiCommunicationPreviewVersion=" + version]
+                          "-p:DfuiCommunicationPreviewVersion=" + version, *PORTABLE_RUNTIME_PROPERTIES]
     run(["dotnet", "restore", str(gallery_project), "--configfile", str(config), "--packages", str(cache),
          "--artifacts-path", str(gallery_build), "--runtime", runtime_identifier, "--force-evaluate",
          *gallery_properties, "-warnaserror"], logs / "gallery-restore.log", env=env)
@@ -721,7 +722,7 @@ if (!passed) Environment.ExitCode = 1;
     demo_cache.mkdir()
     demo_env = dict(os.environ, NUGET_PACKAGES=str(demo_cache))
     demo_properties = ["-p:Platform=" + platform, "-p:DfuiFromPackage=true", "-p:DfuiDemoCommunication=true",
-                       "-p:DfuiCommunicationPreviewVersion=" + version]
+                       "-p:DfuiCommunicationPreviewVersion=" + version, *PORTABLE_RUNTIME_PROPERTIES]
     run(["dotnet", "restore", str(demo_project), "--configfile", str(config), "--packages", str(demo_cache),
          "--artifacts-path", str(demo_build), "--runtime", runtime_identifier, "--force-evaluate",
          *demo_properties, "-warnaserror"], logs / "demo-restore.log", env=demo_env)

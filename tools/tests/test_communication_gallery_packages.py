@@ -207,6 +207,12 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
         self.assertIsNotNone(bridge)
         self.assertEqual(bridge.get("Version"), f"[{self.version}]")
 
+    def test_gallery_and_demo_runtime_publish_remain_framework_dependent_without_apphosts(self):
+        self.assertEqual(VERIFIER.PORTABLE_RUNTIME_PROPERTIES,
+                         ["-p:SelfContained=false", "-p:UseAppHost=false"])
+        source = (VERIFIER.ROOT / "tools" / "Verify-CommunicationGalleryPackages.py").read_text(encoding="utf-8-sig")
+        self.assertEqual(source.count("*PORTABLE_RUNTIME_PROPERTIES"), 2)
+
     def test_package_consumer_counts_accepted_gap_as_an_accepted_trend_point(self):
         source = (VERIFIER.ROOT / "tools" / "Verify-CommunicationGalleryPackages.py").read_text(encoding="utf-8-sig")
         self.assertIn("observation.TrendAccepted == 2 && observation.TrendGaps == 1", source)
