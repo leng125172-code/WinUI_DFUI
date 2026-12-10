@@ -765,3 +765,11 @@ VM连接恢复后已完成多轮独立收集。私有提交`9988307109b11546140f
 私有提交`22ba131e81a243ad9c518eeb18e26819d0446ff4`关闭了该TOCTOU缺口：规范`-EncodedCommand` bootstrap从同一不可变字节缓冲区完成payload哈希、严格UTF-8解码和`ScriptBlock`执行；私有/公共/测量ZIP同样从单次读取的byte数组完成哈希并通过内存`ZipArchive`展开，不再在验证与执行/解包之间二次打开路径。
 
 原生Windows x64最终闭集收据已由私有提交`b1e72a1`提升：runtime `91f74d09...11f6a6`、toolchain `a0a884d9...b61a7b`、provisioning `57a87be6...3f7ab5`。四网络协议、80读与80写生命周期通过，运行前后工具链完全一致；独立终审无Critical/High，完整私有回归305项、0失败。该证据仍不接受物理串口、真实设备、授权/再分发、production RID、原生Windows ARM64或main合入。
+
+## 2026-12-10 P4参数桥接软件切片
+
+公开提交`075d63d4260292745bf3999f40ca275d88d1c9de`新增可选`WinUI.DFUI.Communication.DfuiBridge`，基础通讯合同与Host运行时继续保持`net10.0`且不依赖WinUI。桥接项目将权威fenced readback映射为`IDfuiParameterAdapter`，以不可变参数/点位绑定保存类型、范围和只读语义；写入保留`OperationId`、`Actor`与`ExpectedRevision`，并在提交前执行应用授权和无值审计。
+
+通讯ACK不直接映射为`Applied`。只有同一session的新revision权威读回完整匹配全部提交值时才返回`Applied`；revision冲突返回`Conflict`，部分点位、未知点集、错误operation/session、提交所有权转移后的异常以及无法完成读回/审计均保守返回`Indeterminate`。Boolean、Int64、UInt64、Float64、Decimal、Text与Choice映射已覆盖；Bytes、坏质量、缺失点位和不兼容类型在提交前拒绝。
+
+Windows CI `48552677441`完成Release全解构建、PublicAPI检查及桥接测试9/9通过、0失败/跳过；同一提交的P1闭集CI `48552677366`在原生x64与ARM64继续通过408/408，证明P4切片未扩大或替换P1软件基线。该切片尚不完成告警、趋势、诊断、通知桥、Gallery模拟页、Demo可选连接页、模板选项或两应用真实包交互，因此P4阶段与最终停止条件仍保持未完成，且不改变授权、分发、真实设备、现场或生产结论。
