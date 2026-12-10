@@ -207,9 +207,10 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
         self.assertIsNotNone(bridge)
         self.assertEqual(bridge.get("Version"), f"[{self.version}]")
 
-    def test_gallery_and_demo_runtime_publish_remain_framework_dependent_without_apphosts(self):
+    def test_gallery_and_demo_runtime_publish_disable_dotnet_and_windows_app_sdk_self_containment(self):
         self.assertEqual(VERIFIER.PORTABLE_RUNTIME_PROPERTIES,
-                         ["-p:SelfContained=false", "-p:UseAppHost=false"])
+                         ["-p:SelfContained=false", "-p:UseAppHost=false",
+                          "-p:WindowsAppSDKSelfContained=false"])
         source = (VERIFIER.ROOT / "tools" / "Verify-CommunicationGalleryPackages.py").read_text(encoding="utf-8-sig")
         self.assertEqual(source.count("*PORTABLE_RUNTIME_PROPERTIES"), 2)
 

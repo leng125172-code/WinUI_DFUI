@@ -33,7 +33,11 @@ CORE_VERSION = "2.1.0"
 TFM = "net10.0-windows10.0.26100"
 PROJECT_TFM = "net10.0-windows10.0.26100.0"
 WINDOWS_SDK_PACKAGE_VERSION = "10.0.26100.57"
-PORTABLE_RUNTIME_PROPERTIES = ["-p:SelfContained=false", "-p:UseAppHost=false"]
+PORTABLE_RUNTIME_PROPERTIES = [
+    "-p:SelfContained=false",
+    "-p:UseAppHost=false",
+    "-p:WindowsAppSDKSelfContained=false",
+]
 
 
 def require(condition: bool, message: str) -> None:
