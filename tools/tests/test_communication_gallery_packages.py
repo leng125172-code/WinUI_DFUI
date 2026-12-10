@@ -273,6 +273,12 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
         imports = [(node.get("Project"), node.get("Condition")) for node in project.findall(".//Import")]
         self.assertIn(("../../tools/CommunicationBridgePreview.props", None), imports)
         self.assertIn(("../../tools/CommunicationApi.targets", "'$(DfuiCommunicationBridgePreviewPack)' != 'true'"), imports)
+        preview = ET.parse(VERIFIER.ROOT / "tools" / "CommunicationBridgePreview.props")
+        outputs = preview.find(".//PropertyGroup[@Condition=\"'$(DfuiCommunicationBridgePreviewPack)' == 'true'\"]/DefaultAllowedOutputExtensionsInPackageBuildOutputFolder")
+        self.assertIsNotNone(outputs)
+        self.assertEqual(outputs.text, ".dll")
+        errors = {node.get("Condition"): node.get("Text") for node in preview.findall(".//Error")}
+        self.assertIn("'$(DefaultAllowedOutputExtensionsInPackageBuildOutputFolder)' != '.dll'", errors)
 
 
 if __name__ == "__main__":

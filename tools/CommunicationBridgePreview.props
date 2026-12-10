@@ -15,6 +15,7 @@
     <EmbedUntrackedSources>false</EmbedUntrackedSources>
     <EmbedAllSources>false</EmbedAllSources>
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+    <DefaultAllowedOutputExtensionsInPackageBuildOutputFolder>.dll</DefaultAllowedOutputExtensionsInPackageBuildOutputFolder>
   </PropertyGroup>
   <Target Name="RequireCommunicationBridgePreviewIdentity"
           BeforeTargets="CollectPackageReferences;PrepareForBuild;GenerateNuspec;Pack"
@@ -38,5 +39,7 @@
            Text="Communication DFUI bridge preview version source prefix must match RepositoryCommit." />
     <Error Condition="'$(IncludeSource)' == 'true' or '$(EmbedUntrackedSources)' == 'true' or '$(EmbedAllSources)' == 'true'"
            Text="Communication DFUI bridge previews must not include or embed source files." />
+    <Error Condition="'$(DefaultAllowedOutputExtensionsInPackageBuildOutputFolder)' != '.dll'"
+           Text="Communication DFUI bridge previews may package only the managed bridge DLL as build output." />
   </Target>
 </Project>
