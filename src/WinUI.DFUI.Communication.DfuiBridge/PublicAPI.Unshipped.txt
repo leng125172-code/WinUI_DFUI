@@ -1,4 +1,62 @@
 #nullable enable
+static WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilityRegistration.AddDfuiCommunicationObservability(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilityOptions!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationDeviceObservationBinding
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationDeviceObservationBinding.DeviceId.get -> string!
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationDeviceObservationBinding.DfuiCommunicationDeviceObservationBinding(string! deviceId, WinUI.DFUI.Alarms.DfuiAlarmDefinition! offlineAlarm, WinUI.DFUI.Alarms.DfuiAlarmDefinition! timeoutAlarm) -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationDeviceObservationBinding.OfflineAlarm.get -> WinUI.DFUI.Alarms.DfuiAlarmDefinition!
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationDeviceObservationBinding.TimeoutAlarm.get -> WinUI.DFUI.Alarms.DfuiAlarmDefinition!
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilityOptions
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilityOptions.AvailabilityDebounceSnapshots.get -> int
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilityOptions.AvailabilityDebounceSnapshots.set -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilityOptions.Devices.get -> System.Collections.Generic.IList<WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationDeviceObservationBinding!>!
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilityOptions.DfuiCommunicationObservabilityOptions() -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilityOptions.NotificationQueueCapacity.get -> int
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilityOptions.NotificationQueueCapacity.set -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilityOptions.Points.get -> System.Collections.Generic.IList<WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationPointObservationBinding!>!
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilityOptions.QualityDebounceObservations.get -> int
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilityOptions.QualityDebounceObservations.set -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilityRegistration
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.AlarmApplied.get -> long
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.AlarmApplied.init -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.AlarmRejected.get -> long
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.AlarmRejected.init -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.AlarmUnchanged.get -> long
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.AlarmUnchanged.init -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.Deconstruct(out long SampleBatches, out long SamplesObserved, out long SamplesIgnored, out long InvalidSamples, out long TrendAccepted, out long TrendGaps, out long TrendStale, out long TrendRejected, out long AlarmApplied, out long AlarmUnchanged, out long AlarmRejected, out long NotificationsAccepted, out long NotificationsRejected, out long SupervisorSnapshots, out long SupervisorSnapshotsRejected, out WinUI.DFUI.Communication.CommunicationSupervisorState SupervisorState, out int OnlineDevices, out int OfflineDevices, out int TimedOutDevices) -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.DfuiCommunicationObservabilitySnapshot(long SampleBatches, long SamplesObserved, long SamplesIgnored, long InvalidSamples, long TrendAccepted, long TrendGaps, long TrendStale, long TrendRejected, long AlarmApplied, long AlarmUnchanged, long AlarmRejected, long NotificationsAccepted, long NotificationsRejected, long SupervisorSnapshots, long SupervisorSnapshotsRejected, WinUI.DFUI.Communication.CommunicationSupervisorState SupervisorState, int OnlineDevices, int OfflineDevices, int TimedOutDevices) -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.InvalidSamples.get -> long
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.InvalidSamples.init -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.NotificationsAccepted.get -> long
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.NotificationsAccepted.init -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.NotificationsRejected.get -> long
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.NotificationsRejected.init -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.OfflineDevices.get -> int
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.OfflineDevices.init -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.OnlineDevices.get -> int
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.OnlineDevices.init -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.SampleBatches.get -> long
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.SampleBatches.init -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.SamplesIgnored.get -> long
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.SamplesIgnored.init -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.SamplesObserved.get -> long
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.SamplesObserved.init -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.SupervisorSnapshots.get -> long
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.SupervisorSnapshots.init -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.SupervisorSnapshotsRejected.get -> long
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.SupervisorSnapshotsRejected.init -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.SupervisorState.get -> WinUI.DFUI.Communication.CommunicationSupervisorState
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.SupervisorState.init -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.TimedOutDevices.get -> int
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.TimedOutDevices.init -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.TrendAccepted.get -> long
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.TrendAccepted.init -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.TrendGaps.get -> long
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.TrendGaps.init -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.TrendRejected.get -> long
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.TrendRejected.init -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.TrendStale.get -> long
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.TrendStale.init -> void
 WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterAdapter
 WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterAdapter.DfuiCommunicationParameterAdapter(WinUI.DFUI.Communication.DfuiBridge.IDfuiCommunicationParameterCommandGateway! commands, WinUI.DFUI.Communication.DfuiBridge.IDfuiCommunicationParameterReadbackSource! source, WinUI.DFUI.Communication.DfuiBridge.IDfuiCommunicationParameterWriteAuthorization! authorization, WinUI.DFUI.Communication.DfuiBridge.IDfuiCommunicationParameterAuditSink! audit, System.TimeProvider? clock = null) -> void
 WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterAdapter.Dispose() -> void
@@ -30,9 +88,24 @@ WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterReadback.DfuiCommu
 WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterReadback.Revision.get -> long
 WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterReadback.Samples.get -> System.Collections.Generic.IReadOnlyDictionary<string!, WinUI.DFUI.Communication.Abstractions.CommunicationSample!>!
 WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterReadback.Session.get -> WinUI.DFUI.Communication.Abstractions.CommunicationSessionId!
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationPointObservationBinding
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationPointObservationBinding.DeviceId.get -> string!
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationPointObservationBinding.DfuiCommunicationPointObservationBinding(string! deviceId, string! pointId, WinUI.DFUI.Communication.Abstractions.CommunicationValueKind valueKind, WinUI.DFUI.Trends.DfuiTrendDefinition? trend = null, System.Collections.Generic.IEnumerable<WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationQualityAlarmBinding!>? qualityAlarms = null) -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationPointObservationBinding.PointId.get -> string!
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationPointObservationBinding.QualityAlarms.get -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationQualityAlarmBinding!>!
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationPointObservationBinding.Trend.get -> WinUI.DFUI.Trends.DfuiTrendDefinition?
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationPointObservationBinding.ValueKind.get -> WinUI.DFUI.Communication.Abstractions.CommunicationValueKind
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationQualityAlarmBinding
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationQualityAlarmBinding.Definition.get -> WinUI.DFUI.Alarms.DfuiAlarmDefinition!
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationQualityAlarmBinding.DfuiCommunicationQualityAlarmBinding(WinUI.DFUI.Communication.Abstractions.CommunicationQuality quality, WinUI.DFUI.Alarms.DfuiAlarmDefinition! definition) -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationQualityAlarmBinding.Quality.get -> WinUI.DFUI.Communication.Abstractions.CommunicationQuality
 WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationSupervisorCommandGateway
 WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationSupervisorCommandGateway.DfuiCommunicationSupervisorCommandGateway(WinUI.DFUI.Communication.CommunicationSupervisor! supervisor) -> void
 WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationSupervisorCommandGateway.SubmitAsync(WinUI.DFUI.Communication.Abstractions.CommunicationWriteRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<WinUI.DFUI.Communication.CommunicationCommandResult!>!
+WinUI.DFUI.Communication.DfuiBridge.IDfuiCommunicationObservabilityBridge
+WinUI.DFUI.Communication.DfuiBridge.IDfuiCommunicationObservabilityBridge.ApplySamples(WinUI.DFUI.Communication.Abstractions.CommunicationSampleBatch! batch) -> void
+WinUI.DFUI.Communication.DfuiBridge.IDfuiCommunicationObservabilityBridge.ApplySupervisorSnapshot(long observationRevision, WinUI.DFUI.Communication.CommunicationSupervisorSnapshot! snapshot) -> void
+WinUI.DFUI.Communication.DfuiBridge.IDfuiCommunicationObservabilityBridge.GetSnapshot() -> WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot!
 WinUI.DFUI.Communication.DfuiBridge.IDfuiCommunicationParameterAuditSink
 WinUI.DFUI.Communication.DfuiBridge.IDfuiCommunicationParameterAuditSink.RecordAsync(WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterAuditRecord! record, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 WinUI.DFUI.Communication.DfuiBridge.IDfuiCommunicationParameterCommandGateway
@@ -41,3 +114,10 @@ WinUI.DFUI.Communication.DfuiBridge.IDfuiCommunicationParameterReadbackSource
 WinUI.DFUI.Communication.DfuiBridge.IDfuiCommunicationParameterReadbackSource.ReadFencedAsync(string! deviceId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterReadback!>!
 WinUI.DFUI.Communication.DfuiBridge.IDfuiCommunicationParameterWriteAuthorization
 WinUI.DFUI.Communication.DfuiBridge.IDfuiCommunicationParameterWriteAuthorization.IsAuthorizedAsync(WinUI.DFUI.Parameters.DfuiParameterWriteRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.<Clone>$() -> WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot!
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.Equals(WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot? other) -> bool
+override WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.Equals(object? obj) -> bool
+override WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.GetHashCode() -> int
+override WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.ToString() -> string!
+static WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.operator !=(WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot? left, WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot? right) -> bool
+static WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.operator ==(WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot? left, WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot? right) -> bool
