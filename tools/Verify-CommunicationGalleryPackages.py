@@ -37,6 +37,7 @@ PORTABLE_RUNTIME_PROPERTIES = [
     "-p:SelfContained=false",
     "-p:UseAppHost=false",
     "-p:WindowsAppSDKSelfContained=false",
+    "-p:EnableRuntimePackDownload=false",
 ]
 
 

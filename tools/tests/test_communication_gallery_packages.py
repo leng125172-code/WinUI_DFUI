@@ -210,7 +210,8 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
     def test_gallery_and_demo_runtime_publish_disable_dotnet_and_windows_app_sdk_self_containment(self):
         self.assertEqual(VERIFIER.PORTABLE_RUNTIME_PROPERTIES,
                          ["-p:SelfContained=false", "-p:UseAppHost=false",
-                          "-p:WindowsAppSDKSelfContained=false"])
+                          "-p:WindowsAppSDKSelfContained=false",
+                          "-p:EnableRuntimePackDownload=false"])
         source = (VERIFIER.ROOT / "tools" / "Verify-CommunicationGalleryPackages.py").read_text(encoding="utf-8-sig")
         self.assertEqual(source.count("*PORTABLE_RUNTIME_PROPERTIES"), 2)
 
