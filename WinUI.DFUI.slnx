@@ -12,6 +12,7 @@
   <Project Path="src/WinUI.DFUI.Communication.Abstractions/WinUI.DFUI.Communication.Abstractions.csproj" />
   <Project Path="src/WinUI.DFUI.Communication.TestKit/WinUI.DFUI.Communication.TestKit.csproj" />
   <Project Path="src/WinUI.DFUI.Communication/WinUI.DFUI.Communication.csproj" />
+  <Project Path="src/WinUI.DFUI.Communication.DfuiBridge/WinUI.DFUI.Communication.DfuiBridge.csproj" />
   <Project Path="src/WinUI.DFUI.Communication.Simulator/WinUI.DFUI.Communication.Simulator.csproj" />
   <Project Path="src/WinUI.DFUI.Controls/WinUI.DFUI.Controls.csproj" />
   <Project Path="src/WinUI.DFUI.Fonts.NotoSansSC/WinUI.DFUI.Fonts.NotoSansSC.csproj" />
@@ -22,4 +23,5 @@
   <Project Path="tests/WinUI.DFUI.HostingTests/WinUI.DFUI.HostingTests.csproj" />
   <Project Path="tests/WinUI.DFUI.GalleryModelTests/WinUI.DFUI.GalleryModelTests.csproj" />
   <Project Path="tests/WinUI.DFUI.CommunicationTests/WinUI.DFUI.CommunicationTests.csproj" />
+  <Project Path="tests/WinUI.DFUI.Communication.DfuiBridgeTests/WinUI.DFUI.Communication.DfuiBridgeTests.csproj" />
 </Solution>

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <UseWinUI>false</UseWinUI>
+    <UseWPF>false</UseWPF>
+    <UseWindowsForms>false</UseWindowsForms>
+    <IsPackable>false</IsPackable>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../WinUI.DFUI.Core/WinUI.DFUI.Core.csproj" />
+    <ProjectReference Include="../WinUI.DFUI.Communication/WinUI.DFUI.Communication.csproj" />
+    <ProjectReference Include="../WinUI.DFUI.Communication.Abstractions/WinUI.DFUI.Communication.Abstractions.csproj" />
+  </ItemGroup>
+  <Import Project="../../tools/CommunicationApi.targets" />
+</Project>

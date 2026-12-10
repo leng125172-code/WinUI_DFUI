@@ -46,6 +46,8 @@ jobs:
         run: dotnet run --project tests/WinUI.DFUI.GalleryModelTests -c Release -p:Platform=x64 --no-build -- --progress off
       - name: Run vendor-independent communication contract tests
         run: dotnet run --project tests/WinUI.DFUI.CommunicationTests -c Release -p:Platform=x64 --no-build -- --progress off --minimum-expected-tests $env:DFUI_MINIMUM_COMMUNICATION_TESTS
+      - name: Run optional DFUI communication bridge tests
+        run: dotnet test --project tests/WinUI.DFUI.Communication.DfuiBridgeTests/WinUI.DFUI.Communication.DfuiBridgeTests.csproj -c Release -p:Platform=x64 --no-build --no-restore --report-trx --results-directory artifacts/test-results
       - name: Check communication package evidence rejection
         run: python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p test_communication_packages.py -v
       - name: Prove communication draft API guards reject drift

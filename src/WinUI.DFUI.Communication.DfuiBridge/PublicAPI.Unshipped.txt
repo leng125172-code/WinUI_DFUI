@@ -1,0 +1,43 @@
+#nullable enable
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterAdapter
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterAdapter.DfuiCommunicationParameterAdapter(WinUI.DFUI.Communication.DfuiBridge.IDfuiCommunicationParameterCommandGateway! commands, WinUI.DFUI.Communication.DfuiBridge.IDfuiCommunicationParameterReadbackSource! source, WinUI.DFUI.Communication.DfuiBridge.IDfuiCommunicationParameterWriteAuthorization! authorization, WinUI.DFUI.Communication.DfuiBridge.IDfuiCommunicationParameterAuditSink! audit, System.TimeProvider? clock = null) -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterAdapter.Dispose() -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterAdapter.ReadAsync(string! deviceId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<WinUI.DFUI.Parameters.DfuiParameterSnapshot!>!
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterAdapter.WriteAsync(WinUI.DFUI.Parameters.DfuiParameterWriteRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<WinUI.DFUI.Parameters.DfuiParameterWriteResult!>!
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterAuditOutcome
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterAuditOutcome.Applied = 1 -> WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterAuditOutcome
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterAuditOutcome.Authorized = 0 -> WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterAuditOutcome
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterAuditOutcome.Conflict = 2 -> WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterAuditOutcome
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterAuditOutcome.Indeterminate = 4 -> WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterAuditOutcome
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterAuditOutcome.Rejected = 3 -> WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterAuditOutcome
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterAuditRecord
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterAuditRecord.Actor.get -> string!
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterAuditRecord.DeviceId.get -> string!
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterAuditRecord.DfuiCommunicationParameterAuditRecord(System.Guid operationId, string! deviceId, string! actor, long expectedRevision, System.Collections.Generic.IEnumerable<string!>! parameterKeys, System.DateTimeOffset timestampUtc, WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterAuditOutcome outcome) -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterAuditRecord.ExpectedRevision.get -> long
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterAuditRecord.OperationId.get -> System.Guid
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterAuditRecord.Outcome.get -> WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterAuditOutcome
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterAuditRecord.ParameterKeys.get -> System.Collections.Generic.IReadOnlyList<string!>!
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterAuditRecord.TimestampUtc.get -> System.DateTimeOffset
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterBinding
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterBinding.Definition.get -> WinUI.DFUI.Parameters.DfuiParameterDefinition!
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterBinding.DfuiCommunicationParameterBinding(WinUI.DFUI.Parameters.DfuiParameterDefinition! definition, string! pointId, WinUI.DFUI.Communication.Abstractions.CommunicationValueKind valueKind) -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterBinding.PointId.get -> string!
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterBinding.ValueKind.get -> WinUI.DFUI.Communication.Abstractions.CommunicationValueKind
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterReadback
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterReadback.Bindings.get -> System.Collections.Generic.IReadOnlyDictionary<string!, WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterBinding!>!
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterReadback.DfuiCommunicationParameterReadback(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! session, long revision, System.Collections.Generic.IEnumerable<WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterBinding!>! bindings, System.Collections.Generic.IEnumerable<WinUI.DFUI.Communication.Abstractions.CommunicationSample!>! samples) -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterReadback.Revision.get -> long
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterReadback.Samples.get -> System.Collections.Generic.IReadOnlyDictionary<string!, WinUI.DFUI.Communication.Abstractions.CommunicationSample!>!
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterReadback.Session.get -> WinUI.DFUI.Communication.Abstractions.CommunicationSessionId!
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationSupervisorCommandGateway
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationSupervisorCommandGateway.DfuiCommunicationSupervisorCommandGateway(WinUI.DFUI.Communication.CommunicationSupervisor! supervisor) -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationSupervisorCommandGateway.SubmitAsync(WinUI.DFUI.Communication.Abstractions.CommunicationWriteRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<WinUI.DFUI.Communication.CommunicationCommandResult!>!
+WinUI.DFUI.Communication.DfuiBridge.IDfuiCommunicationParameterAuditSink
+WinUI.DFUI.Communication.DfuiBridge.IDfuiCommunicationParameterAuditSink.RecordAsync(WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterAuditRecord! record, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.DfuiBridge.IDfuiCommunicationParameterCommandGateway
+WinUI.DFUI.Communication.DfuiBridge.IDfuiCommunicationParameterCommandGateway.SubmitAsync(WinUI.DFUI.Communication.Abstractions.CommunicationWriteRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<WinUI.DFUI.Communication.CommunicationCommandResult!>!
+WinUI.DFUI.Communication.DfuiBridge.IDfuiCommunicationParameterReadbackSource
+WinUI.DFUI.Communication.DfuiBridge.IDfuiCommunicationParameterReadbackSource.ReadFencedAsync(string! deviceId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationParameterReadback!>!
+WinUI.DFUI.Communication.DfuiBridge.IDfuiCommunicationParameterWriteAuthorization
+WinUI.DFUI.Communication.DfuiBridge.IDfuiCommunicationParameterWriteAuthorization.IsAuthorizedAsync(WinUI.DFUI.Parameters.DfuiParameterWriteRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
