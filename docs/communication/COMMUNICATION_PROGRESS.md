@@ -783,3 +783,13 @@ Windows CI `48560211110`完成Release全解构建、PublicAPI检查及桥接测�
 设备离线与当前timeout使用独立告警和连续观测debounce。Supervisor输入必须携带严格递增的应用观测revision，且完整快照中每个配置设备恰好出现一次；枚举、计数、session、重复设备、fault列表及设备状态在任何可见变更前整体校验，陈旧、不完整或畸形快照原子拒绝。告警/趋势key必须由桥独占，避免共享source revision或时间线。已提交告警变化进入固定容量的有序异步通知队列；通知使用桥自有固定文案，不转发配置标题、来源、设备ID、点位ID、厂商消息、地址、payload、凭据或异常。阻塞/失败通知不会阻塞采样，队列溢出只增加拒绝计数。诊断仅输出聚合计数与Supervisor/设备数量。
 
 独立终审未发现剩余Critical/High缺陷。Windows CI `48580890294`完成Release构建、PublicAPI检查及桥接测试21/21通过、0失败/跳过；P1闭集CI `48580890327`在原生x64与ARM64继续分别通过408/408。公开边界、私有工作区关联和P1静态profile继续通过。该切片仍未提供Gallery模拟页、Demo可选连接页、模板选项、两应用真实NuGet交互或真实设备UI验收；P4、P5、P0权利闭环、原生Windows ARM64厂商运行以及全部最终停止条件仍未完成，分支不得合入main。
+
+## 2026-12-11 P4 Gallery显式模拟与桥接预览包切片
+
+Gallery新增独立`communication-simulation`页面，使用公开`CommunicationSupervisor`、托管内存`SimulatorSessionFactory`和`IDfuiCommunicationObservabilityBridge`形成实际采集→有界订阅→趋势/告警链路。页面及中英文资源始终标明`SIMULATED DATA ONLY`，模拟器`allowWrites=false`、Host `EnableWrites=false`，只使用命名内存资源，不配置TCP、UDP、串口、厂商SDK、凭据或现场地址。页面显示Supervisor状态、模拟温度、读取计数、趋势点、活动告警与桥接聚合计数；“模拟断线”只调用模拟目录的结构化断开入口，由既有有界重连策略恢复。
+
+桥接工程继续默认`IsPackable=false`。新增单独的显式SDK-preview封包门：版本与同一公开commit及四个portable通讯预览包的nonce精确绑定，依赖固定为稳定`WinUI.DFUI.Core 2.1.0`及相同版本的Communication/Abstractions；包与符号包拒绝源码、厂商引用、意外文件和错误SourceLink。验证器使用fresh `artifacts/`子目录和隔离NuGet缓存；57个x64/ARM64外部NuGet归档必须逐一匹配提交的ID、版本、长度及SHA256清单，才从现有缓存或官方flat-container同一字节缓冲复制到fresh离线feed。桥接消费者和Gallery随后只允许四个映射本地feed，逐包复核assets、缓存归档SHA256/SHA512且拒绝ProjectReference。纯PackageReference消费者实际执行好质量趋势、坏质量gap及质量告警链路并核对原生进程架构；Gallery本身也从稳定DFUI包、portable通讯预览包和单独桥接feed发布，x64与原生ARM64分别保留assets及运行报告。
+
+本地Gallery模型测试69/69通过；桥接预览门6项、原通讯包门40项和公开边界门12项Python回归通过。Win11 x64使用固定.NET 10.0.402完成Gallery源码编译，0警告/0错误；该VM缺少UAP SDK目录导致普通项目引用收尾仍会出现既有`APPX3217`，本次编译在预构建引用后验证Gallery C#/XAML，不把它冒充完整CI。新workflow与实际预览包尚须提交后的x64/原生ARM64 CI确认。
+
+该切片只关闭Gallery显式模拟和桥接预览包消费的局部缺口。Demo可选真实连接页、模板选项、第二个独立应用的真实包交互、真实设备/物理串口/现场网络、授权写入、生产包与Win11完整交互验收仍开放；P4/P5及全部最终停止条件保持未完成，不合入main。

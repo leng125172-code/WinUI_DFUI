@@ -1,0 +1,211 @@
+"""Fail-closed checks for the optional DFUI bridge preview package verifier."""
+import copy
+import importlib.util
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest import mock
+import xml.etree.ElementTree as ET
+import zipfile
+
+SPEC = importlib.util.spec_from_file_location("communication_gallery_packages", Path(__file__).parents[1] / "Verify-CommunicationGalleryPackages.py")
+VERIFIER = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(VERIFIER)
+
+
+class CommunicationGalleryPackageTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.commit = "a" * 40
+        self.version = "0.0.0-sdkpreview.gaaaaaaaaaaaa.n00000001"
+
+    @staticmethod
+    def nuspec(identity, version, target="net10.0", dependencies=None, symbols=False, commit=None):
+        root = ET.Element("package"); meta = ET.SubElement(root, "metadata")
+        ET.SubElement(meta, "id").text = identity; ET.SubElement(meta, "version").text = version
+        ET.SubElement(meta, "license", type="expression").text = "AGPL-3.0-only"
+        ET.SubElement(meta, "repository", type="git", url="https://github.com/leng125172-code/WinUI_DFUI", commit=commit or "a" * 40)
+        group = ET.SubElement(ET.SubElement(meta, "dependencies"), "group", targetFramework=target)
+        for key, value in (dependencies or {}).items(): ET.SubElement(group, "dependency", id=key, version=value)
+        if symbols: ET.SubElement(ET.SubElement(meta, "packageTypes"), "packageType", name="SymbolsPackage")
+        return ET.tostring(root)
+
+    def archive(self, path, identity, version, *, symbols=False, target="net10.0", dependencies=None, payload=b"fixture"):
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr(identity + ".nuspec", self.nuspec(identity, version, target, dependencies, symbols, self.commit))
+            archive.writestr(f"lib/{target}/{identity}." + ("pdb" if symbols else "dll"), payload)
+        return path
+
+    def portable_evidence(self):
+        evidence = self.root / "communication"; feed = evidence / "feed"; feed.mkdir(parents=True)
+        packages = []
+        for identity in VERIFIER.PORTABLE_IDS:
+            regular = self.archive(feed / f"{identity}.{self.version}.nupkg", identity, self.version)
+            symbols = self.archive(feed / f"{identity}.{self.version}.snupkg", identity, self.version, symbols=True, payload=b"BSJBsymbols")
+            packages.append({"id": identity, "version": self.version, "file": regular.name, "symbolFile": symbols.name,
+                             "sha256": VERIFIER.digest(regular.read_bytes()), "symbolSha256": VERIFIER.digest(symbols.read_bytes()),
+                             "sha512": VERIFIER.sha512(regular.read_bytes()), "repositoryCommit": self.commit})
+        report = {"result": "PASS", "scope": "local_sdk_preview_packages_not_release_or_field_acceptance",
+                  "sourceCommit": self.commit, "sourceCommitBaseline": self.commit, "worktreeDirty": False,
+                  "committedInputBytesVerified": True, "packageBuildMode": "actual_sdk_project_pack",
+                  "explicitSdkPreviewPack": True, "packages": packages}
+        (evidence / "report.json").write_text(json.dumps(report), encoding="utf-8")
+        return evidence, report
+
+    def test_portable_input_requires_all_four_clean_actual_project_previews(self):
+        evidence, report = self.portable_evidence()
+        version, packages = VERIFIER.verify_portable_evidence(evidence, self.commit)
+        self.assertEqual(version, self.version); self.assertEqual(len(packages), 4)
+        for change, pattern in (({"worktreeDirty": True}, "clean committed"),
+                                ({"packageBuildMode": "metadata_only_validation_wrapper"}, "clean committed"),
+                                ({"sourceCommit": "b" * 40}, "source commit")):
+            changed = copy.deepcopy(report); changed.update(change)
+            (evidence / "report.json").write_text(json.dumps(changed), encoding="utf-8")
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, pattern):
+                VERIFIER.verify_portable_evidence(evidence, self.commit)
+
+    def test_portable_input_rejects_missing_or_tampered_package_bytes(self):
+        evidence, report = self.portable_evidence()
+        path = evidence / "feed" / report["packages"][0]["file"]
+        path.write_bytes(b"tampered")
+        with self.assertRaisesRegex(ValueError, "differ from report hashes"):
+            VERIFIER.verify_portable_evidence(evidence, self.commit)
+
+    def bridge_package(self, *, extra=None, dependencies=None, commit=None, assembly=b"bridge-assembly"):
+        source_link = json.dumps({"documents": {"/_/*": "https://raw.githubusercontent.com/leng125172-code/WinUI_DFUI/" + self.commit + "/*"}})
+        symbols = b"BSJB" + source_link.encode()
+        expected = {VERIFIER.CORE: "[2.1.0]", "WinUI.DFUI.Communication": "[" + self.version + "]",
+                    "WinUI.DFUI.Communication.Abstractions": "[" + self.version + "]"}
+        regular = self.root / "bridge.nupkg"; symbol_path = self.root / "bridge.snupkg"
+        for path, is_symbols in ((regular, False), (symbol_path, True)):
+            with zipfile.ZipFile(path, "w") as archive:
+                archive.writestr(VERIFIER.BRIDGE + ".nuspec", self.nuspec(VERIFIER.BRIDGE, self.version, VERIFIER.TFM,
+                                 dependencies if dependencies is not None else expected, is_symbols, commit or self.commit))
+                archive.writestr(f"lib/{VERIFIER.TFM}/{VERIFIER.BRIDGE}." + ("pdb" if is_symbols else "dll"), symbols if is_symbols else assembly)
+                if extra and ((extra[0] == "symbols") == is_symbols): archive.writestr(extra[1], b"unexpected")
+        return regular, symbol_path, assembly, symbols, source_link
+
+    def test_bridge_package_requires_exact_windows_dependencies_and_build_bytes(self):
+        args = self.bridge_package()
+        result = VERIFIER.verify_bridge_package(*args[:2], self.version, self.commit, *args[2:])
+        self.assertEqual(result["dependencies"][VERIFIER.CORE], "[2.1.0]")
+        wrong = {VERIFIER.CORE: "2.1.0", "WinUI.DFUI.Communication": "[" + self.version + "]",
+                 "WinUI.DFUI.Communication.Abstractions": "[" + self.version + "]"}
+        args = self.bridge_package(dependencies=wrong)
+        with self.assertRaisesRegex(ValueError, "exact dependency"):
+            VERIFIER.verify_bridge_package(*args[:2], self.version, self.commit, *args[2:])
+
+    def test_bridge_package_rejects_source_vendor_and_foreign_sourcelink(self):
+        args = self.bridge_package(extra=('regular', 'src/hidden.cs'))
+        with self.assertRaisesRegex(ValueError, "unexpected or source"):
+            VERIFIER.verify_bridge_package(*args[:2], self.version, self.commit, *args[2:])
+        args = self.bridge_package(assembly=b"HslCommunication vendor reference")
+        with self.assertRaisesRegex(ValueError, "vendor reference"):
+            VERIFIER.verify_bridge_package(*args[:2], self.version, self.commit, *args[2:])
+        args = self.bridge_package()
+        with self.assertRaisesRegex(ValueError, "SourceLink"):
+            VERIFIER.verify_bridge_package(*args[:2], self.version, self.commit, args[2], args[3],
+                                           json.dumps({"documents": {"/_/*": "file:///private/*"}}))
+
+    def test_consumer_assets_require_only_real_exact_packages_in_isolated_cache(self):
+        cache = self.root / "cache"; expected = {}
+        libraries = {}
+        for identity, version in ((VERIFIER.BRIDGE, self.version), (VERIFIER.CORE, VERIFIER.CORE_VERSION),
+                                  ("WinUI.DFUI.Communication", self.version), ("WinUI.DFUI.Communication.Abstractions", self.version)):
+            raw = (identity + version).encode(); checksum = VERIFIER.sha512(raw); expected[identity] = (version, checksum)
+            directory = cache / identity.lower() / version.lower(); directory.mkdir(parents=True)
+            filename = identity.lower() + "." + version.lower() + ".nupkg"
+            (directory / filename).write_bytes(raw); (directory / (filename + ".sha512")).write_text(checksum, encoding="utf-8")
+            libraries[identity + "/" + version] = {"type": "package", "sha512": checksum}
+        assets = {"packageFolders": {str(cache): {}}, "libraries": libraries, "project": {"frameworks": {VERIFIER.TFM: {}}}}
+        VERIFIER.verify_consumer_assets(assets, cache, expected)
+        changed = copy.deepcopy(assets); changed["libraries"][VERIFIER.BRIDGE + "/" + self.version]["type"] = "project"
+        with self.assertRaisesRegex(ValueError, "ProjectReference"):
+            VERIFIER.verify_consumer_assets(changed, cache, expected)
+        with self.assertRaisesRegex(ValueError, "isolated"):
+            VERIFIER.verify_consumer_assets(assets, self.root / "other", expected)
+
+    def test_evidence_output_rejects_parent_segments_existing_paths_and_linked_ancestors(self):
+        artifacts = self.root / "artifacts"; artifacts.mkdir()
+        valid = VERIFIER.validate_output_path(artifacts / "fresh", artifacts)
+        self.assertEqual(valid, (artifacts / "fresh").absolute())
+        with self.assertRaisesRegex(ValueError, "parent segment"):
+            VERIFIER.validate_output_path(artifacts / ".." / "escape", artifacts)
+        existing = artifacts / "existing"; existing.mkdir()
+        with self.assertRaisesRegex(ValueError, "fresh direct child"):
+            VERIFIER.validate_output_path(existing, artifacts)
+        real = self.root / "real-artifacts"; real.mkdir(); linked = self.root / "linked-artifacts"
+        linked.symlink_to(real, target_is_directory=True)
+        with self.assertRaisesRegex(ValueError, "reparse point"):
+            VERIFIER.validate_output_path(linked / "fresh", linked)
+
+    def test_generated_config_has_only_local_mapped_sources(self):
+        feeds = [self.root / name for name in ("bridge", "communication", "stable", "external")]
+        for feed in feeds: feed.mkdir()
+        config = self.root / "NuGet.config"
+        VERIFIER.create_config(config, *feeds)
+        root = ET.parse(config).getroot()
+        sources = {node.get("key"): node.get("value") for node in root.findall("./packageSources/add")}
+        self.assertEqual(set(sources), {"bridge", "communication", "stable", "external"})
+        self.assertTrue(all(not value.startswith("http") for value in sources.values()))
+        external = root.find("./packageSourceMapping/packageSource[@key='external']/package")
+        self.assertIsNotNone(external); self.assertEqual(external.get("pattern"), "*")
+
+    def test_external_feed_is_provisioned_only_from_committed_hashes(self):
+        cache = self.root / "nuget-cache"; identity = "Example.Package"; version = "1.2.3"
+        path = cache / identity.lower() / version / f"{identity.lower()}.{version}.nupkg"; path.parent.mkdir(parents=True)
+        self.archive(path, identity, version)
+        manifest = self.root / "external.json"
+        manifest.write_text(json.dumps({"schema": 1, "source": "nuget-v3-flat-container", "platforms": ["win-x64", "win-arm64"],
+            "packages": [{"id": identity, "version": version, "sha256": VERIFIER.digest(path.read_bytes()), "size": path.stat().st_size}]}), encoding="utf-8")
+        with mock.patch.dict("os.environ", {"NUGET_PACKAGES": str(cache)}):
+            evidence = VERIFIER.provision_external_feed(manifest, self.root / "external-feed")
+        self.assertEqual(evidence["packageCount"], 1)
+        changed = json.loads(manifest.read_text(encoding="utf-8")); changed["packages"][0]["sha256"] = "0" * 64
+        manifest.write_text(json.dumps(changed), encoding="utf-8")
+        with mock.patch.dict("os.environ", {"NUGET_PACKAGES": str(cache)}), self.assertRaisesRegex(ValueError, "committed manifest"):
+            VERIFIER.provision_external_feed(manifest, self.root / "external-feed-tampered")
+
+    def test_gallery_assets_require_reviewed_feed_bytes_and_no_project_references(self):
+        feed = self.root / "gallery-feed"; feed.mkdir(); cache = self.root / "gallery-cache"
+        identities = {
+            VERIFIER.CORE: VERIFIER.CORE_VERSION,
+            VERIFIER.BRIDGE: self.version,
+            "WinUI.DFUI.Communication": self.version,
+            "WinUI.DFUI.Communication.Abstractions": self.version,
+            "WinUI.DFUI.Communication.Simulator": self.version,
+        }
+        libraries = {}
+        for identity, version in identities.items():
+            package = self.archive(feed / f"{identity}.{version}.nupkg", identity, version)
+            checksum = VERIFIER.sha512(package.read_bytes())
+            directory = cache / identity.lower() / version.lower(); directory.mkdir(parents=True)
+            filename = identity.lower() + "." + version.lower() + ".nupkg"
+            (directory / filename).write_bytes(package.read_bytes())
+            (directory / (filename + ".sha512")).write_text(checksum, encoding="utf-8")
+            libraries[identity + "/" + version] = {"type": "package", "sha512": checksum}
+        assets = {"packageFolders": {str(cache): {}}, "libraries": libraries}
+        packages = VERIFIER.feed_package_index(feed)
+        own = VERIFIER.verify_gallery_assets(assets, cache, packages, self.version)
+        self.assertEqual(set(own), set(identities))
+        changed = copy.deepcopy(assets); changed["libraries"][VERIFIER.BRIDGE + "/" + self.version]["type"] = "project"
+        with self.assertRaisesRegex(ValueError, "ProjectReference"):
+            VERIFIER.verify_gallery_assets(changed, cache, packages, self.version)
+        (cache / VERIFIER.CORE.lower() / VERIFIER.CORE_VERSION /
+         (VERIFIER.CORE.lower() + "." + VERIFIER.CORE_VERSION + ".nupkg")).write_bytes(b"tampered")
+        with self.assertRaisesRegex(ValueError, "cached package bytes"):
+            VERIFIER.verify_gallery_assets(assets, cache, packages, self.version)
+
+    def test_project_remains_non_packable_and_uses_separate_bridge_opt_in(self):
+        project = ET.parse(VERIFIER.ROOT / "src" / VERIFIER.BRIDGE / (VERIFIER.BRIDGE + ".csproj"))
+        self.assertEqual(project.findtext(".//IsPackable"), "false")
+        imports = [(node.get("Project"), node.get("Condition")) for node in project.findall(".//Import")]
+        self.assertIn(("../../tools/CommunicationBridgePreview.props", None), imports)
+        self.assertIn(("../../tools/CommunicationApi.targets", "'$(DfuiCommunicationBridgePreviewPack)' != 'true'"), imports)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -10,6 +10,7 @@ using WinUI.DFUI.Storage;
 using WinUI.DFUI.Tasks;
 using WinUI.DFUI.Gallery.Pages;
 using WinUI.DFUI.Gallery.Models;
+using WinUI.DFUI.Gallery.Communication;
 
 namespace WinUI.DFUI.Gallery;
 
@@ -35,8 +36,10 @@ public partial class App : Application
         builder.Services.Configure<DfuiAuthorizationOptions>(o => o.Grant(DfuiRole.Engineer, "Parameters.Write"));
         builder.Services.AddSingleton<GallerySession>();
         builder.Services.AddDfuiTask<GalleryTask>("gallery.task");
+        builder.Services.AddGalleryCommunicationSimulation();
         builder.Services.AddDfuiPage<GalleryHomePage>("home");
         builder.Services.AddDfuiPage<GallerySamplePage>("sample");
+        builder.Services.AddDfuiPage<GalleryCommunicationSimulationPage>("communication-simulation");
         builder.Services.AddDfuiWindow<MainWindow>();
         builder.Services.AddDfuiWindow<GalleryExperienceWindow>(ServiceLifetime.Transient);
         _lifecycle = new DfuiHostLifecycle(builder.Build(), this);

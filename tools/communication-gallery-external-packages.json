@@ -1,0 +1,352 @@
+﻿{
+    "schema":  1,
+    "source":  "nuget-v3-flat-container",
+    "platforms":  [
+                      "win-x64",
+                      "win-arm64"
+                  ],
+    "packages":  [
+                     {
+                         "id":  "CommunityToolkit.Common",
+                         "version":  "8.2.1",
+                         "sha256":  "ba199edb151140469f3c54bc408d9b5fceacd7ffb6e162808eb28d0f4b178acd",
+                         "size":  160719
+                     },
+                     {
+                         "id":  "CommunityToolkit.Mvvm",
+                         "version":  "8.4.2",
+                         "sha256":  "8cb4b5be8e95f9f1ec26cf341d84fbee8244e88102ebc7c88242e960e0e35805",
+                         "size":  1314190
+                     },
+                     {
+                         "id":  "CommunityToolkit.WinUI.Controls.SettingsControls",
+                         "version":  "8.2.251219",
+                         "sha256":  "2f09a4eaddc2dda7cae824cdc28ae2a7564398082e492ce0624d2c9c0b7249e9",
+                         "size":  894511
+                     },
+                     {
+                         "id":  "CommunityToolkit.WinUI.Extensions",
+                         "version":  "8.2.251219",
+                         "sha256":  "46d6814ecf6b8b07a2154950ffc7e9e3010762a5c0f743ff75245d2c0da2c2dd",
+                         "size":  803815
+                     },
+                     {
+                         "id":  "CommunityToolkit.WinUI.Helpers",
+                         "version":  "8.2.251219",
+                         "sha256":  "a822d8df944cdede40220e1f1e691a9e7145ddd575297689086d2746f96ab71d",
+                         "size":  484456
+                     },
+                     {
+                         "id":  "CommunityToolkit.WinUI.Triggers",
+                         "version":  "8.2.251219",
+                         "sha256":  "5867c0c51a98560586f1cf587e858f4eed1013d3f76a9cf3f06488a7d26e0b3a",
+                         "size":  375395
+                     },
+                     {
+                         "id":  "Microsoft.Data.Sqlite",
+                         "version":  "10.0.15",
+                         "sha256":  "10ddeafedfdffa276f26867a400bdd9290a12a667551431ddb1aa9cc9669a79b",
+                         "size":  30466
+                     },
+                     {
+                         "id":  "Microsoft.Data.Sqlite.Core",
+                         "version":  "10.0.15",
+                         "sha256":  "56479098121b7d0feb2fed11bec4746b9ae4ae1410601ecb4a954c0b89f937c3",
+                         "size":  208451
+                     },
+                     {
+                         "id":  "Microsoft.Extensions.Configuration",
+                         "version":  "10.0.15",
+                         "sha256":  "3365940185bc65eb2ad4266f046a1e059290f57b4507fa0b54442acc26b49136",
+                         "size":  187041
+                     },
+                     {
+                         "id":  "Microsoft.Extensions.Configuration.Abstractions",
+                         "version":  "10.0.15",
+                         "sha256":  "eb8d40876cac71fcd213e526eab19bc4f2ae46ae6b75523b3776e7b3873a46ae",
+                         "size":  145181
+                     },
+                     {
+                         "id":  "Microsoft.Extensions.Configuration.Binder",
+                         "version":  "10.0.15",
+                         "sha256":  "f4001763cf3582f95134614189d769a5571e41e918d3793787364482cfe15d5e",
+                         "size":  387169
+                     },
+                     {
+                         "id":  "Microsoft.Extensions.Configuration.CommandLine",
+                         "version":  "10.0.15",
+                         "sha256":  "b2cef653019aa5bcfcc5984f93cc6bd3e0324f71f1726a8cbbf88f84e939c685",
+                         "size":  134938
+                     },
+                     {
+                         "id":  "Microsoft.Extensions.Configuration.EnvironmentVariables",
+                         "version":  "10.0.15",
+                         "sha256":  "d2636fc1c1f4826b87c93df3a8aeb657fdb186fcdc3a7fe2f7d8b10b5a90910d",
+                         "size":  120759
+                     },
+                     {
+                         "id":  "Microsoft.Extensions.Configuration.FileExtensions",
+                         "version":  "10.0.15",
+                         "sha256":  "c9f653a8c44d31198c76a3a0f56fcfc4a94e0e1af436178aaa93d4f3bd6b5dc4",
+                         "size":  138981
+                     },
+                     {
+                         "id":  "Microsoft.Extensions.Configuration.Json",
+                         "version":  "10.0.15",
+                         "sha256":  "0373e245bb59a8c0035c55ff86f0be20d5519dbb501e6ad0a2e2d66b39a9c63f",
+                         "size":  155149
+                     },
+                     {
+                         "id":  "Microsoft.Extensions.Configuration.UserSecrets",
+                         "version":  "10.0.15",
+                         "sha256":  "29b53cc556fe06f6759a2269c4b7eb2c8b5e08e364cc0f626b5afbc9f40df5cf",
+                         "size":  135765
+                     },
+                     {
+                         "id":  "Microsoft.Extensions.DependencyInjection",
+                         "version":  "10.0.15",
+                         "sha256":  "dab1222fd1f7854869ed0c7302f85456c333370115223ab8224b2f5d2bfb6218",
+                         "size":  349626
+                     },
+                     {
+                         "id":  "Microsoft.Extensions.DependencyInjection.Abstractions",
+                         "version":  "10.0.15",
+                         "sha256":  "0192135c4c8cf40f6287c64e482e0d0c0e5ee2893ae1624e79f91c034e7b06e2",
+                         "size":  283999
+                     },
+                     {
+                         "id":  "Microsoft.Extensions.Diagnostics",
+                         "version":  "10.0.15",
+                         "sha256":  "4ce4ef67c031c02f49212803aa70e797874167b862092511ee91005457799b11",
+                         "size":  157785
+                     },
+                     {
+                         "id":  "Microsoft.Extensions.Diagnostics.Abstractions",
+                         "version":  "10.0.15",
+                         "sha256":  "bf35481917de91c6d2197d7e9be4a531bed08e3bdc5a2c1803d1030f9b5eb60e",
+                         "size":  150591
+                     },
+                     {
+                         "id":  "Microsoft.Extensions.FileProviders.Abstractions",
+                         "version":  "10.0.15",
+                         "sha256":  "5697b966ab76775ffe8a98885f1b38deb4d4601a67de422d37885ab441b98c1a",
+                         "size":  127050
+                     },
+                     {
+                         "id":  "Microsoft.Extensions.FileProviders.Physical",
+                         "version":  "10.0.15",
+                         "sha256":  "c09c4f11cd677e9845c5f3448389f31f88b4cccab02c74c5f5443b85ecc44441",
+                         "size":  194585
+                     },
+                     {
+                         "id":  "Microsoft.Extensions.FileSystemGlobbing",
+                         "version":  "10.0.15",
+                         "sha256":  "75d9e90c20cec8bcc1f30e538a54178334392937199e35a830c9854b076dcfe3",
+                         "size":  191382
+                     },
+                     {
+                         "id":  "Microsoft.Extensions.Hosting",
+                         "version":  "10.0.15",
+                         "sha256":  "66ac14c505e612f376a2fe5fcfec992588b6a4c1ce82c64a427fe24aa447502c",
+                         "size":  303150
+                     },
+                     {
+                         "id":  "Microsoft.Extensions.Hosting.Abstractions",
+                         "version":  "10.0.15",
+                         "sha256":  "54d576ac515ade26b4866f6d35fe8fe916765fe2f6fd6e607cb247b865b565bc",
+                         "size":  232240
+                     },
+                     {
+                         "id":  "Microsoft.Extensions.Logging",
+                         "version":  "10.0.15",
+                         "sha256":  "35248b4aa3017ab98ec3bc7ef63ab4029c7ea208fd5833dc7d6ec01b78f07f04",
+                         "size":  228236
+                     },
+                     {
+                         "id":  "Microsoft.Extensions.Logging.Abstractions",
+                         "version":  "10.0.15",
+                         "sha256":  "e4f897f294eaf318276f6e5d16fbd5b9fc5465d9b088007416beef94062f098b",
+                         "size":  807959
+                     },
+                     {
+                         "id":  "Microsoft.Extensions.Logging.Configuration",
+                         "version":  "10.0.15",
+                         "sha256":  "5813c37166f42c161b2b416fd4b191c4e6e76bf242e5060c5b700571489d215d",
+                         "size":  140800
+                     },
+                     {
+                         "id":  "Microsoft.Extensions.Logging.Console",
+                         "version":  "10.0.15",
+                         "sha256":  "5a4b4ca73038615b084750b999a69bcbb6aef9a1b59ae1ae45f25ccf69916593",
+                         "size":  275756
+                     },
+                     {
+                         "id":  "Microsoft.Extensions.Logging.Debug",
+                         "version":  "10.0.15",
+                         "sha256":  "d09d6ebbedef3effab64689bf3cc34fa81ae82781da614508d7d7914e2b43e92",
+                         "size":  117183
+                     },
+                     {
+                         "id":  "Microsoft.Extensions.Logging.EventLog",
+                         "version":  "10.0.15",
+                         "sha256":  "c6f96141dd16d9981974f46fbe9e54f7c035d422d8a59ee2ef693a5abe685ee2",
+                         "size":  134557
+                     },
+                     {
+                         "id":  "Microsoft.Extensions.Logging.EventSource",
+                         "version":  "10.0.15",
+                         "sha256":  "96146654e87f31e0f236ef562aee3e075952dbe4fc86c3100101e62906dcd777",
+                         "size":  167530
+                     },
+                     {
+                         "id":  "Microsoft.Extensions.Options",
+                         "version":  "10.0.15",
+                         "sha256":  "f0987e03909500400b6e916daefec5b1efe934a26ec6bf5f060a918d56b4fa63",
+                         "size":  491672
+                     },
+                     {
+                         "id":  "Microsoft.Extensions.Options.ConfigurationExtensions",
+                         "version":  "10.0.15",
+                         "sha256":  "11998aedce6a72a896f2ddb3222f173458572aae1e7fee143a867b93aab92ff0",
+                         "size":  131602
+                     },
+                     {
+                         "id":  "Microsoft.Extensions.Primitives",
+                         "version":  "10.0.15",
+                         "sha256":  "5be133916801ba62ce03dde9367b7a88e0bebf99f844b598fd22b4f6f360f6c5",
+                         "size":  207121
+                     },
+                     {
+                         "id":  "Microsoft.Web.WebView2",
+                         "version":  "1.0.3719.77",
+                         "sha256":  "2f6be3a10a1a8d6d1fde986af4131dab344f8181fffe75590824e0f4b037ed73",
+                         "size":  8971244
+                     },
+                     {
+                         "id":  "Microsoft.Windows.AI.MachineLearning",
+                         "version":  "2.5.96",
+                         "sha256":  "35d6e84feb4142e8cecaf36704fa3ab0fc8251d892850fb80e8341f7d09653a3",
+                         "size":  52171134
+                     },
+                     {
+                         "id":  "Microsoft.Windows.SDK.BuildTools",
+                         "version":  "10.0.28000.2957",
+                         "sha256":  "b7163fc6f636172726d0985963e4f7f11c41afe1c7fdfe78f8051877360ed696",
+                         "size":  22369897
+                     },
+                     {
+                         "id":  "Microsoft.Windows.SDK.BuildTools.MSIX",
+                         "version":  "1.7.251221100",
+                         "sha256":  "e61c560805029f5ae15433be52e153f3862b6faaf725292638a9ece592f7a060",
+                         "size":  3213649
+                     },
+                     {
+                         "id":  "Microsoft.WindowsAppSDK",
+                         "version":  "2.7.0",
+                         "sha256":  "98a7dffd630190b75c2e5ad4fc05b214a3244193f3542ee4a8d2d98300613c64",
+                         "size":  72437
+                     },
+                     {
+                         "id":  "Microsoft.WindowsAppSDK.AI",
+                         "version":  "2.7.0",
+                         "sha256":  "aa8341823dc4cdbfe3a10d277cd1bcf83bf5b8870ecef3c11285019a0f433db7",
+                         "size":  13051208
+                     },
+                     {
+                         "id":  "Microsoft.WindowsAppSDK.Base",
+                         "version":  "2.7.0",
+                         "sha256":  "a2a858ceacb3a7735ae491837f50f707502efea74d2d3e3f8684cc924f7e6829",
+                         "size":  91136
+                     },
+                     {
+                         "id":  "Microsoft.WindowsAppSDK.DWrite",
+                         "version":  "2.7.0",
+                         "sha256":  "d9ea79e67c2379d100a51a8ea681d1fb21af211c1a6676fd60ecf7795ac46a44",
+                         "size":  5251367
+                     },
+                     {
+                         "id":  "Microsoft.WindowsAppSDK.Foundation",
+                         "version":  "2.7.0",
+                         "sha256":  "4131660bda7476eef751ce134c9847b5a79e4051809bffbf9dd171f4246afdf8",
+                         "size":  6530468
+                     },
+                     {
+                         "id":  "Microsoft.WindowsAppSDK.InteractiveExperiences",
+                         "version":  "2.7.0",
+                         "sha256":  "5df51fd9e30a6093f737698ae8ad4e8d62d87f7081b00aa6a4ea0b893f03e1c2",
+                         "size":  26262261
+                     },
+                     {
+                         "id":  "Microsoft.WindowsAppSDK.ML",
+                         "version":  "2.7.0",
+                         "sha256":  "7442efde4a3c1f6c5dfc311d72948ca091608d6909aa71ae4a95212859761d2d",
+                         "size":  54705
+                     },
+                     {
+                         "id":  "Microsoft.WindowsAppSDK.Runtime",
+                         "version":  "2.7.0",
+                         "sha256":  "326b47f40f051e767bfc83ce99c753c758bbba75a25f0a4febab8cd9ea8b5152",
+                         "size":  172696965
+                     },
+                     {
+                         "id":  "Microsoft.WindowsAppSDK.Search",
+                         "version":  "2.7.0",
+                         "sha256":  "cbd34bbb0dc04cb89df36bfb27765a70179d8a9a018b0c8a9d5e27929a381988",
+                         "size":  5916226
+                     },
+                     {
+                         "id":  "Microsoft.WindowsAppSDK.Widgets",
+                         "version":  "2.7.0",
+                         "sha256":  "35e118d97640941ba1dc32205680ad2377222f4e6bb41b719073b6efec34d0b0",
+                         "size":  2799971
+                     },
+                     {
+                         "id":  "Microsoft.WindowsAppSDK.WinUI",
+                         "version":  "2.7.0",
+                         "sha256":  "027ecdc0c51a2d31fd25985616ef2e9438f02ee3e7b6e72fd0601ddb119688b4",
+                         "size":  62368572
+                     },
+                     {
+                         "id":  "SQLitePCLRaw.bundle_e_sqlite3",
+                         "version":  "2.1.13",
+                         "sha256":  "89a216f8059d09cabcb45ab75ac2f180b733323c27d41cf9a981dc5f5b5c6c0f",
+                         "size":  34062
+                     },
+                     {
+                         "id":  "SQLitePCLRaw.core",
+                         "version":  "2.1.13",
+                         "sha256":  "d93d5f7ab3f864c47722a2d90048c31a1aac743e153d87b9f4a07589ee2f9daf",
+                         "size":  36010
+                     },
+                     {
+                         "id":  "SQLitePCLRaw.lib.e_sqlite3",
+                         "version":  "2.1.13",
+                         "sha256":  "d07d13b4779123cfa56b3348b504d57a2ab6fc10c764fb6e2c9d787987e39201",
+                         "size":  18762900
+                     },
+                     {
+                         "id":  "SQLitePCLRaw.provider.e_sqlite3",
+                         "version":  "2.1.13",
+                         "sha256":  "513ef2ba5d01c14d1e8032d9d2ca2c8985df7ec7d351f0e40917476114ac1f9c",
+                         "size":  60221
+                     },
+                     {
+                         "id":  "System.Diagnostics.EventLog",
+                         "version":  "10.0.15",
+                         "sha256":  "86650a4e4e9369c523ca5670fef6ba76b4a7f25cc9afe8291fce50e4a22a0651",
+                         "size":  546827
+                     },
+                     {
+                         "id":  "System.Numerics.Tensors",
+                         "version":  "9.0.0",
+                         "sha256":  "b750243c36002a62b28b1ac5d3fbc284ad340ba1494cc36aca110611a0b1f959",
+                         "size":  453618
+                     },
+                     {
+                         "id":  "System.Security.Cryptography.ProtectedData",
+                         "version":  "10.0.15",
+                         "sha256":  "2a1df4f4ea40a3b2baa55d1108923153605d8b8652835d54855af9193dc5bd74",
+                         "size":  154142
+                     }
+                 ]
+}

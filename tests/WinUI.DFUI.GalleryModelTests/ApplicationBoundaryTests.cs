@@ -24,6 +24,31 @@ public sealed class ApplicationBoundaryTests
     }
 
     [TestMethod]
+    public void GalleryCommunicationPageIsExplicitlySimulatedReadOnlyAndPackageConsumable()
+    {
+        var project = XElement.Parse(Read("Gallery.csproj"));
+        foreach (string id in new[]
+        {
+            "WinUI.DFUI.Communication.Abstractions", "WinUI.DFUI.Communication",
+            "WinUI.DFUI.Communication.Simulator", "WinUI.DFUI.Communication.DfuiBridge"
+        })
+        {
+            Assert.IsTrue(project.Descendants().Any(item => item.Name.LocalName == "PackageReference" &&
+                (string?)item.Attribute("Include") == id &&
+                ((string?)item.Attribute("Condition"))?.Contains("DfuiFromPackage", StringComparison.Ordinal) == true), id);
+        }
+        string source = Read("Gallery.CommunicationSimulation.cs");
+        StringAssert.Contains(source, "allowWrites: false");
+        StringAssert.Contains(source, "options.EnableWrites = false");
+        StringAssert.Contains(source, "explicit-simulation");
+        Assert.IsFalse(source.Contains("TcpClient(", StringComparison.Ordinal));
+        Assert.IsFalse(source.Contains("SerialPort(", StringComparison.Ordinal));
+        string xaml = Read("Gallery.CommunicationPage.xaml");
+        StringAssert.Contains(xaml, "CommunicationSimulationNotice");
+        StringAssert.Contains(xaml, "CommunicationSimulateDisconnect");
+    }
+
+    [TestMethod]
     public void BusinessDemoNavigationOnlyExposesWholeMachineWorkflows()
     {
         var routes = XElement.Parse(Read("Demo.xaml")).Descendants()

@@ -1446,4 +1446,25 @@
   <data name="LabParameterConfirmationLost" xml:space="preserve">
     <value>The simulated device applied the write but confirmation was lost; read back to reconcile.</value>
   </data>
+  <data name="Sample_communication" xml:space="preserve"><value>Communication simulation</value></data>
+  <data name="Description_communication" xml:space="preserve"><value>Explicit managed-memory simulation through the real communication runtime and DFUI observability bridge.</value></data>
+  <data name="CommunicationSimulationTitle" xml:space="preserve"><value>Communication observability simulation</value></data>
+  <data name="CommunicationSimulationSubtitle" xml:space="preserve"><value>A visible, package-testable path from the vendor-independent runtime into DFUI trends and alarms.</value></data>
+  <data name="CommunicationSimulationNoticeTitle" xml:space="preserve"><value>SIMULATED DATA ONLY</value></data>
+  <data name="CommunicationSimulationNoticeMessage" xml:space="preserve"><value>No field endpoint, vendor SDK, credential, or hardware is used. Writes are disabled.</value></data>
+  <data name="CommunicationSupervisorLabel" xml:space="preserve"><value>Supervisor state</value></data>
+  <data name="CommunicationTemperatureLabel" xml:space="preserve"><value>Latest simulated temperature</value></data>
+  <data name="CommunicationReadCountLabel" xml:space="preserve"><value>Successful simulated reads</value></data>
+  <data name="CommunicationPipelineHeading" xml:space="preserve"><value>Runtime → observability → trend</value></data>
+  <data name="CommunicationPipelineSummary" xml:space="preserve"><value>{0} samples observed · {1} trend values · {2} explicit gaps · {3} ignored</value></data>
+  <data name="CommunicationAlarmHeading" xml:space="preserve"><value>DFUI alarm output</value></data>
+  <data name="CommunicationAlarmSummary" xml:space="preserve"><value>{0} active · {1} retained occurrences · {2} bridge transitions</value></data>
+  <data name="CommunicationBoundaryHeading" xml:space="preserve"><value>Acceptance boundary</value></data>
+  <data name="CommunicationBoundaryText" xml:space="preserve"><value>This page proves only the application-facing simulation path. It does not prove real devices, field networks, physical serial transport, vendor authorization, redistribution, writes, or production acceptance.</value></data>
+  <data name="CommunicationSimulateDisconnect" xml:space="preserve"><value>Simulate disconnect</value></data>
+  <data name="CommunicationSimulationReady" xml:space="preserve"><value>Simulation is local and read-only.</value></data>
+  <data name="CommunicationDisconnectRequested" xml:space="preserve"><value>Simulated disconnect requested; the bounded runtime reconnect policy will recover it.</value></data>
+  <data name="CommunicationNoSample" xml:space="preserve"><value>Waiting</value></data>
+  <data name="CommunicationTrendGap" xml:space="preserve"><value>Gap</value></data>
+  <data name="CommunicationNoActiveAlarm" xml:space="preserve"><value>No active simulated communication alarms.</value></data>
 </root>

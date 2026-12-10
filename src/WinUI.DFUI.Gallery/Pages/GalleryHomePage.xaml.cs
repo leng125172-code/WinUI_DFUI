@@ -24,7 +24,13 @@ public sealed partial class GalleryHomePage : Page, IDfuiNavigationAware
         Cards.ItemsSource = GalleryCatalog.Search(null, _category, GallerySession.SearchText).Select(e => new GalleryTile(e, _session)).ToArray();
     }
     private async void OnCard(object sender, ItemClickEventArgs args)
-    { if (args.ClickedItem is GalleryTile item && _session.Navigation is { } nav) await nav.NavigateAsync("sample", item.Id); }
+    {
+        if (args.ClickedItem is GalleryTile item && _session.Navigation is { } nav)
+        {
+            var entry = GalleryCatalog.Find(item.Id);
+            await nav.NavigateAsync(entry.Route, entry.Route == "sample" ? entry.Id : null);
+        }
+    }
     private async void OnGettingStarted(object sender, RoutedEventArgs args)
     { if (_session.Navigation is { } nav) await nav.NavigateAsync("sample", "getting-started"); }
     public void OnNavigatedTo(DfuiNavigationContext context) { _category = context.Parameter as string; if (IsLoaded) Render(); }

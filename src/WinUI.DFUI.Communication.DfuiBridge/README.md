@@ -25,3 +25,9 @@ Supported parameter values are integer/decimal numeric points, Boolean, UTF-8 te
 - Applied alarm transitions enter a bounded ordered queue for the existing notification service. Notifications use fixed bridge-owned text, never configured alarm metadata, and notification blocking/failure cannot block alarm/trend ingestion.
 - Diagnostics expose aggregate counters and supervisor/device counts only; device IDs and point IDs are not emitted.
 - Duplicate bindings, non-exclusive alarm/trend keys, byte trends, good-quality alarms, and unbounded option values fail during service construction.
+
+## Preview package validation
+
+The project remains non-packable by default. `tools/Verify-CommunicationGalleryPackages.py` is the only current opt-in preview path: it consumes the already verified four-package communication preview evidence plus the stable DFUI Core package, binds the bridge version to the same source commit and nonce, produces a separate local feed, and executes an isolated package-only observability consumer. All external NuGet archives are copied or downloaded into a fresh offline feed only after matching the committed x64/ARM64 hash manifest; bridge and Gallery restores then use only mapped local feeds and a fresh package cache. The verifier does not publish packages and does not promote the draft API to a production or shipped contract.
+
+The Gallery communication page uses this bridge only with the managed-memory simulator. It labels all values as simulated, keeps runtime and simulator writes disabled, and contains no field endpoint or vendor SDK configuration. That page is demonstration and package-integration evidence only, not device, field-network, authorization, redistribution, or production acceptance.

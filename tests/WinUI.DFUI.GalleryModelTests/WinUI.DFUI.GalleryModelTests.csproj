@@ -20,6 +20,8 @@
     <Compile Include="../../src/WinUI.DFUI.Gallery/Code/XamlCodeFormatter.cs" Link="Production/XamlCodeFormatter.cs" />
     <Compile Include="../../src/WinUI.DFUI.Gallery/Models/*.cs" Link="Production/%(Filename).cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Models/GalleryTableData.cs" LogicalName="Dfui.Gallery.TableData.cs" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Communication/GalleryCommunicationSimulation.cs" LogicalName="Boundaries.Gallery.CommunicationSimulation.cs" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Pages/GalleryCommunicationSimulationPage.xaml" LogicalName="Boundaries.Gallery.CommunicationPage.xaml" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/GalleryTablePreview.cs" LogicalName="Dfui.Gallery.TablePreview.cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/GalleryDiagnosticsSample.cs" LogicalName="Dfui.Gallery.DiagnosticsSample.cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/Parameters/DemoParameterAdapter.cs" LogicalName="Dfui.Gallery.ParameterAdapter.cs" />
@@ -32,7 +34,7 @@
     <EmbeddedResource Include="../../src/WinUI.DFUI.Controls/Controls/*.cs" LogicalName="Gallery.Source.%(Filename).cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Controls/Themes/*.xaml" LogicalName="Gallery.Theme.%(Filename).xaml" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/**/*.xaml"
-                      Exclude="../../src/WinUI.DFUI.Gallery/obj/**;../../src/WinUI.DFUI.Gallery/bin/**"
+                      Exclude="../../src/WinUI.DFUI.Gallery/obj/**;../../src/WinUI.DFUI.Gallery/bin/**;../../src/WinUI.DFUI.Gallery/Pages/GalleryCommunicationSimulationPage.xaml"
                       LogicalName="Gallery.Xaml.%(Filename).xaml" />
     <PackageReference Include="MSTest.TestFramework" />
     <PackageReference Include="MSTest.TestAdapter" />

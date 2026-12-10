@@ -161,14 +161,19 @@ public sealed partial class MainWindow : Window
     {
         var selected = args.ChosenSuggestion as GalleryTile;
         var entry = selected is null ? GalleryCatalog.Search(args.QueryText, null, GallerySession.SearchText).FirstOrDefault() : GalleryCatalog.Find(selected.Id);
-        if (entry is not null) await Go("sample", entry.Id);
+        if (entry is not null) await Go(entry.Route, entry.Route == "sample" ? entry.Id : null);
         sender.IsSuggestionListOpen = false;
     }
     private async void OnNavigate(NavigationView sender, NavigationViewItemInvokedEventArgs args)
     {
         if (args.InvokedItemContainer is not NavigationViewItem { Tag: string id }) return;
         if (id.StartsWith("category:", StringComparison.Ordinal)) await Go("home", id[9..]);
-        else await Go(id == "home" ? "home" : "sample", id == "home" ? null : id);
+        else if (id == "home") await Go("home");
+        else
+        {
+            var entry = GalleryCatalog.Find(id);
+            await Go(entry.Route, entry.Route == "sample" ? entry.Id : null);
+        }
     }
     private async Task Go(string route, object? parameter = null)
     {

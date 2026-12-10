@@ -27,6 +27,14 @@
     <PackageReference Include="WinUI.DFUI.Storage.Sqlite" Condition="'$(DfuiFromPackage)' == 'true'" />
     <ProjectReference Include="..\WinUI.DFUI.Diagnostics\WinUI.DFUI.Diagnostics.csproj" Condition="'$(DfuiFromPackage)' != 'true'" />
     <PackageReference Include="WinUI.DFUI.Diagnostics" Condition="'$(DfuiFromPackage)' == 'true'" />
+    <ProjectReference Include="..\WinUI.DFUI.Communication.Abstractions\WinUI.DFUI.Communication.Abstractions.csproj" Condition="'$(DfuiFromPackage)' != 'true'" />
+    <ProjectReference Include="..\WinUI.DFUI.Communication\WinUI.DFUI.Communication.csproj" Condition="'$(DfuiFromPackage)' != 'true'" />
+    <ProjectReference Include="..\WinUI.DFUI.Communication.Simulator\WinUI.DFUI.Communication.Simulator.csproj" Condition="'$(DfuiFromPackage)' != 'true'" />
+    <ProjectReference Include="..\WinUI.DFUI.Communication.DfuiBridge\WinUI.DFUI.Communication.DfuiBridge.csproj" Condition="'$(DfuiFromPackage)' != 'true'" />
+    <PackageReference Include="WinUI.DFUI.Communication.Abstractions" VersionOverride="[$(DfuiCommunicationPreviewVersion)]" Condition="'$(DfuiFromPackage)' == 'true'" />
+    <PackageReference Include="WinUI.DFUI.Communication" VersionOverride="[$(DfuiCommunicationPreviewVersion)]" Condition="'$(DfuiFromPackage)' == 'true'" />
+    <PackageReference Include="WinUI.DFUI.Communication.Simulator" VersionOverride="[$(DfuiCommunicationPreviewVersion)]" Condition="'$(DfuiFromPackage)' == 'true'" />
+    <PackageReference Include="WinUI.DFUI.Communication.DfuiBridge" VersionOverride="[$(DfuiCommunicationPreviewVersion)]" Condition="'$(DfuiFromPackage)' == 'true'" />
     <EmbeddedResource Include="Samples/Strings/en-US/Resources.resw" LogicalName="Dfui.GallerySamples.en-US.resw" />
     <EmbeddedResource Include="Samples/Strings/zh-CN/Resources.resw" LogicalName="Dfui.GallerySamples.zh-CN.resw" />
     <EmbeddedResource Include="Samples/Legacy/Strings/en-US/Resources.resw" LogicalName="Dfui.GalleryLegacy.en-US.resw" />

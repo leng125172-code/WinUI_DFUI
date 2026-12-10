@@ -71,6 +71,7 @@ public sealed partial class MainWindow
         {
             "home" => context.Parameter is string category ? "category:" + category : "home",
             "sample" => context.Parameter as string,
+            "communication-simulation" => "communication",
             _ => null
         };
         NavigationViewItem? selected = null;

@@ -7,10 +7,16 @@
     <IsPackable>false</IsPackable>
     <PlatformTarget>AnyCPU</PlatformTarget>
   </PropertyGroup>
-  <ItemGroup>
+  <ItemGroup Condition="'$(DfuiCommunicationBridgePreviewPack)' != 'true'">
     <ProjectReference Include="../WinUI.DFUI.Core/WinUI.DFUI.Core.csproj" />
     <ProjectReference Include="../WinUI.DFUI.Communication/WinUI.DFUI.Communication.csproj" />
     <ProjectReference Include="../WinUI.DFUI.Communication.Abstractions/WinUI.DFUI.Communication.Abstractions.csproj" />
   </ItemGroup>
-  <Import Project="../../tools/CommunicationApi.targets" />
+  <ItemGroup Condition="'$(DfuiCommunicationBridgePreviewPack)' == 'true'">
+    <PackageReference Include="WinUI.DFUI.Core" VersionOverride="[2.1.0]" />
+    <PackageReference Include="WinUI.DFUI.Communication" VersionOverride="[$(DfuiCommunicationBridgePreviewVersion)]" />
+    <PackageReference Include="WinUI.DFUI.Communication.Abstractions" VersionOverride="[$(DfuiCommunicationBridgePreviewVersion)]" />
+  </ItemGroup>
+  <Import Project="../../tools/CommunicationApi.targets" Condition="'$(DfuiCommunicationBridgePreviewPack)' != 'true'" />
+  <Import Project="../../tools/CommunicationBridgePreview.props" />
 </Project>

@@ -1,0 +1,79 @@
+<Page
+    x:Class="WinUI.DFUI.Gallery.Pages.GalleryCommunicationSimulationPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:WinUI.DFUI.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Padding="28" Spacing="18" MaxWidth="1120" HorizontalAlignment="Stretch">
+            <controls:IndustrialSectionHeader x:Name="Heading" Code="SIM-OBS" />
+            <InfoBar x:Name="SimulationNotice" IsOpen="True" IsClosable="False" Severity="Informational"
+                     AutomationProperties.AutomationId="CommunicationSimulationNotice" />
+
+            <Grid ColumnSpacing="12" RowSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Padding="16" CornerRadius="8" BorderThickness="1"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+                    <StackPanel Spacing="6">
+                        <TextBlock x:Name="SupervisorLabel" Style="{StaticResource DfMetadataText}" />
+                        <TextBlock x:Name="SupervisorValue" Style="{StaticResource DfDisplayText}" AutomationProperties.AutomationId="CommunicationSupervisorState" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Padding="16" CornerRadius="8" BorderThickness="1"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+                    <StackPanel Spacing="6">
+                        <TextBlock x:Name="TemperatureLabel" Style="{StaticResource DfMetadataText}" />
+                        <TextBlock x:Name="TemperatureValue" Style="{StaticResource DfDisplayText}" AutomationProperties.AutomationId="CommunicationTemperatureValue" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Padding="16" CornerRadius="8" BorderThickness="1"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+                    <StackPanel Spacing="6">
+                        <TextBlock x:Name="ReadCountLabel" Style="{StaticResource DfMetadataText}" />
+                        <TextBlock x:Name="ReadCountValue" Style="{StaticResource DfDisplayText}" AutomationProperties.AutomationId="CommunicationReadCount" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Grid ColumnSpacing="18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="3*" />
+                    <ColumnDefinition Width="2*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="10">
+                    <TextBlock x:Name="PipelineHeading" Style="{StaticResource DfSectionText}" />
+                    <TextBlock x:Name="PipelineSummary" Style="{StaticResource DfBody}" TextWrapping="Wrap" />
+                    <ListView x:Name="TrendPoints" MaxHeight="260" SelectionMode="None"
+                              AutomationProperties.AutomationId="CommunicationTrendPoints" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="10">
+                    <TextBlock x:Name="AlarmHeading" Style="{StaticResource DfSectionText}" />
+                    <TextBlock x:Name="AlarmSummary" Style="{StaticResource DfBody}" TextWrapping="Wrap" />
+                    <ListView x:Name="AlarmEntries" MaxHeight="260" SelectionMode="None"
+                              AutomationProperties.AutomationId="CommunicationAlarmEntries" />
+                </StackPanel>
+            </Grid>
+
+            <Border Padding="16" CornerRadius="8" BorderThickness="1"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+                <StackPanel Spacing="10">
+                    <TextBlock x:Name="BoundaryHeading" Style="{StaticResource DfSectionText}" />
+                    <TextBlock x:Name="BoundaryText" Style="{StaticResource DfBody}" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Button x:Name="DisconnectButton" Click="OnSimulateDisconnect"
+                                Style="{StaticResource DfPlainButton}"
+                                AutomationProperties.AutomationId="CommunicationSimulateDisconnect" />
+                        <TextBlock x:Name="OperationStatus" Style="{StaticResource DfBody}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>
