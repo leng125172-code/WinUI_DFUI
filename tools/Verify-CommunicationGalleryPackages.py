@@ -31,6 +31,7 @@ PORTABLE_IDS = (
 CORE = "WinUI.DFUI.Core"
 CORE_VERSION = "2.1.0"
 TFM = "net10.0-windows10.0.26100"
+PROJECT_TFM = "net10.0-windows10.0.26100.0"
 WINDOWS_SDK_PACKAGE_VERSION = "10.0.26100.57"
 
 
@@ -276,7 +277,7 @@ def verify_consumer_assets(assets: dict, cache: Path, expected: dict[str, tuple[
     libraries = assets.get("libraries", {})
     require(not any(value.get("type") == "project" for value in libraries.values()),
             "Bridge consumer contains a ProjectReference.")
-    require(set(assets.get("project", {}).get("frameworks", {})) == {TFM},
+    require(set(assets.get("project", {}).get("frameworks", {})) == {PROJECT_TFM},
             "Bridge consumer target framework differs.")
     own = {key.split("/")[0]: key.split("/", 1)[1] for key in libraries if key.lower().startswith("winui.dfui.")}
     require(own == {identity: version for identity, (version, _) in expected.items()},
@@ -414,7 +415,7 @@ def write_xml(path: Path, root: ET.Element) -> None:
 def create_bridge_consumer_project(path: Path, version: str, runtime_identifier: str) -> None:
     project = ET.Element("Project", Sdk="Microsoft.NET.Sdk")
     props = ET.SubElement(project, "PropertyGroup")
-    for name, value in (("TargetFramework", "net10.0-windows10.0.26100.0"), ("EnableWindowsTargeting", "true"),
+    for name, value in (("TargetFramework", PROJECT_TFM), ("EnableWindowsTargeting", "true"),
                         ("WindowsSdkPackageVersion", WINDOWS_SDK_PACKAGE_VERSION), ("OutputType", "Exe"),
                         ("RuntimeIdentifier", runtime_identifier), ("ManagePackageVersionsCentrally", "false"),
                         ("TreatWarningsAsErrors", "true"), ("ImplicitUsings", "enable"),

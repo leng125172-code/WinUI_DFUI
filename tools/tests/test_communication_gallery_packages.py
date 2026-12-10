@@ -161,7 +161,7 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
             filename = identity.lower() + "." + version.lower() + ".nupkg"
             (directory / filename).write_bytes(raw); (directory / (filename + ".sha512")).write_text(checksum, encoding="utf-8")
             libraries[identity + "/" + version] = {"type": "package", "sha512": checksum}
-        assets = {"packageFolders": {str(cache): {}}, "libraries": libraries, "project": {"frameworks": {VERIFIER.TFM: {}}}}
+        assets = {"packageFolders": {str(cache): {}}, "libraries": libraries, "project": {"frameworks": {VERIFIER.PROJECT_TFM: {}}}}
         VERIFIER.verify_consumer_assets(assets, cache, expected)
         changed = copy.deepcopy(assets); changed["libraries"][VERIFIER.BRIDGE + "/" + self.version]["type"] = "project"
         with self.assertRaisesRegex(ValueError, "ProjectReference"):
@@ -199,6 +199,7 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
         project = self.root / "BridgePackageConsumer.csproj"
         VERIFIER.create_bridge_consumer_project(project, self.version, "win-x64")
         root = ET.parse(project)
+        self.assertEqual(root.findtext(".//TargetFramework"), VERIFIER.PROJECT_TFM)
         self.assertEqual(root.findtext(".//WindowsSdkPackageVersion"), VERIFIER.WINDOWS_SDK_PACKAGE_VERSION)
         self.assertEqual(root.findtext(".//RuntimeIdentifier"), "win-x64")
         self.assertEqual(root.findtext(".//ImplicitUsings"), "enable")

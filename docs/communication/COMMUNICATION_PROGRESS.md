@@ -812,4 +812,6 @@ Win11 x64隔离副本使用固定.NET 10.0.402及预构建通讯引用完成Demo
 
 提交`1d030e74995ca57896b3f3e58980b949e0a54fa5`后的P1运行[48651436526](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48651436526)继续在x64与原生ARM64分别408/408通过。其Windows运行尚未到达包交互步骤时，使用验证器生成的逐字节同源独立消费者在Win11 x64完成真实包restore与0警告/0错误build后，实际交互报告显示两个趋势点均被接受，其中第二个同时计为一个gap；因此`TrendAccepted=2`、`TrendGaps=1`，原验证器把accepted误写为1。修复只校正对既有桥接语义的精确期望，并同时更新消费者内判定与外层报告复核；没有改变桥接实现、吞掉gap或放宽任一包/架构门禁。修复后同一Win11进程报告`PASS`、原生`X64`、2个样本、2个已接受趋势点、1个gap、1个告警及2个趋势存储点。本地通讯Python回归增至86/86。
 
+提交`40684b57fde04fb02c1e0d5f870b1b4cd53dc7e5`后的P1运行[48652514274](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48652514274)继续在x64与原生ARM64分别408/408通过。Windows push [48652514393](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48652514393)及native-ARM64 dispatch [48652566584](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48652566584)越过桥接封包、消费者restore/build/run，随后被资产复核拒绝，原生ARM64作业跳过：NuGet包内TFM目录和nuspec规范化为`net10.0-windows10.0.26100`，但生成项目及`project.assets.json`的项目框架键保留`net10.0-windows10.0.26100.0`；验证器错误地用包TFM常量校验项目框架。修复将包TFM与项目TFM拆为两个精确常量，继续分别严格验证而不接受任意别名或放宽资产图。
+
 本切片关闭Demo显式可选模拟接入页及其本地Win11交互缺口，但仍不是“真实连接页”或现场验收。剩余独立应用真实NuGet交互、native Windows ARM64厂商内核、物理串口/网络设备、授权现场写入、生产包/长稳、P0权利与拓扑闭环、其余候选适配及八项最终停止条件继续开放；不得合入main。
