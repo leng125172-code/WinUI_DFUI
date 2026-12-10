@@ -762,4 +762,6 @@ fake-client闭集增至50项，合同报告SHA256为`4c4d8e3f99111d815a57dbe3ebb
 
 VM连接恢复后已完成多轮独立收集。私有提交`9988307109b11546140f984757a792e6360406ed`要求系统PowerShell/cmd绝对路径及完整规范化启动命令，拒绝仅将`-NoProfile`、`-NonInteractive`或`/d`伪装为命令载荷的情况。最新受控运行仍通过，运行前后工具链树继续完全一致。
 
-最终安全复核发现剩余TOCTOU缺口：脚本启动后按路径计算的哈希不能单独证明PowerShell实际解析执行的就是同一字节。该轮收据因此仍不提升为最终闭集证据。下一步必须由受信任启动器从同一内存缓冲区完成哈希与执行，或使用运行账户不可写的受保护脚本目录，再重新运行和收集。
+私有提交`22ba131e81a243ad9c518eeb18e26819d0446ff4`关闭了该TOCTOU缺口：规范`-EncodedCommand` bootstrap从同一不可变字节缓冲区完成payload哈希、严格UTF-8解码和`ScriptBlock`执行；私有/公共/测量ZIP同样从单次读取的byte数组完成哈希并通过内存`ZipArchive`展开，不再在验证与执行/解包之间二次打开路径。
+
+原生Windows x64最终闭集收据已由私有提交`b1e72a1`提升：runtime `91f74d09...11f6a6`、toolchain `a0a884d9...b61a7b`、provisioning `57a87be6...3f7ab5`。四网络协议、80读与80写生命周期通过，运行前后工具链完全一致；独立终审无Critical/High，完整私有回归305项、0失败。该证据仍不接受物理串口、真实设备、授权/再分发、production RID、原生Windows ARM64或main合入。
