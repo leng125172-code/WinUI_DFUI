@@ -751,3 +751,11 @@ fake-client闭集增至50项，合同报告SHA256为`4c4d8e3f99111d815a57dbe3ebb
 证据终审发现旧树哈希器会跟随根或中间目录reparse point，且历史验证器错误地要求当前工作树继续保持历史测量源码。私有提交`1e409d1`改为逐目录、非递归枚举并在进入前拒绝根、junction、symlink及其他reparse point，新增根链接和嵌套junction负向测试；`fb03620`改为从固定历史commit读取历史源码字节，保留旧证据不可变性。完整私有回归现为291项、0失败。
 
 当前Windows x64运行结果已保留，但最终闭集收据尚未提升：需要用新哈希器在restore/build/runtime之前现场测量同一工具链，并绑定干净构建输入和实际执行哈希器DLL。原生Windows ARM64及全部生产/现场门禁仍未完成。
+
+## 2026-12-10 Windows x64前后测量与执行脚本闭集
+
+私有提交`ad47c473b82e96593ae1b0fddd834507e2f9089d`继续加固树哈希器：除根和子树reparse point外，现逐级拒绝从卷根到工具链根的任何junction/symlink祖先，并增加祖先junction负向测试。私有提交`f22e44864f51a7b12bb31149b6c83cb876c06b42`将Windows执行和收集脚本纳入版本控制。
+
+新执行脚本使用白名单环境，移除startup hook、profiler、additional-deps、NuGet plugin及其他继承变量，隔离MSBuild用户扩展并关闭四类wildcard用户导入。它从可由commit重建的测量源码归档现场构建哈希器，在restore/build/runtime之前和之后分别测量完整10.0.402/10.0.16工具链；两次均为5,767文件、888,052,898字节、树SHA256 `55fed04e9e413f46af64f8e827dc0fdf9c417533e5cbdb8fd56745945e31e9b6`。
+
+该轮原生Windows x64固定内核运行再次通过四协议、80读生命周期和80写生命周期，Release构建0警告、0错误。最终收集脚本启动时VM连接中断，因此本轮不发布新的三文件闭集收据；运行结果与脚本已保留，待恢复连接后完成独立收集、哈希复核和终审。完整私有回归292项、0失败。
