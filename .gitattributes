@@ -15,7 +15,10 @@
 /tools/Verify-CommunicationBoundary.py text eol=lf
 /tools/Verify-CommunicationPackages.py text eol=lf
 /tools/Verify-CommunicationP1.py text eol=lf
+/tools/Verify-CommunicationGalleryPackages.py text eol=lf
+/tools/communication-gallery-external-packages.json text eol=lf
 /tools/communication-p1-acceptance.json text eol=lf
+/tools/tests/test_communication_gallery_packages.py text eol=lf
 /tools/tests/test_communication_p1.py text eol=lf
 /tools/tests/test_communication_packages.py text eol=lf
 /tools/tests/test_communication_boundary.py text eol=lf
