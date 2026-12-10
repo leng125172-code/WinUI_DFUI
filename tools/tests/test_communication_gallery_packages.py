@@ -201,6 +201,7 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
         root = ET.parse(project)
         self.assertEqual(root.findtext(".//WindowsSdkPackageVersion"), VERIFIER.WINDOWS_SDK_PACKAGE_VERSION)
         self.assertEqual(root.findtext(".//RuntimeIdentifier"), "win-x64")
+        self.assertEqual(root.findtext(".//ImplicitUsings"), "enable")
         bridge = root.find(f".//PackageReference[@Include='{VERIFIER.BRIDGE}']")
         self.assertIsNotNone(bridge)
         self.assertEqual(bridge.get("Version"), f"[{self.version}]")

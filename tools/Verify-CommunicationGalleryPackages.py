@@ -417,7 +417,7 @@ def create_bridge_consumer_project(path: Path, version: str, runtime_identifier:
     for name, value in (("TargetFramework", "net10.0-windows10.0.26100.0"), ("EnableWindowsTargeting", "true"),
                         ("WindowsSdkPackageVersion", WINDOWS_SDK_PACKAGE_VERSION), ("OutputType", "Exe"),
                         ("RuntimeIdentifier", runtime_identifier), ("ManagePackageVersionsCentrally", "false"),
-                        ("TreatWarningsAsErrors", "true"),
+                        ("TreatWarningsAsErrors", "true"), ("ImplicitUsings", "enable"),
                         ("Nullable", "enable")):
         ET.SubElement(props, name).text = value
     refs = ET.SubElement(project, "ItemGroup")
