@@ -31,6 +31,7 @@ PORTABLE_IDS = (
 CORE = "WinUI.DFUI.Core"
 CORE_VERSION = "2.1.0"
 TFM = "net10.0-windows10.0.26100"
+WINDOWS_SDK_PACKAGE_VERSION = "10.0.26100.57"
 
 
 def require(condition: bool, message: str) -> None:
@@ -410,6 +411,21 @@ def write_xml(path: Path, root: ET.Element) -> None:
     ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
 
 
+def create_bridge_consumer_project(path: Path, version: str, runtime_identifier: str) -> None:
+    project = ET.Element("Project", Sdk="Microsoft.NET.Sdk")
+    props = ET.SubElement(project, "PropertyGroup")
+    for name, value in (("TargetFramework", "net10.0-windows10.0.26100.0"), ("EnableWindowsTargeting", "true"),
+                        ("WindowsSdkPackageVersion", WINDOWS_SDK_PACKAGE_VERSION), ("OutputType", "Exe"),
+                        ("RuntimeIdentifier", runtime_identifier), ("ManagePackageVersionsCentrally", "false"),
+                        ("TreatWarningsAsErrors", "true"),
+                        ("Nullable", "enable")):
+        ET.SubElement(props, name).text = value
+    refs = ET.SubElement(project, "ItemGroup")
+    ET.SubElement(refs, "PackageReference", Include=BRIDGE, Version="[" + version + "]")
+    ET.SubElement(refs, "PackageReference", Include="Microsoft.Extensions.Hosting", Version="10.0.15")
+    write_xml(path, project)
+
+
 def run(args: list[str], log: Path, *, cwd: Path = ROOT, env: dict | None = None) -> str:
     log.parent.mkdir(parents=True, exist_ok=True)
     with log.open("w", encoding="utf-8") as stream:
@@ -547,6 +563,9 @@ def execute(output: Path, communication_evidence: Path, stable_feed: Path, platf
     project = ROOT / "src" / BRIDGE / (BRIDGE + ".csproj")
     project_xml = ET.parse(project)
     require(project_xml.findtext(".//IsPackable") == "false", "Bridge must remain non-packable by default.")
+    root_props = ET.parse(ROOT / "Directory.Build.props")
+    require(root_props.findtext(".//WindowsSdkPackageVersion") == WINDOWS_SDK_PACKAGE_VERSION,
+            "Communication package consumers must retain the reviewed Windows SDK reference package version.")
     inputs = [ROOT / name for name in (".gitattributes", "global.json", "Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props",
               "tools/CommunicationApi.targets", "tools/CommunicationBridgePreview.props", "tools/LibraryAnalyzers.globalconfig",
               "tools/Verify-CommunicationGalleryPackages.py", "tools/tests/test_communication_gallery_packages.py",
@@ -613,16 +632,9 @@ def execute(output: Path, communication_evidence: Path, stable_feed: Path, platf
     reviewed_packages = feed_package_index(feed, communication_feed, stable_snapshot_feed, external_feed,
                                            expected=retained_packages)
 
+    runtime_identifier = "win-arm64" if platform == "ARM64" else "win-x64"
     consumer = output / "consumer"; isolated_directory(consumer)
-    consumer_project = ET.Element("Project", Sdk="Microsoft.NET.Sdk"); props = ET.SubElement(consumer_project, "PropertyGroup")
-    for name, value in (("TargetFramework", "net10.0-windows10.0.26100.0"), ("EnableWindowsTargeting", "true"),
-                        ("OutputType", "Exe"), ("ManagePackageVersionsCentrally", "false"),
-                        ("TreatWarningsAsErrors", "true"), ("Nullable", "enable")):
-        ET.SubElement(props, name).text = value
-    refs = ET.SubElement(consumer_project, "ItemGroup")
-    ET.SubElement(refs, "PackageReference", Include=BRIDGE, Version="[" + version + "]")
-    ET.SubElement(refs, "PackageReference", Include="Microsoft.Extensions.Hosting", Version="10.0.15")
-    write_xml(consumer / "BridgePackageConsumer.csproj", consumer_project)
+    create_bridge_consumer_project(consumer / "BridgePackageConsumer.csproj", version, runtime_identifier)
     consumer_source = r'''using System.Runtime.InteropServices;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
@@ -684,7 +696,6 @@ if (!passed) Environment.ExitCode = 1;
 
     gallery_project = ROOT / "src" / "WinUI.DFUI.Gallery" / "WinUI.DFUI.Gallery.csproj"
     gallery_build = output / "gallery-build"; gallery_publish = output / "gallery-publish"
-    runtime_identifier = "win-arm64" if platform == "ARM64" else "win-x64"
     gallery_properties = ["-p:Platform=" + platform, "-p:DfuiFromPackage=true",
                           "-p:DfuiCommunicationPreviewVersion=" + version]
     run(["dotnet", "restore", str(gallery_project), "--configfile", str(config), "--packages", str(cache),

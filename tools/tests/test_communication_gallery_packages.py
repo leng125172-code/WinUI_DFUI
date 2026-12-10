@@ -195,6 +195,16 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
         external = root.find("./packageSourceMapping/packageSource[@key='external']/package")
         self.assertIsNotNone(external); self.assertEqual(external.get("pattern"), "*")
 
+    def test_isolated_bridge_consumer_explicitly_pins_reviewed_windows_sdk_reference(self):
+        project = self.root / "BridgePackageConsumer.csproj"
+        VERIFIER.create_bridge_consumer_project(project, self.version, "win-x64")
+        root = ET.parse(project)
+        self.assertEqual(root.findtext(".//WindowsSdkPackageVersion"), VERIFIER.WINDOWS_SDK_PACKAGE_VERSION)
+        self.assertEqual(root.findtext(".//RuntimeIdentifier"), "win-x64")
+        bridge = root.find(f".//PackageReference[@Include='{VERIFIER.BRIDGE}']")
+        self.assertIsNotNone(bridge)
+        self.assertEqual(bridge.get("Version"), f"[{self.version}]")
+
     def test_committed_external_manifest_covers_bridge_and_gallery_restore_inputs(self):
         manifest = json.loads((VERIFIER.ROOT / "tools" / "communication-gallery-external-packages.json").read_text(encoding="utf-8-sig"))
         packages = {(item["id"], item["version"]): item for item in manifest["packages"]}
@@ -202,7 +212,7 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
             ("Microsoft.CodeAnalysis.PublicApiAnalyzers", "5.6.0"),
             ("Microsoft.Windows.SDK.BuildTools", "10.0.26100.4654"),
             ("Microsoft.Windows.SDK.BuildTools", "10.0.28000.2957"),
-            ("Microsoft.Windows.SDK.NET.Ref", "10.0.26100.57"),
+            ("Microsoft.Windows.SDK.NET.Ref", VERIFIER.WINDOWS_SDK_PACKAGE_VERSION),
         }
         self.assertTrue(required.issubset(packages))
         self.assertEqual(len(packages), 60)
