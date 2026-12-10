@@ -55,6 +55,12 @@
                          "size":  208451
                      },
                      {
+                         "id":  "Microsoft.CodeAnalysis.PublicApiAnalyzers",
+                         "version":  "5.6.0",
+                         "sha256":  "d3ea70f5682d7538e628e8bfff90632649e7702d9e4ebf365c643ed82ee1e510",
+                         "size":  951120
+                     },
+                     {
                          "id":  "Microsoft.Extensions.Configuration",
                          "version":  "10.0.15",
                          "sha256":  "3365940185bc65eb2ad4266f046a1e059290f57b4507fa0b54442acc26b49136",
@@ -230,6 +236,12 @@
                      },
                      {
                          "id":  "Microsoft.Windows.SDK.BuildTools",
+                         "version":  "10.0.26100.4654",
+                         "sha256":  "5f5783658a200f83ea2addfd406e2303a901b27ad7c49b0347c34aefcc21883d",
+                         "size":  22466142
+                     },
+                     {
+                         "id":  "Microsoft.Windows.SDK.BuildTools",
                          "version":  "10.0.28000.2957",
                          "sha256":  "b7163fc6f636172726d0985963e4f7f11c41afe1c7fdfe78f8051877360ed696",
                          "size":  22369897
@@ -239,6 +251,12 @@
                          "version":  "1.7.251221100",
                          "sha256":  "e61c560805029f5ae15433be52e153f3862b6faaf725292638a9ece592f7a060",
                          "size":  3213649
+                     },
+                     {
+                         "id":  "Microsoft.Windows.SDK.NET.Ref",
+                         "version":  "10.0.26100.57",
+                         "sha256":  "eaa0e3b938319f75beac5c046c84ef57212c2743e9263e0db33b2019ab70b524",
+                         "size":  13193759
                      },
                      {
                          "id":  "Microsoft.WindowsAppSDK",

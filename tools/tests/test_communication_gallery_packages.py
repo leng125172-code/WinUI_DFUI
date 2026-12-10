@@ -154,6 +154,19 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
         external = root.find("./packageSourceMapping/packageSource[@key='external']/package")
         self.assertIsNotNone(external); self.assertEqual(external.get("pattern"), "*")
 
+    def test_committed_external_manifest_covers_bridge_and_gallery_restore_inputs(self):
+        manifest = json.loads((VERIFIER.ROOT / "tools" / "communication-gallery-external-packages.json").read_text(encoding="utf-8-sig"))
+        packages = {(item["id"], item["version"]): item for item in manifest["packages"]}
+        required = {
+            ("Microsoft.CodeAnalysis.PublicApiAnalyzers", "5.6.0"),
+            ("Microsoft.Windows.SDK.BuildTools", "10.0.26100.4654"),
+            ("Microsoft.Windows.SDK.BuildTools", "10.0.28000.2957"),
+            ("Microsoft.Windows.SDK.NET.Ref", "10.0.26100.57"),
+        }
+        self.assertTrue(required.issubset(packages))
+        self.assertEqual(len(packages), 60)
+        self.assertEqual(sum(item["size"] for item in packages.values()), 448849851)
+
     def test_external_feed_is_provisioned_only_from_committed_hashes(self):
         cache = self.root / "nuget-cache"; identity = "Example.Package"; version = "1.2.3"
         path = cache / identity.lower() / version / f"{identity.lower()}.{version}.nupkg"; path.parent.mkdir(parents=True)
