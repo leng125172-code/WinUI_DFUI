@@ -3,6 +3,7 @@ import copy
 import importlib.util
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest import mock
@@ -206,6 +207,14 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
         bridge = root.find(f".//PackageReference[@Include='{VERIFIER.BRIDGE}']")
         self.assertIsNotNone(bridge)
         self.assertEqual(bridge.get("Version"), f"[{self.version}]")
+
+    def test_pdb_source_manifest_uses_only_committed_bridge_sources(self):
+        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=VERIFIER.ROOT, text=True).strip()
+        sources = VERIFIER.committed_bridge_source_checksums(commit)
+        self.assertTrue(sources)
+        self.assertTrue(all(path.startswith("/_/src/WinUI.DFUI.Communication.DfuiBridge/")
+                            and "/obj/" not in path and "/bin/" not in path
+                            for path in sources))
 
     def test_gallery_and_demo_runtime_publish_disable_dotnet_and_windows_app_sdk_self_containment(self):
         self.assertEqual(VERIFIER.PORTABLE_RUNTIME_PROPERTIES,

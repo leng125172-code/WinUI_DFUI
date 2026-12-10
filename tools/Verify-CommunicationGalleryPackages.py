@@ -451,6 +451,17 @@ def verify_committed_inputs(paths: list[Path], commit: str) -> None:
                 "Bridge input differs from committed bytes: " + relative)
 
 
+def committed_bridge_source_checksums(commit: str) -> dict[str, str]:
+    prefix = "src/" + BRIDGE + "/"
+    raw = subprocess.check_output(
+        ["git", "ls-tree", "-r", "--name-only", "-z", commit, "--", prefix], cwd=ROOT)
+    paths = sorted(entry.decode("utf-8") for entry in raw.split(b"\0") if entry and entry.endswith(b".cs"))
+    require(paths and all(path.startswith(prefix) and "/obj/" not in path and "/bin/" not in path for path in paths),
+            "Committed bridge source enumeration was empty or escaped the source tree.")
+    return {"/_/" + path: digest(subprocess.check_output(["git", "show", commit + ":" + path], cwd=ROOT))
+            for path in paths}
+
+
 def provision_external_feed(manifest_path: Path, feed: Path) -> dict:
     manifest = load_json(manifest_path)
     require(manifest.get("schema") == 1 and manifest.get("source") == "nuget-v3-flat-container" and
@@ -748,10 +759,7 @@ if (!passed) Environment.ExitCode = 1;
     probe = output / "pdb-probe"; isolated_directory(probe)
     (probe / "PdbProbe.csproj").write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType><TreatWarningsAsErrors>true</TreatWarningsAsErrors></PropertyGroup></Project>\n', encoding="utf-8")
     (probe / "Program.cs").write_text(PDB_PROBE, encoding="utf-8")
-    sources = {}
-    for source in (ROOT / "src" / BRIDGE).rglob("*.cs"):
-        relative = str(source.relative_to(ROOT)).replace("\\", "/")
-        sources["/_/" + relative] = digest(subprocess.check_output(["git", "show", commit + ":" + relative], cwd=ROOT))
+    sources = committed_bridge_source_checksums(commit)
     manifest = output / "pdb-inputs.json"
     manifest.write_text(json.dumps({"PdbPath": str(symbols_path), "SourceChecksums": sources}), encoding="utf-8")
     run(["dotnet", "run", "--project", str(probe / "PdbProbe.csproj"), "-c", "Release", "--", str(manifest),
