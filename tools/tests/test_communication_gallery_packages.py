@@ -209,7 +209,8 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
         self.assertEqual(bridge.get("Version"), f"[{self.version}]")
 
     def test_pdb_source_manifest_uses_only_committed_bridge_sources(self):
-        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=VERIFIER.ROOT, text=True).strip()
+        commit = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=VERIFIER.ROOT, text=True, encoding="utf-8").strip()
         sources = VERIFIER.committed_bridge_source_checksums(commit)
         self.assertTrue(sources)
         self.assertTrue(all(path.startswith("/_/src/WinUI.DFUI.Communication.DfuiBridge/")
