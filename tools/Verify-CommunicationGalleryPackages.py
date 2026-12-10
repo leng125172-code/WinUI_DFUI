@@ -663,7 +663,7 @@ bridge.ApplySamples(new CommunicationSampleBatch(session,
 var observation = bridge.GetSnapshot();
 var trend = provider.GetRequiredService<IDfuiTrendStore>().ReadRecent("package.temperature", TimeSpan.FromMinutes(1));
 var alarms = provider.GetRequiredService<IDfuiAlarmService>().Read();
-var passed = observation.SamplesObserved == 2 && observation.TrendAccepted == 1 && observation.TrendGaps == 1 &&
+var passed = observation.SamplesObserved == 2 && observation.TrendAccepted == 2 && observation.TrendGaps == 1 &&
     observation.AlarmApplied == 1 && trend.Points.Count == 2 && trend.Points[0].Value == 42.5 && trend.Points[1].Value is null &&
     alarms.Entries.Count == 1 && alarms.Entries[0].IsActive;
 var report = new { Result = passed ? "PASS" : "FAIL", ProcessArchitecture = RuntimeInformation.ProcessArchitecture.ToString(),
@@ -682,7 +682,7 @@ if (!passed) Environment.ExitCode = 1;
          str(runtime_report_path)], logs / "consumer-runtime.log", cwd=consumer, env=env)
     runtime_report = load_json(runtime_report_path)
     require(runtime_report.get("Result") == "PASS" and runtime_report.get("SamplesObserved") == 2 and
-            runtime_report.get("TrendAccepted") == 1 and runtime_report.get("TrendGaps") == 1 and
+            runtime_report.get("TrendAccepted") == 2 and runtime_report.get("TrendGaps") == 1 and
             runtime_report.get("AlarmApplied") == 1 and runtime_report.get("TrendPoints") == 2 and
             runtime_report.get("AlarmEntries") == 1, "Package-only bridge runtime interaction failed.")
     require(runtime_report.get("ProcessArchitecture", "").lower() == platform.lower(),

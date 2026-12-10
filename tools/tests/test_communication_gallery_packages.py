@@ -206,6 +206,11 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
         self.assertIsNotNone(bridge)
         self.assertEqual(bridge.get("Version"), f"[{self.version}]")
 
+    def test_package_consumer_counts_accepted_gap_as_an_accepted_trend_point(self):
+        source = (VERIFIER.ROOT / "tools" / "Verify-CommunicationGalleryPackages.py").read_text(encoding="utf-8-sig")
+        self.assertIn("observation.TrendAccepted == 2 && observation.TrendGaps == 1", source)
+        self.assertIn('runtime_report.get("TrendAccepted") == 2 and runtime_report.get("TrendGaps") == 1', source)
+
     def test_committed_external_manifest_covers_bridge_and_gallery_restore_inputs(self):
         manifest = json.loads((VERIFIER.ROOT / "tools" / "communication-gallery-external-packages.json").read_text(encoding="utf-8-sig"))
         packages = {(item["id"], item["version"]): item for item in manifest["packages"]}
