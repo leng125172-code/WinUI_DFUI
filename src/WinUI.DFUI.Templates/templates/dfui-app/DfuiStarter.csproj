@@ -24,10 +24,15 @@
     <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.0" />
     <PackageReference Include="Microsoft.WindowsAppSDK.Runtime" Version="2.7.0" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.15" />
-    <PackageReference Include="WinUI.DFUI.Core" Version="DFUI_PACKAGE_VERSION" />
-    <PackageReference Include="WinUI.DFUI.Controls" Version="DFUI_PACKAGE_VERSION" />
+    <PackageReference Include="WinUI.DFUI.Core" Version="[DFUI_PACKAGE_VERSION]" />
+    <PackageReference Include="WinUI.DFUI.Controls" Version="[DFUI_PACKAGE_VERSION]" />
     <!--#if (with-sqlite)-->
-    <PackageReference Include="WinUI.DFUI.Storage.Sqlite" Version="DFUI_PACKAGE_VERSION" />
+    <PackageReference Include="WinUI.DFUI.Storage.Sqlite" Version="[DFUI_PACKAGE_VERSION]" />
+    <!--#endif-->
+    <!--#if (with-communication)-->
+    <PackageReference Include="WinUI.DFUI.Communication.Abstractions" Version="[DFUI_COMMUNICATION_PACKAGE_VERSION]" />
+    <PackageReference Include="WinUI.DFUI.Communication" Version="[DFUI_COMMUNICATION_PACKAGE_VERSION]" />
+    <PackageReference Include="WinUI.DFUI.Communication.DfuiBridge" Version="[DFUI_COMMUNICATION_PACKAGE_VERSION]" />
     <!--#endif-->
     <EmbeddedResource Include="Strings/en-US/Resources.resw" LogicalName="DFUI_APP_NAMESPACE.en-US.resw" />
     <EmbeddedResource Include="Strings/zh-CN/Resources.resw" LogicalName="DFUI_APP_NAMESPACE.zh-CN.resw" />

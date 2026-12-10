@@ -31,5 +31,8 @@ The application has a uniquely generated ASCII `AppId` for activation/storage an
 <!--#if (with-hmi)-->
 - HMI instruments: an existing `IndustrialRadialGauge`, with normal/warning/fault thresholds. This is a static sample reading, not a device connection. The Controls package provides the instrument without another rendering dependency.
 <!--#endif-->
+<!--#if (with-communication)-->
+- Communication is present only as a fail-closed integration scaffold. `CommunicationModule` registers the Generic Host runtime with connections, polling and writes disabled, and it creates no device or endpoint. Add a reviewed driver/profile and immutable point catalog, then explicitly enable only the approved behavior. `AddTemplateCommunicationObservability` is an opt-in DFUI bridge hook; configure fenced point bindings before calling it. The preview packages do not establish device, field-write, authorization or production acceptance.
+<!--#endif-->
 
 Template and DFUI library license: AGPL-3.0-only. Review the repository LICENSE when distributing an application.

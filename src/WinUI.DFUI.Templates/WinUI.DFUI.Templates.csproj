@@ -7,7 +7,7 @@
     <PackageId>WinUI.DFUI.Templates</PackageId>
     <Version>$(DfuiPackageVersion)</Version>
     <Authors>WinUI DFUI contributors</Authors>
-    <Description>DFUI starter and industrial workbench WinUI templates with optional authentication, SQLite and HMI examples.</Description>
+    <Description>DFUI starter and industrial workbench WinUI templates with optional authentication, SQLite, HMI and fail-closed communication integration.</Description>
     <PackageType>Template</PackageType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <IncludeBuildOutput>false</IncludeBuildOutput>

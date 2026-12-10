@@ -109,9 +109,12 @@ jobs:
         run: |
           [xml]$props = Get-Content Directory.Build.props -Raw
           $version = $props.Project.PropertyGroup.DfuiPackageVersion
+          $communicationReport = Get-Content artifacts/communication-gallery-package-x64/report.json -Raw | ConvertFrom-Json
+          if ($communicationReport.result -ne 'PASS') { throw 'Communication Gallery package evidence must pass before template consumption.' }
+          $communicationVersion = $communicationReport.portablePreviewVersion
           foreach ($platform in 'x64','ARM64') {
             $root = Join-Path $env:RUNNER_TEMP "dfui-template-$platform"
-            ./tools/Verify-Templates.ps1 -FeedDirectory artifacts/nuget -OutputDirectory $root -PackageVersion $version -Platform $platform
+            ./tools/Verify-Templates.ps1 -FeedDirectory artifacts/nuget -OutputDirectory $root -PackageVersion $version -Platform $platform -CommunicationFeedDirectory artifacts/communication-package-x64/feed -CommunicationBridgeFeedDirectory artifacts/communication-gallery-package-x64/feed -CommunicationPackageVersion $communicationVersion -NuGetConfigPath artifacts/communication-gallery-package-x64/NuGet.config
             $proof = "artifacts/template-verification/$platform"
             New-Item -ItemType Directory $proof -Force | Out-Null
             Get-ChildItem $root -File | Where-Object { $_.Extension -in '.json','.log' } | Copy-Item -Destination $proof

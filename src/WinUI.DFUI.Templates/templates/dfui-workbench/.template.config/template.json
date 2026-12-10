@@ -31,6 +31,19 @@
       "defaultValue": "false",
       "description": "Include an existing DFUI radial gauge example."
     },
+    "with-communication": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Include the disabled-by-default communication runtime and DFUI bridge integration scaffold."
+    },
+    "communication-version": {
+      "type": "parameter",
+      "datatype": "string",
+      "defaultValue": "0.0.0-sdkpreview",
+      "replaces": "DFUI_COMMUNICATION_PACKAGE_VERSION",
+      "description": "Communication SDK preview version from your reviewed local feed; used only with --with-communication."
+    },
     "dfui-version": {
       "type": "parameter",
       "datatype": "string",
@@ -58,6 +71,12 @@
           "condition": "(!with-auth)",
           "exclude": [
             "WorkbenchAuthenticator.cs"
+          ]
+        },
+        {
+          "condition": "(!with-communication)",
+          "exclude": [
+            "Communication/**"
           ]
         }
       ]
