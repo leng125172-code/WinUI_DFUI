@@ -1,0 +1,82 @@
+<Page
+    x:Class="WinUI.DFUI.Demo.Pages.CommunicationPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:WinUI.DFUI.Controls">
+    <ScrollViewer HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <Grid x:Name="CommunicationWrap" Padding="28,22,28,26">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MaxWidth="1260" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="16">
+                <controls:IndustrialSectionHeader
+                    Eyebrow="// OPTIONAL COMMUNICATION · EXPLICIT ADMISSION"
+                    Code="CONNECT"
+                    Title="可选设备接入"
+                    Subtitle="只有操作员明确点击后才创建独立 Generic Host 通讯会话；默认不连接、不轮询、不写入。"
+                    TitleAutomationId="CommunicationTitle" />
+
+                <Border Padding="16,14" Background="{ThemeResource DfSurface}" BorderBrush="{ThemeResource DfLineStrong}" BorderThickness="1" CornerRadius="2">
+                    <Grid ColumnSpacing="14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <controls:IndustrialStatusBadge x:Name="ConnectionBadge" Label="未连接" Status="Neutral"
+                                                        AutomationProperties.AutomationId="DemoCommunicationConnectionStatus" />
+                        <StackPanel Grid.Column="1" Spacing="4">
+                            <TextBlock Text="受管内存演示配置" Style="{StaticResource DfSectionText}" />
+                            <TextBlock Text="该配置不含现场端点、厂商 SDK、凭据或硬件参数；通讯确认不代表设备应用、授权兼容、再分发或现场验收。"
+                                       Style="{StaticResource DfSecondaryText}" TextWrapping="Wrap"
+                                       AutomationProperties.AutomationId="DemoCommunicationBoundaryNotice" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button x:Name="ConnectButton" Content="连接" Click="OnConnect" AutomationProperties.AutomationId="DemoCommunicationConnect" />
+                    <Button x:Name="DisconnectButton" Content="断开" Click="OnDisconnect" AutomationProperties.AutomationId="DemoCommunicationDisconnect" />
+                    <Button x:Name="ReconnectButton" Content="重新连接" Click="OnReconnect" AutomationProperties.AutomationId="DemoCommunicationReconnect" />
+                </StackPanel>
+
+                <TextBlock x:Name="OperationStatus" TextWrapping="Wrap" Style="{StaticResource DfSecondaryText}"
+                           AutomationProperties.AutomationId="DemoCommunicationOperationStatus" />
+
+                <Grid ColumnSpacing="12" RowSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <controls:IndustrialMetricCard Grid.Column="0" x:Name="TemperatureMetric" Title="模拟温度" IndexTag="SIM.01" Unit="°C" Value="—" Status="Neutral" />
+                    <controls:IndustrialMetricCard Grid.Column="1" x:Name="CycleMetric" Title="模拟周期" IndexTag="SIM.02" Unit="COUNT" Value="—" Status="Neutral" />
+                    <controls:IndustrialMetricCard Grid.Column="2" x:Name="SampleMetric" Title="桥接样本" IndexTag="BRG.01" Unit="SAMPLES" Value="0" Status="Neutral" />
+                </Grid>
+
+                <Border Padding="16,14" Background="{ThemeResource DfSubtleSurface}" BorderBrush="{ThemeResource DfLine}" BorderThickness="1" CornerRadius="2">
+                    <Grid RowSpacing="8" ColumnSpacing="16">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="SUPERVISOR" Style="{StaticResource DfMicroTechText}" />
+                        <TextBlock Grid.Column="1" x:Name="SupervisorStateText" Text="Disabled" Style="{StaticResource DfBody}" />
+                        <TextBlock Grid.Row="1" Text="DEVICE" Style="{StaticResource DfMicroTechText}" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" x:Name="DeviceStateText" Text="Not created" Style="{StaticResource DfBody}" />
+                        <TextBlock Grid.Row="2" Text="OBSERVABILITY" Style="{StaticResource DfMicroTechText}" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" x:Name="ObservabilityText" Text="趋势 0 · 活动告警 0" Style="{StaticResource DfBody}" TextWrapping="Wrap" />
+                    </Grid>
+                </Border>
+
+                <TextBlock Text="切换到其他页面不会停止已明确启动的后台采集；本页卸载时只释放界面刷新计时器。断开或应用退出会停止并释放独立 Host。"
+                           Style="{StaticResource DfSecondaryText}" TextWrapping="Wrap"
+                           AutomationProperties.AutomationId="DemoCommunicationPageLifetimeNotice" />
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</Page>

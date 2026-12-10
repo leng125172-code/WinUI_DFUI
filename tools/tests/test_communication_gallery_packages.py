@@ -57,8 +57,9 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
 
     def test_portable_input_requires_all_four_clean_actual_project_previews(self):
         evidence, report = self.portable_evidence()
-        version, packages = VERIFIER.verify_portable_evidence(evidence, self.commit)
+        version, packages, report_sha256 = VERIFIER.verify_portable_evidence(evidence, self.commit)
         self.assertEqual(version, self.version); self.assertEqual(len(packages), 4)
+        self.assertEqual(report_sha256, VERIFIER.digest((evidence / "report.json").read_bytes()))
         for change, pattern in (({"worktreeDirty": True}, "clean committed"),
                                 ({"packageBuildMode": "metadata_only_validation_wrapper"}, "clean committed"),
                                 ({"sourceCommit": "b" * 40}, "source commit")):
@@ -73,6 +74,46 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
         path.write_bytes(b"tampered")
         with self.assertRaisesRegex(ValueError, "differ from report hashes"):
             VERIFIER.verify_portable_evidence(evidence, self.commit)
+
+    def test_verified_receipt_bytes_cannot_change_before_internal_snapshot(self):
+        evidence, _ = self.portable_evidence()
+        _, packages, _ = VERIFIER.verify_portable_evidence(evidence, self.commit)
+        item = packages[0]; source = evidence / "feed" / item["file"]
+        specification = {"source": source, "file": item["file"], "id": item["id"], "version": item["version"],
+                         "sha256": item["sha256"], "sha512": item["sha512"]}
+        source.write_bytes(b"changed-after-review")
+        with self.assertRaisesRegex(ValueError, "changed after receipt verification"):
+            VERIFIER.snapshot_verified_archives(self.root / "snapshot", [specification], "Communication preview")
+
+    def stable_feed(self):
+        feed = self.root / "stable"; feed.mkdir()
+        libraries = [VERIFIER.CORE, "WinUI.DFUI.Controls", "WinUI.DFUI.Storage.Sqlite",
+                     "WinUI.DFUI.Storage.Sqlite.SqlCipher", "WinUI.DFUI.Diagnostics"]
+        identities = libraries + ["WinUI.DFUI.Fonts.NotoSansSC", "WinUI.DFUI.Templates"]
+        paths = []
+        for identity in identities:
+            paths.append(self.archive(feed / f"{identity}.{VERIFIER.CORE_VERSION}.nupkg", identity, VERIFIER.CORE_VERSION))
+        for identity in libraries:
+            paths.append(self.archive(feed / f"{identity}.{VERIFIER.CORE_VERSION}.snupkg", identity,
+                                      VERIFIER.CORE_VERSION, symbols=True, payload=b"BSJBsymbols"))
+        entries = [{"name": path.name, "sha256": VERIFIER.digest(path.read_bytes()), "bytes": path.stat().st_size}
+                   for path in sorted(paths, key=lambda item: item.name)]
+        report = {"Result": "PASS", "Version": VERIFIER.CORE_VERSION, "NuGetPackages": 7,
+                  "SymbolPackages": 5, "RepositoryCommit": self.commit, "RepositoryCommitVerified": True,
+                  "ApiPromotionVerified": False, "Files": entries}
+        (feed / "package-verification.json").write_text(json.dumps(report), encoding="utf-8")
+        (feed / "SHA256SUMS.txt").write_text("".join(item["sha256"] + "  " + item["name"] + "\n" for item in entries), encoding="utf-8")
+        return feed, report
+
+    def test_stable_feed_requires_prior_exact_release_verification(self):
+        feed, report = self.stable_feed()
+        core, evidence = VERIFIER.verify_stable_feed(feed, self.commit)
+        self.assertEqual(core["id"], VERIFIER.CORE)
+        self.assertEqual(evidence["packageCount"], 12)
+        path = feed / report["Files"][0]["name"]
+        path.write_bytes(b"tampered")
+        with self.assertRaisesRegex(ValueError, "prior verification receipt"):
+            VERIFIER.verify_stable_feed(feed, self.commit)
 
     def bridge_package(self, *, extra=None, dependencies=None, commit=None, assembly=b"bridge-assembly"):
         source_link = json.dumps({"documents": {"/_/*": "https://raw.githubusercontent.com/leng125172-code/WinUI_DFUI/" + self.commit + "/*"}})
@@ -195,11 +236,14 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
         for identity, version in identities.items():
             package = self.archive(feed / f"{identity}.{version}.nupkg", identity, version)
             checksum = VERIFIER.sha512(package.read_bytes())
+            content_hash = VERIFIER.sha512(("content:" + identity + ":" + version).encode())
             directory = cache / identity.lower() / version.lower(); directory.mkdir(parents=True)
             filename = identity.lower() + "." + version.lower() + ".nupkg"
             (directory / filename).write_bytes(package.read_bytes())
             (directory / (filename + ".sha512")).write_text(checksum, encoding="utf-8")
-            libraries[identity + "/" + version] = {"type": "package", "sha512": checksum}
+            (directory / ".nupkg.metadata").write_text(json.dumps({"version": 2, "contentHash": content_hash,
+                                                                     "source": str(feed)}), encoding="utf-8")
+            libraries[identity + "/" + version] = {"type": "package", "sha512": content_hash}
         assets = {"packageFolders": {str(cache): {}}, "libraries": libraries}
         packages = VERIFIER.feed_package_index(feed)
         own = VERIFIER.verify_gallery_assets(assets, cache, packages, self.version)
@@ -207,10 +251,21 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
         changed = copy.deepcopy(assets); changed["libraries"][VERIFIER.BRIDGE + "/" + self.version]["type"] = "project"
         with self.assertRaisesRegex(ValueError, "ProjectReference"):
             VERIFIER.verify_gallery_assets(changed, cache, packages, self.version)
+        metadata_path = cache / VERIFIER.CORE.lower() / VERIFIER.CORE_VERSION / ".nupkg.metadata"
+        metadata = json.loads(metadata_path.read_text(encoding="utf-8")); metadata["source"] = str(self.root / "unreviewed")
+        metadata_path.write_text(json.dumps(metadata), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "content provenance"):
+            VERIFIER.verify_gallery_assets(assets, cache, packages, self.version)
+        metadata["source"] = str(feed); metadata_path.write_text(json.dumps(metadata), encoding="utf-8")
         (cache / VERIFIER.CORE.lower() / VERIFIER.CORE_VERSION /
          (VERIFIER.CORE.lower() + "." + VERIFIER.CORE_VERSION + ".nupkg")).write_bytes(b"tampered")
         with self.assertRaisesRegex(ValueError, "cached package bytes"):
             VERIFIER.verify_gallery_assets(assets, cache, packages, self.version)
+
+    def test_demo_source_is_explicit_opt_in_cold_read_only_and_audit_gated(self):
+        safety = VERIFIER.verify_demo_opt_in_source()
+        self.assertEqual(safety, {"autoConnect": False, "writesEnabled": False, "mandatoryAuditAdmission": True,
+                                  "managedMemoryOnly": True, "fieldAccepted": False})
 
     def test_project_remains_non_packable_and_uses_separate_bridge_opt_in(self):
         project = ET.parse(VERIFIER.ROOT / "src" / VERIFIER.BRIDGE / (VERIFIER.BRIDGE + ".csproj"))

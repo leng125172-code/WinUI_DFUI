@@ -49,6 +49,44 @@ public sealed class ApplicationBoundaryTests
     }
 
     [TestMethod]
+    public void BusinessDemoCommunicationPageIsExplicitOptInNoAutoConnectAndPackageConsumable()
+    {
+        var project = XElement.Parse(Read("Demo.csproj"));
+        foreach (string id in new[]
+        {
+            "WinUI.DFUI.Communication.Abstractions", "WinUI.DFUI.Communication",
+            "WinUI.DFUI.Communication.Simulator", "WinUI.DFUI.Communication.DfuiBridge"
+        })
+        {
+            Assert.IsTrue(project.Descendants().Any(item => item.Name.LocalName == "PackageReference" &&
+                (string?)item.Attribute("Include") == id &&
+                ((string?)item.Attribute("Condition"))?.Contains("DfuiDemoCommunication", StringComparison.Ordinal) == true &&
+                ((string?)item.Attribute("Condition"))?.Contains("DfuiFromPackage", StringComparison.Ordinal) == true), id);
+        }
+        Assert.IsTrue(project.Descendants().Any(item => item.Name.LocalName == "DefineConstants" &&
+            item.Value.Contains("DFUI_DEMO_COMMUNICATION", StringComparison.Ordinal) &&
+            ((string?)item.Parent?.Attribute("Condition"))?.Contains("DfuiDemoCommunication", StringComparison.Ordinal) == true));
+
+        string source = Read("Demo.CommunicationService.cs");
+        StringAssert.Contains(source, "allowWrites: false");
+        StringAssert.Contains(source, "options.EnableWrites = false");
+        StringAssert.Contains(source, "explicit-demo-simulation");
+        StringAssert.Contains(source, "internal async Task ConnectAsync");
+        string page = Read("Demo.CommunicationPage.xaml");
+        string pageCode = Read("Demo.CommunicationPage.xaml.cs");
+        StringAssert.Contains(pageCode, "if (!RecordAudit(action, detail))");
+        Assert.IsFalse(source.Contains("TcpClient(", StringComparison.Ordinal));
+        Assert.IsFalse(source.Contains("SerialPort(", StringComparison.Ordinal));
+        string navigation = Read("Demo.CommunicationNavigation.cs");
+        StringAssert.Contains(navigation, "NavRail.MenuItems.Insert");
+        StringAssert.Contains(navigation, "WorkbenchRoutes.Communication");
+        StringAssert.Contains(page, "DemoCommunicationBoundaryNotice");
+        StringAssert.Contains(page, "DemoCommunicationConnect");
+        StringAssert.Contains(page, "DemoCommunicationDisconnect");
+        StringAssert.Contains(page, "DemoCommunicationReconnect");
+    }
+
+    [TestMethod]
     public void BusinessDemoNavigationOnlyExposesWholeMachineWorkflows()
     {
         var routes = XElement.Parse(Read("Demo.xaml")).Descendants()

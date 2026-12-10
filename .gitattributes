@@ -2,6 +2,9 @@
 /.gitattributes text eol=lf
 /.gitignore text eol=lf
 /src/WinUI.DFUI.Communication*/** text eol=lf
+/src/WinUI.DFUI.Demo/** text eol=lf
+/src/WinUI.DFUI.Demo/Assets/*.png binary
+/src/WinUI.DFUI.Gallery/** text eol=lf
 /tests/WinUI.DFUI.CommunicationTests/** text eol=lf
 /Directory.Build.props text eol=lf
 /Directory.Build.targets text eol=lf

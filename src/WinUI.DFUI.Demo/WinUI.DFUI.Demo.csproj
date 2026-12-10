@@ -15,6 +15,13 @@
     <Compile Include="../../tests/WinUI.DFUI.DemoAcceptance/CachedThemeObserver.cs" Link="CachedThemeObserver.cs" />
     <Compile Include="../../tests/WinUI.DFUI.DemoAcceptance/SettingsRegressionObserver.cs" Link="SettingsRegressionObserver.cs" />
   </ItemGroup>
+  <PropertyGroup Condition="'$(DfuiDemoCommunication)' == 'true'">
+    <DefineConstants>$(DefineConstants);DFUI_DEMO_COMMUNICATION</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(DfuiDemoCommunication)' != 'true'">
+    <Compile Remove="Communication\**\*.cs;MainWindow.Communication.cs;Pages\CommunicationPage.xaml.cs" />
+    <Page Remove="Pages\CommunicationPage.xaml" />
+  </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Strings\en-US\Resources.resw" LogicalName="Dfui.Demo.en-US.resw" />
     <EmbeddedResource Include="Strings\zh-CN\Resources.resw" LogicalName="Dfui.Demo.zh-CN.resw" />
@@ -30,6 +37,14 @@
     <PackageReference Include="WinUI.DFUI.Storage.Sqlite" Condition="'$(DfuiFromPackage)' == 'true'" />
     <ProjectReference Include="..\WinUI.DFUI.Diagnostics\WinUI.DFUI.Diagnostics.csproj" Condition="'$(DfuiFromPackage)' != 'true'" />
     <PackageReference Include="WinUI.DFUI.Diagnostics" Condition="'$(DfuiFromPackage)' == 'true'" />
+    <ProjectReference Include="..\WinUI.DFUI.Communication.Abstractions\WinUI.DFUI.Communication.Abstractions.csproj" Condition="'$(DfuiDemoCommunication)' == 'true' and '$(DfuiFromPackage)' != 'true'" />
+    <ProjectReference Include="..\WinUI.DFUI.Communication\WinUI.DFUI.Communication.csproj" Condition="'$(DfuiDemoCommunication)' == 'true' and '$(DfuiFromPackage)' != 'true'" />
+    <ProjectReference Include="..\WinUI.DFUI.Communication.Simulator\WinUI.DFUI.Communication.Simulator.csproj" Condition="'$(DfuiDemoCommunication)' == 'true' and '$(DfuiFromPackage)' != 'true'" />
+    <ProjectReference Include="..\WinUI.DFUI.Communication.DfuiBridge\WinUI.DFUI.Communication.DfuiBridge.csproj" Condition="'$(DfuiDemoCommunication)' == 'true' and '$(DfuiFromPackage)' != 'true'" />
+    <PackageReference Include="WinUI.DFUI.Communication.Abstractions" VersionOverride="[$(DfuiCommunicationPreviewVersion)]" Condition="'$(DfuiDemoCommunication)' == 'true' and '$(DfuiFromPackage)' == 'true'" />
+    <PackageReference Include="WinUI.DFUI.Communication" VersionOverride="[$(DfuiCommunicationPreviewVersion)]" Condition="'$(DfuiDemoCommunication)' == 'true' and '$(DfuiFromPackage)' == 'true'" />
+    <PackageReference Include="WinUI.DFUI.Communication.Simulator" VersionOverride="[$(DfuiCommunicationPreviewVersion)]" Condition="'$(DfuiDemoCommunication)' == 'true' and '$(DfuiFromPackage)' == 'true'" />
+    <PackageReference Include="WinUI.DFUI.Communication.DfuiBridge" VersionOverride="[$(DfuiCommunicationPreviewVersion)]" Condition="'$(DfuiDemoCommunication)' == 'true' and '$(DfuiFromPackage)' == 'true'" />
     <Content Include="Assets\**\*;appsettings.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <Target Name="PublishCompiledAppResources" AfterTargets="ComputeFilesToPublish">

@@ -40,6 +40,9 @@ public sealed partial class MainWindow : Window
         _logger = logger;
         _runtimeTasks = runtimeTasks;
         InitializeComponent();
+#if DFUI_DEMO_COMMUNICATION
+        InitializeCommunicationNavigation();
+#endif
         InitializeAlarmBanner(alarms);
         _navigation = navigation.Create(WorkspaceFrame);
         _navigation.Navigated += OnNavigationCompleted;

@@ -16,6 +16,10 @@
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/WinUI.DFUI.Gallery.csproj" LogicalName="Boundaries.Gallery.csproj" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/MainWindow.xaml" LogicalName="Boundaries.Demo.xaml" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/WorkbenchModule.cs" LogicalName="Boundaries.Demo.Module.cs" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/MainWindow.Communication.cs" LogicalName="Boundaries.Demo.CommunicationNavigation.cs" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/Communication/DemoCommunicationConnectionService.cs" LogicalName="Boundaries.Demo.CommunicationService.cs" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/Pages/CommunicationPage.xaml" LogicalName="Boundaries.Demo.CommunicationPage.xaml" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/Pages/CommunicationPage.xaml.cs" LogicalName="Boundaries.Demo.CommunicationPage.xaml.cs" />
     <Compile Include="../../src/WinUI.DFUI.Gallery/Code/CodeTokenizer.cs" Link="Production/CodeTokenizer.cs" />
     <Compile Include="../../src/WinUI.DFUI.Gallery/Code/XamlCodeFormatter.cs" Link="Production/XamlCodeFormatter.cs" />
     <Compile Include="../../src/WinUI.DFUI.Gallery/Models/*.cs" Link="Production/%(Filename).cs" />

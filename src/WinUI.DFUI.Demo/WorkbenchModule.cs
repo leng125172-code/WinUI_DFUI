@@ -11,6 +11,9 @@ using WinUI.DFUI.Messaging;
 using WinUI.DFUI.Logging;
 using WinUI.DFUI.Alarms;
 using WinUI.DFUI.Trends;
+#if DFUI_DEMO_COMMUNICATION
+using WinUI.DFUI.Demo.Communication;
+#endif
 
 namespace WinUI.DFUI.Demo;
 
@@ -33,6 +36,10 @@ public sealed class WorkbenchModule : IDfuiModule
         services.AddHostedService(provider => provider.GetRequiredService<LineTelemetryService>());
         services.AddDfuiPage<OverviewPage, OverviewViewModel>(WorkbenchRoutes.Overview, ServiceLifetime.Singleton);
         services.AddDfuiPage<StationsPage, StationsViewModel>(WorkbenchRoutes.Stations, ServiceLifetime.Singleton);
+#if DFUI_DEMO_COMMUNICATION
+        services.AddSingleton<DemoCommunicationConnectionService>();
+        services.AddDfuiPage<CommunicationPage>(WorkbenchRoutes.Communication, ServiceLifetime.Singleton);
+#endif
         services.AddDfuiPage<NoticesPage, NoticesViewModel>(WorkbenchRoutes.Notices, ServiceLifetime.Singleton);
         services.AddDfuiPage<NoticeDetailPage, NoticeDetailViewModel>(WorkbenchRoutes.Detail);
         services.AddDfuiPage<SettingsPage, SettingsViewModel>(WorkbenchRoutes.Settings, ServiceLifetime.Singleton);

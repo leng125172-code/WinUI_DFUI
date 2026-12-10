@@ -50,6 +50,8 @@ jobs:
         run: dotnet test --project tests/WinUI.DFUI.Communication.DfuiBridgeTests/WinUI.DFUI.Communication.DfuiBridgeTests.csproj -c Release -p:Platform=x64 --no-build --no-restore --report-trx --results-directory artifacts/test-results
       - name: Check communication package evidence rejection
         run: python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p test_communication_packages.py -v
+      - name: Check communication Gallery and Demo package evidence rejection
+        run: python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p test_communication_gallery_packages.py -v
       - name: Prove communication draft API guards reject drift
         run: python -X warn_default_encoding -W error::EncodingWarning tools/Verify-CommunicationApi.py --platform x64 --output artifacts/communication-api-x64
       - name: Save communication API guard evidence
@@ -93,6 +95,11 @@ jobs:
         run: dotnet pack WinUI.DFUI.slnx -c Release --no-build -p:Platform=x64 -o artifacts/nuget -warnaserror
       - name: Pack optional SQLCipher variant
         run: dotnet pack src/WinUI.DFUI.Storage.Sqlite/WinUI.DFUI.Storage.Sqlite.csproj -c Release -p:Platform=x64 -p:DfuiSqlCipher=true --artifacts-path artifacts/sqlcipher-build -o artifacts/nuget -warnaserror
+      - name: Verify release packages and write checksums
+        run: |
+          [xml]$props = Get-Content Directory.Build.props -Raw
+          $requireShipped = '${{ inputs.verify_shipped_api }}' -eq 'true'
+          ./tools/Verify-ReleasePackages.ps1 -FeedDirectory artifacts/nuget -PackageVersion $props.Project.PropertyGroup.DfuiPackageVersion -ExpectedRepositoryCommit $env:GITHUB_SHA -RequireShippedApi:$requireShipped
       - name: Pack and execute the optional communication bridge preview on x64
         run: >-
           python tools/Verify-CommunicationGalleryPackages.py
@@ -100,11 +107,6 @@ jobs:
           --stable-feed artifacts/nuget
           --platform x64
           --output artifacts/communication-gallery-package-x64
-      - name: Verify release packages and write checksums
-        run: |
-          [xml]$props = Get-Content Directory.Build.props -Raw
-          $requireShipped = '${{ inputs.verify_shipped_api }}' -eq 'true'
-          ./tools/Verify-ReleasePackages.ps1 -FeedDirectory artifacts/nuget -PackageVersion $props.Project.PropertyGroup.DfuiPackageVersion -ExpectedRepositoryCommit $env:GITHUB_SHA -RequireShippedApi:$requireShipped
       - name: Install templates and build independent applications
         run: |
           [xml]$props = Get-Content Directory.Build.props -Raw
@@ -212,6 +214,9 @@ jobs:
             artifacts/communication-gallery-package-x64/gallery-build/obj/WinUI.DFUI.Gallery/**/project.assets.json
             artifacts/communication-gallery-package-x64/gallery-publish/WinUI.DFUI.Gallery.exe
             artifacts/communication-gallery-package-x64/gallery-publish/WinUI.DFUI.Gallery.dll
+            artifacts/communication-gallery-package-x64/demo-build/obj/WinUI.DFUI.Demo/**/project.assets.json
+            artifacts/communication-gallery-package-x64/demo-publish/WinUI.DFUI.Demo.exe
+            artifacts/communication-gallery-package-x64/demo-publish/WinUI.DFUI.Demo.dll
           if-no-files-found: error
       - name: Save packages
         uses: actions/upload-artifact@v7
@@ -296,7 +301,7 @@ jobs:
           --stable-feed artifacts/nuget
           --platform ARM64
           --output artifacts/communication-gallery-package-arm64
-      - name: Save native ARM64 Gallery package consumer evidence
+      - name: Save native ARM64 Gallery and Demo package consumer evidence
         if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -305,6 +310,9 @@ jobs:
             artifacts/communication-gallery-package-arm64/gallery-publish/WinUI.DFUI.Gallery.exe
             artifacts/communication-gallery-package-arm64/gallery-publish/WinUI.DFUI.Gallery.dll
             artifacts/communication-gallery-package-arm64/gallery-build/obj/WinUI.DFUI.Gallery/**/project.assets.json
+            artifacts/communication-gallery-package-arm64/demo-publish/WinUI.DFUI.Demo.exe
+            artifacts/communication-gallery-package-arm64/demo-publish/WinUI.DFUI.Demo.dll
+            artifacts/communication-gallery-package-arm64/demo-build/obj/WinUI.DFUI.Demo/**/project.assets.json
             artifacts/communication-gallery-package-arm64/report.json
             artifacts/communication-gallery-package-arm64/consumer-runtime.json
             artifacts/communication-gallery-package-arm64/pdb-report.json

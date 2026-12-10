@@ -793,3 +793,15 @@ Gallery新增独立`communication-simulation`页面，使用公开`Communication
 本地Gallery模型测试69/69通过；桥接预览门6项、原通讯包门40项和公开边界门12项Python回归通过。Win11 x64使用固定.NET 10.0.402完成Gallery源码编译，0警告/0错误；该VM缺少UAP SDK目录导致普通项目引用收尾仍会出现既有`APPX3217`，本次编译在预构建引用后验证Gallery C#/XAML，不把它冒充完整CI。新workflow与实际预览包尚须提交后的x64/原生ARM64 CI确认。
 
 该切片只关闭Gallery显式模拟和桥接预览包消费的局部缺口。Demo可选真实连接页、模板选项、第二个独立应用的真实包交互、真实设备/物理串口/现场网络、授权写入、生产包与Win11完整交互验收仍开放；P4/P5及全部最终停止条件保持未完成，不合入main。
+
+## 2026-12-11 P4 Demo显式接入页与包消费加固切片
+
+Demo新增由`DfuiDemoCommunication=true`单独启用的“设备接入”页面；默认构建不编译页面、服务、路由或导航，也不增加通讯包引用。启用后，页面仍不会在应用启动、页面构造或Loaded阶段自动连接。操作员必须先通过既有审计队列准入，再明确点击连接、断开或重新连接；审计不可用时操作不执行。页面创建独立子`Generic Host`，只配置托管内存Simulator、公开Supervisor与`DfuiBridge`可观测性链路，`allowWrites=false`且`EnableWrites=false`，不包含TCP/UDP/串口、厂商SDK、凭据或现场端点。切换页面只停止UI刷新计时器，已明确启动的后台采集继续；断开、重新连接或应用退出会停止并释放子Host。Stop/Dispose故障也会清除Host所有权并保留固定失败状态，避免故障Host永久卡住后续连接。
+
+Win11 x64隔离副本使用固定.NET 10.0.402及预构建通讯引用完成Demo启用构建，0警告、0错误；普通项目引用路径仍受该VM缺少UAP SDK目录的既有`APPX3217`限制，不把预构建引用结果冒充完整项目图CI。随后通过原生窗口交互验证：初始页显示未连接；明确连接进入`Running · generation 1`并产生桥接趋势/样本；离开页面再返回时样本由48增至212，证明采集未绑到页面生命周期；重新连接进入generation 2；断开后显示`Stopped · generation 2`且连接按钮重新可用。该过程只验证受管内存模拟和Demo交互，不证明真实设备、现场网络、物理串口、厂商授权、写入或生产接受。
+
+桥接/Gallery包验证器同时纳入Demo的真实PackageReference发布：x64与原生ARM64均使用fresh Demo缓存、四个映射本地feed和精确`[version]`通讯预览引用，拒绝ProjectReference、HSL命名文件及未审阅包。稳定2.1.0包必须先通过`Verify-ReleasePackages.ps1`，后续验证消费其commit绑定的`package-verification.json`、`SHA256SUMS.txt`、精确7个nupkg和5个snupkg及逐文件长度/SHA256，不再从可变feed自行建立信任。已验证的稳定包与portable通讯预览包会从同一已核验字节缓冲复制到本轮fresh内部feed；后续索引与restore前后仍按保留收据哈希复核，外部输入在收据检查后被替换不能成为新的信任基线。NuGet缓存检查分别核对归档原始SHA256/SHA512、`.nupkg.sha512`、`.nupkg.metadata`来源与contentHash，并正确区分签名包的NuGet内容哈希与原始归档哈希。对应拒绝回归在Windows workflow中作为独立失败步骤执行。
+
+先前最终头`fd9b77f8f3b90e3b1fc119f80c7d395a3932ac81`的P1运行[48619155493](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48619155493)已在x64与原生ARM64分别408/408通过。Windows push [48619155468](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48619155468)及native-ARM64 dispatch [48619217351](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48619217351)均在x64桥接预览包步骤失败，原生ARM64作业因此跳过；精确失败为把已签名`CommunityToolkit.Mvvm 8.4.2`的NuGet contentHash误当作原始nupkg SHA512。失败历史保留，本切片按上述双哈希语义修正而未放宽归档字节门禁。当前本地Gallery模型70/70、通讯Python回归83/83、P1静态profile及`git diff --check`通过；更新后的x64/原生ARM64包发布和Demo包消费仍须新提交CI确认。
+
+本切片关闭Demo显式可选模拟接入页及其本地Win11交互缺口，但仍不是“真实连接页”或现场验收。剩余独立应用真实NuGet交互、native Windows ARM64厂商内核、物理串口/网络设备、授权现场写入、生产包/长稳、P0权利与拓扑闭环、其余候选适配及八项最终停止条件继续开放；不得合入main。

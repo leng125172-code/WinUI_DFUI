@@ -6,6 +6,7 @@ import argparse
 import base64
 from datetime import datetime, timezone
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -69,11 +70,22 @@ def verify_archive_identity(path: Path, identity: str, version: str) -> None:
             "Package identity/version differs: " + path.name)
 
 
-def verify_portable_evidence(evidence: Path, commit: str) -> tuple[str, list[dict]]:
+def verify_archive_identity_bytes(raw: bytes, identity: str, version: str, label: str) -> None:
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        nuspecs = [name for name in archive.namelist() if name.count("/") == 0 and name.endswith(".nuspec")]
+        require(len(nuspecs) == 1, "Package must contain one root nuspec: " + label)
+        info = ET.fromstring(archive.read(nuspecs[0])).find("{*}metadata")
+    require(info is not None and node_text(info, "id") == identity and node_text(info, "version") == version,
+            "Package identity/version differs: " + label)
+
+
+def verify_portable_evidence(evidence: Path, commit: str) -> tuple[str, list[dict], str]:
     report_path = evidence / "report.json"
     feed = evidence / "feed"
     require(report_path.is_file() and feed.is_dir(), "Communication evidence requires report.json and feed/.")
-    report = load_json(report_path)
+    report_raw = report_path.read_bytes()
+    report = json.loads(report_raw.decode("utf-8-sig"))
+    require(isinstance(report, dict), "Communication evidence report must be a JSON object.")
     require(report.get("result") == "PASS" and report.get("scope") == "local_sdk_preview_packages_not_release_or_field_acceptance",
             "Communication input is not passed SDK-preview evidence.")
     require(report.get("sourceCommit") == commit and report.get("sourceCommitBaseline") == commit,
@@ -93,20 +105,106 @@ def verify_portable_evidence(evidence: Path, commit: str) -> tuple[str, list[dic
     for package in packages:
         require(package.get("repositoryCommit") == commit, "Portable package repository commit differs.")
         regular = feed / str(package.get("file")); symbols = feed / str(package.get("symbolFile"))
-        require(digest(regular.read_bytes()) == package.get("sha256") and digest(symbols.read_bytes()) == package.get("symbolSha256"),
+        regular_raw = regular.read_bytes(); symbols_raw = symbols.read_bytes()
+        require(digest(regular_raw) == package.get("sha256") and sha512(regular_raw) == package.get("sha512") and
+                digest(symbols_raw) == package.get("symbolSha256"),
                 "Portable package bytes differ from report hashes.")
-        verify_archive_identity(regular, package["id"], version)
-        verify_archive_identity(symbols, package["id"], version)
+        verify_archive_identity_bytes(regular_raw, package["id"], version, regular.name)
+        verify_archive_identity_bytes(symbols_raw, package["id"], version, symbols.name)
     require(len(list(feed.glob("*.nupkg"))) == 4 and len(list(feed.glob("*.snupkg"))) == 4,
             "Portable feed must contain exactly four nupkg and four snupkg files.")
-    return version, packages
+    return version, packages, digest(report_raw)
 
 
-def verify_stable_core(stable_feed: Path) -> dict:
-    path = stable_feed / f"{CORE}.{CORE_VERSION}.nupkg"
-    verify_archive_identity(path, CORE, CORE_VERSION)
-    raw = path.read_bytes()
-    return {"id": CORE, "version": CORE_VERSION, "file": path.name, "sha256": digest(raw), "sha512": sha512(raw)}
+def verify_stable_feed(stable_feed: Path, commit: str) -> tuple[dict, dict]:
+    report_path = stable_feed / "package-verification.json"
+    sums_path = stable_feed / "SHA256SUMS.txt"
+    require(report_path.is_file() and sums_path.is_file(),
+            "Stable feed lacks the prior release-package verification receipt.")
+    report_raw = report_path.read_bytes(); sums_raw = sums_path.read_bytes()
+    report = json.loads(report_raw.decode("utf-8-sig"))
+    require(isinstance(report, dict), "Stable package verification receipt must be a JSON object.")
+    require(report.get("Result") == "PASS" and report.get("Version") == CORE_VERSION and
+            report.get("NuGetPackages") == 7 and report.get("SymbolPackages") == 5 and
+            report.get("RepositoryCommit") == commit and report.get("RepositoryCommitVerified") is True,
+            "Stable package verification receipt identity or provenance differs.")
+    expected_ids = {CORE, "WinUI.DFUI.Controls", "WinUI.DFUI.Storage.Sqlite",
+                    "WinUI.DFUI.Storage.Sqlite.SqlCipher", "WinUI.DFUI.Diagnostics",
+                    "WinUI.DFUI.Fonts.NotoSansSC", "WinUI.DFUI.Templates"}
+    files = report.get("Files")
+    require(isinstance(files, list) and len(files) == 12, "Stable package verification file count differs.")
+    expected_names = {item.get("name") for item in files}
+    actual_names = {path.name for path in stable_feed.iterdir() if path.is_file() and
+                    path.name.endswith((".nupkg", ".snupkg"))}
+    require(None not in expected_names and expected_names == actual_names,
+            "Stable feed archives differ from the prior verification receipt.")
+    expected_sums = []
+    regular_ids = set()
+    package_evidence = []
+    core = None
+    for item in files:
+        name = item.get("name"); expected_hash = item.get("sha256"); expected_size = item.get("bytes")
+        require(isinstance(name, str) and Path(name).name == name and isinstance(expected_hash, str) and
+                re.fullmatch(r"[0-9a-f]{64}", expected_hash) is not None and isinstance(expected_size, int),
+                "Stable package verification entry is malformed.")
+        path = stable_feed / name; raw = path.read_bytes()
+        require(len(raw) == expected_size and digest(raw) == expected_hash,
+                "Stable package bytes differ from the prior verification receipt: " + name)
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+            nuspecs = [entry for entry in archive.namelist() if entry.count("/") == 0 and entry.endswith(".nuspec")]
+            require(len(nuspecs) == 1, "Stable package must contain one root nuspec: " + name)
+            info = ET.fromstring(archive.read(nuspecs[0])).find("{*}metadata")
+        require(info is not None, "Stable package metadata is missing: " + name)
+        identity = node_text(info, "id"); version = node_text(info, "version")
+        require(identity in expected_ids and version == CORE_VERSION,
+                "Stable package identity/version differs from the reviewed set: " + name)
+        if name.endswith(".nupkg"):
+            regular_ids.add(identity)
+        entry = {"id": identity, "version": version, "file": name, "sha256": expected_hash,
+                 "size": expected_size, "sha512": sha512(raw)}
+        package_evidence.append(entry)
+        if identity == CORE and name.endswith(".nupkg"):
+            core = entry
+        expected_sums.append(expected_hash + "  " + name)
+    require(regular_ids == expected_ids and core is not None,
+            "Stable feed does not contain exactly the reviewed release package identities.")
+    require(sums_raw.decode("utf-8-sig").splitlines() == expected_sums,
+            "Stable feed checksum list differs from the verification receipt order.")
+    return core, {"reportSha256": digest(report_raw), "checksumsSha256": digest(sums_raw),
+                  "packageCount": 12, "packages": package_evidence}
+
+
+def snapshot_verified_archives(destination: Path, specifications: list[dict], label: str) -> list[dict]:
+    destination.mkdir()
+    copied = []
+    for specification in specifications:
+        source = Path(specification["source"]); filename = specification["file"]
+        require(Path(filename).name == filename, label + " archive name is not confined.")
+        raw = source.read_bytes()
+        require(digest(raw) == specification["sha256"] and
+                (specification.get("size") is None or len(raw) == specification["size"]) and
+                (specification.get("sha512") is None or sha512(raw) == specification["sha512"]),
+                label + " archive changed after receipt verification: " + filename)
+        target = destination / filename
+        target.write_bytes(raw)
+        require(digest(target.read_bytes()) == specification["sha256"],
+                label + " snapshot write differs: " + filename)
+        copied.append({"id": specification["id"], "version": specification["version"], "file": filename,
+                       "sha256": specification["sha256"], "sha512": sha512(raw), "size": len(raw),
+                       "path": target})
+    require(len(list(destination.iterdir())) == len(specifications), label + " snapshot archive count differs.")
+    return copied
+
+
+def expected_package_index(entries: list[dict]) -> dict[tuple[str, str], dict]:
+    result = {}
+    for entry in entries:
+        if not entry["file"].endswith(".nupkg"):
+            continue
+        key = (entry["id"].lower(), entry["version"].lower())
+        require(key not in result, "Duplicate verified package identity: " + entry["id"] + "/" + entry["version"])
+        result[key] = entry
+    return result
 
 
 def dependencies(info: ET.Element) -> tuple[str, dict[str, str]]:
@@ -193,19 +291,27 @@ def verify_consumer_assets(assets: dict, cache: Path, expected: dict[str, tuple[
                 sha512(archive.read_bytes()) == expected_sha512, "Bridge consumer cached package hash differs: " + key)
 
 
-def feed_package_index(*feeds: Path) -> dict[tuple[str, str], dict]:
+def feed_package_index(*feeds: Path, expected: dict[tuple[str, str], dict] | None = None) -> dict[tuple[str, str], dict]:
     result: dict[tuple[str, str], dict] = {}
     for feed in feeds:
         for path in feed.glob("*.nupkg"):
-            with zipfile.ZipFile(path) as archive:
+            raw = path.read_bytes()
+            with zipfile.ZipFile(io.BytesIO(raw)) as archive:
                 nuspecs = [name for name in archive.namelist() if name.count("/") == 0 and name.endswith(".nuspec")]
                 require(len(nuspecs) == 1, "Package must contain one root nuspec: " + path.name)
                 info = ET.fromstring(archive.read(nuspecs[0])).find("{*}metadata")
             require(info is not None, "Package metadata is missing: " + path.name)
-            identity = node_text(info, "id"); version = node_text(info, "version"); raw = path.read_bytes()
+            identity = node_text(info, "id"); version = node_text(info, "version")
             key = (identity.lower(), version.lower())
             require(key not in result, "Duplicate package identity across Gallery feeds: " + identity + "/" + version)
+            if expected is not None:
+                reviewed = expected.get(key)
+                require(reviewed is not None and path.resolve() == Path(reviewed["path"]).resolve() and
+                        digest(raw) == reviewed["sha256"] and sha512(raw) == reviewed["sha512"],
+                        "Package feed bytes differ from retained verified receipts: " + identity + "/" + version)
             result[key] = {"id": identity, "version": version, "path": path, "sha256": digest(raw), "sha512": sha512(raw)}
+    if expected is not None:
+        require(set(result) == set(expected), "Package feed identities differ from retained verified receipts.")
     return result
 
 
@@ -225,24 +331,72 @@ def verify_assets_against_feeds(assets: dict, cache: Path, packages: dict[tuple[
         require(package is not None, label + " resolved a package outside the committed/local feeds: " + key)
         directory = cache / identity.lower() / version.lower(); filename = identity.lower() + "." + version.lower() + ".nupkg"
         archive = directory / filename; raw = archive.read_bytes() if archive.is_file() else b""
+        metadata_path = directory / ".nupkg.metadata"
+        metadata = load_json(metadata_path) if metadata_path.is_file() else {}
         require(raw and digest(raw) == package["sha256"] and sha512(raw) == package["sha512"] and
-                value.get("sha512", "").removeprefix("sha512-") == package["sha512"] and
-                (directory / (filename + ".sha512")).read_text(encoding="utf-8-sig").strip() == package["sha512"],
-                label + " cached package bytes differ from the reviewed feed: " + key)
+                (directory / (filename + ".sha512")).read_text(encoding="utf-8-sig").strip() == package["sha512"] and
+                metadata.get("version") == 2 and
+                value.get("sha512", "").removeprefix("sha512-") == metadata.get("contentHash") and
+                Path(str(metadata.get("source", ""))).resolve() == package["path"].parent.resolve(),
+                label + " cached package bytes or NuGet content provenance differ from the reviewed feed: " + key)
         verified[identity] = {"version": version, "sha256": package["sha256"], "feedFile": package["path"].name}
     return verified
 
 
-def verify_gallery_assets(assets: dict, cache: Path, packages: dict[tuple[str, str], dict], preview_version: str) -> dict:
-    verified = verify_assets_against_feeds(assets, cache, packages, "Gallery package publish")
+def verify_gallery_assets(assets: dict, cache: Path, packages: dict[tuple[str, str], dict], preview_version: str,
+                          label: str = "Gallery") -> dict:
+    verified = verify_assets_against_feeds(assets, cache, packages, label + " package publish")
     own = {identity: item for identity, item in verified.items() if identity.lower().startswith("winui.dfui.")}
     required = {CORE: CORE_VERSION, BRIDGE: preview_version,
                 "WinUI.DFUI.Communication": preview_version,
                 "WinUI.DFUI.Communication.Abstractions": preview_version,
                 "WinUI.DFUI.Communication.Simulator": preview_version}
     require(all(own.get(identity, {}).get("version") == version for identity, version in required.items()),
-            "Gallery did not resolve the required exact communication/Core package graph.")
+            label + " did not resolve the required exact communication/Core package graph.")
     return own
+
+
+def verify_demo_opt_in_source() -> dict:
+    project_path = ROOT / "src" / "WinUI.DFUI.Demo" / "WinUI.DFUI.Demo.csproj"
+    project = ET.parse(project_path)
+    define = project.find(".//PropertyGroup[@Condition=\"'$(DfuiDemoCommunication)' == 'true'\"]/DefineConstants")
+    require(define is not None and "DFUI_DEMO_COMMUNICATION" in (define.text or ""),
+            "Demo communication compile symbol is not explicitly opt-in.")
+    package_references = {node.get("Include"): (node.get("VersionOverride"), node.get("Condition"))
+                          for node in project.findall(".//PackageReference")
+                          if (node.get("Include") or "").startswith("WinUI.DFUI.Communication")}
+    required = {"WinUI.DFUI.Communication.Abstractions", "WinUI.DFUI.Communication",
+                "WinUI.DFUI.Communication.Simulator", BRIDGE}
+    require(set(package_references) == required and all(version == "[$(DfuiCommunicationPreviewVersion)]" and
+            condition is not None and "DfuiDemoCommunication" in condition and "DfuiFromPackage" in condition
+            for version, condition in package_references.values()),
+            "Demo communication package references are not exact, package-only, explicit opt-ins.")
+
+    service_path = ROOT / "src" / "WinUI.DFUI.Demo" / "Communication" / "DemoCommunicationConnectionService.cs"
+    page_path = ROOT / "src" / "WinUI.DFUI.Demo" / "Pages" / "CommunicationPage.xaml.cs"
+    xaml_path = page_path.with_suffix("")
+    service = service_path.read_text(encoding="utf-8-sig")
+    page = page_path.read_text(encoding="utf-8-sig")
+    xaml = xaml_path.read_text(encoding="utf-8-sig")
+    require(re.search(r"public\s+DemoCommunicationConnectionService\s*\(\s*ILogger<DemoCommunicationConnectionService>\s+logger\s*\)\s*=>\s*_logger\s*=\s*logger\s*;", service) is not None,
+            "Demo communication service constructor must remain cold.")
+    require("allowWrites: false" in service and "options.EnableWrites = false" in service and
+            "allowWrites: true" not in service and "options.EnableWrites = true" not in service and
+            "CommunicationWrite" not in service,
+            "Demo managed-memory profile must remain read-only.")
+    require(service.count("internal async Task ConnectAsync") == 1 and "await StartCoreAsync(cancellationToken)" in service,
+            "Demo connection must remain an explicit operation.")
+    loaded = re.search(r"private\s+void\s+OnLoaded\s*\([^)]*\)\s*\{(?P<body>.*?)\n\s*\}", page, re.DOTALL)
+    require(loaded is not None and "ConnectAsync" not in loaded.group("body") and
+            page.count("_connection.ConnectAsync") == 1,
+            "Demo page must not connect during construction or load.")
+    require("if (!RecordAudit(action, detail))" in page and "连接操作未获准执行" in page,
+            "Demo connection admission must fail closed when mandatory audit is unavailable.")
+    for automation_id in ("DemoCommunicationConnect", "DemoCommunicationDisconnect", "DemoCommunicationReconnect",
+                          "DemoCommunicationBoundaryNotice", "DemoCommunicationPageLifetimeNotice"):
+        require(automation_id in xaml, "Demo communication page lost an explicit control or boundary notice: " + automation_id)
+    return {"autoConnect": False, "writesEnabled": False, "mandatoryAuditAdmission": True,
+            "managedMemoryOnly": True, "fieldAccepted": False}
 
 
 def isolated_directory(path: Path) -> None:
@@ -315,7 +469,7 @@ def provision_external_feed(manifest_path: Path, feed: Path) -> dict:
         destination.write_bytes(raw)
         verify_archive_identity(destination, identity, version)
         evidence.append({"id": identity, "version": version, "sha256": expected_hash,
-                         "size": expected_size, "file": filename, "acquisition": acquisition})
+                         "sha512": sha512(raw), "size": expected_size, "file": filename, "acquisition": acquisition})
     require(len(list(feed.glob("*.nupkg"))) == len(packages), "External offline feed package count differs.")
     return {"manifestSha256": digest(manifest_path.read_bytes()), "packageCount": len(evidence),
             "totalBytes": sum(item["size"] for item in evidence), "packages": evidence}
@@ -388,8 +542,8 @@ def execute(output: Path, communication_evidence: Path, stable_feed: Path, platf
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, encoding="utf-8").strip()
     require(not subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT),
             "Bridge preview evidence requires a clean committed worktree.")
-    version, portable = verify_portable_evidence(communication_evidence.resolve(), commit)
-    core = verify_stable_core(stable_feed.resolve())
+    version, portable, communication_report_sha256 = verify_portable_evidence(communication_evidence.resolve(), commit)
+    core, stable_evidence = verify_stable_feed(stable_feed.resolve(), commit)
     project = ROOT / "src" / BRIDGE / (BRIDGE + ".csproj")
     project_xml = ET.parse(project)
     require(project_xml.findtext(".//IsPackable") == "false", "Bridge must remain non-packable by default.")
@@ -400,7 +554,11 @@ def execute(output: Path, communication_evidence: Path, stable_feed: Path, platf
               "LICENSE", "assets/PackageIcon.png")]
     inputs.extend(path for path in (ROOT / "src" / BRIDGE).rglob("*") if path.is_file() and
                   path.suffix in (".cs", ".csproj", ".txt") and not {"bin", "obj"}.intersection(path.parts))
+    for application in ("WinUI.DFUI.Gallery", "WinUI.DFUI.Demo"):
+        inputs.extend(path for path in (ROOT / "src" / application).rglob("*") if path.is_file() and
+                      not {"bin", "obj"}.intersection(path.parts))
     verify_committed_inputs(inputs, commit)
+    demo_safety = verify_demo_opt_in_source()
     source_inputs = [{"path": str(path.relative_to(ROOT)).replace("\\", "/"), "sha256": digest(path.read_bytes())}
                      for path in sorted(inputs)]
     source_fingerprint = digest(b"".join(item["path"].encode("utf-8") + b"\0" + item["sha256"].encode("ascii")
@@ -408,16 +566,31 @@ def execute(output: Path, communication_evidence: Path, stable_feed: Path, platf
 
     output.mkdir(parents=True)
     feed = output / "feed"; feed.mkdir(); build = output / "build"; cache = output / "cache"; logs = output / "logs"
+    communication_feed = output / "communication-feed"; stable_snapshot_feed = output / "stable-feed"
+    portable_specifications = []
+    for item in portable:
+        portable_specifications.extend([
+            {"source": communication_evidence / "feed" / item["file"], "file": item["file"],
+             "id": item["id"], "version": item["version"], "sha256": item["sha256"], "sha512": item["sha512"]},
+            {"source": communication_evidence / "feed" / item["symbolFile"], "file": item["symbolFile"],
+             "id": item["id"], "version": item["version"], "sha256": item["symbolSha256"]},
+        ])
+    communication_snapshot = snapshot_verified_archives(communication_feed, portable_specifications, "Communication preview")
+    stable_specifications = [{**item, "source": stable_feed / item["file"]} for item in stable_evidence["packages"]]
+    stable_snapshot = snapshot_verified_archives(stable_snapshot_feed, stable_specifications, "Stable release")
     external_feed = output / "external-feed"
     external_evidence = provision_external_feed(ROOT / "tools" / "communication-gallery-external-packages.json", external_feed)
-    config = output / "NuGet.config"; create_config(config, feed, communication_evidence / "feed", stable_feed, external_feed)
+    external_snapshot = [{**item, "path": external_feed / item["file"]} for item in external_evidence["packages"]]
+    retained_packages = expected_package_index(communication_snapshot + stable_snapshot + external_snapshot)
+    config = output / "NuGet.config"; create_config(config, feed, communication_feed, stable_snapshot_feed, external_feed)
     properties = ["-p:Platform=" + platform, "-p:EnableWindowsTargeting=true", "-p:DfuiCommunicationBridgePreviewPack=true",
                   "-p:DfuiCommunicationBridgePreviewVersion=" + version, "-p:RepositoryCommit=" + commit,
                   "-p:SourceRevisionId=" + commit]
     env = dict(os.environ, NUGET_PACKAGES=str(cache))
     run(["dotnet", "restore", str(project), "--configfile", str(config), "--packages", str(cache),
          "--artifacts-path", str(build), "--force-evaluate", *properties, "-warnaserror"], logs / "bridge-restore.log", env=env)
-    reviewed_packages = feed_package_index(communication_evidence / "feed", stable_feed, external_feed)
+    reviewed_packages = feed_package_index(communication_feed, stable_snapshot_feed, external_feed,
+                                           expected=retained_packages)
     bridge_assets_paths = list((build / "obj" / BRIDGE).rglob("project.assets.json"))
     require(len(bridge_assets_paths) == 1, "Expected exactly one fresh bridge assets file.")
     bridge_restore_packages = verify_assets_against_feeds(load_json(bridge_assets_paths[0]), cache, reviewed_packages,
@@ -435,7 +608,10 @@ def execute(output: Path, communication_evidence: Path, stable_feed: Path, platf
                                     assembly_path.read_bytes(), symbols_path.read_bytes(), links[0].read_text(encoding="utf-8-sig"))
     require(len(list(feed.glob("*.nupkg"))) == 1 and len(list(feed.glob("*.snupkg"))) == 1,
             "Bridge feed must contain exactly one nupkg and one snupkg.")
-    reviewed_packages = feed_package_index(feed, communication_evidence / "feed", stable_feed, external_feed)
+    bridge_entry = {**package, "path": feed / package["file"], "size": (feed / package["file"]).stat().st_size}
+    retained_packages = expected_package_index(communication_snapshot + stable_snapshot + external_snapshot + [bridge_entry])
+    reviewed_packages = feed_package_index(feed, communication_feed, stable_snapshot_feed, external_feed,
+                                           expected=retained_packages)
 
     consumer = output / "consumer"; isolated_directory(consumer)
     consumer_project = ET.Element("Project", Sdk="Microsoft.NET.Sdk"); props = ET.SubElement(consumer_project, "PropertyGroup")
@@ -528,6 +704,29 @@ if (!passed) Environment.ExitCode = 1;
     require(not any("hsl" in path.name.lower() for path in gallery_publish.rglob("*") if path.is_file()),
             "Gallery package publish contains a prohibited vendor-named file.")
 
+    demo_project = ROOT / "src" / "WinUI.DFUI.Demo" / "WinUI.DFUI.Demo.csproj"
+    demo_cache = output / "demo-cache"; demo_build = output / "demo-build"; demo_publish = output / "demo-publish"
+    demo_cache.mkdir()
+    demo_env = dict(os.environ, NUGET_PACKAGES=str(demo_cache))
+    demo_properties = ["-p:Platform=" + platform, "-p:DfuiFromPackage=true", "-p:DfuiDemoCommunication=true",
+                       "-p:DfuiCommunicationPreviewVersion=" + version]
+    run(["dotnet", "restore", str(demo_project), "--configfile", str(config), "--packages", str(demo_cache),
+         "--artifacts-path", str(demo_build), "--runtime", runtime_identifier, "--force-evaluate",
+         *demo_properties, "-warnaserror"], logs / "demo-restore.log", env=demo_env)
+    run(["dotnet", "publish", str(demo_project), "-c", "Release", "--no-restore", "--self-contained", "false",
+         "--artifacts-path", str(demo_build), "--runtime", runtime_identifier, "-o", str(demo_publish),
+         *demo_properties, "-warnaserror"], logs / "demo-publish.log", env=demo_env)
+    demo_assets_paths = list((demo_build / "obj" / "WinUI.DFUI.Demo").rglob("project.assets.json"))
+    require(len(demo_assets_paths) == 1, "Expected exactly one fresh Demo assets file.")
+    demo_packages = verify_gallery_assets(load_json(demo_assets_paths[0]), demo_cache, reviewed_packages, version, "Demo")
+    required_demo_files = ["WinUI.DFUI.Demo.dll", "WinUI.DFUI.Communication.DfuiBridge.dll",
+                           "WinUI.DFUI.Communication.dll", "WinUI.DFUI.Communication.Abstractions.dll",
+                           "WinUI.DFUI.Communication.Simulator.dll"]
+    require(all((demo_publish / name).is_file() for name in required_demo_files),
+            "Demo publish is missing a required package assembly.")
+    require(not any("hsl" in path.name.lower() for path in demo_publish.rglob("*") if path.is_file()),
+            "Demo package publish contains a prohibited vendor-named file.")
+
     probe = output / "pdb-probe"; isolated_directory(probe)
     (probe / "PdbProbe.csproj").write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType><TreatWarningsAsErrors>true</TreatWarningsAsErrors></PropertyGroup></Project>\n', encoding="utf-8")
     (probe / "Program.cs").write_text(PDB_PROBE, encoding="utf-8")
@@ -546,9 +745,14 @@ if (!passed) Environment.ExitCode = 1;
     report = {"result": "PASS", "scope": "optional_dfui_bridge_sdk_preview_not_release_or_field_acceptance",
               "sourceCommit": commit, "platform": platform, "sdkVersion": subprocess.check_output(["dotnet", "--version"], text=True, encoding="utf-8").strip(),
               "defaultBridgePackable": False, "portablePreviewVersion": version,
-              "communicationEvidence": {"path": str(communication_evidence.resolve()), "reportSha256": digest((communication_evidence / "report.json").read_bytes()),
-                                        "packageCount": len(portable)},
-              "stableCore": core, "externalPackages": external_evidence,
+              "communicationEvidence": {"path": str(communication_evidence.resolve()), "reportSha256": communication_report_sha256,
+                                        "packageCount": len(portable),
+                                        "snapshotFingerprint": digest(json.dumps([{key: value for key, value in item.items() if key != "path"}
+                                                                                  for item in communication_snapshot], sort_keys=True).encode("utf-8"))},
+              "stableCore": core, "stableFeedReview": {**stable_evidence,
+                    "snapshotFingerprint": digest(json.dumps([{key: value for key, value in item.items() if key != "path"}
+                                                               for item in stable_snapshot], sort_keys=True).encode("utf-8"))},
+              "externalPackages": external_evidence,
               "bridgePackage": package, "bridgeRestorePackages": bridge_restore_packages,
               "pdbSourceChecksums": pdb_report,
               "committedSourceInputs": source_inputs, "committedSourceFingerprint": source_fingerprint,
@@ -565,6 +769,11 @@ if (!passed) Environment.ExitCode = 1;
                           "verifiedPackageCount": sum(1 for item in load_json(gallery_assets_paths[0]).get("libraries", {}).values() if item.get("type") == "package"),
                           "assetsSha256": digest(gallery_assets_paths[0].read_bytes()),
                           "publishFiles": required_gallery_files},
+              "demo": {"mode": "explicit_opt_in_package_only_publish", "runtimeIdentifier": runtime_identifier,
+                       **demo_safety, "projectReferenceCount": 0, "ownPackages": demo_packages,
+                       "verifiedPackageCount": sum(1 for item in load_json(demo_assets_paths[0]).get("libraries", {}).values() if item.get("type") == "package"),
+                       "assetsSha256": digest(demo_assets_paths[0].read_bytes()),
+                       "publishFiles": required_demo_files},
               "nugetConfigSha256": digest(config.read_bytes()),
               "productionPackagingUnchanged": True, "stableApiPromoted": False}
     (output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
