@@ -55,13 +55,6 @@ public sealed class DfuiCommunicationParameterAdapter : IDfuiParameterAdapter, I
         try
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
-            bool authorized;
-            try { authorized = await _authorization.IsAuthorizedAsync(request, cancellationToken).ConfigureAwait(false); }
-            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
-            catch { authorized = false; }
-            if (!authorized)
-                return await FinishWithAuditAsync(request, DfuiParameterWriteStatus.Rejected, "Write authorization was denied.", cancellationToken).ConfigureAwait(false);
-
             DfuiCommunicationParameterReadback baseline;
             IReadOnlyDictionary<string, CommunicationValue> changes;
             try
@@ -78,8 +71,13 @@ public sealed class DfuiCommunicationParameterAdapter : IDfuiParameterAdapter, I
                 return await FinishWithAuditAsync(request, DfuiParameterWriteStatus.Rejected, "The write request could not be validated.", cancellationToken).ConfigureAwait(false);
             }
 
+            if (!await IsAuthorizedAsync(request, cancellationToken).ConfigureAwait(false))
+                return await FinishWithAuditAsync(request, DfuiParameterWriteStatus.Rejected, "Write authorization was denied.", cancellationToken).ConfigureAwait(false);
             if (!await TryAuditAsync(request, DfuiCommunicationParameterAuditOutcome.Authorized, cancellationToken).ConfigureAwait(false))
                 return new(DfuiParameterWriteStatus.Rejected, message: "The mandatory write audit was unavailable.");
+            if (!await IsAuthorizedAsync(request, cancellationToken).ConfigureAwait(false))
+                return await FinishWithAuditAsync(request, DfuiParameterWriteStatus.Rejected,
+                    "Write authorization was revoked before command admission.", CancellationToken.None).ConfigureAwait(false);
 
             CommunicationCommandResult result;
             try
@@ -98,7 +96,7 @@ public sealed class DfuiCommunicationParameterAdapter : IDfuiParameterAdapter, I
                 return await FinishWithAuditAsync(request, DfuiParameterWriteStatus.Indeterminate,
                     "Command admission or execution failed after ownership was transferred.", CancellationToken.None).ConfigureAwait(false);
             }
-            var mapped = await MapCompletionAsync(request, baseline.Session, changes.Keys, result).ConfigureAwait(false);
+            var mapped = await MapCompletionAsync(request, baseline, changes.Keys, result).ConfigureAwait(false);
             if (!await TryAuditAsync(request, ToAuditOutcome(mapped.Status), CancellationToken.None).ConfigureAwait(false))
                 return new(DfuiParameterWriteStatus.Indeterminate, message: "The write completed without durable audit confirmation.");
             return mapped;
@@ -107,10 +105,10 @@ public sealed class DfuiCommunicationParameterAdapter : IDfuiParameterAdapter, I
     }
 
     private async Task<DfuiParameterWriteResult> MapCompletionAsync(DfuiParameterWriteRequest request,
-        CommunicationSessionId submittedSession, IEnumerable<string> submittedPointIds, CommunicationCommandResult result)
+        DfuiCommunicationParameterReadback baseline, IEnumerable<string> submittedPointIds, CommunicationCommandResult result)
     {
         var expectedPoints = submittedPointIds.ToHashSet(StringComparer.Ordinal);
-        if (result.OperationId != request.OperationId || result.Session != submittedSession ||
+        if (result.OperationId != request.OperationId || result.Session != baseline.Session ||
             result.Progress.Count != expectedPoints.Count || result.Progress.Keys.Any(key => !expectedPoints.Contains(key)))
             return new(DfuiParameterWriteStatus.Indeterminate, message: "The command returned evidence for a different operation, session, or point set.");
         var progress = result.Progress.Values.ToArray();
@@ -130,10 +128,19 @@ public sealed class DfuiCommunicationParameterAdapter : IDfuiParameterAdapter, I
         {
             var readback = await _source.ReadFencedAsync(request.DeviceId, CancellationToken.None).ConfigureAwait(false);
             var snapshot = ToSnapshot(readback);
-            if (readback.Session != submittedSession || snapshot.Revision <= request.ExpectedRevision)
+            if (readback.Session != baseline.Session || snapshot.Revision <= request.ExpectedRevision)
                 return new(DfuiParameterWriteStatus.Indeterminate, message: "Acknowledgement was not confirmed by a newer fenced readback.");
-            if (request.Changes.Any(change => !snapshot.Values.TryGetValue(change.Key, out var value) || !value.Equals(change.Value)))
-                return new(DfuiParameterWriteStatus.Conflict, snapshot, "A newer authoritative revision does not match the submitted values.");
+            foreach (var change in request.Changes)
+            {
+                if (!baseline.Bindings.TryGetValue(change.Key, out var submittedBinding) ||
+                    !readback.Bindings.TryGetValue(change.Key, out var confirmedBinding) ||
+                    !BindingsMatch(submittedBinding, confirmedBinding))
+                    return new(DfuiParameterWriteStatus.Indeterminate, snapshot,
+                        "The authoritative parameter binding changed after command admission.");
+                if (!snapshot.Values.TryGetValue(change.Key, out var value) || !value.Equals(change.Value))
+                    return new(DfuiParameterWriteStatus.Indeterminate, snapshot,
+                        "A newer authoritative value differs after an acknowledged write.");
+            }
             return new(DfuiParameterWriteStatus.Applied, snapshot);
         }
         catch
@@ -209,6 +216,25 @@ public sealed class DfuiCommunicationParameterAdapter : IDfuiParameterAdapter, I
             (CommunicationValueKind.Text, DfuiParameterKind.Choice) => DfuiParameterValue.Choice((string)raw),
             _ => throw new InvalidDataException("The communication point type does not match the parameter definition.")
         };
+    }
+
+    private static bool BindingsMatch(DfuiCommunicationParameterBinding left, DfuiCommunicationParameterBinding right)
+    {
+        var a = left.Definition;
+        var b = right.Definition;
+        return left.PointId == right.PointId && left.ValueKind == right.ValueKind &&
+            a.Key == b.Key && a.Label == b.Label && a.Kind == b.Kind && a.Unit == b.Unit &&
+            a.Minimum == b.Minimum && a.Maximum == b.Maximum && a.Step == b.Step &&
+            a.IsReadOnly == b.IsReadOnly && a.ReadOnlyReason == b.ReadOnlyReason &&
+            a.Options.Count == b.Options.Count && a.Options.Zip(b.Options).All(pair =>
+                pair.First.Key == pair.Second.Key && pair.First.Label == pair.Second.Label);
+    }
+
+    private async Task<bool> IsAuthorizedAsync(DfuiParameterWriteRequest request, CancellationToken cancellationToken)
+    {
+        try { return await _authorization.IsAuthorizedAsync(request, cancellationToken).ConfigureAwait(false); }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+        catch { return false; }
     }
 
     private async Task<DfuiParameterWriteResult> FinishWithAuditAsync(DfuiParameterWriteRequest request,

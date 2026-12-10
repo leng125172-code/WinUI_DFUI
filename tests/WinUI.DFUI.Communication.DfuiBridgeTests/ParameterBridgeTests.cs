@@ -73,7 +73,7 @@ public sealed class ParameterBridgeTests
     }
 
     [TestMethod]
-    public async Task AcknowledgedDifferentAuthoritativeValueIsConflict()
+    public async Task AcknowledgedDifferentAuthoritativeValueIsIndeterminate()
     {
         var fixture = new Fixture();
         fixture.Source.Enqueue(fixture.Readback(2, 30m));
@@ -81,8 +81,35 @@ public sealed class ParameterBridgeTests
 
         var result = await fixture.Adapter.WriteAsync(fixture.Request(1, 25m), CancellationToken.None);
 
-        Assert.AreEqual(DfuiParameterWriteStatus.Conflict, result.Status);
+        Assert.AreEqual(DfuiParameterWriteStatus.Indeterminate, result.Status);
         Assert.AreEqual(30m, result.Snapshot!.Values["temperature"].NumericValue);
+    }
+
+    [TestMethod]
+    public async Task AuthorizationRevokedImmediatelyBeforeAdmissionDoesNotSubmit()
+    {
+        var fixture = new Fixture();
+        fixture.Authorization.Enqueue(false);
+
+        var result = await fixture.Adapter.WriteAsync(fixture.Request(1, 25m), CancellationToken.None);
+
+        Assert.AreEqual(DfuiParameterWriteStatus.Rejected, result.Status);
+        Assert.AreEqual(0, fixture.Commands.Requests.Count);
+        CollectionAssert.AreEqual(
+            new[] { DfuiCommunicationParameterAuditOutcome.Authorized, DfuiCommunicationParameterAuditOutcome.Rejected },
+            fixture.Audit.Outcomes.ToArray());
+    }
+
+    [TestMethod]
+    public async Task RemappedPointCannotConfirmAcknowledgedWrite()
+    {
+        var fixture = new Fixture();
+        fixture.Source.Enqueue(fixture.RemappedReadback(2, 25m));
+        fixture.Commands.ResultFactory = request => Result(request, CommunicationWriteStage.Acknowledged, CommunicationWriteFailure.None);
+
+        var result = await fixture.Adapter.WriteAsync(fixture.Request(1, 25m), CancellationToken.None);
+
+        Assert.AreEqual(DfuiParameterWriteStatus.Indeterminate, result.Status);
     }
 
     [TestMethod]
@@ -201,6 +228,20 @@ public sealed class ParameterBridgeTests
                     ["enabled"] = DfuiParameterValue.Boolean(enabled)
                 });
 
+        public DfuiCommunicationParameterReadback RemappedReadback(long revision, decimal value)
+        {
+            DfuiCommunicationParameterBinding[] bindings =
+            [
+                new(NumericDefinition(), "temperature.other", CommunicationValueKind.Decimal)
+            ];
+            CommunicationSample[] samples =
+            [
+                new(_session, "temperature.other", revision, CommunicationQuality.Good,
+                    CommunicationValue.FromDecimal(value), DateTimeOffset.UtcNow)
+            ];
+            return new(_session, revision, bindings, samples);
+        }
+
         public DfuiCommunicationParameterReadback Readback(long revision, decimal value, bool enabled = false)
         {
             var samples = new List<CommunicationSample>
@@ -254,10 +295,24 @@ public sealed class ParameterBridgeTests
         }
     }
 
-    private sealed class FakeAuthorization(bool authorized) : IDfuiCommunicationParameterWriteAuthorization
+    private sealed class FakeAuthorization : IDfuiCommunicationParameterWriteAuthorization
     {
-        public Task<bool> IsAuthorizedAsync(DfuiParameterWriteRequest request, CancellationToken cancellationToken = default) =>
-            Task.FromResult(authorized);
+        private readonly Queue<bool> _values = new();
+        private bool _last;
+
+        public FakeAuthorization(bool authorized)
+        {
+            _last = authorized;
+            _values.Enqueue(authorized);
+        }
+
+        public void Enqueue(bool authorized) => _values.Enqueue(authorized);
+
+        public Task<bool> IsAuthorizedAsync(DfuiParameterWriteRequest request, CancellationToken cancellationToken = default)
+        {
+            if (_values.TryDequeue(out var value)) _last = value;
+            return Task.FromResult(_last);
+        }
     }
 
     private sealed class FakeAudit : IDfuiCommunicationParameterAuditSink
