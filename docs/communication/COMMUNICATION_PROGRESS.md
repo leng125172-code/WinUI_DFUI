@@ -987,3 +987,9 @@ Win11 x64 同一真实包消费工程严格发布 0 警告/错误，已核对五
 ## 2026-12-12 受控写入中止的夹具 ACK 竞态
 
 功能分支 `42fe0a4` 的显式双架构工作流 [48875621001](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48875621001) 在 x64 运行 409 个通讯合同用例时 408 通过、1 失败；原生 ARM64 因前置失败跳过。失败落在 `StopGraceCanAbortWhileCommandDrainIsBlockedAndAbortIsNotFakeCompletion(true)`：夹具的 `RequestAbort` 释放受控等待门后，写入夹具极窄时序下把“中止造成的返回”当作设备 ACK。修正仅在 TestKit：中止请求在释放等待门前记录，写入从中止返回时不伪造 ACK；原队列仍按真实发送栅栏保留 `Indeterminate`。本地 x64 严格构建零警告/错误，定向两数据行连续 20 轮共 40 次通过，完整 409/409 通讯合同通过；11 项 P1 验证器单测通过，源码指纹同步。修正提交及其 Windows x64/原生 ARM64 终态另行核对，本地结果不冒充远端通过。目标书八条停止条件状态未变。
+
+## 2026-12-12 精确双架构 CI 与固定周期八小时终态
+
+修正提交 `5839614` 的 [P1 软件基线 CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48877111957) Windows x64 与原生 ARM64 两作业均 `success`；同提交的[显式完整 Windows 工作流](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48877131943) x64 `build-test-pack` 和原生 ARM64 `test-native-arm64` 均 `success`，两架构通讯合同各 409/409，实际预览包消费者、可选桥接和 ARM64 已发布二进制运行均通过。旧 SHA `42fe0a4` 的失败工作流保留，不计通过；重复的旧或同 SHA 普通推送运行已取代/取消。独立合入公开 `main` 的 README 提交 `ffa1e11` 的[推送 CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48875338047) x64 成功，默认 ARM64 跳过；其文档更改不代表通讯功能合入主线。
+
+固定周期 `bb71ba7` 原八小时 Linux x64 自主软件模拟完整运行 28800.0332627 秒，28,800 条模拟命令全 ACK、资源停止后归零、约 10 Hz 实际读取；但半小时 WorkingSet 中位数连续六档严格上升，触发原定资源复核条件，终态 `EightHourResourceQualification=FAIL_OR_REQUIRES_REVIEW`。独立审计按原判据拒绝签发，本轮不能记为八小时长稳通过。[原始归档、摘要和曲线](LOAD_OBSERVATION.md#bb71ba7-固定周期八小时软件负载资源资格需复核2026-12-11)已保存。后续需分析或重测，不用总体内存下降或进程 `PASS` 替代资源资格。Win11 来宾仍失联，30 分钟前台交互终态未取证；P0 权利、全部协议、合法授权下 ≥26 小时厂商长稳及八条停止条件继续开放。
