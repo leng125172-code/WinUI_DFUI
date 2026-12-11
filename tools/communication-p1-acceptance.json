@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "scope": "vendor_independent_p1_software_baseline_only",
-  "sourceFingerprintSha256": "f40b37d14a4ee60331b69b4b4b17add1ac1bf6ee52dc6ab77462abbc806a1a69",
-  "minimumDiscoveredTests": 408,
+  "sourceFingerprintSha256": "b8a9a9426e214331450a95b4f55101ff8c40d170ea08cad96893b0209946f416",
+  "minimumDiscoveredTests": 409,
   "requiredTestCases": [
     "CoreRegistrationIsIdempotentAndModuleConfigurationAccumulatesExactlyOnceOnStartup",
     "IndependentHostsCanUseTheSameDeviceIdentityWithoutSharingTheirCatalogOrOptions",
