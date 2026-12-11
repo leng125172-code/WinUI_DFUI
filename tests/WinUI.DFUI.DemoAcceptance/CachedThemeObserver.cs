@@ -41,6 +41,14 @@ internal static class CachedThemeObserver
                     throw new InvalidOperationException("Communication acceptance requires DfuiDemoCommunication=true.");
 #endif
                 }
+                else if (command is "communication-lifetime-baseline" or "communication-lifetime-detached")
+                {
+#if DFUI_DEMO_COMMUNICATION
+                    result = await CommunicationPageLifetimeObserver.ObserveAsync(command, navigation);
+#else
+                    throw new InvalidOperationException("Communication acceptance requires DfuiDemoCommunication=true.");
+#endif
+                }
                 else
                 {
                     var checks = new Dictionary<string, bool>();

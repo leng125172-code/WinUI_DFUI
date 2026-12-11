@@ -1,6 +1,6 @@
 # Win11 x64 真实包 Demo 通讯页交互与 30 分钟心跳
 
-日期：2026-12-11。状态：**单设备模拟通讯页的 30 分钟 UI Dispatcher 子项通过；P5 桌面矩阵和通讯集成均未完成**。原始进程报告保存在 [心跳 JSON](evidence/2026-12-11-win11-demo-heartbeat-30m.json)，SHA256 为 `6f09d6fef69b3f307eb60401d25fde9b01d0f5762c9c8846e98ac34bb567f60b`。
+日期：2026-12-11。状态：**单设备模拟通讯页的 30 分钟 UI Dispatcher、双语通讯路径与离页对象释放子项通过；P5 桌面矩阵和通讯集成均未完成**。原始进程报告保存在 [心跳 JSON](evidence/2026-12-11-win11-demo-heartbeat-30m.json)，SHA256 为 `6f09d6fef69b3f307eb60401d25fde9b01d0f5762c9c8846e98ac34bb567f60b`。
 
 ## 构建与运行身份
 
@@ -40,6 +40,14 @@
 
 以上为独立 Demo 模拟配置的中英交互子路径。其他 Demo 页面、整套控件的可见/键盘/屏幕阅读器矩阵、真实协议与现场设备、20×100 前台负载仍需各自验收。该路径的远端 x64/原生 ARM64 CI 需以 `3a263bb` 的完成结果单独核对。
 
-页面对象释放/刷新计时器的运行证据、125% 与高对比度的窗口截图及完整系统设置恢复核对仍待执行。Linux x64 8 小时自主模拟仍在独立运行，尚不能计为通过；合法授权下 ≥26 小时长稳未开始。
+## 通讯页对象释放与后台采集
+
+在同一 Win11 x64 交互会话，验收构建从上述真实 NuGet 包图重新严格发布（0 警告/0 错误、`--no-restore` 沿用已核对的还原资产；本轮不声称全新还原）。[构建结果](evidence/2026-12-11-win11-communication-page-release-build.json) SHA256 `f85e29d8adbf072849ee6e33d9dc74354a8a826fc6de73559399bcf0bb23c773` 逐项记录五个改动源码文件与本地工作树相同的 SHA256，运行 DLL SHA256 `74d8e2e5aa55f151b97c4ca91eaf26ee5505a30eff0b1bebe345cd79114b753c`。Demo 通讯页改为瞬态注册，卸载时停止计时器并解除 Tick 订阅；Host 仍由应用级服务持有。仓库中的四份收据仅将来宾原始 JSON 的 BOM/CRLF 规范化为 UTF-8/LF，字段和值未修改；来宾保留原字节。
+
+首轮弱引用探针把 `TryGetTarget` 放在每次强制 GC 之前，实际堆转储仍见旧页对象，但 `gcroot` 返回 0 个根引用。修正探针为先完成 GC、最后检查一次弱引用；此诊断转储只留在来宾本地，不上传仓库。验收控制器还将 UI 自动化切页与回收请求拆到两个进程，避免控制器本身持有旧页面代理。失败轮次保留在隔离的来宾诊断目录，均未记通过。
+
+最终以真实 UI Automation 点击进入通讯页并连接，单次切到设置页；[切页阶段收据](evidence/2026-12-11-win11-communication-page-release-phase1.json) SHA256 `7364cd9c3b8b44b5e5e5f9a2c04112495b347873954b5e4d55f7ad0aac75b591` 记录进程 `4076`、同一发布 DLL、基线样本 310、世代 1、计时器运行和设置页确已显示。控制器退出后，[应用内离页收据](evidence/2026-12-11-win11-communication-page-release.json) SHA256 `8f0d01461696bc5a07b14378e2373ea70717b6015c5b569e587c95d7b4c6a2fc` 返回 `PASS`：旧页发生 `Unloaded`、计时器已停止、旧页弱引用在 GC 后失效；导航历史栈 0、旧页不在导航表；同一连接世代 1 的后台样本 `310 → 408`。此证据属于单设备托管内存演示，不证明厂商会话或 20×100 前台负载。该实例随后经 UI Automation 正常关闭，[收据](evidence/2026-12-11-win11-communication-page-release-close.json) SHA256 `deb6cde2de5ef0f04a479096c430e87374469adba982ce80b9d4b4e15881dc49`，进程 4076 在 570 ms 内退出；来宾未留 Demo 进程。
+
+125% 与高对比度的完整窗口截图/视觉矩阵仍待执行；上述 DPI 与对比度系统设置切换已恢复。Linux x64 8 小时自主模拟仍在独立运行，尚不能计为通过；合法授权下 ≥26 小时长稳未开始。
 
 P0 权利/SDK/授权、全部协议运行支持、生产包、完整 Win11 矩阵、原生 ARM64 厂商运行和最终双仓 main 收口继续按[目标书](../WinUI.DFUI-communication-integration-goal.md)验收。

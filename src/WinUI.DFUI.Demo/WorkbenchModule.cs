@@ -38,7 +38,7 @@ public sealed class WorkbenchModule : IDfuiModule
         services.AddDfuiPage<StationsPage, StationsViewModel>(WorkbenchRoutes.Stations, ServiceLifetime.Singleton);
 #if DFUI_DEMO_COMMUNICATION
         services.AddSingleton<DemoCommunicationConnectionService>();
-        services.AddDfuiPage<CommunicationPage>(WorkbenchRoutes.Communication, ServiceLifetime.Singleton);
+        services.AddDfuiPage<CommunicationPage>(WorkbenchRoutes.Communication);
 #endif
         services.AddDfuiPage<NoticesPage, NoticesViewModel>(WorkbenchRoutes.Notices, ServiceLifetime.Singleton);
         services.AddDfuiPage<NoticeDetailPage, NoticeDetailViewModel>(WorkbenchRoutes.Detail);

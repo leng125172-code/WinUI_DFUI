@@ -35,6 +35,16 @@ posts execute, p99 is at most 100 ms, and the maximum is at most 500 ms.
 Skipped ticks remain visible in the report. A shorter `communication-heartbeat-2` command can
 check the measurement path but returns `DIAGNOSTIC`, never a 30-minute PASS.
 
+To check that the communication view releases its UI resources while the Host
+continues collecting, connect through the real button and send
+`communication-lifetime-baseline` while the page is displayed. Use the real
+navigation rail to open Settings, then send `communication-lifetime-detached`.
+The second report requires the original page's `Unloaded` event, its refresh
+timer stopped at unload, collection of that page through a weak reference, and
+new samples from the same running connection generation. This acceptance probe
+does not navigate or disconnect the Host itself. It runs a forced GC only after
+the page has been left, outside the 30-minute heartbeat measurement.
+
 This Demo profile has one simulated device. Record the separate 20-device ×
 100-point, 10 Hz workload and UI refresh evidence before accepting the full
 plan 8.3 benchmark. A passing heartbeat JSON alone does not close that gate.

@@ -903,3 +903,11 @@ PR 已 squash 合入公开 `main` 的 `fcaaa9871f38c8812764502e17df8ad33848b49b`
 双语证据只覆盖可选模拟通讯交互路径。其他 Demo 页面、页面回收、完整 DPI/高对比度视觉矩阵、20×100 前台负载、厂商/现场/授权和 P0～P5 整阶段继续开放。
 
 后续 `2713876` 的 P1 x64 运行 `48775937041` 在 408 项中失败 1 项，ARM64 成功。下载 x64 失败日志确认 `OptionalReadAndCallbackMustActuallyFinishBeforeHostStopCanComplete` 在回调刚到达时读取到尚未异步发布的 `Running`；本机复现还显示只等 `DisposeCalls` 不能保证租约已释放。提交 `1446efe` 将该测试改为在原 10 秒期限内等待可观察的 `Degraded` 与必需设备租约释放，保留后续在途回调、Stop 未完成、预算与最终资源归零的原断言；本地定向用例连续 20/20、完整 408/408 通过。新提交的双架构 CI 仍需按精确 SHA 核对，不将本地运行替代原生 Windows 结果。
+
+随后 `bcf45127e2ac50ca88e24bb63fdceafcc6d906a2` 将审核过的 P1 清单指纹同步到修正后的测试源码。[P1 严格运行 48777691588](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48777691588) 已完成，Windows x64 与原生 ARM64 两作业均 `success`；[完整 Windows 包消费运行 48777691595](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48777691595) 于同一提交完成 `success`，其中 x64 `build-test-pack` 成功，原生 ARM64 作业按该工作流条件 `skipped`，不能把它记作完整工作流的 ARM64 通过。更早并行运行被新提交取代后已取消，不计通过。
+
+## 2026-12-11 Win11 通讯页释放子项
+
+真实包 Demo 单设备模拟通讯页原先注册为 Singleton，无法以离页对象回收证明页面释放；现改为瞬态页面，卸载时停止并解除 DispatcherQueueTimer 的 Tick 订阅。新增只在显式 Demo 验收构建中编译的弱引用探针，实际界面切页由 Win11 UI Automation 完成。首轮探针的 `TryGetTarget` 放在强制 GC 前导致不可用的回收判断，来宾堆转储 `gcroot` 为 0；修正为先 GC 后只检查一次，且切页控制器退出后再触发回收。
+
+Win11 x64 同一真实包消费工程严格发布 0 警告/错误，已核对五份变更源码与本地摘要一致。最终单次 `通讯页 → 设置页` 实际交互，旧页卸载、刷新计时器停止、弱引用失效，导航历史栈 0，同一连接世代 1 的后台样本 `310→408`；[原始构建、切页、应用内探针与关闭收据](WIN11_PACKAGE_DESKTOP_ACCEPTANCE.md)已保存。自有 Demo 进程经正常窗口关闭退出，来宾无残留 Demo。该子项没有 HSL、现场设备或 20×100 前台负载，P5 视觉矩阵、完整协议、P0 权利与 SDK、8 小时/合法授权 26 小时及最终八条停止条件仍开放。

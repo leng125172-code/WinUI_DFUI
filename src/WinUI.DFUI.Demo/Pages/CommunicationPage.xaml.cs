@@ -17,6 +17,9 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
     private readonly IDfuiAuthService _auth;
     private readonly DispatcherQueueTimer _refresh;
     private bool _busy;
+    private bool _refreshSubscribed;
+
+    internal bool RefreshTimerIsRunning => _refresh.IsRunning;
 
     public CommunicationPage(DemoCommunicationConnectionService connection, IDfuiAuditStore audit, IDfuiAuthService auth)
     {
@@ -27,7 +30,6 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
         ApplyLocalizedText();
         _refresh = DispatcherQueue.CreateTimer();
         _refresh.Interval = TimeSpan.FromMilliseconds(250);
-        _refresh.Tick += OnRefresh;
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
         Refresh();
@@ -52,11 +54,24 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
 
     private void OnLoaded(object sender, RoutedEventArgs args)
     {
+        if (!_refreshSubscribed)
+        {
+            _refresh.Tick += OnRefresh;
+            _refreshSubscribed = true;
+        }
         _refresh.Start();
         Refresh();
     }
 
-    private void OnUnloaded(object sender, RoutedEventArgs args) => _refresh.Stop();
+    private void OnUnloaded(object sender, RoutedEventArgs args)
+    {
+        _refresh.Stop();
+        if (_refreshSubscribed)
+        {
+            _refresh.Tick -= OnRefresh;
+            _refreshSubscribed = false;
+        }
+    }
 
     private void OnRefresh(DispatcherQueueTimer sender, object args) => Refresh();
 
