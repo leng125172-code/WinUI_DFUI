@@ -27,6 +27,8 @@
 
 计时结束后，在同一 Win11 交互会话中操作系统设置的真实控件：选择显示缩放 `100% → 125% → 100%`，Demo 窗口的 `GetDpiForWindow` 实测 `96 → 120 → 96`，125% 时通讯页仍显示已连接（模拟）；[原始 DPI 收据](evidence/2026-12-11-win11-dpi-100-125-100.json) SHA256 `dc6af038b313a79a5e8436778bf0f026d9bb3fe0f98b8932618f459302701d1c`。随后选择系统对比度主题 `无 → 夜空 → 无`，Windows `AccessibilitySettings.HighContrast` 实测 `false → true → false`，开启期间通讯页仍显示已连接（模拟）；[原始对比度收据](evidence/2026-12-11-win11-contrast-none-night-none.json) SHA256 `07e979f09a02e98ae02cac7760107e635181c30b6711e80262ff9f4e33ec2fb4`。两项均已恢复原设置。这些读数证实本次实际切换及存活状态，尚不证明高对比度每个控件的视觉、键盘与无障碍矩阵。
 
-英文 Demo 通讯页、页面释放、125% 与高对比度的窗口截图及完整系统设置恢复核对仍待执行。Linux x64 8 小时自主模拟仍在独立运行，尚不能计为通过；合法授权下 ≥26 小时长稳未开始。
+英文 Demo 通讯页已在同一 Win11 交互会话用独立验收实例实测，但结果为 **失败**：[原始混合语言收据](evidence/2026-12-11-win11-english-mixed-locale.json) SHA256 `1c509683a3176231e8d1ed89d6327abff904e92ea6238c89491857d4df9f4f70` 记录进程 `12272`，英文登录按钮为 `Sign in`，进入通讯页后的导航、页标题和连接按钮仍分别是中文“设备接入”“可选设备接入”“连接”。这证明控件资源响应了英文语言设置，但 Demo 自有文案尚未完成本地化；不能将英文界面记为通过。验收语言覆盖只在 `DfuiDemoAcceptance=true` 的构建中通过 `DFUI_DEMO_ACCEPTANCE_LANGUAGE=en-US` 启用，普通 Demo 没有该环境变量路径。
+
+页面释放、125% 与高对比度的窗口截图及完整系统设置恢复核对仍待执行。Linux x64 8 小时自主模拟仍在独立运行，尚不能计为通过；合法授权下 ≥26 小时长稳未开始。
 
 P0 权利/SDK/授权、全部协议运行支持、生产包、完整 Win11 矩阵、原生 ARM64 厂商运行和最终双仓 main 收口继续按[目标书](../WinUI.DFUI-communication-integration-goal.md)验收。
