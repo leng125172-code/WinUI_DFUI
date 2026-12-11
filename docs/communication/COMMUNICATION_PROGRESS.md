@@ -957,3 +957,9 @@ Win11 x64 同一真实包消费工程严格发布 0 警告/错误，已核对五
 私有独立分支 `codex/hsl-lifecycle-starvation` 的生产 Modbus session 候选接入专用生命周期上下文。原始失败的阻塞 Create 加线程池饥饿用例现能在 Create 释放前使 Open、Stop、可取消 Stop 等待、Dispose、Stopped 有界终止，迟到客户端在仍占满线程池时单次释放。新增 64 个已准入会话、8 个专用并发调用线程、192 个生命周期 facade 的受控用例，线程池仍满时任务全部成功终止且 64 个名额全数归还。私有精确提交 `61d8291` 的复核严格构建 0 警告/错误，55 项直接合同加 9 项生命周期子例、六类真实内核本地回环及各 80 条读写生命周期通过；原始日志与摘要保存在私有仓库，公开仓库未加入厂商源码或 DLL。这是单次受控高争用，不是共享队列持续容量/公平性验收；`lifecycleAccepted`、厂商运行、现场、授权与分发标志仍为 false。
 
 公开 `e853150` 的 [P1 双架构 CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48836715398) 已核对 `success`；同提交的[完整 Windows CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48836715385)仍在运行，不能先记为通过。Win11 原虚拟机继续保全待恢复，第二轮 30 分钟 UI 终态未取证。P0 权利/SDK、全部协议、当前私有源码 Windows/ARM64、合法授权的 ≥26 小时及最终八条停止条件继续开放。
+
+## 2026-12-12 官方 SDK 许可声明复核与精确 CI 终态
+
+上述 `e853150` 的[完整 Windows CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48836715385)现已完成 `success`：x64 `build-test-pack` 成功，ARM64 作业按该工作流默认条件 `skipped`；原生 ARM64 成功证据仍是同提交的 P1 双架构 CI，不将跳过项计为运行通过。
+
+私有独立分支 `f2fc6a5` 对已取得的官方 SDK 候选包做了独立许可文本核对：ADS 7.0.453 与 OPC UA 1.5.378.196 各 35 个实际选中 NuGet 包，共 70 个包的归档摘要、nuspec 许可声明与文件式 MIT 通知逐一和已验证 graph 对账。原 ADS 4.4.78 单包与 OPC UA 2.0.3 替代候选的根许可也单列；OpenSSL 3.5.10 固定源码为 Apache-2.0。私有报告状态仅为 `PASS_EXACT_OFFICIAL_SDK_LICENSE_DECLARATIONS_ONLY`；篡改包摘要或擅自提高授权状态的负控均被拒绝，原 P0 `development` 仍通过，`distribution` 与 `release` 仍按预期阻断。实际供应的旧 OPC UA 五 DLL、TwinCAT 运行环境、最终通知随包、hsll 具体购买授权、独立身份授权行为与双架构厂商运行均未因此放行；详细记录保存在私有仓库 `inventory/OFFICIAL_SDK_LICENSE_TERMS_REVIEW.md`，公开仓库无第三方或厂商二进制。
