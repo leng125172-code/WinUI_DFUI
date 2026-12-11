@@ -1,0 +1,28 @@
+# Win11 x64 真实包 Demo 通讯页交互与 30 分钟心跳
+
+日期：2026-12-11。状态：**单设备模拟通讯页的 30 分钟 UI Dispatcher 子项通过；P5 桌面矩阵和通讯集成均未完成**。原始进程报告保存在 [心跳 JSON](evidence/2026-12-11-win11-demo-heartbeat-30m.json)，SHA256 为 `6f09d6fef69b3f307eb60401d25fde9b01d0f5762c9c8846e98ac34bb567f60b`。
+
+## 构建与运行身份
+
+- Win11 x64 来宾为 Windows `10.0.26300.0`，.NET SDK `10.0.404`。源码为已提交的公开 `dfaacc8c270020d81bb0a7ee098785d4351ba797` 归档；它与当前功能提交 `331b6fd65c76beee221d38d0f6732d82e21c5ce6` 在 `src/`、`tests/`、`tools/` 下没有代码差异。归档只包含公开源码。
+- 稳定的 2.2.0 候选包来自公开 main `58f90e0` 的 Windows CI，通讯预览和桥接包来自 `dfaacc8` 的 Windows CI；12 个 nupkg 逐一与报告 SHA256 对应。来宾收到的固定 feed ZIP SHA256 为 `300ccd1fcc35f764946fba7f5d9213922fc159fc1a93cd6b163c9db043334fac`。本轮使用本地映射 feed 安装 `WinUI.DFUI.*`，外部依赖从来宾已有的 NuGet 缓存还原。
+- `DfuiFromPackage=true`、`DfuiDemoCommunication=true`、`DfuiDemoAcceptance=true`、`Platform=x64`、`UseAppHost=true` 发布成功，构建 0 警告/0 错误。还原资产中九个 DFUI 包均为 `package`，与固定 feed 的 SHA512 对应，`projectReferences` 为空；这是真实包 Demo 运行，不是项目引用运行。保留 Windows App SDK 的框架依赖，使用本机已安装运行时。
+- 同样的包图若 `UseAppHost=false`，发布物没有 Demo EXE，以 `dotnet WinUI.DFUI.Demo.dll` 启动时实测无法解析 `ms-appx:///WinUI.DFUI.Core/Hosting/WindowTheme.xaml`。重新发布带 apphost EXE 后，同一组包在实际桌面启动成功。该失败记录保留，不把单独 DLL 的发布成功等同于桌面可运行。
+
+## 实际交互与测量
+
+以交互登录会话中的 `WinUI.DFUI.Demo.exe` 进程 `11228` 为对象，UI Automation 实际点击演示身份登录、导航到设备接入、点击“连接”。初始未连接变成“已连接（模拟）”，连接世代为 1，断开按钮可用。测量期间实际进入设置并切到深色，返回通讯页仍连接；随后进入设备页，再切回浅色并返回，连接仍在、同一进程未退出。操作没有接触现场设备或进行写入。
+
+| 指标 | 原始报告 |
+| --- | ---: |
+| 请求 / 实际生产时长 | 1800 s / 1800.0156607 s |
+| 计划 / 观察到的 50 ms tick | 36000 / 35993（漏 7） |
+| 跳过待处理 / 已投递 / 已执行 | 19 / 35974 / 35974；回调排空 |
+| UI 队列延迟 p99 / 最大 | 5.2949 ms / 243.8322 ms |
+| 连接世代 | 1 → 1 |
+| 通讯样本数 | 162 → 7200 |
+| 结束时主题 / XAML 缩放 / UI 语言 | Light / 1 / zh-CN |
+
+报告结果为 `PASS`，资格标记为 `30_MINUTE_UI_DISPATCHER`；本轮 p99 小于 100 ms、最大值小于 500 ms。窗口的 `GetDpiForWindow` 在交互会话测得 96 DPI。这里验证了 100% 缩放下的实际窗口状态；**125% 实际 DPI、高对比度、英文界面、页面释放和系统设置恢复矩阵尚未执行**。30 分钟期间负载是 Demo 可选的单设备托管内存模拟，不是规定的 20 设备×100 点、10 Hz 前台刷新，也不是 hsll 厂商内核、物理串口、真实设备或授权写入。Linux x64 8 小时自主模拟仍在独立运行，尚不能计为通过；合法授权下 ≥26 小时长稳未开始。
+
+P0 权利/SDK/授权、全部协议运行支持、生产包、完整 Win11 矩阵、原生 ARM64 厂商运行和最终双仓 main 收口继续按[目标书](../WinUI.DFUI-communication-integration-goal.md)验收。
