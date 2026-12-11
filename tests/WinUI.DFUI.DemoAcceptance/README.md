@@ -22,6 +22,23 @@ UI transition settles, write the command to `request.txt` and wait for its JSON:
    other existing `settings-*` accessibility requests continue through
    `SettingsRegressionObserver` and require Settings to be displayed.
 
+When built with both `DfuiDemoAcceptance=true` and `DfuiDemoCommunication=true`,
+the package-only Demo also accepts `communication-heartbeat-1800`. First use the
+real **Connect** button on its optional communication page. The probe then
+posts a heartbeat to the actual window Dispatcher every 50 ms for 30 minutes
+while the UI remains interactive. The JSON reports elapsed time, posted and
+executed callbacks, missing or skipped ticks, p99 and maximum queue delay,
+connection generation, sample growth, theme, XAML scale, locale, machine and
+process identity. It passes only when the full duration completes, the
+managed-memory session stays connected and advances, at least 95% of expected
+posts execute, no pending heartbeat is skipped, p99 is at most 100 ms, and the
+maximum is at most 500 ms. A shorter `communication-heartbeat-2` command can
+check the measurement path but returns `DIAGNOSTIC`, never a 30-minute PASS.
+
+This Demo profile has one simulated device. Record the separate 20-device ×
+100-point, 10 Hz workload and UI refresh evidence before accepting the full
+plan 8.3 benchmark. A passing heartbeat JSON alone does not close that gate.
+
 The observer reads the existing MainWindow Frame navigation service. It does not
 navigate, alter themes, rebuild views or apply templates. Unknown commands write
 an explicit FAIL response. Wait for each complete JSON file; responses are written

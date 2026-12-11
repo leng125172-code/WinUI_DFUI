@@ -743,6 +743,7 @@ if (!passed) Environment.ExitCode = 1;
     demo_cache.mkdir()
     demo_env = dict(os.environ, NUGET_PACKAGES=str(demo_cache))
     demo_properties = ["-p:Platform=" + platform, "-p:DfuiFromPackage=true", "-p:DfuiDemoCommunication=true",
+                       "-p:DfuiDemoAcceptance=true",
                        "-p:DfuiCommunicationPreviewVersion=" + version, *PORTABLE_RUNTIME_PROPERTIES]
     run(["dotnet", "restore", str(demo_project), "--configfile", str(config), "--packages", str(demo_cache),
          "--artifacts-path", str(demo_build), "--runtime", runtime_identifier, "--force-evaluate",

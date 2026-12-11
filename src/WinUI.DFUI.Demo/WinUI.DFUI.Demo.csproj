@@ -14,6 +14,7 @@
   <ItemGroup Condition="'$(DfuiDemoAcceptance)' == 'true'">
     <Compile Include="../../tests/WinUI.DFUI.DemoAcceptance/CachedThemeObserver.cs" Link="CachedThemeObserver.cs" />
     <Compile Include="../../tests/WinUI.DFUI.DemoAcceptance/SettingsRegressionObserver.cs" Link="SettingsRegressionObserver.cs" />
+    <Compile Include="../../tests/WinUI.DFUI.DemoAcceptance/CommunicationHeartbeatObserver.cs" Link="CommunicationHeartbeatObserver.cs" Condition="'$(DfuiDemoCommunication)' == 'true'" />
   </ItemGroup>
   <PropertyGroup Condition="'$(DfuiDemoCommunication)' == 'true'">
     <DefineConstants>$(DefineConstants);DFUI_DEMO_COMMUNICATION</DefineConstants>

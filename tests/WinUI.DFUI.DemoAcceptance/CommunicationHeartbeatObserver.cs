@@ -1,0 +1,136 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.Runtime.InteropServices;
+using Microsoft.UI.Xaml;
+using WinUI.DFUI.Demo.Communication;
+using WinUI.DFUI.Demo.Pages;
+
+namespace WinUI.DFUI.Demo;
+
+// Compiled only into the opt-in Demo acceptance build with communication enabled.
+internal static class CommunicationHeartbeatObserver
+{
+    private static readonly TimeSpan Interval = TimeSpan.FromMilliseconds(50);
+    private static readonly TimeSpan RequiredDuration = TimeSpan.FromMinutes(30);
+
+    internal static async Task<object> ObserveAsync(string command, MainWindow window, object? current)
+    {
+        const string prefix = "communication-heartbeat-";
+        if (!command.StartsWith(prefix, StringComparison.Ordinal) ||
+            !int.TryParse(command.AsSpan(prefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out int seconds) ||
+            seconds is < 2 or > 3600)
+            throw new ArgumentException("Expected communication-heartbeat-<2..3600 seconds>.", nameof(command));
+        if (current is not CommunicationPage page || !page.IsLoaded)
+            throw new InvalidOperationException("The actual communication page must be displayed at probe start.");
+
+        var connection = App.GetService<DemoCommunicationConnectionService>();
+        var before = connection.Snapshot;
+        if (!before.Connected || before.Transitioning || before.SupervisorState != "Running")
+            throw new InvalidOperationException("Start the optional managed-memory profile through the real Connect button first.");
+
+        using var closed = new CancellationTokenSource();
+        void OnClosed(object sender, WindowEventArgs args) => closed.Cancel();
+        window.Closed += OnClosed;
+        var latencies = new List<double>(seconds * 20);
+        var startedUtc = DateTimeOffset.UtcNow;
+        var run = Stopwatch.StartNew();
+        int pending = 0, producerFinished = 0, observedTicks = 0, skippedTicks = 0, posted = 0;
+        var drained = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        bool completed = false;
+        try
+        {
+            await Task.Run(async () =>
+            {
+                using var timer = new PeriodicTimer(Interval);
+                while (run.Elapsed < TimeSpan.FromSeconds(seconds) &&
+                       await timer.WaitForNextTickAsync(closed.Token).ConfigureAwait(false))
+                {
+                    Interlocked.Increment(ref observedTicks);
+                    if (Interlocked.CompareExchange(ref pending, 1, 0) != 0)
+                    {
+                        Interlocked.Increment(ref skippedTicks);
+                        continue;
+                    }
+
+                    long queuedAt = Stopwatch.GetTimestamp();
+                    if (!window.DispatcherQueue.TryEnqueue(() =>
+                    {
+                        latencies.Add(Stopwatch.GetElapsedTime(queuedAt).TotalMilliseconds);
+                        Interlocked.Exchange(ref pending, 0);
+                        if (Volatile.Read(ref producerFinished) != 0) drained.TrySetResult();
+                    }))
+                    {
+                        Interlocked.Exchange(ref pending, 0);
+                        throw new InvalidOperationException("The window dispatcher rejected a heartbeat.");
+                    }
+                    Interlocked.Increment(ref posted);
+                }
+            }, closed.Token);
+            completed = !closed.IsCancellationRequested && run.Elapsed >= TimeSpan.FromSeconds(seconds);
+        }
+        catch (OperationCanceledException) when (closed.IsCancellationRequested)
+        {
+            completed = false;
+        }
+        finally
+        {
+            Volatile.Write(ref producerFinished, 1);
+            if (Volatile.Read(ref pending) == 0) drained.TrySetResult();
+            window.Closed -= OnClosed;
+        }
+
+        double producerSeconds = run.Elapsed.TotalSeconds;
+        bool callbacksDrained = false;
+        try
+        {
+            await drained.Task.WaitAsync(TimeSpan.FromSeconds(2));
+            callbacksDrained = true;
+        }
+        catch (TimeoutException) { }
+
+        var after = connection.Snapshot;
+        latencies.Sort();
+        double p99 = latencies.Count == 0 ? double.PositiveInfinity : latencies[(int)Math.Ceiling(latencies.Count * 0.99) - 1];
+        double maximum = latencies.Count == 0 ? double.PositiveInfinity : latencies[^1];
+        int expectedTicks = seconds * 20;
+        int missingTicks = Math.Max(0, expectedTicks - observedTicks);
+        bool sustained = completed && callbacksDrained && after.Connected && !after.Transitioning &&
+            after.SupervisorState == "Running" && after.Generation == before.Generation &&
+            after.SamplesObserved > before.SamplesObserved &&
+            latencies.Count == posted && posted >= expectedTicks * 0.95 &&
+            skippedTicks == 0 && p99 <= 100 && maximum <= 500;
+        bool qualifies = seconds >= RequiredDuration.TotalSeconds;
+        return new
+        {
+            Result = qualifies ? sustained ? "PASS" : "FAIL" : sustained ? "DIAGNOSTIC" : "FAIL",
+            Qualification = qualifies ? "30_MINUTE_UI_DISPATCHER" : "DURATION_BELOW_30_MINUTES",
+            Command = command,
+            ProcessId = Environment.ProcessId,
+            Machine = Environment.MachineName,
+            OS = Environment.OSVersion.VersionString,
+            ProcessArchitecture = RuntimeInformation.ProcessArchitecture.ToString(),
+            StartedUtc = startedUtc,
+            FinishedUtc = DateTimeOffset.UtcNow,
+            RequestedSeconds = seconds,
+            ActualProducerSeconds = producerSeconds,
+            IntervalMilliseconds = Interval.TotalMilliseconds,
+            ExpectedTicks = expectedTicks,
+            ObservedTicks = observedTicks,
+            MissingTicks = missingTicks,
+            SkippedWhilePending = skippedTicks,
+            Posted = posted,
+            Executed = latencies.Count,
+            CallbacksDrained = callbacksDrained,
+            P99DelayMilliseconds = double.IsFinite(p99) ? p99 : (double?)null,
+            MaximumDelayMilliseconds = double.IsFinite(maximum) ? maximum : (double?)null,
+            BeforeGeneration = before.Generation,
+            AfterGeneration = after.Generation,
+            BeforeSamples = before.SamplesObserved,
+            AfterSamples = after.SamplesObserved,
+            Theme = page.ActualTheme.ToString(),
+            XamlRasterizationScale = page.XamlRoot?.RasterizationScale,
+            UICulture = CultureInfo.CurrentUICulture.Name,
+            Workload = "Demo optional single-device managed-memory profile; no field device and no 20x100 load"
+        };
+    }
+}
