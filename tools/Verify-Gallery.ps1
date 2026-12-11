@@ -94,7 +94,7 @@ function Button([string]$Id) {
     if ($Id -eq 'GalleryLanguage') { Close-Appearance }
 }
 function Selection($Combo) {
-    $items = @($Combo.GetCurrentPattern([Windows.Automation.SelectionPattern]::Pattern).GetCurrentSelection())
+    $items = @($Combo.GetCurrentPattern([Windows.Automation.SelectionPattern]::Pattern).Current.GetSelection())
     if ($items.Count) { return $items[0].Current.Name }
 }
 function Select-Combo([string]$Id, [string]$Name) {
