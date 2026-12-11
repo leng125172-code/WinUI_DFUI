@@ -66,12 +66,12 @@
                     <controls:IndustrialStatusBadge x:Name="OperatorBadge" Label="未登录" Status="Neutral" VerticalAlignment="Center"
                                                     Visibility="Collapsed" AutomationProperties.AutomationId="OperatorBadge" />
                     <controls:IndustrialStatusBadge x:Name="SimulationStatus" Label="模拟数据" Status="Neutral" VerticalAlignment="Center" />
-                    <Button Content="通知" Style="{StaticResource DfCompactButton}" Height="32" Padding="10,0" TitleBar.IsDragRegion="False" AutomationProperties.AutomationId="NotificationCenterButton">
+                    <Button x:Name="NotificationButton" Content="通知" Style="{StaticResource DfCompactButton}" Height="32" Padding="10,0" TitleBar.IsDragRegion="False" AutomationProperties.AutomationId="NotificationCenterButton">
                         <Button.Flyout>
                             <Flyout>
                                 <StackPanel Width="340" Spacing="10">
-                                    <TextBlock Text="通知中心" FontFamily="{ThemeResource DfUiFont}" FontSize="18" FontWeight="SemiBold" />
-                                    <Button Content="启动模拟导出" Style="{StaticResource DfPlainButton}" Click="OnStartDemoExport" AutomationProperties.AutomationId="StartDemoExport" />
+                                    <TextBlock x:Name="NotificationTitle" Text="通知中心" FontFamily="{ThemeResource DfUiFont}" FontSize="18" FontWeight="SemiBold" />
+                                    <Button x:Name="NotificationExportButton" Content="启动模拟导出" Style="{StaticResource DfPlainButton}" Click="OnStartDemoExport" AutomationProperties.AutomationId="StartDemoExport" />
                                     <controls:IndustrialNotificationCenter x:Name="NotificationCenter" Loaded="OnNotificationCenterLoaded"
                                         MaxHeight="420" MinHeight="100" AutomationProperties.AutomationId="NotificationCenter" />
                                 </StackPanel>
@@ -114,19 +114,19 @@
                         Style="{StaticResource WorkbenchRailItem}" LabelAutomationId="OverviewNavLabel"
                         IconData="M1,1 H11 V5 H5 V11 H1 Z M13,1 H23 V11 H19 V5 H13 Z M1,13 H5 V19 H11 V23 H1 Z M19,13 H23 V23 H13 V19 H19 Z M8,8 H16 V16 H8 Z"
                         AutomationProperties.Name="生产总览" AutomationProperties.AutomationId="OverviewNav" />
-                    <controls:IndustrialNavigationRailItem RouteKey="Stations" Content="设备状态"
+                    <controls:IndustrialNavigationRailItem x:Name="StationNav" RouteKey="Stations" Content="设备状态"
                         Style="{StaticResource WorkbenchRailItem}" LabelAutomationId="StationNavLabel"
                         IconData="F0 M1,3 H23 V19 H14 V21 H19 V24 H5 V21 H10 V19 H1 Z M4,6 V16 H20 V6 Z M6,14 L9,9 H11 L13,12 L15,8 H18 L14,15 H12 L10,12 L9,14 Z"
                         AutomationProperties.Name="设备状态" AutomationProperties.AutomationId="StationNav" />
-                    <controls:IndustrialNavigationRailItem RouteKey="Notices" Content="公告归档"
+                    <controls:IndustrialNavigationRailItem x:Name="NoticeNav" RouteKey="Notices" Content="公告归档"
                         Style="{StaticResource WorkbenchRailItem}" LabelAutomationId="NoticeNavLabel"
                         IconData="F0 M1,3 H15 L23,11 V23 H1 Z M15,6 V12 H21 Z M5,8 V11 H11 V8 Z M5,14 V17 H19 V14 Z"
                         AutomationProperties.Name="公告归档" AutomationProperties.AutomationId="NoticeNav" />
-                    <controls:IndustrialNavigationRailItem RouteKey="Tasks" Content="任务中心"
+                    <controls:IndustrialNavigationRailItem x:Name="TaskNav" RouteKey="Tasks" Content="任务中心"
                         Style="{StaticResource WorkbenchRailItem}" LabelAutomationId="TasksNavLabel"
                         IconData="M3,2 H21 V24 H3 Z M6,5 V8 H9 V5 Z M11,5 V8 H18 V5 Z M6,11 V14 H9 V11 Z M11,11 V14 H18 V11 Z M6,17 V20 H9 V17 Z M11,17 V20 H18 V17 Z"
                         AutomationProperties.Name="任务中心" AutomationProperties.AutomationId="TasksNav" />
-                    <controls:IndustrialNavigationRailItem RouteKey="Settings" Content="应用设置"
+                    <controls:IndustrialNavigationRailItem x:Name="SettingsNav" RouteKey="Settings" Content="应用设置"
                         Style="{StaticResource WorkbenchRailItem}" LabelAutomationId="SettingsNavLabel"
                         IconData="M1,2 H23 V5 H1 Z M7,0 H11 V7 H7 Z M1,11 H23 V14 H1 Z M15,9 H19 V16 H15 Z M1,20 H23 V23 H1 Z M5,18 H9 V25 H5 Z"
                         AutomationProperties.Name="应用设置" AutomationProperties.AutomationId="SettingsNav" />
@@ -170,7 +170,7 @@
                                 <Path Style="{StaticResource WorkbenchRailActionIcon}"
                                       Data="F0 M1,3 H23 V19 H14 V21 H19 V24 H5 V21 H10 V19 H1 Z M4,6 V16 H20 V6 Z M6,14 L9,9 H11 L13,12 L15,8 H18 L14,15 H12 L10,12 L9,14 Z" />
                                 <Rectangle Height="1" Width="23" Fill="{ThemeResource DfActionTileFg}" Opacity="0.36" />
-                                <TextBlock Text="设备&#x0a;监控" TextAlignment="Center" FontFamily="{ThemeResource DfUiFont}"
+                                <TextBlock x:Name="RailActionCompactLabel" Text="设备&#x0a;监控" TextAlignment="Center" FontFamily="{ThemeResource DfUiFont}"
                                            FontSize="12" LineHeight="15" Foreground="{ThemeResource DfActionTileFg}" />
                             </StackPanel>
                             <Grid x:Name="RailActionExpanded" Style="{StaticResource WorkbenchRailToolContent}"
@@ -184,7 +184,7 @@
                                 <Rectangle Grid.ColumnSpan="2" Width="1" Height="20" Margin="29,0,0,0"
                                            HorizontalAlignment="Left" Fill="{ThemeResource DfActionTileFg}"
                                            Opacity="0.35" IsHitTestVisible="False" />
-                                <TextBlock Grid.Column="1" Text="进入设备监控" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                <TextBlock x:Name="RailActionLabel" Grid.Column="1" Text="进入设备监控" HorizontalAlignment="Left" VerticalAlignment="Center"
                                            FontFamily="{ThemeResource DfUiFont}" FontSize="12" FontWeight="Medium"
                                            Foreground="{ThemeResource DfActionTileFg}" AutomationProperties.AutomationId="RailActionLabel" />
                             </Grid>
@@ -215,20 +215,20 @@
                                       Authenticated="OnUserAuthenticated">
             <controls:IndustrialLoginView.ExtraActions>
                 <StackPanel Spacing="8" Margin="0,6,0,0">
-                    <TextBlock Text="演示快捷工号（密码 123456）" Style="{StaticResource DfMicroTechText}" HorizontalAlignment="Center" />
+                    <TextBlock x:Name="QuickFillHeader" Text="演示快捷工号（密码 123456）" Style="{StaticResource DfMicroTechText}" HorizontalAlignment="Center" />
                     <Grid ColumnSpacing="8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Button Grid.Column="0" Content="操作员 OP-01" Tag="OP-01" Click="OnQuickFillAccount"
+                        <Button x:Name="QuickFillOperator" Grid.Column="0" Content="操作员 OP-01" Tag="OP-01" Click="OnQuickFillAccount"
                                 Style="{StaticResource DfCompactButton}" Padding="6,4"
                                 HorizontalAlignment="Stretch" AutomationProperties.AutomationId="QuickFillOperator" />
-                        <Button Grid.Column="1" Content="工程师 ENG-02" Tag="ENG-02" Click="OnQuickFillAccount"
+                        <Button x:Name="QuickFillEngineer" Grid.Column="1" Content="工程师 ENG-02" Tag="ENG-02" Click="OnQuickFillAccount"
                                 Style="{StaticResource DfCompactButton}" Padding="6,4"
                                 HorizontalAlignment="Stretch" AutomationProperties.AutomationId="QuickFillEngineer" />
-                        <Button Grid.Column="2" Content="管理员 ADM-01" Tag="ADM-01" Click="OnQuickFillAccount"
+                        <Button x:Name="QuickFillAdmin" Grid.Column="2" Content="管理员 ADM-01" Tag="ADM-01" Click="OnQuickFillAccount"
                                 Style="{StaticResource DfCompactButton}" Padding="6,4"
                                 HorizontalAlignment="Stretch" AutomationProperties.AutomationId="QuickFillAdmin" />
                     </Grid>
@@ -250,7 +250,7 @@
                         </StackPanel>
                     </Border>
                     <StackPanel VerticalAlignment="Center" Spacing="1">
-                        <TextBlock Text="工序台" FontSize="30" Style="{StaticResource DfDisplayText}" Foreground="{ThemeResource DfRailText}" />
+                        <TextBlock x:Name="StartupBrandLabel" Text="工序台" FontSize="30" Style="{StaticResource DfDisplayText}" Foreground="{ThemeResource DfRailText}" />
                         <TextBlock Text="ASSEMBLY LINE A // DFUI 1.0" Style="{StaticResource DfMicroTechText}" Foreground="#9A9A9A" />
                     </StackPanel>
                 </StackPanel>

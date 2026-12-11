@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using WinUI.DFUI.Controls;
 using WinUI.DFUI.Demo.Communication;
+using WinUI.DFUI.Demo.Localization;
 using WinUI.DFUI.Security;
 using WinUI.DFUI.Storage;
 
@@ -23,6 +24,7 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
         _audit = audit;
         _auth = auth;
         InitializeComponent();
+        ApplyLocalizedText();
         _refresh = DispatcherQueue.CreateTimer();
         _refresh.Interval = TimeSpan.FromMilliseconds(250);
         _refresh.Tick += OnRefresh;
@@ -32,6 +34,21 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
     }
 
     public void SetViewportWidth(double width) => CommunicationWrap.Padding = IWorkbenchPage.PaddingFor(width);
+
+    private void ApplyLocalizedText()
+    {
+        CommunicationHeader.Title = DemoText.Get("CommunicationTitle");
+        CommunicationHeader.Subtitle = DemoText.Get("CommunicationSubtitle");
+        ProfileLabel.Text = DemoText.Get("CommunicationProfile");
+        BoundaryNotice.Text = DemoText.Get("CommunicationBoundary");
+        ConnectButton.Content = DemoText.Get("CommunicationConnect");
+        DisconnectButton.Content = DemoText.Get("CommunicationDisconnect");
+        ReconnectButton.Content = DemoText.Get("CommunicationReconnect");
+        TemperatureMetric.Title = DemoText.Get("CommunicationTemperature");
+        CycleMetric.Title = DemoText.Get("CommunicationCycle");
+        SampleMetric.Title = DemoText.Get("CommunicationSamples");
+        LifetimeNotice.Text = DemoText.Get("CommunicationLifetime");
+    }
 
     private void OnLoaded(object sender, RoutedEventArgs args)
     {
@@ -64,7 +81,7 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
         {
             _busy = false;
             Refresh();
-            OperationStatus.Text = "审计队列不可用，连接操作未获准执行。";
+            OperationStatus.Text = DemoText.Get("CommunicationAuditUnavailable");
             return;
         }
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
@@ -74,12 +91,12 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
         }
         catch (OperationCanceledException) when (timeout.IsCancellationRequested)
         {
-            OperationStatus.Text = "操作未在限定时间内完成；状态保持保守，未执行写入。";
+            OperationStatus.Text = DemoText.Get("CommunicationTimedOut");
             _ = RecordAudit(action + ".TimedOut", "The optional profile operation timed out; writes remained disabled.");
         }
         catch
         {
-            OperationStatus.Text = "操作失败；未创建现场端点，也未执行写入。";
+            OperationStatus.Text = DemoText.Get("CommunicationFailed");
             _ = RecordAudit(action + ".Failed", "The optional profile operation failed before any write capability was enabled.");
         }
         finally
@@ -104,7 +121,8 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
         DisconnectButton.IsEnabled = !transitioning && snapshot.Connected;
         ReconnectButton.IsEnabled = !transitioning && snapshot.Connected;
 
-        ConnectionBadge.Label = transitioning ? "处理中" : snapshot.Connected ? "已连接（模拟）" : "未连接";
+        ConnectionBadge.Label = DemoText.Get(transitioning ? "CommunicationProcessing" :
+            snapshot.Connected ? "CommunicationConnected" : "CommunicationDisconnected");
         ConnectionBadge.Status = transitioning ? IndustrialStatus.Attention : snapshot.Connected ? IndustrialStatus.Ready : IndustrialStatus.Neutral;
         TemperatureMetric.Value = snapshot.Temperature?.ToString("F1", CultureInfo.CurrentCulture) ?? "—";
         CycleMetric.Value = snapshot.CycleCount?.ToString(CultureInfo.CurrentCulture) ?? "—";
@@ -112,7 +130,8 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
         TemperatureMetric.Status = CycleMetric.Status = SampleMetric.Status = snapshot.Connected ? IndustrialStatus.Ready : IndustrialStatus.Neutral;
         SupervisorStateText.Text = $"{snapshot.SupervisorState} · generation {snapshot.Generation}";
         DeviceStateText.Text = snapshot.DeviceState;
-        ObservabilityText.Text = $"趋势点 {snapshot.TrendPoints} · 活动告警 {snapshot.ActiveAlarms} · 样本 {snapshot.SamplesObserved}";
+        ObservabilityText.Text = string.Format(CultureInfo.CurrentCulture,
+            DemoText.Get("CommunicationObservability"), snapshot.TrendPoints, snapshot.ActiveAlarms, snapshot.SamplesObserved);
         if (string.IsNullOrWhiteSpace(OperationStatus.Text) || !transitioning)
             OperationStatus.Text = snapshot.Status;
     }

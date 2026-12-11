@@ -66,4 +66,59 @@
   <data name="AlarmBannerSilenced" xml:space="preserve">
     <value>Last operation: simulated output silenced for {0} ({1}); device and acknowledgment state are unchanged.</value>
   </data>
+  <data name="CommunicationNav" xml:space="preserve"><value>Device connection</value></data>
+  <data name="CommunicationTitle" xml:space="preserve"><value>Optional device connection</value></data>
+  <data name="CommunicationSubtitle" xml:space="preserve"><value>An independent Generic Host communication session is created only after the operator clicks Connect. By default, there is no connection, polling, or writing.</value></data>
+  <data name="CommunicationProfile" xml:space="preserve"><value>Managed-memory demo profile</value></data>
+  <data name="CommunicationBoundary" xml:space="preserve"><value>This profile has no field endpoint, vendor SDK, credentials, or hardware parameters. A successful connection does not prove device operation, license compatibility, redistribution, or field acceptance.</value></data>
+  <data name="CommunicationConnect" xml:space="preserve"><value>Connect</value></data>
+  <data name="CommunicationDisconnect" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="CommunicationReconnect" xml:space="preserve"><value>Reconnect</value></data>
+  <data name="CommunicationTemperature" xml:space="preserve"><value>Simulated temperature</value></data>
+  <data name="CommunicationCycle" xml:space="preserve"><value>Simulated cycle</value></data>
+  <data name="CommunicationSamples" xml:space="preserve"><value>Bridge samples</value></data>
+  <data name="CommunicationLifetime" xml:space="preserve"><value>Switching pages does not stop explicitly started background collection. Unloading this page releases only its UI refresh timer. Disconnecting or exiting the app stops and releases the independent Host.</value></data>
+  <data name="CommunicationAuditUnavailable" xml:space="preserve"><value>The audit queue is unavailable; the connection action was not authorized.</value></data>
+  <data name="CommunicationTimedOut" xml:space="preserve"><value>The action timed out. The state remains conservative and no write was performed.</value></data>
+  <data name="CommunicationFailed" xml:space="preserve"><value>The action failed. No field endpoint was created and no write was performed.</value></data>
+  <data name="CommunicationProcessing" xml:space="preserve"><value>Processing</value></data>
+  <data name="CommunicationConnected" xml:space="preserve"><value>Connected (simulation)</value></data>
+  <data name="CommunicationDisconnected" xml:space="preserve"><value>Disconnected</value></data>
+  <data name="CommunicationObservability" xml:space="preserve"><value>Trend points {0} · active alarms {1} · samples {2}</value></data>
+  <data name="ShellWindowTitle" xml:space="preserve"><value>Workbench · DFUI</value></data>
+  <data name="ShellTitle" xml:space="preserve"><value>Workbench</value></data>
+  <data name="ShellLine" xml:space="preserve"><value>Assembly Line A</value></data>
+  <data name="ShellSignedOut" xml:space="preserve"><value>Signed out</value></data>
+  <data name="ShellSimulatedData" xml:space="preserve"><value>Simulated data</value></data>
+  <data name="ShellNotifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="ShellNotificationCenter" xml:space="preserve"><value>Notification center</value></data>
+  <data name="ShellStartExport" xml:space="preserve"><value>Start simulated export</value></data>
+  <data name="ShellReplay" xml:space="preserve"><value>Replay startup</value></data>
+  <data name="ShellSelected" xml:space="preserve"><value>Selected</value></data>
+  <data name="ShellOverview" xml:space="preserve"><value>Production overview</value></data>
+  <data name="ShellStations" xml:space="preserve"><value>Device status</value></data>
+  <data name="ShellNotices" xml:space="preserve"><value>Notices</value></data>
+  <data name="ShellTasks" xml:space="preserve"><value>Tasks</value></data>
+  <data name="ShellSettings" xml:space="preserve"><value>Settings</value></data>
+  <data name="ShellLockShort" xml:space="preserve"><value>Lock / switch account</value></data>
+  <data name="ShellLock" xml:space="preserve"><value>Lock and switch account</value></data>
+  <data name="ShellMonitorCompact" xml:space="preserve"><value>Device&#10;monitor</value></data>
+  <data name="ShellMonitor" xml:space="preserve"><value>Open device monitor</value></data>
+  <data name="ShellPassport" xml:space="preserve"><value>Workbench sign-in</value></data>
+  <data name="ShellAgreement" xml:space="preserve"><value>I agree to the Industrial Terminal Operating Rules, Equipment Safety Interlock Agreement, and Operation Audit Record Policy.</value></data>
+  <data name="ShellAgreementRequired" xml:space="preserve"><value>Agree to the terminal operating rules and equipment safety interlock agreement first.</value></data>
+  <data name="ShellQuickFill" xml:space="preserve"><value>Demo accounts (password: 123456)</value></data>
+  <data name="ShellQuickOperator" xml:space="preserve"><value>Operator OP-01</value></data>
+  <data name="ShellQuickEngineer" xml:space="preserve"><value>Engineer ENG-02</value></data>
+  <data name="ShellQuickAdmin" xml:space="preserve"><value>Admin ADM-01</value></data>
+  <data name="ShellVerificationHint" xml:space="preserve"><value>Demo verification code: 202688</value></data>
+  <data name="ShellStarting" xml:space="preserve"><value>Starting</value></data>
+  <data name="ShellOverviewUnavailable" xml:space="preserve"><value>Could not open the production overview.</value></data>
+  <data name="ShellWorkspaceLoadFailed" xml:space="preserve"><value>Workbench data could not be loaded. Try again.</value></data>
+  <data name="ShellHostFailed" xml:space="preserve"><value>App initialization failed. Close the window and restart.</value></data>
+  <data name="ShellLockedAccount" xml:space="preserve"><value>Workbench locked (previous account: {0} · {1}). Verify your identity again.</value></data>
+  <data name="ShellLocked" xml:space="preserve"><value>Workbench locked. Sign in again.</value></data>
+  <data name="ShellRoleAdmin" xml:space="preserve"><value>Administrator</value></data>
+  <data name="ShellRoleEngineer" xml:space="preserve"><value>Engineer</value></data>
+  <data name="ShellRoleOperator" xml:space="preserve"><value>Operator</value></data>
 </root>

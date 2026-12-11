@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using WinUI.DFUI.Controls;
+using WinUI.DFUI.Demo.Localization;
 using WinUI.DFUI.Demo.Pages;
 using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Security;
@@ -40,6 +41,7 @@ public sealed partial class MainWindow : Window
         _logger = logger;
         _runtimeTasks = runtimeTasks;
         InitializeComponent();
+        ApplyLocalizedShellText();
 #if DFUI_DEMO_COMMUNICATION
         InitializeCommunicationNavigation();
 #endif
@@ -52,7 +54,7 @@ public sealed partial class MainWindow : Window
         SetTitleBar(WorkbenchTitleBar);
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
 
-        LoginGate.DemoVerificationCodeHint = "演示动态验证码：202688";
+        LoginGate.DemoVerificationCodeHint = DemoText.Get("ShellVerificationHint");
         LoginGate.DemoScanRequest = new(DfuiLoginKind.QrScan, "SCAN-TERMINAL", "OK");
         LoginGate.BindAuthService(_authService);
         LoginGate.HeroImageSource = new Uri("ms-appx:///Assets/login-hero.png");
@@ -115,10 +117,10 @@ public sealed partial class MainWindow : Window
         try
         {
             Workspace.IsEnabled = ReplayButton.IsEnabled = RailReplayButton.IsEnabled = false;
-            Startup.Begin("正在启动");
+            Startup.Begin(DemoText.Get("ShellStarting"));
             await _startupRunner.RunAsync(Startup.Report, token);
             if (!await _navigation.NavigateAsync(WorkbenchRoutes.Overview, options: WorkbenchRoutes.TopLevel))
-                throw new InvalidOperationException("无法打开生产总览。");
+                throw new InvalidOperationException(DemoText.Get("ShellOverviewUnavailable"));
             if (!_authService.IsAuthenticated || _authService.IsLocked)
             {
                 LoginGate.PrepareForSignIn();
@@ -141,7 +143,7 @@ public sealed partial class MainWindow : Window
         catch (Exception error)
         {
             _logger.LogError(error, "Unable to initialize the workbench catalog");
-            Startup.ShowError("工作区数据未能加载。请重试。");
+            Startup.ShowError(DemoText.Get("ShellWorkspaceLoadFailed"));
         }
         finally
         {
@@ -149,7 +151,7 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    public void ReportHostFailure() => Startup.ShowError("应用初始化失败。关闭窗口后重新启动。", retryable: false);
+    public void ReportHostFailure() => Startup.ShowError(DemoText.Get("ShellHostFailed"), retryable: false);
 
     private void OnQuickFillAccount(object sender, RoutedEventArgs args)
     {
@@ -179,8 +181,9 @@ public sealed partial class MainWindow : Window
     private void ShowLockedWorkspace()
     {
         string notice = _authService.CurrentSession is { } s
-            ? $"工作台已锁定（原登录：{s.DisplayName} · {DemoAuthenticator.RoleLabel(s.Role)}）· 请重新验证身份"
-            : "工作台已锁定 · 请重新登录";
+            ? string.Format(System.Globalization.CultureInfo.CurrentCulture, DemoText.Get("ShellLockedAccount"),
+                s.DisplayName, DemoAuthenticator.RoleLabel(s.Role))
+            : DemoText.Get("ShellLocked");
         Workspace.IsEnabled = ReplayButton.IsEnabled = RailReplayButton.IsEnabled = false;
         LoginGate.PrepareForSignIn(notice);
         LoginGate.Visibility = Visibility.Visible;
@@ -313,7 +316,7 @@ public sealed partial class MainWindow : Window
 
     private void OnRootSizeChanged(object sender, SizeChangedEventArgs args)
     {
-        WorkbenchTitleBar.Subtitle = args.NewSize.Width < 500 ? "" : "装配线 A";
+        WorkbenchTitleBar.Subtitle = args.NewSize.Width < 500 ? "" : DemoText.Get("ShellLine");
     }
 
     private void OnWorkspaceSizeChanged(object sender, SizeChangedEventArgs args)

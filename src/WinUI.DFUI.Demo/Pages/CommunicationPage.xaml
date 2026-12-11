@@ -9,7 +9,7 @@
                 <ColumnDefinition Width="*" MaxWidth="1260" />
             </Grid.ColumnDefinitions>
             <StackPanel Spacing="16">
-                <controls:IndustrialSectionHeader
+                <controls:IndustrialSectionHeader x:Name="CommunicationHeader"
                     Eyebrow="// OPTIONAL COMMUNICATION · EXPLICIT ADMISSION"
                     Code="CONNECT"
                     Title="可选设备接入"
@@ -25,8 +25,8 @@
                         <controls:IndustrialStatusBadge x:Name="ConnectionBadge" Label="未连接" Status="Neutral"
                                                         AutomationProperties.AutomationId="DemoCommunicationConnectionStatus" />
                         <StackPanel Grid.Column="1" Spacing="4">
-                            <TextBlock Text="受管内存演示配置" Style="{StaticResource DfSectionText}" />
-                            <TextBlock Text="该配置不含现场端点、厂商 SDK、凭据或硬件参数；通讯确认不代表设备应用、授权兼容、再分发或现场验收。"
+                            <TextBlock x:Name="ProfileLabel" Text="受管内存演示配置" Style="{StaticResource DfSectionText}" />
+                            <TextBlock x:Name="BoundaryNotice" Text="该配置不含现场端点、厂商 SDK、凭据或硬件参数；通讯确认不代表设备应用、授权兼容、再分发或现场验收。"
                                        Style="{StaticResource DfSecondaryText}" TextWrapping="Wrap"
                                        AutomationProperties.AutomationId="DemoCommunicationBoundaryNotice" />
                         </StackPanel>
@@ -73,7 +73,7 @@
                     </Grid>
                 </Border>
 
-                <TextBlock Text="切换到其他页面不会停止已明确启动的后台采集；本页卸载时只释放界面刷新计时器。断开或应用退出会停止并释放独立 Host。"
+                <TextBlock x:Name="LifetimeNotice" Text="切换到其他页面不会停止已明确启动的后台采集；本页卸载时只释放界面刷新计时器。断开或应用退出会停止并释放独立 Host。"
                            Style="{StaticResource DfSecondaryText}" TextWrapping="Wrap"
                            AutomationProperties.AutomationId="DemoCommunicationPageLifetimeNotice" />
             </StackPanel>

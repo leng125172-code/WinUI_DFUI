@@ -66,4 +66,59 @@
   <data name="AlarmBannerSilenced" xml:space="preserve">
     <value>上次操作：已消音 {0}（{1}）的模拟输出；设备状态和未确认数量保持原值。</value>
   </data>
+  <data name="CommunicationNav" xml:space="preserve"><value>设备接入</value></data>
+  <data name="CommunicationTitle" xml:space="preserve"><value>可选设备接入</value></data>
+  <data name="CommunicationSubtitle" xml:space="preserve"><value>只有操作员明确点击后才创建独立 Generic Host 通讯会话；默认不连接、不轮询、不写入。</value></data>
+  <data name="CommunicationProfile" xml:space="preserve"><value>受管内存演示配置</value></data>
+  <data name="CommunicationBoundary" xml:space="preserve"><value>该配置不含现场端点、厂商 SDK、凭据或硬件参数；通讯确认不代表设备应用、授权兼容、再分发或现场验收。</value></data>
+  <data name="CommunicationConnect" xml:space="preserve"><value>连接</value></data>
+  <data name="CommunicationDisconnect" xml:space="preserve"><value>断开</value></data>
+  <data name="CommunicationReconnect" xml:space="preserve"><value>重新连接</value></data>
+  <data name="CommunicationTemperature" xml:space="preserve"><value>模拟温度</value></data>
+  <data name="CommunicationCycle" xml:space="preserve"><value>模拟周期</value></data>
+  <data name="CommunicationSamples" xml:space="preserve"><value>桥接样本</value></data>
+  <data name="CommunicationLifetime" xml:space="preserve"><value>切换到其他页面不会停止已明确启动的后台采集；本页卸载时只释放界面刷新计时器。断开或应用退出会停止并释放独立 Host。</value></data>
+  <data name="CommunicationAuditUnavailable" xml:space="preserve"><value>审计队列不可用，连接操作未获准执行。</value></data>
+  <data name="CommunicationTimedOut" xml:space="preserve"><value>操作未在限定时间内完成；状态保持保守，未执行写入。</value></data>
+  <data name="CommunicationFailed" xml:space="preserve"><value>操作失败；未创建现场端点，也未执行写入。</value></data>
+  <data name="CommunicationProcessing" xml:space="preserve"><value>处理中</value></data>
+  <data name="CommunicationConnected" xml:space="preserve"><value>已连接（模拟）</value></data>
+  <data name="CommunicationDisconnected" xml:space="preserve"><value>未连接</value></data>
+  <data name="CommunicationObservability" xml:space="preserve"><value>趋势点 {0} · 活动告警 {1} · 样本 {2}</value></data>
+  <data name="ShellWindowTitle" xml:space="preserve"><value>工序台 · DFUI</value></data>
+  <data name="ShellTitle" xml:space="preserve"><value>工序台</value></data>
+  <data name="ShellLine" xml:space="preserve"><value>装配线 A</value></data>
+  <data name="ShellSignedOut" xml:space="preserve"><value>未登录</value></data>
+  <data name="ShellSimulatedData" xml:space="preserve"><value>模拟数据</value></data>
+  <data name="ShellNotifications" xml:space="preserve"><value>通知</value></data>
+  <data name="ShellNotificationCenter" xml:space="preserve"><value>通知中心</value></data>
+  <data name="ShellStartExport" xml:space="preserve"><value>启动模拟导出</value></data>
+  <data name="ShellReplay" xml:space="preserve"><value>重新播放启动</value></data>
+  <data name="ShellSelected" xml:space="preserve"><value>已选中</value></data>
+  <data name="ShellOverview" xml:space="preserve"><value>生产总览</value></data>
+  <data name="ShellStations" xml:space="preserve"><value>设备状态</value></data>
+  <data name="ShellNotices" xml:space="preserve"><value>公告归档</value></data>
+  <data name="ShellTasks" xml:space="preserve"><value>任务中心</value></data>
+  <data name="ShellSettings" xml:space="preserve"><value>应用设置</value></data>
+  <data name="ShellLockShort" xml:space="preserve"><value>锁屏 / 切换账号</value></data>
+  <data name="ShellLock" xml:space="preserve"><value>锁屏与切换账号</value></data>
+  <data name="ShellMonitorCompact" xml:space="preserve"><value>设备&#10;监控</value></data>
+  <data name="ShellMonitor" xml:space="preserve"><value>进入设备监控</value></data>
+  <data name="ShellPassport" xml:space="preserve"><value>工序台通行证</value></data>
+  <data name="ShellAgreement" xml:space="preserve"><value>我同意《工业终端操作规程》《设备安全联锁协议》和《操作审计记录规范》</value></data>
+  <data name="ShellAgreementRequired" xml:space="preserve"><value>请先勾选同意工业终端操作规程与设备安全联锁协议。</value></data>
+  <data name="ShellQuickFill" xml:space="preserve"><value>演示快捷工号（密码 123456）</value></data>
+  <data name="ShellQuickOperator" xml:space="preserve"><value>操作员 OP-01</value></data>
+  <data name="ShellQuickEngineer" xml:space="preserve"><value>工程师 ENG-02</value></data>
+  <data name="ShellQuickAdmin" xml:space="preserve"><value>管理员 ADM-01</value></data>
+  <data name="ShellVerificationHint" xml:space="preserve"><value>演示动态验证码：202688</value></data>
+  <data name="ShellStarting" xml:space="preserve"><value>正在启动</value></data>
+  <data name="ShellOverviewUnavailable" xml:space="preserve"><value>无法打开生产总览。</value></data>
+  <data name="ShellWorkspaceLoadFailed" xml:space="preserve"><value>工作区数据未能加载。请重试。</value></data>
+  <data name="ShellHostFailed" xml:space="preserve"><value>应用初始化失败。关闭窗口后重新启动。</value></data>
+  <data name="ShellLockedAccount" xml:space="preserve"><value>工作台已锁定（原登录：{0} · {1}）· 请重新验证身份</value></data>
+  <data name="ShellLocked" xml:space="preserve"><value>工作台已锁定 · 请重新登录</value></data>
+  <data name="ShellRoleAdmin" xml:space="preserve"><value>管理员</value></data>
+  <data name="ShellRoleEngineer" xml:space="preserve"><value>工程师</value></data>
+  <data name="ShellRoleOperator" xml:space="preserve"><value>操作员</value></data>
 </root>

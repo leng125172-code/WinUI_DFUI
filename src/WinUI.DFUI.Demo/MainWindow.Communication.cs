@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Media;
 using Windows.Foundation;
 using WinUI.DFUI.Controls;
+using WinUI.DFUI.Demo.Localization;
 using WinUI.DFUI.Demo.Pages;
 
 namespace WinUI.DFUI.Demo;
@@ -14,13 +15,13 @@ public sealed partial class MainWindow
         var item = new IndustrialNavigationRailItem
         {
             RouteKey = WorkbenchRoutes.Communication,
-            Content = "设备接入",
+            Content = DemoText.Get("CommunicationNav"),
             LabelAutomationId = "CommunicationNavLabel",
             IconData = CreateCommunicationIcon()
         };
         if (Root.Resources["WorkbenchRailItem"] is Style style)
             item.Style = style;
-        AutomationProperties.SetName(item, "设备接入");
+        AutomationProperties.SetName(item, DemoText.Get("CommunicationNav"));
         AutomationProperties.SetAutomationId(item, "CommunicationNav");
         NavRail.MenuItems.Insert(2, item);
     }

@@ -1,4 +1,5 @@
 using WinUI.DFUI.Hosting;
+using WinUI.DFUI.Demo.Localization;
 using WinUI.DFUI.Security;
 
 namespace WinUI.DFUI.Demo;
@@ -51,9 +52,9 @@ public sealed class DemoAuthenticator : IDfuiAuthenticator
 
     public static string RoleLabel(DfuiRole role) => role switch
     {
-        DfuiRole.Administrator => "管理员",
-        DfuiRole.Engineer => "工程师",
-        DfuiRole.Operator => "操作员",
-        _ => "未登录"
+        DfuiRole.Administrator => DemoText.Get("ShellRoleAdmin"),
+        DfuiRole.Engineer => DemoText.Get("ShellRoleEngineer"),
+        DfuiRole.Operator => DemoText.Get("ShellRoleOperator"),
+        _ => DemoText.Get("ShellSignedOut")
     };
 }
