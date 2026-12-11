@@ -275,7 +275,7 @@ public sealed class CommunicationHostPollingTests
     public async Task PageSubscriptionDisposalLeavesHostAcquisitionRunningWithoutReplay()
     {
         await using var h = new Harness([new()]); await h.Start(); var sub = h.Subscribe(); await sub.DisposeAsync(); h.Drivers[0].ReadGate.Release();
-        await h.Clock.WaitForTimerScheduledAsync(Interval).WaitAsync(Deadline);
+        await Until(() => h.Hub.GetSnapshot().UnobservedSamples == 1);
         Assert.AreEqual(1L, h.Hub.GetSnapshot().UnobservedSamples); Assert.AreEqual(0, h.Hub.GetSnapshot().Subscriptions);
         var next = h.Subscribe(); var pending = next.ReadAsync(); Assert.IsFalse(pending.IsCompleted); h.Clock.Advance(Interval);
         Assert.AreEqual(1L, (await pending.WaitAsync(Deadline)).Samples.Single().Sequence); Assert.IsFalse(h.Runtime.Completion.IsCompleted);
@@ -290,6 +290,8 @@ public sealed class CommunicationHostPollingTests
         Assert.AreEqual(1, h.Drivers[0].Reads);
         h.Clock.Advance(TimeSpan.FromMilliseconds(40));
         h.Drivers[0].ReadGate.Release();
+        await Until(() => h.Drivers[0].ActiveReads == 0 &&
+            h.Runtime.GetSnapshot().Devices[0].Polling?.PublishedBatches == 1);
         await h.Clock.WaitForTimerScheduledAsync(TimeSpan.FromMilliseconds(60)).WaitAsync(Deadline);
         Assert.AreEqual(1, h.Drivers[0].Reads);
         Assert.AreEqual(0, h.Drivers[0].ActiveReads);

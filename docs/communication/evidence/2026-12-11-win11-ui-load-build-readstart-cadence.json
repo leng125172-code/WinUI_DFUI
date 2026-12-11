@@ -1,0 +1,33 @@
+{
+  "result": "PASS",
+  "source": "C:\\Users\\user\\Documents\\DFUI-Acceptance-dfaacc8\\demo-localized",
+  "packageVersion": "0.0.0-sdkpreview.g0cf46462a464.n31ca2695",
+  "files": [
+    {
+      "path": "src\\WinUI.DFUI.Demo\\WorkbenchModule.cs",
+      "sha256": "817c10255228d82a34b9e63d031785b6463fc0749bb67cd3472aa738b1ab2f8d"
+    },
+    {
+      "path": "src\\WinUI.DFUI.Demo\\Pages\\CommunicationPage.xaml.cs",
+      "sha256": "898fa00fc7ad30c89c2b6bee1d798962bcb7f6f8db13d2a0d939e1e193275699"
+    },
+    {
+      "path": "src\\WinUI.DFUI.Demo\\WinUI.DFUI.Demo.csproj",
+      "sha256": "5f54970d45187f1447815b5e7057cd36451872691c9e604c0c51d9972f66984b"
+    },
+    {
+      "path": "tests\\WinUI.DFUI.DemoAcceptance\\CachedThemeObserver.cs",
+      "sha256": "07936a36674d27626b97f13acf6e0a625198538586a147929da2289b60bda701"
+    },
+    {
+      "path": "tests\\WinUI.DFUI.DemoAcceptance\\CommunicationPageLifetimeObserver.cs",
+      "sha256": "f5e6f0627ee5004854d68fee11eaebe5ccd16d5155aa70da9c83b7f2cc33671c"
+    },
+    {
+      "path": "tests\\WinUI.DFUI.DemoAcceptance\\CommunicationUiLoadObserver.cs",
+      "sha256": "f85c9363b9a7a72dab9a128680f263038946791b03522d29ff0d3fbcd0599d99"
+    }
+  ],
+  "exeSha256": "c6c72a29bdce6295fb9d5aac919b12bf5f64f49c9085976612241b16d87fabd4",
+  "dllSha256": "73f3675f76502e090084126820ef333aaf7ae37d5d4754930d6f51a594393226"
+}

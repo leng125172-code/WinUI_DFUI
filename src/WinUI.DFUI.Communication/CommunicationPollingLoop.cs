@@ -53,14 +53,14 @@ internal sealed class CommunicationPollingLoop
     {
         try
         {
+            using var timer = new PeriodicTimer(_execution.Options.Interval, _clock);
             while (!Stopping)
             {
-                var started = _clock.GetTimestamp();
                 await ReadOnceAsync().ConfigureAwait(false);
                 if (Stopping) continue;
-                var remaining = _execution.Options.Interval - _clock.GetElapsedTime(started);
-                if (remaining > TimeSpan.Zero)
-                    await Task.Delay(remaining, _clock, _waiting.Token).ConfigureAwait(false);
+                // The timer keeps one cadence across reads and coalesces ticks that
+                // arrived during a slow read or write. There is still one read worker.
+                if (!await timer.WaitForNextTickAsync(_waiting.Token).ConfigureAwait(false)) break;
             }
         }
         catch (OperationCanceledException error) when (Stopping && _waiting.IsCancellationRequested && error.CancellationToken == _waiting.Token) { }

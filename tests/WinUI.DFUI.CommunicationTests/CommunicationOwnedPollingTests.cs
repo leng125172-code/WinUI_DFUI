@@ -266,7 +266,7 @@ public sealed class CommunicationOwnedPollingTests
     public async Task UnsubscribingDoesNotStopAcquisitionAndNoSubscribersDoNotCreateReplay()
     {
         await using var h = new Harness(); await h.Start(); var sub = h.Subscribe(); await sub.DisposeAsync();
-        h.Driver.ReadGate.Release(); await h.Clock.WaitForTimerScheduledAsync(Interval).WaitAsync(Deadline);
+        h.Driver.ReadGate.Release(); await WaitUntil(() => h.Hub.GetSnapshot().UnobservedSamples == 1);
         Assert.AreEqual(1L, h.Hub.GetSnapshot().UnobservedSamples); Assert.IsFalse(h.Owner.Completion.IsCompleted);
         var next = h.Subscribe(); var pending = next.ReadAsync(); Assert.IsFalse(pending.IsCompleted);
         h.Clock.Advance(Interval); Assert.AreEqual(1, (await pending.WaitAsync(Deadline)).Samples.Count);
@@ -310,7 +310,7 @@ public sealed class CommunicationOwnedPollingTests
         await using var h = new Harness(); await h.Start(); var sub = h.Owner.TrySubscribe(new(1, 64)).Subscription!;
         h.Driver.ReadGate.Release(); await h.Clock.WaitForTimerScheduledAsync(Interval).WaitAsync(Deadline);
         h.Clock.Advance(Interval); await h.Driver.SecondRead.Task.WaitAsync(Deadline);
-        await h.Clock.WaitForTimerScheduledAsync(Interval).WaitAsync(Deadline);
+        await WaitUntil(() => h.Owner.GetPollingSnapshot()?.PublishedBatches == 2);
         var result = await sub.ReadAsync().WaitAsync(Deadline);
         Assert.AreEqual(1L, result.Samples.Single().Sequence); Assert.AreEqual(1L, result.Statistics.Coalesced);
         Assert.AreEqual(2L, h.Owner.GetPollingSnapshot()!.PublishedBatches); Assert.IsFalse(h.Owner.Completion.IsCompleted);
