@@ -38,6 +38,15 @@ DF 意为“东风”，取自辛弃疾《青玉案·元夕》：“东风夜放
 | [![双模板参数与生成命令](docs/images/readme/gallery-templates.png)](docs/images/readme/gallery-templates.png) | [![深色设置页的主题、强调色、侧栏与权限状态](docs/images/readme/demo-settings.png)](docs/images/readme/demo-settings.png) |
 | 选择轻量应用或完整工作台，按选项生成 `dotnet new` 命令。 | 在真实设置页切换主题和强调色，查看侧栏与当前权限状态。 |
 
+### 更多控件画面：2.2.0 源码候选
+
+以下画面来自 Win11 x64 上的 **2.2.0 本地候选包** Gallery 基础桌面检查，展示实际窗口中的控件预览和属性面板。它们不是正式发布或通讯集成验收；图片来源、摘要和检查边界见[图片清单](docs/images/readme/README.md)。点击图片可查看原尺寸。
+
+| 标签导航 | 反馈与进度 | 角色与权限 |
+| --- | --- | --- |
+| [![浅色 Gallery 的原生标签导航与示例代码入口](docs/images/readme/gallery-tabs-candidate.png)](docs/images/readme/gallery-tabs-candidate.png) | [![深色 Gallery 的进度条、信息栏和实时属性](docs/images/readme/gallery-feedback-candidate.png)](docs/images/readme/gallery-feedback-candidate.png) | [![深色 Gallery 的角色权限示例和受保护按钮](docs/images/readme/gallery-access-candidate.png)](docs/images/readme/gallery-access-candidate.png) |
+| 试文档标签与键盘导航；下方可切换 XAML / C# 示例。 | 在属性面板调整严重级别、进度和信息栏。 | 切换演示角色与所需权限，观察操作可用状态。 |
+
 ### 从哪里开始试
 
 1. **想先看控件：** 运行免登录 Gallery，在搜索框输入 `IndustrialRadialGauge` 或 `IndustrialDataTable`。详情页有可操作预览、实时属性和代码复制。
