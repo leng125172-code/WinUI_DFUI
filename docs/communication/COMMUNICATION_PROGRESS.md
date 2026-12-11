@@ -825,3 +825,11 @@ Win11 x64隔离副本使用固定.NET 10.0.402及预构建通讯引用完成Demo
 当前`7a4f60f7a6c273ef637ae03591c7e4895e7c7df1`的[Windows push 48702417286](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48702417286)与[P1闭集48702417298](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48702417298)均success；P1在Windows x64/原生ARM64各408/408、0失败/跳过。push运行的模板artifact中，x64及ARM64目标各10个独立生成项目`PASS`，各含2个显式通讯变体，fresh包缓存与本地映射feed均通过。随后同一提交的[手动Windows运行48704127699](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48704127699)两作业均success：x64前置构建/模板通过；原生ARM64上四个真实SDK预览通讯包、桥接包的独立消费者实际运行，进程报告`Arm64`，408/408合同、5秒20设备×100点软件模拟和20轮双Host循环报告通过，800会话创建/800销毁、830项命令接受（820 ACK、10不确定），受控资源账目归零。原生ARM64桥接消费者记录2样本、2趋势点（其中1 gap）及1质量告警；Gallery和显式Demo从真实包完成`win-arm64`发布，均无ProjectReference，Demo仍不自动连接、不启用写入。ARM64原框架Hosting 556项通过。
 
 以上只关闭自主通讯预览包、桥接包及模板的本批CI消费缺口；10个模板的ARM64目标发布不能代替桌面交互，Gallery/Demo的包发布也不能代替实际UI运行。通讯API仍Unshipped、预览包并非正式版本；未完成30分钟UI心跳、当前全代码8小时/合法授权26小时长稳、真实设备/现场写入、物理串口、全部协议与SDK/原生RID支持。购买邮件明确禁止厂商软件再分发，派生二进制分发和内部生产部署范围尚无厂商书面闭环；P0、P2～P5及八条最终停止条件仍开放，两仓均不得据此合入main。
+
+## 2026-12-11 P5 WinUI 心跳测量入口准备
+
+公开代码提交`6f9a58155e8deb09fd7f090866b7f2177dc58ffe`将只在显式验收与通讯双开关下编译的50ms Dispatcher心跳探针接入真实包Demo消费构建。它从实际窗口向UI Dispatcher定时投递，保存请求/实际时长、投递/执行数、漏拍、队列延迟p99与最大值、主题/XAML缩放、语言、进程架构和单设备模拟通讯样本增长；不足30分钟只可返回`DIAGNOSTIC`，不能写成达标。Demo仍需操作员在界面明确连接，默认构建不启用探针。该入口只覆盖单设备受管内存演示；20设备×100点、10Hz完整基准及UI刷新须另取证。
+
+同源[Windows push 48709437453](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48709437453)的x64作业success，验收Demo编译、桥接真实包消费、模板等步骤均成功；push中的原生ARM64作业按配置skipped，不计通过。独立[派发运行48710284382](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48710284382)的x64前置和原生ARM64作业均success。下载的两份桥接包报告均为`PASS`并绑定同一源码提交，消费者进程分别报告`X64`/`Arm64`，各得2样本、2趋势点（其中1 gap）及1告警，Gallery/Demo两架构包发布均无ProjectReference；原生ARM64 Hosting报告556项通过。同源[P1基线48709437487](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48709437487)双架构作业也成功。本地19项桥接包验证器回归通过，`git diff --check`通过。以上确认入口**可编译并进入真实包发布产物**，不是Win11实际执行或30分钟心跳通过。
+
+本机已定位现有Win11虚拟机盘与配置，VMware清单指向该VM，当前未运行。`vmrun start`因加密虚拟机要求密码而退出255；已在本机打开VMware界面，等待用户直接在界面解锁及启用桌面控制授权。没有尝试读取、绕过或记录密码，也未执行新的Win11交互。完整主题/高对比度/实际DPI/中英/页面释放、指定30分钟心跳和全部八条停止条件仍开放；分发与内部部署书面依据仍缺，不合入main。
