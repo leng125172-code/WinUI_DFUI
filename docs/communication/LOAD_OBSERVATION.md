@@ -37,6 +37,8 @@ dotnet artifacts/communication-load-example/publish/CommunicationPackageConsumer
 
 持续增长另用半小时中位数序列检查：出现连续 6 档严格递增（约 3 小时）即不自动通过；采样最大间隔 >61 秒也不自动通过。此为可复核的自动初筛，需结合原始趋势复核，不以均值掩盖增长。`Result=PASS` 仅表明负载完整运行和真实收尾；长稳必须另看 `EightHourResourceQualification`，失败项保留 `FAIL_OR_REQUIRES_REVIEW`。
 
+完整运行自行结束后，使用 `tools/Verify-CommunicationLongLoad.py` 对启动收据、真实包报告及发布 DLL 摘要、终态、逐条 ACK、资源原始行和稳定窗口重新计算。传入本轮 `--output`、`--package-report`、`--consumer-dll`、40 位 `--source-commit` 和 `--architecture x64`；可指定新的 `--evidence` 路径保存核验结果。核验器拒绝时保留原始报告和失败原因，不修改采样窗口或判据。它已在历史 `86b63f0` 合格原始数据上接受，并在历史资源不合格数据被改写成 `PASS` 的负例中拒绝；当前两轮运行仍须等待各自终态后单独核验。此工具只接受自主软件模拟的八小时资源门，不能签发 HSL、现场、Win11 或 26 小时授权长稳验收。
+
 [双Host重复创建/销毁](LIFECYCLE_CYCLES.md)已有独立真实包入口，包含UntilAbort软件故障和逐轮释放。它与Win11 30分钟UI心跳、协议/现场不响应设备及厂商 ≥26小时合法授权长稳均单列，不能用这个纯内存八小时过程替代。
 
 ## 本批实际验证
