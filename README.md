@@ -25,7 +25,7 @@ DF 意为“东风”，取自辛弃疾《青玉案·元夕》：“东风夜放
 
 ## 界面预览
 
-点击图片可以查看原图。下面两张画面来自 **2.1.0 阶段的 Win11 x64 实窗验收**，不是设计稿；设备、工位与指标为演示数据。其余控件截图按类别放在下方[控件图鉴](#控件图鉴)。全部图片的来源和验收范围见[最终验收记录](docs/GALLERY_STAGE4_ACCEPTANCE.md)与[图片清单](docs/images/readme/README.md)。
+点击图片可以查看原图。下面两张画面来自 **2.1.0 阶段的 Win11 x64 实窗验收**，不是设计稿；设备、工位与指标为演示数据。下方[控件图鉴](#控件图鉴)继续展示触屏输入、表格、仪表、反馈、权限和模板等实际画面。全部图片的来源和验收范围见[最终验收记录](docs/GALLERY_STAGE4_ACCEPTANCE.md)与[图片清单](docs/images/readme/README.md)。
 
 | 工业 Demo · 深色工作台 | Gallery · 八类控件入口 |
 | --- | --- |
@@ -47,6 +47,10 @@ Gallery 将**控件、服务演示和项目模板**放在同一个可搜索目�
 [输入与表单](#输入与表单) · [导航与布局](#导航与布局) · [集合与内容](#集合与内容) · [HMI 与监控](#hmi-与监控) · [反馈与任务](#反馈与任务) · [安全操作](#安全操作) · [诊断与存储](#诊断与存储) · [生成项目](#生成项目)
 
 ### 输入与表单
+
+[![Gallery 触屏小键盘：确认 42.5 后的数值与实时属性](docs/images/readme/gallery-numpad.png)](docs/images/readme/gallery-numpad.png)
+
+这是 **2.1.0 阶段 Win11 x64 实窗验收**的 `IndustrialNumPad`：小数输入已确认，右侧仍可切换预览状态。可在 Gallery 里继续试取消、越界阻断与草稿恢复；图中数值是演示输入。
 
 | 搜索名称 | 在 Gallery 里试什么 |
 | --- | --- |
@@ -84,7 +88,13 @@ Gallery 将**控件、服务演示和项目模板**放在同一个可搜索目�
 
 ### HMI 与监控
 
-[![Gallery 环形仪表：预警、故障区间与代码](docs/images/readme/gallery-gauge.png)](docs/images/readme/gallery-gauge.png)
+`IndustrialRadialGauge` 可以切换环形 / 液位模式。下面三张 **2.1.0 阶段 Win11 x64 实窗图**展示环形预警、液位预警和 Windows 夜空高对比度外观：
+
+| 环形 · 预警 | 液位 · 预警 | 环形 · 夜空高对比度 |
+| --- | --- | --- |
+| [![Gallery 环形仪表预警状态：78 MPa、阈值与示例代码](docs/images/readme/gallery-gauge.png)](docs/images/readme/gallery-gauge.png) | [![Gallery 液位仪表预警状态：65 MPa 超过预警阈值](docs/images/readme/gallery-gauge-level-warning.png)](docs/images/readme/gallery-gauge-level-warning.png) | [![Gallery 夜空高对比度模式下的环形仪表](docs/images/readme/gallery-gauge-high-contrast.png)](docs/images/readme/gallery-gauge-high-contrast.png) |
+
+在 Gallery 拖动数值、切换仪表模式并调整阈值，可观察正常、预警、故障和越界状态。高对比度图来自阶段 1 系统矩阵；这些历史画面不表示当前 2.2.0 候选包已完成新的系统矩阵。
 
 | 搜索名称 | 在 Gallery 里试什么 |
 | --- | --- |
@@ -102,6 +112,13 @@ Gallery 将**控件、服务演示和项目模板**放在同一个可搜索目�
 [![Gallery 深色反馈页：进度、信息栏与实时属性](docs/images/readme/gallery-feedback-candidate.png)](docs/images/readme/gallery-feedback-candidate.png)
 
 上图同样来自 **2.2.0 本地候选包**的基础桌面观察，尚非正式发布验收。
+
+下面是 **2.1.0 阶段 Win11 x64 实窗验收**中的反馈与任务示例：
+
+| 深色反馈与信息栏 | 跨页完成的后台任务 |
+| --- | --- |
+| [![Gallery 深色原生反馈：信息栏、进度和实时属性](docs/images/readme/gallery-feedback-dark.png)](docs/images/readme/gallery-feedback-dark.png) | [![Gallery 任务面板：跨页后完成的任务与进度](docs/images/readme/gallery-task-panel.png)](docs/images/readme/gallery-task-panel.png) |
+| 在 `NativeFeedback` 试进度、信息栏和展示状态。 | 在 `IndustrialTaskPanel` 提交任务、离开页面，再返回查看完成状态；任务是本地演示。 |
 
 | 搜索名称 | 在 Gallery 里试什么 |
 | --- | --- |

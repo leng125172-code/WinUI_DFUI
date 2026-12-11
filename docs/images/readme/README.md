@@ -11,6 +11,18 @@
 | `demo-overview.png` | 阶段 4 Demo 深色总览 |
 | `demo-settings.png` | 阶段 2 Demo 重启后的深色设置页 |
 
+## 2.1.0 Gallery 交互与系统矩阵补充画面
+
+以下五张图片直接复制自阶段 1 已接受的 Win11 x64 原始截图、交互回执或系统矩阵证据包，未重新绘制。阶段 4 验收记录确认相关四库实现相对阶段 1 没有改变。图片展示当时的 Gallery 演示输入、任务和系统主题，不是 2.2.0 正式发布或设备现场的验收。
+
+| 文件 | 实际画面 | 原件 SHA256 | 来源 |
+| --- | --- | --- | --- |
+| `gallery-numpad.png` | `IndustrialNumPad` 确认 42.5 后的触屏输入 | `931ed868a0379bf521fa1b821ff41caee0d1cb9d86bd303e5b4594f221898cb8` | 阶段 1 系统矩阵 `numpad-proof/numpad-confirmed.png` |
+| `gallery-gauge-level-warning.png` | `IndustrialRadialGauge` 液位模式预警 | `b3fe406f383106a429e6f78c571f0812943fd8e6c71578af1992e0d3825621dd` | 阶段 1 交互回执 `live-properties/gauge-warning.png` |
+| `gallery-gauge-high-contrast.png` | 夜空高对比度下的 `IndustrialRadialGauge` | `eede2d72f1920c8c58d9ed03fc6bcbb70abc17c5e0c4dc1ab50e66e284b890ac` | [系统矩阵证据包](../../GALLERY_STAGE1_ACCEPTANCE.md) `hc-gauge.png`；包 SHA256 `6967470d06c805d83d0c51b78269e149bfac0ad036a300885b525cd4c9d597d4` |
+| `gallery-feedback-dark.png` | 深色 `NativeFeedback` 的进度和信息栏 | `436e7c9c428825e734fee710612c6331699dbef7a7f091ce64d76b63f3b03601` | 同一系统矩阵证据包 `dark-feedback.png` |
+| `gallery-task-panel.png` | `IndustrialTaskPanel` 跨页后完成的后台任务 | `d50db716fd9f0f1998f8520c24d4c7d19e5fe46f020fc038e7c26262bff840a4` | 阶段 1 最终回执 `proof/desktop/task-cross-page-completed.png` |
+
 截图只包含公开 UI 和演示数据；没有上传 QA 账号记录、原始验收归档或厂商通讯代码。
 
 ## 2.2.0 本地候选包 Gallery 画面
