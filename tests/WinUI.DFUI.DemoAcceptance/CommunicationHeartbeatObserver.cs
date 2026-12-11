@@ -13,7 +13,8 @@ internal static class CommunicationHeartbeatObserver
     private static readonly TimeSpan Interval = TimeSpan.FromMilliseconds(50);
     private static readonly TimeSpan RequiredDuration = TimeSpan.FromMinutes(30);
 
-    internal static async Task<object> ObserveAsync(string command, MainWindow window, object? current)
+    internal static async Task<object> ObserveAsync(string command, MainWindow window, object? current,
+        string? workload = null)
     {
         const string prefix = "communication-heartbeat-";
         if (!command.StartsWith(prefix, StringComparison.Ordinal) ||
@@ -130,7 +131,7 @@ internal static class CommunicationHeartbeatObserver
             Theme = page.ActualTheme.ToString(),
             XamlRasterizationScale = page.XamlRoot?.RasterizationScale,
             UICulture = CultureInfo.CurrentUICulture.Name,
-            Workload = "Demo optional single-device managed-memory profile; no field device and no 20x100 load"
+            Workload = workload ?? "Demo optional single-device managed-memory profile; no field device and no 20x100 load"
         };
     }
 }

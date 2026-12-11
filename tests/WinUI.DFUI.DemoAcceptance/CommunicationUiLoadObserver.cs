@@ -163,7 +163,8 @@ internal static class CommunicationUiLoadObserver
             workers.Add(PumpCommandsAsync());
             watch.Start();
             timer.Start();
-            heartbeat = await CommunicationHeartbeatObserver.ObserveAsync($"communication-heartbeat-{seconds}", window, page);
+            heartbeat = await CommunicationHeartbeatObserver.ObserveAsync($"communication-heartbeat-{seconds}",
+                window, page, "20 devices x 100 points at 100 ms nominal polling with visible batched UI updates; managed-memory simulation only");
         }
         catch (Exception error) { failure = error.GetType().Name + ": " + error.Message; }
         finally

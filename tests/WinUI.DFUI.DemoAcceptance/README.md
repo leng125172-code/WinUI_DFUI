@@ -58,9 +58,10 @@ command such as `communication-ui-load-15` is diagnostic only; if a metric
 fails, its result is `FAIL` rather than a short-duration pass. This profile is
 software simulation and does not validate hsll or field devices.
 
-This Demo profile has one simulated device. Record the separate 20-device ×
-100-point, 10 Hz workload and UI refresh evidence before accepting the full
-plan 8.3 benchmark. A passing heartbeat JSON alone does not close that gate.
+The normal Demo communication profile has one simulated device. The explicit
+UI load command starts an independent 20-device × 100-point Host and labels its
+nested heartbeat with that combined workload. A passing standalone heartbeat
+JSON alone does not close the plan 8.3 benchmark.
 
 The observer reads the existing MainWindow Frame navigation service. It does not
 navigate, alter themes, rebuild views or apply templates. Unknown commands write
