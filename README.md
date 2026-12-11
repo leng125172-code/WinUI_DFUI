@@ -83,7 +83,8 @@ Demo 展示 `IndustrialNavigationRail`、`IndustrialMetricCard`、`IndustrialSta
 在已初始化 DFUI 工业主题的 WinUI 页面里声明命名空间，再放入指标卡与状态标签：
 
 ```xaml
-<Page xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+<Page x:Class="MyApp.Pages.OverviewPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:dfui="using:WinUI.DFUI.Controls">
     <StackPanel Spacing="12" Padding="24">
