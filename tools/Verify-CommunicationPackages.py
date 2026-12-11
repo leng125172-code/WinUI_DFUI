@@ -417,8 +417,8 @@ def execute(output: Path, architecture: str, load_seconds: int = 0, sdk_preview:
         test_output = run(["dotnet", str(runners[0]), "--no-ansi", "--progress", "off", "--minimum-expected-tests", "408", "--timeout", "120s"],
                           logs / "sdk-contract-tests.log", env=test_env)
         sdk_contract_tests = parse_test_summary(test_output)
-        require(sdk_contract_tests == {"total": 408, "failed": 0, "succeeded": 408, "skipped": 0},
-                "SDK-preview contract tests must execute all 408 cases with zero failures and zero skips.")
+        require(sdk_contract_tests == {"total": 409, "failed": 0, "succeeded": 409, "skipped": 0},
+                "SDK-preview contract tests must execute all 409 cases with zero failures and zero skips.")
 
     config = ET.Element("configuration"); sources = ET.SubElement(config, "packageSources"); ET.SubElement(sources, "clear")
     ET.SubElement(sources, "add", key="local", value=str(feed)); ET.SubElement(sources, "add", key="nuget.org", value="https://api.nuget.org/v3/index.json")
