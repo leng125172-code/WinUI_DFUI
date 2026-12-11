@@ -115,9 +115,12 @@ public sealed class CommunicationOwnedPollingTests
         Assert.AreEqual(1, h.Driver.Reads); Assert.AreEqual(0, h.Driver.Writes); Assert.AreEqual(1, h.Budget.GetSnapshot().Active);
         h.Driver.ReadGate.Release(); await h.Driver.WriteGate.Reached.WaitAsync(Deadline);
         Assert.AreEqual(1, h.Driver.MaximumConcurrent); h.Driver.WriteGate.Release();
-        await submission.Ticket.Completion.WaitAsync(Deadline); Assert.AreEqual(1, h.Driver.Reads);
+        await submission.Ticket.Completion.WaitAsync(Deadline);
+        // The first read already exceeded the cadence. Resume with one read after
+        // the queued write, without replaying all ten missed ticks.
+        await h.Driver.SecondRead.Task.WaitAsync(Deadline);
         await h.Clock.WaitForTimerScheduledAsync(Interval).WaitAsync(Deadline);
-        h.Clock.Advance(Interval); await h.Driver.SecondRead.Task.WaitAsync(Deadline);
+        Assert.AreEqual(2, h.Driver.Reads);
         Assert.AreEqual(1, h.Driver.MaximumConcurrent);
     }
 
