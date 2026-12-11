@@ -36,6 +36,7 @@
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/Legacy/Strings/zh-CN/Resources.resw" LogicalName="Dfui.GalleryLegacy.zh-CN.resw" />
     <Compile Include="../../src/WinUI.DFUI.Demo/DemoExportTask.cs" Link="LabFixtures/DemoExportTask.cs" />
     <Compile Include="../../src/WinUI.DFUI.Demo/DemoAuthenticator.cs" Link="LabFixtures/DemoAuthenticator.cs" />
+    <Compile Include="../../src/WinUI.DFUI.Demo/Localization/DemoText.cs" Link="LabFixtures/DemoText.cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/Strings/en-US/Resources.resw" LogicalName="Dfui.Demo.en-US.resw" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/Strings/zh-CN/Resources.resw" LogicalName="Dfui.Demo.zh-CN.resw" />
     <Compile Include="../../src/WinUI.DFUI.Demo/Pages/TaskDetailViewModel.cs" Link="TaskDetailViewModel.cs" />
