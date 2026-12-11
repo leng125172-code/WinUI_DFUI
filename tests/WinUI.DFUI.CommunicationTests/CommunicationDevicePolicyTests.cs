@@ -229,8 +229,11 @@ public sealed class CommunicationDevicePolicyTests
         var optional = new Attempt(holdReadCallback: true); var required = new Attempt(); required.ReadGate.Release();
         await using var h = new Harness([[optional, new()], [required]], polling: true, writes: true, extra: OptionalFirst); await h.Start();
         await optional.ReadGate.Reached.WaitAsync(Deadline); optional.Report(CommunicationFailureKind.TransientTransport);
-        await optional.CallbackGate.Reached.WaitAsync(Deadline); AssertDegraded(h); await AssertHealthyWrite(h);
-        var stopping = h.Host.StopAsync(); await Until(() => required.Lifetime.DisposeCalls == 1);
+        await optional.CallbackGate.Reached.WaitAsync(Deadline);
+        await Until(() => h.Runtime.GetSnapshot().State == CommunicationSupervisorState.Degraded);
+        AssertDegraded(h); await AssertHealthyWrite(h);
+        var stopping = h.Host.StopAsync();
+        await Until(() => required.Lifetime.DisposeCalls == 1 && h.Leases.Count == 1);
         Assert.IsFalse(stopping.IsCompleted); Assert.AreEqual(1, h.Budget.GetSnapshot().Active); Assert.AreEqual(1, h.Leases.Count);
         optional.ReadGate.Release(); await optional.ReadReturned.Task.WaitAsync(Deadline); Assert.IsFalse(stopping.IsCompleted);
         Assert.AreEqual(0, optional.Lifetime.StopCalls); optional.CallbackGate.Release(); await stopping.WaitAsync(Deadline);
