@@ -208,6 +208,11 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
         self.assertIsNotNone(bridge)
         self.assertEqual(bridge.get("Version"), f"[{self.version}]")
 
+    def test_pdb_probe_declares_all_bcl_namespaces_without_implicit_usings(self):
+        for namespace in ("System", "System.Collections.Generic", "System.IO", "System.Linq",
+                          "System.Reflection.Metadata", "System.Text.Json"):
+            self.assertIn("using " + namespace + ";", VERIFIER.PDB_PROBE)
+
     def test_pdb_source_manifest_uses_only_committed_bridge_sources(self):
         commit = subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=VERIFIER.ROOT, text=True, encoding="utf-8").strip()

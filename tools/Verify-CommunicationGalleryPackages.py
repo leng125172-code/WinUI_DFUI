@@ -522,7 +522,11 @@ def create_config(path: Path, bridge_feed: Path, communication_feed: Path, stabl
     write_xml(path, root)
 
 
-PDB_PROBE = r'''using System.Reflection.Metadata;
+PDB_PROBE = r'''using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection.Metadata;
 using System.Text.Json;
 var input = JsonSerializer.Deserialize<Input>(await File.ReadAllTextAsync(args[0]))!;
 using var file = File.OpenRead(input.PdbPath);
