@@ -49,6 +49,14 @@ internal static class CachedThemeObserver
                     throw new InvalidOperationException("Communication acceptance requires DfuiDemoCommunication=true.");
 #endif
                 }
+                else if (command.StartsWith("communication-ui-load-", StringComparison.Ordinal))
+                {
+#if DFUI_DEMO_COMMUNICATION
+                    result = await CommunicationUiLoadObserver.ObserveAsync(command, window, navigation.CurrentView);
+#else
+                    throw new InvalidOperationException("Communication acceptance requires DfuiDemoCommunication=true.");
+#endif
+                }
                 else
                 {
                     var checks = new Dictionary<string, bool>();

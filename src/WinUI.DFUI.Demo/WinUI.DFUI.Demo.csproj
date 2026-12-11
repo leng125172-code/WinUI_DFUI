@@ -16,6 +16,7 @@
     <Compile Include="../../tests/WinUI.DFUI.DemoAcceptance/SettingsRegressionObserver.cs" Link="SettingsRegressionObserver.cs" />
     <Compile Include="../../tests/WinUI.DFUI.DemoAcceptance/CommunicationHeartbeatObserver.cs" Link="CommunicationHeartbeatObserver.cs" Condition="'$(DfuiDemoCommunication)' == 'true'" />
     <Compile Include="../../tests/WinUI.DFUI.DemoAcceptance/CommunicationPageLifetimeObserver.cs" Link="CommunicationPageLifetimeObserver.cs" Condition="'$(DfuiDemoCommunication)' == 'true'" />
+    <Compile Include="../../tests/WinUI.DFUI.DemoAcceptance/CommunicationUiLoadObserver.cs" Link="CommunicationUiLoadObserver.cs" Condition="'$(DfuiDemoCommunication)' == 'true'" />
   </ItemGroup>
   <PropertyGroup Condition="'$(DfuiDemoCommunication)' == 'true'">
     <DefineConstants>$(DefineConstants);DFUI_DEMO_COMMUNICATION</DefineConstants>

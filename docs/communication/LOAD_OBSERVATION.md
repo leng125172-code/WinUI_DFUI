@@ -4,7 +4,7 @@
 
 ## 负载和证据
 
-- 20 个内存设备，各 100 个 Int64 点，Host 固定延迟 100 ms 采集，名义约 20,000 点/秒；报告逐设备实际读取 Hz。固定延迟包含实际调用耗时，不把名义 10 Hz 写成精确实测 10 Hz。
+- 20 个内存设备，各 100 个 Int64 点，Host 以 100 ms 为读开始到下一次读开始的目标周期，名义约 20,000 点/秒；实际调用超出周期时不并发或补发读取。报告逐设备实际读取 Hz，不把名义 10 Hz 写成精确实测 10 Hz。2026-12-11 以前已冻结的运行仍保留当时“读后再等 100 ms”的源码语义，不能被新源码追认。
 - 每设备两个 Latest 订阅：分别每 100 ms / 500 ms 读取；另一个 FIFO 容量 50、故意不读，以验证 DropOldest 溢出。共 60 个订阅，正常停止时尚未读取的数据也计入 Dropped。逐项核对 `Offered = Delivered + Coalesced + Dropped + Buffered`。
 - 全 Host 每秒一条模拟写，轮流选设备；不代表每设备每秒一条。逐条等待 ACK，再顺序刷入 `command-receipts.jsonl`；核对接受/ACK/实际回执条数和唯一 OperationId。不将 ACK 当 Applied，也不把此观测文件冒充 DFUI 审计持久化层的验收。
 - `resources.jsonl` 保存进程 WorkingSet、PrivateBytes、ManagedBytes、线程、Windows 句柄或 Linux FD、订阅/缓存、IO/命令预算和逐设备采集状态；短测每秒，长测每 30 秒采样。`progress.json` 是进度，不是最终通过报告。
@@ -44,3 +44,11 @@ dotnet artifacts/communication-load-example/publish/CommunicationPackageConsumer
 Linux x64 候选 15 秒：408 项合同测试通过，20 设备/2000 点/60 订阅，15 条写入均有 ACK 和实际文件回执；Host Stop 约 17.3 ms，实际资源归零。该轮来自未提交候选，未算八小时通过。之后的最终同提交包复验/远端结果独立记录在执行进度中。
 
 前一提交 `b110a77` 的 CI [48029470490](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48029470490) 因夹具时序断言失败：发生 AbortFailed 时健康 Required 可以合法地先停止并归还租约，旧测试仍期望两个租约。现用 Required 的真实 StopGate 保留该租约，继续验证 Optional 原 Open 返回前不能释放其 scope/lease，之后整个 Host 仍失败并清理。生产语义未修改，原失败日志保留；不把该次尚未执行的包消费或跳过的 ARM64 算通过。
+
+## Win11 前台负载首轮失败与节奏修正候选（2026-12-11）
+
+在 Win11 x64 的真实包 Demo 验收构建中新增可见的 20 设备×100 点、100 ms 名义轮询、最多 10 Hz 批量 UI 读数和同进程 50 ms Dispatcher 心跳入口；仍只用托管内存模拟，不接现场。验收构建从旧通讯预览包消费，[构建记录](evidence/2026-12-11-win11-ui-load-build-before-cadence.json) SHA256 `f5dffefeace08b87f99720caea3ee8db4f8fc91411d4b6ff2a582a35c0fdbc04`。15 秒短测中实际 UI 自动化找到可见的批量读数控件，[控制器收据](evidence/2026-12-11-win11-ui-load-ui-before-cadence.json) SHA256 `c897d38a9e1e995804ac15d4db1ef5551dbf40dc735b57930c0f8885029fbe37`，但读频率不足，明确失败。
+
+[60 秒应用内原始报告](evidence/2026-12-11-win11-ui-load-60-before-cadence.json) SHA256 `c9cf4dc730d528afccd0b2edcb1d66415bc45499d77d0149da1cd5258a6f5fa6` 仍为 `FAIL`：20 台设备各 100 点均实际到达，60 次模拟命令均 ACK，535 次 UI 批量刷新，Host Stop 2.0944 ms 且受管资源归零；最低设备读频率 8.9316 Hz，低于探针 9 Hz 线。检查生产轮询循环发现它在每次读取完成后又等待完整 100 ms；约 11 ms 的调用与发布开销叠加到名义周期。现将剩余等待计算为“100 ms 减本次真实读取及发布耗时”，读超周期时不重叠读；手动时钟合同新增 40 ms 读取后只等 60 ms 的实测用例。本地 409/409 通过，当前源码的新包、Win11 60 秒/30 分钟复验和双架构 CI 仍待完成，旧包失败不得改标通过。
+
+先前自主 8 小时软件模拟仍由冻结的旧源码和旧发布物运行；即使它通过，也不覆盖本次轮询节奏修改后的 8 小时门槛。合法授权下 ≥26 小时厂商长稳及完整 P5 继续单列。

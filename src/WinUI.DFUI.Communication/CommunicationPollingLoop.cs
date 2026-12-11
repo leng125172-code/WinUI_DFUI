@@ -55,8 +55,12 @@ internal sealed class CommunicationPollingLoop
         {
             while (!Stopping)
             {
+                var started = _clock.GetTimestamp();
                 await ReadOnceAsync().ConfigureAwait(false);
-                if (!Stopping) await Task.Delay(_execution.Options.Interval, _clock, _waiting.Token).ConfigureAwait(false);
+                if (Stopping) continue;
+                var remaining = _execution.Options.Interval - _clock.GetElapsedTime(started);
+                if (remaining > TimeSpan.Zero)
+                    await Task.Delay(remaining, _clock, _waiting.Token).ConfigureAwait(false);
             }
         }
         catch (OperationCanceledException error) when (Stopping && _waiting.IsCancellationRequested && error.CancellationToken == _waiting.Token) { }

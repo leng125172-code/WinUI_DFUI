@@ -45,6 +45,19 @@ new samples from the same running connection generation. This acceptance probe
 does not navigate or disconnect the Host itself. It runs a forced GC only after
 the page has been left, outside the 30-minute heartbeat measurement.
 
+`communication-ui-load-1800` runs a separate managed-memory Host in the same
+actual Demo process: 20 devices, 100 points each, 100 ms nominal polling, one
+simulated command per second, and a visible 20-device summary refreshed in
+batches no more than 10 times per second. It runs the 50 ms window Dispatcher
+heartbeat concurrently, then reports every device's observed read rate and
+point coverage, UI update spacing, command ACKs, subscription accounting, and
+actual Host teardown. It qualifies only after 30 minutes with the heartbeat
+limits above, 100 points seen on every device, at least 9 observed reads per
+second per device, balanced samples/commands, and released resources. A shorter
+command such as `communication-ui-load-15` is diagnostic only; if a metric
+fails, its result is `FAIL` rather than a short-duration pass. This profile is
+software simulation and does not validate hsll or field devices.
+
 This Demo profile has one simulated device. Record the separate 20-device ×
 100-point, 10 Hz workload and UI refresh evidence before accepting the full
 plan 8.3 benchmark. A passing heartbeat JSON alone does not close that gate.

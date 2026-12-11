@@ -282,6 +282,24 @@ public sealed class CommunicationHostPollingTests
     }
 
     [TestMethod]
+    public async Task PollingWaitUsesRemainingIntervalAfterRead()
+    {
+        await using var h = new Harness([new()]);
+        await h.Start();
+        await h.Drivers[0].ReadGate.Reached.WaitAsync(Deadline);
+        Assert.AreEqual(1, h.Drivers[0].Reads);
+        h.Clock.Advance(TimeSpan.FromMilliseconds(40));
+        h.Drivers[0].ReadGate.Release();
+        await h.Clock.WaitForTimerScheduledAsync(TimeSpan.FromMilliseconds(60)).WaitAsync(Deadline);
+        Assert.AreEqual(1, h.Drivers[0].Reads);
+        Assert.AreEqual(0, h.Drivers[0].ActiveReads);
+        h.Clock.Advance(TimeSpan.FromMilliseconds(59));
+        Assert.AreEqual(1, h.Drivers[0].Reads);
+        h.Clock.Advance(TimeSpan.FromMilliseconds(1));
+        await Until(() => h.Drivers[0].Reads == 2);
+    }
+
+    [TestMethod]
     public async Task IndependentHostsHaveSeparateHubBudgetsAndExactSessionFences()
     {
         await using var a = new Harness([new()]); await using var b = new Harness([new()]); await a.Start(); await b.Start();

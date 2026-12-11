@@ -20,6 +20,20 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
     private bool _refreshSubscribed;
 
     internal bool RefreshTimerIsRunning => _refresh.IsRunning;
+#if DFUI_DEMO_ACCEPTANCE
+    private TextBlock? _acceptanceLoadSummary;
+
+    internal void ShowAcceptanceLoadSummary(string text)
+    {
+        if (_acceptanceLoadSummary is null)
+        {
+            _acceptanceLoadSummary = new TextBlock { TextWrapping = TextWrapping.Wrap };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_acceptanceLoadSummary, "DemoCommunicationLoadSummary");
+            ((StackPanel)CommunicationWrap.Children[0]).Children.Add(_acceptanceLoadSummary);
+        }
+        _acceptanceLoadSummary.Text = text;
+    }
+#endif
 
     public CommunicationPage(DemoCommunicationConnectionService connection, IDfuiAuditStore audit, IDfuiAuthService auth)
     {
