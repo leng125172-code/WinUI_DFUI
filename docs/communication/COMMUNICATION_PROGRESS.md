@@ -969,3 +969,11 @@ Win11 x64 同一真实包消费工程严格发布 0 警告/错误，已核对五
 私有分支 `b7d414e` 的独立校验将固定 HSL 13.0.4 归档中的五份旧 OPC UA DLL 与公开 `OpcUaHelper` NuGet 1.0.2 包内五份文件逐字节比对，名称、大小及 SHA256 全部一致；包内 nuspec 无许可声明，NuGet.org 仓库签名校验通过，篡改包负控拒绝。作者 2017 年历史 README 对 helper 列出 LGPL-3.0 附加条件，对四份 `Opc.Ua.*` 文件单独注明 OPC Foundation 版权。此处只接受**旧文件来源**，不接受其最终分发权或 net10 无 UI 兼容；P0 `development` 通过而 `distribution`、`release` 继续阻断。原始记录在私有仓库 `inventory/LEGACY_OPC_PACKAGE_PROVENANCE.md`，没有将旧 DLL 或 HSL 归档提交到公开 Git。
 
 公开精确提交 `ee76091` 的 [P1 双架构 CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48841448072)已完成，Windows x64 与原生 ARM64 均 `success`；同提交的[完整 Windows CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48841448226)已完成，x64 `build-test-pack` 为 `success`。完整工作流默认未执行 ARM64 作业，原生架构证据由 P1 工作流单独提供。固定周期源码的 Linux x64 八小时软件模拟原进程仍在运行，Win11 来宾仍未恢复可操作，厂商授权下长稳、全部协议、私有当前源码双架构及八条停止条件均未完成。
+
+## 2026-12-12 公开 README 主线与私有 OPC UA 受控会话候选
+
+公开 README 以[独立 PR #4](https://github.com/leng125172-code/WinUI_DFUI/pull/4)合入 `main` `40d71de`，将六张既有已验收的 2.1.0 Win11 实窗画面整理为可点击图廊，并补 Gallery/Demo/模板路径、控件源码链接与页面组合。没有上传新截取的未核画面、厂商代码或 SDK；MIT 与历史包许可边界不变。该精确主线提交的[完整 Windows CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48859264832)为 `success`，x64 `build-test-pack` 通过，默认原生 ARM64 作业跳过。公开功能分支 `4f53b94` 的[P1 双架构 CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48845299153)两任务均成功，[完整 Windows CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48845299113) x64 成功且 ARM64 默认跳过；这些公开结果不覆盖私有候选或通讯最终验收。
+
+私有 Draft PR #1 的 `4be0c1c` 基于已审的官方 OPC UA 1.5.378.196 依赖图，新增冷构造、显式 Open、单操作容量、Stop 后拒绝接单及在途原调用结束后再 Dispose 的会话候选。既有类型映射 81 项、单节点读写 31 项与新增 41 项会话所有权受控检查均通过；三个锁定严格 Release 构建零警告错误，13 个所选包摘要一致，变造摘要和主动 Pack 均被拒绝。41 项含经 `DispatchProxy` 调用官方 SDK `ISession.CloseAsync`/`Dispose` 接口，但没有打开真实 SDK 会话。真实证书/身份策略、连接与 I/O 排空、Host `CommunicationWriteAttempt` 栅栏、旧插件 88 方法适配、Windows 私有当前源码和合法部署/分发仍待验收；私有原件见 `inventory/OPC_OWNED_SESSION_CANDIDATE.md`。P0 权利与 P3 完整协议状态不变。
+
+固定周期 `bb71ba7` 的独立八小时自主模拟仍由原进程运行，未取得终态报告；这不是 HSL 或现场长稳。Win11 来宾仍返回 `No route to host`，原 30 分钟前台复验的终态未保全，未强制重启或以八个检查点代替完成证据。八条停止条件均继续开放。
