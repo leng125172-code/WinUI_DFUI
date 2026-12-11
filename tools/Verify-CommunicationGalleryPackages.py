@@ -401,8 +401,16 @@ def verify_demo_opt_in_source() -> dict:
     require(loaded is not None and "ConnectAsync" not in loaded.group("body") and
             page.count("_connection.ConnectAsync") == 1,
             "Demo page must not connect during construction or load.")
-    require("if (!RecordAudit(action, detail))" in page and "连接操作未获准执行" in page,
+    audit_rejection = re.search(r"if\s*\(!RecordAudit\(action, detail\)\)\s*\{(?P<body>.*?)\n\s*\}",
+                                page, re.DOTALL)
+    require(audit_rejection is not None and
+            'OperationStatus.Text = DemoText.Get("CommunicationAuditUnavailable")' in audit_rejection.group("body") and
+            "return;" in audit_rejection.group("body"),
             "Demo connection admission must fail closed when mandatory audit is unavailable.")
+    for language, wording in (("zh-CN", "未获准执行"), ("en-US", "not authorized")):
+        catalog = ET.parse(ROOT / "src" / "WinUI.DFUI.Demo" / "Strings" / language / "Resources.resw")
+        message = catalog.findtext(".//data[@name='CommunicationAuditUnavailable']/value") or ""
+        require(wording in message, "Demo audit rejection message is missing for " + language + ".")
     for automation_id in ("DemoCommunicationConnect", "DemoCommunicationDisconnect", "DemoCommunicationReconnect",
                           "DemoCommunicationBoundaryNotice", "DemoCommunicationPageLifetimeNotice"):
         require(automation_id in xaml, "Demo communication page lost an explicit control or boundary notice: " + automation_id)
