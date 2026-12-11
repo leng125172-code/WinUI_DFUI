@@ -1,4 +1,4 @@
-> 本文记录历史 2.0.0/2.1.0 交付；当前开发分支拟从 2.2.0 起改为 MIT，见 [许可沿革](LICENSE_HISTORY.md)。历史包与源码提交保持原 AGPL 标识。
+> 本文记录历史 2.0.0/2.1.0 交付；当前 `main` 自主源码已采用 MIT，拟议的 2.2.0 新包尚未正式发布，见[许可沿革](LICENSE_HISTORY.md)。历史包与源码提交保持原 AGPL 标识。
 
 # 打包与 2.0 升级
 
@@ -39,7 +39,7 @@ dotnet pack src/WinUI.DFUI.Storage.Sqlite/WinUI.DFUI.Storage.Sqlite.csproj -c Re
 
 脚本临时安装带有唯一身份的测试包，验证默认 `LocalFolder` 和显式 `DataDirectory` 两种设置。第二次启动会读取第一次写入的偏好、缓存、审计记录和文件日志。报告写入指定位置后，脚本移除测试包。
 
-代码包使用 portable PDB 和确定性编译。发布构建使用已提交且配置远端的 Git 检出，由 .NET SDK 生成 Source Link 映射，并将仓库信息写入 NuGet 清单。构建环境可使用 `ContinuousIntegrationBuild=true` 启用 CI 路径规范化。代码包的许可证表达式为 `AGPL-3.0-only`。Noto Sans SC 包通过其 NuGet 清单指向包内的 SIL Open Font License 1.1 文件。[框架许可证全文](../LICENSE)
+代码包使用 portable PDB 和确定性编译。发布构建使用已提交且配置远端的 Git 检出，由 .NET SDK 生成 Source Link 映射，并将仓库信息写入 NuGet 清单。构建环境可使用 `ContinuousIntegrationBuild=true` 启用 CI 路径规范化。上述历史 2.0.0/2.1.0 代码包的许可证表达式为 `AGPL-3.0-only`；当前源码的新包候选为 MIT。Noto Sans SC 包通过其 NuGet 清单指向包内的 SIL Open Font License 1.1 文件。[当前框架许可证全文](../LICENSE)
 
 手动正式版门禁同时勾选 `verify_native_arm64` 与 `verify_shipped_api`。常规开发 CI 允许新 API 暂存 Unshipped；仅显式发布门禁要求 Unshipped 为空。
 
