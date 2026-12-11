@@ -1,0 +1,27 @@
+﻿{
+    "result":  "PASS_COMMUNICATION_PATH",
+    "processId":  7576,
+    "loginButton":  "Sign in",
+    "communicationNav":  "Device connection",
+    "communicationTitle":  "Optional device connection",
+    "connectButton":  "Connect",
+    "connectionBadge":  "Connected (simulation)",
+    "visibleChinese":  [
+                           {
+                               "id":  "OperatorBadge",
+                               "name":  "李明 · Operator",
+                               "type":  "ControlType.Text"
+                           },
+                           {
+                               "id":  "StatusText",
+                               "name":  "李明 · Operator",
+                               "type":  "ControlType.Text"
+                           },
+                           {
+                               "id":  "VerticalScrollBar",
+                               "name":  "垂直",
+                               "type":  "ControlType.ScrollBar"
+                           }
+                       ],
+    "observedUtc":  "2026-12-11T11:15:58.2795686+00:00"
+}

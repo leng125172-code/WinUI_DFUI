@@ -29,6 +29,15 @@
 
 英文 Demo 通讯页已在同一 Win11 交互会话用独立验收实例实测，但结果为 **失败**：[原始混合语言收据](evidence/2026-12-11-win11-english-mixed-locale.json) SHA256 `1c509683a3176231e8d1ed89d6327abff904e92ea6238c89491857d4df9f4f70` 记录进程 `12272`，英文登录按钮为 `Sign in`，进入通讯页后的导航、页标题和连接按钮仍分别是中文“设备接入”“可选设备接入”“连接”。这证明控件资源响应了英文语言设置，但 Demo 自有文案尚未完成本地化；不能将英文界面记为通过。验收语言覆盖只在 `DfuiDemoAcceptance=true` 的构建中通过 `DFUI_DEMO_ACCEPTANCE_LANGUAGE=en-US` 启用，普通 Demo 没有该环境变量路径。
 
+## 双语通讯路径修正与复验
+
+公开功能提交 `3a263bb` 将工作台壳和通讯页的自有文案接入 Demo 双语资源；不改变控件库的旧 PublicAPI。Win11 x64 从已核对的包源以 `DfuiFromPackage=true`、`DfuiDemoCommunication=true`、`DfuiDemoAcceptance=true`、`UseAppHost=true` 重新发布。传入来宾的九份修改文件 ZIP SHA256 为 `67a91a2a50b82b4c5c339c68f5aa188d77050276d89fc7ed22672ede7c887fd4`，已逐文件与提交内容复核一致；[构建原始结果](evidence/2026-12-11-win11-localized-demo-build.json) SHA256 `37baba8522ecb71e53f12c26b9f429a7d39d2b30c654984b422a83d41615ae24`。实际还原图的[脱敏摘要](evidence/2026-12-11-win11-localized-demo-assets.json) SHA256 `93c92ef1f29bd27e1b85b9acf5635595a4a428dbf8dc6bc596cbea267488a69f`：九个 DFUI 依赖全为 `package`，`projectReferences` 为空。
+
+- [英文实窗 UI Automation 原始结果](evidence/2026-12-11-win11-english-communication-path.json) SHA256 `64b6e34d9290a845aa02ac35387f277a5c930b80b611ff9f400dac22242fb7f3`：独立进程 `7576`，登录 `Sign in`，通讯导航 `Device connection`，页标题 `Optional device connection`，按钮 `Connect`，点击后 `Connected (simulation)`，本次通讯路径 `PASS_COMMUNICATION_PATH`。实际可见 UIA 名称中还出现演示用户姓名“李明”和系统滚动条的“垂直”；前者是专有姓名，后者是来宾系统控件的语言，不将这份结果扩大为整个 Demo 的英文界面验收。
+- [中文实窗 UI Automation 原始结果](evidence/2026-12-11-win11-chinese-communication-path.json) SHA256 `12188aea7c1331457fb17ac176843a2062453a3f038430ade9bbd38c67c3e685`：同一发布物的独立进程 `3144`，登录、导航、页标题和连接按钮均为中文；实际点击连接、断开、再次连接和重连，状态依次为“已连接（模拟）→未连接→已连接（模拟）→已连接（模拟）”，本次路径 `PASS_COMMUNICATION_PATH`。
+
+以上为独立 Demo 模拟配置的中英交互子路径。其他 Demo 页面、整套控件的可见/键盘/屏幕阅读器矩阵、真实协议与现场设备、20×100 前台负载仍需各自验收。该路径的远端 x64/原生 ARM64 CI 需以 `3a263bb` 的完成结果单独核对。
+
 页面释放、125% 与高对比度的窗口截图及完整系统设置恢复核对仍待执行。Linux x64 8 小时自主模拟仍在独立运行，尚不能计为通过；合法授权下 ≥26 小时长稳未开始。
 
 P0 权利/SDK/授权、全部协议运行支持、生产包、完整 Win11 矩阵、原生 ARM64 厂商运行和最终双仓 main 收口继续按[目标书](../WinUI.DFUI-communication-integration-goal.md)验收。
