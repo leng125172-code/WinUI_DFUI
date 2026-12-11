@@ -32,4 +32,4 @@ The application has a uniquely generated ASCII `AppId` for activation/storage an
 - HMI instruments: an existing `IndustrialRadialGauge`, with normal/warning/fault thresholds. This is a static sample reading, not a device connection. The Controls package provides the instrument without another rendering dependency.
 <!--#endif-->
 
-Template and DFUI library license: AGPL-3.0-only. Review the repository LICENSE when distributing an application.
+Template and DFUI library license: MIT. Review the repository LICENSE when distributing an application.
