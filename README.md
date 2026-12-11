@@ -88,11 +88,11 @@ Gallery 将**控件、服务演示和项目模板**放在同一个可搜索目�
 
 ### HMI 与监控
 
-`IndustrialRadialGauge` 可以切换环形 / 液位模式。下面三张 **2.1.0 阶段 Win11 x64 实窗图**展示常规、预警和 Windows 夜空高对比度外观：
+`IndustrialRadialGauge` 可以切换环形 / 液位模式。下面三张 **2.1.0 阶段 Win11 x64 实窗图**展示环形预警、液位预警和 Windows 夜空高对比度外观：
 
-| 环形 · 正常 | 液位 · 预警 | 环形 · 夜空高对比度 |
+| 环形 · 预警 | 液位 · 预警 | 环形 · 夜空高对比度 |
 | --- | --- | --- |
-| [![Gallery 环形仪表正常状态：数值、阈值与代码](docs/images/readme/gallery-gauge.png)](docs/images/readme/gallery-gauge.png) | [![Gallery 液位仪表预警状态：65 MPa 超过预警阈值](docs/images/readme/gallery-gauge-level-warning.png)](docs/images/readme/gallery-gauge-level-warning.png) | [![Gallery 夜空高对比度模式下的环形仪表](docs/images/readme/gallery-gauge-high-contrast.png)](docs/images/readme/gallery-gauge-high-contrast.png) |
+| [![Gallery 环形仪表预警状态：78 MPa、阈值与示例代码](docs/images/readme/gallery-gauge.png)](docs/images/readme/gallery-gauge.png) | [![Gallery 液位仪表预警状态：65 MPa 超过预警阈值](docs/images/readme/gallery-gauge-level-warning.png)](docs/images/readme/gallery-gauge-level-warning.png) | [![Gallery 夜空高对比度模式下的环形仪表](docs/images/readme/gallery-gauge-high-contrast.png)](docs/images/readme/gallery-gauge-high-contrast.png) |
 
 在 Gallery 拖动数值、切换仪表模式并调整阈值，可观察正常、预警、故障和越界状态。高对比度图来自阶段 1 系统矩阵；这些历史画面不表示当前 2.2.0 候选包已完成新的系统矩阵。
 
