@@ -1,0 +1,33 @@
+﻿{
+    "results":  [
+                    {
+                        "processId":  11228,
+                        "found":  true,
+                        "closeInvoked":  true,
+                        "exited":  true,
+                        "waitSeconds":  0.6385889
+                    },
+                    {
+                        "processId":  12272,
+                        "found":  true,
+                        "closeInvoked":  true,
+                        "exited":  true,
+                        "waitSeconds":  0.6307786
+                    },
+                    {
+                        "processId":  7576,
+                        "found":  true,
+                        "closeInvoked":  true,
+                        "exited":  true,
+                        "waitSeconds":  0.6139621
+                    },
+                    {
+                        "processId":  3144,
+                        "found":  true,
+                        "closeInvoked":  true,
+                        "exited":  true,
+                        "waitSeconds":  0.633501
+                    }
+                ],
+    "observedUtc":  "2026-12-11T11:23:08.4419271+00:00"
+}

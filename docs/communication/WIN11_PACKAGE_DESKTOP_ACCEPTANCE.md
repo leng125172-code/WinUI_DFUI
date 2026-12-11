@@ -35,9 +35,11 @@
 
 - [英文实窗 UI Automation 原始结果](evidence/2026-12-11-win11-english-communication-path.json) SHA256 `64b6e34d9290a845aa02ac35387f277a5c930b80b611ff9f400dac22242fb7f3`：独立进程 `7576`，登录 `Sign in`，通讯导航 `Device connection`，页标题 `Optional device connection`，按钮 `Connect`，点击后 `Connected (simulation)`，本次通讯路径 `PASS_COMMUNICATION_PATH`。实际可见 UIA 名称中还出现演示用户姓名“李明”和系统滚动条的“垂直”；前者是专有姓名，后者是来宾系统控件的语言，不将这份结果扩大为整个 Demo 的英文界面验收。
 - [中文实窗 UI Automation 原始结果](evidence/2026-12-11-win11-chinese-communication-path.json) SHA256 `12188aea7c1331457fb17ac176843a2062453a3f038430ade9bbd38c67c3e685`：同一发布物的独立进程 `3144`，登录、导航、页标题和连接按钮均为中文；实际点击连接、断开、再次连接和重连，状态依次为“已连接（模拟）→未连接→已连接（模拟）→已连接（模拟）”，本次路径 `PASS_COMMUNICATION_PATH`。
+- [英文进程的实际切页往返结果](evidence/2026-12-11-win11-communication-page-roundtrip.json) SHA256 `2d084f5dc528ab68912bcf1a1be3e24acb319b61d0a3393e7c80246e474cba04`：从通讯页切到设置页 4 秒后返回，原通讯页不再可见；样本计数 `1404 → 1424`，仍显示模拟连接，Supervisor 世代保持 1。本项证明该次离页期间应用级采集继续进行；它未测量旧页面对象是否被 GC 回收，也不能单凭 UIA 证明刷新计时器已停止。
+- [本轮自有 Demo 窗口正常关闭记录](evidence/2026-12-11-win11-owned-demo-close.json) SHA256 `803e5463a106b3d9f16e35bd91e7f2ddc2133a4e2b5e83639a0ada6b335d3a71`：以 UI Automation 的 `WindowPattern.Close` 分别关闭四个精确 PID 的验收实例，全部在约 0.6 秒内退出；随后来宾不再有 `WinUI.DFUI.Demo` 进程。进程退出证明应用未残留为活动 Demo，但没有单独证明底层厂商资源或页面对象的释放，因为本轮仅是托管内存模拟。
 
 以上为独立 Demo 模拟配置的中英交互子路径。其他 Demo 页面、整套控件的可见/键盘/屏幕阅读器矩阵、真实协议与现场设备、20×100 前台负载仍需各自验收。该路径的远端 x64/原生 ARM64 CI 需以 `3a263bb` 的完成结果单独核对。
 
-页面释放、125% 与高对比度的窗口截图及完整系统设置恢复核对仍待执行。Linux x64 8 小时自主模拟仍在独立运行，尚不能计为通过；合法授权下 ≥26 小时长稳未开始。
+页面对象释放/刷新计时器的运行证据、125% 与高对比度的窗口截图及完整系统设置恢复核对仍待执行。Linux x64 8 小时自主模拟仍在独立运行，尚不能计为通过；合法授权下 ≥26 小时长稳未开始。
 
 P0 权利/SDK/授权、全部协议运行支持、生产包、完整 Win11 矩阵、原生 ARM64 厂商运行和最终双仓 main 收口继续按[目标书](../WinUI.DFUI-communication-integration-goal.md)验收。
