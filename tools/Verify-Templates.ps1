@@ -133,6 +133,14 @@ if ($communicationEnabled) {
     $communicationBridgeFeed = (Resolve-Path $CommunicationBridgeFeedDirectory).Path
     $nugetConfig = (Resolve-Path $NuGetConfigPath).Path
     $reviewedPackages = Get-ReviewedPackageIndex $nugetConfig
+    $sdkReferencePackages = @($reviewedPackages.Values | Where-Object { $_.Id -eq 'Microsoft.Windows.SDK.NET.Ref' })
+    if ($sdkReferencePackages.Count -ne 1) { throw 'Reviewed feeds must contain exactly one Windows SDK reference version.' }
+    $reviewedWindowsSdkVersion = $sdkReferencePackages[0].Version
+    if ($PSBoundParameters.ContainsKey('WindowsSdkPackageVersionOverride') -and
+        $WindowsSdkPackageVersionOverride -ne $reviewedWindowsSdkVersion) {
+        throw 'Windows SDK override differs from the reviewed offline package.'
+    }
+    $WindowsSdkPackageVersionOverride = $reviewedWindowsSdkVersion
     foreach ($identity in 'WinUI.DFUI.Communication.Abstractions','WinUI.DFUI.Communication','WinUI.DFUI.Communication.DfuiBridge') {
         if (!$reviewedPackages.ContainsKey(($identity + '/' + $CommunicationPackageVersion).ToLowerInvariant())) {
             throw "Reviewed feeds do not contain the required communication package: $identity/$CommunicationPackageVersion"
@@ -237,9 +245,10 @@ try {
         $rid = if ($Platform -eq 'ARM64') { 'win-arm64' } else { 'win-x64' }
         $packageCache = Join-Path (Join-Path $root 'nuget-cache') $variant
         if ($communicationEnabled) {
-            Invoke-TemplateDotnet (@('restore',$project,'--configfile',$nugetConfig,'--packages',$packageCache,'--runtime',$rid,"-p:Platform=$Platform",'-p:NuGetAudit=false','--force-evaluate','-warnaserror') + $(if ($PSBoundParameters.ContainsKey('WindowsSdkPackageVersionOverride')) { @("-p:WindowsSdkPackageVersion=$WindowsSdkPackageVersionOverride") } else { @() })) "$root/$variant-restore.log"
-            Invoke-TemplateDotnet @('build',$project,'-c','Release',"-p:Platform=$Platform",'--no-restore','-warnaserror') "$root/$variant-build.log"
-            Invoke-TemplateDotnet @('publish',$project,'-c','Release','--no-build',"-p:Platform=$Platform",'-r',$rid,'--self-contained','false','-o',$publish) "$root/$variant-publish.log"
+            $sdkReferenceProperty = "-p:WindowsSdkPackageVersion=$WindowsSdkPackageVersionOverride"
+            Invoke-TemplateDotnet @('restore',$project,'--configfile',$nugetConfig,'--packages',$packageCache,'--runtime',$rid,"-p:Platform=$Platform",$sdkReferenceProperty,'-p:NuGetAudit=false','--force-evaluate','-warnaserror') "$root/$variant-restore.log"
+            Invoke-TemplateDotnet @('build',$project,'-c','Release',"-p:Platform=$Platform",$sdkReferenceProperty,'--no-restore','-warnaserror') "$root/$variant-build.log"
+            Invoke-TemplateDotnet @('publish',$project,'-c','Release','--no-build',"-p:Platform=$Platform",$sdkReferenceProperty,'-r',$rid,'--self-contained','false','-o',$publish) "$root/$variant-publish.log"
         }
         else {
             Invoke-TemplateDotnet (@('build',$project,'-c','Release',"-p:Platform=$Platform",'-warnaserror') + $restore) "$root/$variant-build.log"
