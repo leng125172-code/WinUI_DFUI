@@ -212,6 +212,9 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
         for namespace in ("System", "System.Collections.Generic", "System.IO", "System.Linq",
                           "System.Reflection.Metadata", "System.Text.Json"):
             self.assertIn("using " + namespace + ";", VERIFIER.PDB_PROBE)
+        verifier_source = (VERIFIER.ROOT / "tools" / "Verify-CommunicationGalleryPackages.py").read_text(
+            encoding="utf-8-sig")
+        self.assertIn("<Nullable>enable</Nullable><ImplicitUsings>disable</ImplicitUsings>", verifier_source)
 
     def test_pdb_source_manifest_uses_only_committed_bridge_sources(self):
         commit = subprocess.check_output(

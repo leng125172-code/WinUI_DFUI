@@ -761,7 +761,7 @@ if (!passed) Environment.ExitCode = 1;
             "Demo package publish contains a prohibited vendor-named file.")
 
     probe = output / "pdb-probe"; isolated_directory(probe)
-    (probe / "PdbProbe.csproj").write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType><TreatWarningsAsErrors>true</TreatWarningsAsErrors></PropertyGroup></Project>\n', encoding="utf-8")
+    (probe / "PdbProbe.csproj").write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType><Nullable>enable</Nullable><ImplicitUsings>disable</ImplicitUsings><TreatWarningsAsErrors>true</TreatWarningsAsErrors></PropertyGroup></Project>\n', encoding="utf-8")
     (probe / "Program.cs").write_text(PDB_PROBE, encoding="utf-8")
     sources = committed_bridge_source_checksums(commit)
     manifest = output / "pdb-inputs.json"
