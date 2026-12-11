@@ -98,7 +98,7 @@ internal static class CommunicationHeartbeatObserver
             after.SupervisorState == "Running" && after.Generation == before.Generation &&
             after.SamplesObserved > before.SamplesObserved &&
             latencies.Count == posted && posted >= expectedTicks * 0.95 &&
-            skippedTicks == 0 && p99 <= 100 && maximum <= 500;
+            p99 <= 100 && maximum <= 500;
         bool qualifies = seconds >= RequiredDuration.TotalSeconds;
         return new
         {

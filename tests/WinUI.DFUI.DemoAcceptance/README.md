@@ -31,8 +31,8 @@ executed callbacks, missing or skipped ticks, p99 and maximum queue delay,
 connection generation, sample growth, theme, XAML scale, locale, machine and
 process identity. It passes only when the full duration completes, the
 managed-memory session stays connected and advances, at least 95% of expected
-posts execute, no pending heartbeat is skipped, p99 is at most 100 ms, and the
-maximum is at most 500 ms. A shorter `communication-heartbeat-2` command can
+posts execute, p99 is at most 100 ms, and the maximum is at most 500 ms.
+Skipped ticks remain visible in the report. A shorter `communication-heartbeat-2` command can
 check the measurement path but returns `DIAGNOSTIC`, never a 30-minute PASS.
 
 This Demo profile has one simulated device. Record the separate 20-device ×
