@@ -1005,3 +1005,9 @@ Win11 x64 同一真实包消费工程严格发布 0 警告/错误，已核对五
 公开 `fc5b699` 的[P1 原生双架构 CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48884922121)已核对 Windows x64 与原生 ARM64 均 `success`；[完整 Windows CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48884922177) x64 `build-test-pack` 为 `success`，其 ARM64 作业按普通工作流条件 `skipped`，不计作该工作流的 ARM64 运行。前一文档提交 `cece565` 的完整 Windows CI 也已完成 x64 成功、默认 ARM64 跳过。新八小时 Linux x64 原进程仍须自行结束并经独立审计，CI 短负载不替代其终态。
 
 私有草稿 [PR #3](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/3) 的提交 `ae94657` 将固定 Modbus 编解码插件四份原源码编译为独立、不可打包的 net10 候选，在 Linux x64 对七个正常请求/回复报文场景实际调用原插件代码。四份固定摘要、零警告错误、无包依赖、强制打包拒绝和源漂移拒绝均在私有机器回执中；插件旧条件分支的框架标签仍为 `net462`，实际身份/元数据迁移尚未解决。该项与六个已有 HSL 核心 Modbus Host 适配能力不同，不能拿正常报文七例冒充全部响应校验、实际网络/串口、ADS/OPC、授权或全协议 P3 通过。P0 分发和最终八条停止条件不变。
+
+## 2026-12-12 Modbus 插件私有元数据派生候选
+
+私有草稿 [PR #4](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/4) 的 `597c4dc` 在四份固定输入摘要和 617 源文件保全表约束下，只在忽略的私有产物目录生成一份派生插件源码，将原辅助类在实际 net10 编译下错误报告的 `net462` 改为 `net10.0`。原插件 `AssemblyInfo.cs` 保留为来源文件，派生候选编译时采用独立程序集身份和上游/派生摘要元数据；不将原厂代码改标为购买方独占版权。Linux x64 严格构建 0 警告/0 错误、原七项正常报文检查通过；四份未改输入的控制构建亦通过原七项，保持旧标签。单字节源漂移在产物创建前被拒，强制封包被拒且无 nupkg。私有安全回执、两次原始报告摘要和未验收范围见伴生仓库 `inventory/MODBUS_PLUGIN_METADATA_DERIVATIVE.md`。这仍非插件发现/加载、全部异常回复、现场网络、授权、分发或平台支持通过。
+
+公开 `6210203` 的 [P1 双架构 CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48888956015) 已核对 x64 与原生 ARM64 均 `success`；同提交的[完整 Windows CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48888955788) 目前仍在运行，不能提前计通过。新的 28,800 秒自主软件负载原进程仍在运行，前次固定周期资源门失败不翻案；Win11 来宾前台终态仍缺。P0 分发、P2/P3 全集、合法授权下厂商长稳及最终八条停止条件保持开放。
