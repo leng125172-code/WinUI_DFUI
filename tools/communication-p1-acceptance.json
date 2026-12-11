@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "scope": "vendor_independent_p1_software_baseline_only",
-  "sourceFingerprintSha256": "b8a9a9426e214331450a95b4f55101ff8c40d170ea08cad96893b0209946f416",
+  "sourceFingerprintSha256": "15b4faeee441b185bf34774e7541aafb21aeabd724fc55a90bdb98d3fa63306e",
   "minimumDiscoveredTests": 409,
   "requiredTestCases": [
     "CoreRegistrationIsIdempotentAndModuleConfigurationAccumulatesExactlyOnceOnStartup",

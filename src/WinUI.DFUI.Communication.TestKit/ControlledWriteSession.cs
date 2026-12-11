@@ -20,7 +20,7 @@ public sealed class ControlledWriteSession : ICommunicationSessionLifetime, ICom
     private readonly ControlledWriteSessionSettings _settings;
     private readonly ConcurrentQueue<string> _events = new();
     private readonly TaskCompletionSource _writeFinished = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    private int _writes, _activeWrites, _activeCallbacks, _unsafeStop, _unsafeDispose;
+    private int _writes, _activeWrites, _activeCallbacks, _unsafeStop, _unsafeDispose, _abortRequested;
 
     public ControlledWriteSession(ControlledWriteSessionSettings? settings = null)
     {
@@ -49,6 +49,8 @@ public sealed class ControlledWriteSession : ICommunicationSessionLifetime, ICom
                 cancellationToken.UnsafeRegister(static state => ((ControlledWriteSession)state!).WriteCancelled(), this);
             if (!attempt.TryBeginSend(attempt.Request.Session, attempt.Request.Changes.Keys)) return;
             await WriteGate.WaitAsync(CancellationToken.None).ConfigureAwait(false); // Deliberately ignore cancellation until released.
+            // An abort may release the controlled call, but that release is not a device ACK.
+            if (Volatile.Read(ref _abortRequested) != 0) return;
             if (_settings.FailWrite) throw new InvalidOperationException("fixture-sensitive-write-detail");
             foreach (var key in attempt.Request.Changes.Keys) attempt.TryAcknowledge(attempt.Request.Session, key);
         }
@@ -56,7 +58,7 @@ public sealed class ControlledWriteSession : ICommunicationSessionLifetime, ICom
     }
     public void RequestAbort()
     {
-        _events.Enqueue("abort"); Lifetime.RequestAbort();
+        _events.Enqueue("abort"); Volatile.Write(ref _abortRequested, 1); Lifetime.RequestAbort();
         if (_settings.ReleaseWriteOnAbort) WriteGate.Release();
         if (_settings.ReleaseCallbackOnAbort) WriteCancellationGate.Release();
     }

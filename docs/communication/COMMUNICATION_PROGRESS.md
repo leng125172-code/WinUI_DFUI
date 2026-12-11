@@ -983,3 +983,7 @@ Win11 x64 同一真实包消费工程严格发布 0 警告/错误，已核对五
 公开 README 参照 HandyControl 的逐项示例组织方式，以独立 [PR #6](https://github.com/leng125172-code/WinUI_DFUI/pull/6) 合入 `main` `ffa1e11`，按八类展开当前公开 Gallery 的 38 个目录入口，并将九张已有 Win11 实窗画面各展示一次。版本、历史 AGPL 包、当前 MIT 源码、尚未发布的 2.2.0 候选及私有 hsll 分发边界仍分别标注。PR 头 `5393af3` 的 push 和 PR 两次 Windows `build-test-pack` 均成功，原生 ARM64 作业均按普通工作流条件跳过；`main` 合并提交的推送 CI 和功能分支合并提交的 CI 须按各自精确 SHA 另行核对。这个文档阶段不计入通讯功能验收。
 
 私有 Draft PR #1 的 `6016427` 在已核对 13 个官方 OPC UA 1.5.378.196 候选依赖归档上，新增冷构造的 `ISessionFactory` 受控建连分派、严格输入预检、端点克隆和会话租约交接。四个锁定 Release 夹具严格构建为零警告/零错误，36 个受控工厂检查与前置 41 个所有权检查通过；其中迟到工厂结果在取消 Stop 后由所有者一次关闭与释放。没有真实网络会话、证书信任运行、不可变身份快照、完整 88 方法、Host 写栅栏、全部 OPC 模式或合法内部部署/分发验收，仍为不可打包候选。私有机器回执 `inventory/evidence/opcua-connector-36.json` 将源码、DLL、夹具和依赖图绑定，公开仓库没有复制厂商代码或私有报告。
+
+## 2026-12-12 受控写入中止的夹具 ACK 竞态
+
+功能分支 `42fe0a4` 的显式双架构工作流 [48875621001](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48875621001) 在 x64 运行 409 个通讯合同用例时 408 通过、1 失败；原生 ARM64 因前置失败跳过。失败落在 `StopGraceCanAbortWhileCommandDrainIsBlockedAndAbortIsNotFakeCompletion(true)`：夹具的 `RequestAbort` 释放受控等待门后，写入夹具极窄时序下把“中止造成的返回”当作设备 ACK。修正仅在 TestKit：中止请求在释放等待门前记录，写入从中止返回时不伪造 ACK；原队列仍按真实发送栅栏保留 `Indeterminate`。本地 x64 严格构建零警告/错误，定向两数据行连续 20 轮共 40 次通过，完整 409/409 通讯合同通过；11 项 P1 验证器单测通过，源码指纹同步。修正提交及其 Windows x64/原生 ARM64 终态另行核对，本地结果不冒充远端通过。目标书八条停止条件状态未变。
