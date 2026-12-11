@@ -246,8 +246,8 @@ try {
         $packageCache = Join-Path (Join-Path $root 'nuget-cache') $variant
         if ($communicationEnabled) {
             $sdkReferenceProperty = "-p:WindowsSdkPackageVersion=$WindowsSdkPackageVersionOverride"
-            Invoke-TemplateDotnet @('restore',$project,'--configfile',$nugetConfig,'--packages',$packageCache,'--runtime',$rid,"-p:Platform=$Platform",$sdkReferenceProperty,'-p:NuGetAudit=false','--force-evaluate','-warnaserror') "$root/$variant-restore.log"
-            Invoke-TemplateDotnet @('build',$project,'-c','Release',"-p:Platform=$Platform",$sdkReferenceProperty,'--no-restore','-warnaserror') "$root/$variant-build.log"
+            Invoke-TemplateDotnet @('restore',$project,'--configfile',$nugetConfig,'--packages',$packageCache,'--runtime',$rid,"-p:Platform=$Platform",$sdkReferenceProperty,'-p:SelfContained=false','-p:NuGetAudit=false','--force-evaluate','-warnaserror') "$root/$variant-restore.log"
+            Invoke-TemplateDotnet @('build',$project,'-c','Release',"-p:Platform=$Platform",$sdkReferenceProperty,'-p:SelfContained=false','--no-restore','-warnaserror') "$root/$variant-build.log"
             Invoke-TemplateDotnet @('publish',$project,'-c','Release','--no-build',"-p:Platform=$Platform",$sdkReferenceProperty,'-r',$rid,'--self-contained','false','-o',$publish) "$root/$variant-publish.log"
         }
         else {
