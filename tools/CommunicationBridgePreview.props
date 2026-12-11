@@ -7,7 +7,7 @@
     <PackageId>WinUI.DFUI.Communication.DfuiBridge</PackageId>
     <Authors>DFUI contributors</Authors>
     <Description>SDK PREVIEW ONLY: optional Windows DFUI integration for the vendor-independent communication runtime. Draft APIs; no HSL implementation or license.</Description>
-    <PackageLicenseExpression>AGPL-3.0-only</PackageLicenseExpression>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/leng125172-code/WinUI_DFUI</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageProjectUrl>https://github.com/leng125172-code/WinUI_DFUI</PackageProjectUrl>
@@ -17,6 +17,9 @@
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
     <DefaultAllowedOutputExtensionsInPackageBuildOutputFolder>.dll</DefaultAllowedOutputExtensionsInPackageBuildOutputFolder>
   </PropertyGroup>
+  <ItemGroup Condition="'$(DfuiCommunicationBridgePreviewPack)' == 'true'">
+    <None Include="$(MSBuildThisFileDirectory)../LICENSE" Pack="true" PackagePath="/" />
+  </ItemGroup>
   <Target Name="RequireCommunicationBridgePreviewIdentity"
           BeforeTargets="CollectPackageReferences;PrepareForBuild;GenerateNuspec;Pack"
           Condition="'$(IsPackable)' == 'true'">

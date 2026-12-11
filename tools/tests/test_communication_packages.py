@@ -28,7 +28,7 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
         root = ET.Element("package"); meta = ET.SubElement(root, "metadata")
         ET.SubElement(meta, "id").text = identity
         ET.SubElement(meta, "version").text = self.version
-        ET.SubElement(meta, "license", type="expression").text = "AGPL-3.0-only"
+        ET.SubElement(meta, "license", type="expression").text = "MIT"
         ET.SubElement(meta, "repository", type="git", commit=self.commit)
         ET.SubElement(ET.SubElement(meta, "dependencies"), "group", targetFramework="net10.0")
         path = self.root / "fixture.nupkg"
@@ -258,7 +258,7 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
             root = ET.Element("package"); meta = ET.SubElement(root, "metadata")
             for key, value in (("id", identity), ("version", version), ("description", "SDK PREVIEW ONLY"), ("readme", "README.md")):
                 ET.SubElement(meta, key).text = value
-            ET.SubElement(meta, "license", type="expression").text = "AGPL-3.0-only"
+            ET.SubElement(meta, "license", type="expression").text = "MIT"
             ET.SubElement(meta, "repository", type="git", commit=self.commit, url="https://github.com/leng125172-code/WinUI_DFUI")
             ET.SubElement(ET.SubElement(meta, "dependencies"), "group", targetFramework="net10.0")
             if is_symbols: ET.SubElement(ET.SubElement(meta, "packageTypes"), "packageType", name="SymbolsPackage")
@@ -281,7 +281,7 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
     def test_sdk_preview_rejects_stable_or_foreign_source_identity(self):
         args = self.sdk_package(); VERIFIER.verify_sdk_package(**args)
         with self.assertRaisesRegex(ValueError, "isolated from stable"):
-            VERIFIER.verify_sdk_package(**dict(args, version="2.1.0"))
+            VERIFIER.verify_sdk_package(**dict(args, version="2.2.0"))
         with self.assertRaisesRegex(ValueError, "public source commit"):
             VERIFIER.verify_sdk_package(**dict(args, commit="b" * 40))
         with self.assertRaisesRegex(ValueError, "version source prefix"):

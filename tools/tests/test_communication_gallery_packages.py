@@ -27,7 +27,7 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
     def nuspec(identity, version, target="net10.0", dependencies=None, symbols=False, commit=None):
         root = ET.Element("package"); meta = ET.SubElement(root, "metadata")
         ET.SubElement(meta, "id").text = identity; ET.SubElement(meta, "version").text = version
-        ET.SubElement(meta, "license", type="expression").text = "AGPL-3.0-only"
+        ET.SubElement(meta, "license", type="expression").text = "MIT"
         ET.SubElement(meta, "repository", type="git", url="https://github.com/leng125172-code/WinUI_DFUI", commit=commit or "a" * 40)
         group = ET.SubElement(ET.SubElement(meta, "dependencies"), "group", targetFramework=target)
         for key, value in (dependencies or {}).items(): ET.SubElement(group, "dependency", id=key, version=value)
@@ -119,7 +119,7 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
     def bridge_package(self, *, extra=None, dependencies=None, commit=None, assembly=b"bridge-assembly"):
         source_link = json.dumps({"documents": {"/_/*": "https://raw.githubusercontent.com/leng125172-code/WinUI_DFUI/" + self.commit + "/*"}})
         symbols = b"BSJB" + source_link.encode()
-        expected = {VERIFIER.CORE: "[2.1.0]", "WinUI.DFUI.Communication": "[" + self.version + "]",
+        expected = {VERIFIER.CORE: "[2.2.0]", "WinUI.DFUI.Communication": "[" + self.version + "]",
                     "WinUI.DFUI.Communication.Abstractions": "[" + self.version + "]"}
         regular = self.root / "bridge.nupkg"; symbol_path = self.root / "bridge.snupkg"
         for path, is_symbols in ((regular, False), (symbol_path, True)):
@@ -127,14 +127,16 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
                 archive.writestr(VERIFIER.BRIDGE + ".nuspec", self.nuspec(VERIFIER.BRIDGE, self.version, VERIFIER.TFM,
                                  dependencies if dependencies is not None else expected, is_symbols, commit or self.commit))
                 archive.writestr(f"lib/{VERIFIER.TFM}/{VERIFIER.BRIDGE}." + ("pdb" if is_symbols else "dll"), symbols if is_symbols else assembly)
+                if not is_symbols:
+                    archive.writestr("LICENSE", (VERIFIER.ROOT / "LICENSE").read_bytes())
                 if extra and ((extra[0] == "symbols") == is_symbols): archive.writestr(extra[1], b"unexpected")
         return regular, symbol_path, assembly, symbols, source_link
 
     def test_bridge_package_requires_exact_windows_dependencies_and_build_bytes(self):
         args = self.bridge_package()
         result = VERIFIER.verify_bridge_package(*args[:2], self.version, self.commit, *args[2:])
-        self.assertEqual(result["dependencies"][VERIFIER.CORE], "[2.1.0]")
-        wrong = {VERIFIER.CORE: "2.1.0", "WinUI.DFUI.Communication": "[" + self.version + "]",
+        self.assertEqual(result["dependencies"][VERIFIER.CORE], "[2.2.0]")
+        wrong = {VERIFIER.CORE: "2.2.0", "WinUI.DFUI.Communication": "[" + self.version + "]",
                  "WinUI.DFUI.Communication.Abstractions": "[" + self.version + "]"}
         args = self.bridge_package(dependencies=wrong)
         with self.assertRaisesRegex(ValueError, "exact dependency"):

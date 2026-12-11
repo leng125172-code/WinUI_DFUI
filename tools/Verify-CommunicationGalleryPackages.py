@@ -29,7 +29,7 @@ PORTABLE_IDS = (
     "WinUI.DFUI.Communication.TestKit",
 )
 CORE = "WinUI.DFUI.Core"
-CORE_VERSION = "2.1.0"
+CORE_VERSION = "2.2.0"
 TFM = "net10.0-windows10.0.26100"
 PROJECT_TFM = "net10.0-windows10.0.26100.0"
 WINDOWS_SDK_PACKAGE_VERSION = "10.0.26100.57"
@@ -232,7 +232,7 @@ def verify_bridge_package(path: Path, symbols_path: Path, version: str, commit: 
     require(symbols[:4] == b"BSJB" and source_link.encode("utf-8") in symbols,
             "Bridge PDB is not portable or lacks the checked SourceLink map.")
     expected_dependencies = {
-        CORE: "[2.1.0]",
+        CORE: "[2.2.0]",
         "WinUI.DFUI.Communication": "[" + version + "]",
         "WinUI.DFUI.Communication.Abstractions": "[" + version + "]",
     }
@@ -243,6 +243,7 @@ def verify_bridge_package(path: Path, symbols_path: Path, version: str, commit: 
                        f"lib/{TFM}/{BRIDGE}." + ("pdb" if symbol_archive else "dll")}
             if not symbol_archive:
                 allowed.add("icon.png")
+                allowed.add("LICENSE")
             require(len(names) == len(set(names)) and all(name in allowed or re.fullmatch(
                     r"package/services/metadata/core-properties/[A-Za-z0-9]+\.psmdcp", name) for name in names),
                     "Bridge package contains an unexpected or source file.")
@@ -268,7 +269,9 @@ def verify_bridge_package(path: Path, symbols_path: Path, version: str, commit: 
                         "Bridge package DLL differs from the strict build.")
                 license_node = info.find("{*}license")
                 require(license_node is not None and license_node.get("type") == "expression" and
-                        license_node.text == "AGPL-3.0-only", "Bridge own-code license differs.")
+                        license_node.text == "MIT", "Bridge own-code license differs.")
+                require(archive.read("LICENSE") == (ROOT / "LICENSE").read_bytes(),
+                        "Bridge MIT license notice differs.")
     raw = path.read_bytes(); symbol_raw = symbols_path.read_bytes()
     return {"id": BRIDGE, "version": version, "file": path.name, "sha256": digest(raw), "sha512": sha512(raw),
             "symbolFile": symbols_path.name, "symbolSha256": digest(symbol_raw), "assemblySha256": digest(assembly),

@@ -12,10 +12,10 @@ public sealed class GalleryTemplateCommandTests
     public void StarterDefaultAndFullOptionsProduceSupportedParameters()
     {
         var minimal = new GalleryTemplateCommand();
-        Assert.AreEqual("dotnet new dfui-app -n MyApp -o MyApp --dfui-version 2.1.0", minimal.CreateCommand);
-        Assert.AreEqual("dotnet new install \".\\packages\\WinUI.DFUI.Templates.2.1.0.nupkg\"", minimal.InstallCommand);
+        Assert.AreEqual("dotnet new dfui-app -n MyApp -o MyApp --dfui-version 2.2.0", minimal.CreateCommand);
+        Assert.AreEqual("dotnet new install \".\\packages\\WinUI.DFUI.Templates.2.2.0.nupkg\"", minimal.InstallCommand);
         var full = minimal with { Name = "Plant.Console", WithSqlite = true, WithHmi = true, DemoAuth = true };
-        Assert.AreEqual("dotnet new dfui-app -n Plant.Console -o Plant.Console --dfui-version 2.1.0 --with-sqlite --with-hmi --demo-auth", full.CreateCommand);
+        Assert.AreEqual("dotnet new dfui-app -n Plant.Console -o Plant.Console --dfui-version 2.2.0 --with-sqlite --with-hmi --demo-auth", full.CreateCommand);
         Assert.IsFalse(full.CreateCommand.Contains("--with-auth", StringComparison.Ordinal));
     }
     [TestMethod]
@@ -29,9 +29,9 @@ public sealed class GalleryTemplateCommandTests
     [TestMethod]
     public void PrereleaseVersionIsPreserved()
     {
-        var command = new GalleryTemplateCommand(Version: "2.1.0-preview.1+build.7");
-        StringAssert.Contains(command.InstallCommand, "WinUI.DFUI.Templates.2.1.0.nupkg");
-        StringAssert.Contains(command.CreateCommand, "--dfui-version 2.1.0-preview.1+build.7");
+        var command = new GalleryTemplateCommand(Version: "2.2.0-preview.1+build.7");
+        StringAssert.Contains(command.InstallCommand, "WinUI.DFUI.Templates.2.2.0.nupkg");
+        StringAssert.Contains(command.CreateCommand, "--dfui-version 2.2.0-preview.1+build.7");
     }
     [TestMethod]
     public void InvalidNamesAndVersionsCannotProduceCopyableCommands()
@@ -53,7 +53,7 @@ public sealed class GalleryTemplateCommandTests
     public void CompatibleOldLibraryDoesNotSelectAnOldTemplatePackage()
     {
         var command = new GalleryTemplateCommand(Template: GalleryTemplate.Workbench, Version: "2.0.0");
-        StringAssert.Contains(command.InstallCommand, "Templates.2.1.0.nupkg");
+        StringAssert.Contains(command.InstallCommand, "Templates.2.2.0.nupkg");
         StringAssert.Contains(command.CreateCommand, "dfui-workbench");
         StringAssert.Contains(command.CreateCommand, "--dfui-version 2.0.0");
     }

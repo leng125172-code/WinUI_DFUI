@@ -36,4 +36,4 @@ This project was explicitly generated with `--with-auth false`. It has no login 
 
 To add a page, register `builder.Services.AddDfuiPage<YourPage>("route")` in `App.xaml.cs`, then add an `IndustrialNavigationRailItem` with the same `RouteKey`. `Rail.BindNavigation` handles navigation and selection; do not add a second navigation handler. Reuse `IndustrialPageLayout` for page headers, spacing and scrolling. All application labels are in `Strings/zh-CN` and `Strings/en-US`.
 
-License: AGPL-3.0-only; review the repository LICENSE when distributing an application.
+License: MIT; review the repository LICENSE when distributing an application.

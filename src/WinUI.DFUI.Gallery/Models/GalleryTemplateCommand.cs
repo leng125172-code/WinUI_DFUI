@@ -6,10 +6,10 @@ internal enum GalleryTemplate { App, Workbench }
 
 /// <summary>Produces a reviewable PowerShell command; never invokes the template engine.</summary>
 internal sealed record GalleryTemplateCommand(
-    GalleryTemplate Template = GalleryTemplate.App, string Name = "MyApp", string Version = "2.1.0",
+    GalleryTemplate Template = GalleryTemplate.App, string Name = "MyApp", string Version = "2.2.0",
     bool WithSqlite = false, bool WithHmi = false, bool DemoAuth = false, bool WithAuth = true)
 {
-    internal const string TemplatePackageVersion = "2.1.0";
+    internal const string TemplatePackageVersion = "2.2.0";
     internal static bool WorkbenchAvailable => true;
     internal bool IsAvailable => Template == GalleryTemplate.App || WorkbenchAvailable;
     // Distributed as a package bundle; do not assume the package exists on nuget.org.

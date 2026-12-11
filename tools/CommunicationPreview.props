@@ -8,7 +8,7 @@
     <Authors>DFUI contributors</Authors>
     <Description>SDK PREVIEW ONLY: original DFUI no-UI communication contracts and runtime. Draft APIs; no HSL implementation or license.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageLicenseExpression>AGPL-3.0-only</PackageLicenseExpression>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/leng125172-code/WinUI_DFUI</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageProjectUrl>https://github.com/leng125172-code/WinUI_DFUI</PackageProjectUrl>

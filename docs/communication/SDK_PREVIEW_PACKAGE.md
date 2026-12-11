@@ -1,6 +1,6 @@
 # DFUI communication SDK preview
 
-**SDK PREVIEW ONLY.** Original DFUI communication code, under AGPL-3.0-only.
+**SDK PREVIEW ONLY.** Original DFUI communication code, under MIT.
 APIs are Unshipped drafts. This local preview is not a stable framework release,
 vendor driver, HSL license, device authorization or field validation.
 

@@ -13,7 +13,7 @@
     <ProjectReference Include="../WinUI.DFUI.Communication.Abstractions/WinUI.DFUI.Communication.Abstractions.csproj" />
   </ItemGroup>
   <ItemGroup Condition="'$(DfuiCommunicationBridgePreviewPack)' == 'true'">
-    <PackageReference Include="WinUI.DFUI.Core" VersionOverride="[2.1.0]" />
+    <PackageReference Include="WinUI.DFUI.Core" VersionOverride="[$(DfuiPackageVersion)]" />
     <PackageReference Include="WinUI.DFUI.Communication" VersionOverride="[$(DfuiCommunicationBridgePreviewVersion)]" />
     <PackageReference Include="WinUI.DFUI.Communication.Abstractions" VersionOverride="[$(DfuiCommunicationBridgePreviewVersion)]" />
   </ItemGroup>

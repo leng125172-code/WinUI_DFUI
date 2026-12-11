@@ -61,7 +61,7 @@ def verify_package(path: Path, identity: str, version: str, commit: str, assembl
         require(metadata is not None, "Missing package metadata.")
         require(text(metadata, "id") == identity and text(metadata, "version") == version, "Wrong package identity/version.")
         license_node = metadata.find("{*}license")
-        require(license_node is not None and license_node.get("type") == "expression" and license_node.text == "AGPL-3.0-only", "Wrong own-code license.")
+        require(license_node is not None and license_node.get("type") == "expression" and license_node.text == "MIT", "Wrong own-code license.")
         repository = metadata.find("{*}repository")
         require(repository is not None and repository.get("commit") == commit and repository.get("type") == "git", "Wrong repository commit.")
         groups = metadata.findall("{*}dependencies/{*}group")
@@ -141,7 +141,7 @@ def verify_sdk_package(path: Path, symbols_path: Path, identity: str, version: s
             else:
                 require(archive.read("lib/net10.0/" + identity + ".dll") == assembly, "SDK DLL differs from strict build.")
                 license_node = metadata.find("{*}license")
-                require(license_node is not None and license_node.get("type") == "expression" and license_node.text == "AGPL-3.0-only", "Wrong SDK own-code license.")
+                require(license_node is not None and license_node.get("type") == "expression" and license_node.text == "MIT", "Wrong SDK own-code license.")
                 require(text(metadata, "readme") == "README.md" and archive.read("README.md") == (ROOT / "docs/communication/SDK_PREVIEW_PACKAGE.md").read_bytes(), "SDK README differs.")
                 require(archive.read("LICENSE") == (ROOT / "LICENSE").read_bytes() and
                         archive.read("icon.png") == (ROOT / "assets/PackageIcon.png").read_bytes(), "SDK license/icon differs.")
@@ -431,7 +431,7 @@ def execute(output: Path, architecture: str, load_seconds: int = 0, sdk_preview:
     else:
         pack = output / "pack"; isolated_directory(pack)
         (pack / "ValidationPack.csproj").write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net10.0</TargetFramework><IsPackable>true</IsPackable><IncludeBuildOutput>false</IncludeBuildOutput><ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally></PropertyGroup></Project>\n', encoding="utf-8")
-        (pack / "README.md").write_text("# LOCAL VALIDATION ONLY\n\nNot a published package or stable API release. Only original DFUI assemblies; no HSL/vendor implementation.\nOwn code: AGPL-3.0-only. Repository: https://github.com/leng125172-code/WinUI_DFUI\nCommit: " + commit + "\n", encoding="utf-8")
+        (pack / "README.md").write_text("# LOCAL VALIDATION ONLY\n\nNot a published package or stable API release. Only original DFUI assemblies; no HSL/vendor implementation.\nOwn code: MIT. Repository: https://github.com/leng125172-code/WinUI_DFUI\nCommit: " + commit + "\n", encoding="utf-8")
         run(["dotnet", "restore", str(pack / "ValidationPack.csproj"), "--configfile", str(config_path), "--packages", str(output / "pack-cache"), "-warnaserror"], logs / "pack-restore.log")
         central = ET.parse(ROOT / "Directory.Packages.props")
         hosting_version = next(n.get("Version") for n in central.findall(".//PackageVersion") if n.get("Include") == "Microsoft.Extensions.Hosting")
@@ -443,7 +443,7 @@ def execute(output: Path, architecture: str, load_seconds: int = 0, sdk_preview:
             root = ET.Element("package"); meta = ET.SubElement(root, "metadata")
             for name, value in (("id", identity), ("version", version), ("authors", "DFUI contributors"), ("description", "LOCAL VALIDATION ONLY: original DFUI communication assembly; not a stable release."), ("readme", "README.md")):
                 ET.SubElement(meta, name).text = value
-            ET.SubElement(meta, "license", type="expression").text = "AGPL-3.0-only"
+            ET.SubElement(meta, "license", type="expression").text = "MIT"
             ET.SubElement(meta, "repository", type="git", url="https://github.com/leng125172-code/WinUI_DFUI", commit=commit)
             group = ET.SubElement(ET.SubElement(meta, "dependencies"), "group", targetFramework="net10.0")
             for key, value in dependencies.items(): ET.SubElement(group, "dependency", id=key, version=value)

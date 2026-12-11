@@ -2,7 +2,7 @@
 
 本入口验证**真正的本地NuGet包还原、发布和运行**，不是ProjectReference冒烟。它只使用自主Abstractions/Runtime/Simulator/TestKit，不含厂商源码或程序集；不是正式通讯包发布、API冻结、P1整阶段、现场或压力/长稳验收。
 
-四个生产通讯工程继续IsPackable=false，原正式打包/API门禁没有修改。独立metadata-only封包工程只作为本地测试容器：装入本次严格构建的真实DLL/PDB，声明精确依赖，不另外编译替代实现。验证feed与正式七包feed完全分开；脚本没有push入口。版本为`0.0.0-local.g{commit}.n{nonce}`，每次不同，不会复用同版本缓存或伪装稳定2.1.0。
+四个生产通讯工程继续IsPackable=false，原正式打包/API门禁没有修改。独立metadata-only封包工程只作为本地测试容器：装入本次严格构建的真实DLL/PDB，声明精确依赖，不另外编译替代实现。验证feed与正式七包feed完全分开；脚本没有push入口。版本为`0.0.0-local.g{commit}.n{nonce}`，每次不同，不会复用同版本缓存或伪装任何已交付稳定版本。
 
 新增[实际 SDK 预览模式](SDK_PREVIEW_BUILD.md)：加 `--sdk-preview` 后从四个真实 csproj 直接生成 nupkg/snupkg，默认打包状态不变。此模式要求干净提交，拒绝工作区内容与 SourceLink 来源不符；不手写/改写 nuspec。报告明确区分 `actual_sdk_project_pack` 与早期 `metadata_only_validation_wrapper`，两种验证都不算正式发布。
 
@@ -22,7 +22,7 @@ ARM64机器使用`--platform ARM64`。脚本运行发布后的Console并要求�
 ## 证据链
 
 1. 使用新建`--artifacts-path`严格构建四个通讯工程及合同测试，按项目各取唯一DLL，不使用历史src/bin。确认生产工程仍不可打包及库依赖图无UI/厂商。
-2. SDK pack生成四个真实nupkg，只白名单对应DLL/PDB、元数据和本地验证README。核对ID/版本、AGPL原代码许可、RepositoryCommit、net10.0及精确依赖集合。DLL和便携PDB均逐字节比对同次严格构建产物，附SHA256及nupkg SHA512。
+2. SDK pack生成四个真实nupkg，只白名单对应DLL/PDB、元数据和本地验证README。核对ID/版本、MIT 自主代码许可、RepositoryCommit、net10.0及精确依赖集合。DLL和便携PDB均逐字节比对同次严格构建产物，附SHA256及nupkg SHA512。
 3. 独立NuGet.config清空隐式源，自己的四包映射到唯一local feed，上游Hosting及标准依赖来自nuget.org。每次使用新的NUGET_PACKAGES目录，消费者重新还原；不借用默认全局包目录或旧obj。
 4. project.assets.json必须只有指定包缓存、无project类型引用，自己的包集合精确为这四个。逐项比较assets content hash、cache sha512 sidecar和实际缓存nupkg字节摘要，避免只信侧文件。
 5. 独立Console严格publish，deps中四库仍为package。实际加载的四个程序集须来自发布目录，其SHA256与包/严格构建一致，InformationalVersion包含相同源码commit；记录MVID、实际进程架构。
