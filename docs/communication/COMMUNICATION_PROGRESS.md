@@ -999,3 +999,9 @@ Win11 x64 同一真实包消费工程严格发布 0 警告/错误，已核对五
 原始失败曲线的 WorkingSet 曾在 PrivateBytes/ManagedBytes 基本不变时突降，随后六档缓升；这只给出驻留页变化的诊断线索，不能翻案。公开提交 `da7edb3` 给同一真实包消费者加 GC 堆/碎片/收集次数和 Linux 驻留页分类的被动原始采样，不改变 20×100/100 ms/每秒一条写、既定判据或独立审计器。四包真实 NuGet 消费、15 秒短负载通过；P1 静态门与 11 项验证器回归通过，短测仍不算长稳。
 
 同包发布物已启动新的 28,800 秒 Linux x64 原进程 PID `2913698`，本地启动收据绑定精确源码、包报告和消费者 DLL 摘要。[负载记录](LOAD_OBSERVATION.md#gc-与驻留页分类诊断复测运行中)列明范围；当前运行中，无终态/独立审计，不标通过。`cece565` 的[P1 双架构 CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48883538367)已核对 x64 与原生 ARM64 两作业成功，完整 Windows CI 当时仍在运行；它们均不覆盖新诊断提交，后者须另按精确 SHA 核对。Win11 来宾当前仍有宿主进程，但 SSH 连接超时，前台复验仍未完成。
+
+## 2026-12-12 诊断提交双架构结果与私有插件候选
+
+公开 `fc5b699` 的[P1 原生双架构 CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48884922121)已核对 Windows x64 与原生 ARM64 均 `success`；[完整 Windows CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48884922177) x64 `build-test-pack` 为 `success`，其 ARM64 作业按普通工作流条件 `skipped`，不计作该工作流的 ARM64 运行。前一文档提交 `cece565` 的完整 Windows CI 也已完成 x64 成功、默认 ARM64 跳过。新八小时 Linux x64 原进程仍须自行结束并经独立审计，CI 短负载不替代其终态。
+
+私有草稿 [PR #3](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/3) 的提交 `ae94657` 将固定 Modbus 编解码插件四份原源码编译为独立、不可打包的 net10 候选，在 Linux x64 对七个正常请求/回复报文场景实际调用原插件代码。四份固定摘要、零警告错误、无包依赖、强制打包拒绝和源漂移拒绝均在私有机器回执中；插件旧条件分支的框架标签仍为 `net462`，实际身份/元数据迁移尚未解决。该项与六个已有 HSL 核心 Modbus Host 适配能力不同，不能拿正常报文七例冒充全部响应校验、实际网络/串口、ADS/OPC、授权或全协议 P3 通过。P0 分发和最终八条停止条件不变。
