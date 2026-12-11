@@ -116,10 +116,16 @@ jobs:
           $communicationVersion = $communicationReport.portablePreviewVersion
           foreach ($platform in 'x64','ARM64') {
             $root = Join-Path $env:RUNNER_TEMP "dfui-template-$platform"
-            ./tools/Verify-Templates.ps1 -FeedDirectory artifacts/nuget -OutputDirectory $root -PackageVersion $version -Platform $platform -CommunicationFeedDirectory artifacts/communication-package-x64/feed -CommunicationBridgeFeedDirectory artifacts/communication-gallery-package-x64/feed -CommunicationPackageVersion $communicationVersion -NuGetConfigPath artifacts/communication-gallery-package-x64/NuGet.config
             $proof = "artifacts/template-verification/$platform"
             New-Item -ItemType Directory $proof -Force | Out-Null
-            Get-ChildItem $root -File | Where-Object { $_.Extension -in '.json','.log' } | Copy-Item -Destination $proof
+            try {
+              ./tools/Verify-Templates.ps1 -FeedDirectory artifacts/nuget -OutputDirectory $root -PackageVersion $version -Platform $platform -CommunicationFeedDirectory artifacts/communication-package-x64/feed -CommunicationBridgeFeedDirectory artifacts/communication-gallery-package-x64/feed -CommunicationPackageVersion $communicationVersion -NuGetConfigPath artifacts/communication-gallery-package-x64/NuGet.config
+            }
+            finally {
+              if (Test-Path $root -PathType Container) {
+                Get-ChildItem $root -File | Where-Object { $_.Extension -in '.json','.log' } | Copy-Item -Destination $proof
+              }
+            }
             $report = Get-Content "$root/verification.json" -Raw | ConvertFrom-Json
             foreach ($variant in $report.Variants) {
               Copy-Item (Join-Path (Split-Path $variant.Project) 'obj/project.assets.json') "$proof/$($variant.Variant)-assets.json"
