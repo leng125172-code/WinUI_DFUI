@@ -215,6 +215,8 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
         verifier_source = (VERIFIER.ROOT / "tools" / "Verify-CommunicationGalleryPackages.py").read_text(
             encoding="utf-8-sig")
         self.assertIn("<Nullable>enable</Nullable><ImplicitUsings>disable</ImplicitUsings>", verifier_source)
+        self.assertIn('const string generatedRoot = "/_1/obj/WinUI.DFUI.Communication.DfuiBridge/release/";',
+                      VERIFIER.PDB_PROBE)
 
     def test_pdb_source_manifest_uses_only_committed_bridge_sources(self):
         commit = subprocess.check_output(

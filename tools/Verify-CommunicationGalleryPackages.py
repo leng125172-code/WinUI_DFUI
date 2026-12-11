@@ -542,7 +542,8 @@ foreach (var handle in reader.Documents) {
   } else {
     var fileName = name.Split('/').Last();
     var allowed = new[] { "WinUI.DFUI.Communication.DfuiBridge.GlobalUsings.g.cs", "WinUI.DFUI.Communication.DfuiBridge.AssemblyInfo.cs", ".NETCoreApp,Version=v10.0.AssemblyAttributes.cs" };
-    if (!name.StartsWith("/_/", StringComparison.Ordinal) || !name.Contains("/obj/WinUI.DFUI.Communication.DfuiBridge/", StringComparison.Ordinal) || !allowed.Contains(fileName, StringComparer.Ordinal)) { failure = "UnexpectedDocument"; break; }
+    const string generatedRoot = "/_1/obj/WinUI.DFUI.Communication.DfuiBridge/release/";
+    if (!name.StartsWith(generatedRoot, StringComparison.Ordinal) || name != generatedRoot + fileName || !allowed.Contains(fileName, StringComparer.Ordinal)) { failure = "UnexpectedDocument"; break; }
   }
 }
 if (tracked == 0 || tracked != input.SourceChecksums.Count) failure ??= "IncompleteTrackedDocuments";
