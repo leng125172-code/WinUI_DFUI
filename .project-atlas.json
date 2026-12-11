@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "取得厂商对派生二进制分发、内部生产部署及独立身份授权兼容的书面依据；继续全部协议与SDK平台适配、真实WinUI包交互、指定压力和长稳、双仓main收口。",
+  "nextStep": "核对购买方内部闭源 hsll 部署及独立身份授权条件、第三方 SDK 权利；继续全部协议适配、真实 WinUI 包交互、指定压力与长稳、双仓 main 收口。",
   "repositoryVisibility": "public"
 }
