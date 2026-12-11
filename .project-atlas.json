@@ -7,6 +7,6 @@
   "status": "active",
   "category": "工业自动化",
   "source": "https://github.com/leng125172-code/WinUI_DFUI",
-  "nextStep": "核验v5真实SDK字符串/空闲释放的原生Windows x64/ARM64 CI及认证产物；继续完整ABI、在途停止、授权/SDK与核心插件闭包，核对八小时原进程终态并推进全部协议、真实包和DFUI桥接。",
+  "nextStep": "取得厂商对派生二进制分发、内部生产部署及独立身份授权兼容的书面依据；继续全部协议与SDK平台适配、真实WinUI包交互、指定压力和长稳、双仓main收口。",
   "repositoryVisibility": "public"
 }
