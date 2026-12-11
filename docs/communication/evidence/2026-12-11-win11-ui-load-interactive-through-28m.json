@@ -1,0 +1,109 @@
+﻿{
+    "result":  "RUNNING",
+    "observations":  [
+                         {
+                             "targetMinute":  0,
+                             "elapsedSeconds":  1.0281365,
+                             "observedUtc":  "2026-12-11T14:15:42.4187131+00:00",
+                             "processId":  760,
+                             "foregroundIsDemo":  true,
+                             "titleOffscreen":  true,
+                             "summaryOffscreen":  false,
+                             "summaryText":  "20 devices × 100 points · managed-memory UI load\nD00: 3900 samples\r\nD01: 3900 samples\r\nD02: 3900 samples\r\nD03: 3900 samples\r\nD04: 3900 samples\r\nD05: 3900 samples\r\nD06: 3900 samples\r\nD07: 3900 samples\r\nD08: 3900 samples\r\nD09: 3900 samples\r\nD10: 3900 samples\r\nD11: 3900 samples\r\nD12: 3900 samples\r\nD13: 3900 samples\r\nD14: 3900 samples\r\nD15: 3900 samples\r\nD16: 3900 samples\r\nD17: 3900 samples\r\nD18: 3900 samples\r\nD19: 3900 samples\r\nTotal delivered: 78000",
+                             "loginControlPresent":  false,
+                             "loginControlOffscreen":  null,
+                             "imageSha256":  "f8349f7c61457adedbffae5f35867dd94e912015e0e3529dfbfc99e35e55b836"
+                         },
+                         {
+                             "targetMinute":  4,
+                             "elapsedSeconds":  240.9317998,
+                             "observedUtc":  "2026-12-11T14:19:42.3210408+00:00",
+                             "processId":  760,
+                             "foregroundIsDemo":  true,
+                             "titleOffscreen":  true,
+                             "summaryOffscreen":  false,
+                             "summaryText":  "20 devices × 100 points · managed-memory UI load\nD00: 243800 samples\r\nD01: 243800 samples\r\nD02: 243800 samples\r\nD03: 243800 samples\r\nD04: 243800 samples\r\nD05: 243800 samples\r\nD06: 243800 samples\r\nD07: 243800 samples\r\nD08: 243800 samples\r\nD09: 243800 samples\r\nD10: 243800 samples\r\nD11: 243800 samples\r\nD12: 243800 samples\r\nD13: 243800 samples\r\nD14: 243800 samples\r\nD15: 243800 samples\r\nD16: 243800 samples\r\nD17: 243800 samples\r\nD18: 243800 samples\r\nD19: 243800 samples\r\nTotal delivered: 4876000",
+                             "loginControlPresent":  false,
+                             "loginControlOffscreen":  null,
+                             "imageSha256":  "e740760455b5c5edc661f31faefb24b79edb1094d35503ffea36b8763079047a"
+                         },
+                         {
+                             "targetMinute":  8,
+                             "elapsedSeconds":  480.9417823,
+                             "observedUtc":  "2026-12-11T14:23:42.3362241+00:00",
+                             "processId":  760,
+                             "foregroundIsDemo":  true,
+                             "titleOffscreen":  true,
+                             "summaryOffscreen":  false,
+                             "summaryText":  "20 devices × 100 points · managed-memory UI load\nD00: 483800 samples\r\nD01: 483800 samples\r\nD02: 483800 samples\r\nD03: 483800 samples\r\nD04: 483800 samples\r\nD05: 483800 samples\r\nD06: 483800 samples\r\nD07: 483800 samples\r\nD08: 483800 samples\r\nD09: 483800 samples\r\nD10: 483800 samples\r\nD11: 483800 samples\r\nD12: 483800 samples\r\nD13: 483800 samples\r\nD14: 483800 samples\r\nD15: 483800 samples\r\nD16: 483800 samples\r\nD17: 483800 samples\r\nD18: 483800 samples\r\nD19: 483800 samples\r\nTotal delivered: 9676000",
+                             "loginControlPresent":  false,
+                             "loginControlOffscreen":  null,
+                             "imageSha256":  "27270226166073cd8cd1138eaa746accb7a321c59e75e7683583c25d3fadbeed"
+                         },
+                         {
+                             "targetMinute":  12,
+                             "elapsedSeconds":  720.9277902,
+                             "observedUtc":  "2026-12-11T14:27:42.3245989+00:00",
+                             "processId":  760,
+                             "foregroundIsDemo":  true,
+                             "titleOffscreen":  true,
+                             "summaryOffscreen":  false,
+                             "summaryText":  "20 devices × 100 points · managed-memory UI load\nD00: 723800 samples\r\nD01: 723800 samples\r\nD02: 723800 samples\r\nD03: 723800 samples\r\nD04: 723800 samples\r\nD05: 723800 samples\r\nD06: 723800 samples\r\nD07: 723800 samples\r\nD08: 723800 samples\r\nD09: 723800 samples\r\nD10: 723800 samples\r\nD11: 723800 samples\r\nD12: 723800 samples\r\nD13: 723800 samples\r\nD14: 723800 samples\r\nD15: 723800 samples\r\nD16: 723800 samples\r\nD17: 723800 samples\r\nD18: 723800 samples\r\nD19: 723800 samples\r\nTotal delivered: 14476000",
+                             "loginControlPresent":  false,
+                             "loginControlOffscreen":  null,
+                             "imageSha256":  "8a48fc3288e34ad068b2259788a371d1ac1bcf5ec90ea97705b40adade18140b"
+                         },
+                         {
+                             "targetMinute":  16,
+                             "elapsedSeconds":  960.9460525,
+                             "observedUtc":  "2026-12-11T14:31:42.3373078+00:00",
+                             "processId":  760,
+                             "foregroundIsDemo":  true,
+                             "titleOffscreen":  true,
+                             "summaryOffscreen":  false,
+                             "summaryText":  "20 devices × 100 points · managed-memory UI load\nD00: 963800 samples\r\nD01: 963800 samples\r\nD02: 963800 samples\r\nD03: 963800 samples\r\nD04: 963800 samples\r\nD05: 963800 samples\r\nD06: 963800 samples\r\nD07: 963800 samples\r\nD08: 963800 samples\r\nD09: 963800 samples\r\nD10: 963800 samples\r\nD11: 963800 samples\r\nD12: 963800 samples\r\nD13: 963800 samples\r\nD14: 963800 samples\r\nD15: 963800 samples\r\nD16: 963800 samples\r\nD17: 963800 samples\r\nD18: 963800 samples\r\nD19: 963800 samples\r\nTotal delivered: 19276000",
+                             "loginControlPresent":  false,
+                             "loginControlOffscreen":  null,
+                             "imageSha256":  "7b3244231eb53f937d9625e4f435952697515669cd05a921edd289de3c391814"
+                         },
+                         {
+                             "targetMinute":  20,
+                             "elapsedSeconds":  1200.9400409999998,
+                             "observedUtc":  "2026-12-11T14:35:42.3360645+00:00",
+                             "processId":  760,
+                             "foregroundIsDemo":  true,
+                             "titleOffscreen":  true,
+                             "summaryOffscreen":  false,
+                             "summaryText":  "20 devices × 100 points · managed-memory UI load\nD00: 1203800 samples\r\nD01: 1203800 samples\r\nD02: 1203800 samples\r\nD03: 1203800 samples\r\nD04: 1203800 samples\r\nD05: 1203800 samples\r\nD06: 1203800 samples\r\nD07: 1203800 samples\r\nD08: 1203800 samples\r\nD09: 1203800 samples\r\nD10: 1203800 samples\r\nD11: 1203800 samples\r\nD12: 1203800 samples\r\nD13: 1203800 samples\r\nD14: 1203800 samples\r\nD15: 1203800 samples\r\nD16: 1203800 samples\r\nD17: 1203800 samples\r\nD18: 1203800 samples\r\nD19: 1203800 samples\r\nTotal delivered: 24076000",
+                             "loginControlPresent":  false,
+                             "loginControlOffscreen":  null,
+                             "imageSha256":  "f0369f9ec970baa6b292fd1a4c41afdd93d7b98fedfb287d0cb4e132891ead35"
+                         },
+                         {
+                             "targetMinute":  24,
+                             "elapsedSeconds":  1440.9506127,
+                             "observedUtc":  "2026-12-11T14:39:42.3386820+00:00",
+                             "processId":  760,
+                             "foregroundIsDemo":  true,
+                             "titleOffscreen":  true,
+                             "summaryOffscreen":  false,
+                             "summaryText":  "20 devices × 100 points · managed-memory UI load\nD00: 1443800 samples\r\nD01: 1443800 samples\r\nD02: 1443800 samples\r\nD03: 1443800 samples\r\nD04: 1443800 samples\r\nD05: 1443800 samples\r\nD06: 1443800 samples\r\nD07: 1443800 samples\r\nD08: 1443800 samples\r\nD09: 1443800 samples\r\nD10: 1443800 samples\r\nD11: 1443800 samples\r\nD12: 1443800 samples\r\nD13: 1443800 samples\r\nD14: 1443800 samples\r\nD15: 1443800 samples\r\nD16: 1443800 samples\r\nD17: 1443800 samples\r\nD18: 1443800 samples\r\nD19: 1443800 samples\r\nTotal delivered: 28876000",
+                             "loginControlPresent":  false,
+                             "loginControlOffscreen":  null,
+                             "imageSha256":  "bded6f2447688108e54d38f79cede7e5065138db5325798add6c7494d0d04bc4"
+                         },
+                         {
+                             "targetMinute":  28,
+                             "elapsedSeconds":  1680.9680446999998,
+                             "observedUtc":  "2026-12-11T14:43:42.3612217+00:00",
+                             "processId":  760,
+                             "foregroundIsDemo":  true,
+                             "titleOffscreen":  true,
+                             "summaryOffscreen":  false,
+                             "summaryText":  "20 devices × 100 points · managed-memory UI load\nD00: 1683800 samples\r\nD01: 1683800 samples\r\nD02: 1683800 samples\r\nD03: 1683800 samples\r\nD04: 1683800 samples\r\nD05: 1683800 samples\r\nD06: 1683800 samples\r\nD07: 1683800 samples\r\nD08: 1683800 samples\r\nD09: 1683800 samples\r\nD10: 1683800 samples\r\nD11: 1683800 samples\r\nD12: 1683800 samples\r\nD13: 1683800 samples\r\nD14: 1683800 samples\r\nD15: 1683800 samples\r\nD16: 1683800 samples\r\nD17: 1683800 samples\r\nD18: 1683800 samples\r\nD19: 1683800 samples\r\nTotal delivered: 33676000",
+                             "loginControlPresent":  false,
+                             "loginControlOffscreen":  null,
+                             "imageSha256":  "b8a68e71ee065f89abb61273e9cc73ceb607cec79891c8d62805195b2f0d2138"
+                         }
+                     ]
+}

@@ -1,0 +1,13 @@
+{
+  "result": "VISIBLE",
+  "processId": 10352,
+  "summary": "20 devices × 100 points · managed-memory UI load\nD00: 227900 samples\r\nD01: 227900 samples\r\nD02: 227900 samples\r\nD03: 227900 samples\r\nD04: 227900 samples\r\nD05: 227900 samples\r\nD06: 227900 samples\r\nD07: 227900 samples\r\nD08: 227900 samples\r\nD09: 227900 samples\r\nD10: 227900 samples\r\nD11: 227900 samples\r\nD12: 227900 samples\r\nD13: 227900 samples\r\nD14: 227900 samples\r\nD15: 227900 samples\r\nD16: 227900 samples\r\nD17: 227900 samples\r\nD18: 227900 samples\r\nD19: 227900 samples\r\nTotal delivered: 4558000",
+  "bounds": {
+    "left": 247,
+    "top": 22,
+    "width": 1200,
+    "height": 800
+  },
+  "imageSha256": "1cdcaaf9b40e5cd8be9b3fba0d2649747daee21d72d1e14a766d5189d0631d84",
+  "observedUtc": "2026-12-11T13:45:08.0825667+00:00"
+}
