@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,6 +13,10 @@ internal static class CommunicationLoadProbe
 {
     private sealed record ResourceRow(double Seconds, long WorkingSet, long PrivateBytes, long ManagedBytes,
         int Threads, int Handles, int Subscriptions, long ReservedBytes, int IoActive, int Commands, long PublishedSamples);
+    private sealed record GcObservation(long HeapSizeBytes, long FragmentedBytes, long TotalCommittedBytes,
+        int Gen0Collections, int Gen1Collections, int Gen2Collections);
+    private sealed record LinuxMemoryObservation(long RssBytes, long PssBytes, long PrivateCleanBytes,
+        long PrivateDirtyBytes, long SharedCleanBytes, long SharedDirtyBytes, long AnonymousBytes, long SwapBytes);
     private sealed record ThreadObservation(int ProcessThreads, int PoolThreads, long PoolPending, long PoolCompleted,
         int AvailableWorkerCapacity, int MinimumWorkerCapacity, int MaximumWorkerCapacity,
         int AvailableIoCapacity, int MinimumIoCapacity, int MaximumIoCapacity,
@@ -154,13 +159,18 @@ internal static class CommunicationLoadProbe
             var handles = OperatingSystem.IsLinux() ? Directory.EnumerateFileSystemEntries("/proc/self/fd").Count() : process.HandleCount;
             var row = new ResourceRow(watch.Elapsed.TotalSeconds, process.WorkingSet64, process.PrivateMemorySize64, GC.GetTotalMemory(false), process.Threads.Count,
                 handles, sampleHub.Subscriptions, sampleHub.ReservedBufferBytes, io.Active, commands.Outstanding, sampleHub.AcceptedSamples);
+            var memoryInfo = GC.GetGCMemoryInfo();
+            var gcObservation = new GcObservation(memoryInfo.HeapSizeBytes, memoryInfo.FragmentedBytes,
+                memoryInfo.TotalCommittedBytes, GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2));
+            var linuxMemory = OperatingSystem.IsLinux() ? ReadLinuxMemory() : null;
             resources.Add(row);
             var threadObservation = ObserveThreads(snapshot, row.Threads); threadObservations.Add(threadObservation);
             var stats = fast.Concat(slow).Concat(fifo).Select(s => s.GetSnapshot()).ToArray();
             foreach (var s in stats) Ensure(s.Offered == s.Delivered + s.Coalesced + s.Dropped + s.BufferedSamples, "Subscription accounting mismatch.");
             Ensure(stats.All(s => s.BufferedSamples <= 128 && s.BufferedBytes <= 65_536) && sampleHub.Subscriptions == 60, "Subscription budget changed.");
             Ensure(commands.Outstanding <= 1 && io.Waiting <= 256, "Work queue exceeded probe topology.");
-            await resourceFile.WriteLineAsync(JsonSerializer.Serialize(new { Resource = row, Utc = DateTimeOffset.UtcNow, CommandsAccepted = Interlocked.Read(ref accepted),
+            await resourceFile.WriteLineAsync(JsonSerializer.Serialize(new { Resource = row, Gc = gcObservation, LinuxMemory = linuxMemory,
+                Utc = DateTimeOffset.UtcNow, CommandsAccepted = Interlocked.Read(ref accepted),
                 CommandsAcknowledged = Interlocked.Read(ref acknowledged), Receipts = Interlocked.Read(ref receipts), Io = io, CommandCapacity = commands,
                 SampleHub = sampleHub, ThreadObservation = threadObservation,
                 Devices = snapshot.Devices.Select(d => new { d.DeviceId, d.State, d.HasScope, d.HasLease, d.Owner, d.Commands, d.Polling }), Subscriptions = stats }));
@@ -241,6 +251,22 @@ internal static class CommunicationLoadProbe
     }
 
     private static StreamWriter Writer(string path) => new(new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.Read, 4096, true));
+    private static LinuxMemoryObservation ReadLinuxMemory()
+    {
+        var values = new Dictionary<string, long>(StringComparer.Ordinal);
+        foreach (var line in File.ReadLines("/proc/self/smaps_rollup"))
+        {
+            var colon = line.IndexOf(':');
+            if (colon < 0) continue;
+            var key = line[..colon];
+            var parts = line[(colon + 1)..].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length != 2 || parts[1] != "kB") continue;
+            values[key] = checked(long.Parse(parts[0], CultureInfo.InvariantCulture) * 1024);
+        }
+        long Required(string key) => values.TryGetValue(key, out var value) ? value : throw new InvalidDataException("Missing Linux memory observation field.");
+        return new(Required("Rss"), Required("Pss"), Required("Private_Clean"), Required("Private_Dirty"),
+            Required("Shared_Clean"), Required("Shared_Dirty"), Required("Anonymous"), Required("Swap"));
+    }
     private static void Ensure(bool value, string message) { if (!value) throw new InvalidOperationException(message); }
     private static double Median(IEnumerable<long> source)
     { var values = source.Order().ToArray(); return values.Length == 0 ? double.NaN : values.Length % 2 == 1 ? values[values.Length / 2] : values[values.Length / 2 - 1] / 2d + values[values.Length / 2] / 2d; }

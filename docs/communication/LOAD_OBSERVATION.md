@@ -7,7 +7,7 @@
 - 20 个内存设备，各 100 个 Int64 点，Host 以 100 ms 为读开始到下一次读开始的目标周期，名义约 20,000 点/秒；实际调用超出周期时不并发或补发读取。报告逐设备实际读取 Hz，不把名义 10 Hz 写成精确实测 10 Hz。2026-12-11 以前已冻结的运行仍保留当时“读后再等 100 ms”的源码语义，不能被新源码追认。
 - 每设备两个 Latest 订阅：分别每 100 ms / 500 ms 读取；另一个 FIFO 容量 50、故意不读，以验证 DropOldest 溢出。共 60 个订阅，正常停止时尚未读取的数据也计入 Dropped。逐项核对 `Offered = Delivered + Coalesced + Dropped + Buffered`。
 - 全 Host 每秒一条模拟写，轮流选设备；不代表每设备每秒一条。逐条等待 ACK，再顺序刷入 `command-receipts.jsonl`；核对接受/ACK/实际回执条数和唯一 OperationId。不将 ACK 当 Applied，也不把此观测文件冒充 DFUI 审计持久化层的验收。
-- `resources.jsonl` 保存进程 WorkingSet、PrivateBytes、ManagedBytes、线程、Windows 句柄或 Linux FD、订阅/缓存、IO/命令预算和逐设备采集状态；短测每秒，长测每 30 秒采样。`progress.json` 是进度，不是最终通过报告。
+- `resources.jsonl` 保存进程 WorkingSet、PrivateBytes、ManagedBytes、线程、Windows 句柄或 Linux FD、订阅/缓存、IO/命令预算和逐设备采集状态；短测每秒，长测每 30 秒采样。新运行同时被动记录 .NET GC 的堆大小、碎片、已提交字节和各代收集次数；Linux 额外读取 `/proc/self/smaps_rollup` 的驻留、私有/共享及匿名页分类。诊断字段不参与通过判定，不调用强制 GC；历史运行没有这些字段，不能补写。`progress.json` 是进度，不是最终通过报告。
 - 不保留全部原始点值、不强制 GC；内存只保留最多 4096 个数值资源行。两个 JSONL 文件分别限制 64 MiB，写入顺序等待，无无界观测队列。报告目录至少需要 256 MiB 空间。磁盘/写入失败会使测试失败。
 - 先停止负载生产并等待已接受命令及回执，再计量真实 `Host.StopAsync`（≤10 秒）。另报 `TrafficDrainMilliseconds` 和 `HostTeardownMilliseconds`，不隐藏 Stop 之前的等待。最后 Dispose 并验证模拟会话、在途 IO、等待、命令、租约、流和订阅实际归零。
 
@@ -98,3 +98,5 @@ Win11 实际窗口的 [60 秒应用内报告](evidence/2026-12-11-win11-ui-load-
 **八小时资源子门没有通过。** 终态 `EightHourResourceQualification=FAIL_OR_REQUIRES_REVIEW`，独立的 `Verify-CommunicationLongLoad.py` 拒绝签发资格（退出码 1）。稳定期首尾 WorkingSet 中位数增长率为 −26.46%，线程/FD 尾部没有超限，但第 7～12 个半小时档的 WorkingSet 中位数连续六档严格上升：72,781,824 → 73,637,888 → 76,500,992 → 76,857,344 → 77,707,264 → 77,934,592 字节；第 13 档回落至 76,533,760 字节。同段 PrivateBytes 大致保持在 273～275 MB，ManagedBytes 中位数在约 8.9～9.7 MB 间波动。这些反向证据可供分析，**不更改“连续 6 档上升即不自动通过”的判据，也不把本轮改标为长稳通过**。
 
 [11 项原始与派生证据归档](evidence/2026-12-11-software-load-bb71ba7-8h-review.tar.gz) SHA256 `c7fcac40898945ad733c912286a788a551108ba6208eda2703f69d996efe1c2d`，含启动与包/DLL 摘要、完整命令回执和资源 JSONL、终态报告、进程输出、独立拒绝结果及趋势复算；归档每项与原件 SHA256 回比通过。原终态报告 SHA256 `4b2c8202d50f38f173a8a2510f0a2bb5d0c71ee31a4f407ed2748695659232a9`。下一步核对周期性分配/GC 与工作集曲线，形成可复核的修复或重测方案；不能靠挑选一轮结果、缩短窗口或强制 GC 放行。此轮完全是 Linux x64 自主软件模拟，不是 HSL、Win11 前台、现场或合法授权 ≥26 小时厂商长稳。
+
+离线复算该轮 14 个完整半小时档：WorkingSet 曾由约 103.33 MiB 突降到 68.10 MiB，同档 PrivateBytes 约 258.63→258.70 MiB、ManagedBytes 约 8.46→8.18 MiB，线程与 FD 中位数未变；随后触发拒绝的六档 WorkingSet 从约 69.41 升至 74.32 MiB。这更像需要区分驻留页回填与实际保留量增长的诊断线索，不是根因或合格证明。下一轮会用上述被动 GC/Linux 页分类随同原阈值再测，原始失败仍保持失败。
