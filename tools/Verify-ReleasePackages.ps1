@@ -56,8 +56,20 @@ foreach ($name in $expected) {
                 throw 'The font package must retain its packaged OFL license.'
             }
         }
-        elseif ($license.type -cne 'expression' -or $license.InnerText -cne 'AGPL-3.0-only') {
+        elseif ($license.type -cne 'expression' -or $license.InnerText -cne 'MIT') {
             throw "Unexpected license in $name"
+        }
+        else {
+            $notice = $archive.GetEntry('LICENSE')
+            if (!$notice) { throw "MIT license notice missing from $name" }
+            $stream = $notice.Open()
+            $buffer = [IO.MemoryStream]::new()
+            try { $stream.CopyTo($buffer) }
+            finally { $stream.Dispose() }
+            $actualLicenseHash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($buffer.ToArray()))
+            $buffer.Dispose()
+            $expectedLicenseHash = (Get-FileHash -LiteralPath (Join-Path $source 'LICENSE') -Algorithm SHA256).Hash
+            if ($actualLicenseHash -cne $expectedLicenseHash) { throw "MIT license notice differs in $name" }
         }
         }
         if ($ExpectedRepositoryCommit) {

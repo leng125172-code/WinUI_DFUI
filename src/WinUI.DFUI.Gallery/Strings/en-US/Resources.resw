@@ -484,7 +484,7 @@
     <value>This template is not available yet. Preview only; choose dfui-app to create a project.</value>
   </data>
   <data name="TemplateInvalid" xml:space="preserve">
-    <value>Names must start with a letter or underscore and contain only letters, digits, dot, underscore or hyphen. Use a version such as 2.0.0 or 2.1.0-preview.1.</value>
+    <value>Names must start with a letter or underscore and contain only letters, digits, dot, underscore or hyphen. Use a version such as 2.0.0 or 2.2.0-preview.1.</value>
   </data>
   <data name="ActionReadConfig" xml:space="preserve">
     <value>Read framework configuration snapshot</value>
@@ -709,7 +709,7 @@
     <value>Project setup</value>
   </data>
   <data name="TemplateSetupHint" xml:space="preserve">
-    <value>Extract the bundle into a packages folder and run these commands from its parent. The template package is 2.1.0; the library version can be selected separately.</value>
+    <value>Extract the bundle into a packages folder and run these commands from its parent. The template package is 2.2.0; the library version can be selected separately.</value>
   </data>
   <data name="TemplateOptionsTitle" xml:space="preserve">
     <value>Optional modules</value>

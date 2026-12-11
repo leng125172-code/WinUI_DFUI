@@ -37,6 +37,6 @@ dotnet build ./FactoryConsole -c Release -p:Platform=x64 -p:RestoreAdditionalPro
 
 Windows CI 分别生成构建 x64 和 ARM64 四组合，并在原生 ARM64 运行器核对生成应用的 PE 架构和字节摘要；不会把没有运行 UI 的检查描述为 ARM64 桌面验收。HostingTests 直接编译模板中的鉴权器、任务及资源，测试拒绝、最低角色、取消、实际宿主执行与日志。
 
-模板 JSON 与包的内容格式遵循 [.NET 官方模板说明](https://learn.microsoft.com/en-us/dotnet/core/tools/custom-templates)。模板包没有框架运行程序集，因此没有可迁移的 CLR PublicAPI 基线或符号包。当前许可仍为 AGPL-3.0-only。
+模板 JSON 与包的内容格式遵循 [.NET 官方模板说明](https://learn.microsoft.com/en-us/dotnet/core/tools/custom-templates)。模板包没有框架运行程序集，因此没有可迁移的 CLR PublicAPI 基线或符号包。当前许可仍为 MIT。
 
 开发中结果见后续商业模板验收报告；安装/生成通过不能替代 Windows 编译、双架构 CI 与交互桌面门禁。

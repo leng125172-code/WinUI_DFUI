@@ -6,7 +6,11 @@ DF 意为“东风”，取自辛弃疾《青玉案·元夕》：“东风夜放
 
 ## 2.0.0 正式交付（历史基线）
 
-阶段 A、B 全部交付已合入 `main`，所有子包统一为 `2.0.0`，公开 API 已迁入 Shipped。最终 CI #269 的 Windows x64 / 原生 ARM64 各544项通过，真实 NuGet 与 Win11 交互桌面验收已完成。见 [最终验收报告](docs/GA_2_0_0_ACCEPTANCE.md) 与 [全部包 SHA256 清单](docs/RELEASE_2_0_0_SHA256SUMS.txt)。代码继续采用 AGPL-3.0-only，随附字体遵循各自 OFL 许可。
+阶段 A、B 全部交付已合入 `main`，所有子包统一为 `2.0.0`，公开 API 已迁入 Shipped。最终 CI #269 的 Windows x64 / 原生 ARM64 各544项通过，真实 NuGet 与 Win11 交互桌面验收已完成。见 [最终验收报告](docs/GA_2_0_0_ACCEPTANCE.md) 与 [全部包 SHA256 清单](docs/RELEASE_2_0_0_SHA256SUMS.txt)。该历史交付当时采用 AGPL-3.0-only，随附字体遵循各自 OFL 许可。
+
+## 2.2.0 许可切换候选（尚未正式发布）
+
+用户已指定将框架自主代码改为 MIT，以便公开 UI 框架和企业内部闭源 hsll 通讯库分别遵守自己的许可。当前源码已更新 LICENSE、NuGet 许可元数据门禁和下一版本号；待真实包与双架构验收后才作为新版本交付。此前 2.0.0/2.1.0 的 AGPL 包保持其历史许可，字体仍遵守 OFL，hsll 不包含在公开仓库或公开包。详见 [许可沿革](docs/LICENSE_HISTORY.md)。
 
 ## 控件展厅、工业 Demo 与双模板
 
@@ -90,7 +94,7 @@ Windows CI 会执行 Release 构建、公开 API 校验、Gallery 模型与宿�
 
 ## 许可证
 
-WinUI.DFUI 源码采用 GNU Affero General Public License v3.0（`AGPL-3.0-only`）。随包分发的第三方字体按各自随附的 SIL Open Font License 1.1 授权。[许可证全文](LICENSE)
+当前源码拟从 2.2.0 新包起将 WinUI.DFUI 自主代码改为 MIT；既有 2.0.0/2.1.0 交付仍保留其原 AGPL-3.0-only 许可记录，不能回溯改标。第三方字体仍按各自随附的 SIL Open Font License 1.1 授权，其他依赖按自身许可。见 [当前许可证](LICENSE) 与 [许可沿革](docs/LICENSE_HISTORY.md)。
 
 默认中文字体是 Microsoft YaHei UI。引用 [Fonts.NotoSansSC](src/WinUI.DFUI.Fonts.NotoSansSC/PACKAGE.md) 后自动使用 Noto Sans SC。Demo 默认包含该字体，设置 `-p:DfuiDemoUseNotoSansSC=false` 可验证系统字体回退。Demo 支持 `-p:DfuiFromPackage=true` 使用纯 NuGet 引用。
 

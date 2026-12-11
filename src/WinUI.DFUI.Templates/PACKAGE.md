@@ -1,12 +1,12 @@
 # WinUI.DFUI.Templates
 
-Version `2.1.0`, compatible with the 2.0.0 library API contract. This is a package-bundle delivery; do not assume these packages have been uploaded to NuGet.org. Extract the companion `.nupkg` files into a `packages` folder. The original 2.0.0 delivery remains unchanged.
+Planned version `2.2.0` (MIT license transition, not yet published), compatible with the 2.0.0 library API contract. This is a package-bundle delivery; do not assume these packages have been uploaded to NuGet.org. Extract the companion `.nupkg` files into a `packages` folder. The original 2.0.0 delivery remains unchanged.
 
 Create a standalone .NET 10 WinUI 3 application using DFUI's existing host, login, navigation, theme, rolling logging, notifications, runtime tasks and window dialog queue.
 
 ```powershell
 $feed = (Resolve-Path .\packages).Path
-dotnet new install "$feed\WinUI.DFUI.Templates.2.1.0.nupkg"
+dotnet new install "$feed\WinUI.DFUI.Templates.2.2.0.nupkg"
 dotnet new dfui-app -n FactoryConsole -o FactoryConsole --with-sqlite --with-hmi
 dotnet build FactoryConsole/FactoryConsole.csproj -c Release -p:Platform=x64 "-p:RestoreAdditionalProjectSources=$feed"
 ```
@@ -24,6 +24,6 @@ dotnet new dfui-workbench -n OpenWorkbench -o OpenWorkbench --with-auth false
 
 Both templates support `--with-sqlite`, `--with-hmi` and `--dfui-version`. The verification matrix covers eight actual generated projects: four starter combinations, default/full workbench, and auth-off workbench with/without SQLite and HMI. It builds and publishes from actual NuGet packages for x64 and ARM64; successful generation alone is not a Windows build or desktop acceptance.
 
-`--dfui-version` selects the library package version; it does not change the template package you installed. For example, the 2.1.0 template can generate a project explicitly targeting the compatible 2.0.0 libraries when those original packages are supplied in the restore feed. For an unpublished development build, install the local template `.nupkg` and supply its companion DFUI package feed when restoring/building the generated project. The template does not install tools, change execution policy, or run post-generation scripts.
+`--dfui-version` selects the library package version; it does not change the template package you installed. For example, the 2.2.0 template can generate a project explicitly targeting the compatible 2.0.0 libraries when those original packages are supplied in the restore feed. For an unpublished development build, install the local template `.nupkg` and supply its companion DFUI package feed when restoring/building the generated project. The template does not install tools, change execution policy, or run post-generation scripts.
 
-License: AGPL-3.0-only; see the repository LICENSE.
+License: MIT; see the repository LICENSE.

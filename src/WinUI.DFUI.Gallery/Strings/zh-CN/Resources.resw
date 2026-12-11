@@ -484,7 +484,7 @@
     <value>此模板暂未提供。当前仅预览命令，请选择 dfui-app 创建项目。</value>
   </data>
   <data name="TemplateInvalid" xml:space="preserve">
-    <value>名称应以字母或下划线开头，仅含字母、数字、点、下划线和短横线；版本使用 2.0.0 或 2.1.0-preview.1 等格式。</value>
+    <value>名称应以字母或下划线开头，仅含字母、数字、点、下划线和短横线；版本使用 2.0.0 或 2.2.0-preview.1 等格式。</value>
   </data>
   <data name="ActionReadConfig" xml:space="preserve">
     <value>读取框架配置快照</value>
@@ -709,7 +709,7 @@
     <value>项目配置</value>
   </data>
   <data name="TemplateSetupHint" xml:space="preserve">
-    <value>先将配套包解压到 packages 文件夹，再从其父目录运行下方命令。模板包为 2.1.0，库版本可另选。</value>
+    <value>先将配套包解压到 packages 文件夹，再从其父目录运行下方命令。模板包为 2.2.0，库版本可另选。</value>
   </data>
   <data name="TemplateOptionsTitle" xml:space="preserve">
     <value>可选模块</value>

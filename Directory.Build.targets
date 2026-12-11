@@ -2,10 +2,13 @@
   <PropertyGroup Condition="'$(IsPackable)' == 'true'">
     <PackageIcon>icon.png</PackageIcon>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
-    <PackageLicenseExpression Condition="'$(PackageLicenseFile)' == '' and '$(PackageLicenseExpression)' == ''">AGPL-3.0-only</PackageLicenseExpression>
+    <PackageLicenseExpression Condition="'$(PackageLicenseFile)' == '' and '$(PackageLicenseExpression)' == ''">MIT</PackageLicenseExpression>
   </PropertyGroup>
   <ItemGroup Condition="'$(IsPackable)' == 'true'">
     <None Include="$(MSBuildThisFileDirectory)assets\PackageIcon.png" Pack="true" PackagePath="icon.png" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(IsPackable)' == 'true' and '$(PackageLicenseFile)' == '' and '$(DfuiCommunicationPreviewPack)' != 'true' and '$(DfuiCommunicationBridgePreviewPack)' != 'true'">
+    <None Include="$(MSBuildThisFileDirectory)LICENSE" Pack="true" PackagePath="/" />
   </ItemGroup>
 
   <PropertyGroup Condition="'$(IsPackable)' == 'true' and '$(IncludeBuildOutput)' != 'false'">
