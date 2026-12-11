@@ -963,3 +963,9 @@ Win11 x64 同一真实包消费工程严格发布 0 警告/错误，已核对五
 上述 `e853150` 的[完整 Windows CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48836715385)现已完成 `success`：x64 `build-test-pack` 成功，ARM64 作业按该工作流默认条件 `skipped`；原生 ARM64 成功证据仍是同提交的 P1 双架构 CI，不将跳过项计为运行通过。
 
 私有独立分支 `f2fc6a5` 对已取得的官方 SDK 候选包做了独立许可文本核对：ADS 7.0.453 与 OPC UA 1.5.378.196 各 35 个实际选中 NuGet 包，共 70 个包的归档摘要、nuspec 许可声明与文件式 MIT 通知逐一和已验证 graph 对账。原 ADS 4.4.78 单包与 OPC UA 2.0.3 替代候选的根许可也单列；OpenSSL 3.5.10 固定源码为 Apache-2.0。私有报告状态仅为 `PASS_EXACT_OFFICIAL_SDK_LICENSE_DECLARATIONS_ONLY`；篡改包摘要或擅自提高授权状态的负控均被拒绝，原 P0 `development` 仍通过，`distribution` 与 `release` 仍按预期阻断。实际供应的旧 OPC UA 五 DLL、TwinCAT 运行环境、最终通知随包、hsll 具体购买授权、独立身份授权行为与双架构厂商运行均未因此放行；详细记录保存在私有仓库 `inventory/OFFICIAL_SDK_LICENSE_TERMS_REVIEW.md`，公开仓库无第三方或厂商二进制。
+
+## 2026-12-12 旧 OPC UA 来源与最新双架构 CI
+
+私有分支 `b7d414e` 的独立校验将固定 HSL 13.0.4 归档中的五份旧 OPC UA DLL 与公开 `OpcUaHelper` NuGet 1.0.2 包内五份文件逐字节比对，名称、大小及 SHA256 全部一致；包内 nuspec 无许可声明，NuGet.org 仓库签名校验通过，篡改包负控拒绝。作者 2017 年历史 README 对 helper 列出 LGPL-3.0 附加条件，对四份 `Opc.Ua.*` 文件单独注明 OPC Foundation 版权。此处只接受**旧文件来源**，不接受其最终分发权或 net10 无 UI 兼容；P0 `development` 通过而 `distribution`、`release` 继续阻断。原始记录在私有仓库 `inventory/LEGACY_OPC_PACKAGE_PROVENANCE.md`，没有将旧 DLL 或 HSL 归档提交到公开 Git。
+
+公开精确提交 `ee76091` 的 [P1 双架构 CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48841448072)已完成，Windows x64 与原生 ARM64 均 `success`；同提交的[完整 Windows CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48841448226)已完成，x64 `build-test-pack` 为 `success`。完整工作流默认未执行 ARM64 作业，原生架构证据由 P1 工作流单独提供。固定周期源码的 Linux x64 八小时软件模拟原进程仍在运行，Win11 来宾仍未恢复可操作，厂商授权下长稳、全部协议、私有当前源码双架构及八条停止条件均未完成。

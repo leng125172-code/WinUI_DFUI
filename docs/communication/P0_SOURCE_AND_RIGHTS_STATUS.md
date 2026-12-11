@@ -143,3 +143,5 @@ OpenSSL官方3.5.10固定提交的8个许可/头文件/导出输入已核对；3
 ## 接续：官方 SDK 候选的许可文本（2026-12-12）
 
 私有侧对官方 ADS 7.0.453 与 OPC UA 1.5.378.196 两套实际 NuGet 选中图各 35 项、合计 70 项重新读取包归档、许可元数据及文件式 MIT 通知；精确摘要和拒绝篡改的工具/报告留在私有仓库 `inventory/OFFICIAL_SDK_LICENSE_TERMS_REVIEW.md`。ADS 4.4.78 与 OPC UA 2.0.3 的根包许可另行识别，OpenSSL 3.5.10 的固定源码许可为 Apache-2.0。此处仅确认**这些官方候选输入的许可文本**；原 HSL 归档附带的五份 OPC UA DLL 不是该官方包图，最终选择、通知随包、运行平台及具体 hsll 内部交付授权均未核验。私有 P0 `development` 保持通过，`distribution`、`release` 保持阻断，P0 未完成。
+
+随后私有侧将固定 HSL 归档的五份旧 OPC UA DLL 与 `OpcUaHelper` NuGet 1.0.2 逐字节比对，五项均一致，NuGet 仓库签名校验通过；精确输入摘要、篡改拒绝和限定结论见私有仓库 `inventory/LEGACY_OPC_PACKAGE_PROVENANCE.md`。旧包 nuspec 没有许可声明；作者历史 README 对 helper 列出 LGPL-3.0 附加条件，同时指出四份 OPC Foundation DLL 的独立版权。来源已定位不等于旧 DLL 的最终组合分发权已确认，更不等于它们可作为无 UI net10 驱动运行。P0 的 `distribution`、`release` 仍阻断。
