@@ -1015,3 +1015,9 @@ Win11 x64 同一真实包消费工程严格发布 0 警告/错误，已核对五
 ## 2026-12-12 Modbus 插件回复关联私有候选
 
 私有草稿 [PR #5](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/5) 的 `3f3812a` 对固定 Modbus 插件的实际回调做原样与派生两组本机报文对照：四组合法读写回复均通过；原样输入还把九种事务/协议/站号/功能码/长度及写入回显错配视为成功，派生候选逐一拒绝。异常回复和过短回复两组均拒绝。派生只覆盖固定插件实际发出的 01/03/0F/10 功能码，按 Modbus 官方报文规范核对请求与回复；原四份来源摘要仍先验证，补丁只落忽略的私有产物目录。Linux x64 两组严格构建 0 警告/错误、无额外包或桌面依赖，派生又通过原七项正常报文夹具；源字节漂移先拒、强制封包失败且无 nupkg。安全回执与未通过范围在私有 `inventory/MODBUS_PLUGIN_RESPONSE_CANDIDATE.md`。写入参数仍须在发送前验证，插件加载/Host、真实传输、独立身份授权、内部部署权限、原生 ARM64 和现场均未验收；此批不变更八条最终停止条件。
+
+## 2026-12-12 ADS 插件官方 SDK 编译候选
+
+独立于 Modbus 草稿链的私有 [PR #6](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/6) `198c2df` 对固定四份 ADS 插件输入做实际 net10 编译：原样输入在官方 ADS 7.0.453 上因旧客户端类型出现一项 `CS0234`，0 警告；只在忽略的私有产物副本中将两处客户端类型、两处句柄字典与四处局部句柄适配到官方 `AdsClient`/无符号句柄，并修正 net10 框架标签后，保留全部原方法的独立候选程序集严格构建 0 警告/0 错误。35 个锁定 NuGet 包的内容/签名数学/选中载荷、五处构建导入重新核对；静态 PE 检查确认实际 DLL 身份、net10 目标、无已分类 UI 引用，未装载/调用 ADS 客户端。固定来源漂移提前拒绝，封包被拒且无 nupkg。安全回执与详细限制在私有 `inventory/ADS_PLUGIN_COMPILE_CANDIDATE.md`。
+
+该结果只提高 ADS 插件的**编译层**证据：旧实现仍在构造时创建客户端、自动重连、保留未释放句柄、用同步 SDK 调用实现 Task 返回值，缺少 Host 所有权、取消、写结果未知处理；路由/原生组件、Windows x64/原生 ARM64、授权和分发均未接受。公开 `76b1868` 的 [P1 双架构 CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48891973673) 已核对 x64/原生 ARM64 成功；同提交[完整 Windows CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48891973676) 仍在运行，不提前计通过。八小时自主软件原进程仍在运行，Win11 来宾暂不可连；P0～P5 整阶段和八条停止条件仍开放。
