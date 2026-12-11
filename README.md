@@ -1,54 +1,126 @@
-# WinUI默认UI（WinUI.DFUI）· 工业自动化工序台
+# WinUI.DFUI · 面向工业桌面的 WinUI 3 框架
 
-DF 意为“东风”，取自辛弃疾《青玉案·元夕》：“东风夜放花千树。更吹落、星如雨。”
+[![Windows CI](https://github.com/leng125172-code/WinUI_DFUI/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/leng125172-code/WinUI_DFUI/actions/workflows/windows.yml)
+![WinUI 3](https://img.shields.io/badge/WinUI-3-0078D4)
+![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
+[![MIT source](https://img.shields.io/badge/source-MIT-F5C542)](LICENSE)
 
-面向工业自动化 Windows 桌面的原生 WinUI 3 控件库与演示应用，采用微软官方推荐的 `.NET Generic Host`（`IHost`）架构开发，视觉风格高仿终末地工业设计语言（纯白高对比画布、深炭灰面板、信号黄 `#FFF044` 竖向架构条幅与左黄条技术按钮、CMY 校准色带、6×2 微点阵、`//` 技术元数据与 `↘` 节标题徽章）。
+**控件、主题、应用宿主、展厅和项目模板，一起组成可扩展的 Windows 上位机起点。** 使用原生 WinUI 3 与 `.NET Generic Host`（`IHost`）；界面可换模板，后台服务、鉴权和窗口生命周期由宿主管理。DF 意为“东风”，取自辛弃疾《青玉案·元夕》：“东风夜放花千树。更吹落、星如雨。”
 
-## 2.0.0 正式交付（历史基线）
+> **版本提示：** 已验收的 Gallery、Demo 和双模板使用 **2.1.0 配套本地包**，不表示已发布到 NuGet.org。当前 `main` 源码已切换为 MIT 并准备 **2.2.0 候选包**，尚未正式发布。历史 2.0.0/2.1.0 包保留原 AGPL-3.0-only 许可；详见[许可沿革](docs/LICENSE_HISTORY.md)。
 
-阶段 A、B 全部交付已合入 `main`，所有子包统一为 `2.0.0`，公开 API 已迁入 Shipped。最终 CI #269 的 Windows x64 / 原生 ARM64 各544项通过，真实 NuGet 与 Win11 交互桌面验收已完成。见 [最终验收报告](docs/GA_2_0_0_ACCEPTANCE.md) 与 [全部包 SHA256 清单](docs/RELEASE_2_0_0_SHA256SUMS.txt)。该历史交付当时采用 AGPL-3.0-only，随附字体遵循各自 OFL 许可。
+[看界面](#界面预览) · [功能与模块](#功能与模块) · [快速开始](#快速开始) · [包与架构](#项目结构) · [文档与验收](#文档与验收) · [许可证](#许可证)
 
-## 2.2.0 许可切换候选（尚未正式发布）
+## 界面预览
 
-用户已指定将框架自主代码改为 MIT，以便公开 UI 框架和企业内部闭源 hsll 通讯库分别遵守自己的许可。当前源码已更新 LICENSE、NuGet 许可元数据门禁和下一版本号；2.2.0 尚未作为正式版本交付。此前 2.0.0/2.1.0 的 AGPL 包保持其历史许可，字体仍遵守 OFL，hsll 不包含在公开仓库或公开包。详见 [许可沿革](docs/LICENSE_HISTORY.md)。
+下图来自 **2.1.0 阶段的 Win11 x64 实窗验收**，展示数据均为演示数据，不代表真实设备接入。截图与验收范围见[Gallery 与模板最终记录](docs/GALLERY_STAGE4_ACCEPTANCE.md)。
 
-## 控件展厅、工业 Demo 与双模板
+### 工业 Demo：整机工作台
 
-`WinUI.DFUI.Gallery` 是独立的免登录控件展厅：八类目录、实时搜索、交互预览、属性调节、格式化并着色的 XAML / C#、代码复制和主题/语言切换。`WinUI.DFUI.Demo` 是独立的装配线整机参考，只保留业务页面与设备副窗。两者复用正式库，不共享应用源码。
+侧栏、指标、公告、任务与设备副窗由同一个宿主协作；浅色、深色和主题色可切换。Demo 用模拟产线说明应用组合，不提供生产设备驱动。
 
-Gallery 与双模板以兼容 2.0.0 API 的 **2.1.0 配套本地包**交付；不假定 NuGet.org 存在这些包。阶段 1～4 已验收交付并合入 main，main 的严格 x64 / 原生 ARM64 CI 全绿，目标书五项停止条件全部满足，详见 [进度汇总](docs/GALLERY_AND_TEMPLATES_PROGRESS.md)、[双模板验收](docs/GALLERY_STAGE3_ACCEPTANCE.md) 和 [最终验收](docs/GALLERY_STAGE4_ACCEPTANCE.md)。2.0.0 原始交付保持不变。
+![深色工业 Demo 的生产总览，包括侧栏、指标、公告和 IHost 心跳](docs/images/readme/demo-overview.png)
 
-在 Windows 从仓库运行展厅：
+### Gallery：找到控件，再看用法
+
+独立的免登录展厅提供八类目录、搜索、交互预览、实时属性和可复制的 XAML / C# 示例。它与 Demo 分开运行，方便先试控件再接到自己的应用。
+
+![浅色 Gallery 首页，展示控件分类和搜索入口](docs/images/readme/gallery-home.png)
+
+### 工业仪表与数据表格
+
+**工业仪表：** 调整数值、阈值和模式时，预览与示例代码一起更新。
+
+![Gallery 中的环形仪表、实时属性与示例代码](docs/images/readme/gallery-gauge.png)
+
+**数据表格：** 查看排序、筛选、列宽和滚动的交互示例。
+
+![Gallery 中的工业数据表格和属性面板](docs/images/readme/gallery-table.png)
+
+<details>
+<summary>展开更多实窗截图：项目模板与深色主题</summary>
+
+**项目模板：** 在展厅中选择起步应用或完整工作台，生成对应命令。
+
+![Gallery 中的双模板参数与生成命令](docs/images/readme/gallery-templates.png)
+
+**深色设置：** 主题、强调色、侧栏与权限状态集中在真实设置页。
+
+![深色工业 Demo 设置页，展示主题、强调色和权限状态](docs/images/readme/demo-settings.png)
+
+</details>
+
+## 功能与模块
+
+| 想做的事 | 对应部分 |
+| --- | --- |
+| 做一个有工业视觉、导航、表格、仪表和反馈控件的 WinUI 应用 | [Controls](src/WinUI.DFUI.Controls/PACKAGE.md)：主题、可换模板控件、登录、通知、任务和窗口弹窗 |
+| 让应用启动、鉴权、后台采集、多窗口与配置持久化有统一生命周期 | [Core](src/WinUI.DFUI.Core/PACKAGE.md)：`IHost`、启动任务、窗口管理、鉴权、偏好和日志 |
+| 为业务数据增加本地存储、遥测或审计 | [Storage.Sqlite](src/WinUI.DFUI.Storage.Sqlite/PACKAGE.md)，按需选择 SQLCipher 变体与 [Diagnostics](src/WinUI.DFUI.Diagnostics/PACKAGE.md) |
+| 先浏览控件，或直接生成一个应用 | [Gallery](src/WinUI.DFUI.Gallery) 与 [Templates](src/WinUI.DFUI.Templates/PACKAGE.md)：`dfui-app`、`dfui-workbench` |
+
+控件使用原生 WinUI 3 外壳与可替换模板；默认工业视觉采用浅色画布、深炭面板、信号黄强调、细网格和技术标签。Gallery 展示的状态、代码与复制按钮可直接帮助定位接入点；具体契约仍以各包说明和公开 API 为准。
+
+### 展厅目录速览
+
+| 分类 | 可直接找到的示例 |
+| --- | --- |
+| 基础输入与表单 | 原生输入样式、`IndustrialFormField`、`IndustrialParameterEditor`、触屏小键盘 |
+| 导航与工作区 | 工业侧栏、原生标签导航、双栏工作区、页面布局与导航服务 |
+| 数据与集合 | 数据表格、分页、数据列表、树与详情、公告轮播 |
+| 工业 HMI 与监控 | 指标卡、状态徽章、趋势、环形仪表、灯矩阵与步骤指示 |
+| 反馈、通知与弹窗 | 通知中心、任务面板、告警、状态页、原生反馈与窗口弹窗 |
+| 安全与鉴权 | 登录视图、危险操作确认、角色权限与二次复核服务 |
+| 诊断、配置与存储 | 日志视图、诊断包、原子配置与可选 SQLite |
+| 快速上手 | `dfui-app` 与 `dfui-workbench` 两个项目模板 |
+
+目录同时包含控件、服务和模板示例，完整条目以[Gallery 目录源码](src/WinUI.DFUI.Gallery/Models/GalleryCatalog.cs)为准。
+
+## 快速开始
+
+需要 **Windows 11 x64、.NET 10 SDK**；项目使用 Windows App SDK 2.7。下面的命令在仓库根目录执行。ARM64 的原生 CI 与验收记录见下方文档，入门命令以 x64 为例。
+
+### 先运行控件展厅
 
 ```powershell
+git clone https://github.com/leng125172-code/WinUI_DFUI.git
+cd WinUI_DFUI
 dotnet run --project src/WinUI.DFUI.Gallery -c Release -p:Platform=x64
 ```
 
-用打包后的真实库发布展厅：
+Gallery 无需登录。整机 Demo 使用演示身份与模拟数据；从源码运行它可使用 `dotnet run --project src/WinUI.DFUI.Demo -c Release -p:Platform=x64`。
+
+### 再从本地包生成应用
+
+当前 2.2.0 是源码候选版，先由本仓库打包到本地 feed，再安装与它配套的模板；不要把下面的命令理解为 NuGet.org 已有 2.2.0。
 
 ```powershell
+dotnet pack WinUI.DFUI.slnx -c Release -p:Platform=x64 -o .\artifacts\nuget
 $feed = (Resolve-Path .\artifacts\nuget).Path
-dotnet publish src/WinUI.DFUI.Gallery -c Release -p:Platform=x64 -p:DfuiFromPackage=true "-p:RestoreAdditionalProjectSources=$feed" -o .\artifacts\gallery
-.\artifacts\gallery\WinUI.DFUI.Gallery.exe
+dotnet new install "$feed\WinUI.DFUI.Templates.2.2.0.nupkg"
+dotnet new dfui-workbench -n MyWorkbench -o .\MyWorkbench --with-auth false
+dotnet build .\MyWorkbench\MyWorkbench.csproj -c Release -p:Platform=x64 "-p:RestoreAdditionalProjectSources=$feed" -warnaserror
 ```
 
-把配套 `.nupkg` 文件放入 `packages` 文件夹，从其父目录打开 PowerShell：
+`dfui-workbench` 包含导航、启动、设置、通知与任务；上例关闭鉴权，仅供快速浏览。默认启用鉴权时，接入自己的身份提供方前会拒绝登录。轻量模板 `dfui-app` 可按需加上 `--with-sqlite`、`--with-hmi`；完整参数见[模板说明](src/WinUI.DFUI.Templates/PACKAGE.md)。
 
-```powershell
-$feed = (Resolve-Path .\packages).Path
-dotnet new install "$feed\WinUI.DFUI.Templates.2.1.0.nupkg"
-dotnet new dfui-app -n MyApp -o MyApp --with-sqlite --with-hmi
-dotnet build .\MyApp\MyApp.csproj -c Release -p:Platform=x64 "-p:RestoreAdditionalProjectSources=$feed" -warnaserror
+## 文档与验收
 
-dotnet new dfui-workbench -n FactoryWorkbench -o FactoryWorkbench --with-sqlite --with-hmi
-dotnet build .\FactoryWorkbench\FactoryWorkbench.csproj -c Release -p:Platform=x64 "-p:RestoreAdditionalProjectSources=$feed" -warnaserror
-```
+- [Core 接入说明](src/WinUI.DFUI.Core/PACKAGE.md) · [Controls 与控件示例](src/WinUI.DFUI.Controls/PACKAGE.md) · [模板选项](src/WinUI.DFUI.Templates/PACKAGE.md)
+- [2.0.0 正式交付报告](docs/GA_2_0_0_ACCEPTANCE.md) · [2.1.0 Gallery 与双模板验收](docs/GALLERY_STAGE4_ACCEPTANCE.md)
+- [历史交付、打包和升级](docs/RELEASE_AND_UPGRADE.md) · [Core 的 PublicAPI 基线](src/WinUI.DFUI.Core/PublicAPI.Shipped.txt) · [许可沿革](docs/LICENSE_HISTORY.md)
 
-`dfui-app` 适合极简起步，可显式选择 `--demo-auth`。`dfui-workbench` 提供完整宿主、启动、导航、总览/监控/设置和通知/任务/弹窗；默认 `--with-auth true`，接入自己的鉴权器前拒绝全部账号，显式 `--with-auth false` 可省去登录与锁屏。两者支持 `--dfui-version` 覆盖库版本；该参数不改变已安装的模板包。完整参数、鉴权接入和发布说明见 [Templates 包说明](src/WinUI.DFUI.Templates/PACKAGE.md) 及生成工程 README。
+有问题或改进建议可使用仓库的 [Issues](https://github.com/leng125172-code/WinUI_DFUI/issues)。
 
-## 后续能力路线
+## 版本与交付状态
 
-展厅、Demo 与脚手架按 [Gallery 与模板目标](docs/WinUI.DFUI-gallery-and-templates-goal.md) 收口。主流 WPF/WinUI 控件差距、业务表格、工业框架增量与设备通讯预留见 [工业平台补全路线](docs/WinUI.DFUI-industrial-platform-roadmap.md)。路线中的通讯包目前仅预留设计目录，尚无驱动或可安装 NuGet；计划能力不计入交付。
+| 版本 / 范围 | 已验证状态 | 许可与取得方式 |
+| --- | --- | --- |
+| **2.0.0** 框架 | 阶段 A/B 已验收；公开 API 迁入 Shipped，Windows x64 与原生 ARM64、真实包和 Win11 桌面有[最终报告](docs/GA_2_0_0_ACCEPTANCE.md)及[包摘要](docs/RELEASE_2_0_0_SHA256SUMS.txt) | 历史 AGPL-3.0-only 交付 |
+| **2.1.0** Gallery、Demo、双模板 | 阶段 1～4 已验收并合入 main；[完整验收](docs/GALLERY_STAGE4_ACCEPTANCE.md)含实际包消费、桌面与双架构结果 | 配套本地包；历史 AGPL-3.0-only，不假定 NuGet.org 可下载 |
+| **2.2.0** 当前源码候选 | MIT 许可变更已独立合入 main；可以从本仓库构建候选包，**尚未正式发布** | 自主代码 MIT；字体按各自 OFL；见[许可沿革](docs/LICENSE_HISTORY.md) |
+
+后续工业平台增量见[路线图](docs/WinUI.DFUI-industrial-platform-roadmap.md)。设备通讯处于独立集成工作中，**当前公开 main 不提供生产设备驱动或可公开分发的 hsll 包**；Demo 与截图里的设备数据均为模拟数据。
 
 ## 项目结构
 
@@ -94,7 +166,7 @@ Windows CI 会执行 Release 构建、公开 API 校验、Gallery 模型与宿�
 
 ## 许可证
 
-当前源码已采用 MIT，计划中的 2.2.0 新包也采用 MIT；既有 2.0.0/2.1.0 交付仍保留其原 AGPL-3.0-only 许可记录，不能回溯改标。第三方字体仍按各自随附的 SIL Open Font License 1.1 授权，其他依赖按自身许可。见 [当前许可证](LICENSE) 与 [许可沿革](docs/LICENSE_HISTORY.md)。
+当前 `main` 的 WinUI.DFUI 自主源码采用 [MIT](LICENSE)，计划中的 2.2.0 新包也按 MIT 构建，但尚未正式发布。既有 2.0.0/2.1.0 交付仍保留原 AGPL-3.0-only 许可，不能回溯改标。第三方字体仍按各自随附的 SIL Open Font License 1.1 授权，其他依赖按自身许可。商业购买的 hsll 不属于本仓库或公开包，MIT 不授予其修改、部署或分发权。详见[许可沿革](docs/LICENSE_HISTORY.md)。
 
 默认中文字体是 Microsoft YaHei UI。引用 [Fonts.NotoSansSC](src/WinUI.DFUI.Fonts.NotoSansSC/PACKAGE.md) 后自动使用 Noto Sans SC。Demo 默认包含该字体，设置 `-p:DfuiDemoUseNotoSansSC=false` 可验证系统字体回退。Demo 支持 `-p:DfuiFromPackage=true` 使用纯 NuGet 引用。
 
@@ -108,7 +180,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Verify-NuGet.ps1 -Fe
 
 单实例检查会在主窗挂接前后分别启动次实例，核对重定向后的原始参数、交付顺序、UI 线程和数据目录，并验证订阅者异常不会中断后续交付。
 
-## 微软官方推荐的 `IHost` 宿主生命周期
+## 深入接入：`IHost` 宿主生命周期
 
 `App` 通过 `DfuiHost.CreateApplicationBuilder()` 构建唯一的 `IHost`（以 `AppContext.BaseDirectory` 为 `ContentRootPath`），通过 DI 注册配置选项、有序启动任务（`IDfuiStartupTask`）、鉴权、后台遥测服务（`BackgroundService` / `IHostedService`）与主窗口，并由 `DfuiHostLifecycle` 统一管理窗口激活、`IDfuiDispatcher` 绑定、`IHost.StartAsync` 启动、重试/重播及 `AppWindow.Closing` 时的取消、`StopAsync` 与释放。
 
