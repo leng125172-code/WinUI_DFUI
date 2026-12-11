@@ -13,7 +13,7 @@ DF 意为“东风”，取自辛弃疾《青玉案·元夕》：“东风夜放
 
 > **版本提示：** 已验收的 Gallery、Demo 和双模板使用 **2.1.0 配套本地包**，不表示已发布到 NuGet.org。当前 `main` 源码已切换为 MIT 并准备 **2.2.0 候选包**，尚未正式发布。历史 2.0.0/2.1.0 包保留原 AGPL-3.0-only 许可；详见[许可沿革](docs/LICENSE_HISTORY.md)。
 
-[看界面](#界面预览) · [逛控件](#控件图鉴) · [运行 Gallery](#快速开始) · [接入现有应用](#把控件放进应用) · [选模块](#功能与模块) · [版本与验收](#版本与交付状态) · [许可证](#许可证)
+[看界面](#界面预览) · [按类别逛 Gallery](#控件图鉴) · [运行 Gallery](#快速开始) · [接入现有应用](#把控件放进应用) · [选模块](#功能与模块) · [版本与验收](#版本与交付状态) · [许可证](#许可证)
 
 | 我想先做什么 | 从这里开始 |
 | --- | --- |
@@ -25,27 +25,12 @@ DF 意为“东风”，取自辛弃疾《青玉案·元夕》：“东风夜放
 
 ## 界面预览
 
-点击图片可以查看原图。这六张画面均来自 **2.1.0 阶段的 Win11 x64 实窗验收**，不是设计稿；设备、工位与指标为演示数据。截图来源和验收范围见[最终验收记录](docs/GALLERY_STAGE4_ACCEPTANCE.md)与[图片清单](docs/images/readme/README.md)。
+点击图片可以查看原图。下面两张画面来自 **2.1.0 阶段的 Win11 x64 实窗验收**，不是设计稿；设备、工位与指标为演示数据。其余控件截图按类别放在下方[控件图鉴](#控件图鉴)。全部图片的来源和验收范围见[最终验收记录](docs/GALLERY_STAGE4_ACCEPTANCE.md)与[图片清单](docs/images/readme/README.md)。
 
 | 工业 Demo · 深色工作台 | Gallery · 八类控件入口 |
 | --- | --- |
 | [![深色 Demo 总览：侧栏、指标、公告、任务与 IHost 心跳](docs/images/readme/demo-overview.png)](docs/images/readme/demo-overview.png) | [![浅色 Gallery 首页：目录与搜索](docs/images/readme/gallery-home.png)](docs/images/readme/gallery-home.png) |
 | 同一宿主管理窗口、登录、后台心跳与跨页任务；数值为模拟产线数据。 | 免登录搜索控件，打开示例后试交互、调属性、复制 XAML / C#。 |
-| Gallery · 工业环形仪表 | Gallery · 数据表格 |
-| [![环形仪表预览、属性与示例代码](docs/images/readme/gallery-gauge.png)](docs/images/readme/gallery-gauge.png) | [![工业数据表格与属性面板](docs/images/readme/gallery-table.png)](docs/images/readme/gallery-table.png) |
-| 试数值、阈值和模式；展示状态由应用数据驱动。 | 试排序、筛选、列宽和滚动，再查看对应示例代码。 |
-| Gallery · 两种项目模板 | 工业 Demo · 深色设置 |
-| [![双模板参数与生成命令](docs/images/readme/gallery-templates.png)](docs/images/readme/gallery-templates.png) | [![深色设置页的主题、强调色、侧栏与权限状态](docs/images/readme/demo-settings.png)](docs/images/readme/demo-settings.png) |
-| 选择轻量应用或完整工作台，按选项生成 `dotnet new` 命令。 | 在真实设置页切换主题和强调色，查看侧栏与当前权限状态。 |
-
-### 更多控件画面：2.2.0 源码候选
-
-以下画面来自 Win11 x64 上的 **2.2.0 本地候选包** Gallery 基础桌面检查，展示实际窗口中的控件预览和属性面板。它们不是正式发布或通讯集成验收；图片来源、摘要和检查边界见[图片清单](docs/images/readme/README.md)。点击图片可查看原尺寸。
-
-| 标签导航 | 反馈与进度 | 角色与权限 |
-| --- | --- | --- |
-| [![浅色 Gallery 的原生标签导航与示例代码入口](docs/images/readme/gallery-tabs-candidate.png)](docs/images/readme/gallery-tabs-candidate.png) | [![深色 Gallery 的进度条、信息栏和实时属性](docs/images/readme/gallery-feedback-candidate.png)](docs/images/readme/gallery-feedback-candidate.png) | [![深色 Gallery 的角色权限示例和受保护按钮](docs/images/readme/gallery-access-candidate.png)](docs/images/readme/gallery-access-candidate.png) |
-| 试文档标签与键盘导航；下方可切换 XAML / C# 示例。 | 在属性面板调整严重级别、进度和信息栏。 | 切换演示角色与所需权限，观察操作可用状态。 |
 
 ### 从哪里开始试
 
@@ -53,26 +38,117 @@ DF 意为“东风”，取自辛弃疾《青玉案·元夕》：“东风夜放
 2. **想看整机应用：** 运行 Demo，切换明暗主题、侧栏和页面，观察指标、公告、任务和副窗。设备数据是模拟输入。
 3. **想直接创建项目：** 在 Gallery 打开“快速上手”查看双模板选项，然后按下方[快速开始](#快速开始)从本地包安装。
 
-Gallery 的八类入口和示例名称来自[目录源码](src/WinUI.DFUI.Gallery/Models/GalleryCatalog.cs)。已验收的截图只覆盖上面六个画面；其他控件可在本机 Gallery 中查看，不把未截取的画面冒充实窗证据。
+Gallery 的八类入口和示例名称来自[目录源码](src/WinUI.DFUI.Gallery/Models/GalleryCatalog.cs)。图鉴中逐项列出目录入口；图片只覆盖其中部分示例，其他控件可在本机 Gallery 中查看。
 
 ## 控件图鉴
 
-下面按实际 Gallery 目录列出入口。名称可以直接输入 Gallery 搜索框；表中链接指向控件实现或服务接入说明，便于从预览继续追到代码。更多 API、模板部件与生命周期细节见 [Controls 接入说明](src/WinUI.DFUI.Controls/PACKAGE.md)和 [Core 接入说明](src/WinUI.DFUI.Core/PACKAGE.md)。这里的“原生”表示给 WinUI 控件配置工业样式，仍使用原生交互与无障碍模式。
+Gallery 将**控件、服务演示和项目模板**放在同一个可搜索目录中。下面逐项列出当前公开 `main` 的八类入口：启动 Gallery 后输入表中的名称，即可打开交互预览、修改属性并查看 XAML / C# 示例。服务类示例展示接入方式，并非每项都是一个独立控件。名称、分类和搜索词对照 [Gallery 目录源码](src/WinUI.DFUI.Gallery/Models/GalleryCatalog.cs)；完整 API 与模板部件见 [Controls](src/WinUI.DFUI.Controls/PACKAGE.md) 和 [Core](src/WinUI.DFUI.Core/PACKAGE.md) 接入说明。
 
-| 场景 | Gallery 里的示例 | 可以试什么 |
-| --- | --- | --- |
-| 输入与表单 | `NativeInput`、[IndustrialFormField](src/WinUI.DFUI.Controls/Controls/IndustrialFormField.cs)、[IndustrialParameterEditor](src/WinUI.DFUI.Controls/Controls/IndustrialParameterEditor.cs)、[IndustrialNumPad](src/WinUI.DFUI.Controls/Controls/IndustrialNumPad.cs) | 输入样式、校验、参数编辑、触屏小键盘 |
-| 导航与布局 | [IndustrialNavigationRail](src/WinUI.DFUI.Controls/Controls/IndustrialNavigationRail.cs)、`NativeTabNavigation`、[IndustrialWorkspaceTabs](src/WinUI.DFUI.Controls/Controls/IndustrialWorkspaceTabs.cs)、[IndustrialPageLayout](src/WinUI.DFUI.Controls/Controls/IndustrialPageLayout.cs)、`IndustrialSectionHeader` | 悬停与固定侧栏、标签、双栏、标题动作区 |
-| 集合与内容 | [IndustrialDataTable](src/WinUI.DFUI.Controls/Controls/IndustrialDataTable.cs)、[IndustrialPagination](src/WinUI.DFUI.Controls/Controls/IndustrialPagination.cs)、`IndustrialDataList`、`IndustrialTreeDetails`、[FeatureCarousel](src/WinUI.DFUI.Controls/Controls/FeatureCarousel.cs) | 排序筛选、分页、树形详情、公告轮播 |
-| HMI 与监控 | [IndustrialMetricCard](src/WinUI.DFUI.Controls/Controls/IndustrialMetricCard.cs)、[IndustrialStatusBadge](src/WinUI.DFUI.Controls/Controls/IndustrialStatusBadge.cs)、[IndustrialTrendView](src/WinUI.DFUI.Controls/Controls/IndustrialTrendView.cs)、[IndustrialRadialGauge](src/WinUI.DFUI.Controls/Controls/IndustrialRadialGauge.cs)、`IndustrialLedMatrix`、`IndustrialStepIndicator` | 状态语义、趋势、仪表模式、灯矩阵和工序步骤 |
-| 反馈与任务 | [IndustrialNotificationCenter](src/WinUI.DFUI.Controls/Controls/IndustrialNotificationCenter.cs)、[IndustrialTaskPanel](src/WinUI.DFUI.Controls/Controls/IndustrialTaskPanel.cs)、`IndustrialAlarmBanner`、`IndustrialAlarmList`、`IndustrialStateView`、`StartupOverlay` | 通知、跨页任务、告警、空状态、启动失败重试 |
-| 安全操作 | [IndustrialLoginView](src/WinUI.DFUI.Controls/Controls/IndustrialLoginView.cs)、[IndustrialConfirmAction](src/WinUI.DFUI.Controls/Controls/IndustrialConfirmAction.cs)、`Access`、`IDfuiReAuthService` | 登录、角色与权限、危险操作二次复核 |
-| 诊断与存储 | [IndustrialLogView](src/WinUI.DFUI.Controls/Controls/IndustrialLogView.cs)、`IDfuiDiagnosticsBundleService`、`IDfuiConfigStore`、`DfuiSqlite` | 日志、脱敏诊断包、配置与可选审计 |
-| 生成项目 | [`dfui-app` 与 `dfui-workbench`](src/WinUI.DFUI.Templates/PACKAGE.md) | 生成轻量应用或带导航的工作台 |
+[输入与表单](#输入与表单) · [导航与布局](#导航与布局) · [集合与内容](#集合与内容) · [HMI 与监控](#hmi-与监控) · [反馈与任务](#反馈与任务) · [安全操作](#安全操作) · [诊断与存储](#诊断与存储) · [生成项目](#生成项目)
 
-完整条目与路由以 [Gallery 目录源码](src/WinUI.DFUI.Gallery/Models/GalleryCatalog.cs)为准。通讯模拟示例仍在独立集成分支验收中，当前公开 `main` 的 Gallery 不包含它。
+### 输入与表单
+
+| 搜索名称 | 在 Gallery 里试什么 |
+| --- | --- |
+| `NativeInput` | 同一工业主题下的原生文本、数字、选择与开关输入。 |
+| [IndustrialFormField](src/WinUI.DFUI.Controls/Controls/IndustrialFormField.cs) | 字段标题、提示、错误和验证摘要的组合。 |
+| [IndustrialParameterEditor](src/WinUI.DFUI.Controls/Controls/IndustrialParameterEditor.cs) | 参数草稿、类型与范围校验；设备读写由应用接入。 |
+| [IndustrialNumPad](src/WinUI.DFUI.Controls/Controls/IndustrialNumPad.cs) | 触屏数字输入，试小数、符号和范围限制。 |
+
+### 导航与布局
+
+[![Gallery 原生标签导航：预览、属性和示例代码](docs/images/readme/gallery-tabs-candidate.png)](docs/images/readme/gallery-tabs-candidate.png)
+
+上图是 **2.2.0 本地候选包**在 Win11 x64 的基础桌面观察，并非正式发布或通讯集成验收；来源见[图片清单](docs/images/readme/README.md)。
+
+| 搜索名称 | 在 Gallery 里试什么 |
+| --- | --- |
+| [IndustrialNavigationRail](src/WinUI.DFUI.Controls/Controls/IndustrialNavigationRail.cs) | 悬停展开、固定侧栏与选中反馈。 |
+| `NativeTabNavigation` | 原生文档标签、切换和键盘操作。 |
+| [IndustrialWorkspaceTabs](src/WinUI.DFUI.Controls/Controls/IndustrialWorkspaceTabs.cs) | 固定标签、工作区切换与双栏布局。 |
+| [IndustrialPageLayout](src/WinUI.DFUI.Controls/Controls/IndustrialPageLayout.cs) | 页边距、标题区与内容区域的布局。 |
+| `IndustrialSectionHeader` | 标题、技术编号和操作入口的排布。 |
+| `IDfuiNavigationService` | 通过 DI 装载页面和 ViewModel，观察导航生命周期。 |
+
+### 集合与内容
+
+[![Gallery 工业数据表格：排序、筛选、列宽和属性](docs/images/readme/gallery-table.png)](docs/images/readme/gallery-table.png)
+
+| 搜索名称 | 在 Gallery 里试什么 |
+| --- | --- |
+| [IndustrialDataTable](src/WinUI.DFUI.Controls/Controls/IndustrialDataTable.cs) | 排序、筛选、列宽拖动与滚动。 |
+| [IndustrialPagination](src/WinUI.DFUI.Controls/Controls/IndustrialPagination.cs) | 受控页码与异步加载状态。 |
+| `IndustrialDataList` | 集合更新、稳定选择与加载状态。 |
+| `IndustrialTreeDetails` | 分层选择与主从详情。 |
+| [FeatureCarousel](src/WinUI.DFUI.Controls/Controls/FeatureCarousel.cs) | 公告卡片轮播和键盘控制。 |
+
+### HMI 与监控
+
+[![Gallery 环形仪表：预警、故障区间与代码](docs/images/readme/gallery-gauge.png)](docs/images/readme/gallery-gauge.png)
+
+| 搜索名称 | 在 Gallery 里试什么 |
+| --- | --- |
+| [IndustrialMetricCard](src/WinUI.DFUI.Controls/Controls/IndustrialMetricCard.cs) | 数值、单位、状态和强调色。 |
+| [IndustrialStatusBadge](src/WinUI.DFUI.Controls/Controls/IndustrialStatusBadge.cs) | 运行、注意、故障与中性状态。 |
+| [IndustrialTrendView](src/WinUI.DFUI.Controls/Controls/IndustrialTrendView.cs) | 有界曲线与缺测间隔。 |
+| [IndustrialRadialGauge](src/WinUI.DFUI.Controls/Controls/IndustrialRadialGauge.cs) | 预警、故障、越界区间与仪表模式。 |
+| `IndustrialLedMatrix` | 正常、告警、离线和脉冲灯态。 |
+| `IndustrialStepIndicator` | 等待、运行、完成和故障工序。 |
+
+这些示例的数值来自演示输入，不代表已接入生产设备。通讯模拟示例只在独立集成分支验收中；当前公开 `main` 不含生产协议驱动。
+
+### 反馈与任务
+
+[![Gallery 深色反馈页：进度、信息栏与实时属性](docs/images/readme/gallery-feedback-candidate.png)](docs/images/readme/gallery-feedback-candidate.png)
+
+上图同样来自 **2.2.0 本地候选包**的基础桌面观察，尚非正式发布验收。
+
+| 搜索名称 | 在 Gallery 里试什么 |
+| --- | --- |
+| [IndustrialNotificationCenter](src/WinUI.DFUI.Controls/Controls/IndustrialNotificationCenter.cs) | 窗口级通知和历史。 |
+| [IndustrialTaskPanel](src/WinUI.DFUI.Controls/Controls/IndustrialTaskPanel.cs) | 进度、取消与任务详情。 |
+| `IndustrialAlarmBanner`、`IndustrialAlarmList` | 实时未确认告警、确认与恢复。 |
+| `IndustrialStateView`、`NativeFeedback` | 内容、空、忙碌、失败、信息栏与进度。 |
+| `IDfuiDialogService` | 窗口内顺序弹窗、输入与系统选择器。 |
+| `StartupOverlay` | 启动进度、失败提示和重试。 |
+
+### 安全操作
+
+[![Gallery 角色与权限：演示角色、受保护操作及代码入口](docs/images/readme/gallery-access-candidate.png)](docs/images/readme/gallery-access-candidate.png)
+
+上图的角色是 Gallery 演示数据，不代表真实身份源或生产授权。
+
+| 搜索名称 | 在 Gallery 里试什么 |
+| --- | --- |
+| [IndustrialLoginView](src/WinUI.DFUI.Controls/Controls/IndustrialLoginView.cs) | 免登录浏览展厅，再单独体验登录视图。 |
+| [IndustrialConfirmAction](src/WinUI.DFUI.Controls/Controls/IndustrialConfirmAction.cs) | 长按或右滑确认危险操作。 |
+| `Access` | 切换演示角色和所需权限，观察按钮可用性。 |
+| `IDfuiReAuthService` | 保持当前页面的二次复核流程。 |
+
+### 诊断与存储
+
+| 搜索名称 | 在 Gallery 里试什么 |
+| --- | --- |
+| [IndustrialLogView](src/WinUI.DFUI.Controls/Controls/IndustrialLogView.cs) | 有界日志与级别筛选。 |
+| `IDfuiDiagnosticsBundleService` | 脱敏配置、日志与系统信息的诊断导出。 |
+| `IDfuiConfigStore` | 配置快照与可写选项。 |
+| `DfuiSqlite` | WAL 写入与审计示例；数据库模块按需安装。 |
+
+### 生成项目
+
+[![Gallery 双模板选项与生成命令](docs/images/readme/gallery-templates.png)](docs/images/readme/gallery-templates.png)
+
+| 搜索名称 | 在 Gallery 里试什么 |
+| --- | --- |
+| [`dfui-app`、`dfui-workbench`](src/WinUI.DFUI.Templates/PACKAGE.md) | 勾选起步选项，复制对应的 `dotnet new` 命令。 |
+
+图库中的“原生”示例是对 WinUI 控件应用工业主题，保留原生交互和无障碍模式。
 
 ### 把控件组合成页面
+
+[![工业 Demo 深色设置页：主题、强调色、侧栏与权限状态](docs/images/readme/demo-settings.png)](docs/images/readme/demo-settings.png)
+
+这张 **2.1.0 Win11 x64 实窗截图**展示了 Demo 如何组合控件和设置服务；各项状态均为演示输入。
 
 | 页面或操作 | 推荐从哪些示例开始 | 在哪里看完整组合 |
 | --- | --- | --- |
