@@ -993,3 +993,9 @@ Win11 x64 同一真实包消费工程严格发布 0 警告/错误，已核对五
 修正提交 `5839614` 的 [P1 软件基线 CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48877111957) Windows x64 与原生 ARM64 两作业均 `success`；同提交的[显式完整 Windows 工作流](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48877131943) x64 `build-test-pack` 和原生 ARM64 `test-native-arm64` 均 `success`，两架构通讯合同各 409/409，实际预览包消费者、可选桥接和 ARM64 已发布二进制运行均通过。旧 SHA `42fe0a4` 的失败工作流保留，不计通过；重复的旧或同 SHA 普通推送运行已取代/取消。独立合入公开 `main` 的 README 提交 `ffa1e11` 的[推送 CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48875338047) x64 成功，默认 ARM64 跳过；其文档更改不代表通讯功能合入主线。
 
 固定周期 `bb71ba7` 原八小时 Linux x64 自主软件模拟完整运行 28800.0332627 秒，28,800 条模拟命令全 ACK、资源停止后归零、约 10 Hz 实际读取；但半小时 WorkingSet 中位数连续六档严格上升，触发原定资源复核条件，终态 `EightHourResourceQualification=FAIL_OR_REQUIRES_REVIEW`。独立审计按原判据拒绝签发，本轮不能记为八小时长稳通过。[原始归档、摘要和曲线](LOAD_OBSERVATION.md#bb71ba7-固定周期八小时软件负载资源资格需复核2026-12-11)已保存。后续需分析或重测，不用总体内存下降或进程 `PASS` 替代资源资格。Win11 来宾仍失联，30 分钟前台交互终态未取证；P0 权利、全部协议、合法授权下 ≥26 小时厂商长稳及八条停止条件继续开放。
+
+## 2026-12-12 八小时软件负载的被动内存诊断复测
+
+原始失败曲线的 WorkingSet 曾在 PrivateBytes/ManagedBytes 基本不变时突降，随后六档缓升；这只给出驻留页变化的诊断线索，不能翻案。公开提交 `da7edb3` 给同一真实包消费者加 GC 堆/碎片/收集次数和 Linux 驻留页分类的被动原始采样，不改变 20×100/100 ms/每秒一条写、既定判据或独立审计器。四包真实 NuGet 消费、15 秒短负载通过；P1 静态门与 11 项验证器回归通过，短测仍不算长稳。
+
+同包发布物已启动新的 28,800 秒 Linux x64 原进程 PID `2913698`，本地启动收据绑定精确源码、包报告和消费者 DLL 摘要。[负载记录](LOAD_OBSERVATION.md#gc-与驻留页分类诊断复测运行中)列明范围；当前运行中，无终态/独立审计，不标通过。`cece565` 的[P1 双架构 CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48883538367)已核对 x64 与原生 ARM64 两作业成功，完整 Windows CI 当时仍在运行；它们均不覆盖新诊断提交，后者须另按精确 SHA 核对。Win11 来宾当前仍有宿主进程，但 SSH 连接超时，前台复验仍未完成。
