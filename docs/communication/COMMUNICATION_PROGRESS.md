@@ -935,3 +935,9 @@ Win11 x64 同一真实包消费工程严格发布 0 警告/错误，已核对五
 精确 `00755ab` 的 [P1 双架构 CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48796552328) x64/原生 ARM64 均成功；[完整 Windows CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48796552446) x64 包消费成功，默认 ARM64 作业按条件跳过。带修正标签的新 Win11 Demo 从同版本五包重新发布，60 秒短测仍为 `DIAGNOSTIC` 且非时长指标满足；新的 1800 秒前台交互复验于 14:15:38 UTC 启动，按约 4 分钟间隔给真实窗口鼠标输入并保存截图，须等完整报告与逐时点画面核对后才能判定。当前源码的独立八小时自主模拟仍在运行，合法授权的厂商 26 小时、P0 权利/SDK、全部协议及八条最终停止条件仍开放。
 
 该交互复验在第 28 分钟前八个时间点均保持真实 Demo 窗口前台、无锁定层、可见读数递增；第 16 和 24 分钟的截图已人工核对，详见[负载记录](LOAD_OBSERVATION.md#固定周期包的-win11-复验与锁屏边界)。但在预定第 30 分钟附近，来宾的 SSH 与 VMware Tools 心跳同时失联，虚拟机宿主进程仍运行；最终原始报告和第 30 分钟截图尚未取到。复验状态保持**未完成/待取证**，不将前 28 分钟、旧轮的后台 `PASS` 或底层 UIA 控件存在推成全程交互通过。原虚拟机未强制重启；恢复后先保全终态文件和系统故障线索。
+
+## 2026-12-11 MIT 包与私有适配源码的独立消费子门
+
+公开 `39d6d3f` 的 [P1 CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48809310658) Windows x64/原生 ARM64 均 `success`；[完整 Windows CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48809311260) x64 `success`，默认 ARM64 作业 `skipped`，不重复计入原生执行。私有功能分支 `90d3930` 保留原生产项目和历史固定验收档案，另建隔离探针，以真实 MIT 通讯合同预览 NuGet 包编译同一份闭源 Modbus 适配源码并运行现有 54 项受控 fake-client 合同。探针核对包与运行 DLL 字节、两项目实际 NuGet 解析图及派生内核未复制；错误包摘要的负控拒绝。原固定档案的 19 项定向测试通过，私有 Python 全量普通模式 307 项通过。更严格的 Python 3.14 `EncodingWarning` 升级运行在两处既有测试入口因未显式指定文本编码而报错，本批不将其宣称为严格全绿；新独立探针自身在该严格警告模式通过。
+
+公开 Core 2.2.0 候选包仅完成 CI 产物 SHA256 与 MIT 元数据静态核对；完整 Core/通讯/私有适配组合在 Linux 因 Windows App SDK 工具链边界未通过，仍待原生 Windows 环境。生产私有适配项目还未切换到包引用，厂商传输、授权、内部部署/第三方 SDK 分发、全部协议及 P0～P5 整阶段和八条停止条件均未接受。私有原件与精确范围在伴生仓库 `inventory/HSL_MIT_ABSTRACTIONS_PACKAGE_CONSUMPTION.md`，公开仓库不含厂商实现或派生二进制。
