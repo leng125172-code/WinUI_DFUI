@@ -977,3 +977,9 @@ Win11 x64 同一真实包消费工程严格发布 0 警告/错误，已核对五
 私有 Draft PR #1 的 `4be0c1c` 基于已审的官方 OPC UA 1.5.378.196 依赖图，新增冷构造、显式 Open、单操作容量、Stop 后拒绝接单及在途原调用结束后再 Dispose 的会话候选。既有类型映射 81 项、单节点读写 31 项与新增 41 项会话所有权受控检查均通过；三个锁定严格 Release 构建零警告错误，13 个所选包摘要一致，变造摘要和主动 Pack 均被拒绝。41 项含经 `DispatchProxy` 调用官方 SDK `ISession.CloseAsync`/`Dispose` 接口，但没有打开真实 SDK 会话。真实证书/身份策略、连接与 I/O 排空、Host `CommunicationWriteAttempt` 栅栏、旧插件 88 方法适配、Windows 私有当前源码和合法部署/分发仍待验收；私有原件见 `inventory/OPC_OWNED_SESSION_CANDIDATE.md`。P0 权利与 P3 完整协议状态不变。
 
 固定周期 `bb71ba7` 的独立八小时自主模拟仍由原进程运行，未取得终态报告；这不是 HSL 或现场长稳。Win11 来宾仍返回 `No route to host`，原 30 分钟前台复验的终态未保全，未强制重启或以八个检查点代替完成证据。八条停止条件均继续开放。
+
+## 2026-12-12 README 全目录展示与私有 OPC UA 工厂候选
+
+公开 README 参照 HandyControl 的逐项示例组织方式，以独立 [PR #6](https://github.com/leng125172-code/WinUI_DFUI/pull/6) 合入 `main` `ffa1e11`，按八类展开当前公开 Gallery 的 38 个目录入口，并将九张已有 Win11 实窗画面各展示一次。版本、历史 AGPL 包、当前 MIT 源码、尚未发布的 2.2.0 候选及私有 hsll 分发边界仍分别标注。PR 头 `5393af3` 的 push 和 PR 两次 Windows `build-test-pack` 均成功，原生 ARM64 作业均按普通工作流条件跳过；`main` 合并提交的推送 CI 和功能分支合并提交的 CI 须按各自精确 SHA 另行核对。这个文档阶段不计入通讯功能验收。
+
+私有 Draft PR #1 的 `6016427` 在已核对 13 个官方 OPC UA 1.5.378.196 候选依赖归档上，新增冷构造的 `ISessionFactory` 受控建连分派、严格输入预检、端点克隆和会话租约交接。四个锁定 Release 夹具严格构建为零警告/零错误，36 个受控工厂检查与前置 41 个所有权检查通过；其中迟到工厂结果在取消 Stop 后由所有者一次关闭与释放。没有真实网络会话、证书信任运行、不可变身份快照、完整 88 方法、Host 写栅栏、全部 OPC 模式或合法内部部署/分发验收，仍为不可打包候选。私有机器回执 `inventory/evidence/opcua-connector-36.json` 将源码、DLL、夹具和依赖图绑定，公开仓库没有复制厂商代码或私有报告。
