@@ -853,3 +853,11 @@ Win11 x64隔离副本使用固定.NET 10.0.402及预构建通讯引用完成Demo
 私有完整单元回归 306/306 通过，严格构建 0 警告/错误；完整适配器门禁 54 项合同、3 项队列发布、9 项异步调用、7 项 facade、3 项截止时间子案例通过，报告 SHA256 `4e3b43ee1af543b920ab5d4bccb20659f141a1deae44fc0de04c70a3776d3364`。首次门禁中的一次 MSBuild 子节点提前退出（`MSB4166`）留存为失败记录；同一源码、全新产物目录重跑完整门禁通过，未修改验收条件。固定派生内核的 Linux x64 受控回环在精确公共合同提交 `0327360` 的独立干净工作树上通过 4 网络模式、2 伪终端串口及各 80 次读写生命周期；报告 SHA256 `9deb32e9c61f1461c8f66f189e80ced42fb5ae9e7669f15e653bd014874e0ffd`。该工作树已移除。
 
 私有 P0 厂商书面确认稿已在同一 Private 分支预备，但未向外发送；购买邮件的禁止再分发条款仍阻断派生包发布。Win11 虚拟机已运行，主机桌面控制授权未接通，新的 30 分钟实际交互未执行。完整生命周期 actor、Windows 当前源码厂商运行、原生 ARM64、全部协议、合法授权和第三方 SDK、生产包、现场设备及最终合入仍开放；`lifecycleAccepted`、`threadPoolStarvationProgressClaimed`、`promptAbort`、`inFlightDrain`、`boundedStop` 等生产标志均保持 false。
+
+## 2026-12-11 生产截止时间源码的原生 Windows 双架构原型验证
+
+私有提交 `e5025e159994df6a9cd23a435149304103ec94c1` 将**实际生产** `HslPrivateDeadlineExecution.cs` 直接链接到原有 BCL 生命周期调度原型，原型 actor、vendor executor 与 outward executor 仍是独立示范实现，不引用厂商内核。新增闭合集成门核对源码字节、两个精确 Compile 输入、零 PackageReference/外部 Reference、固定 .NET 10.0.402 和运行报告；证据只输出不含源码或二进制的 JSON。Linux x64 本地子进程原型通过，报告 SHA256 `9aa3297b590b579a500d8b542c6dce9d975b64ae63609db8b69e289633eeca23`。
+
+同一提交的私有 Windows 运行 `48725189013` 在 x64 与原生 ARM64 宿主均成功。下载的两份报告已独立回读：均绑定提交 `e5025e1`、源码指纹 `1ac37edc75aa5d7e5d3379a5935e31bf055461de9e393c69188478794e28e092`、生产截止时间文件 SHA256 `b74a9db6c8a4543ca22f6eeb241061051c383a8ae4ad548e8eab8ce3a800eb6e`；进程架构分别为 `X64`、`Arm64`，四个 ThreadPool worker 在原型终态证明期间均被占用。报告文件 SHA256 分别为 `d8e44ffbb34b7da32bfa2dd54407432edf945c11d553aef8cfea880f2c35f922` 与 `69c458cb4a7085db0343d497460410506b4948b95cca72ff162ffca6a8f7b08c`。同次由 `.gitattributes` 变更触发的五个既有私有原生验证工作流也成功，但其测试范围未扩展为本次完整适配器厂商运行。
+
+该证据仅证明截止时间**源码**与独立原型 actor 组合在双架构子进程中按预期运行。生产 `HslModbusRegisterSession` 的生命周期续体仍经默认调度器，完整线程池饥饿、当前源码 Windows 厂商传输、生产 RID/SDK、Win11 UI、许可分发及全部最终停止条件继续开放；不合入 main。
