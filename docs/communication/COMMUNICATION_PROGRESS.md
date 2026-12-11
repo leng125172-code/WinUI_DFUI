@@ -873,3 +873,7 @@ Win11 x64 虚拟机现已由用户解锁。经 SSH 验证来宾为 Windows 11 x6
 ## 2026-12-11 内部闭源 hsll 交付范围确认
 
 用户明确当前仅做企业内部上位机开发：公开 WinUI 通用框架及其 UI 部分保持开源并逐项审计引入的开源依赖；购买的 hsll 以密钥加源码为基础二次修改/封装，保留原授权，源码及派生通讯库闭源，二次开发软件由购买商业使用权的一方拥有自研部分版权，不二次销售。hsll 的真实 NuGet 消费将在受控私有/本地包源验证，不安排公开 hsll 包。私有 P0 门改按内部闭源交付核对，状态 `BLOCK_INTERNAL_HSLL_GRANT_AND_OTHER_RIGHTS_UNVERIFIED`；旧的独立免费公开包假设已撤回。具体购买许可、第三方 SDK、授权运行和生产包等门槛仍开放，P0 与全部最终停止条件未完成。
+
+## 2026-12-11 公开依赖许可静态初筛
+
+在本机现有还原图中读取 `WinUI.DFUI.Core`、`WinUI.DFUI.Communication` 与 `WinUI.DFUI.Communication.DfuiBridge` 的 `project.assets.json`，并交叉读取本机 NuGet `.nuspec` 的许可字段：Core 为 37 项传递包（30 项声明 MIT、6 项附许可文件、1 项仅有许可 URL），无 UI 通讯层为 29 项（均声明 MIT），桥接为 36 项（30 项声明 MIT、6 项附许可文件）。Windows App SDK、WebView2 和 SDK BuildTools 的文件条款需逐份核查通知及实际随包内容；这些计数不是许可证兼容结论，也不是最终 nupkg 的依赖闭包。公开 AGPL-3.0 框架与闭源 hsll 最终应用的组合作为单独阻塞项进入私有 P0 门禁，后续须对最终组合拓扑与交付对象形成审查回执。
