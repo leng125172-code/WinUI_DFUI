@@ -23,6 +23,15 @@ public partial class App : Application
 
     public App()
     {
+#if DFUI_DEMO_ACCEPTANCE
+        var acceptanceLanguage = Environment.GetEnvironmentVariable("DFUI_DEMO_ACCEPTANCE_LANGUAGE");
+        if (acceptanceLanguage is not null)
+        {
+            if (acceptanceLanguage is not ("zh-CN" or "en-US"))
+                throw new InvalidOperationException("The acceptance UI language must be zh-CN or en-US.");
+            Microsoft.Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = acceptanceLanguage;
+        }
+#endif
         InitializeComponent();
 
         var builder = DfuiHost.CreateApplicationBuilder(configure: options =>
