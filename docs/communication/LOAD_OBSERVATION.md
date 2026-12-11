@@ -80,3 +80,13 @@ Win11 实际窗口的 [60 秒应用内报告](evidence/2026-12-11-win11-ui-load-
 复验的 [启动收据](evidence/2026-12-11-win11-ui-load-1800-request-interactive.json) SHA256 `345fcd46d87a435610336b47d0e8627e9a1c39af26d3efedd76d24264bf075c6` 绑定进程 760 与 Demo DLL SHA256 `8c535a313749b1a7ae50ddc0d4258b76a7bac9a31b5f747ecae6c115a5ea18c5`。[截至第 28 分钟的监控原件](evidence/2026-12-11-win11-ui-load-interactive-through-28m.json) SHA256 `ca8391a5b46a7cbb1b42c638e09043825d830a7e3446c2b1622045d957899fa5` 保存 0/4/8/12/16/20/24/28 分钟的真实窗口输入、前台状态、锁定控件状态、逐设备累计读数和截图摘要；上述各点前台均为 Demo、未出现登录控件、读数增长。[第 0 分钟](evidence/2026-12-11-win11-ui-load-interactive-minute-00.png)、[第 16 分钟](evidence/2026-12-11-win11-ui-load-interactive-minute-16.png)及[第 24 分钟](evidence/2026-12-11-win11-ui-load-interactive-minute-24.png)截图已实际目检，页面均无遮盖。
 
 在预定第 30 分钟附近（约 14:45:40 UTC），Win11 来宾同时失去 SSH 连通与 VMware Tools 心跳；虚拟机宿主进程仍在，地址的 DHCP 租约未变化。第 30 分钟截图、应用原始终态报告及正常停止记录尚未取得，**本次交互复验状态为未完成/待恢复取证，不能据前 28 分钟或上一轮锁屏的 `PASS` 推断通过**。已保留来宾原磁盘与进程，未强制关闭或重启；待恢复后先读取原始终态和监控结果，再决定复测或故障调查。
+
+## `331b6fd` 八小时软件负载终态（2026-12-11）
+
+由精确提交 `331b6fd65c76beee221d38d0f6732d82e21c5ce6` 的真实预览包独立 Console 消费者，在 Linux x64 上从 09:26:10 至 17:26:10 UTC 自行运行 28800.039375 秒，未提前停止；原 PID 1175571 已退出，`process.log` 报 `PASS_COMMUNICATION_LOAD_PROBE`。这是**固定周期修复 `bb71ba7` 之前**的读后等待轮询源码；20 台设备的实际读取频率为 9.9428～9.9439 Hz，不能冒充新源码的 10 Hz 节奏验收。
+
+[原始证据包](evidence/2026-12-11-software-load-331b6fd-8h.tar.gz) SHA256 `2081fba0a5be2362390cd7a171070486598cb17d2fa550128e7f095c4798b80f`，包含启动收据、真实包报告、发布 DLL、完整 28800 条命令回执、959 行资源 JSONL、终态、进程输出和独立核验结果；九项归档条目已逐字节回比原件。终态报告 SHA256 `c2a4d84eb9c0c32d94cd4f5131e43cea6a7a70ffa0b401dbddcb746d4089b1c3`，由 `tools/Verify-CommunicationLongLoad.py` 对同轮包报告/DLL 摘要和原始数据重新计算，返回 `PASS_EIGHT_HOUR_SOFTWARE_ONLY_INDEPENDENT_AUDIT`。
+
+28,800 条命令均有 ACK 和唯一回执；60 个订阅的计数平衡，Stop 32.2353 ms、流量排空 39.2616 ms、Host 拆除 79.7168 ms，最终 IO、命令、租约、会话、Scope、订阅与缓存归零。稳定期 WorkingSet 首尾中位数 104048640→91783168 字节，增长率 −11.79%；线程 21.5→20，FD 117→117，最大采样间隔 30.134 秒。半小时内存中位数曾从约 99.2 MiB 上行至 106.1 MiB，随后降至约 87 MiB；最长严格递增段为五档，未触及六档拒绝线。峰值约 106.5 MiB、35 线程、123 FD。按冻结的资源判据该**旧节奏的软件模拟子门通过**，中途上行趋势原样保留供复核。
+
+当前固定周期 `bb71ba7` 的另一轮八小时进程仍需独立终态和审计；本轮也不覆盖 HSL 客户端、现场设备、Win11 UI、合法授权下 ≥26 小时或 P5 整体验收。
