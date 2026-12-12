@@ -54,11 +54,13 @@ builder.Services.AddDfuiCommunication(o =>
 var host = builder.Build();
 long generation = 0;
 Dictionary<string, long> releasedCounts = [];
+CommunicationSupervisor? runtime = null;
+Exception? consumerFailure = null;
 try
 {
     Check(catalog.GetSnapshot("main").OpenCalls == 0, "Registration or Build opened a device.");
     await host.StartAsync();
-    var runtime = host.Services.GetRequiredService<CommunicationSupervisor>(); await runtime.Ready.WaitAsync(deadline);
+    runtime = host.Services.GetRequiredService<CommunicationSupervisor>(); await runtime.Ready.WaitAsync(deadline);
     await Until(() => runtime.GetSnapshot().Devices.Single(d => d.DeviceId == "auxiliary").State == CommunicationManagedSessionState.Faulted);
     Check(runtime.GetSnapshot().State == CommunicationSupervisorState.Degraded, "Optional failure was hidden or globally fatal.");
     Check(runtime.GetSnapshot().Failures.Count == 0, "Optional safe failure incorrectly became global.");
@@ -102,7 +104,26 @@ try
 
     CommunicationSessionId Current() => runtime.GetSnapshot().Devices.Single(d => d.DeviceId == "main").Session;
 }
-finally { await ((IAsyncDisposable)host).DisposeAsync().AsTask().WaitAsync(deadline); }
+catch (Exception ex)
+{
+    consumerFailure = ex;
+    Console.Error.WriteLine("PACKAGE_CONSUMER_PRIMARY_FAILURE " + ex);
+    if (runtime is not null)
+    {
+        try { Console.Error.WriteLine("PACKAGE_CONSUMER_SUPERVISOR_SNAPSHOT " + JsonSerializer.Serialize(runtime.GetSnapshot())); }
+        catch (Exception diagnosticFailure) { Console.Error.WriteLine("PACKAGE_CONSUMER_SNAPSHOT_FAILURE " + diagnosticFailure); }
+    }
+    throw;
+}
+finally
+{
+    try { await ((IAsyncDisposable)host).DisposeAsync().AsTask().WaitAsync(deadline); }
+    catch (Exception ex)
+    {
+        Console.Error.WriteLine("PACKAGE_CONSUMER_DISPOSAL_FAILURE " + ex);
+        if (consumerFailure is null) throw;
+    }
+}
 
 // Default registration is separately cold; enabling packages must not enable connections.
 var coldCatalog = new SimulatorCatalog([device]);
