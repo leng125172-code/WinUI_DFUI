@@ -58,6 +58,8 @@ await host.StopAsync();
 
 `CommunicationIoBudget`和`CommunicationCommandQueue`现已接入会话所有者，详见[有界命令与预算边界](../../docs/communication/COMMAND_SCHEDULING_PRIMITIVES.md)。EnableConnections、EnableWrites缺省均false；EnableWrites=true必须同时启用连接。只有全部必需设备Ready后，`CommunicationSupervisor.TryEnqueue`才接单。会话实现可选ICommunicationWriteExecutor才创建唯一命令队列，否则明确NotSupported；不强迫只读/服务器角色实现寄存器写入。开关只是调度使能，不代替设备/点位/Actor授权、审计或现场写入范围确认。
 
+消息接收需要 `EnableMessages=true` 并逐设备配置 `AddMessageReceiver`；单会话收件箱有界，Host 读入口核对当前世代与 Ready。独立的 `CommunicationPublishQueue` 是发布侧冷启动、有界调度候选，复用 IO 预算，发送后取消与未知结果保持 `Indeterminate`，等待原发布调用和取消回调实际结束再释放许可。该发布队列尚未由 Host 创建，也不授予 Actor/现场写入权限。
+
 预算按Host共享，可通过Options.IoBudget配置；Options.CommandQueue设置每设备条数/逻辑字节与OperationId历史容量。工厂注册可额外声明commandIoKind；原重载的读取均保守按SynchronousFallback，新增重载可独立声明readIoKind，不能从异步写推断异步读。托管读写共享IO总量/同步子预算；启动握手仍用独立启动预算，不将它冒充所有SDK调用均受同一预算约束。
 
 Options.CommandCapacity新增Host级命令总条数/逻辑字节预算，默认1024项/16MiB，含排队、等待IO及在途写入。所有托管设备队列共享同一CommunicationCommandCapacity；每设备预算与Host总预算须同时满足，Host满返回HostCapacityFull（点位原因为QueueFull），不记入去重历史。SDK调用和取消回调实际结束、队列项真正移除后才归还容量；取消外层等待或Abort不能提前归还。快照区分条数/字节拒绝计数，不含请求内容；容量不是进程实际堆大小或会话资源释放证明。

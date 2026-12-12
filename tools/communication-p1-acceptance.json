@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "scope": "vendor_independent_p1_software_baseline_only",
-  "sourceFingerprintSha256": "a87b9a325ae9ef211e86caee88dcd8c35a45b249c1993385bb90429116a599ae",
-  "minimumDiscoveredTests": 436,
+  "sourceFingerprintSha256": "dd935d4eb8273411078e622789c57afd697be42f5fdd3ad697d03a21e12836a4",
+  "minimumDiscoveredTests": 444,
   "requiredTestCases": [
     "CoreRegistrationIsIdempotentAndModuleConfigurationAccumulatesExactlyOnceOnStartup",
     "IndependentHostsCanUseTheSameDeviceIdentityWithoutSharingTheirCatalogOrOptions",
@@ -30,7 +30,10 @@
     "ConcurrentOfferAndDisposeAccountForEveryAcceptedMessage",
     "StopWaitsForOriginalReceiveEnumeratorDespiteCancellationAndAbort",
     "FullInboxFailsSessionAndReportsUndeliveredMessageWithoutPretendingDelivery",
-    "HostStopRetainsScopeAndLeaseUntilOriginalMessageEnumeratorReturns"
+    "HostStopRetainsScopeAndLeaseUntilOriginalMessageEnumeratorReturns",
+    "PublisherReturnWithoutProtocolEvidenceIsIndeterminate",
+    "StopWaitsForOriginalPublisherAndKeepsIoLeaseAfterSentIsIndeterminate",
+    "ThrowingCancellationCallbackIsCountedAfterTheOriginalSendDrains"
   ],
   "packageMode": "sdk_preview_not_release",
   "apiMode": "tracked_unshipped_not_stable",
