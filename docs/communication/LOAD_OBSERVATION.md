@@ -132,3 +132,5 @@ Win11 实际窗口的 [60 秒应用内报告](evidence/2026-12-11-win11-ui-load-
 ### 当前 `398fd0d` 真实预览包八小时软件负载（运行中，2026-12-13）
 
 干净公开提交 `398fd0d327d1cd442d4d346431b6f412a2cd8740` 重新以 SDK 10.0.402 严格构建四个真实预览 NuGet 包，经 452/452 自主软件合同、隔离包消费者、15.066 秒短负载和释放检查通过。报告在本机 `artifacts/communication-current-398fd0d-sdk-preview/report.json`，SHA256 `190bf32863bef8cbbd33be6af87eb97ab5ee941e4339877baef55eaae100ac73`；同一发布消费者 DLL SHA256 `2cf9fd6c1544c796455232870556986a4752df41a627a2926c3c8d1c96b6ac9c`。启动收据、资源与命令原始行在 `artifacts/communication-current-398fd0d-8h/`，原进程 PID `1536672` 请求 28,800 秒；首次复查约 451 秒时进程仍存活、`progress.json` 为 `Running`，60 个订阅，资源与命令行继续写入。这是软件模拟过程观察，**尚无八小时终态和独立审计**；不能用进度、短测或旧 `8ddc191` 合格记录追认本轮通过。该轮也不覆盖 HSL 厂商运行、Win11 全程交互或合法授权下 ≥26 小时厂商长稳。
+
+终态审计现有可复跑的 [独立审计工具](../../tools/communication_load_independent_audit.py)：重新计算原始命令回执、资源行、半小时 WorkingSet 中位数、资源释放，并核对启动时锁定的真实预览包报告与发布 DLL 摘要。用历史 `8ddc191` 原件重算返回 `PASS_EIGHT_HOUR_SOFTWARE_ONLY_INDEPENDENT_AUDIT`，28,800 条回执、959 行资源采样、最长 4 档上升，与原独立审计一致；历史 `da7edb3` 失败轮重算明确拒绝，最长 8 档上升，未改写旧结论。当前 `398fd0d` 运行仍须自然结束后单独审计，历史通过不转移到它。
