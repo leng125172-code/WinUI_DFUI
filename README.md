@@ -21,6 +21,33 @@ DF 意为“东风”，取自辛弃疾《青玉案·元夕》：“东风夜放
 
 > **版本提示：** 已验收的 Gallery、Demo 和双模板使用 **2.1.0 配套本地包**，不表示已发布到 NuGet.org。当前 `main` 源码已切换为 MIT 并准备 **2.2.0 候选包**，尚未正式发布。历史 2.0.0/2.1.0 包保留原 AGPL-3.0-only 许可；详见[许可沿革](docs/LICENSE_HISTORY.md)。
 
+## 先看效果
+
+下面都是实际运行窗口。点图看原尺寸，再到 Gallery 搜索图下的名称，就能操作控件、调整属性并复制示例代码。[每张图的来源和验收范围](docs/images/readme/README.md)单独记录；画面中的设备数据是演示输入。
+
+| 触屏输入 · `IndustrialNumPad` | 仪表与阈值 · `IndustrialRadialGauge` |
+| --- | --- |
+| [![Gallery 中确认小数输入后的触屏键盘](docs/images/readme/gallery-numpad.png)](docs/images/readme/gallery-numpad.png) | [![Gallery 中显示预警阈值的环形仪表](docs/images/readme/gallery-gauge.png)](docs/images/readme/gallery-gauge.png) |
+| [输入与表单](#输入与表单)：输入、确认、取消、范围校验 | [HMI 与监控](#hmi-与监控)：数值、模式、预警与故障区间 |
+
+| 数据列表 · `IndustrialDataTable` | 任务与反馈 · `IndustrialTaskPanel` |
+| --- | --- |
+| [![Gallery 中可排序和筛选的工业数据表格](docs/images/readme/gallery-table.png)](docs/images/readme/gallery-table.png) | [![Gallery 中跨页面完成的后台任务](docs/images/readme/gallery-task-panel.png)](docs/images/readme/gallery-task-panel.png) |
+| [集合与内容](#集合与内容)：排序、筛选、列宽和分页 | [反馈与任务](#反馈与任务)：进度、通知、告警与取消 |
+
+| 工作台导航 · `IndustrialNavigationRail` | 项目起步 · `dfui-workbench` |
+| --- | --- |
+| [![Demo 中展开侧栏后的工业工作台](docs/images/readme/demo-rail-expanded.png)](docs/images/readme/demo-rail-expanded.png) | [![Gallery 中双模板的选项和生成命令](docs/images/readme/gallery-templates.png)](docs/images/readme/gallery-templates.png) |
+| [导航与布局](#导航与布局)：侧栏、标签与页面布局 | [生成项目](#生成项目)：按选项生成应用骨架 |
+
+**现在就试：** 在装有 .NET 10 SDK 的 Windows 11 x64 机器上运行 Gallery；它不要求登录。Demo 展示完整工作台，数据仍是模拟的。构建与模板安装步骤见[快速开始](#快速开始)。
+
+```powershell
+git clone https://github.com/leng125172-code/WinUI_DFUI.git
+cd WinUI_DFUI
+dotnet run --project src/WinUI.DFUI.Gallery -c Release -p:Platform=x64
+```
+
 [看实窗截图](#界面预览) · [四步逛 Gallery](#四步逛完-gallery) · [选模块](#功能与模块) · [运行 Gallery](#快速开始) · [接入现有应用](#把控件放进应用) · [按类别逛 Gallery](#控件图鉴) · [版本与验收](#版本与交付状态) · [许可证](#许可证)
 
 | 我想先做什么 | 从这里开始 |

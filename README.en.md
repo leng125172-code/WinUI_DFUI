@@ -17,6 +17,33 @@ WinUI.DFUI combines templatable industrial controls, light and dark themes, a Ge
 
 > **Release status:** The accepted Gallery, Demo, and templates were tested with **2.1.0 local packages**. This does not mean those packages are on NuGet.org. The current `main` source is MIT licensed and prepares **2.2.0 candidate packages**, which have not been released. Existing 2.0.0 and 2.1.0 packages retain their original AGPL-3.0-only license. See the [license history](docs/LICENSE_HISTORY.md).
 
+## Start with the examples
+
+These are real application windows with sample data. Open an image at full size, then search its name in the Gallery to change properties and copy a XAML or C# example. The [image inventory](docs/images/readme/README.md) records where each screenshot came from and what it proves.
+
+| Touch input · `IndustrialNumPad` | Gauge · `IndustrialRadialGauge` |
+| --- | --- |
+| [![Gallery numeric keypad after confirming an input](docs/images/readme/gallery-numpad.png)](docs/images/readme/gallery-numpad.png) | [![Gallery radial gauge showing a warning threshold](docs/images/readme/gallery-gauge.png)](docs/images/readme/gallery-gauge.png) |
+| Confirm, cancel, and check ranges. | Change the value, mode, and thresholds. |
+
+| Data grid · `IndustrialDataTable` | Background tasks · `IndustrialTaskPanel` |
+| --- | --- |
+| [![Gallery industrial table with sorting and filtering](docs/images/readme/gallery-table.png)](docs/images/readme/gallery-table.png) | [![Gallery background task after returning to its page](docs/images/readme/gallery-task-panel.png)](docs/images/readme/gallery-task-panel.png) |
+| Sort, filter, resize, and paginate. | Try progress, cancellation, and notifications. |
+
+| Workbench navigation | Application templates |
+| --- | --- |
+| [![Demo workbench with expanded navigation](docs/images/readme/demo-rail-expanded.png)](docs/images/readme/demo-rail-expanded.png) | [![Gallery template options and generated command](docs/images/readme/gallery-templates.png)](docs/images/readme/gallery-templates.png) |
+| Browse the navigation and layout examples. | Choose a starter and copy its `dotnet new` command. |
+
+**Try it now:** On Windows 11 x64 with the .NET 10 SDK, run the Gallery without signing in. For a complete workbench using simulated data, run the Demo. The [Gallery steps](#try-the-gallery) and [local package steps](#create-an-application-from-local-packages) provide the longer path.
+
+```powershell
+git clone https://github.com/leng125172-code/WinUI_DFUI.git
+cd WinUI_DFUI
+dotnet run --project src/WinUI.DFUI.Gallery -c Release -p:Platform=x64
+```
+
 ## See it running
 
 These are actual Win11 x64 windows from the 2.1.0 acceptance work, with **simulated** equipment and task data. Click for the full-size images; the [screenshot inventory](docs/images/readme/README.md) records their origin and limits.
