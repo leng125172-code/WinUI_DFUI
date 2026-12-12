@@ -11,7 +11,8 @@ using WinUI.DFUI.Communication.Simulator;
 internal static class CommunicationLifecycleProbe
 {
     private static readonly TimeSpan Deadline = TimeSpan.FromSeconds(15);
-    private sealed record ProcessRow(long WorkingSet, long PrivateBytes, long ManagedBytes, int Threads, int Handles);
+    private sealed record ProcessRow(long WorkingSet, long PrivateBytes, long ManagedBytes, int Threads, int Handles,
+        int ManagedMemoryRetries);
     private sealed record ReleaseCounts(int IoActive, int IoWaiting, int Commands, long CommandBytes, int Leases,
         int Streams, int Points, long PointIdentityBytes, int Subscriptions, long ReservedBytes, int ActiveSessions);
     private sealed record HostResult(bool Released, int CreatedSessions, int DisposedSessions, int ActiveOperations,
@@ -243,8 +244,20 @@ internal static class CommunicationLifecycleProbe
     private static ProcessRow Resources()
     {
         using var process = Process.GetCurrentProcess(); process.Refresh();
-        return new(process.WorkingSet64, process.PrivateMemorySize64, GC.GetTotalMemory(false), process.Threads.Count,
-            OperatingSystem.IsLinux() ? Directory.EnumerateFileSystemEntries("/proc/self/fd").Count() : process.HandleCount);
+        // GetTotalMemory(false) can race a concurrent GC and return a transient negative sample.
+        // Preserve the retry count in evidence; a persistent invalid reading still fails the probe.
+        var managed = GC.GetTotalMemory(false);
+        var retries = 0;
+        while (managed <= 0 && retries < 3)
+        {
+            Thread.Yield();
+            managed = GC.GetTotalMemory(false);
+            retries++;
+        }
+        Ensure(managed > 0, "Managed memory measurement remained invalid.");
+        return new(process.WorkingSet64, process.PrivateMemorySize64, managed, process.Threads.Count,
+            OperatingSystem.IsLinux() ? Directory.EnumerateFileSystemEntries("/proc/self/fd").Count() : process.HandleCount,
+            retries);
     }
     private static void Ensure(bool value, string message) { if (!value) throw new InvalidOperationException(message); }
 }
