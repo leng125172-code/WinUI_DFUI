@@ -92,10 +92,16 @@ public sealed class CommunicationSampleSubscription : IAsyncDisposable
                         return new(_session, Array.Empty<CommunicationSample>(), true, Snapshot());
                     if (_buffer.Count != 0)
                     {
-                        var result = new List<CommunicationSample>(Math.Min(maximumSamples, _buffer.Count));
-                        while (result.Count < maximumSamples && _buffer.First is { } first)
-                        { result.Add(first.Value.Sample); Remove(first); _delivered++; }
-                        return new(_session, Array.AsReadOnly(result.ToArray()), false, Snapshot());
+                        var count = Math.Min(maximumSamples, _buffer.Count);
+                        var result = new CommunicationSample[count];
+                        for (var index = 0; index < count; index++)
+                        {
+                            var first = _buffer.First!;
+                            result[index] = first.Value.Sample;
+                            Remove(first);
+                            _delivered++;
+                        }
+                        return new(_session, Array.AsReadOnly(result), false, Snapshot());
                     }
                 }
                 await _wake.Reader.ReadAsync(token).ConfigureAwait(false);
