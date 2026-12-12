@@ -9,6 +9,10 @@
 
 [中文完整说明](README.md) · English overview
 
+[![WinUI.DFUI industrial Demo with navigation, status cards, and announcements](docs/images/readme/demo-overview.png)](docs/images/readme/demo-overview.png)
+
+*Actual Win11 x64 window from the 2.1.0 acceptance work. Equipment status and metrics are sample data.* [Screenshot provenance](docs/images/readme/README.md)
+
 WinUI.DFUI combines templatable industrial controls, light and dark themes, a Generic Host based application shell, a searchable Gallery, a runnable Demo, and two `dotnet new` templates. The Gallery lets you interact with controls, change properties, and copy XAML or C# examples. The Demo shows how navigation, settings, tasks, and monitoring fit together.
 
 > **Release status:** The accepted Gallery, Demo, and templates were tested with **2.1.0 local packages**. This does not mean those packages are on NuGet.org. The current `main` source is MIT licensed and prepares **2.2.0 candidate packages**, which have not been released. Existing 2.0.0 and 2.1.0 packages retain their original AGPL-3.0-only license. See the [license history](docs/LICENSE_HISTORY.md).
@@ -19,9 +23,7 @@ These are actual Win11 x64 windows from the 2.1.0 acceptance work, with **simula
 
 ### Industrial Demo
 
-[![Dark industrial workbench with navigation and status cards](docs/images/readme/demo-overview.png)](docs/images/readme/demo-overview.png)
-
-A complete application with host lifecycle, navigation, status, announcements, and tasks.
+The opening image shows a complete application with host lifecycle, navigation, status, announcements, and tasks. Browse the [Demo main window](src/WinUI.DFUI.Demo/MainWindow.xaml) and [overview page](src/WinUI.DFUI.Demo/Pages/OverviewPage.xaml) to see the composition.
 
 The following images show an earlier **Windows x64 Demo consumer verification**: startup progress, a 650 px narrow window, a dark theme with cyan accent, expanded navigation, and a station view. The [image inventory](docs/images/readme/README.md) records their origin and hashes. They illustrate the UI and do not establish acceptance of 2.1.0 or the current 2.2.0 candidate. Station data is simulated.
 
@@ -39,17 +41,51 @@ The following images show an earlier **Windows x64 Demo consumer verification**:
 
 Browse categories, try controls, edit live properties, and copy examples without signing in.
 
-| Touch input | Data table | Gauge and thresholds |
-| --- | --- | --- |
-| [![Industrial numeric keypad](docs/images/readme/gallery-numpad.png)](docs/images/readme/gallery-numpad.png) | [![Industrial data table](docs/images/readme/gallery-table.png)](docs/images/readme/gallery-table.png) | [![Industrial radial gauge](docs/images/readme/gallery-gauge.png)](docs/images/readme/gallery-gauge.png) |
-| `IndustrialNumPad` | `IndustrialDataTable` | `IndustrialRadialGauge` |
+#### Input and HMI
 
-| Navigation | Tasks | Access demo |
-| --- | --- | --- |
-| [![Gallery navigation tabs](docs/images/readme/gallery-tabs-candidate.png)](docs/images/readme/gallery-tabs-candidate.png) | [![Gallery task panel](docs/images/readme/gallery-task-panel.png)](docs/images/readme/gallery-task-panel.png) | [![Gallery demo access roles](docs/images/readme/gallery-access-candidate.png)](docs/images/readme/gallery-access-candidate.png) |
-| `NativeTabNavigation` | `IndustrialTaskPanel` | `Access` with sample identities |
+| `IndustrialNumPad` · confirm a value | `IndustrialRadialGauge` · see a threshold |
+| --- | --- |
+| [![Industrial numeric keypad after confirming 42.5](docs/images/readme/gallery-numpad.png)](docs/images/readme/gallery-numpad.png) | [![Industrial radial gauge in warning state](docs/images/readme/gallery-gauge.png)](docs/images/readme/gallery-gauge.png) |
+| Enter a decimal, change its sign, confirm it, then try cancel and range limits. | Move the value across warning and fault thresholds; switch between radial and level modes. |
 
-The navigation and access images come from a 2.2.0 **local candidate basic desktop observation**; the task image comes from the accepted 2.1.0 Gallery work. They do not show a production identity provider or device.
+Both images are **2.1.0 Win11 x64 Gallery windows** with sample values. Device writes require an application integration.
+
+An application page with the industrial theme initialized can place the gauge like this. Bind `Value` to your own state; the constant is for preview only:
+
+```xaml
+<dfui:IndustrialRadialGauge Value="78" Unit="MPa"
+                            Minimum="0" Maximum="100"
+                            WarningThreshold="60" FaultThreshold="80" />
+```
+
+The [existing-app example](#add-controls-to-an-existing-winui-3-application) shows the `dfui` namespace and host registration. The [Gallery gauge sample](src/WinUI.DFUI.Gallery/Samples/Legacy/Pages/HmiGalleryPage.xaml) includes binding and level mode.
+
+#### Data and tasks
+
+| `IndustrialDataTable` · work with rows | `IndustrialTaskPanel` · leave and return |
+| --- | --- |
+| [![Industrial data table with sorting and filtering](docs/images/readme/gallery-table.png)](docs/images/readme/gallery-table.png) | [![Gallery task panel after a sample task completes](docs/images/readme/gallery-task-panel.png)](docs/images/readme/gallery-task-panel.png) |
+| Try sorting, filtering, column resizing, pagination, and separate loading or error previews. | Submit a local sample task, navigate away, and return to inspect its result. |
+
+These images come from **2.1.0 Win11 x64 Gallery evidence**. They do not establish equipment collection or field task execution.
+
+#### Navigation and access
+
+| `NativeTabNavigation` · workspace tabs | `Access` · sample permissions |
+| --- | --- |
+| [![Gallery navigation tabs and code panel](docs/images/readme/gallery-tabs-candidate.png)](docs/images/readme/gallery-tabs-candidate.png) | [![Gallery sample access roles](docs/images/readme/gallery-access-candidate.png)](docs/images/readme/gallery-access-candidate.png) |
+| Switch tabs and preview states while retaining native WinUI interaction. | Change the sample role and required permission to see protected action states. |
+
+These two images come from a **2.2.0 local candidate basic desktop observation**. They do not establish a released package or production identity provider. [Image hashes and scope](docs/images/readme/README.md)
+
+#### Templates and a composed page
+
+| `dfui-app` / `dfui-workbench` | Dark settings page |
+| --- | --- |
+| [![Gallery application template choices and command](docs/images/readme/gallery-templates.png)](docs/images/readme/gallery-templates.png) | [![Demo dark settings page](docs/images/readme/demo-settings.png)](docs/images/readme/demo-settings.png) |
+| Select starter options and copy a `dotnet new` command, then follow the [local package steps](#create-an-application-from-local-packages). | Switch theme, accent, and navigation layout in the Demo. |
+
+These two images come from the **2.1.0 Win11 x64 acceptance work** and contain no commercial communication library.
 
 The [Chinese control catalog](README.md#控件图鉴) covers the Gallery's eight categories, including forms, navigation, HMI, feedback, access, diagnostics, and templates.
 
