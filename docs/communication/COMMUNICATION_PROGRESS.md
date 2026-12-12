@@ -1235,3 +1235,11 @@ MQTT 仍是 **192 项来源级能力之一**，不因发布方向候选提升为
 私有草稿 [PR #34](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/34) 在 v11 上增加可选 Host 发布角色：同一配置路由映射到一个 MQTT topic，四参数接收配置保持有效，新增可选 `publishQos` 为 0/1/2。真实 Host 有界队列的独立对端确认 QoS 0 仅记本地 `TransportAccepted`，QoS 1 等匹配 PUBACK，QoS 2 等 PUBREC→PUBREL→PUBCOMP，错误包号不能完成发布；原入站 Host 夹具在同一 v11 DLL 上回归通过，出站夹具连续五次通过，私有 Pack 仍被拒绝。私有提交 `5bca6b5` 的源码收据绑定私有 `6cc991b`、公开 `fa1cbfd`、v11 DLL 与两个夹具；66 项闭合集合测试通过。[精确 CI #49021268895](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/actions/runs/49021268895) 首次作业失败且 runner 收尾停滞、无可读失败日志；同一提交的第二次运行完整成功，不能将首次失败归因于已证实的代码问题。
 
 以上均为私有候选，MQTT 仍列在 192 项来源级能力之中；全部 211 项没有减少，当前仅 19 项受控合同。SUBACK 关联、完整 MQTT 模式、TLS/鉴权/保活/重连、Windows x64 与原生 ARM64 私有运行、独立程序集激活及特定购买授权下的部署/第三方 SDK 权利仍开放。公开 MIT 框架与闭源 hsll 分仓不变，未发布私有 NuGet 或将厂商字节加入公开 Git。原八小时当前源码测试只属自主软件仿真，约 13565 秒检查点仍在运行，无终态/审计；不能替代 HSL ≥26 小时长稳或现场验收。P0～P5 与八条停止条件尚未全部满足。
+
+## 2026-12-13 README 展示扩充与 MQTT SUBACK 限定候选
+
+针对公开 README 图鉴过于依赖文字的问题，独立 [PR #22](https://github.com/leng125172-code/WinUI_DFUI/pull/22) 已将中英文首屏六个实窗示例与 Gallery 运行命令、另外七张原始验收图合入公开 main `718f835a`。新增图覆盖表格错误态、通知、输入弹窗、就地复核、配置读回、示例 SQLite 审计和 Demo 副窗；七张均与本机原始归档逐字节相同，图片清单逐项记录摘要与历史验收边界。公开分支 push、PR 和合并后 main 的 Windows CI `49024619802`、`49024662726`、`49024966978` 均成功。这是公开 UI 文档更新，不代表 2.2.0 已发布，也不构成通讯或现场验收。
+
+私有草稿 [PR #35](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/35) 从 Host 发布候选扩展固定 HSL 13.0.4 的 v12 私有派生补丁：只新增 SUBACK 回调；Host 接收所有者核对固定单 topic 的包号、帧标志、返回码和超时，接受 broker 合法降级的 QoS 0/1/2，拒绝 `0x80`、错包号、短帧、非法返回码及保留位，Stop 取消待决等待并排空原回调。按 MQTT 3.1.1 允许的线序，SUBACK 前到达的 PUBLISH 仍经过有界 Host 收件箱准入。严格内核重建保留 592 个选定编译输入与 627 份原归档对比，零诊断；v12 DLL SHA256 `5c8a2fe626b2b847193deb05854db1556d4301974a6806b6cb1d0c433761085b`。源码绑定收据固定私有 `ed928b7`、公开 `2165777`，独立 MQTT peer 的 11 项边界、原 Host 入站四项、Host 发布四项及私有 Pack 拒绝均通过；68 项闭合目录负例测试和[私有推送 CI](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/actions/runs/49026743468)、[私有 PR CI](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/actions/runs/49026783071)成功。CI 不携授权内核，只复核来源与目录，不能替代本机或 Windows 私有运行。
+
+公开 Host 的现有 `Ready` 仍只表示连接/CONNACK，不表示 SUBACK 已确认；MQTT TLS、鉴权、保活、重连、全模式与 Windows x64/原生 ARM64 私有运行尚未验收。封闭目录维持 **211** 项，**19** 项受控合同、**192** 项来源级，MQTT 仍是来源级。P0 具体部署与派生分发、第三方 SDK、独立身份授权及现场写入范围仍开放。当前 `398fd0d` 八小时进程在约 16150 秒检查点仍运行，尚无终态；P0～P5 和目标书八条停止条件未完成。
