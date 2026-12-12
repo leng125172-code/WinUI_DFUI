@@ -12,6 +12,7 @@ public sealed class CommunicationConfiguration
         bool enableWrites, CommunicationCommandQueueOptions commandQueue, CommunicationCommandCapacityOptions commandCapacity,
         CommunicationSampleHubOptions sampleHub, bool enablePolling, IEnumerable<CommunicationPollingDefinition> polling,
         bool enableMessages, IEnumerable<CommunicationMessageDefinition> messages, long maximumMessageReservedBytes,
+        bool enablePublishing, IEnumerable<CommunicationPublishDefinition> publishers, long maximumPublishReservedBytes,
         CommunicationReconnectOptions reconnect, IEnumerable<CommunicationDevicePolicy> devicePolicies)
     {
         Devices = new ReadOnlyDictionary<string, CommunicationDeviceDefinition>(
@@ -28,6 +29,9 @@ public sealed class CommunicationConfiguration
         EnableMessages = enableMessages;
         Messages = new ReadOnlyDictionary<string, CommunicationMessageDefinition>(messages.ToDictionary(m => m.DeviceId, StringComparer.Ordinal));
         MaximumMessageReservedBytes = maximumMessageReservedBytes;
+        EnablePublishing = enablePublishing;
+        Publishers = new ReadOnlyDictionary<string, CommunicationPublishDefinition>(publishers.ToDictionary(p => p.DeviceId, StringComparer.Ordinal));
+        MaximumPublishReservedBytes = maximumPublishReservedBytes;
         Reconnect = reconnect;
         DevicePolicies = new ReadOnlyDictionary<string, CommunicationDevicePolicy>(devicePolicies.ToDictionary(p => p.DeviceId, StringComparer.Ordinal));
     }
@@ -47,6 +51,9 @@ public sealed class CommunicationConfiguration
     public bool EnableMessages { get; }
     public IReadOnlyDictionary<string, CommunicationMessageDefinition> Messages { get; }
     public long MaximumMessageReservedBytes { get; }
+    public bool EnablePublishing { get; }
+    public IReadOnlyDictionary<string, CommunicationPublishDefinition> Publishers { get; }
+    public long MaximumPublishReservedBytes { get; }
     public CommunicationReconnectOptions Reconnect { get; }
     public IReadOnlyDictionary<string, CommunicationDevicePolicy> DevicePolicies { get; }
 }

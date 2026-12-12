@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "scope": "vendor_independent_p1_software_baseline_only",
-  "sourceFingerprintSha256": "dd935d4eb8273411078e622789c57afd697be42f5fdd3ad697d03a21e12836a4",
-  "minimumDiscoveredTests": 444,
+  "sourceFingerprintSha256": "41144a81998120040623e3ed4226394cfde460d71cd3876483e584c73dcb517e",
+  "minimumDiscoveredTests": 452,
   "requiredTestCases": [
     "CoreRegistrationIsIdempotentAndModuleConfigurationAccumulatesExactlyOnceOnStartup",
     "IndependentHostsCanUseTheSameDeviceIdentityWithoutSharingTheirCatalogOrOptions",
@@ -33,7 +33,10 @@
     "HostStopRetainsScopeAndLeaseUntilOriginalMessageEnumeratorReturns",
     "PublisherReturnWithoutProtocolEvidenceIsIndeterminate",
     "StopWaitsForOriginalPublisherAndKeepsIoLeaseAfterSentIsIndeterminate",
-    "ThrowingCancellationCallbackIsCountedAfterTheOriginalSendDrains"
+    "ThrowingCancellationCallbackIsCountedAfterTheOriginalSendDrains",
+    "SupervisorPublishesOnlyCurrentReadySessionAndRemembersAcceptedOperation",
+    "HostStopKeepsScopeLeaseAndIoPermitUntilOriginalPublishReturns",
+    "OneOpenedSessionCanReceiveAndPublishWithIndependentBoundedRoles"
   ],
   "packageMode": "sdk_preview_not_release",
   "apiMode": "tracked_unshipped_not_stable",

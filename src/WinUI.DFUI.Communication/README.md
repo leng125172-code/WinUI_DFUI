@@ -58,7 +58,7 @@ await host.StopAsync();
 
 `CommunicationIoBudget`和`CommunicationCommandQueue`现已接入会话所有者，详见[有界命令与预算边界](../../docs/communication/COMMAND_SCHEDULING_PRIMITIVES.md)。EnableConnections、EnableWrites缺省均false；EnableWrites=true必须同时启用连接。只有全部必需设备Ready后，`CommunicationSupervisor.TryEnqueue`才接单。会话实现可选ICommunicationWriteExecutor才创建唯一命令队列，否则明确NotSupported；不强迫只读/服务器角色实现寄存器写入。开关只是调度使能，不代替设备/点位/Actor授权、审计或现场写入范围确认。
 
-消息接收需要 `EnableMessages=true` 并逐设备配置 `AddMessageReceiver`；单会话收件箱有界，Host 读入口核对当前世代与 Ready。独立的 `CommunicationPublishQueue` 是发布侧冷启动、有界调度候选，复用 IO 预算，发送后取消与未知结果保持 `Indeterminate`，等待原发布调用和取消回调实际结束再释放许可。该发布队列尚未由 Host 创建，也不授予 Actor/现场写入权限。
+消息接收需要 `EnableMessages=true` 并逐设备配置 `AddMessageReceiver`；单会话收件箱有界，Host 读入口核对当前世代与 Ready。发布另需 `EnablePublishing=true` 和逐设备 `AddPublisher`，默认关闭；Host 复用 IO 预算与会话串行门，发送后取消与未知结果保持 `Indeterminate`，等待原发布调用和取消回调实际结束再释放许可。这个开关只允许显式调度，不授予 Actor/现场写入权限，也不替代审计或厂商协议验收。
 
 预算按Host共享，可通过Options.IoBudget配置；Options.CommandQueue设置每设备条数/逻辑字节与OperationId历史容量。工厂注册可额外声明commandIoKind；原重载的读取均保守按SynchronousFallback，新增重载可独立声明readIoKind，不能从异步写推断异步读。托管读写共享IO总量/同步子预算；启动握手仍用独立启动预算，不将它冒充所有SDK调用均受同一预算约束。
 

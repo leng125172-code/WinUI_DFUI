@@ -18,11 +18,13 @@ public sealed record CommunicationManagedSessionSnapshot(string DeviceId, Commun
     public CommunicationCommandQueueSnapshot? Commands { get; init; }
     public CommunicationPollingSnapshot? Polling { get; init; }
     public CommunicationMessageInboxSnapshot? Messages { get; init; }
+    public CommunicationPublishQueueSnapshot? Publishing { get; init; }
     public CommunicationManagedSessionState State { get; init; }
     public int RetriesUsed { get; init; }
     public CommunicationReconnectPlan? LastReconnectPlan { get; init; }
     public IReadOnlyList<CommunicationSessionFault> LastFaults { get; init; } = Array.Empty<CommunicationSessionFault>();
     public int RememberedOperations { get; init; }
+    public int RememberedPublishedOperations { get; init; }
     public CommunicationDeviceRequirement Requirement { get; init; }
 }
 public sealed record CommunicationSupervisorSnapshot(CommunicationSupervisorState State, int ActiveStarts,
@@ -34,8 +36,8 @@ public sealed record CommunicationSupervisorSnapshot(CommunicationSupervisorStat
 }
 
 /// <summary>
-/// Host-local required/optional-device supervision, configured polling and commands. Startup has a separate
-/// bound; active read/write IO participates in the borrowed shared IO budget.
+/// Host-local required/optional-device supervision, configured polling, commands and message roles.
+/// Startup has a separate bound; active read/write/publish IO participates in the borrowed shared IO budget.
 /// Device IO dependencies must be scoped or session-owned; a child scope cannot retain arbitrary
 /// root singleton SDK handles. Unknown resource release retains the scope and lease, never retries.
 /// </summary>
@@ -134,12 +136,41 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
             if (!_devices.TryGetValue(request.Session.DeviceId, out var entry) || entry.Identity != request.Session)
                 return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.WrongSession);
             if (!_ready.Task.IsCompletedSuccessfully || !AllRequiredOnline() || !IsOnline(entry)) return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.NotReady);
-            if (entry.Operations.Contains(request.OperationId)) return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.DuplicateOperation);
+            if (entry.Operations.Contains(request.OperationId) || entry.PublishOperations.Contains(request.OperationId))
+                return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.DuplicateOperation);
             if (entry.Operations.Count == _configuration.CommandQueue.MaximumRememberedOperations)
                 return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.DeduplicationCapacityReached);
             entry.Operations.EnsureCapacity(entry.Operations.Count + 1);
             var submission = entry.Owner?.TryEnqueue(request, cancellationToken) ?? CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.NotReady);
             if (submission.Admission == CommunicationCommandAdmission.Accepted) entry.Operations.Add(request.OperationId);
+            return submission;
+        }
+    }
+
+    public CommunicationPublishSubmission TryPublish(CommunicationPublishRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        lock (_gate)
+        {
+            if (_stop.Task.IsCompleted) return CommunicationPublishQueue.Reject(request, CommunicationPublishAdmission.Stopping);
+            if (!_configuration.EnablePublishing)
+                return CommunicationPublishQueue.Reject(request, CommunicationPublishAdmission.PublishingDisabled);
+            if (!_devices.TryGetValue(request.Session.DeviceId, out var entry) || entry.Identity != request.Session)
+                return CommunicationPublishQueue.Reject(request, CommunicationPublishAdmission.WrongSession);
+            if (!_configuration.Publishers.ContainsKey(request.Session.DeviceId))
+                return CommunicationPublishQueue.Reject(request, CommunicationPublishAdmission.NotSupported);
+            if (!_ready.Task.IsCompletedSuccessfully || !AllRequiredOnline() || !IsOnline(entry))
+                return CommunicationPublishQueue.Reject(request, CommunicationPublishAdmission.NotReady);
+            if (entry.Operations.Contains(request.OperationId) || entry.PublishOperations.Contains(request.OperationId))
+                return CommunicationPublishQueue.Reject(request, CommunicationPublishAdmission.DuplicateOperation);
+            if (entry.PublishOperations.Count == _configuration.Publishers[request.Session.DeviceId].Options.MaximumRememberedOperations)
+                return CommunicationPublishQueue.Reject(request, CommunicationPublishAdmission.DeduplicationCapacityReached);
+            entry.PublishOperations.EnsureCapacity(entry.PublishOperations.Count + 1);
+            var submission = entry.Owner?.TryPublish(request, cancellationToken)
+                ?? CommunicationPublishQueue.Reject(request, CommunicationPublishAdmission.NotReady);
+            if (submission.Admission == CommunicationPublishAdmission.Accepted)
+                entry.PublishOperations.Add(request.OperationId);
             return submission;
         }
     }
@@ -152,15 +183,16 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
         var devices = entries.Select(e =>
         {
             CommunicationSessionOwner? owner; CommunicationSessionId identity; bool scope, lease, attempted;
-            CommunicationManagedSessionState phase; int retries, operations; CommunicationReconnectPlan? plan; IReadOnlyList<CommunicationSessionFault> faults;
+            CommunicationManagedSessionState phase; int retries, operations, publishedOperations; CommunicationReconnectPlan? plan; IReadOnlyList<CommunicationSessionFault> faults;
             lock (_gate)
             {
                 owner = e.Owner; identity = e.Identity; scope = e.Scope.HasValue; lease = e.Leases.Count != 0; attempted = e.ScopeDisposalAttempted;
                 phase = e.State; retries = e.RetriesUsed; plan = e.LastReconnectPlan; faults = e.LastFaults;
                 operations = e.Operations.Count;
+                publishedOperations = e.PublishOperations.Count;
             }
             return new CommunicationManagedSessionSnapshot(e.Definition.DeviceId, identity, scope, lease, attempted, owner?.GetSnapshot())
-            { Commands = owner?.GetCommandSnapshot(), Polling = owner?.GetPollingSnapshot(), Messages = owner?.GetMessageSnapshot(), State = phase, RetriesUsed = retries, LastReconnectPlan = plan, LastFaults = faults, RememberedOperations = operations, Requirement = e.Requirement };
+            { Commands = owner?.GetCommandSnapshot(), Polling = owner?.GetPollingSnapshot(), Messages = owner?.GetMessageSnapshot(), Publishing = owner?.GetPublishSnapshot(), State = phase, RetriesUsed = retries, LastReconnectPlan = plan, LastFaults = faults, RememberedOperations = operations, RememberedPublishedOperations = publishedOperations, Requirement = e.Requirement };
         }).ToArray();
         return new(state, active, peak, Array.AsReadOnly(devices), Array.AsReadOnly(failures))
         { CommandCapacity = _commandCapacity.GetSnapshot(), Samples = _sampleHub.GetSnapshot() };
@@ -323,10 +355,14 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
                 var pollingExecution = _configuration.EnablePolling && _configuration.Polling.TryGetValue(entry.Definition.DeviceId, out var polling)
                     ? new CommunicationPollingExecution(polling.Plan, _ioBudget, _sampleHub, polling.Options,
                         _registrations[entry.Definition.CapabilityId].ReadIoKind) : null;
-                owner = _configuration.EnableMessages && _configuration.Messages.TryGetValue(entry.Definition.DeviceId, out var message)
-                    ? CommunicationSessionOwner.CreateWithMessages(factory, entry.Definition, entry.Identity,
+                var messageExecution = _configuration.EnableMessages && _configuration.Messages.TryGetValue(entry.Definition.DeviceId, out var message)
+                    ? new CommunicationMessageExecution(message.InboxOptions) : null;
+                var publishExecution = _configuration.EnablePublishing && _configuration.Publishers.TryGetValue(entry.Definition.DeviceId, out var publisher)
+                    ? new CommunicationPublishExecution(_ioBudget, publisher.Options, publisher.IoKind) : null;
+                owner = messageExecution is not null || publishExecution is not null
+                    ? CommunicationSessionOwner.CreateWithRoles(factory, entry.Definition, entry.Identity,
                         _configuration.SessionOptions, _clock, _loggers.CreateLogger<CommunicationSessionOwner>(),
-                        commands, pollingExecution, new CommunicationMessageExecution(message.InboxOptions))
+                        commands, pollingExecution, messageExecution, publishExecution)
                     : new CommunicationSessionOwner(factory, entry.Definition, entry.Identity,
                         _configuration.SessionOptions, _clock, _loggers.CreateLogger<CommunicationSessionOwner>(),
                         commands, pollingExecution);
@@ -480,6 +516,7 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
         public CommunicationReconnectPlan? LastReconnectPlan;
         public IReadOnlyList<CommunicationSessionFault> LastFaults = Array.Empty<CommunicationSessionFault>();
         public readonly HashSet<Guid> Operations = [];
+        public readonly HashSet<Guid> PublishOperations = [];
         public bool ScopeDisposalAttempted;
     }
 }

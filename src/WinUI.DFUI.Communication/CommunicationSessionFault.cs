@@ -19,7 +19,8 @@ public sealed record CommunicationSessionFault
     internal static CommunicationFailureKind DefaultKind(CommunicationSessionFailure failure) => failure switch
     {
         CommunicationSessionFailure.FactoryTimedOut or CommunicationSessionFailure.OpenTimedOut or CommunicationSessionFailure.ReadTimedOut => CommunicationFailureKind.Timeout,
-        CommunicationSessionFailure.ReadNotSupported or CommunicationSessionFailure.MessageNotSupported => CommunicationFailureKind.UnsupportedOperation,
+        CommunicationSessionFailure.ReadNotSupported or CommunicationSessionFailure.MessageNotSupported or
+            CommunicationSessionFailure.PublisherNotSupported => CommunicationFailureKind.UnsupportedOperation,
         CommunicationSessionFailure.ReadEvidenceInvalid => CommunicationFailureKind.ProtocolViolation,
         CommunicationSessionFailure.ReadStreamUnavailable or CommunicationSessionFailure.ReadBudgetUnavailable or
             CommunicationSessionFailure.MessageBufferRejected => CommunicationFailureKind.ResourceFailure,
