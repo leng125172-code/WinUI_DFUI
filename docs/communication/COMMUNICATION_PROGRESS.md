@@ -1264,4 +1264,12 @@ MQTT 仍是 **192 项来源级能力之一**，不因发布方向候选提升为
 
 固定 v6 内核的私有 14 用例夹具进一步实测了上述风险：1997 常规 14 字节读取请求的错误数据标识被消息匹配器接受；两版错误控制码的应答不仅在匹配层被接受，还通过了 `DLT645Helper.CheckResponse`。已测 2007 坏校验和错站号被 helper 拒绝。它是本地构造报文与 helper 的负例，未建立独立网络 peer 或资格；详见私有 PR #37 的 `ee6d2b2`，DLT 六项继续保持来源级。
 
-公开提交 `bf5a0a5` 的[完整 Windows CI #49034312028](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49034312028)失败于真实预览包生命周期资源校验。下载的原始证据显示第 12 轮 `ReadyResource.ManagedBytes=-596344`，由进程内 `GC.GetTotalMemory(false)` 取样；其他该轮 Host 释放计数仍需按原门禁独立看待，不能把这次运行算通过。资源采样现对非正数最多重取三次并在证据中记录次数，持续异常仍使探针失败。同期[通讯 P1 基线 CI #49034312109](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49034312109)成功，只证明其自身范围。修正后的完整 CI 尚待重跑确认。
+公开提交 `bf5a0a5` 的[完整 Windows CI #49034312028](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49034312028)失败于真实预览包生命周期资源校验。下载的原始证据显示第 12 轮 `ReadyResource.ManagedBytes=-596344`，由进程内 `GC.GetTotalMemory(false)` 取样；其他该轮 Host 释放计数仍需按原门禁独立看待，不能把这次运行算通过。资源采样现对非正数最多重取三次并在证据中记录次数，持续异常仍使探针失败。同期[通讯 P1 基线 CI #49034312109](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49034312109)成功，只证明其自身范围。修正后完整 CI 的复核结果见下节。
+
+## 2026-12-13 DLT645 私有接收校验候选与公开包 CI 复核
+
+公开 `b8ff09c` 的[完整 Windows CI #49035107425](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49035107425)及[通讯 SDK x64/原生 ARM64 CI #49035107327](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49035107327)成功。下载的真实预览包消费者报告为 `PASS`，x64 生命周期 20/20 轮、资源最终释放；此轮未遇负数，`ManagedMemoryRetries` 合计为 0，因此不把“负数后重取”分支说成已经被动态触发。失败运行 #49034312028 仍保留。
+
+私有草稿 [PR #37](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/37) 在精确 HSL 13.0.4 归档上叠加字节级 v13 响应校验补丁；两次独立严格构建各保留 592 份核心编译输入、123 个引用，零诊断且私有 DLL 摘要一致。提交 `2990600` 的收据先在固定 v6 内核复现 16 项误匹配，再在派生内核通过 20 项构造帧校验、9 项由独立 TCP 对端构造应答的 Linux x64 真实 socket 读取，并拒绝篡改的补丁摘要和 DLL。[私有闭合目录 CI #49038170852](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/actions/runs/49038170852)成功，但 CI 不装载厂商内核，也不替代 Windows/ARM64 厂商运行。
+
+目前对 2007 `B1` 等后续数据帧采取明确失败，防止部分数据冒充完整读数；续帧拼接尚未实现。TCP Host 会话、1997/2007 串口、两类服务端、全部控制/写入合同、厂商授权长稳及现场均未验收。DLT645 六项继续只计来源保全，全集仍为 **211** 项、**19** 项受控合同、**192** 项来源级、设备验收 **0**。P0 内部闭源交付授权与 SDK、P3 全协议、P5 Win11 全程交互及八条停止条件仍开放；通讯实现未合入 main。
