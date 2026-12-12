@@ -148,3 +148,9 @@ Stop取消仅影响当前等待，根Host异步Dispose继续真实收尾。只�
 ## 必需/可选设备策略
 
 默认Required，AddDevicePolicy显式Optional并固定首份配置；首次Required优先，Root Ready只看Required当前在线，目标写/订阅另检查本设备在线。Optional安全会话故障可以离线降级/单设备重连，Root呈Degraded；未知释放、不安全收尾、DI解析与租约等基础设施错误仍全局失败。所有配置设备仍真实Stop/Dispose。新增38项后累计408项本地通过，详见[策略与验证边界](HOST_DEVICE_POLICY.md)。
+
+## 消息角色的独立合同候选
+
+为 MQTT、推送订阅及其他消息角色新增不依赖 UI/厂商的 `CommunicationMessageEnvelope`、`CommunicationPublishRequest` 和 `CommunicationPublishAttempt`，与寄存器 `CommunicationReadPlan`/逐点写入区分。消息以应用路由 ID 标识，不将原始 topic 或 endpoint 作为默认日志标签；载荷在两端防御性复制。单消息默认 64 KiB，具体路由可显式提高预算，不据此删减协议容量。发布请求含操作 ID 与 Actor，发送栅栏区分发送前拒绝、可能发生外部效果、协议 ACK 与未知结果；协议 ACK 不等于订阅者收到或业务处理。接收流必须有界并由真实所有者排空，旧世代消息不得污染新连接。
+
+本批只建立无界面合同和受控并发/越界测试，**未接入 Host 消息泵、厂商 MQTT/SECS/推送实现或真实消息对端**。后续需按协议角色分别实现配置 Schema、工厂、缓冲/丢弃计数、取消和停止、报文/回环及平台验收；不能把合同测试提升为 P3 运行支持。

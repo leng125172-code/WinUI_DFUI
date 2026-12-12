@@ -51,6 +51,9 @@ EXPECTED_REQUIRED_TESTS = (
     "RealHostUsesSimulatorPollingAndWriteQueueAndReleasesAllReservations",
     "TwentyDevicesHundredPointsKeepFastAndSlowConsumersBoundedWithExactCounts",
     "ContractAssemblyDoesNotLoadVendorOrDesktopFrameworkDependencies",
+    "IncomingMessageCopiesPayloadInBothDirectionsAndKeepsItsSession",
+    "CompetingSendAndRejectionYieldExactlyOneStage",
+    "ProtocolAcknowledgementCannotBeRecordedByAnotherGeneration",
 )
 
 
@@ -118,7 +121,7 @@ def validate_profile(profile: dict, actual_fingerprint: str) -> None:
     require(profile.get("schemaVersion") == 1, "Unsupported P1 acceptance profile schema.")
     require(profile.get("scope") == "vendor_independent_p1_software_baseline_only", "P1 scope was widened or substituted.")
     require(profile.get("sourceFingerprintSha256") == actual_fingerprint, "P1 source fingerprint differs from the reviewed baseline.")
-    require(profile.get("minimumDiscoveredTests") == 409, "P1 minimum test count must remain exactly 409.")
+    require(profile.get("minimumDiscoveredTests") == 417, "P1 minimum test count must remain exactly 417.")
     tests = profile.get("requiredTestCases")
     require(tests == list(EXPECTED_REQUIRED_TESTS), "P1 required tests must match the exact reviewed closed set.")
     claims = profile.get("claims")
@@ -266,7 +269,7 @@ def execute(profile_path: Path, output: Path, architecture: str, validate_only: 
     require(api.get("Result") == "PASS" and len(api.get("Declarations", {})) == 4,
             "P1 API drift gate did not pass for all projects.")
     require(packages.get("result") == "PASS" and packages.get("freshSdkContractRunnerExecuted") is True and
-            packages.get("sdkContractTests") == {"total": 409, "failed": 0, "succeeded": 409, "skipped": 0} and
+            packages.get("sdkContractTests") == {"total": 417, "failed": 0, "succeeded": 417, "skipped": 0} and
             packages.get("stableApiPromoted") is False and packages.get("defaultProductionPackagingUnchanged") is True and
             packages.get("shortLoad", {}).get("Result") == "PASS" and packages.get("lifecycle", {}).get("Result") == "PASS",
             "P1 real preview-package consumer evidence is incomplete or widened.")
