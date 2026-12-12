@@ -1081,3 +1081,9 @@ Linux x64 严格构建 0 警告/错误，强制封包无 nupkg，错误插件摘
 ## 2026-12-12 私有 Stop 等待者取消与迟到清理
 
 私有草稿 [PR #9](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/9) 在 `03ee6b6` 增加独立子例：默认线程池完全占满，假客户端异步 Close 尚未完成时，八个 Stop 等待者分别以自己的取消令牌终结；原 Stop/Stopped 在一秒清理期限后报告失败，没有提前声称客户端已释放。线程池恢复后，保留的原 Close 完成，Dispose 重试只释放一次且不重放 Close，会话准入额度归还。该子例连续八个独立进程通过，严格构建 0 警告/错误。干净提交 `03ee6b6`、公开 `e17a67b` 的私有综合报告 `artifacts/lifecycle-scheduler-03ee6b6-20261212/report.json` 为 `PASS_PRIVATE_LIFECYCLE_SCHEDULER_CANDIDATE_ONLY`：55 项受控合同、八个独立子例、六类固定内核回环、各 80 次阻塞读写生命周期、插件 Host 回环和强制打包拒绝通过。这只覆盖单会话等待者组合，64 会话完整操作图、Windows 当前私有适配器、授权、分发、全协议与现场仍开放；`fullLifecycleAccepted=false`。公开 `e17a67b` 的 [P1 双架构 CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48921924472) 和[完整 Windows x64 CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48921924458) 均已核对成功；它们不执行私有厂商实现。旧八小时软件负载仍未取得终态。
+
+## 2026-12-12 私有 S7、MC、FINS 限定适配与八小时诊断终态
+
+私有草稿 [PR #11](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/11)、[PR #12](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/12)、[PR #13](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/13) 分批叠加 S7、MC 与 FINS TCP 的寄存器限定适配，维持独立非打包私有工程和公开 MIT 合同隔离。最新 FINS 受控报告绑定私有 `750fa90`、公开 `96a1f78`、固定内核 SHA256 `5db81a5062a08256982f49a3d20d1390a07b1e66176b57112293b6268abaa3a5`，26 项配置、8 项会话、20 项 HSL 同内核虚拟服务器回环及 MC/S7/Modbus 回归通过；[私有闭合集合 CI](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/actions/runs/48937438833) 成功。当前 211 项候选中 **9 项**有受控合同、**3 项**有同内核限定回环、**202 项**仍仅有来源；无独立设备对端、生产授权、Windows/ARM64 厂商运行、全部协议或分发资格。私有适配器 `dotnet pack` 仍被明确拒绝，未合入私有 main。
+
+公开自主软件的 `da7edb3` 八小时被动 GC/驻留页诊断原进程已自然结束，真实 Stop/回执/资源释放完成，但资源资格为 `FAIL_OR_REQUIRES_REVIEW`，独立审计拒绝签发；[完整证据与指标](LOAD_OBSERVATION.md#da7edb3-被动诊断八小时终态与新轮启动2026-12-12)保留原失败。随后精确提交 `8ddc191` 的实际四包 NuGet 消费者通过 15 秒短测，并启动新 28,800 秒进程 PID `4120590`；新轮无终态，不能记长稳通过。Win11 来宾 SSH 仍超时，30 分钟完整前台交互仍缺终态；P0 权利/SDK 和 P2～P5 全阶段及八条停止条件继续开放。
