@@ -12,6 +12,7 @@ public sealed class CommunicationOptions
     private readonly object _gate = new();
     private readonly List<CommunicationDeviceDefinition> _devices = [];
     private readonly List<CommunicationPollingDefinition> _polling = [];
+    private readonly List<CommunicationMessageDefinition> _messages = [];
     private readonly List<CommunicationDevicePolicy> _devicePolicies = [];
     private int _maximumDevices = 256;
     private bool _enableConnections;
@@ -24,6 +25,8 @@ public sealed class CommunicationOptions
     private CommunicationReconnectOptions _reconnect = new();
     private bool _enableWrites;
     private bool _enablePolling;
+    private bool _enableMessages;
+    private long _maximumMessageReservedBytes = 67_108_864;
     private CommunicationConfiguration? _snapshot;
 
     public int MaximumDevices
@@ -79,6 +82,18 @@ public sealed class CommunicationOptions
         get { lock (_gate) return _enablePolling; }
         set { lock (_gate) { RequireMutable(); _enablePolling = value; } }
     }
+    /// <summary>Default false. Only explicitly configured devices receive messages.</summary>
+    public bool EnableMessages
+    {
+        get { lock (_gate) return _enableMessages; }
+        set { lock (_gate) { RequireMutable(); _enableMessages = value; } }
+    }
+    /// <summary>Aggregate upper bound for configured message inboxes, in bytes.</summary>
+    public long MaximumMessageReservedBytes
+    {
+        get { lock (_gate) return _maximumMessageReservedBytes; }
+        set { lock (_gate) { RequireMutable(); _maximumMessageReservedBytes = value; } }
+    }
     /// <summary>Explicit activation; disabled by default.</summary>
     public bool EnableConnections
     {
@@ -91,6 +106,9 @@ public sealed class CommunicationOptions
 
     public IReadOnlyList<CommunicationPollingDefinition> Polling
     { get { lock (_gate) return Array.AsReadOnly(_polling.ToArray()); } }
+
+    public IReadOnlyList<CommunicationMessageDefinition> Messages
+    { get { lock (_gate) return Array.AsReadOnly(_messages.ToArray()); } }
 
     public IReadOnlyList<CommunicationDevicePolicy> DevicePolicies
     { get { lock (_gate) return Array.AsReadOnly(_devicePolicies.ToArray()); } }
@@ -114,6 +132,17 @@ public sealed class CommunicationOptions
             RequireMutable();
             if (_polling.Count == 4096) throw new ArgumentException("Polling configuration hard limit exceeded.", nameof(definition));
             _polling.Add(definition);
+        }
+    }
+
+    public void AddMessageReceiver(CommunicationMessageDefinition definition)
+    {
+        ArgumentNullException.ThrowIfNull(definition);
+        lock (_gate)
+        {
+            RequireMutable();
+            if (_messages.Count == 4096) throw new ArgumentException("Message configuration hard limit exceeded.", nameof(definition));
+            _messages.Add(definition);
         }
     }
 
@@ -143,6 +172,9 @@ public sealed class CommunicationOptions
             if (_reconnect.Enabled && !_enableConnections) errors.Add("Enabled Reconnect requires EnableConnections.");
             if (_enablePolling && !_enableConnections) errors.Add("EnablePolling requires EnableConnections.");
             if (_enablePolling && _polling.Count == 0) errors.Add("EnablePolling requires at least one explicit polling plan.");
+            if (_enableMessages && !_enableConnections) errors.Add("EnableMessages requires EnableConnections.");
+            if (_enableMessages && _messages.Count == 0) errors.Add("EnableMessages requires at least one explicit message receiver.");
+            if (_maximumMessageReservedBytes is < 1 or > 1_073_741_824) errors.Add("MaximumMessageReservedBytes must be in [1,1073741824].");
             if (_maximumDevices is < 1 or > 4096) errors.Add("MaximumDevices must be in [1,4096].");
             if (_devices.Count > _maximumDevices) errors.Add("Device configuration exceeds MaximumDevices.");
             if (_maximumConcurrentStarts is < 1 or > 64) errors.Add("MaximumConcurrentStarts must be in [1,64].");
@@ -163,6 +195,7 @@ public sealed class CommunicationOptions
                         if (!resources.Add(resource)) errors.Add($"Device '{device.DeviceId}' conflicts with another device resource.");
             }
             var pollingDevices = new HashSet<string>(StringComparer.Ordinal);
+            var messageDevices = new HashSet<string>(StringComparer.Ordinal);
             var policyDevices = new HashSet<string>(StringComparer.Ordinal);
             foreach (var policy in _devicePolicies)
             {
@@ -185,8 +218,17 @@ public sealed class CommunicationOptions
             }
             if (_enablePolling && (_polling.Count > _sampleHub.MaximumStreams || pollingPoints > _sampleHub.MaximumPoints || identityBytes > _sampleHub.MaximumPointIdentityBytes))
                 errors.Add("Configured polling exceeds the shared sample stream/point/identity budget.");
+            long messageReservedBytes = 0;
+            foreach (var message in _messages)
+            {
+                if (!messageDevices.Add(message.DeviceId)) errors.Add($"Duplicate message device identity '{message.DeviceId}'.");
+                if (!devices.Contains(message.DeviceId)) errors.Add($"Message device '{message.DeviceId}' is not registered.");
+                if (_enableMessages) messageReservedBytes += message.InboxOptions.MaximumBufferedBytes;
+            }
+            if (_enableMessages && messageReservedBytes > _maximumMessageReservedBytes)
+                errors.Add("Configured message inboxes exceed MaximumMessageReservedBytes.");
             if (errors.Count != 0) return ValidateOptionsResult.Fail(errors);
-            _snapshot = new CommunicationConfiguration(_devices, capabilities.Values, _enableConnections, _maximumConcurrentStarts, _sessionOptions, _ioBudget, _enableWrites, _commandQueue, _commandCapacity, _sampleHub, _enablePolling, _polling, _reconnect, _devicePolicies);
+            _snapshot = new CommunicationConfiguration(_devices, capabilities.Values, _enableConnections, _maximumConcurrentStarts, _sessionOptions, _ioBudget, _enableWrites, _commandQueue, _commandCapacity, _sampleHub, _enablePolling, _polling, _enableMessages, _messages, _maximumMessageReservedBytes, _reconnect, _devicePolicies);
             return ValidateOptionsResult.Success;
         }
     }

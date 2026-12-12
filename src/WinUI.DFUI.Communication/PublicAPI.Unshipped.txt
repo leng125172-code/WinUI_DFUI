@@ -854,3 +854,31 @@ static WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.operator !=(Wi
 static WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.operator ==(WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot? left, WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot? right) -> bool
 static WinUI.DFUI.Communication.CommunicationMessageReadResult.operator !=(WinUI.DFUI.Communication.CommunicationMessageReadResult? left, WinUI.DFUI.Communication.CommunicationMessageReadResult? right) -> bool
 static WinUI.DFUI.Communication.CommunicationMessageReadResult.operator ==(WinUI.DFUI.Communication.CommunicationMessageReadResult? left, WinUI.DFUI.Communication.CommunicationMessageReadResult? right) -> bool
+WinUI.DFUI.Communication.CommunicationMessageExecution
+WinUI.DFUI.Communication.CommunicationMessageExecution.CommunicationMessageExecution(WinUI.DFUI.Communication.CommunicationMessageInboxOptions? inboxOptions = null) -> void
+WinUI.DFUI.Communication.CommunicationMessageExecution.InboxOptions.get -> WinUI.DFUI.Communication.CommunicationMessageInboxOptions!
+WinUI.DFUI.Communication.CommunicationSessionFailure.MessageBufferRejected = 23 -> WinUI.DFUI.Communication.CommunicationSessionFailure
+WinUI.DFUI.Communication.CommunicationSessionFailure.MessageCancellationCallbackFailed = 25 -> WinUI.DFUI.Communication.CommunicationSessionFailure
+WinUI.DFUI.Communication.CommunicationSessionFailure.MessageDrainFailed = 26 -> WinUI.DFUI.Communication.CommunicationSessionFailure
+WinUI.DFUI.Communication.CommunicationSessionFailure.MessageNotSupported = 21 -> WinUI.DFUI.Communication.CommunicationSessionFailure
+WinUI.DFUI.Communication.CommunicationSessionFailure.MessageReceiveFailed = 22 -> WinUI.DFUI.Communication.CommunicationSessionFailure
+WinUI.DFUI.Communication.CommunicationSessionFailure.MessageStreamEndedUnexpectedly = 24 -> WinUI.DFUI.Communication.CommunicationSessionFailure
+WinUI.DFUI.Communication.CommunicationSessionOwner.GetMessageSnapshot() -> WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot?
+WinUI.DFUI.Communication.CommunicationSessionOwner.ReadMessagesAsync(int maximumMessages = 128, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<WinUI.DFUI.Communication.CommunicationMessageReadResult!>!
+static WinUI.DFUI.Communication.CommunicationSessionOwner.CreateWithMessages(WinUI.DFUI.Communication.Abstractions.ICommunicationSessionFactory! factory, WinUI.DFUI.Communication.Abstractions.CommunicationDeviceDefinition! definition, WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! session, WinUI.DFUI.Communication.CommunicationSessionOwnerOptions? options, System.TimeProvider? timeProvider, Microsoft.Extensions.Logging.ILogger<WinUI.DFUI.Communication.CommunicationSessionOwner!>? logger, WinUI.DFUI.Communication.CommunicationCommandExecution? commandExecution, WinUI.DFUI.Communication.CommunicationPollingExecution? pollingExecution, WinUI.DFUI.Communication.CommunicationMessageExecution! messageExecution) -> WinUI.DFUI.Communication.CommunicationSessionOwner!
+WinUI.DFUI.Communication.CommunicationMessageDefinition.CommunicationMessageDefinition(string! deviceId, WinUI.DFUI.Communication.CommunicationMessageInboxOptions? inboxOptions = null) -> void
+WinUI.DFUI.Communication.CommunicationMessageDefinition
+WinUI.DFUI.Communication.CommunicationMessageDefinition.InboxOptions.get -> WinUI.DFUI.Communication.CommunicationMessageInboxOptions!
+WinUI.DFUI.Communication.CommunicationMessageDefinition.DeviceId.get -> string!
+WinUI.DFUI.Communication.CommunicationConfiguration.MaximumMessageReservedBytes.get -> long
+WinUI.DFUI.Communication.CommunicationConfiguration.Messages.get -> System.Collections.Generic.IReadOnlyDictionary<string!, WinUI.DFUI.Communication.CommunicationMessageDefinition!>!
+WinUI.DFUI.Communication.CommunicationConfiguration.EnableMessages.get -> bool
+WinUI.DFUI.Communication.CommunicationOptions.EnableMessages.get -> bool
+WinUI.DFUI.Communication.CommunicationOptions.EnableMessages.set -> void
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.Messages.init -> void
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.Messages.get -> WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot?
+WinUI.DFUI.Communication.CommunicationOptions.MaximumMessageReservedBytes.get -> long
+WinUI.DFUI.Communication.CommunicationOptions.MaximumMessageReservedBytes.set -> void
+WinUI.DFUI.Communication.CommunicationOptions.Messages.get -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Communication.CommunicationMessageDefinition!>!
+WinUI.DFUI.Communication.CommunicationOptions.AddMessageReceiver(WinUI.DFUI.Communication.CommunicationMessageDefinition! definition) -> void
+WinUI.DFUI.Communication.CommunicationSupervisor.ReadMessagesAsync(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! session, int maximumMessages = 128, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<WinUI.DFUI.Communication.CommunicationMessageReadResult!>!
