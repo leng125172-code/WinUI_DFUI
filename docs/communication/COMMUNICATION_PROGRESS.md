@@ -1141,3 +1141,9 @@ Linux x64 私有夹具在新内核上实测 TCP 与 UDP 各 20 次占用端口�
 私有草稿 [PR #20](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/20) 在固定 HSL 13.0.4 v6 内核 SHA256 `5db81a5062a08256982f49a3d20d1390a07b1e66176b57112293b6268abaa3a5` 上增加 MC 3E 二进制 UDP D 字与 M 位客户端和 Generic Host 会话工厂。资格报告绑定私有源码 `3e859be`、公开合同 `4ff4887` 和 43 个跟踪输入，Linux x64 上通过 14 项配置、8 项受控 Host、10 项同内核本机 UDP 回环，以及 MC TCP 23/8/20 项回归；严格闭合集合门禁和 22 项拒绝测试通过。[私有推送 CI](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/actions/runs/48975065365)与[私有 PR CI](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/actions/runs/48975144412)成功，但 CI 仅运行静态目录审计，未携厂商内核运行。
 
 闭合集合仍固定 211 项候选：11 项具受控合同及限定本机回环，200 项只有来源保全，硬件/生产厂商运行均为零。UDP `Open` 只创建本地 socket，不证明 PLC 可达；固定内核收包路径尚未认证应答来源。同内核本机 peer 不等于独立协议实现或现场 PLC，MC 其余地址、标签及随机操作仍待适配；Windows/ARM64 厂商运行、合法授权、派生分发、完整 P3 均未通过。`8ddc191` 原八小时软件负载仍在自然运行，只有未完成的资源趋势，不能签发终态；Win11 旧 SSH 地址 `192.168.243.129` 仍无路由，完整交互未验收。P0～P5 整阶段和八条停止条件继续开放。
+
+## 2026-12-12 MC 3E ASCII TCP/UDP 限定候选
+
+私有草稿 [PR #21](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/21) 从二进制 MC TCP/UDP 适配延伸到 ASCII TCP/UDP，使用固定 HSL 13.0.4 v6 内核 SHA256 `5db81a5062a08256982f49a3d20d1390a07b1e66176b57112293b6268abaa3a5`。资格报告绑定私有源码 `a26106b`、公开合同 `e553fb9` 和 50 个跟踪输入，Linux x64 上通过 20 项配置、TCP/UDP 受控 Host 各 8 项、TCP 20 项与 UDP 10 项同内核本机回环，并复跑二进制 TCP/UDP 的六份配置/Host/回环夹具。严格闭合集合门禁与 27 项拒绝测试通过；[私有推送 CI](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/actions/runs/48978647539)和[私有 PR CI](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/actions/runs/48978678698)通过，但 CI 仅执行静态目录审计，不携厂商内核运行。
+
+闭合集合保持 211 项候选，现为 13 项限定合同/回环与 198 项来源保全；硬件与生产厂商运行均为零。ASCII TCP 回环覆盖 D/W 字与 M 位，ASCII UDP 回环覆盖 D 字与 M 位，均由同 HSL 内核 peer 应答。UDP `Open` 只创建本地 socket，固定收包路径未认证应答来源；独立 PLC、其余地址/标签/随机操作、Windows/ARM64 厂商运行、内部包部署和第三方 SDK 权利仍需验收。`8ddc191` 原八小时软件负载仍自然运行，只有未完成的趋势；Win11 前台交互尚缺可用来宾连接与界面权限。P0～P5 整阶段、公开/私有 main 收口及八条停止条件继续开放。

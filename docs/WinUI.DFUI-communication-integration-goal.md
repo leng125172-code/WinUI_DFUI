@@ -14,6 +14,8 @@
 
 **2026-12-12 MC UDP 限定候选：**私有草稿 [PR #20](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/20) 增加固定 HSL 13.0.4 内核的 MC 3E 二进制 UDP D 字/M 位客户端与 Host 工厂。43 个精确输入摘要绑定 14 项配置、8 项受控 Host、10 项 Linux x64 同内核本机 UDP 回环及 MC TCP 回归；两条闭合集合静态 CI 成功。211 项候选现为 11 项受控合同/限定回环、200 项仅来源保全，硬件/生产厂商运行仍为零。UDP 收包未认证应答来源，独立设备、完整 MC 操作、Windows/ARM64 厂商运行、授权/分发均未验收。新八小时软件负载仍在原进程中，没有终态；Win11 旧 SSH 地址不可达。P0～P5 与八条停止条件继续开放。见[执行进度](communication/COMMUNICATION_PROGRESS.md)。
 
+**2026-12-12 MC ASCII 限定候选：**私有草稿 [PR #21](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/21) 增加固定 HSL 13.0.4 内核的 MC 3E ASCII TCP/UDP 客户端与 Host 工厂。50 个精确输入摘要绑定配置 20 项、TCP/UDP Host 各 8 项、TCP 20 项与 UDP 10 项 Linux x64 同内核回环，并复跑原二进制 TCP/UDP 回归；两条私有闭合集合静态 CI 成功。211 项候选现为 13 项受控合同/限定回环、198 项仅来源保全，硬件/生产厂商运行仍为零。UDP 收包未认证应答来源，独立设备、完整 MC 操作、Windows/ARM64 厂商运行、授权/分发均未验收。八小时软件负载仍无终态，Win11 前台交互仍待取得可用连接及界面权限。P0～P5 与八条停止条件继续开放。见[执行进度](communication/COMMUNICATION_PROGRESS.md)。
+
 ## 用户补充授权与公私分库约束（2026-12-08，优先于原草案的公开交付假设）
 
 用户已确认购买官方完整源码及二次修改授权，但禁止开源发布。研发可在该范围内推进，保留原厂授权机制；不再要求用户提供“允许公开 HSL 源码”的许可，因为该路径已明确不允许。厂商源码/派生内核/适配器/专用夹具进入独立私有伴生仓库，公开仓库只保留自主通用合同、Host、模拟器和无厂商实现的桥接；两部分分别合入自己的 main。公开 CI/NuGet/release 不携带厂商实现，私有部分独立验证/交付。派生二进制与第三方 SDK 分发范围仍在发布前复核，不扩大用户确认范围。见 [私有仓库关联](communication/PRIVATE_WORKSPACE.md)。截图里的组织信息/标识不写入仓库。
