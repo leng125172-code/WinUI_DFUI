@@ -1217,3 +1217,11 @@ MQTT 仍是 **192 项来源级能力之一**，不因发布方向候选提升为
 公开无 UI 合同新增可选 `ICommunicationMessageAdmissionReceiver`，协议驱动可通过同步回调把一条应用消息提交给 Host 当前世代的有界收件箱。只有回调返回 `true` 才代表容量与序列准入，驱动可据此继续执行协议确认；失败时不得确认并应结束该会话。原 `ICommunicationMessageReceiver.ReceiveAsync` 继续沿用原路径，原有 PublicAPI 声明未删除。Host 等待新接收任务及其确认 IO 完成后才进入会话资源释放，拒绝旧世代与满箱消息。三项新增定向测试覆盖确认前容量、旧世代与停止期间原任务排空；Linux x64 通讯合同合计 457/457、零跳过，严格 Release 构建零警告/错误、四项目 PublicAPI 实际分析器通过，公开来源边界检查通过。
 
 此合同尚未连接私有 HSL 回调，不能据此声称 MQTT QoS 1/2 入站 ACK 已实现；驱动仍需有界包 ID 去重、PUBREC/PUBREL/PUBCOMP、取消、断线与重连隔离。当前真实 NuGet 包消费者首次在未提交工作树上按来源门禁拒绝；提交后进入运行，却因新增三项测试仍以旧的 454 项精确期望拒绝，未据此签发包通过。门禁现已更新为当前 457 项，需再次在干净提交上运行。公开 `937fea4` 的[双架构 CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49010273664)已经成功；[完整 Windows CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49010273639)在本批检查点仍运行，两者只验证提交前的公开候选。八小时自主软件模拟 PID `1536672` 尚无终态；P0～P5 与八条停止条件继续开放。
+
+## 2026-12-13 入站接收所有权私有派生候选与公开包终验
+
+公开 Host 准入合同的精确提交 `5d1a623` 已重新完成四个真实 SDK 预览 NuGet 包的隔离 Console 消费，457 项合同零失败/跳过、5 秒软件负载及 20 次生命周期通过，本地报告 SHA256 `c1ef9f91a80bfe7da5d8b11b7815bc21d1ac8db6be510ba6cfdc6ba8a8eafa89`。同提交[当前 SDK 双架构 CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49011576962)的 Windows x64、**原生 ARM64** 两项均成功；[完整 Windows CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49011576907)也已成功。它们仅覆盖公开自主软件合同、包及桥接，未运行私有 HSL 内核。
+
+私有草稿 [PR #30](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/30) 在 v8 出站确认候选之上增加哈希独立的 **v9 MQTT 接收所有权候选**：首次连接和递归 `BeginReceive` 均计入待决所有者；原 `async void` 回调的 `finally` 在异步读与应用回调结束后归还计数；显式关闭先阻止新读取，socket 关闭后等待计数归零；旧回调未排空时同客户端重连在网络 IO 前拒绝。固定 HSL 13.0.4 原归档未改，627 份文件对比、592 个编译输入与 123 个引用严格构建零诊断；候选 DLL SHA256 `8ff2a074a274e511426b046120560add3418aec9f5c1b3ed1f5166d6f68a9b87`。独立本机 MQTT 3.1.1 对端验证空闲待决读取、故意阻塞的原回调、阻塞时重连拒绝、抛异常的回调关闭四例。私有资格收据绑定 `fa9f6b2` 的 26 个跟踪输入；58 项闭合目录拒绝测试、10 项补丁保全测试及[私有 PR 静态 CI](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/actions/runs/49014329655)通过。静态 CI 不携厂商内核，不能替代本机或 Windows 私有运行。
+
+该候选尚未发送任何入站 QoS 1/2 协议 ACK，也没有把私有回调接入公开 Host 收件箱；QoS 2 包 ID 状态、TLS/重连组合、停止期限、Windows x64/原生 ARM64 厂商运行与 P0 权利继续开放。211 项候选仍为 19 项限定合同、192 项来源级，MQTT 不提升适配资格。新八小时自主软件模拟原 PID `1536672` 在约 8753 秒检查点仍存活，尚无自然终态与独立审计；P0～P5 和八条停止条件不变。
