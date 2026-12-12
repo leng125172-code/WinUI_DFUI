@@ -1243,3 +1243,11 @@ MQTT 仍是 **192 项来源级能力之一**，不因发布方向候选提升为
 私有草稿 [PR #35](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/35) 从 Host 发布候选扩展固定 HSL 13.0.4 的 v12 私有派生补丁：只新增 SUBACK 回调；Host 接收所有者核对固定单 topic 的包号、帧标志、返回码和超时，接受 broker 合法降级的 QoS 0/1/2，拒绝 `0x80`、错包号、短帧、非法返回码及保留位，Stop 取消待决等待并排空原回调。按 MQTT 3.1.1 允许的线序，SUBACK 前到达的 PUBLISH 仍经过有界 Host 收件箱准入。严格内核重建保留 592 个选定编译输入与 627 份原归档对比，零诊断；v12 DLL SHA256 `5c8a2fe626b2b847193deb05854db1556d4301974a6806b6cb1d0c433761085b`。源码绑定收据固定私有 `ed928b7`、公开 `2165777`，独立 MQTT peer 的 11 项边界、原 Host 入站四项、Host 发布四项及私有 Pack 拒绝均通过；68 项闭合目录负例测试和[私有推送 CI](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/actions/runs/49026743468)、[私有 PR CI](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/actions/runs/49026783071)成功。CI 不携授权内核，只复核来源与目录，不能替代本机或 Windows 私有运行。
 
 公开 Host 的现有 `Ready` 仍只表示连接/CONNACK，不表示 SUBACK 已确认；MQTT TLS、鉴权、保活、重连、全模式与 Windows x64/原生 ARM64 私有运行尚未验收。封闭目录维持 **211** 项，**19** 项受控合同、**192** 项来源级，MQTT 仍是来源级。P0 具体部署与派生分发、第三方 SDK、独立身份授权及现场写入范围仍开放。当前 `398fd0d` 八小时进程在约 16150 秒检查点仍运行，尚无终态；P0～P5 和目标书八条停止条件未完成。
+
+## 2026-12-13 MQTT 订阅就绪门禁
+
+上一节所述的 `Ready` 只到 CONNACK 是当时精确提交的状态；公开通讯分支 `c093393` 后增加可选 `ICommunicationMessageStartupGate`。配置消息接收时，Host 先启动原接收 worker 与有界收件箱，再等待驱动的协议启动确认；`Ready` 只在确认成功后完成。纯发布会话没有接收门禁，保持连接就绪语义。Linux x64 通讯合同 459/459 通过，包括确认前消息准入和待决停止。新增两项测试使真实包消费脚本原 457 项精确计数按设计拒绝；`333dc58` 将门禁同步为 459 后，[当前候选双架构 CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49029114560) 的 Windows x64 与**原生 ARM64** 两作业均成功。首次计数失败的 [CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49028700505)保留，不算通过。
+
+私有草稿 [PR #36](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/36) 将此门禁接入固定 v12 HSL MQTT 候选：独立本机 MQTT 3.1.1 对端在收到 SUBSCRIBE 后证实 Host 尚未 Ready，匹配 SUBACK 后才 Ready；SUBACK 前的 PUBLISH 先进入有界收件箱，确认后可读。拒绝、错包号、坏帧、超时与待决停止也保留原 11 项证据；原入站四项、出站四项回归通过。私有收据 `hsl-mqtt-host-ready-gate.json` 绑定公开 `c093393`、私有 `ce03c1d` 与同一 v12 DLL 摘要；68 项闭合目录测试及[私有 CI](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/actions/runs/49029194337)成功，私有 Pack 仍拒绝。该 CI 不执行厂商内核。
+
+这一批只修正消息启动的可观察语义。MQTT 仍为来源级：完整 topic/模式、TLS/鉴权/保活/重连、厂商 Windows x64/原生 ARM64、正确密钥激活、内部部署与派生分发权利均未完成。当前八小时自主软件模拟的原进程仍在运行，未到终态；不将其当作 HSL 26 小时或现场验收。P0～P5 和八条停止条件保持开放。
