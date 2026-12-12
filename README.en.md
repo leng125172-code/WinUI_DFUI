@@ -62,6 +62,10 @@ The following images show an earlier **Windows x64 Demo consumer verification**:
 | --- | --- |
 | [![Demo expanded navigation rail](docs/images/readme/demo-rail-expanded.png)](docs/images/readme/demo-rail-expanded.png) | [![Demo simulated station states and host heartbeat](docs/images/readme/demo-stations.png)](docs/images/readme/demo-stations.png) |
 
+The Demo also opens a separate device dashboard window. Its heartbeat comes from the sample host, not site equipment. This image is from the 2.1.0 stage 4 candidate evidence bundle. [Source and scope](docs/images/readme/README.md)
+
+[![Demo separate dashboard window with sample host heartbeat](docs/images/readme/demo-secondary.png)](docs/images/readme/demo-secondary.png)
+
 ### Searchable Gallery
 
 [![Light Gallery home with searchable examples](docs/images/readme/gallery-home.png)](docs/images/readme/gallery-home.png)
@@ -95,6 +99,27 @@ The [existing-app example](#add-controls-to-an-existing-winui-3-application) sho
 | Try sorting, filtering, column resizing, pagination, and separate loading or error previews. | Submit a local sample task, navigate away, and return to inspect its result. |
 
 These images come from **2.1.0 Win11 x64 Gallery evidence**. They do not establish equipment collection or field task execution.
+
+More interaction states from earlier bounded Gallery verification batches:
+
+| Table error and retry | Window notification |
+| --- | --- |
+| [![Gallery data table error preview and retry action](docs/images/readme/gallery-table-error.png)](docs/images/readme/gallery-table-error.png) | [![Gallery dark notification center](docs/images/readme/gallery-notification-dark.png)](docs/images/readme/gallery-notification-dark.png) |
+| Preview an error without connecting to equipment. | Show, dismiss, and review a notification in the current window. |
+
+| Input dialog | In-place second review |
+| --- | --- |
+| [![Gallery text input dialog](docs/images/readme/gallery-dialog-input.png)](docs/images/readme/gallery-dialog-input.png) | [![Gallery in-place second-review dialog](docs/images/readme/gallery-reauth.png)](docs/images/readme/gallery-reauth.png) |
+| Try input, confirm, cancel, and window-scoped dialog ordering. | Try a sample second review without leaving the page. |
+
+These images demonstrate UI behavior only. The [screenshot inventory](docs/images/readme/README.md) records their source bundles, hashes, and verification limits.
+
+| Writable configuration | SQLite sample audit |
+| --- | --- |
+| [![Gallery sample option saved and read back](docs/images/readme/gallery-config-written.png)](docs/images/readme/gallery-config-written.png) | [![Gallery sample SQLite audit integrity result](docs/images/readme/gallery-sqlite-audit.png)](docs/images/readme/gallery-sqlite-audit.png) |
+| Change an isolated Gallery option, save it, and read it back. | Submit sample audit rows to an isolated store and check integrity. |
+
+These two images come from an earlier service-example candidate with independent package and interaction checks. They are not evidence for a site database or a 2.2.0 release. [Provenance](docs/images/readme/README.md)
 
 #### Navigation and access
 

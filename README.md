@@ -80,6 +80,10 @@ dotnet run --project src/WinUI.DFUI.Gallery -c Release -p:Platform=x64
 | [![Demo 展开的侧栏：页面入口和账户操作](docs/images/readme/demo-rail-expanded.png)](docs/images/readme/demo-rail-expanded.png) | [![Demo 深色设备状态页：工位、宿主心跳和多种状态](docs/images/readme/demo-stations.png)](docs/images/readme/demo-stations.png) |
 | 悬停或固定侧栏后可以看到完整页面入口。 | `IHost` 心跳与六个模拟工位状态在同一页面展示。 |
 
+**独立设备看板窗口**也有实窗记录：它和主窗口各自管理显示与关闭，画面里的心跳来自演示宿主，不是设备遥测。下图来自 2.1.0 阶段 4 候选验收包，来源见[图片清单](docs/images/readme/README.md)。
+
+[![Demo 独立设备看板窗口：显示演示宿主心跳](docs/images/readme/demo-secondary.png)](docs/images/readme/demo-secondary.png)
+
 ### Gallery · 可搜索的控件展厅
 
 [![浅色 Gallery 首页：八类目录与搜索](docs/images/readme/gallery-home.png)](docs/images/readme/gallery-home.png)
@@ -267,6 +271,10 @@ Gallery 将**控件、服务演示和项目模板**放在同一个可搜索目�
 
 [![Gallery 工业数据表格：排序、筛选、列宽和属性](docs/images/readme/gallery-table.png)](docs/images/readme/gallery-table.png)
 
+表格也可以切换到加载、空结果和错误预览。下面是较早的独立表格批次实窗，显示**错误态**和重试入口；它说明控件的展示形态，不表示当前候选包或现场数据已重新验收。[图片来源](docs/images/readme/README.md)
+
+[![Gallery 工业数据表格错误态与重试入口](docs/images/readme/gallery-table-error.png)](docs/images/readme/gallery-table-error.png)
+
 | 搜索名称 | 在 Gallery 里试什么 |
 | --- | --- |
 | [IndustrialDataTable](src/WinUI.DFUI.Controls/Controls/IndustrialDataTable.cs) | 排序、筛选、列宽拖动与滚动。 |
@@ -309,6 +317,13 @@ Gallery 将**控件、服务演示和项目模板**放在同一个可搜索目�
 | [![Gallery 深色原生反馈：信息栏、进度和实时属性](docs/images/readme/gallery-feedback-dark.png)](docs/images/readme/gallery-feedback-dark.png) | [![Gallery 任务面板：跨页后完成的任务与进度](docs/images/readme/gallery-task-panel.png)](docs/images/readme/gallery-task-panel.png) |
 | 在 `NativeFeedback` 试进度、信息栏和展示状态。 | 在 `IndustrialTaskPanel` 提交任务、离开页面，再返回查看完成状态；任务是本地演示。 |
 
+| 窗口级通知 · `IndustrialNotificationCenter` | 输入弹窗 · `IDfuiDialogService` |
+| --- | --- |
+| [![Gallery 深色通知中心与通知历史](docs/images/readme/gallery-notification-dark.png)](docs/images/readme/gallery-notification-dark.png) | [![Gallery 窗口内文本输入弹窗](docs/images/readme/gallery-dialog-input.png)](docs/images/readme/gallery-dialog-input.png) |
+| 在通知中心试显示、关闭和历史；通知会跟随当前窗口。 | 在弹窗与文件选择示例里试输入、确认、取消和窗口内排队。 |
+
+这两张来自早期已验证的 Gallery 交互批次，分别对应阶段 1 通知回执和弹窗限定批次；[图片清单](docs/images/readme/README.md)记录原件摘要与验收边界。
+
 | 搜索名称 | 在 Gallery 里试什么 |
 | --- | --- |
 | [IndustrialNotificationCenter](src/WinUI.DFUI.Controls/Controls/IndustrialNotificationCenter.cs) | 窗口级通知和历史。 |
@@ -324,6 +339,10 @@ Gallery 将**控件、服务演示和项目模板**放在同一个可搜索目�
 
 上图的角色是 Gallery 演示数据，不代表真实身份源或生产授权。
 
+下图展示**就地二次复核**：页面仍在原处，弹窗要求另一位有权角色确认。截图只使用 Gallery 模拟身份，来自阶段 1 实窗回执；它不是生产身份源或设备写入的验收。
+
+[![Gallery 就地二次复核弹窗与取消入口](docs/images/readme/gallery-reauth.png)](docs/images/readme/gallery-reauth.png)
+
 | 搜索名称 | 在 Gallery 里试什么 |
 | --- | --- |
 | [IndustrialLoginView](src/WinUI.DFUI.Controls/Controls/IndustrialLoginView.cs) | 免登录浏览展厅，再单独体验登录视图。 |
@@ -332,6 +351,13 @@ Gallery 将**控件、服务演示和项目模板**放在同一个可搜索目�
 | `IDfuiReAuthService` | 保持当前页面的二次复核流程。 |
 
 ### 诊断与存储
+
+| 可写配置 · `IDfuiConfigStore` | SQLite 审计 · `DfuiSqlite` |
+| --- | --- |
+| [![Gallery 保存并读回演示配置选项](docs/images/readme/gallery-config-written.png)](docs/images/readme/gallery-config-written.png) | [![Gallery 提交示例审计记录并核对完整性](docs/images/readme/gallery-sqlite-audit.png)](docs/images/readme/gallery-sqlite-audit.png) |
+| 修改演示采集周期，保存后读回；使用的是隔离的 Gallery 配置。 | 在示例库提交审计记录并检查链完整性；画面里的行数是样例结果。 |
+
+这两张来自早期服务示例候选批次，已做独立包消费和受控交互；不代表现场数据库或当前 2.2.0 的新验收。[来源与摘要](docs/images/readme/README.md)
 
 | 搜索名称 | 在 Gallery 里试什么 |
 | --- | --- |
