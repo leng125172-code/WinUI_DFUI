@@ -106,12 +106,12 @@ class CommunicationP1GateTests(unittest.TestCase):
             P1.validate_discovered_tests(missing, self.profile)
 
     def test_test_summary_requires_balanced_zero_skip_evidence(self):
-        summary = P1.parse_test_summary("total: 436\nfailed: 0\nsucceeded: 436\nskipped: 0\n")
-        self.assertEqual(summary, {"total": 436, "failed": 0, "succeeded": 436, "skipped": 0})
+        summary = P1.parse_test_summary("total: 444\nfailed: 0\nsucceeded: 444\nskipped: 0\n")
+        self.assertEqual(summary, {"total": 444, "failed": 0, "succeeded": 444, "skipped": 0})
         with self.assertRaises(ValueError):
-            P1.parse_test_summary("total: 436\nfailed: 0\nsucceeded: 423\nskipped: 0\n")
+            P1.parse_test_summary("total: 444\nfailed: 0\nsucceeded: 423\nskipped: 0\n")
         with self.assertRaises(ValueError):
-            P1.parse_test_summary("total: 436\nfailed: 0\nsucceeded: 436\n")
+            P1.parse_test_summary("total: 444\nfailed: 0\nsucceeded: 444\n")
 
 
 if __name__ == "__main__":

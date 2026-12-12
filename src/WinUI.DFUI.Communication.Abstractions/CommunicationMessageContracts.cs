@@ -98,7 +98,11 @@ public enum CommunicationPublishFailure
     WrongSession,
     DuplicateOperation,
     NotReady,
-    UnsupportedOperation
+    UnsupportedOperation,
+    BudgetUnavailable,
+    IncompleteEvidence,
+    CancellationCallbackFailed,
+    DeduplicationCapacityReached
 }
 
 public sealed record CommunicationPublishProgress(CommunicationPublishStage Stage, CommunicationPublishFailure Failure);

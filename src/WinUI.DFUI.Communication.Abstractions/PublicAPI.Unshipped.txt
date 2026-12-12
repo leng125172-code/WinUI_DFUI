@@ -244,3 +244,7 @@ override WinUI.DFUI.Communication.Abstractions.CommunicationPublishProgress.GetH
 override WinUI.DFUI.Communication.Abstractions.CommunicationPublishProgress.ToString() -> string!
 static WinUI.DFUI.Communication.Abstractions.CommunicationPublishProgress.operator !=(WinUI.DFUI.Communication.Abstractions.CommunicationPublishProgress? left, WinUI.DFUI.Communication.Abstractions.CommunicationPublishProgress? right) -> bool
 static WinUI.DFUI.Communication.Abstractions.CommunicationPublishProgress.operator ==(WinUI.DFUI.Communication.Abstractions.CommunicationPublishProgress? left, WinUI.DFUI.Communication.Abstractions.CommunicationPublishProgress? right) -> bool
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure.BudgetUnavailable = 11 -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure.CancellationCallbackFailed = 13 -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure.IncompleteEvidence = 12 -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure.DeduplicationCapacityReached = 14 -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure

@@ -882,3 +882,73 @@ WinUI.DFUI.Communication.CommunicationOptions.MaximumMessageReservedBytes.set ->
 WinUI.DFUI.Communication.CommunicationOptions.Messages.get -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Communication.CommunicationMessageDefinition!>!
 WinUI.DFUI.Communication.CommunicationOptions.AddMessageReceiver(WinUI.DFUI.Communication.CommunicationMessageDefinition! definition) -> void
 WinUI.DFUI.Communication.CommunicationSupervisor.ReadMessagesAsync(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! session, int maximumMessages = 128, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<WinUI.DFUI.Communication.CommunicationMessageReadResult!>!
+WinUI.DFUI.Communication.CommunicationPublishAdmission.Stopping = 2 -> WinUI.DFUI.Communication.CommunicationPublishAdmission
+WinUI.DFUI.Communication.CommunicationPublishAdmission.WrongSession = 3 -> WinUI.DFUI.Communication.CommunicationPublishAdmission
+WinUI.DFUI.Communication.CommunicationPublishAdmission.DuplicateOperation = 4 -> WinUI.DFUI.Communication.CommunicationPublishAdmission
+WinUI.DFUI.Communication.CommunicationPublishAdmission.Cancelled = 6 -> WinUI.DFUI.Communication.CommunicationPublishAdmission
+WinUI.DFUI.Communication.CommunicationPublishAdmission.Accepted = 0 -> WinUI.DFUI.Communication.CommunicationPublishAdmission
+WinUI.DFUI.Communication.CommunicationPublishAdmission.QueueFull = 1 -> WinUI.DFUI.Communication.CommunicationPublishAdmission
+WinUI.DFUI.Communication.CommunicationPublishSubmission.Admission.get -> WinUI.DFUI.Communication.CommunicationPublishAdmission
+WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.Stopping.get -> bool
+WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.Accepted.get -> long
+WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.Queued.get -> int
+WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.Completed.get -> long
+WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.RememberedOperations.get -> int
+WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.Executing.get -> bool
+WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.OutstandingBytes.get -> long
+WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.Outstanding.get -> int
+WinUI.DFUI.Communication.CommunicationPublishAdmission.DeduplicationCapacityReached = 5 -> WinUI.DFUI.Communication.CommunicationPublishAdmission
+WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.Started.get -> bool
+WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.Rejected.get -> long
+WinUI.DFUI.Communication.CommunicationPublishSubmission.Ticket.get -> WinUI.DFUI.Communication.CommunicationPublishTicket!
+WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.Stopping.init -> void
+WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.Accepted.init -> void
+WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.Completed.init -> void
+WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.Queued.init -> void
+WinUI.DFUI.Communication.CommunicationPublishSubmission.Admission.init -> void
+WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.RememberedOperations.init -> void
+WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.Executing.init -> void
+WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.OutstandingBytes.init -> void
+WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.Started.init -> void
+WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.Outstanding.init -> void
+WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.Rejected.init -> void
+WinUI.DFUI.Communication.CommunicationPublishSubmission.Ticket.init -> void
+WinUI.DFUI.Communication.CommunicationPublishSubmission.CommunicationPublishSubmission(WinUI.DFUI.Communication.CommunicationPublishAdmission Admission, WinUI.DFUI.Communication.CommunicationPublishTicket! Ticket) -> void
+WinUI.DFUI.Communication.CommunicationPublishTicket.Attempt.get -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishAttempt!
+WinUI.DFUI.Communication.CommunicationPublishQueueOptions.MaximumRememberedOperations.get -> int
+WinUI.DFUI.Communication.CommunicationPublishTicket.Completion.get -> System.Threading.Tasks.Task<WinUI.DFUI.Communication.Abstractions.CommunicationPublishProgress!>!
+WinUI.DFUI.Communication.CommunicationPublishQueue.CommunicationPublishQueue(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! session, WinUI.DFUI.Communication.Abstractions.ICommunicationMessagePublisher! publisher, WinUI.DFUI.Communication.CommunicationIoBudget! budget, WinUI.DFUI.Communication.CommunicationPublishQueueOptions? options = null, WinUI.DFUI.Communication.CommunicationIoKind kind = WinUI.DFUI.Communication.CommunicationIoKind.Asynchronous) -> void
+WinUI.DFUI.Communication.CommunicationPublishQueueOptions.CommunicationPublishQueueOptions(int maximumOutstanding = 64, int maximumOutstandingBytes = 4194304, int maximumRememberedOperations = 4096) -> void
+WinUI.DFUI.Communication.CommunicationPublishQueueOptions.MaximumOutstandingBytes.get -> int
+WinUI.DFUI.Communication.CommunicationPublishQueueOptions
+WinUI.DFUI.Communication.CommunicationPublishQueueOptions.MaximumOutstanding.get -> int
+WinUI.DFUI.Communication.CommunicationPublishQueue.Completion.get -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.CommunicationPublishQueue.GetSnapshot() -> WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot!
+WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot
+override WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.ToString() -> string!
+WinUI.DFUI.Communication.CommunicationPublishQueue
+static WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.operator !=(WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot? left, WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot? right) -> bool
+WinUI.DFUI.Communication.CommunicationPublishQueue.Start() -> void
+WinUI.DFUI.Communication.CommunicationPublishSubmission
+static WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.operator ==(WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot? left, WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot? right) -> bool
+override WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.GetHashCode() -> int
+override WinUI.DFUI.Communication.CommunicationPublishSubmission.ToString() -> string!
+override WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.Equals(object? obj) -> bool
+static WinUI.DFUI.Communication.CommunicationPublishSubmission.operator !=(WinUI.DFUI.Communication.CommunicationPublishSubmission? left, WinUI.DFUI.Communication.CommunicationPublishSubmission? right) -> bool
+WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.Equals(WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot? other) -> bool
+static WinUI.DFUI.Communication.CommunicationPublishSubmission.operator ==(WinUI.DFUI.Communication.CommunicationPublishSubmission? left, WinUI.DFUI.Communication.CommunicationPublishSubmission? right) -> bool
+WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.<Clone>$() -> WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot!
+override WinUI.DFUI.Communication.CommunicationPublishSubmission.GetHashCode() -> int
+override WinUI.DFUI.Communication.CommunicationPublishSubmission.Equals(object? obj) -> bool
+WinUI.DFUI.Communication.CommunicationPublishSubmission.Equals(WinUI.DFUI.Communication.CommunicationPublishSubmission? other) -> bool
+WinUI.DFUI.Communication.CommunicationPublishSubmission.<Clone>$() -> WinUI.DFUI.Communication.CommunicationPublishSubmission!
+WinUI.DFUI.Communication.CommunicationPublishSubmission.Deconstruct(out WinUI.DFUI.Communication.CommunicationPublishAdmission Admission, out WinUI.DFUI.Communication.CommunicationPublishTicket! Ticket) -> void
+WinUI.DFUI.Communication.CommunicationPublishTicket
+WinUI.DFUI.Communication.CommunicationPublishAdmission
+WinUI.DFUI.Communication.CommunicationPublishQueue.TryEnqueue(WinUI.DFUI.Communication.Abstractions.CommunicationPublishRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> WinUI.DFUI.Communication.CommunicationPublishSubmission!
+WinUI.DFUI.Communication.CommunicationPublishQueue.StopAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.CommunicationPublishQueue.DisposeAsync() -> System.Threading.Tasks.ValueTask
+WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.Deconstruct(out bool Started, out bool Stopping, out int Outstanding, out long OutstandingBytes, out int Queued, out bool Executing, out int RememberedOperations, out long Accepted, out long Rejected, out long Completed, out long CancellationCallbackFailures) -> void
+WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.CancellationCallbackFailures.get -> long
+WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.CancellationCallbackFailures.init -> void
+WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.CommunicationPublishQueueSnapshot(bool Started, bool Stopping, int Outstanding, long OutstandingBytes, int Queued, bool Executing, int RememberedOperations, long Accepted, long Rejected, long Completed, long CancellationCallbackFailures) -> void
