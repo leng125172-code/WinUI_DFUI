@@ -17,6 +17,33 @@ WinUI.DFUI combines templatable industrial controls, light and dark themes, a Ge
 
 > **Release status:** The accepted Gallery, Demo, and templates were tested with **2.1.0 local packages**. This does not mean those packages are on NuGet.org. The current `main` source is MIT licensed and prepares **2.2.0 candidate packages**, which have not been released. Existing 2.0.0 and 2.1.0 packages retain their original AGPL-3.0-only license. See the [license history](docs/LICENSE_HISTORY.md).
 
+## Start with the examples
+
+These are real application windows with sample data. Open an image at full size, then search its name in the Gallery to change properties and copy a XAML or C# example. The [image inventory](docs/images/readme/README.md) records where each screenshot came from and what it proves.
+
+| Touch input · `IndustrialNumPad` | Gauge · `IndustrialRadialGauge` |
+| --- | --- |
+| [![Gallery numeric keypad after confirming an input](docs/images/readme/gallery-numpad.png)](docs/images/readme/gallery-numpad.png) | [![Gallery radial gauge showing a warning threshold](docs/images/readme/gallery-gauge.png)](docs/images/readme/gallery-gauge.png) |
+| Confirm, cancel, and check ranges. | Change the value, mode, and thresholds. |
+
+| Data grid · `IndustrialDataTable` | Background tasks · `IndustrialTaskPanel` |
+| --- | --- |
+| [![Gallery industrial table with sorting and filtering](docs/images/readme/gallery-table.png)](docs/images/readme/gallery-table.png) | [![Gallery background task after returning to its page](docs/images/readme/gallery-task-panel.png)](docs/images/readme/gallery-task-panel.png) |
+| Sort, filter, resize, and paginate. | Try progress, cancellation, and notifications. |
+
+| Workbench navigation | Application templates |
+| --- | --- |
+| [![Demo workbench with expanded navigation](docs/images/readme/demo-rail-expanded.png)](docs/images/readme/demo-rail-expanded.png) | [![Gallery template options and generated command](docs/images/readme/gallery-templates.png)](docs/images/readme/gallery-templates.png) |
+| Browse the navigation and layout examples. | Choose a starter and copy its `dotnet new` command. |
+
+**Try it now:** On Windows 11 x64 with the .NET 10 SDK, run the Gallery without signing in. For a complete workbench using simulated data, run the Demo. The [Gallery steps](#try-the-gallery) and [local package steps](#create-an-application-from-local-packages) provide the longer path.
+
+```powershell
+git clone https://github.com/leng125172-code/WinUI_DFUI.git
+cd WinUI_DFUI
+dotnet run --project src/WinUI.DFUI.Gallery -c Release -p:Platform=x64
+```
+
 ## See it running
 
 These are actual Win11 x64 windows from the 2.1.0 acceptance work, with **simulated** equipment and task data. Click for the full-size images; the [screenshot inventory](docs/images/readme/README.md) records their origin and limits.
@@ -34,6 +61,10 @@ The following images show an earlier **Windows x64 Demo consumer verification**:
 | Expanded navigation | Station view |
 | --- | --- |
 | [![Demo expanded navigation rail](docs/images/readme/demo-rail-expanded.png)](docs/images/readme/demo-rail-expanded.png) | [![Demo simulated station states and host heartbeat](docs/images/readme/demo-stations.png)](docs/images/readme/demo-stations.png) |
+
+The Demo also opens a separate device dashboard window. Its heartbeat comes from the sample host, not site equipment. This image is from the 2.1.0 stage 4 candidate evidence bundle. [Source and scope](docs/images/readme/README.md)
+
+[![Demo separate dashboard window with sample host heartbeat](docs/images/readme/demo-secondary.png)](docs/images/readme/demo-secondary.png)
 
 ### Searchable Gallery
 
@@ -68,6 +99,27 @@ The [existing-app example](#add-controls-to-an-existing-winui-3-application) sho
 | Try sorting, filtering, column resizing, pagination, and separate loading or error previews. | Submit a local sample task, navigate away, and return to inspect its result. |
 
 These images come from **2.1.0 Win11 x64 Gallery evidence**. They do not establish equipment collection or field task execution.
+
+More interaction states from earlier bounded Gallery verification batches:
+
+| Table error and retry | Window notification |
+| --- | --- |
+| [![Gallery data table error preview and retry action](docs/images/readme/gallery-table-error.png)](docs/images/readme/gallery-table-error.png) | [![Gallery dark notification center](docs/images/readme/gallery-notification-dark.png)](docs/images/readme/gallery-notification-dark.png) |
+| Preview an error without connecting to equipment. | Show, dismiss, and review a notification in the current window. |
+
+| Input dialog | In-place second review |
+| --- | --- |
+| [![Gallery text input dialog](docs/images/readme/gallery-dialog-input.png)](docs/images/readme/gallery-dialog-input.png) | [![Gallery in-place second-review dialog](docs/images/readme/gallery-reauth.png)](docs/images/readme/gallery-reauth.png) |
+| Try input, confirm, cancel, and window-scoped dialog ordering. | Try a sample second review without leaving the page. |
+
+These images demonstrate UI behavior only. The [screenshot inventory](docs/images/readme/README.md) records their source bundles, hashes, and verification limits.
+
+| Writable configuration | SQLite sample audit |
+| --- | --- |
+| [![Gallery sample option saved and read back](docs/images/readme/gallery-config-written.png)](docs/images/readme/gallery-config-written.png) | [![Gallery sample SQLite audit integrity result](docs/images/readme/gallery-sqlite-audit.png)](docs/images/readme/gallery-sqlite-audit.png) |
+| Change an isolated Gallery option, save it, and read it back. | Submit sample audit rows to an isolated store and check integrity. |
+
+These two images come from an earlier service-example candidate with independent package and interaction checks. They are not evidence for a site database or a 2.2.0 release. [Provenance](docs/images/readme/README.md)
 
 #### Navigation and access
 
