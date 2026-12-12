@@ -209,3 +209,17 @@ public interface ICommunicationMessageReceiver
     IAsyncEnumerable<CommunicationMessageEnvelope> ReceiveAsync(CommunicationSessionId session,
         CancellationToken cancellationToken);
 }
+
+/// <summary>
+/// Optional receive role for protocols whose acknowledgement must follow bounded Host admission.
+/// Invoke tryAdmit once for each new application message, then acknowledge the peer only when it
+/// returns true. A false result means the message was not admitted: do not acknowledge it, stop
+/// receiving and close the session. Duplicate protocol frames must be resolved by the driver
+/// within its own bounded packet state, without offering the payload a second time. The returned
+/// task owns all receive callbacks and acknowledgement IO and must not finish while either is active.
+/// </summary>
+public interface ICommunicationMessageAdmissionReceiver
+{
+    Task ReceiveWithAdmissionAsync(CommunicationSessionId session,
+        Func<CommunicationMessageEnvelope, bool> tryAdmit, CancellationToken cancellationToken);
+}

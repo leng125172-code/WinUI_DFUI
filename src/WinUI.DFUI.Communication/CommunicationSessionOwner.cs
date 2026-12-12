@@ -412,10 +412,12 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
                             }
                             if (_messageExecution is { } messageExecution)
                             {
-                                if (session is not ICommunicationMessageReceiver receiver)
+                                var receiver = session as ICommunicationMessageReceiver;
+                                var admissionReceiver = session as ICommunicationMessageAdmissionReceiver;
+                                if (receiver is null && admissionReceiver is null)
                                     throw new CommunicationSessionLifecycleException(CommunicationSessionFailure.MessageNotSupported);
                                 _messageInbox = new(Session, messageExecution.InboxOptions);
-                                _messageLoop = new(Session, receiver, _messageInbox,
+                                _messageLoop = new(Session, receiver, admissionReceiver, _messageInbox,
                                     (reason, kind) => { RecordFailure(reason, kind); RequestStop(); });
                                 messagesDrained = false;
                             }

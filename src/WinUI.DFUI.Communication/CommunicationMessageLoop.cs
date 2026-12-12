@@ -7,7 +7,8 @@ internal sealed class CommunicationMessageLoop
 {
     private readonly object _gate = new();
     private readonly CommunicationSessionId _session;
-    private readonly ICommunicationMessageReceiver _receiver;
+    private readonly ICommunicationMessageReceiver? _receiver;
+    private readonly ICommunicationMessageAdmissionReceiver? _admissionReceiver;
     private readonly CommunicationMessageInbox _inbox;
     private readonly Action<CommunicationSessionFailure, CommunicationFailureKind> _fail;
     private readonly CancellationTokenSource _waiting = new();
@@ -15,11 +16,13 @@ internal sealed class CommunicationMessageLoop
     private Task? _worker;
     private bool _stopping;
 
-    internal CommunicationMessageLoop(CommunicationSessionId session, ICommunicationMessageReceiver receiver,
-        CommunicationMessageInbox inbox, Action<CommunicationSessionFailure, CommunicationFailureKind> fail)
+    internal CommunicationMessageLoop(CommunicationSessionId session, ICommunicationMessageReceiver? receiver,
+        ICommunicationMessageAdmissionReceiver? admissionReceiver, CommunicationMessageInbox inbox,
+        Action<CommunicationSessionFailure, CommunicationFailureKind> fail)
     {
         _session = session;
         _receiver = receiver;
+        _admissionReceiver = admissionReceiver;
         _inbox = inbox;
         _fail = fail;
         _cancel = new(CancelAsync, LazyThreadSafetyMode.ExecutionAndPublication);
@@ -60,18 +63,26 @@ internal sealed class CommunicationMessageLoop
         try
         {
             if (Stopping) return;
-            var stream = _receiver.ReceiveAsync(_session, _waiting.Token)
-                ?? throw new InvalidOperationException("The message receiver returned no stream.");
-            await foreach (var message in stream.WithCancellation(_waiting.Token).ConfigureAwait(false))
+            if (_admissionReceiver is { } admissionReceiver)
             {
-                if (Stopping) break;
-                var admission = _inbox.TryOffer(message);
-                if (admission is CommunicationMessageAdmission.Accepted or CommunicationMessageAdmission.WrongSession
-                    or CommunicationMessageAdmission.OldSequence) continue;
-                if (admission == CommunicationMessageAdmission.Closed && Stopping) break;
-                Fail(CommunicationSessionFailure.MessageBufferRejected,
-                    admission == CommunicationMessageAdmission.Closed ? CommunicationFailureKind.Unknown : CommunicationFailureKind.ResourceFailure);
-                break;
+                await (admissionReceiver.ReceiveWithAdmissionAsync(_session, TryAdmitForAcknowledgement, _waiting.Token)
+                    ?? throw new InvalidOperationException("The admission receiver returned no task.")).ConfigureAwait(false);
+            }
+            else
+            {
+                var stream = _receiver!.ReceiveAsync(_session, _waiting.Token)
+                    ?? throw new InvalidOperationException("The message receiver returned no stream.");
+                await foreach (var message in stream.WithCancellation(_waiting.Token).ConfigureAwait(false))
+                {
+                    if (Stopping) break;
+                    var admission = _inbox.TryOffer(message);
+                    if (admission is CommunicationMessageAdmission.Accepted or CommunicationMessageAdmission.WrongSession
+                        or CommunicationMessageAdmission.OldSequence) continue;
+                    if (admission == CommunicationMessageAdmission.Closed && Stopping) break;
+                    Fail(CommunicationSessionFailure.MessageBufferRejected,
+                        admission == CommunicationMessageAdmission.Closed ? CommunicationFailureKind.Unknown : CommunicationFailureKind.ResourceFailure);
+                    break;
+                }
             }
             if (!Stopping) Fail(CommunicationSessionFailure.MessageStreamEndedUnexpectedly);
         }
@@ -84,6 +95,17 @@ internal sealed class CommunicationMessageLoop
             _inbox.Complete();
             _waiting.Dispose();
         }
+    }
+
+    private bool TryAdmitForAcknowledgement(CommunicationMessageEnvelope message)
+    {
+        if (Stopping) return false;
+        var admission = _inbox.TryOffer(message);
+        if (admission == CommunicationMessageAdmission.Accepted) return true;
+        if (admission != CommunicationMessageAdmission.Closed || !Stopping)
+            Fail(CommunicationSessionFailure.MessageBufferRejected,
+                admission == CommunicationMessageAdmission.Closed ? CommunicationFailureKind.Unknown : CommunicationFailureKind.ResourceFailure);
+        return false;
     }
 
     private void Fail(CommunicationSessionFailure failure, CommunicationFailureKind kind = CommunicationFailureKind.Unknown)

@@ -1211,3 +1211,9 @@ Linux x64 私有夹具在新内核上实测 TCP 与 UDP 各 20 次占用端口�
 固定来源 627 份文件、592 个选中编译输入与 123 个引用经私有严格重建，零编译诊断；候选 DLL SHA256 `ac132c99ace0869381755973ce8648490e5b20656452ecf59abefc45666e6b8c`。自编写独立 MQTT 3.1.1 本机对端实际跑过 QoS 0/1/2、错误与畸形 ACK、重复 PUBREC、超时后迟到 ACK、取消和断线六组情况。私有资格收据绑定源码 `0337263` 的 26 个输入、精确内核与夹具摘要，报告 SHA256 `5e8c31eb54dc548bb1c314cb7e6f4cd6c37e619d5bcfc8ef3dfa77aba435be15`；55 项闭合集合拒绝测试和 10 项补丁保全测试通过。[私有推送 CI](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/actions/runs/49010026655)与[私有 PR CI](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/actions/runs/49010066745)均成功，CI 不携厂商内核，仅验证静态目录与来源范围。
 
 MQTT 仍是 **192 项来源级能力之一**，不因发布方向候选提升为 Host 适配或协议运行支持。入站有界准入与 QoS 2 状态、私有 Host 接线/重连/Stop/Dispose 排空、Windows x64/原生 ARM64 厂商候选运行、独立身份激活、内部部署与第三方权利仍待验收。公开通讯分支同步 README 后精确 `07c4f90` 的 [P1 x64/原生 ARM64 CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49008121645)与[完整 Windows CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49008121703)均成功，但不含私有 HSL 运行。新八小时自主软件模拟原 PID `1536672` 在约 6347 秒检查点仍存活、60 个订阅，尚无自然终态与独立审计。P0～P5 和八条停止条件继续开放。
+
+## 2026-12-13 入站 MQTT 确认前 Host 准入合同候选
+
+公开无 UI 合同新增可选 `ICommunicationMessageAdmissionReceiver`，协议驱动可通过同步回调把一条应用消息提交给 Host 当前世代的有界收件箱。只有回调返回 `true` 才代表容量与序列准入，驱动可据此继续执行协议确认；失败时不得确认并应结束该会话。原 `ICommunicationMessageReceiver.ReceiveAsync` 继续沿用原路径，原有 PublicAPI 声明未删除。Host 等待新接收任务及其确认 IO 完成后才进入会话资源释放，拒绝旧世代与满箱消息。三项新增定向测试覆盖确认前容量、旧世代与停止期间原任务排空；Linux x64 通讯合同合计 457/457、零跳过，严格 Release 构建零警告/错误、四项目 PublicAPI 实际分析器通过，公开来源边界检查通过。
+
+此合同尚未连接私有 HSL 回调，不能据此声称 MQTT QoS 1/2 入站 ACK 已实现；驱动仍需有界包 ID 去重、PUBREC/PUBREL/PUBCOMP、取消、断线与重连隔离。当前真实 NuGet 包消费者要求干净已提交源码，待本批提交后按精确提交重建与验收。公开 `937fea4` 的[双架构 CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49010273664)已经成功；[完整 Windows CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49010273639)在本批检查点仍运行，两者只验证提交前的公开候选。八小时自主软件模拟 PID `1536672` 尚无终态；P0～P5 与八条停止条件继续开放。
