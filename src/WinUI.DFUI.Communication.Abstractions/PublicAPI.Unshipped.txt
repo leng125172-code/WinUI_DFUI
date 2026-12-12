@@ -181,3 +181,66 @@ WinUI.DFUI.Communication.Abstractions.ICommunicationSessionLifetime.StopAsync(Sy
 WinUI.DFUI.Communication.Abstractions.ICommunicationSessionLifetime.Stopped.get -> System.Threading.Tasks.Task!
 WinUI.DFUI.Communication.Abstractions.ICommunicationWriteExecutor
 WinUI.DFUI.Communication.Abstractions.ICommunicationWriteExecutor.ExecuteAsync(WinUI.DFUI.Communication.Abstractions.CommunicationWriteAttempt! attempt, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.Abstractions.CommunicationMessageEnvelope
+WinUI.DFUI.Communication.Abstractions.CommunicationMessageEnvelope.CommunicationMessageEnvelope(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! session, string! routeId, long sequence, byte[]! payload, System.DateTimeOffset receivedAt, System.DateTimeOffset? sourceTimestamp = null, int maximumPayloadBytes = 65536) -> void
+WinUI.DFUI.Communication.Abstractions.CommunicationMessageEnvelope.GetPayloadCopy() -> byte[]!
+WinUI.DFUI.Communication.Abstractions.CommunicationMessageEnvelope.PayloadLength.get -> int
+WinUI.DFUI.Communication.Abstractions.CommunicationMessageEnvelope.PayloadSizeBytes.get -> long
+WinUI.DFUI.Communication.Abstractions.CommunicationMessageEnvelope.ReceivedAt.get -> System.DateTimeOffset
+WinUI.DFUI.Communication.Abstractions.CommunicationMessageEnvelope.RouteId.get -> string!
+WinUI.DFUI.Communication.Abstractions.CommunicationMessageEnvelope.Sequence.get -> long
+WinUI.DFUI.Communication.Abstractions.CommunicationMessageEnvelope.Session.get -> WinUI.DFUI.Communication.Abstractions.CommunicationSessionId!
+WinUI.DFUI.Communication.Abstractions.CommunicationMessageEnvelope.SourceTimestamp.get -> System.DateTimeOffset?
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishAttempt
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishAttempt.CommunicationPublishAttempt(WinUI.DFUI.Communication.Abstractions.CommunicationPublishRequest! request) -> void
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishAttempt.GetSnapshot() -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishProgress!
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishAttempt.Request.get -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishRequest!
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishAttempt.TryAcknowledgeProtocol(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! ownerSession) -> bool
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishAttempt.TryBeginSend(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! ownerSession) -> bool
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishAttempt.TryMarkIndeterminate(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! ownerSession, WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure reason) -> bool
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishAttempt.TryRejectBeforeSend(WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure reason) -> bool
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure.Cancelled = 1 -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure.DuplicateOperation = 8 -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure.None = 0 -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure.NotReady = 9 -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure.PermissionDenied = 5 -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure.QueueFull = 3 -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure.Stopping = 4 -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure.TimedOut = 2 -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure.TransportFailure = 6 -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure.UnsupportedOperation = 10 -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure.WrongSession = 7 -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishProgress
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishProgress.<Clone>$() -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishProgress!
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishProgress.CommunicationPublishProgress(WinUI.DFUI.Communication.Abstractions.CommunicationPublishStage Stage, WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure Failure) -> void
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishProgress.Deconstruct(out WinUI.DFUI.Communication.Abstractions.CommunicationPublishStage Stage, out WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure Failure) -> void
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishProgress.Equals(WinUI.DFUI.Communication.Abstractions.CommunicationPublishProgress? other) -> bool
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishProgress.Failure.get -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishProgress.Failure.init -> void
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishProgress.Stage.get -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishStage
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishProgress.Stage.init -> void
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishRequest
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishRequest.ActorId.get -> string!
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishRequest.CommunicationPublishRequest(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! session, System.Guid operationId, string! actorId, string! routeId, byte[]! payload, int maximumPayloadBytes = 65536) -> void
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishRequest.GetPayloadCopy() -> byte[]!
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishRequest.OperationId.get -> System.Guid
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishRequest.PayloadLength.get -> int
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishRequest.PayloadSizeBytes.get -> long
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishRequest.RouteId.get -> string!
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishRequest.Session.get -> WinUI.DFUI.Communication.Abstractions.CommunicationSessionId!
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishStage
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishStage.Indeterminate = 4 -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishStage
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishStage.PendingSend = 0 -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishStage
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishStage.ProtocolAcknowledged = 3 -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishStage
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishStage.RejectedBeforeSend = 1 -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishStage
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishStage.Sent = 2 -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishStage
+WinUI.DFUI.Communication.Abstractions.ICommunicationMessagePublisher
+WinUI.DFUI.Communication.Abstractions.ICommunicationMessagePublisher.PublishAsync(WinUI.DFUI.Communication.Abstractions.CommunicationPublishAttempt! attempt, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.Abstractions.ICommunicationMessageReceiver
+WinUI.DFUI.Communication.Abstractions.ICommunicationMessageReceiver.ReceiveAsync(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! session, System.Threading.CancellationToken cancellationToken) -> System.Collections.Generic.IAsyncEnumerable<WinUI.DFUI.Communication.Abstractions.CommunicationMessageEnvelope!>!
+override WinUI.DFUI.Communication.Abstractions.CommunicationPublishProgress.Equals(object? obj) -> bool
+override WinUI.DFUI.Communication.Abstractions.CommunicationPublishProgress.GetHashCode() -> int
+override WinUI.DFUI.Communication.Abstractions.CommunicationPublishProgress.ToString() -> string!
+static WinUI.DFUI.Communication.Abstractions.CommunicationPublishProgress.operator !=(WinUI.DFUI.Communication.Abstractions.CommunicationPublishProgress? left, WinUI.DFUI.Communication.Abstractions.CommunicationPublishProgress? right) -> bool
+static WinUI.DFUI.Communication.Abstractions.CommunicationPublishProgress.operator ==(WinUI.DFUI.Communication.Abstractions.CommunicationPublishProgress? left, WinUI.DFUI.Communication.Abstractions.CommunicationPublishProgress? right) -> bool

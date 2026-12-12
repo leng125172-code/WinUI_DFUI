@@ -95,10 +95,10 @@ class CommunicationP1GateTests(unittest.TestCase):
 
     def test_discovered_test_count_is_exact_and_required_cases_cannot_disappear(self):
         baseline = list(P1.EXPECTED_REQUIRED_TESTS)
-        baseline.extend("ReviewedFiller" + str(index) for index in range(409 - len(baseline)))
+        baseline.extend("ReviewedFiller" + str(index) for index in range(self.profile["minimumDiscoveredTests"] - len(baseline)))
         P1.validate_discovered_tests(baseline, self.profile)
         with self.assertRaises(ValueError):
-            P1.validate_discovered_tests(baseline + ["Test410"], self.profile)
+            P1.validate_discovered_tests(baseline + ["ExtraTest"], self.profile)
         with self.assertRaises(ValueError):
             P1.validate_discovered_tests(baseline[:-1], self.profile)
         missing = list(baseline); missing[0] = "SubstitutedRequiredCase"
@@ -106,12 +106,12 @@ class CommunicationP1GateTests(unittest.TestCase):
             P1.validate_discovered_tests(missing, self.profile)
 
     def test_test_summary_requires_balanced_zero_skip_evidence(self):
-        summary = P1.parse_test_summary("total: 409\nfailed: 0\nsucceeded: 409\nskipped: 0\n")
-        self.assertEqual(summary, {"total": 409, "failed": 0, "succeeded": 409, "skipped": 0})
+        summary = P1.parse_test_summary("total: 417\nfailed: 0\nsucceeded: 417\nskipped: 0\n")
+        self.assertEqual(summary, {"total": 417, "failed": 0, "succeeded": 417, "skipped": 0})
         with self.assertRaises(ValueError):
-            P1.parse_test_summary("total: 409\nfailed: 0\nsucceeded: 408\nskipped: 0\n")
+            P1.parse_test_summary("total: 417\nfailed: 0\nsucceeded: 416\nskipped: 0\n")
         with self.assertRaises(ValueError):
-            P1.parse_test_summary("total: 409\nfailed: 0\nsucceeded: 409\n")
+            P1.parse_test_summary("total: 417\nfailed: 0\nsucceeded: 417\n")
 
 
 if __name__ == "__main__":

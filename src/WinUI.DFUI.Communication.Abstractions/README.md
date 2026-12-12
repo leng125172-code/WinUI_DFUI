@@ -10,8 +10,14 @@
 
 另有不可变设备定义/会话能力元数据、显式规范化资源身份及未启动会话工厂/生命周期接口草案。定义参数复制并限制64项/64KiB逻辑UTF-8，不输出参数值；设备ID与显示名称独立。Runtime已有单设备所有者和Host监管的软件合同测试，具体SDK/协议的关闭可靠性仍未验收，不凭接口存在声明驱动已通过。
 
-仅引用 BCL，不依赖 WinUI、Controls、Host 或厂商 SDK。配合 TestKit 的受控故障测试不代表真实协议/设备通过。新增可选`ICommunicationWriteExecutor`合同，仍必须使用原逐点栅栏并等实际调用结束；它不强迫协议服务器/消息角色实现寄存器写接口。Host项目已有显式启用的生命周期监管，以及尚未接线的命令/IO预算原语；后续仍需读/订阅合同、读写统一入口、预算/队列与会话所有者接线、重连、轮询模拟器和全部相应测试，不能据此声称已实现完整通讯运行时或协议驱动。
+仅引用 BCL，不依赖 WinUI、Controls、Host 或厂商 SDK。配合 TestKit 的受控故障测试不代表真实协议/设备通过。可选 `ICommunicationWriteExecutor` 仍必须使用原逐点栅栏并等实际调用结束；它不强迫协议服务器/消息角色实现寄存器写接口。Host 已有显式启用的生命周期监管及寄存器读写、采样订阅的软件路径；消息角色仍需自己的运行时所有者、容量和停止验证，协议/SDK/设备的实际表现也须逐项验收，不能据接口存在声称完整通讯运行支持。
 
 参数写入需桥接已有 `IDfuiParameterAdapter` 的版本/冲突/权威读回与 Indeterminate 语义。
+
+## 消息角色合同候选
+
+`CommunicationMessageEnvelope` 与 `CommunicationPublishRequest` 为发布订阅、消息客户端等角色提供独立于寄存器点位的消息形状：应用路由 ID 与原始 topic/endpoint 分开，载荷在输入和取出时复制，默认每条 64 KiB，可由具体路由显式提高预算，不把该默认值当作协议能力上限。收到的消息携带会话、序列及接收时间；发出消息携带操作 ID 和 Actor。零字节消息合法，非法 Unicode、越界载荷和空操作 ID 拒绝。它们目前只是自主软件合同，不代表任一 HSL MQTT、推送或 SECS 实现已适配。
+
+`CommunicationPublishAttempt` 的并发栅栏区分本地 PendingSend、确定发送前拒绝、可能已有外部效果的 Sent、协议层 ACK 与结果未知。协议 ACK 不证明订阅者收到或处理。发送后取消不能退回确定未发送，也不自动重放；驱动调用必须等真实 IO 结束。可选 `ICommunicationMessagePublisher` / `ICommunicationMessageReceiver` 与现有会话生命周期组合，由后续 Host 所有者负责实际授权、去重、有界队列、旧世代过滤和停止排空。接收接口要求适配器不得隐藏无界回调缓存；当前尚无运行时消息泵或厂商消息驱动，因此不能把接口存在算作 P1 消息路径或 P3 协议验收。
 
 详见 [设备通讯设计](../../docs/architecture/device-communication.md) 与 [能力路线](../../docs/WinUI.DFUI-industrial-platform-roadmap.md)。
