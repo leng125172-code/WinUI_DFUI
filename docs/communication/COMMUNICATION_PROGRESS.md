@@ -1135,3 +1135,9 @@ Linux x64 私有夹具在新内核上实测 TCP 与 UDP 各 20 次占用端口�
 公开 [PR #16](https://github.com/leng125172-code/WinUI_DFUI/pull/16) 将发布队列作为可选 Host 角色接入：按设备配置和聚合字节预算，默认关闭；只接受当前 Ready 世代，已接受的操作 ID 跨重连保留，并与寄存器写入互斥去重；发布、管理读写共享串行 IO 门，Stop/Dispose 等待原始发布工作后才释放依赖。保留既有公开构造函数，新增独立角色工厂。干净 `ec5dd2f` 的本地精确 P1 x64 为 `PASS`，452/452、零失败/跳过、四个实际 SDK 预览包隔离消费、PublicAPI 门禁通过；两轮 P1 x64/原生 ARM64 和两条完整 Windows 作业全绿后，以 `dc2b85a` 合入功能分支。完整 Windows 工作流的附属 `test-native-arm64` 按规则跳过，原生软件证据来自独立 P1 工作流。
 
 这四批均只验收无 WinForms/WinUI 与无厂商 SDK 依赖的自主软件合同。Host 的发布开关不授予 Actor、点位或现场写入权限；MQTT、SECS、推送等厂商消息角色、其他协议适配、P0 私有派生分发及第三方 SDK 门禁仍未完成。`8ddc191` 的 28,800 秒自主软件负载仍在原进程运行，未有终态或资源资格；Win11 旧 SSH 地址不可达，完整前台交互仍无回执。P1 整阶段、P2～P5、公开与私有 main 收口及八条停止条件继续开放。
+
+## 2026-12-12 MC 3E 二进制 UDP 限定候选
+
+私有草稿 [PR #20](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/20) 在固定 HSL 13.0.4 v6 内核 SHA256 `5db81a5062a08256982f49a3d20d1390a07b1e66176b57112293b6268abaa3a5` 上增加 MC 3E 二进制 UDP D 字与 M 位客户端和 Generic Host 会话工厂。资格报告绑定私有源码 `3e859be`、公开合同 `4ff4887` 和 43 个跟踪输入，Linux x64 上通过 14 项配置、8 项受控 Host、10 项同内核本机 UDP 回环，以及 MC TCP 23/8/20 项回归；严格闭合集合门禁和 22 项拒绝测试通过。[私有推送 CI](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/actions/runs/48975065365)与[私有 PR CI](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/actions/runs/48975144412)成功，但 CI 仅运行静态目录审计，未携厂商内核运行。
+
+闭合集合仍固定 211 项候选：11 项具受控合同及限定本机回环，200 项只有来源保全，硬件/生产厂商运行均为零。UDP `Open` 只创建本地 socket，不证明 PLC 可达；固定内核收包路径尚未认证应答来源。同内核本机 peer 不等于独立协议实现或现场 PLC，MC 其余地址、标签及随机操作仍待适配；Windows/ARM64 厂商运行、合法授权、派生分发、完整 P3 均未通过。`8ddc191` 原八小时软件负载仍在自然运行，只有未完成的资源趋势，不能签发终态；Win11 旧 SSH 地址 `192.168.243.129` 仍无路由，完整交互未验收。P0～P5 整阶段和八条停止条件继续开放。
