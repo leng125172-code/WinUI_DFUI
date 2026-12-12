@@ -23,7 +23,7 @@ These are actual Win11 x64 windows from the 2.1.0 acceptance work, with **simula
 
 A complete application with host lifecycle, navigation, status, announcements, and tasks.
 
-The following images show an earlier **Win11 x64 local Demo verification**: startup progress, a 650 px narrow window, a dark theme with cyan accent, expanded navigation, and a station view. The [image inventory](docs/images/readme/README.md) records their origin and hashes. They illustrate the UI and do not establish acceptance of the current 2.2.0 candidate. Station data is simulated.
+The following images show an earlier **Windows x64 Demo consumer verification**: startup progress, a 650 px narrow window, a dark theme with cyan accent, expanded navigation, and a station view. The [image inventory](docs/images/readme/README.md) records their origin and hashes. They illustrate the UI and do not establish acceptance of 2.1.0 or the current 2.2.0 candidate. Station data is simulated.
 
 | Startup | Narrow layout | Dark theme and accent |
 | --- | --- | --- |
