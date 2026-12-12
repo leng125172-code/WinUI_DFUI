@@ -120,3 +120,11 @@ Win11 实际窗口的 [60 秒应用内报告](evidence/2026-12-11-win11-ui-load-
 [本轮 11 项原始与派生证据归档](evidence/2026-12-12-software-load-da7edb3-8h-gc-smaps-review.tar.gz) SHA256 `ec6e29258b302cf3a0cffd23c20472f87dbda5ebc28b7c2ae8e3ad56779eb2d2`，含启动收据、真实包报告与发布 DLL、完整命令和资源 JSONL、终态、进程输出、独立拒绝和趋势复算；归档成员逐字节回比原件。终态报告 SHA256 `36363c1a3364f1747a73fffb82f8d8cf3af4dc912fd1ca5a4d7e431f0a732909`。本轮完全是 Linux x64 自主软件模拟，不覆盖 hsll、Win11、现场或授权长稳。
 
 在原进程终止后，精确提交 `8ddc191b10a8f76c5415136e469855bbeae3a1ee` 的四包实际 SDK 预览 NuGet 消费者先完成独立 15 秒短测：`15.0775` 秒、15 条命令回执、资源真实释放，`Result=PASS`、`EightHourResourceQualification=NOT_RUN_DURATION_BELOW_8H_OR_INCOMPLETE`；短测报告 SHA256 `695dd5736c0054410296e0faacb5f851b406ccd76ae986752522b81d38c99143`。同一已核验包/发布 DLL 随后启动**新** 28,800 秒进程 PID `4120590`，启动收据和原始行在 `artifacts/communication-load-subscription-8ddc191-8h-20261212/`。它正在运行，尚无八小时终态和独立审计，不能预先判为修复或通过；新轮不继承旧轮任何时长、样本或资格。
+
+### `8ddc191` 真实预览包订阅负载八小时独立审计通过（2026-12-12）
+
+上述原进程 PID `4120590` 已自行退出，未提前结束：实际运行 `28800.0362199` 秒，日志为 `PASS_COMMUNICATION_LOAD_PROBE`，终态资源子门为 `PASS`。独立审计器用启动收据重新核对精确源码提交、真实 SDK 预览包报告 SHA256 `967675e912ab7aad41b7655741ce828cc62dab95d383c8a65323dad723471836` 与实际发布消费者 DLL SHA256 `0d0619a2bf4edbad71cd843b5058963d06cb5ce43198641ec2674d683ac3a515`，逐条复算 **28800 条唯一命令 ACK 回执**与 **959 行原始资源采样**，最大采样间隔 `30.1119` 秒，20 台设备各自观测读取 `9.999987～10.000022 Hz`，60 个订阅的交付/合并/丢弃账目平衡。
+
+稳定期首尾 WorkingSet 中位数为 `101.762 → 82.238 MiB`（−19.19%），线程中位数 `23 → 23`、文件描述符 `117 → 117`，14 个完整半小时档的最长严格上升段为 **4 档**，低于固定的 6 档复核线。停止 `29.7442 ms`、流量排空 `32.0629 ms`、Host 拆除 `75.6462 ms`；结束后 IO、命令容量、订阅缓冲、会话所有权、Scope 与租约均归零。独立审计返回 `PASS_EIGHT_HOUR_SOFTWARE_ONLY_INDEPENDENT_AUDIT`；终态报告 SHA256 `92a637d5bc5ed21f7eac412f0e8bc507f670b93ea8de1ed6a4bfb2d79301a708`。此前 `bb71ba7` 与 `da7edb3` 失败轮次的原判据和结论不变；本轮仅给精确 `8ddc191` 候选签发这项软件资源子门，不推断所有后续源码都通过。
+
+[13 项原始与复算证据归档](evidence/2026-12-12-software-load-8ddc191-8h-subscription-pass.tar.gz) SHA256 `66de78bd61219d8be916a912033d69874624360062e93d337357b8eb004267e3`，包含启动/终态、命令与资源原始行、真实包报告、实际消费者 DLL、独立审计和趋势工具/结果；每项归档成员与本机原件逐字节回比。它是 **Linux x64 自主软件模拟**，不覆盖 hsll 厂商运行、Win11 前台、设备现场、合法授权下 ≥26 小时厂商长稳，也不关闭 P0～P5 或八条停止条件。

@@ -188,6 +188,7 @@ public sealed class CommunicationDevicePolicyTests
         if (held == "stopped") await optional.Lifetime.StopFinished.WaitAsync(Deadline);
         if (held == "dispose") await optional.Lifetime.DisposeGate.Reached.WaitAsync(Deadline);
         if (held == "scope") await optional.ScopeGate.Reached.WaitAsync(Deadline);
+        await Until(() => h.Runtime.GetSnapshot().State == CommunicationSupervisorState.Degraded);
         Assert.AreEqual(2, h.Leases.Count); Assert.IsTrue(h.Device().HasScope); AssertDegraded(h); await AssertHealthyWrite(h);
         optional.Lifetime.StopGate.Release(); optional.Lifetime.ConfirmStopped(); optional.Lifetime.DisposeGate.Release(); optional.ScopeGate.Release();
         await Until(() => h.Device().State == CommunicationManagedSessionState.Faulted); Assert.AreEqual(1, h.Leases.Count); Assert.IsFalse(h.Device().HasScope);

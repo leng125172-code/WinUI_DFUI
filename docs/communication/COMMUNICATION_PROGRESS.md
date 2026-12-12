@@ -1147,3 +1147,9 @@ Linux x64 私有夹具在新内核上实测 TCP 与 UDP 各 20 次占用端口�
 私有草稿 [PR #21](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/21) 从二进制 MC TCP/UDP 适配延伸到 ASCII TCP/UDP，使用固定 HSL 13.0.4 v6 内核 SHA256 `5db81a5062a08256982f49a3d20d1390a07b1e66176b57112293b6268abaa3a5`。资格报告绑定私有源码 `a26106b`、公开合同 `e553fb9` 和 50 个跟踪输入，Linux x64 上通过 20 项配置、TCP/UDP 受控 Host 各 8 项、TCP 20 项与 UDP 10 项同内核本机回环，并复跑二进制 TCP/UDP 的六份配置/Host/回环夹具。严格闭合集合门禁与 27 项拒绝测试通过；[私有推送 CI](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/actions/runs/48978647539)和[私有 PR CI](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/actions/runs/48978678698)通过，但 CI 仅执行静态目录审计，不携厂商内核运行。
 
 闭合集合保持 211 项候选，现为 13 项限定合同/回环与 198 项来源保全；硬件与生产厂商运行均为零。ASCII TCP 回环覆盖 D/W 字与 M 位，ASCII UDP 回环覆盖 D 字与 M 位，均由同 HSL 内核 peer 应答。UDP `Open` 只创建本地 socket，固定收包路径未认证应答来源；独立 PLC、其余地址/标签/随机操作、Windows/ARM64 厂商运行、内部包部署和第三方 SDK 权利仍需验收。`8ddc191` 原八小时软件负载仍自然运行，只有未完成的趋势；Win11 前台交互尚缺可用来宾连接与界面权限。P0～P5 整阶段、公开/私有 main 收口及八条停止条件继续开放。
+
+## 2026-12-12 `8ddc191` 真实预览包八小时自主软件负载通过
+
+同一原进程 PID `4120590` 自然运行 `28800.0362199` 秒并退出；启动收据绑定干净源码 `8ddc191b10a8f76c5415136e469855bbeae3a1ee` 的四个实际 SDK 预览 NuGet 包、隔离消费者报告与发布 DLL。终态资源子门为 `PASS`，独立审计复核 28800 条唯一 ACK 回执、959 条资源原始行、约 10 Hz 的 20 台×100 点、60 个订阅账目、最终资源释放与固定半小时趋势，返回 `PASS_EIGHT_HOUR_SOFTWARE_ONLY_INDEPENDENT_AUDIT`。稳定期 WorkingSet 中位数下降 19.19%，最长连续严格上升 4 档；原始与复算证据已逐字节封存，见[完整负载记录](LOAD_OBSERVATION.md#8ddc191-真实预览包订阅负载八小时独立审计通过2026-12-12)。
+
+本结果只覆盖精确 `8ddc191` 的 **Linux x64 自主软件模拟资源子门**；之前不合格轮次仍不合格。后续通讯功能分支源码变化、私有 hsll、现场设备、Win11 30 分钟全程交互和合法授权下 ≥26 小时厂商长稳均未获本证据覆盖。P0 权利/SDK、198 项来源级协议候选、P2～P5 整阶段及八条停止条件仍开放。
