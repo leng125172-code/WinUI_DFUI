@@ -36,6 +36,11 @@ These are real application windows with sample data. Open an image at full size,
 | [![Demo workbench with expanded navigation](docs/images/readme/demo-rail-expanded.png)](docs/images/readme/demo-rail-expanded.png) | [![Gallery template options and generated command](docs/images/readme/gallery-templates.png)](docs/images/readme/gallery-templates.png) |
 | Browse the navigation and layout examples. | Choose a starter and copy its `dotnet new` command. |
 
+| Sample permissions | SQLite audit sample |
+| --- | --- |
+| [![Gallery sample role and action access](docs/images/readme/gallery-access-candidate.png)](docs/images/readme/gallery-access-candidate.png) | [![Gallery isolated SQLite audit example](docs/images/readme/gallery-sqlite-audit.png)](docs/images/readme/gallery-sqlite-audit.png) |
+| Try role and protected-action states. This is a 2.2.0 local candidate desktop observation. | Inspect an isolated sample audit record and integrity check from an earlier controlled Gallery run. |
+
 **Try it now:** On Windows 11 x64 with the .NET 10 SDK, run the Gallery without signing in. For a complete workbench using simulated data, run the Demo. The [Gallery steps](#try-the-gallery) and [local package steps](#create-an-application-from-local-packages) provide the longer path.
 
 ```powershell
@@ -159,6 +164,8 @@ The [Chinese control catalog](README.md#控件图鉴) covers the Gallery's eight
 | [Fonts.NotoSansSC](src/WinUI.DFUI.Fonts.NotoSansSC/PACKAGE.md) | Optional Chinese font package under its own SIL OFL 1.1 license. |
 | [Templates](src/WinUI.DFUI.Templates/PACKAGE.md) | `dfui-app` and `dfui-workbench` application starters. |
 
+Choose **Controls** for an existing WinUI 3 application, **`dfui-app`** for a small new application, **`dfui-workbench`** for a composed workspace, or **Core** alone for host and service lifecycle without a control theme. Storage, diagnostics, and fonts are optional. The [Chinese architecture diagram and starting-point table](README.md#按应用规模选择起点) show these dependencies; commercial HslCommunication is outside the public packages.
+
 ## Try the Gallery
 
 Use a Windows 11 x64 machine with the .NET 10 SDK. This project uses Windows App SDK 2.7. Run the following from a PowerShell terminal:
@@ -210,6 +217,18 @@ var lifecycle = new DfuiHostLifecycle(builder.Build(), this);
 ```
 
 These are integration excerpts, not a complete `App` implementation. See the [Controls package guide](src/WinUI.DFUI.Controls/PACKAGE.md#安装与自动资源初始化), [Core package guide](src/WinUI.DFUI.Core/PACKAGE.md), and [Demo application](src/WinUI.DFUI.Demo/App.xaml.cs) for lifecycle details.
+
+## Themes and customization
+
+Run the Gallery to try light and dark themes, accent colors, and English. The Demo settings page shows these options in a workbench. In your application, register Controls first and call `IDfuiThemeService.SetTheme` or `SetAccentColor` on the UI thread. You can replace individual industrial control templates or apply selected `DfTextBox` and other styles to native WinUI controls. See the [Core theme guide](src/WinUI.DFUI.Core/PACKAGE.md#应用主题与原生标题栏), [Controls style guide](src/WinUI.DFUI.Controls/PACKAGE.md#主题与样式资源themesindustrialxaml), and [Chinese walkthrough](README.md#主题与扩展). Historical screenshots do not replace a fresh system theme, DPI, or language acceptance run for the 2.2.0 candidate.
+
+## Common questions
+
+**Is 2.2.0 available on NuGet.org?** The current MIT source produces local candidate packages. Follow the [local feed steps](#create-an-application-from-local-packages); the older delivered packages keep their original licenses.
+
+**Can I run the Gallery on Linux or macOS?** Gallery and Demo are WinUI 3 desktop programs. The getting-started path uses Windows 11 x64 with the .NET 10 SDK. Native ARM64 results belong to the corresponding CI and acceptance records.
+
+**Are the displayed device values live?** No. Gallery and Demo use sample data. Production communication needs its own integration and acceptance evidence.
 
 ## Delivery and licensing
 
