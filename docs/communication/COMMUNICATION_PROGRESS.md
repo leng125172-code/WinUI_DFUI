@@ -1165,3 +1165,9 @@ Linux x64 私有夹具在新内核上实测 TCP 与 UDP 各 20 次占用端口�
 私有草稿 [PR #23](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/23) 的不可打包探针实际装载固定派生 HSL 内核，在 Linux x64 分别以空值和新生成的错误值调用原授权入口，均返回激活失败；严格构建零警告/错误。收据绑定私有 `7656f05` 的 7 个输入及固定内核、夹具 DLL 摘要；5 项收据范围拒绝测试和[推送 CI](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/actions/runs/48990170034)、[PR CI](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/actions/runs/48990196355)通过。CI 本身不含也不运行厂商内核。
 
 正确购买密钥与真实过期签名证书未交给探针；试用期后的实际通讯限制、激活后协议运行、Win11 x64 与原生 ARM64、内部部署/分发权利均保持未验收。探针准备了隐藏式交互输入，但不索取或保存授权值。P0 仍只有私有研发模式通过，内部交付与正式发布门禁继续阻断；P0～P5 和八条停止条件仍开放。
+
+## 2026-12-12 三菱 A1E 二进制与 ASCII 1E TCP 限定候选
+
+私有草稿 [PR #24](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/24) 基于 MC R 批次，在固定 HSL 13.0.4 v6 内核 SHA256 `5db81a5062a08256982f49a3d20d1390a07b1e66176b57112293b6268abaa3a5` 上增加 A1E 二进制与 ASCII 两个独立 capability 和 Generic Host 会话工厂。资格报告绑定私有源码 `291aa6f`、公开合同 `286cf95` 和 44 个跟踪输入；Linux x64 通过 38 项配置、两种格式各 8 项受控 Host、各 16 项自编写独立本机 TCP 对端回环、各 18 次真实请求，并复跑普通 MC 的 23 项配置、8 项 Host 与 20 项同内核回环。对端检查 1E 头、PLC 号、扩展地址、设备码和位/字命令；D/M/W/R/X 有界点位读写、拒写后值不变、Host 写入预检与停止流程通过。严格 Release 构建零警告/错误，闭合集合门禁和 35 项测试通过。
+
+211 项候选现为 16 项限定合同/回环、195 项仅来源保全，硬件与生产厂商运行仍为零。[私有推送 CI](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/actions/runs/48992675847)与[私有 PR CI](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/actions/runs/48992718280)均成功；CI 不携厂商内核，仅检查静态目录与资格映射。独立本机对端不代表三菱 PLC 或现场固件；A1E 全部地址和操作、其余协议、Windows/原生 ARM64 厂商运行、内部派生包部署权利、独立身份授权和现场写入授权仍待核实。该批未关闭 P3，P0～P5 和目标书八条停止条件继续开放；先前 `8ddc191` 的八小时自主软件审计不随本批私有代码自动继承。
