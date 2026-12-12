@@ -17,7 +17,7 @@ DF 意为“东风”，取自辛弃疾《青玉案·元夕》：“东风夜放
 
 > **版本提示：** 已验收的 Gallery、Demo 和双模板使用 **2.1.0 配套本地包**，不表示已发布到 NuGet.org。当前 `main` 源码已切换为 MIT 并准备 **2.2.0 候选包**，尚未正式发布。历史 2.0.0/2.1.0 包保留原 AGPL-3.0-only 许可；详见[许可沿革](docs/LICENSE_HISTORY.md)。
 
-[看实窗截图](#界面预览) · [选模块](#功能与模块) · [运行 Gallery](#快速开始) · [接入现有应用](#把控件放进应用) · [按类别逛 Gallery](#控件图鉴) · [版本与验收](#版本与交付状态) · [许可证](#许可证)
+[看实窗截图](#界面预览) · [四步逛 Gallery](#四步逛完-gallery) · [选模块](#功能与模块) · [运行 Gallery](#快速开始) · [接入现有应用](#把控件放进应用) · [按类别逛 Gallery](#控件图鉴) · [版本与验收](#版本与交付状态) · [许可证](#许可证)
 
 | 我想先做什么 | 从这里开始 |
 | --- | --- |
@@ -36,6 +36,20 @@ DF 意为“东风”，取自辛弃疾《青玉案·元夕》：“东风夜放
 [![深色 Demo 总览：侧栏、指标、公告、任务与 IHost 心跳](docs/images/readme/demo-overview.png)](docs/images/readme/demo-overview.png)
 
 同一宿主管理窗口、登录、后台心跳与跨页任务；设备和指标是模拟产线数据。
+
+#### Demo 从启动到工作台
+
+下面五张来自较早的 **Windows x64 Demo 独立消费者实窗验证**，展示启动进度、650 px 窄窗、深色青色强调色、侧栏和工位页。它们用于说明可见的界面状态；具体来源、日期与校验值在[图片清单](docs/images/readme/README.md)，不把这些历史画面算作 2.1.0 或当前 2.2.0 的完整验收。
+
+| 启动与宿主准备 | 窄窗与紧凑侧栏 | 深色与强调色 |
+| --- | --- | --- |
+| [![Demo 启动进度画面：正在读取工作区配置](docs/images/readme/demo-startup.png)](docs/images/readme/demo-startup.png) | [![Demo 650 像素窄窗：紧凑导航和生产总览](docs/images/readme/demo-narrow.png)](docs/images/readme/demo-narrow.png) | [![Demo 深色青色强调色：总览、指标和公告](docs/images/readme/demo-cyan.png)](docs/images/readme/demo-cyan.png) |
+| 启动任务有进度、失败提示和重试入口。 | 导航让出内容区域，仍保留指标与公告操作。 | 主题色应用到导航、公告和状态强调。 |
+
+| 展开工作区导航 | 监控页的工位状态 |
+| --- | --- |
+| [![Demo 展开的侧栏：页面入口和账户操作](docs/images/readme/demo-rail-expanded.png)](docs/images/readme/demo-rail-expanded.png) | [![Demo 深色设备状态页：工位、宿主心跳和多种状态](docs/images/readme/demo-stations.png)](docs/images/readme/demo-stations.png) |
+| 悬停或固定侧栏后可以看到完整页面入口。 | `IHost` 心跳与六个模拟工位状态在同一页面展示。 |
 
 ### Gallery · 可搜索的控件展厅
 
@@ -59,13 +73,27 @@ DF 意为“东风”，取自辛弃疾《青玉案·元夕》：“东风夜放
 
 前三张和任务、模板图来自 2.1.0 阶段 Win11 x64 实窗验收；标签导航图来自 2.2.0 本地候选包的基础桌面观察。图片的逐项来源和验收边界见[截图清单](docs/images/readme/README.md)。
 
-### 从哪里开始试
+| 角色与操作权限 | 深色反馈与进度 | 深色工作台设置 |
+| --- | --- | --- |
+| [![Gallery 演示角色与权限状态](docs/images/readme/gallery-access-candidate.png)](docs/images/readme/gallery-access-candidate.png) | [![Gallery 深色信息栏与进度状态](docs/images/readme/gallery-feedback-dark.png)](docs/images/readme/gallery-feedback-dark.png) | [![Demo 深色设置页与强调色选项](docs/images/readme/demo-settings.png)](docs/images/readme/demo-settings.png) |
+| [安全操作](#安全操作)：切换演示角色，观察受保护操作。 | [反馈与任务](#反馈与任务)：观察信息栏、忙碌与进度。 | [页面组合](#把控件组合成页面)：在工作台里切换主题与侧栏。 |
 
-1. **想先看控件：** 运行免登录 Gallery，在搜索框输入 `IndustrialRadialGauge` 或 `IndustrialDataTable`。详情页有可操作预览、实时属性和代码复制。
-2. **想看整机应用：** 运行 Demo，切换明暗主题、侧栏和页面，观察指标、公告、任务和副窗。设备数据是模拟输入。
-3. **想直接创建项目：** 在 Gallery 打开“快速上手”查看双模板选项，然后按下方[快速开始](#快速开始)从本地包安装。
+权限图来自 2.2.0 本地候选包的基础桌面观察；其余两张来自 2.1.0 阶段的实窗验收。画面中的角色、任务和设备均为演示输入。
 
-Gallery 的八类入口和示例名称来自[目录源码](src/WinUI.DFUI.Gallery/Models/GalleryCatalog.cs)。图鉴中逐项列出目录入口；图片只覆盖其中部分示例，其他控件可在本机 Gallery 中查看。
+### 四步逛完 Gallery
+
+Gallery 不是一组静态截图；搜索、预览、实时属性和代码区都可以操作。先按[快速开始](#快速开始)启动，再按这个顺序试：
+
+| 步骤 | 在窗口中操作 | 可以看到什么 |
+| --- | --- | --- |
+| 1. 搜索 | 在顶部搜索框输入 `IndustrialRadialGauge`，打开仪表项 | 示例详情页出现真实控件预览 |
+| 2. 改属性 | 在右侧调整预览状态和数值；再试 `IndustrialNumPad` 的输入与确认 | 仪表阈值或输入结果随操作变化，状态与代码入口仍在同一页 |
+| 3. 复制代码 | 展开下方示例代码，切换 XAML / C# 并点击复制 | 得到该示例的接入片段；完整应用生命周期见[包说明](src/WinUI.DFUI.Controls/PACKAGE.md) |
+| 4. 创建项目 | 打开“快速上手”，选择 `dfui-app` 或 `dfui-workbench` 的选项 | 生成 `dotnet new` 命令，再按[本地包步骤](#再从本地包生成应用)构建 |
+
+可按[输入与表单](#输入与表单)、[导航与布局](#导航与布局)、[集合与内容](#集合与内容)、[HMI 与监控](#hmi-与监控)、[反馈与任务](#反馈与任务)、[安全操作](#安全操作)、[诊断与存储](#诊断与存储)、[生成项目](#生成项目)继续逛完整八类目录。截图只展示其中一些条目，所有当前目录名以 [GalleryCatalog.cs](src/WinUI.DFUI.Gallery/Models/GalleryCatalog.cs) 为准。
+
+想看整机应用时可运行 Demo，切换主题、侧栏和页面，观察指标、公告、任务和副窗；设备数据是模拟输入。图片只覆盖部分示例，其余控件可以在本机 Gallery 中打开。
 
 ## 功能与模块
 
