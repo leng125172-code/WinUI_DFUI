@@ -1123,3 +1123,15 @@ Linux x64 私有夹具在新内核上实测 TCP 与 UDP 各 20 次占用端口�
 公开 [PR #12](https://github.com/leng125172-code/WinUI_DFUI/pull/12) 在 `c2b37dc` 增加无 UI、无厂商依赖的消息收发形状和发布阶段栅栏：应用路由与原始协议地址分开，载荷防御性复制，可配置单消息预算，携带会话、操作和 Actor 身份；协议 ACK 不声明下游交付。可选发布/接收接口还未接入 Host，不能当成 MQTT、SECS、推送等任何厂商适配已经运行。该 PR 在四条双架构 P1 作业和两条完整 Windows x64 作业成功后合入**通讯功能分支**，合并提交 `5378351`；没有合入公开 `main`。
 
 本地原生 Linux x64 精确 P1 软件基线报告 `artifacts/communication-p1-message-c2b37dc-x64/report.json` 为 `PASS`：417/417 合同测试、零跳过，四个实际预览 NuGet 包由隔离消费者还原运行，5 秒短负载、20 次生命周期、公开边界与 PublicAPI 检查通过。[PR P1 CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48958514886) 的 Windows x64 和原生 ARM64 均成功，[PR 完整 Windows CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48958514891) 也成功。完整 Windows 工作流的 `test-native-arm64` 按规则跳过；原生 ARM64 软件证据来自独立 P1 工作流。以上均没有执行私有 HSL 内核或验证现场、分发、全协议；`8ddc191` 八小时模拟还在原进程中，不能把它归给本批源码或算作长稳通过。P0～P5 阶段整体及八条停止条件继续开放。
+
+## 2026-12-12 自主消息收件箱、接收与发布分批合入功能分支
+
+公开 [PR #13](https://github.com/leng125172-code/WinUI_DFUI/pull/13) 加入按会话有界的消息收件箱，消息数、逻辑字节和路由数分别受限；满队列拒绝新消息、旧世代与旧序号不能污染当前会话，释放时记录未交付数量并等待活跃读者。它经独立 P1 x64/原生 ARM64 和完整 Windows 作业通过后，以 `c6a747e` 合入通讯功能分支，验收配置最低 424 项。收件箱只是自主容量合同，不表示厂商订阅或对端 ACK 已实现。
+
+公开 [PR #14](https://github.com/leng125172-code/WinUI_DFUI/pull/14) 将接收角色按设备显式接入 Generic Host，默认关闭，在 `Open` 后启动独立工作任务；停止等待原始接收枚举器及取消回调，之后才释放会话、scope 和租约。配置要求已登记设备与收件箱总容量，Host 只读取当前 Ready 世代。该批通过两轮 P1 x64/原生 ARM64 和两条完整 Windows 作业，以 `bcceeb2` 合入功能分支，最低 436 项；一处取消回调测试的时序竞态随后在 PR #15 修正，不能把测试修正说成厂商接收路径通过。
+
+公开 [PR #15](https://github.com/leng125172-code/WinUI_DFUI/pull/15) 加入独立有界发布队列与发送阶段栅栏。取消或停止时，原始发布调用和取消回调未排空前不会归还 IO 租约；协议 ACK 与下游交付保持区分。修正测试竞态后的 `9d90a0b` 本地精确 P1 x64 为 `PASS`，444/444、零失败/跳过、四个实际 SDK 预览包隔离消费；两轮 P1 x64/原生 ARM64 和两条完整 Windows 作业全绿后，以 `634959c` 合入功能分支。
+
+公开 [PR #16](https://github.com/leng125172-code/WinUI_DFUI/pull/16) 将发布队列作为可选 Host 角色接入：按设备配置和聚合字节预算，默认关闭；只接受当前 Ready 世代，已接受的操作 ID 跨重连保留，并与寄存器写入互斥去重；发布、管理读写共享串行 IO 门，Stop/Dispose 等待原始发布工作后才释放依赖。保留既有公开构造函数，新增独立角色工厂。干净 `ec5dd2f` 的本地精确 P1 x64 为 `PASS`，452/452、零失败/跳过、四个实际 SDK 预览包隔离消费、PublicAPI 门禁通过；两轮 P1 x64/原生 ARM64 和两条完整 Windows 作业全绿后，以 `dc2b85a` 合入功能分支。完整 Windows 工作流的附属 `test-native-arm64` 按规则跳过，原生软件证据来自独立 P1 工作流。
+
+这四批均只验收无 WinForms/WinUI 与无厂商 SDK 依赖的自主软件合同。Host 的发布开关不授予 Actor、点位或现场写入权限；MQTT、SECS、推送等厂商消息角色、其他协议适配、P0 私有派生分发及第三方 SDK 门禁仍未完成。`8ddc191` 的 28,800 秒自主软件负载仍在原进程运行，未有终态或资源资格；Win11 旧 SSH 地址不可达，完整前台交互仍无回执。P1 整阶段、P2～P5、公开与私有 main 收口及八条停止条件继续开放。
