@@ -7,13 +7,15 @@
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
 [![MIT source](https://img.shields.io/badge/source-MIT-F5C542)](LICENSE)
 
-**从一个控件到一套上位机工作台。** WinUI.DFUI 提供工业风格的 WinUI 3 控件、明暗主题、`IHost` 应用宿主、可运行的 Gallery / Demo，以及 `dotnet new` 项目模板。先在 Gallery 中搜索、试用、调整属性并复制示例，再按需把控件和服务装进自己的 Windows 桌面应用。
+**从一个控件到一套上位机工作台。** WinUI.DFUI 是面向 Windows 桌面的 **WinUI 3** 组件库与应用框架：有可替换模板的工业控件、明暗主题、`IHost` 宿主、可运行的 Gallery / Demo 和 `dotnet new` 项目模板。Gallery 可以搜索示例、现场修改属性并复制 XAML / C#；Demo 展示这些控件如何组成导航、设置、任务与监控页面。
+
+项目分成按需安装的包：只需要窗口与服务生命周期可用 Core，需要界面再加 Controls，SQLite、诊断与字体各自独立。**公开仓库中的设备状态是演示数据**；生产设备通讯由独立集成工作负责，不能把 Gallery 当作已连接设备的上位机。
 
 DF 意为“东风”，取自辛弃疾《青玉案·元夕》：“东风夜放花千树。更吹落、星如雨。”
 
 > **版本提示：** 已验收的 Gallery、Demo 和双模板使用 **2.1.0 配套本地包**，不表示已发布到 NuGet.org。当前 `main` 源码已切换为 MIT 并准备 **2.2.0 候选包**，尚未正式发布。历史 2.0.0/2.1.0 包保留原 AGPL-3.0-only 许可；详见[许可沿革](docs/LICENSE_HISTORY.md)。
 
-[看界面](#界面预览) · [按类别逛 Gallery](#控件图鉴) · [运行 Gallery](#快速开始) · [接入现有应用](#把控件放进应用) · [选模块](#功能与模块) · [版本与验收](#版本与交付状态) · [许可证](#许可证)
+[看实窗截图](#界面预览) · [按类别逛 Gallery](#控件图鉴) · [三步运行](#快速开始) · [接入现有应用](#把控件放进应用) · [选模块](#功能与模块) · [版本与验收](#版本与交付状态) · [许可证](#许可证)
 
 | 我想先做什么 | 从这里开始 |
 | --- | --- |
@@ -31,6 +33,22 @@ DF 意为“东风”，取自辛弃疾《青玉案·元夕》：“东风夜放
 | --- | --- |
 | [![深色 Demo 总览：侧栏、指标、公告、任务与 IHost 心跳](docs/images/readme/demo-overview.png)](docs/images/readme/demo-overview.png) | [![浅色 Gallery 首页：目录与搜索](docs/images/readme/gallery-home.png)](docs/images/readme/gallery-home.png) |
 | 同一宿主管理窗口、登录、后台心跳与跨页任务；数值为模拟产线数据。 | 免登录搜索控件，打开示例后试交互、调属性、复制 XAML / C#。 |
+
+### 选一张图开始试
+
+每张图都能点开原尺寸；图片旁的链接直接跳到对应的控件和操作说明。图中只展示了部分目录项，其余入口见下方[完整图鉴](#控件图鉴)。
+
+| 触屏输入与校验 | 数据表格与列表 | 仪表与状态 |
+| --- | --- | --- |
+| [![触屏数字键盘：小数输入、确认与属性调节](docs/images/readme/gallery-numpad.png)](docs/images/readme/gallery-numpad.png) | [![工业表格：排序、筛选与列宽](docs/images/readme/gallery-table.png)](docs/images/readme/gallery-table.png) | [![环形仪表：阈值、预警和示例代码](docs/images/readme/gallery-gauge.png)](docs/images/readme/gallery-gauge.png) |
+| [输入与表单](#输入与表单)：试草稿、范围与确认。 | [集合与内容](#集合与内容)：试筛选、排序与滚动。 | [HMI 与监控](#hmi-与监控)：试模式、阈值和异常状态。 |
+
+| 导航与工作区 | 后台任务与反馈 | 创建应用 |
+| --- | --- | --- |
+| [![原生标签导航：预览、属性和代码](docs/images/readme/gallery-tabs-candidate.png)](docs/images/readme/gallery-tabs-candidate.png) | [![跨页后台任务：返回页面后的完成状态](docs/images/readme/gallery-task-panel.png)](docs/images/readme/gallery-task-panel.png) | [![双项目模板：选项和生成命令](docs/images/readme/gallery-templates.png)](docs/images/readme/gallery-templates.png) |
+| [导航与布局](#导航与布局)：试切页、标签与侧栏。 | [反馈与任务](#反馈与任务)：试进度、取消与跨页。 | [生成项目](#生成项目)：选轻量应用或工作台。 |
+
+前三张和任务、模板图来自 2.1.0 阶段 Win11 x64 实窗验收；标签导航图来自 2.2.0 本地候选包的基础桌面观察。图片的逐项来源和验收边界见[截图清单](docs/images/readme/README.md)。
 
 ### 从哪里开始试
 
