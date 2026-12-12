@@ -7,6 +7,8 @@
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
 [![MIT source](https://img.shields.io/badge/source-MIT-F5C542)](LICENSE)
 
+[中文](README.md) · [English](README.en.md)
+
 **从一个控件到一套上位机工作台。** WinUI.DFUI 是面向 Windows 桌面的 **WinUI 3** 组件库与应用框架：有可替换模板的工业控件、明暗主题、`IHost` 宿主、可运行的 Gallery / Demo 和 `dotnet new` 项目模板。Gallery 可以搜索示例、现场修改属性并复制 XAML / C#；Demo 展示这些控件如何组成导航、设置、任务与监控页面。
 
 项目分成按需安装的包：只需要窗口与服务生命周期可用 Core，需要界面再加 Controls，SQLite、诊断与字体各自独立。**公开仓库中的设备状态是演示数据**；生产设备通讯由独立集成工作负责，不能把 Gallery 当作已连接设备的上位机。
@@ -15,7 +17,7 @@ DF 意为“东风”，取自辛弃疾《青玉案·元夕》：“东风夜放
 
 > **版本提示：** 已验收的 Gallery、Demo 和双模板使用 **2.1.0 配套本地包**，不表示已发布到 NuGet.org。当前 `main` 源码已切换为 MIT 并准备 **2.2.0 候选包**，尚未正式发布。历史 2.0.0/2.1.0 包保留原 AGPL-3.0-only 许可；详见[许可沿革](docs/LICENSE_HISTORY.md)。
 
-[看实窗截图](#界面预览) · [按类别逛 Gallery](#控件图鉴) · [三步运行](#快速开始) · [接入现有应用](#把控件放进应用) · [选模块](#功能与模块) · [版本与验收](#版本与交付状态) · [许可证](#许可证)
+[看实窗截图](#界面预览) · [选模块](#功能与模块) · [运行 Gallery](#快速开始) · [接入现有应用](#把控件放进应用) · [按类别逛 Gallery](#控件图鉴) · [版本与验收](#版本与交付状态) · [许可证](#许可证)
 
 | 我想先做什么 | 从这里开始 |
 | --- | --- |
@@ -29,10 +31,17 @@ DF 意为“东风”，取自辛弃疾《青玉案·元夕》：“东风夜放
 
 点击图片可以查看原图。下面两张画面来自 **2.1.0 阶段的 Win11 x64 实窗验收**，不是设计稿；设备、工位与指标为演示数据。下方[控件图鉴](#控件图鉴)继续展示触屏输入、表格、仪表、反馈、权限和模板等实际画面。全部图片的来源和验收范围见[最终验收记录](docs/GALLERY_STAGE4_ACCEPTANCE.md)与[图片清单](docs/images/readme/README.md)。
 
-| 工业 Demo · 深色工作台 | Gallery · 八类控件入口 |
-| --- | --- |
-| [![深色 Demo 总览：侧栏、指标、公告、任务与 IHost 心跳](docs/images/readme/demo-overview.png)](docs/images/readme/demo-overview.png) | [![浅色 Gallery 首页：目录与搜索](docs/images/readme/gallery-home.png)](docs/images/readme/gallery-home.png) |
-| 同一宿主管理窗口、登录、后台心跳与跨页任务；数值为模拟产线数据。 | 免登录搜索控件，打开示例后试交互、调属性、复制 XAML / C#。 |
+### 工业 Demo · 深色工作台
+
+[![深色 Demo 总览：侧栏、指标、公告、任务与 IHost 心跳](docs/images/readme/demo-overview.png)](docs/images/readme/demo-overview.png)
+
+同一宿主管理窗口、登录、后台心跳与跨页任务；设备和指标是模拟产线数据。
+
+### Gallery · 可搜索的控件展厅
+
+[![浅色 Gallery 首页：八类目录与搜索](docs/images/readme/gallery-home.png)](docs/images/readme/gallery-home.png)
+
+免登录搜索控件，打开示例后试交互、调属性、复制 XAML / C#。
 
 ### 选一张图开始试
 
@@ -57,6 +66,86 @@ DF 意为“东风”，取自辛弃疾《青玉案·元夕》：“东风夜放
 3. **想直接创建项目：** 在 Gallery 打开“快速上手”查看双模板选项，然后按下方[快速开始](#快速开始)从本地包安装。
 
 Gallery 的八类入口和示例名称来自[目录源码](src/WinUI.DFUI.Gallery/Models/GalleryCatalog.cs)。图鉴中逐项列出目录入口；图片只覆盖其中部分示例，其他控件可在本机 Gallery 中查看。
+
+## 功能与模块
+
+| 想做的事 | 对应部分 |
+| --- | --- |
+| 做一个有工业视觉、导航、表格、仪表和反馈控件的 WinUI 应用 | [Controls](src/WinUI.DFUI.Controls/PACKAGE.md)：主题、可换模板控件、登录、通知、任务和窗口弹窗 |
+| 让应用启动、鉴权、后台采集、多窗口与配置持久化有统一生命周期 | [Core](src/WinUI.DFUI.Core/PACKAGE.md)：`IHost`、启动任务、窗口管理、鉴权、偏好和日志 |
+| 为业务数据增加本地存储、遥测或审计 | [Storage.Sqlite](src/WinUI.DFUI.Storage.Sqlite/PACKAGE.md)，按需选择 SQLCipher 变体与 [Diagnostics](src/WinUI.DFUI.Diagnostics/PACKAGE.md) |
+| 先浏览控件，或直接生成一个应用 | [Gallery](src/WinUI.DFUI.Gallery) 与 [Templates](src/WinUI.DFUI.Templates/PACKAGE.md)：`dfui-app`、`dfui-workbench` |
+
+控件使用原生 WinUI 3 外壳与可替换模板；默认工业视觉采用浅色画布、深炭面板、信号黄强调、细网格和技术标签。Gallery 展示的状态、代码与复制按钮可直接帮助定位接入点；具体契约仍以各包说明和公开 API 为准。
+
+只需要托管生命周期、配置和鉴权时可以单独引用 Core；需要工业控件时引用 Controls，它会依赖 Core。SQLite、SQLCipher、中文字体和诊断包按需添加。这样既能从一张空白 WinUI 页面开始，也能用完整工作台模板起步。
+
+## 快速开始
+
+需要 **Windows 11 x64、.NET 10 SDK**；项目使用 Windows App SDK 2.7。下面的命令在仓库根目录执行。ARM64 的原生 CI 与验收记录见下方文档，入门命令以 x64 为例。
+
+### 先运行控件展厅
+
+```powershell
+git clone https://github.com/leng125172-code/WinUI_DFUI.git
+cd WinUI_DFUI
+dotnet run --project src/WinUI.DFUI.Gallery -c Release -p:Platform=x64
+```
+
+Gallery 无需登录。整机 Demo 使用演示身份与模拟数据；从源码运行它可使用 `dotnet run --project src/WinUI.DFUI.Demo -c Release -p:Platform=x64`。
+
+### 再从本地包生成应用
+
+当前 2.2.0 是源码候选版，先由本仓库打包到本地 feed，再安装与它配套的模板；不要把下面的命令理解为 NuGet.org 已有 2.2.0。
+
+```powershell
+dotnet pack WinUI.DFUI.slnx -c Release -p:Platform=x64 -o .\artifacts\nuget
+$feed = (Resolve-Path .\artifacts\nuget).Path
+dotnet new install "$feed\WinUI.DFUI.Templates.2.2.0.nupkg"
+dotnet new dfui-workbench -n MyWorkbench -o .\MyWorkbench --with-auth false
+dotnet build .\MyWorkbench\MyWorkbench.csproj -c Release -p:Platform=x64 "-p:RestoreAdditionalProjectSources=$feed" -warnaserror
+```
+
+`dfui-workbench` 包含导航、启动、设置、通知与任务；上例关闭鉴权，仅供快速浏览。默认启用鉴权时，接入自己的身份提供方前会拒绝登录。轻量模板 `dfui-app` 可按需加上 `--with-sqlite`、`--with-hmi`；完整参数见[模板说明](src/WinUI.DFUI.Templates/PACKAGE.md)。
+
+## 把控件放进应用
+
+如果已有 WinUI 3 项目，可从上面生成的本地 feed 安装 Controls。它会带入 Core；下面展示的是**已有应用的接入片段**，完整的 `App` 生命周期请看 [Controls 包示例](src/WinUI.DFUI.Controls/PACKAGE.md#安装与自动资源初始化)或 [Demo 的 App](src/WinUI.DFUI.Demo/App.xaml.cs)。
+
+```powershell
+dotnet add .\MyApp\MyApp.csproj package WinUI.DFUI.Controls --version 2.2.0 --source $feed
+```
+
+在构建 `IHost` 前注册控件，DFUI 生命周期会在创建窗口前初始化工业主题：
+
+```csharp
+var builder = DfuiHost.CreateApplicationBuilder();
+builder.Services.AddDfuiControls();
+builder.Services.AddDfuiWindow<MainWindow>();
+var lifecycle = new DfuiHostLifecycle(builder.Build(), this);
+```
+
+接着使用下面的 [XAML 控件示例](#两个控件先看到效果)。现有应用若已有自己的宿主、认证或页面导航，按 [Core 接入说明](src/WinUI.DFUI.Core/PACKAGE.md)逐项接入，不必照搬 Demo 的业务数据。控件工业主题的资源路径、换模板方式及后台服务投递 UI 的约束均在包说明中。
+
+### 两个控件，先看到效果
+
+在已初始化 DFUI 工业主题的 WinUI 页面里声明命名空间，再放入指标卡与状态标签：
+
+```xaml
+<Page x:Class="MyApp.Pages.OverviewPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:dfui="using:WinUI.DFUI.Controls">
+    <StackPanel Spacing="12" Padding="24">
+        <dfui:IndustrialMetricCard Title="运行中" IndexTag="LINE.01"
+                                   Value="12" Unit="STATIONS"
+                                   Status="Ready" ShowAccent="True" />
+        <dfui:IndustrialStatusBadge Label="产线在线" Status="Ready" />
+    </StackPanel>
+</Page>
+```
+
+`Ready`、`Attention`、`Fault` 和 `Neutral` 是控件的展示状态。实际数值与状态应由你的 ViewModel 或服务提供；可以在 [Demo 总览页源码](src/WinUI.DFUI.Demo/Pages/OverviewPage.xaml)中看到绑定方式，在 Gallery 中看换模板和更多控件。
 
 ## 控件图鉴
 
@@ -194,86 +283,6 @@ Gallery 将**控件、服务演示和项目模板**放在同一个可搜索目�
 
 Gallery 负责控件预览，Demo 负责应用组合。两者的示例身份、设备状态和任务数据只用于演示；生产身份源、设备通信和现场操作需要应用另行接入与验收。
 
-### 两个控件，先看到效果
-
-在已初始化 DFUI 工业主题的 WinUI 页面里声明命名空间，再放入指标卡与状态标签：
-
-```xaml
-<Page x:Class="MyApp.Pages.OverviewPage"
-      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:dfui="using:WinUI.DFUI.Controls">
-    <StackPanel Spacing="12" Padding="24">
-        <dfui:IndustrialMetricCard Title="运行中" IndexTag="LINE.01"
-                                   Value="12" Unit="STATIONS"
-                                   Status="Ready" ShowAccent="True" />
-        <dfui:IndustrialStatusBadge Label="产线在线" Status="Ready" />
-    </StackPanel>
-</Page>
-```
-
-`Ready`、`Attention`、`Fault` 和 `Neutral` 是控件的展示状态。实际数值与状态应由你的 ViewModel 或服务提供；可以在 [Demo 总览页源码](src/WinUI.DFUI.Demo/Pages/OverviewPage.xaml)中看到绑定方式，在 Gallery 中看换模板和更多控件。
-
-## 功能与模块
-
-| 想做的事 | 对应部分 |
-| --- | --- |
-| 做一个有工业视觉、导航、表格、仪表和反馈控件的 WinUI 应用 | [Controls](src/WinUI.DFUI.Controls/PACKAGE.md)：主题、可换模板控件、登录、通知、任务和窗口弹窗 |
-| 让应用启动、鉴权、后台采集、多窗口与配置持久化有统一生命周期 | [Core](src/WinUI.DFUI.Core/PACKAGE.md)：`IHost`、启动任务、窗口管理、鉴权、偏好和日志 |
-| 为业务数据增加本地存储、遥测或审计 | [Storage.Sqlite](src/WinUI.DFUI.Storage.Sqlite/PACKAGE.md)，按需选择 SQLCipher 变体与 [Diagnostics](src/WinUI.DFUI.Diagnostics/PACKAGE.md) |
-| 先浏览控件，或直接生成一个应用 | [Gallery](src/WinUI.DFUI.Gallery) 与 [Templates](src/WinUI.DFUI.Templates/PACKAGE.md)：`dfui-app`、`dfui-workbench` |
-
-控件使用原生 WinUI 3 外壳与可替换模板；默认工业视觉采用浅色画布、深炭面板、信号黄强调、细网格和技术标签。Gallery 展示的状态、代码与复制按钮可直接帮助定位接入点；具体契约仍以各包说明和公开 API 为准。
-
-只需要托管生命周期、配置和鉴权时可以单独引用 Core；需要工业控件时引用 Controls，它会依赖 Core。SQLite、SQLCipher、中文字体和诊断包按需添加。这样既能从一张空白 WinUI 页面开始，也能用完整工作台模板起步。
-
-## 快速开始
-
-需要 **Windows 11 x64、.NET 10 SDK**；项目使用 Windows App SDK 2.7。下面的命令在仓库根目录执行。ARM64 的原生 CI 与验收记录见下方文档，入门命令以 x64 为例。
-
-### 先运行控件展厅
-
-```powershell
-git clone https://github.com/leng125172-code/WinUI_DFUI.git
-cd WinUI_DFUI
-dotnet run --project src/WinUI.DFUI.Gallery -c Release -p:Platform=x64
-```
-
-Gallery 无需登录。整机 Demo 使用演示身份与模拟数据；从源码运行它可使用 `dotnet run --project src/WinUI.DFUI.Demo -c Release -p:Platform=x64`。
-
-### 再从本地包生成应用
-
-当前 2.2.0 是源码候选版，先由本仓库打包到本地 feed，再安装与它配套的模板；不要把下面的命令理解为 NuGet.org 已有 2.2.0。
-
-```powershell
-dotnet pack WinUI.DFUI.slnx -c Release -p:Platform=x64 -o .\artifacts\nuget
-$feed = (Resolve-Path .\artifacts\nuget).Path
-dotnet new install "$feed\WinUI.DFUI.Templates.2.2.0.nupkg"
-dotnet new dfui-workbench -n MyWorkbench -o .\MyWorkbench --with-auth false
-dotnet build .\MyWorkbench\MyWorkbench.csproj -c Release -p:Platform=x64 "-p:RestoreAdditionalProjectSources=$feed" -warnaserror
-```
-
-`dfui-workbench` 包含导航、启动、设置、通知与任务；上例关闭鉴权，仅供快速浏览。默认启用鉴权时，接入自己的身份提供方前会拒绝登录。轻量模板 `dfui-app` 可按需加上 `--with-sqlite`、`--with-hmi`；完整参数见[模板说明](src/WinUI.DFUI.Templates/PACKAGE.md)。
-
-## 把控件放进应用
-
-如果已有 WinUI 3 项目，可从上面生成的本地 feed 安装 Controls。它会带入 Core；下面展示的是**已有应用的接入片段**，完整的 `App` 生命周期请看 [Controls 包示例](src/WinUI.DFUI.Controls/PACKAGE.md#安装与自动资源初始化)或 [Demo 的 App](src/WinUI.DFUI.Demo/App.xaml.cs)。
-
-```powershell
-dotnet add .\MyApp\MyApp.csproj package WinUI.DFUI.Controls --version 2.2.0 --source $feed
-```
-
-在构建 `IHost` 前注册控件，DFUI 生命周期会在创建窗口前初始化工业主题：
-
-```csharp
-var builder = DfuiHost.CreateApplicationBuilder();
-builder.Services.AddDfuiControls();
-builder.Services.AddDfuiWindow<MainWindow>();
-var lifecycle = new DfuiHostLifecycle(builder.Build(), this);
-```
-
-然后使用上面的 [XAML 控件示例](#两个控件先看到效果)。现有应用若已有自己的宿主、认证或页面导航，按 [Core 接入说明](src/WinUI.DFUI.Core/PACKAGE.md)逐项接入，不必照搬 Demo 的业务数据。控件工业主题的资源路径、换模板方式及后台服务投递 UI 的约束均在包说明中。
-
 ## 文档与验收
 
 - [Core 接入说明](src/WinUI.DFUI.Core/PACKAGE.md) · [Controls 与控件示例](src/WinUI.DFUI.Controls/PACKAGE.md) · [模板选项](src/WinUI.DFUI.Templates/PACKAGE.md)
@@ -384,11 +393,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Verify-NuGet.ps1 -Fe
 
 将副窗以 `AddDfuiWindow<TWindow>(ServiceLifetime.Transient)` 注册，再调用 `IDfuiWindowManager.OpenSecondary<TWindow>()`。程序主动退出时，调用 `DfuiHostLifecycle.CloseAsync()` 排空后台写入。桌面验收的 `-VerifySecondaryWindow` 会打开设备看板，检查心跳、独立关闭、再次打开与主窗关闭后的进程退出。
 
-### 2.0设置控件与默认模板
+### 2.0 设置控件与默认模板
 
 设置页直接使用 Community Toolkit 的 `SettingsCard` 和 `SettingsExpander`。工业配色和字阶通过 `DfSettingsCardStyle`、`DfSettingsExpanderStyle` 提供，旧设置控件迁移见 [Controls 包说明](src/WinUI.DFUI.Controls/PACKAGE.md#设置控件迁移与自定义模板)。指标卡、状态徽章与节标题支持通过样式或 `Template` 换模板。
 
-### 2.0导航与 ViewModel
+### 2.0 导航与 ViewModel
 
 工作台中的五个页面由独立的 DI 路由加载到原生 Frame。通过 `AddDfuiPage<TPage, TViewModel>` 指定页面的 `DataContext`，并用 `IDfuiNavigationServiceFactory` 为每个窗口取得导航服务。侧栏 `MenuItems` 关联路由键，详情的来源由 `SelectionKey` 指定。接入方法见 [Core 包说明](src/WinUI.DFUI.Core/PACKAGE.md#使用-frame-导航)。
 
