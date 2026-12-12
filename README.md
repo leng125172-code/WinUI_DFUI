@@ -31,10 +31,17 @@ DF 意为“东风”，取自辛弃疾《青玉案·元夕》：“东风夜放
 
 点击图片可以查看原图。下面两张画面来自 **2.1.0 阶段的 Win11 x64 实窗验收**，不是设计稿；设备、工位与指标为演示数据。下方[控件图鉴](#控件图鉴)继续展示触屏输入、表格、仪表、反馈、权限和模板等实际画面。全部图片的来源和验收范围见[最终验收记录](docs/GALLERY_STAGE4_ACCEPTANCE.md)与[图片清单](docs/images/readme/README.md)。
 
-| 工业 Demo · 深色工作台 | Gallery · 八类控件入口 |
-| --- | --- |
-| [![深色 Demo 总览：侧栏、指标、公告、任务与 IHost 心跳](docs/images/readme/demo-overview.png)](docs/images/readme/demo-overview.png) | [![浅色 Gallery 首页：目录与搜索](docs/images/readme/gallery-home.png)](docs/images/readme/gallery-home.png) |
-| 同一宿主管理窗口、登录、后台心跳与跨页任务；数值为模拟产线数据。 | 免登录搜索控件，打开示例后试交互、调属性、复制 XAML / C#。 |
+### 工业 Demo · 深色工作台
+
+[![深色 Demo 总览：侧栏、指标、公告、任务与 IHost 心跳](docs/images/readme/demo-overview.png)](docs/images/readme/demo-overview.png)
+
+同一宿主管理窗口、登录、后台心跳与跨页任务；设备和指标是模拟产线数据。
+
+### Gallery · 可搜索的控件展厅
+
+[![浅色 Gallery 首页：八类目录与搜索](docs/images/readme/gallery-home.png)](docs/images/readme/gallery-home.png)
+
+免登录搜索控件，打开示例后试交互、调属性、复制 XAML / C#。
 
 ### 选一张图开始试
 

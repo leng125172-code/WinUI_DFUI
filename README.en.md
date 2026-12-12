@@ -17,10 +17,17 @@ WinUI.DFUI combines templatable industrial controls, light and dark themes, a Ge
 
 These are actual Win11 x64 windows from the 2.1.0 acceptance work, with **simulated** equipment and task data. Click for the full-size images; the [screenshot inventory](docs/images/readme/README.md) records their origin and limits.
 
-| Industrial Demo | Searchable Gallery |
-| --- | --- |
-| [![Dark industrial workbench with navigation and status cards](docs/images/readme/demo-overview.png)](docs/images/readme/demo-overview.png) | [![Light Gallery home with searchable examples](docs/images/readme/gallery-home.png)](docs/images/readme/gallery-home.png) |
-| A complete application with host lifecycle, navigation, status, announcements, and tasks. | Browse categories, try controls, edit live properties, and copy examples without signing in. |
+### Industrial Demo
+
+[![Dark industrial workbench with navigation and status cards](docs/images/readme/demo-overview.png)](docs/images/readme/demo-overview.png)
+
+A complete application with host lifecycle, navigation, status, announcements, and tasks.
+
+### Searchable Gallery
+
+[![Light Gallery home with searchable examples](docs/images/readme/gallery-home.png)](docs/images/readme/gallery-home.png)
+
+Browse categories, try controls, edit live properties, and copy examples without signing in.
 
 | Touch input | Data table | Gauge and thresholds |
 | --- | --- | --- |
