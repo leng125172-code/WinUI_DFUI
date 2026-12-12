@@ -1039,3 +1039,11 @@ Win11 x64 同一真实包消费工程严格发布 0 警告/错误，已核对五
 接续上批内核回环的私有 Draft [PR #8](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/8) `5d74c2e`，给固定 `MyModbus` 插件增加单独的 `hsl.modbus-plugin-tcp-register.v1` 会话工厂，并映射原目录稳定 ID；原六类 HSL 核心 Modbus 适配不变。插件只在显式私有开发开关、固定内核与插件 DLL 摘要条件下引用，配置中的地址、跨度和数量先于会话创建核验；四组非法目录在连接前拒绝。插件包装层的四组非法异步请求立即以已完成失败 Task 返回，避免走固定内核的 `Task.Run` 同步回退。实际私有 Host 会话连接本机临时 TCP 对端，记录一条原插件固定初始化读、一个 Good 读样本、一条确认写入，以及一条对端已收但无 ACK 的写入被标记为 `Indeterminate`；500 毫秒观察窗内未见重发，停止完成。
 
 Linux x64 严格构建 0 警告/错误，强制封包无 nupkg，错误插件摘要预输出拒绝；既有 55 项受控适配合同及六类内核回环、各 80 项读写生命周期回归均通过。原始私有报告 SHA256 `c82b80099bdc1baea413b4e606f5d5103a134fa7cfa8f2f9e2c576b18fafab9c`，具体见伴生仓库 `inventory/MODBUS_PLUGIN_HOST_CANDIDATE.md`。原插件的连接前固定探测仍须在设备适用性中明确；这不是授权、分发、现场写入、完整功能码、Windows/原生 ARM64 或全协议运行验收。公开 `4bd4006` 的 [P1 双架构 CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48901636235)与[完整 Windows CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48901636253)均已核对 `success`，但均未执行该私有插件候选。八小时自主软件原进程仍运行，P0～P5 与八条停止条件保持开放。
+
+## 2026-12-12 README 首屏实窗导览与私有生命周期精确候选
+
+用户要求参照 HandyControl 的 README 增强可视入口。公开 [PR #8](https://github.com/leng125172-code/WinUI_DFUI/pull/8) 已将已有且标明来源的六张 Gallery 实窗图按输入、表格、仪表、导航、任务和模板前置到首屏，并补充模块选择和演示数据边界；仅修改 README，独立合入 `main` `4f1ae3f`。本地 128 个 Markdown 链接的相对目标均存在、`git diff --check` 通过；[推送 CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48909014142)与[PR CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48909060804)的 x64 `build-test-pack` 均成功，原生 ARM64 作业按普通工作流规则跳过。这是公开文档交付，不改变通讯功能尚未合入公开 main 的事实。
+
+私有草稿 [PR #9](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/9) `a191f02` 的独立生命周期调度候选，在固定 HSL 核心和插件摘要下完成精确干净提交核验：Linux x64 严格构建、55 项假客户端合同、两个默认线程池完全占用的子用例、六类本地回环、80 次阻塞读与 80 次阻塞写生命周期、可选插件 Host 回环及私有打包拒绝均通过。原“已排队 Open 取消”用例先确认八项真正进入有界 Open 队列，消除了取消发生在排队之前的测试竞争，原释放次数和失败断言未放宽；固定前提后完整受控套件连续八次通过。报告 `artifacts/lifecycle-scheduler-a191f02-20261212/report.json` 保留于私有工作区。共享队列饱和、恶意回调、Windows 当前私有源码、厂商授权、全部协议、现场连接/写入仍未验收，`fullLifecycleAccepted`、`distributionAccepted` 和整体 P0～P5 不因该局部通过而改写。
+
+新的八小时被动诊断原进程 PID `2913698` 仍运行，未取终态或独立审计；Win11 来宾当前 SSH 仍为 `No route to host`，30 分钟交互完整终态未取证。
