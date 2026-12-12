@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "scope": "vendor_independent_p1_software_baseline_only",
-  "sourceFingerprintSha256": "00ef4454f00bff83f68cfcff66f2befd1672bf9a21b2e51f71e1876c13ad391c",
-  "minimumDiscoveredTests": 417,
+  "sourceFingerprintSha256": "03f64fbb30045b6b3fbe8544d713d84d23a856dbcb3b4c7e7bc7a4e7361a301e",
+  "minimumDiscoveredTests": 424,
   "requiredTestCases": [
     "CoreRegistrationIsIdempotentAndModuleConfigurationAccumulatesExactlyOnceOnStartup",
     "IndependentHostsCanUseTheSameDeviceIdentityWithoutSharingTheirCatalogOrOptions",
@@ -24,7 +24,10 @@
     "ContractAssemblyDoesNotLoadVendorOrDesktopFrameworkDependencies",
     "IncomingMessageCopiesPayloadInBothDirectionsAndKeepsItsSession",
     "CompetingSendAndRejectionYieldExactlyOneStage",
-    "ProtocolAcknowledgementCannotBeRecordedByAnotherGeneration"
+    "ProtocolAcknowledgementCannotBeRecordedByAnotherGeneration",
+    "FullBufferRejectsNewestWithoutOverwritingOrAdvancingItsRouteSequence",
+    "OldOrOtherGenerationMessagesCannotPolluteTheCurrentSession",
+    "ConcurrentOfferAndDisposeAccountForEveryAcceptedMessage"
   ],
   "packageMode": "sdk_preview_not_release",
   "apiMode": "tracked_unshipped_not_stable",

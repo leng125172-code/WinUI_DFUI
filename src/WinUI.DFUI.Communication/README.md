@@ -78,4 +78,10 @@ Owner Stop先在入口拒绝新命令，取消并等待实际executor和SDK取�
 
 新增[本地验证包与独立Console消费者](../../docs/communication/LOCAL_PACKAGE_CONSUMER.md)：从严格fresh build生成四个真实本地NuGet容器，隔离feed/cache、只PackageReference、核对DLL/PDB/包摘要及实际装载/原生进程架构。Linux x64实际消费通过；生产项目继续不可打包/API未冻结，不把该验证入口当作正式发布或完整P1验收。
 
+## 消息接收容量原语候选
+
+`CommunicationMessageInbox` 是无 UI 的单会话、单读者缓冲。条数、逻辑字节和路由数各自有硬界；容量满时明确拒绝新消息，绝不借用遥测的“丢最旧”或点位合并策略。只有真正接纳的消息才推进该路由序列；旧世代或旧序列不会进入队列。`Complete` 保留待读积压，`DisposeAsync` 唤醒并等待活跃读者后清空，快照明确统计未交付数量。逻辑字节是消息信封的设备/路由 UTF-8 与载荷预算，不代表 CLR 常驻内存或协议帧。
+
+它目前是独立容量原语，**没有接入 Host 的消息所有者或任何厂商接收回调**。适配器须在向对端确认消息前处理接纳失败、背压或协议级拒绝，并负责真实 IO、取消及停止排空；不能因为这个缓冲通过测试就声明 MQTT QoS、告警、审计或现场消息可靠交付。
+
 详见 [设备通讯设计](../../docs/architecture/device-communication.md)。
