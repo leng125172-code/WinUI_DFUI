@@ -17,6 +17,7 @@ public sealed record CommunicationManagedSessionSnapshot(string DeviceId, Commun
 {
     public CommunicationCommandQueueSnapshot? Commands { get; init; }
     public CommunicationPollingSnapshot? Polling { get; init; }
+    public CommunicationMessageInboxSnapshot? Messages { get; init; }
     public CommunicationManagedSessionState State { get; init; }
     public int RetriesUsed { get; init; }
     public CommunicationReconnectPlan? LastReconnectPlan { get; init; }
@@ -108,6 +109,21 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
         }
     }
 
+    public Task<CommunicationMessageReadResult> ReadMessagesAsync(CommunicationSessionId session,
+        int maximumMessages = 128, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        lock (_gate)
+        {
+            if (_stop.Task.IsCompleted || !_configuration.EnableMessages ||
+                !_devices.TryGetValue(session.DeviceId, out var entry) || entry.Identity != session ||
+                !_configuration.Messages.ContainsKey(session.DeviceId) ||
+                !_ready.Task.IsCompletedSuccessfully || !AllRequiredOnline() || !IsOnline(entry) || entry.Owner is null)
+                throw new InvalidOperationException("A message receiver is not ready for this session.");
+            return entry.Owner.ReadMessagesAsync(maximumMessages, cancellationToken);
+        }
+    }
+
     public CommunicationCommandSubmission TryEnqueue(CommunicationWriteRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -144,7 +160,7 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
                 operations = e.Operations.Count;
             }
             return new CommunicationManagedSessionSnapshot(e.Definition.DeviceId, identity, scope, lease, attempted, owner?.GetSnapshot())
-            { Commands = owner?.GetCommandSnapshot(), Polling = owner?.GetPollingSnapshot(), State = phase, RetriesUsed = retries, LastReconnectPlan = plan, LastFaults = faults, RememberedOperations = operations, Requirement = e.Requirement };
+            { Commands = owner?.GetCommandSnapshot(), Polling = owner?.GetPollingSnapshot(), Messages = owner?.GetMessageSnapshot(), State = phase, RetriesUsed = retries, LastReconnectPlan = plan, LastFaults = faults, RememberedOperations = operations, Requirement = e.Requirement };
         }).ToArray();
         return new(state, active, peak, Array.AsReadOnly(devices), Array.AsReadOnly(failures))
         { CommandCapacity = _commandCapacity.GetSnapshot(), Samples = _sampleHub.GetSnapshot() };
@@ -302,13 +318,18 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
                 try { factory = (ICommunicationSessionFactory)scope.ServiceProvider.GetRequiredService(_registrations[entry.Definition.CapabilityId].FactoryType); }
                 catch { Fail(CommunicationSupervisorFailure.FactoryResolutionFailed); RequestStop(); return; }
                 if (_stop.Task.IsCompleted) return;
-                owner = new CommunicationSessionOwner(factory, entry.Definition, entry.Identity,
-                    _configuration.SessionOptions, _clock, _loggers.CreateLogger<CommunicationSessionOwner>(),
-                    _configuration.EnableWrites ? new CommunicationCommandExecution(_ioBudget, _configuration.CommandQueue,
-                        _registrations[entry.Definition.CapabilityId].CommandIoKind, _commandCapacity) : null,
-                    _configuration.EnablePolling && _configuration.Polling.TryGetValue(entry.Definition.DeviceId, out var polling)
-                        ? new CommunicationPollingExecution(polling.Plan, _ioBudget, _sampleHub, polling.Options,
-                            _registrations[entry.Definition.CapabilityId].ReadIoKind) : null);
+                var commands = _configuration.EnableWrites ? new CommunicationCommandExecution(_ioBudget, _configuration.CommandQueue,
+                    _registrations[entry.Definition.CapabilityId].CommandIoKind, _commandCapacity) : null;
+                var pollingExecution = _configuration.EnablePolling && _configuration.Polling.TryGetValue(entry.Definition.DeviceId, out var polling)
+                    ? new CommunicationPollingExecution(polling.Plan, _ioBudget, _sampleHub, polling.Options,
+                        _registrations[entry.Definition.CapabilityId].ReadIoKind) : null;
+                owner = _configuration.EnableMessages && _configuration.Messages.TryGetValue(entry.Definition.DeviceId, out var message)
+                    ? CommunicationSessionOwner.CreateWithMessages(factory, entry.Definition, entry.Identity,
+                        _configuration.SessionOptions, _clock, _loggers.CreateLogger<CommunicationSessionOwner>(),
+                        commands, pollingExecution, new CommunicationMessageExecution(message.InboxOptions))
+                    : new CommunicationSessionOwner(factory, entry.Definition, entry.Identity,
+                        _configuration.SessionOptions, _clock, _loggers.CreateLogger<CommunicationSessionOwner>(),
+                        commands, pollingExecution);
                 Task starting;
                 lock (_gate)
                 {

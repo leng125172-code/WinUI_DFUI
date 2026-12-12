@@ -11,6 +11,7 @@ public sealed class CommunicationConfiguration
         int maximumConcurrentStarts, CommunicationSessionOwnerOptions sessionOptions, CommunicationIoBudgetOptions ioBudget,
         bool enableWrites, CommunicationCommandQueueOptions commandQueue, CommunicationCommandCapacityOptions commandCapacity,
         CommunicationSampleHubOptions sampleHub, bool enablePolling, IEnumerable<CommunicationPollingDefinition> polling,
+        bool enableMessages, IEnumerable<CommunicationMessageDefinition> messages, long maximumMessageReservedBytes,
         CommunicationReconnectOptions reconnect, IEnumerable<CommunicationDevicePolicy> devicePolicies)
     {
         Devices = new ReadOnlyDictionary<string, CommunicationDeviceDefinition>(
@@ -24,6 +25,9 @@ public sealed class CommunicationConfiguration
         SampleHub = sampleHub;
         EnablePolling = enablePolling;
         Polling = new ReadOnlyDictionary<string, CommunicationPollingDefinition>(polling.ToDictionary(p => p.DeviceId, StringComparer.Ordinal));
+        EnableMessages = enableMessages;
+        Messages = new ReadOnlyDictionary<string, CommunicationMessageDefinition>(messages.ToDictionary(m => m.DeviceId, StringComparer.Ordinal));
+        MaximumMessageReservedBytes = maximumMessageReservedBytes;
         Reconnect = reconnect;
         DevicePolicies = new ReadOnlyDictionary<string, CommunicationDevicePolicy>(devicePolicies.ToDictionary(p => p.DeviceId, StringComparer.Ordinal));
     }
@@ -40,6 +44,9 @@ public sealed class CommunicationConfiguration
     public CommunicationSampleHubOptions SampleHub { get; }
     public bool EnablePolling { get; }
     public IReadOnlyDictionary<string, CommunicationPollingDefinition> Polling { get; }
+    public bool EnableMessages { get; }
+    public IReadOnlyDictionary<string, CommunicationMessageDefinition> Messages { get; }
+    public long MaximumMessageReservedBytes { get; }
     public CommunicationReconnectOptions Reconnect { get; }
     public IReadOnlyDictionary<string, CommunicationDevicePolicy> DevicePolicies { get; }
 }
