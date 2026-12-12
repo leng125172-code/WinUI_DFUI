@@ -106,3 +106,5 @@ Win11 实际窗口的 [60 秒应用内报告](evidence/2026-12-11-win11-ui-load-
 公开提交 `da7edb31cc133baf1ace0a431c6689ea8da386aa` 仅给负载消费者增加上述被动观测，不改变拓扑、周期或八小时判据。本机 Linux x64 的真实四包 NuGet 消费及 15 秒短负载已通过；短测原始资源行包含 GC 和 `/proc/self/smaps_rollup` 字段，终态资格仍正确为 `NOT_RUN_DURATION_BELOW_8H_OR_INCOMPLETE`。精确包报告 SHA256 为 `06a01273bc21e491ce74f1f28c80415fda8b622b1af3f9a0547af9912d766a8b`，实际发布消费者 DLL SHA256 为 `c07bd9a7f3a0d2ccf181e36ead7b1849737ea239f3f2734b1ac74b17eadc8544`。
 
 新的独立 28,800 秒进程 PID `2913698` 已由同一已核验包消费者启动，启动收据和逐次原始数据位于本机 `artifacts/communication-load-gc-smaps-da7edb3-8h-20261212/`。此刻只有进度和资源样本；没有终态报告或独立审计结论，**不计八小时长稳通过**。运行结束后按原审计器核对完整时长、固定周期、命令回执、资源趋势与真实收尾，再保存原件及结果。
+
+运行中的资源趋势可用 `python3 tools/Analyze-CommunicationLongLoadTrend.py <本轮 resources.jsonl>` 只读复算。输出将每个稳定期半小时档的 WorkingSet、PrivateBytes、ManagedBytes 及可用的 GC/Linux 页分类中位数并列，标出**尚未完成**的最后一档；连续上升长度只按完整档的原始字节值计算。该诊断工具不读取或签发终态报告，不改变前述资源门槛，也不推断 GC、驻留页变化就是泄漏或修复。只有原进程自然结束后，才使用上述独立八小时审计器判定资格。
