@@ -9,6 +9,10 @@
 
 [中文](README.md) · [English](README.en.md)
 
+[![WinUI.DFUI 工业 Demo：深色工作台、导航、指标与公告](docs/images/readme/demo-overview.png)](docs/images/readme/demo-overview.png)
+
+*Win11 x64 实窗 · 2.1.0 阶段验收画面 · 点击看原图。设备状态与指标为演示数据。* [看验收来源](docs/images/readme/README.md)
+
 **从一个控件到一套上位机工作台。** WinUI.DFUI 是面向 Windows 桌面的 **WinUI 3** 组件库与应用框架：有可替换模板的工业控件、明暗主题、`IHost` 宿主、可运行的 Gallery / Demo 和 `dotnet new` 项目模板。Gallery 可以搜索示例、现场修改属性并复制 XAML / C#；Demo 展示这些控件如何组成导航、设置、任务与监控页面。
 
 项目分成按需安装的包：只需要窗口与服务生命周期可用 Core，需要界面再加 Controls，SQLite、诊断与字体各自独立。**公开仓库中的设备状态是演示数据**；生产设备通讯由独立集成工作负责，不能把 Gallery 当作已连接设备的上位机。
@@ -29,13 +33,11 @@ DF 意为“东风”，取自辛弃疾《青玉案·元夕》：“东风夜放
 
 ## 界面预览
 
-点击图片可以查看原图。下面两张画面来自 **2.1.0 阶段的 Win11 x64 实窗验收**，不是设计稿；设备、工位与指标为演示数据。下方[控件图鉴](#控件图鉴)继续展示触屏输入、表格、仪表、反馈、权限和模板等实际画面。全部图片的来源和验收范围见[最终验收记录](docs/GALLERY_STAGE4_ACCEPTANCE.md)与[图片清单](docs/images/readme/README.md)。
+点击图片可以查看原图。首页 Demo 与下面的 Gallery 首页来自 **2.1.0 阶段的 Win11 x64 实窗验收**，不是设计稿；设备、工位与指标为演示数据。下方[控件图鉴](#控件图鉴)继续展示触屏输入、表格、仪表、反馈、权限和模板等实际画面。全部图片的来源和验收范围见[最终验收记录](docs/GALLERY_STAGE4_ACCEPTANCE.md)与[图片清单](docs/images/readme/README.md)。
 
 ### 工业 Demo · 深色工作台
 
-[![深色 Demo 总览：侧栏、指标、公告、任务与 IHost 心跳](docs/images/readme/demo-overview.png)](docs/images/readme/demo-overview.png)
-
-同一宿主管理窗口、登录、后台心跳与跨页任务；设备和指标是模拟产线数据。
+首页的大图是 Demo 总览：同一宿主管理窗口、登录、后台心跳与跨页任务。可从 [Demo 主窗](src/WinUI.DFUI.Demo/MainWindow.xaml)、[总览页](src/WinUI.DFUI.Demo/Pages/OverviewPage.xaml)和[设备页](src/WinUI.DFUI.Demo/Pages/StationsPage.xaml)查看页面组合；设备和指标是模拟产线数据。
 
 #### Demo 从启动到工作台
 
@@ -57,28 +59,53 @@ DF 意为“东风”，取自辛弃疾《青玉案·元夕》：“东风夜放
 
 免登录搜索控件，打开示例后试交互、调属性、复制 XAML / C#。
 
-### 选一张图开始试
+### 精选示例 · 从画面找到操作
 
-每张图都能点开原尺寸；图片旁的链接直接跳到对应的控件和操作说明。图中只展示了部分目录项，其余入口见下方[完整图鉴](#控件图鉴)。
+下面每张图片都能点开原尺寸。在 Gallery 搜索标题中的名称，打开示例后可改右侧属性、操作预览，并复制示例代码；图片只展示一部分目录项，[完整图鉴](#控件图鉴)列出了八类入口。
 
-| 触屏输入与校验 | 数据表格与列表 | 仪表与状态 |
-| --- | --- | --- |
-| [![触屏数字键盘：小数输入、确认与属性调节](docs/images/readme/gallery-numpad.png)](docs/images/readme/gallery-numpad.png) | [![工业表格：排序、筛选与列宽](docs/images/readme/gallery-table.png)](docs/images/readme/gallery-table.png) | [![环形仪表：阈值、预警和示例代码](docs/images/readme/gallery-gauge.png)](docs/images/readme/gallery-gauge.png) |
-| [输入与表单](#输入与表单)：试草稿、范围与确认。 | [集合与内容](#集合与内容)：试筛选、排序与滚动。 | [HMI 与监控](#hmi-与监控)：试模式、阈值和异常状态。 |
+#### 触屏输入与仪表
 
-| 导航与工作区 | 后台任务与反馈 | 创建应用 |
-| --- | --- | --- |
-| [![原生标签导航：预览、属性和代码](docs/images/readme/gallery-tabs-candidate.png)](docs/images/readme/gallery-tabs-candidate.png) | [![跨页后台任务：返回页面后的完成状态](docs/images/readme/gallery-task-panel.png)](docs/images/readme/gallery-task-panel.png) | [![双项目模板：选项和生成命令](docs/images/readme/gallery-templates.png)](docs/images/readme/gallery-templates.png) |
-| [导航与布局](#导航与布局)：试切页、标签与侧栏。 | [反馈与任务](#反馈与任务)：试进度、取消与跨页。 | [生成项目](#生成项目)：选轻量应用或工作台。 |
+| `IndustrialNumPad` · 输入确认 | `IndustrialRadialGauge` · 阈值预警 |
+| --- | --- |
+| [![触屏数字键盘：小数输入、确认与属性调节](docs/images/readme/gallery-numpad.png)](docs/images/readme/gallery-numpad.png) | [![环形仪表：阈值、预警和示例代码](docs/images/readme/gallery-gauge.png)](docs/images/readme/gallery-gauge.png) |
+| 输入小数、切换符号、确认 `42.5`；再试取消与范围限制。[查看输入示例](#输入与表单) | 拖动数值到预警和故障阈值，切换环形 / 液位模式，查看对应 XAML。[查看 HMI 示例](#hmi-与监控) |
 
-前三张和任务、模板图来自 2.1.0 阶段 Win11 x64 实窗验收；标签导航图来自 2.2.0 本地候选包的基础桌面观察。图片的逐项来源和验收边界见[截图清单](docs/images/readme/README.md)。
+这两张是 **2.1.0 阶段 Win11 x64 实窗画面**。数值是演示输入；参数写入设备要由业务应用另行接入。
 
-| 角色与操作权限 | 深色反馈与进度 | 深色工作台设置 |
-| --- | --- | --- |
-| [![Gallery 演示角色与权限状态](docs/images/readme/gallery-access-candidate.png)](docs/images/readme/gallery-access-candidate.png) | [![Gallery 深色信息栏与进度状态](docs/images/readme/gallery-feedback-dark.png)](docs/images/readme/gallery-feedback-dark.png) | [![Demo 深色设置页与强调色选项](docs/images/readme/demo-settings.png)](docs/images/readme/demo-settings.png) |
-| [安全操作](#安全操作)：切换演示角色，观察受保护操作。 | [反馈与任务](#反馈与任务)：观察信息栏、忙碌与进度。 | [页面组合](#把控件组合成页面)：在工作台里切换主题与侧栏。 |
+例如，已初始化工业主题的页面可以这样放一个仪表；`Value` 应绑定应用自己的状态，下面的常量只用于预览：
 
-权限图来自 2.2.0 本地候选包的基础桌面观察；其余两张来自 2.1.0 阶段的实窗验收。画面中的角色、任务和设备均为演示输入。
+```xaml
+<dfui:IndustrialRadialGauge Value="78" Unit="MPa"
+                            Minimum="0" Maximum="100"
+                            WarningThreshold="60" FaultThreshold="80" />
+```
+
+`dfui` 的命名空间声明和宿主注册见[最小接入示例](#把控件放进应用)；[Gallery 的仪表样例](src/WinUI.DFUI.Gallery/Samples/Legacy/Pages/HmiGalleryPage.xaml)展示了绑定和液位模式。
+
+#### 数据与后台任务
+
+| `IndustrialDataTable` · 列表操作 | `IndustrialTaskPanel` · 跨页任务 |
+| --- | --- |
+| [![工业表格：排序、筛选与列宽](docs/images/readme/gallery-table.png)](docs/images/readme/gallery-table.png) | [![跨页后台任务：返回页面后的完成状态](docs/images/readme/gallery-task-panel.png)](docs/images/readme/gallery-task-panel.png) |
+| 试列排序、筛选、拖动列宽和翻页；加载、空值与错误状态也能单独预览。[查看集合示例](#集合与内容) | 提交本地演示任务，离开页面再返回，观察任务完成状态与进度。[查看任务示例](#反馈与任务) |
+
+表格来自 **2.1.0 阶段 Gallery 实窗**，任务图来自同阶段的交互回执；这不是设备采集或现场任务完成记录。
+
+#### 导航、权限与模板
+
+| `NativeTabNavigation` · 工作区切换 | `Access` · 操作权限演示 |
+| --- | --- |
+| [![原生标签导航：预览、属性和代码](docs/images/readme/gallery-tabs-candidate.png)](docs/images/readme/gallery-tabs-candidate.png) | [![Gallery 演示角色与权限状态](docs/images/readme/gallery-access-candidate.png)](docs/images/readme/gallery-access-candidate.png) |
+| 切换标签与预览状态，查看原生 WinUI 标签如何套用工业主题。[查看导航示例](#导航与布局) | 切换演示角色与所需权限，观察受保护按钮的状态。[查看安全操作](#安全操作) |
+
+这两张是 **2.2.0 本地候选包在 Win11 x64 的基础桌面观察**，不代表正式发布或生产身份授权。[逐图来源与校验值](docs/images/readme/README.md)
+
+| `dfui-app` / `dfui-workbench` · 生成应用 | 深色工作台设置 |
+| --- | --- |
+| [![双项目模板：选项和生成命令](docs/images/readme/gallery-templates.png)](docs/images/readme/gallery-templates.png) | [![Demo 深色设置页与强调色选项](docs/images/readme/demo-settings.png)](docs/images/readme/demo-settings.png) |
+| 在 Gallery 的“快速上手”里勾选选项、复制 `dotnet new` 命令。[查看模板与实际构建步骤](#再从本地包生成应用) | 在 Demo 切换主题、强调色和侧栏，再看页面如何组合控件。[查看页面组合](#把控件组合成页面) |
+
+模板与设置图来自 **2.1.0 阶段 Win11 x64 实窗验收**。它们展示的是公开框架及演示应用，不包含商业通讯库。
 
 ### 四步逛完 Gallery
 
