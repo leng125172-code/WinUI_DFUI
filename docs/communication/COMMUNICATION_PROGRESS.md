@@ -1055,3 +1055,9 @@ Linux x64 严格构建 0 警告/错误，强制封包无 nupkg，错误插件摘
 针对精确干净提交 `52a5afb` 的私有综合报告 `artifacts/lifecycle-scheduler-52a5afb-20261212/report.json` 为 `PASS_PRIVATE_LIFECYCLE_SCHEDULER_CANDIDATE_ONLY`：固定内核/插件摘要、55 项受控合同、五条独立线程池饥饿或队列子例、六类真实内核本地回环、各 80 次阻塞读写生命周期、插件 Generic Host 受控回环与主动打包拒绝通过。仅接受该 Linux x64 私有候选；复杂操作图队列饱和、恶意回调、Windows 当前私有源码、授权、分发、现场与全部协议仍未验收。`fullLifecycleAccepted`、`distributionAccepted` 继续为 false。
 
 公开进度提交 `29baf62` 的 [P1 双架构 CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48910628416) 中 Windows x64 与原生 ARM64 均成功；[完整 Windows CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48910628604) 的 x64 `build-test-pack` 成功，原生 ARM64 作业按该工作流规则跳过。公开分支尚未合入 main。八小时软件模拟原进程仍在运行，五个完整半小时 WorkingSet 中位数连续严格上升；这只是中途只读诊断，原资源门槛和独立终态审计保持不变。Win11 虚拟机进程仍在，但来宾 SSH 不可达，前台完整交互尚无终态证据。
+
+## 2026-12-12 私有清理超时线程池饥饿反例与修复
+
+私有草稿 [PR #9](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/9) 的红色提交 `944bda2` 在单个默认线程池工作者被占满时，复现专用计时线程已触发但非泛型和泛型清理等待均无法按时发布终态（子进程退出 134）。绿色提交 `a68122e` 将清理等待的竞争续体安排在私有线程，赢家确定后取消输家观察者。同一隔离子例现在同时验证超时异常、成功值、网络 Close 一秒超时失败，以及迟到的原 Close 完成不重放；默认线程池整个过程中仍被占满。
+
+精确干净提交 `a68122e` 的私有综合报告 `artifacts/lifecycle-scheduler-a68122e-20261212/report.json` 为 `PASS_PRIVATE_LIFECYCLE_SCHEDULER_CANDIDATE_ONLY`：固定 HSL 内核与插件摘要、55 项受控合同、六条独立子例、六类内核本机回环、各 80 次阻塞读写生命周期、插件 Host 回环和私有打包拒绝均通过。该报告只验收 Linux x64 私有研发候选；完整操作图队列界限、Windows/ARM64 厂商运行、授权、分发、全部协议、现场及最终八条停止条件仍开放，`fullLifecycleAccepted` 和 `distributionAccepted` 保持 false。公开分支 `a662545` 的 [P1 双架构 CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48914238662) 已核对 x64 与原生 ARM64 成功；同 SHA 的[完整 Windows CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48914238682) 在本记录时仍运行。八小时软件负载原进程仍在运行，五个完整半小时资源窗口连续严格上升，终态尚不能签发。
