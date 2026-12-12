@@ -444,16 +444,34 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
                             ?? throw new InvalidOperationException("The message startup gate returned no task.");
                         await startup.WaitAsync(_lifetime.Token).ConfigureAwait(false);
                     }
+                    var faultDuringMessageStartup = false;
+                    var stoppedDuringMessageStartup = false;
                     lock (_gate)
                     {
                         if (!_stop.Task.IsCompleted)
                         {
-                            _state = CommunicationSessionState.Online; _ready.TrySetResult();
-                            _polling?.Start();
-                            _messageLoop?.Start();
-                            _publishQueue?.Start();
+                            // The optional protocol gate can wait after Open; recheck the
+                            // transport before publishing readiness from that later point.
+                            faultDuringMessageStartup = messageStartupGate is not null &&
+                                transportFailure?.IsCompleted == true;
+                            stoppedDuringMessageStartup = messageStartupGate is not null &&
+                                session.Stopped.IsCompleted;
+                            if (!faultDuringMessageStartup && !stoppedDuringMessageStartup)
+                            {
+                                _state = CommunicationSessionState.Online; _ready.TrySetResult();
+                                _polling?.Start();
+                                _messageLoop?.Start();
+                                _publishQueue?.Start();
+                            }
                         }
                     }
+                    if (faultDuringMessageStartup)
+                    {
+                        transportFailureObserved = true;
+                        await ReportTransportFailureAsync(transportFailure!).ConfigureAwait(false);
+                    }
+                    else if (stoppedDuringMessageStartup)
+                    { RecordFailure(CommunicationSessionFailure.TransportStoppedUnexpectedly); RequestStop(); }
                     if (_ready.Task.IsCompletedSuccessfully) _startupCancellation.Dispose();
                 }
                 catch (OperationCanceledException error) when (_lifetime.IsCancellationRequested && error.CancellationToken == _lifetime.Token) { }

@@ -152,6 +152,39 @@ public sealed class CommunicationHostMessagesTests
         Assert.AreEqual(1, driver.Lifetime.DisposeCalls);
     }
 
+    [TestMethod]
+    public async Task TransportFailureWhileMessageGateIsPendingCannotPublishReady()
+    {
+        var driver = new FaultingGatedMessageDriver();
+        var session = new CommunicationSessionId("D0", 1, Guid.NewGuid());
+        var definition = new CommunicationDeviceDefinition("D0", "message fixture", "fixture:message",
+            null, CommunicationResourceIdentity.Named("memory", "gate-fault-D0"));
+        var owner = CommunicationSessionOwner.CreateWithMessages(
+            new DirectFactory(driver), definition, session, new(stopGracePeriod: TimeSpan.Zero),
+            null, null, null, null, new(new(maximumMessages: 4)));
+        try
+        {
+            await owner.StartAsync();
+            await driver.ReceiveStarted.WaitAsync(Deadline);
+            driver.ReportFailure(CommunicationFailureKind.Unknown);
+            driver.AllowStartup();
+            await Assert.ThrowsExactlyAsync<TaskCanceledException>(
+                () => owner.Ready.WaitAsync(Deadline));
+            await owner.ResourcesReleased.WaitAsync(Deadline);
+            Assert.IsFalse(owner.Ready.IsCompletedSuccessfully);
+            Assert.IsTrue(owner.GetSnapshot().Faults.Any(fault =>
+                fault.Failure == CommunicationSessionFailure.TransportReportedFailure &&
+                fault.Kind == CommunicationFailureKind.Unknown));
+            Assert.AreEqual(1, driver.Lifetime.StopCalls);
+            Assert.AreEqual(1, driver.Lifetime.DisposeCalls);
+        }
+        finally
+        {
+            try { await owner.DisposeAsync(); }
+            catch (CommunicationSessionLifecycleException) { }
+        }
+    }
+
     private sealed class Harness : IAsyncDisposable
     {
         private bool _started;
@@ -216,12 +249,26 @@ public sealed class CommunicationHostMessagesTests
         }
     }
 
-    public sealed class GatedMessageDriver : MessageDriver, ICommunicationMessageStartupGate
+    private sealed class DirectFactory(MessageDriver driver) : ICommunicationSessionFactory
+    {
+        public ICommunicationSessionLifetime Create(CommunicationDeviceDefinition definition,
+            CommunicationSessionId session) => driver;
+    }
+
+    public class GatedMessageDriver : MessageDriver, ICommunicationMessageStartupGate
     {
         private readonly TaskCompletionSource _startup = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public void AllowStartup() => _startup.TrySetResult();
         public Task WaitForMessageReadyAsync(CancellationToken cancellationToken) =>
             _startup.Task.WaitAsync(cancellationToken);
+    }
+
+    public sealed class FaultingGatedMessageDriver : GatedMessageDriver, ICommunicationSessionFaultSource
+    {
+        private readonly TaskCompletionSource<CommunicationFailureKind> _failure =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public Task<CommunicationFailureKind> Failure => _failure.Task;
+        public void ReportFailure(CommunicationFailureKind kind) => _failure.TrySetResult(kind);
     }
 
     public class MessageDriver : ICommunicationSessionLifetime, ICommunicationMessageReceiver

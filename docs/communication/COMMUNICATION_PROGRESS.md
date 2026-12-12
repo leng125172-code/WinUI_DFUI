@@ -1251,3 +1251,5 @@ MQTT 仍是 **192 项来源级能力之一**，不因发布方向候选提升为
 私有草稿 [PR #36](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/36) 将此门禁接入固定 v12 HSL MQTT 候选：独立本机 MQTT 3.1.1 对端在收到 SUBSCRIBE 后证实 Host 尚未 Ready，匹配 SUBACK 后才 Ready；SUBACK 前的 PUBLISH 先进入有界收件箱，确认后可读。拒绝、错包号、坏帧、超时与待决停止也保留原 11 项证据；原入站四项、出站四项回归通过。私有收据 `hsl-mqtt-host-ready-gate.json` 绑定公开 `c093393`、私有 `ce03c1d` 与同一 v12 DLL 摘要；68 项闭合目录测试及[私有 CI](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/actions/runs/49029194337)成功，私有 Pack 仍拒绝。该 CI 不执行厂商内核。
 
 这一批只修正消息启动的可观察语义。MQTT 仍为来源级：完整 topic/模式、TLS/鉴权/保活/重连、厂商 Windows x64/原生 ARM64、正确密钥激活、内部部署与派生分发权利均未完成。当前八小时自主软件模拟的原进程仍在运行，未到终态；不将其当作 HSL 26 小时或现场验收。P0～P5 和八条停止条件保持开放。
+
+门禁后续检查发现断线竞态：传输故障可在 SUBACK 门禁等待期间完成，而 Host 原实现仍会发布一次 `Ready`。新增定向负例先在原实现上复现错误成功，再在门禁完成后的同一状态锁内核对传输故障和会话停止；只对启用可选门禁的接收角色执行这次复核，避免改变既有无门禁会话的读取/停止顺序。首次全量回归因此暴露一项旧夹具的二次 `Stopped` getter 阻塞，限定复核范围后通讯合同 460/460 通过；真实预览包精确计数同步为 460。此本地结果仍需当前源码的双架构包消费和完整 Windows CI 验证。
