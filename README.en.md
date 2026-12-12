@@ -23,6 +23,16 @@ These are actual Win11 x64 windows from the 2.1.0 acceptance work, with **simula
 
 A complete application with host lifecycle, navigation, status, announcements, and tasks.
 
+The following images show an earlier **Win11 x64 local Demo verification**: startup progress, a 650 px narrow window, a dark theme with cyan accent, expanded navigation, and a station view. The [image inventory](docs/images/readme/README.md) records their origin and hashes. They illustrate the UI and do not establish acceptance of the current 2.2.0 candidate. Station data is simulated.
+
+| Startup | Narrow layout | Dark theme and accent |
+| --- | --- | --- |
+| [![Demo startup progress](docs/images/readme/demo-startup.png)](docs/images/readme/demo-startup.png) | [![Demo narrow layout](docs/images/readme/demo-narrow.png)](docs/images/readme/demo-narrow.png) | [![Demo cyan accent on a dark workbench](docs/images/readme/demo-cyan.png)](docs/images/readme/demo-cyan.png) |
+
+| Expanded navigation | Station view |
+| --- | --- |
+| [![Demo expanded navigation rail](docs/images/readme/demo-rail-expanded.png)](docs/images/readme/demo-rail-expanded.png) | [![Demo simulated station states and host heartbeat](docs/images/readme/demo-stations.png)](docs/images/readme/demo-stations.png) |
+
 ### Searchable Gallery
 
 [![Light Gallery home with searchable examples](docs/images/readme/gallery-home.png)](docs/images/readme/gallery-home.png)
@@ -34,7 +44,21 @@ Browse categories, try controls, edit live properties, and copy examples without
 | [![Industrial numeric keypad](docs/images/readme/gallery-numpad.png)](docs/images/readme/gallery-numpad.png) | [![Industrial data table](docs/images/readme/gallery-table.png)](docs/images/readme/gallery-table.png) | [![Industrial radial gauge](docs/images/readme/gallery-gauge.png)](docs/images/readme/gallery-gauge.png) |
 | `IndustrialNumPad` | `IndustrialDataTable` | `IndustrialRadialGauge` |
 
+| Navigation | Tasks | Access demo |
+| --- | --- | --- |
+| [![Gallery navigation tabs](docs/images/readme/gallery-tabs-candidate.png)](docs/images/readme/gallery-tabs-candidate.png) | [![Gallery task panel](docs/images/readme/gallery-task-panel.png)](docs/images/readme/gallery-task-panel.png) | [![Gallery demo access roles](docs/images/readme/gallery-access-candidate.png)](docs/images/readme/gallery-access-candidate.png) |
+| `NativeTabNavigation` | `IndustrialTaskPanel` | `Access` with sample identities |
+
+The navigation and access images come from a 2.2.0 **local candidate basic desktop observation**; the task image comes from the accepted 2.1.0 Gallery work. They do not show a production identity provider or device.
+
 The [Chinese control catalog](README.md#控件图鉴) covers the Gallery's eight categories, including forms, navigation, HMI, feedback, access, diagnostics, and templates.
+
+### Explore a sample in four steps
+
+1. Search for `IndustrialRadialGauge` in the title bar and open its preview.
+2. Change the preview state and value in the properties panel. Try `IndustrialNumPad` to see input and confirmation.
+3. Expand the code section, switch between XAML and C#, and copy a snippet. Use the [Controls package guide](src/WinUI.DFUI.Controls/PACKAGE.md) for the full application lifecycle.
+4. Open Getting Started, choose `dfui-app` or `dfui-workbench`, then build the generated application from the [local packages below](#create-an-application-from-local-packages).
 
 ## Pick the modules you need
 
