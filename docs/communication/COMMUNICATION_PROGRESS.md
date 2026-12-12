@@ -1061,3 +1061,11 @@ Linux x64 严格构建 0 警告/错误，强制封包无 nupkg，错误插件摘
 私有草稿 [PR #9](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/9) 的红色提交 `944bda2` 在单个默认线程池工作者被占满时，复现专用计时线程已触发但非泛型和泛型清理等待均无法按时发布终态（子进程退出 134）。绿色提交 `a68122e` 将清理等待的竞争续体安排在私有线程，赢家确定后取消输家观察者。同一隔离子例现在同时验证超时异常、成功值、网络 Close 一秒超时失败，以及迟到的原 Close 完成不重放；默认线程池整个过程中仍被占满。
 
 精确干净提交 `a68122e` 的私有综合报告 `artifacts/lifecycle-scheduler-a68122e-20261212/report.json` 为 `PASS_PRIVATE_LIFECYCLE_SCHEDULER_CANDIDATE_ONLY`：固定 HSL 内核与插件摘要、55 项受控合同、六条独立子例、六类内核本机回环、各 80 次阻塞读写生命周期、插件 Host 回环和私有打包拒绝均通过。该报告只验收 Linux x64 私有研发候选；完整操作图队列界限、Windows/ARM64 厂商运行、授权、分发、全部协议、现场及最终八条停止条件仍开放，`fullLifecycleAccepted` 和 `distributionAccepted` 保持 false。公开分支 `a662545` 的 [P1 双架构 CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48914238662) 已核对 x64 与原生 ARM64 成功；同 SHA 的[完整 Windows CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48914238682) 在本记录时仍运行。八小时软件负载原进程仍在运行，五个完整半小时资源窗口连续严格上升，终态尚不能签发。
+
+## 2026-12-12 已打开 64 会话并发 Stop 容量反例
+
+私有草稿 [PR #9](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/9) 的红色提交 `4a58cee` 将已成功打开的 64 个假客户端在默认线程池完全占满时同时 Stop。该子例一次通过后即复现四个客户端已 Close 一次却未 Dispose、Stop/Stopped 终态失败；原始日志留在私有 `artifacts/opened-session-stop-burst-red-20261212.log`，SHA256 `d5aec401d887724d4b967bf65092d3cac8825ceb4aad1408d225ac1ec0578d1a`。原因是 Close/Dispose 各自的有限等待队列只容纳 8 项，低于已准入的 64 个会话。
+
+绿色提交 `3df77ec` 将 Close/Dispose 调用等待队列各固定为 64，与每会话一个在途清理所有者的准入上限一致；不改生命周期 8192 队列、不吞拒绝。原 64 会话子例连续八个独立进程通过，Close/Dispose 各一次且全部会话额度返回；原 Close 容量用例改为直接验证生产队列的固定拒绝与恢复，并消除两个假客户端内部信号先于私有调用任务真正终态的测试竞争。精确干净提交 `3df77ec` 的私有综合报告 `artifacts/lifecycle-scheduler-3df77ec-20261212/report.json` 再次为 `PASS_PRIVATE_LIFECYCLE_SCHEDULER_CANDIDATE_ONLY`：55 项受控合同、七个独立子例、六类固定 HSL 内核本机回环、各 80 次读写阻塞生命周期、插件 Host 回环和强制打包拒绝通过。阻塞厂商任务下的一秒失败与迟到清理、完整操作图容量、Windows 当前私有源码、授权、分发和全部协议仍未验收，不把这一批提升为完整生命周期通过。
+
+公开进度提交 `e87510d` 的 [P1 双架构 CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48915542348) 已核对 Windows x64/原生 ARM64 成功，[完整 Windows CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48915542296) 的 x64 工作也成功；它们不执行私有 HSL 实现。八小时自主软件原负载现有六个完整半小时 WorkingSet 中位数连续严格上升，已触及固定资源门的审查条件；原进程继续到自然终态，阈值和独立审计保持原样，当前不签发通过。Win11 来宾 SSH 仍连接超时，30 分钟完整前台交互尚无终态证据。
