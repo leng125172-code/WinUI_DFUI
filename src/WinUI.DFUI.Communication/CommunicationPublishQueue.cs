@@ -6,7 +6,7 @@ namespace WinUI.DFUI.Communication;
 public enum CommunicationPublishAdmission
 {
     Accepted, QueueFull, Stopping, WrongSession, DuplicateOperation,
-    DeduplicationCapacityReached, Cancelled
+    DeduplicationCapacityReached, Cancelled, PublishingDisabled, NotReady, NotSupported
 }
 
 public sealed class CommunicationPublishQueueOptions
@@ -127,13 +127,16 @@ public sealed class CommunicationPublishQueue : IAsyncDisposable
         }
     }
 
-    private static CommunicationPublishSubmission Reject(CommunicationPublishRequest request,
+    internal static CommunicationPublishSubmission Reject(CommunicationPublishRequest request,
         CommunicationPublishAdmission admission)
     {
         var ticket = new CommunicationPublishTicket(request);
         ticket.Attempt.TryRejectBeforeSend(admission switch
         {
             CommunicationPublishAdmission.Stopping => CommunicationPublishFailure.Stopping,
+            CommunicationPublishAdmission.PublishingDisabled => CommunicationPublishFailure.PermissionDenied,
+            CommunicationPublishAdmission.NotReady => CommunicationPublishFailure.NotReady,
+            CommunicationPublishAdmission.NotSupported => CommunicationPublishFailure.UnsupportedOperation,
             CommunicationPublishAdmission.WrongSession => CommunicationPublishFailure.WrongSession,
             CommunicationPublishAdmission.DuplicateOperation => CommunicationPublishFailure.DuplicateOperation,
             CommunicationPublishAdmission.DeduplicationCapacityReached => CommunicationPublishFailure.DeduplicationCapacityReached,

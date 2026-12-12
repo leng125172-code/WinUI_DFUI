@@ -414,11 +414,11 @@ def execute(output: Path, architecture: str, load_seconds: int = 0, sdk_preview:
         runners = list((build / "bin" / "WinUI.DFUI.CommunicationTests").rglob("WinUI.DFUI.CommunicationTests.dll"))
         require(len(runners) == 1, "Expected one fresh SDK-preview contract runner.")
         test_env = dict(os.environ, DOTNET_CLI_UI_LANGUAGE="en-US")
-        test_output = run(["dotnet", str(runners[0]), "--no-ansi", "--progress", "off", "--minimum-expected-tests", "444", "--timeout", "120s"],
+        test_output = run(["dotnet", str(runners[0]), "--no-ansi", "--progress", "off", "--minimum-expected-tests", "452", "--timeout", "120s"],
                           logs / "sdk-contract-tests.log", env=test_env)
         sdk_contract_tests = parse_test_summary(test_output)
-        require(sdk_contract_tests == {"total": 444, "failed": 0, "succeeded": 444, "skipped": 0},
-                "SDK-preview contract tests must execute all 444 cases with zero failures and zero skips.")
+        require(sdk_contract_tests == {"total": 452, "failed": 0, "succeeded": 452, "skipped": 0},
+                "SDK-preview contract tests must execute all 452 cases with zero failures and zero skips.")
 
     config = ET.Element("configuration"); sources = ET.SubElement(config, "packageSources"); ET.SubElement(sources, "clear")
     ET.SubElement(sources, "add", key="local", value=str(feed)); ET.SubElement(sources, "add", key="nuget.org", value="https://api.nuget.org/v3/index.json")

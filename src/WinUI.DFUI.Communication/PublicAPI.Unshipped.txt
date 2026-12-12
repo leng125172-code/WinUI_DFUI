@@ -952,3 +952,35 @@ WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.Deconstruct(out bool 
 WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.CancellationCallbackFailures.get -> long
 WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.CancellationCallbackFailures.init -> void
 WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot.CommunicationPublishQueueSnapshot(bool Started, bool Stopping, int Outstanding, long OutstandingBytes, int Queued, bool Executing, int RememberedOperations, long Accepted, long Rejected, long Completed, long CancellationCallbackFailures) -> void
+WinUI.DFUI.Communication.CommunicationPublishAdmission.NotReady = 8 -> WinUI.DFUI.Communication.CommunicationPublishAdmission
+WinUI.DFUI.Communication.CommunicationPublishAdmission.PublishingDisabled = 7 -> WinUI.DFUI.Communication.CommunicationPublishAdmission
+WinUI.DFUI.Communication.CommunicationPublishAdmission.NotSupported = 9 -> WinUI.DFUI.Communication.CommunicationPublishAdmission
+WinUI.DFUI.Communication.CommunicationSessionFailure.PublishDrainFailed = 28 -> WinUI.DFUI.Communication.CommunicationSessionFailure
+WinUI.DFUI.Communication.CommunicationSessionFailure.PublisherNotSupported = 27 -> WinUI.DFUI.Communication.CommunicationSessionFailure
+WinUI.DFUI.Communication.CommunicationPublishExecution.CommunicationPublishExecution(WinUI.DFUI.Communication.CommunicationIoBudget! budget, WinUI.DFUI.Communication.CommunicationPublishQueueOptions? options = null, WinUI.DFUI.Communication.CommunicationIoKind kind = WinUI.DFUI.Communication.CommunicationIoKind.SynchronousFallback) -> void
+WinUI.DFUI.Communication.CommunicationPublishExecution.Budget.get -> WinUI.DFUI.Communication.CommunicationIoBudget!
+WinUI.DFUI.Communication.CommunicationPublishExecution.Options.get -> WinUI.DFUI.Communication.CommunicationPublishQueueOptions!
+WinUI.DFUI.Communication.CommunicationPublishDefinition.CommunicationPublishDefinition(string! deviceId, WinUI.DFUI.Communication.CommunicationPublishQueueOptions? options = null, WinUI.DFUI.Communication.CommunicationIoKind ioKind = WinUI.DFUI.Communication.CommunicationIoKind.SynchronousFallback) -> void
+WinUI.DFUI.Communication.CommunicationConfiguration.MaximumPublishReservedBytes.get -> long
+WinUI.DFUI.Communication.CommunicationConfiguration.Publishers.get -> System.Collections.Generic.IReadOnlyDictionary<string!, WinUI.DFUI.Communication.CommunicationPublishDefinition!>!
+WinUI.DFUI.Communication.CommunicationPublishDefinition.IoKind.get -> WinUI.DFUI.Communication.CommunicationIoKind
+WinUI.DFUI.Communication.CommunicationPublishDefinition.Options.get -> WinUI.DFUI.Communication.CommunicationPublishQueueOptions!
+WinUI.DFUI.Communication.CommunicationConfiguration.EnablePublishing.get -> bool
+WinUI.DFUI.Communication.CommunicationPublishExecution.Kind.get -> WinUI.DFUI.Communication.CommunicationIoKind
+WinUI.DFUI.Communication.CommunicationPublishExecution
+WinUI.DFUI.Communication.CommunicationPublishDefinition.DeviceId.get -> string!
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.Publishing.get -> WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot?
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.RememberedPublishedOperations.init -> void
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.RememberedPublishedOperations.get -> int
+WinUI.DFUI.Communication.CommunicationOptions.EnablePublishing.get -> bool
+WinUI.DFUI.Communication.CommunicationOptions.EnablePublishing.set -> void
+WinUI.DFUI.Communication.CommunicationOptions.MaximumPublishReservedBytes.get -> long
+WinUI.DFUI.Communication.CommunicationOptions.MaximumPublishReservedBytes.set -> void
+WinUI.DFUI.Communication.CommunicationPublishDefinition
+static WinUI.DFUI.Communication.CommunicationSessionOwner.CreateWithRoles(WinUI.DFUI.Communication.Abstractions.ICommunicationSessionFactory! factory, WinUI.DFUI.Communication.Abstractions.CommunicationDeviceDefinition! definition, WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! session, WinUI.DFUI.Communication.CommunicationSessionOwnerOptions? options, System.TimeProvider? timeProvider, Microsoft.Extensions.Logging.ILogger<WinUI.DFUI.Communication.CommunicationSessionOwner!>? logger, WinUI.DFUI.Communication.CommunicationCommandExecution? commandExecution, WinUI.DFUI.Communication.CommunicationPollingExecution? pollingExecution, WinUI.DFUI.Communication.CommunicationMessageExecution? messageExecution, WinUI.DFUI.Communication.CommunicationPublishExecution? publishExecution) -> WinUI.DFUI.Communication.CommunicationSessionOwner!
+WinUI.DFUI.Communication.CommunicationSupervisor.TryPublish(WinUI.DFUI.Communication.Abstractions.CommunicationPublishRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> WinUI.DFUI.Communication.CommunicationPublishSubmission!
+WinUI.DFUI.Communication.CommunicationManagedSessionSnapshot.Publishing.init -> void
+WinUI.DFUI.Communication.CommunicationOptions.Publishers.get -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Communication.CommunicationPublishDefinition!>!
+WinUI.DFUI.Communication.CommunicationOptions.AddPublisher(WinUI.DFUI.Communication.CommunicationPublishDefinition! definition) -> void
+WinUI.DFUI.Communication.CommunicationSessionOwner.GetPublishSnapshot() -> WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot?
+WinUI.DFUI.Communication.CommunicationSessionOwner.TryPublish(WinUI.DFUI.Communication.Abstractions.CommunicationPublishRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> WinUI.DFUI.Communication.CommunicationPublishSubmission!
