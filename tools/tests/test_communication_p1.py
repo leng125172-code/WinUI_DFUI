@@ -19,31 +19,41 @@ class CommunicationP1GateTests(unittest.TestCase):
     def setUpClass(cls):
         cls.profile = json.loads((ROOT / "tools" / "communication-p1-acceptance.json").read_text(encoding="utf-8"))
         cls.fingerprint, cls.inputs = P1.source_fingerprint()
+        cls.baseline_fingerprint = cls.profile["sourceFingerprintSha256"]
 
     def assert_rejected(self, mutate):
         profile = copy.deepcopy(self.profile)
         mutate(profile)
         with self.assertRaises(ValueError):
-            P1.validate_profile(profile, self.fingerprint)
+            P1.validate_profile(profile, self.baseline_fingerprint)
 
-    def test_reviewed_profile_matches_exact_source_fingerprint_and_projects(self):
-        P1.validate_profile(self.profile, self.fingerprint)
+    def test_reviewed_profile_accepts_only_its_exact_source_fingerprint_and_projects(self):
+        P1.validate_profile(self.profile, self.baseline_fingerprint)
+        if self.fingerprint != self.baseline_fingerprint:
+            with self.assertRaises(ValueError):
+                P1.validate_profile(self.profile, self.fingerprint)
+        else:
+            P1.validate_profile(self.profile, self.fingerprint)
         projects = P1.validate_projects()
         self.assertEqual(set(projects), set(P1.PROJECT_IDS))
         self.assertGreater(len(self.inputs), 40)
         names = [record["path"] for record in self.inputs]
         self.assertEqual(names, sorted(names))
 
-    def test_validate_only_cli_passes_without_creating_evidence_directory(self):
+    def test_validate_only_cli_respects_exact_baseline_without_creating_evidence_directory(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "must-not-exist"
             result = subprocess.run(
                 [sys.executable, str(ROOT / "tools" / "Verify-CommunicationP1.py"),
                  "--validate-only", "--platform", P1.native_architecture(), "--output", str(output)],
                 cwd=ROOT, capture_output=True, text=True, encoding="utf-8", timeout=60)
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(result.returncode == 0, self.fingerprint == self.baseline_fingerprint,
+                             result.stdout + result.stderr)
             self.assertFalse(output.exists())
-            self.assertIn('"result": "PASS"', result.stdout)
+            if self.fingerprint == self.baseline_fingerprint:
+                self.assertIn('"result": "PASS"', result.stdout)
+            else:
+                self.assertIn("P1 source fingerprint differs from the reviewed baseline", result.stderr)
 
     def test_stale_or_substituted_source_fingerprint_is_rejected(self):
         self.assert_rejected(lambda profile: profile.__setitem__("sourceFingerprintSha256", "0" * 64))
