@@ -779,3 +779,78 @@ WinUI.DFUI.Communication.CommunicationSupervisorState.Running = 3 -> WinUI.DFUI.
 WinUI.DFUI.Communication.CommunicationSupervisorState.Starting = 2 -> WinUI.DFUI.Communication.CommunicationSupervisorState
 WinUI.DFUI.Communication.CommunicationSupervisorState.Stopped = 5 -> WinUI.DFUI.Communication.CommunicationSupervisorState
 WinUI.DFUI.Communication.CommunicationSupervisorState.Stopping = 4 -> WinUI.DFUI.Communication.CommunicationSupervisorState
+WinUI.DFUI.Communication.CommunicationMessageAdmission
+WinUI.DFUI.Communication.CommunicationMessageAdmission.Accepted = 0 -> WinUI.DFUI.Communication.CommunicationMessageAdmission
+WinUI.DFUI.Communication.CommunicationMessageAdmission.BufferFull = 4 -> WinUI.DFUI.Communication.CommunicationMessageAdmission
+WinUI.DFUI.Communication.CommunicationMessageAdmission.Closed = 6 -> WinUI.DFUI.Communication.CommunicationMessageAdmission
+WinUI.DFUI.Communication.CommunicationMessageAdmission.MessageTooLarge = 5 -> WinUI.DFUI.Communication.CommunicationMessageAdmission
+WinUI.DFUI.Communication.CommunicationMessageAdmission.OldSequence = 2 -> WinUI.DFUI.Communication.CommunicationMessageAdmission
+WinUI.DFUI.Communication.CommunicationMessageAdmission.RouteCapacityFull = 3 -> WinUI.DFUI.Communication.CommunicationMessageAdmission
+WinUI.DFUI.Communication.CommunicationMessageAdmission.WrongSession = 1 -> WinUI.DFUI.Communication.CommunicationMessageAdmission
+WinUI.DFUI.Communication.CommunicationMessageInbox
+WinUI.DFUI.Communication.CommunicationMessageInbox.CommunicationMessageInbox(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! session, WinUI.DFUI.Communication.CommunicationMessageInboxOptions? options = null) -> void
+WinUI.DFUI.Communication.CommunicationMessageInbox.Complete() -> void
+WinUI.DFUI.Communication.CommunicationMessageInbox.DisposeAsync() -> System.Threading.Tasks.ValueTask
+WinUI.DFUI.Communication.CommunicationMessageInbox.GetSnapshot() -> WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot!
+WinUI.DFUI.Communication.CommunicationMessageInbox.ReadAsync(int maximumMessages = 128, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<WinUI.DFUI.Communication.CommunicationMessageReadResult!>!
+WinUI.DFUI.Communication.CommunicationMessageInbox.Session.get -> WinUI.DFUI.Communication.Abstractions.CommunicationSessionId!
+WinUI.DFUI.Communication.CommunicationMessageInbox.TryOffer(WinUI.DFUI.Communication.Abstractions.CommunicationMessageEnvelope! message) -> WinUI.DFUI.Communication.CommunicationMessageAdmission
+WinUI.DFUI.Communication.CommunicationMessageInboxOptions
+WinUI.DFUI.Communication.CommunicationMessageInboxOptions.CommunicationMessageInboxOptions(int maximumMessages = 128, int maximumBufferedBytes = 4194304, int maximumRoutes = 256) -> void
+WinUI.DFUI.Communication.CommunicationMessageInboxOptions.MaximumBufferedBytes.get -> int
+WinUI.DFUI.Communication.CommunicationMessageInboxOptions.MaximumMessages.get -> int
+WinUI.DFUI.Communication.CommunicationMessageInboxOptions.MaximumRoutes.get -> int
+WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot
+WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.<Clone>$() -> WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot!
+WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.Accepted.get -> long
+WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.Accepted.init -> void
+WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.BufferedBytes.get -> long
+WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.BufferedBytes.init -> void
+WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.BufferedMessages.get -> int
+WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.BufferedMessages.init -> void
+WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.CommunicationMessageInboxSnapshot(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! Session, bool Completed, bool Disposed, bool Reading, int BufferedMessages, long BufferedBytes, int Routes, long Accepted, long Delivered, long RejectedOldSequence, long RejectedCapacity, long RejectedWrongSession, long UndeliveredOnDispose) -> void
+WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.Completed.get -> bool
+WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.Completed.init -> void
+WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.Deconstruct(out WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! Session, out bool Completed, out bool Disposed, out bool Reading, out int BufferedMessages, out long BufferedBytes, out int Routes, out long Accepted, out long Delivered, out long RejectedOldSequence, out long RejectedCapacity, out long RejectedWrongSession, out long UndeliveredOnDispose) -> void
+WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.Delivered.get -> long
+WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.Delivered.init -> void
+WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.Disposed.get -> bool
+WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.Disposed.init -> void
+WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.Equals(WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot? other) -> bool
+WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.Reading.get -> bool
+WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.Reading.init -> void
+WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.RejectedCapacity.get -> long
+WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.RejectedCapacity.init -> void
+WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.RejectedOldSequence.get -> long
+WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.RejectedOldSequence.init -> void
+WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.RejectedWrongSession.get -> long
+WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.RejectedWrongSession.init -> void
+WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.Routes.get -> int
+WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.Routes.init -> void
+WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.Session.get -> WinUI.DFUI.Communication.Abstractions.CommunicationSessionId!
+WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.Session.init -> void
+WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.UndeliveredOnDispose.get -> long
+WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.UndeliveredOnDispose.init -> void
+WinUI.DFUI.Communication.CommunicationMessageReadResult
+WinUI.DFUI.Communication.CommunicationMessageReadResult.<Clone>$() -> WinUI.DFUI.Communication.CommunicationMessageReadResult!
+WinUI.DFUI.Communication.CommunicationMessageReadResult.CommunicationMessageReadResult(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! Session, System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Communication.Abstractions.CommunicationMessageEnvelope!>! Messages, bool Completed, WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot! Statistics) -> void
+WinUI.DFUI.Communication.CommunicationMessageReadResult.Completed.get -> bool
+WinUI.DFUI.Communication.CommunicationMessageReadResult.Completed.init -> void
+WinUI.DFUI.Communication.CommunicationMessageReadResult.Deconstruct(out WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! Session, out System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Communication.Abstractions.CommunicationMessageEnvelope!>! Messages, out bool Completed, out WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot! Statistics) -> void
+WinUI.DFUI.Communication.CommunicationMessageReadResult.Equals(WinUI.DFUI.Communication.CommunicationMessageReadResult? other) -> bool
+WinUI.DFUI.Communication.CommunicationMessageReadResult.Messages.get -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Communication.Abstractions.CommunicationMessageEnvelope!>!
+WinUI.DFUI.Communication.CommunicationMessageReadResult.Messages.init -> void
+WinUI.DFUI.Communication.CommunicationMessageReadResult.Session.get -> WinUI.DFUI.Communication.Abstractions.CommunicationSessionId!
+WinUI.DFUI.Communication.CommunicationMessageReadResult.Session.init -> void
+WinUI.DFUI.Communication.CommunicationMessageReadResult.Statistics.get -> WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot!
+WinUI.DFUI.Communication.CommunicationMessageReadResult.Statistics.init -> void
+override WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.Equals(object? obj) -> bool
+override WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.GetHashCode() -> int
+override WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.ToString() -> string!
+override WinUI.DFUI.Communication.CommunicationMessageReadResult.Equals(object? obj) -> bool
+override WinUI.DFUI.Communication.CommunicationMessageReadResult.GetHashCode() -> int
+override WinUI.DFUI.Communication.CommunicationMessageReadResult.ToString() -> string!
+static WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.operator !=(WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot? left, WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot? right) -> bool
+static WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot.operator ==(WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot? left, WinUI.DFUI.Communication.CommunicationMessageInboxSnapshot? right) -> bool
+static WinUI.DFUI.Communication.CommunicationMessageReadResult.operator !=(WinUI.DFUI.Communication.CommunicationMessageReadResult? left, WinUI.DFUI.Communication.CommunicationMessageReadResult? right) -> bool
+static WinUI.DFUI.Communication.CommunicationMessageReadResult.operator ==(WinUI.DFUI.Communication.CommunicationMessageReadResult? left, WinUI.DFUI.Communication.CommunicationMessageReadResult? right) -> bool
