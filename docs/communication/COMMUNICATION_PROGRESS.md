@@ -1047,3 +1047,11 @@ Linux x64 严格构建 0 警告/错误，强制封包无 nupkg，错误插件摘
 私有草稿 [PR #9](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/9) `a191f02` 的独立生命周期调度候选，在固定 HSL 核心和插件摘要下完成精确干净提交核验：Linux x64 严格构建、55 项假客户端合同、两个默认线程池完全占用的子用例、六类本地回环、80 次阻塞读与 80 次阻塞写生命周期、可选插件 Host 回环及私有打包拒绝均通过。原“已排队 Open 取消”用例先确认八项真正进入有界 Open 队列，消除了取消发生在排队之前的测试竞争，原释放次数和失败断言未放宽；固定前提后完整受控套件连续八次通过。报告 `artifacts/lifecycle-scheduler-a191f02-20261212/report.json` 保留于私有工作区。共享队列饱和、恶意回调、Windows 当前私有源码、厂商授权、全部协议、现场连接/写入仍未验收，`fullLifecycleAccepted`、`distributionAccepted` 和整体 P0～P5 不因该局部通过而改写。
 
 新的八小时被动诊断原进程 PID `2913698` 仍运行，未取终态或独立审计；Win11 来宾当前 SSH 仍为 `No route to host`，30 分钟交互完整终态未取证。
+
+## 2026-12-12 私有生命周期竞赛队列反例与定向修复
+
+私有草稿 [PR #9](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/9) 的红色提交 `85da81c` 发现实际队列容量反例：9,000 次已完成的竞赛仍在未完成的输家任务上保留续体，该任务晚到时一次排入 8,192 项，耗尽有界生命周期调度。私有红色日志摘要 `36b265eb3f9df0166d7f54e95129cb82ca798bd8791b9345e7a1aa95d8862bf5` 已留档。绿色提交 `52a5afb` 在赢家确定后取消输家续体，同一子用例不再排入过期工作；没有扩大队列或吞掉容量错误。
+
+针对精确干净提交 `52a5afb` 的私有综合报告 `artifacts/lifecycle-scheduler-52a5afb-20261212/report.json` 为 `PASS_PRIVATE_LIFECYCLE_SCHEDULER_CANDIDATE_ONLY`：固定内核/插件摘要、55 项受控合同、五条独立线程池饥饿或队列子例、六类真实内核本地回环、各 80 次阻塞读写生命周期、插件 Generic Host 受控回环与主动打包拒绝通过。仅接受该 Linux x64 私有候选；复杂操作图队列饱和、恶意回调、Windows 当前私有源码、授权、分发、现场与全部协议仍未验收。`fullLifecycleAccepted`、`distributionAccepted` 继续为 false。
+
+公开进度提交 `29baf62` 的 [P1 双架构 CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48910628416) 中 Windows x64 与原生 ARM64 均成功；[完整 Windows CI](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/48910628604) 的 x64 `build-test-pack` 成功，原生 ARM64 作业按该工作流规则跳过。公开分支尚未合入 main。八小时软件模拟原进程仍在运行，五个完整半小时 WorkingSet 中位数连续严格上升；这只是中途只读诊断，原资源门槛和独立终态审计保持不变。Win11 虚拟机进程仍在，但来宾 SSH 不可达，前台完整交互尚无终态证据。
