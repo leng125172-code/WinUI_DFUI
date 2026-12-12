@@ -143,7 +143,9 @@ public sealed class CommunicationOwnedMessagesTests
     public async Task StopWaitsForReceiverCancellationCallbackBeforeSessionStop()
     {
         var session = Session();
-        var driver = new MessageDriver(holdCancellationCallback: true);
+        // Keep the enumerator alive after cancellation so the registered callback cannot
+        // be removed before CancelAsync gets to run it on a busy Windows runner.
+        var driver = new MessageDriver(holdReceive: true, holdCancellationCallback: true);
         var owner = Owner(driver, session, grace: TimeSpan.Zero);
         try
         {
@@ -154,13 +156,14 @@ public sealed class CommunicationOwnedMessagesTests
             Assert.IsFalse(stop.IsCompleted);
             Assert.IsFalse(owner.ResourcesReleased.IsCompleted);
             Assert.AreEqual(0, driver.Lifetime.StopCalls);
+            driver.AllowReceive();
             driver.AllowCancellationCallback();
             await stop.WaitAsync(Deadline);
             Assert.AreEqual(1, driver.Lifetime.StopCalls);
             Assert.AreEqual(1, driver.Lifetime.DisposeCalls);
             Assert.IsTrue(owner.ResourcesReleased.IsCompletedSuccessfully);
         }
-        finally { driver.AllowCancellationCallback(); await owner.DisposeAsync().AsTask().WaitAsync(Deadline); }
+        finally { driver.AllowReceive(); driver.AllowCancellationCallback(); await owner.DisposeAsync().AsTask().WaitAsync(Deadline); }
     }
 
     [TestMethod]
