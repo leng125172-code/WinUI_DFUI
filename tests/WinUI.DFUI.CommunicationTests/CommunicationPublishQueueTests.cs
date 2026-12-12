@@ -68,6 +68,19 @@ public sealed class CommunicationPublishQueueTests
     }
 
     [TestMethod]
+    public async Task ConfirmedLocalSendWithoutPublishAckKeepsTransportAcceptedStage()
+    {
+        var session = Session(); var publisher = new Publisher(acknowledge: false, acceptTransport: true);
+        await using var queue = new CommunicationPublishQueue(session, publisher, new());
+        queue.Start(); var ticket = queue.TryEnqueue(Request(session)).Ticket;
+        await publisher.Entered.WaitAsync(Deadline); publisher.Release();
+        var progress = await ticket.Completion.WaitAsync(Deadline);
+        Assert.AreEqual(CommunicationPublishStage.TransportAccepted, progress.Stage);
+        Assert.AreEqual(CommunicationPublishFailure.None, progress.Failure);
+        Assert.IsFalse(ticket.Attempt.TryAcknowledgeProtocol(session));
+    }
+
+    [TestMethod]
     public async Task StopWaitsForOriginalPublisherAndKeepsIoLeaseAfterSentIsIndeterminate()
     {
         var session = Session(); var publisher = new Publisher(); var budget = new CommunicationIoBudget(new(maximumConcurrent: 1, maximumSynchronous: 1));
@@ -151,7 +164,8 @@ public sealed class CommunicationPublishQueueTests
         Assert.AreEqual(CommunicationPublishStage.Indeterminate, (await ticket.Completion).Stage);
     }
 
-    private sealed class Publisher(bool acknowledge = true, bool holdCancellationCallback = false,
+    private sealed class Publisher(bool acknowledge = true, bool acceptTransport = false,
+        bool holdCancellationCallback = false,
         bool throwCancellationCallback = false) : ICommunicationMessagePublisher
     {
         private readonly TaskCompletionSource _entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -177,6 +191,7 @@ public sealed class CommunicationPublishQueueTests
             Interlocked.Increment(ref _calls); _entered.TrySetResult();
             await _gate.Task.ConfigureAwait(false); // Deliberately ignores cancellation.
             if (acknowledge) attempt.TryAcknowledgeProtocol(attempt.Request.Session);
+            if (acceptTransport) attempt.TryAcceptTransport(attempt.Request.Session);
             _returned.TrySetResult();
         }
     }

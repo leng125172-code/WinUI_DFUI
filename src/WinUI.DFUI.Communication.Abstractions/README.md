@@ -18,6 +18,6 @@
 
 `CommunicationMessageEnvelope` 与 `CommunicationPublishRequest` 为发布订阅、消息客户端等角色提供独立于寄存器点位的消息形状：应用路由 ID 与原始 topic/endpoint 分开，载荷在输入和取出时复制，默认每条 64 KiB，可由具体路由显式提高预算，不把该默认值当作协议能力上限。收到的消息携带会话、序列及接收时间；发出消息携带操作 ID 和 Actor。零字节消息合法，非法 Unicode、越界载荷和空操作 ID 拒绝。它们目前只是自主软件合同，不代表任一 HSL MQTT、推送或 SECS 实现已适配。
 
-`CommunicationPublishAttempt` 的并发栅栏区分本地 PendingSend、确定发送前拒绝、可能已有外部效果的 Sent、协议层 ACK 与结果未知。协议 ACK 不证明订阅者收到或处理。发送后取消不能退回确定未发送，也不自动重放；驱动调用必须等真实 IO 结束。可选 `ICommunicationMessagePublisher` / `ICommunicationMessageReceiver` 与现有会话生命周期组合，由后续 Host 所有者负责实际授权、去重、有界队列、旧世代过滤和停止排空。接收接口要求适配器不得隐藏无界回调缓存；当前尚无运行时消息泵或厂商消息驱动，因此不能把接口存在算作 P1 消息路径或 P3 协议验收。
+`CommunicationPublishAttempt` 的并发栅栏区分本地 PendingSend、确定发送前拒绝、可能已有外部效果的 Sent、仅确认本地发送成功的 TransportAccepted、协议层 ACK 与结果未知。TransportAccepted 仅适合所选模式没有发布 ACK 的情况，例如 MQTT QoS 0；QoS 1/2 发送调用返回成功不能据此结束，必须关联协议 ACK。协议 ACK 也不证明订阅者收到或处理。发送后取消不能退回确定未发送，也不自动重放；驱动调用必须等真实 IO 结束。可选 `ICommunicationMessagePublisher` / `ICommunicationMessageReceiver` 与现有会话生命周期组合，由 Host 所有者负责实际授权、去重、有界队列、旧世代过滤和停止排空。接收接口要求适配器不得隐藏无界回调缓存；现有消息队列与收件箱仍属于软件合同，尚无通过验收的厂商消息驱动。
 
 详见 [设备通讯设计](../../docs/architecture/device-communication.md) 与 [能力路线](../../docs/WinUI.DFUI-industrial-platform-roadmap.md)。

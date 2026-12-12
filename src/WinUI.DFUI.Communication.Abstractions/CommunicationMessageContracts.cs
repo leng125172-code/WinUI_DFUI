@@ -83,7 +83,8 @@ public enum CommunicationPublishStage
     RejectedBeforeSend,
     Sent,
     ProtocolAcknowledged,
-    Indeterminate
+    Indeterminate,
+    TransportAccepted
 }
 
 public enum CommunicationPublishFailure
@@ -108,9 +109,11 @@ public enum CommunicationPublishFailure
 public sealed record CommunicationPublishProgress(CommunicationPublishStage Stage, CommunicationPublishFailure Failure);
 
 /// <summary>
-/// A single-message send fence. Sent means an external effect may have occurred. A protocol ACK
-/// is not downstream delivery or application processing; cancellation cannot turn Sent into a
-/// certain pre-send rejection. The actual IO owner must still wait for its in-flight call to end.
+/// A single-message send fence. Sent means an external effect may have occurred. TransportAccepted
+/// records only successful local transport send for protocols or modes without a publish ACK; it
+/// does not prove broker receipt. ProtocolAcknowledged requires an actual protocol ACK, and is not
+/// downstream delivery or application processing. Cancellation cannot turn Sent into a certain
+/// pre-send rejection. The actual IO owner must still wait for its in-flight call to end.
 /// </summary>
 public sealed class CommunicationPublishAttempt
 {
@@ -155,6 +158,11 @@ public sealed class CommunicationPublishAttempt
 
     public bool TryAcknowledgeProtocol(CommunicationSessionId ownerSession)
         => CompleteSent(ownerSession, CommunicationPublishStage.ProtocolAcknowledged, CommunicationPublishFailure.None);
+
+    /// <summary>Completes after a confirmed local send only when the selected protocol mode has no
+    /// publish acknowledgement. QoS 1/2 MQTT send success is not such a confirmation.</summary>
+    public bool TryAcceptTransport(CommunicationSessionId ownerSession)
+        => CompleteSent(ownerSession, CommunicationPublishStage.TransportAccepted, CommunicationPublishFailure.None);
 
     public bool TryMarkIndeterminate(CommunicationSessionId ownerSession, CommunicationPublishFailure reason)
     {

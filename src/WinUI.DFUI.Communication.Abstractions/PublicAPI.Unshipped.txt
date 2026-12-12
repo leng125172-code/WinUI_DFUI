@@ -195,6 +195,7 @@ WinUI.DFUI.Communication.Abstractions.CommunicationPublishAttempt
 WinUI.DFUI.Communication.Abstractions.CommunicationPublishAttempt.CommunicationPublishAttempt(WinUI.DFUI.Communication.Abstractions.CommunicationPublishRequest! request) -> void
 WinUI.DFUI.Communication.Abstractions.CommunicationPublishAttempt.GetSnapshot() -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishProgress!
 WinUI.DFUI.Communication.Abstractions.CommunicationPublishAttempt.Request.get -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishRequest!
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishAttempt.TryAcceptTransport(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! ownerSession) -> bool
 WinUI.DFUI.Communication.Abstractions.CommunicationPublishAttempt.TryAcknowledgeProtocol(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! ownerSession) -> bool
 WinUI.DFUI.Communication.Abstractions.CommunicationPublishAttempt.TryBeginSend(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! ownerSession) -> bool
 WinUI.DFUI.Communication.Abstractions.CommunicationPublishAttempt.TryMarkIndeterminate(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! ownerSession, WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure reason) -> bool
@@ -235,6 +236,7 @@ WinUI.DFUI.Communication.Abstractions.CommunicationPublishStage.PendingSend = 0 
 WinUI.DFUI.Communication.Abstractions.CommunicationPublishStage.ProtocolAcknowledged = 3 -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishStage
 WinUI.DFUI.Communication.Abstractions.CommunicationPublishStage.RejectedBeforeSend = 1 -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishStage
 WinUI.DFUI.Communication.Abstractions.CommunicationPublishStage.Sent = 2 -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishStage
+WinUI.DFUI.Communication.Abstractions.CommunicationPublishStage.TransportAccepted = 5 -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishStage
 WinUI.DFUI.Communication.Abstractions.ICommunicationMessagePublisher
 WinUI.DFUI.Communication.Abstractions.ICommunicationMessagePublisher.PublishAsync(WinUI.DFUI.Communication.Abstractions.CommunicationPublishAttempt! attempt, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 WinUI.DFUI.Communication.Abstractions.ICommunicationMessageReceiver

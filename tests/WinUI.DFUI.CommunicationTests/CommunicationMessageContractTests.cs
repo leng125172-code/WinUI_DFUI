@@ -101,6 +101,24 @@ public sealed class CommunicationMessageContractTests
     }
 
     [TestMethod]
+    public void LocalTransportAcceptanceIsTerminalButNeverClaimsProtocolAcknowledgement()
+    {
+        var session = Session();
+        var other = new CommunicationSessionId(session.DeviceId, session.Generation + 1, Guid.NewGuid());
+        var attempt = new CommunicationPublishAttempt(new CommunicationPublishRequest(
+            session, Guid.NewGuid(), "operator-1", "commands", [42]));
+        Assert.AreEqual(5, (int)CommunicationPublishStage.TransportAccepted);
+        Assert.IsFalse(attempt.TryAcceptTransport(session));
+        Assert.IsTrue(attempt.TryBeginSend(session));
+        Assert.IsFalse(attempt.TryAcceptTransport(other));
+        Assert.IsTrue(attempt.TryAcceptTransport(session));
+        Assert.AreEqual(new CommunicationPublishProgress(CommunicationPublishStage.TransportAccepted,
+            CommunicationPublishFailure.None), attempt.GetSnapshot());
+        Assert.IsFalse(attempt.TryAcknowledgeProtocol(session));
+        Assert.IsFalse(attempt.TryMarkIndeterminate(session, CommunicationPublishFailure.IncompleteEvidence));
+    }
+
+    [TestMethod]
     public void CompetingSendAndRejectionYieldExactlyOneStage()
     {
         for (var index = 0; index < 100; index++)
