@@ -239,6 +239,8 @@ WinUI.DFUI.Communication.Abstractions.CommunicationPublishStage.Sent = 2 -> WinU
 WinUI.DFUI.Communication.Abstractions.CommunicationPublishStage.TransportAccepted = 5 -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishStage
 WinUI.DFUI.Communication.Abstractions.ICommunicationMessageAdmissionReceiver
 WinUI.DFUI.Communication.Abstractions.ICommunicationMessageAdmissionReceiver.ReceiveWithAdmissionAsync(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! session, System.Func<WinUI.DFUI.Communication.Abstractions.CommunicationMessageEnvelope!, bool>! tryAdmit, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+WinUI.DFUI.Communication.Abstractions.ICommunicationMessageStartupGate
+WinUI.DFUI.Communication.Abstractions.ICommunicationMessageStartupGate.WaitForMessageReadyAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 WinUI.DFUI.Communication.Abstractions.ICommunicationMessagePublisher
 WinUI.DFUI.Communication.Abstractions.ICommunicationMessagePublisher.PublishAsync(WinUI.DFUI.Communication.Abstractions.CommunicationPublishAttempt! attempt, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 WinUI.DFUI.Communication.Abstractions.ICommunicationMessageReceiver

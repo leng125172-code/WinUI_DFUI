@@ -119,6 +119,39 @@ public sealed class CommunicationHostMessagesTests
         Assert.IsTrue(h.Runtime.GetSnapshot().Devices[0].Messages!.Disposed);
     }
 
+    [TestMethod]
+    public async Task MessageStartupGateKeepsReadyPendingWhileEarlyDeliveryEntersBoundedInbox()
+    {
+        var driver = new GatedMessageDriver();
+        await using var h = new Harness(driver);
+        await h.StartHost();
+        await driver.ReceiveStarted.WaitAsync(Deadline);
+        Assert.IsFalse(h.Runtime.Ready.IsCompleted);
+        var session = h.Session;
+        driver.Send(Message(session, 1));
+        Assert.IsFalse(h.Runtime.Ready.IsCompleted);
+        driver.AllowStartup();
+        await h.Runtime.Ready.WaitAsync(Deadline);
+        var read = await h.Runtime.ReadMessagesAsync(session).WaitAsync(Deadline);
+        Assert.AreEqual(1, read.Messages.Count);
+        Assert.AreEqual(1L, read.Messages[0].Sequence);
+    }
+
+    [TestMethod]
+    public async Task StopBeforeMessageStartupGateCompletesReleasesOriginalReceiveWorker()
+    {
+        var driver = new GatedMessageDriver();
+        await using var h = new Harness(driver);
+        await h.StartHost();
+        await driver.ReceiveStarted.WaitAsync(Deadline);
+        Assert.IsFalse(h.Runtime.Ready.IsCompleted);
+        await h.Host.StopAsync().WaitAsync(Deadline);
+        Assert.IsTrue(h.Runtime.ResourcesReleased.IsCompletedSuccessfully);
+        Assert.AreEqual(0, h.Leases.Count);
+        Assert.AreEqual(1, driver.Lifetime.StopCalls);
+        Assert.AreEqual(1, driver.Lifetime.DisposeCalls);
+    }
+
     private sealed class Harness : IAsyncDisposable
     {
         private bool _started;
@@ -183,7 +216,15 @@ public sealed class CommunicationHostMessagesTests
         }
     }
 
-    public sealed class MessageDriver : ICommunicationSessionLifetime, ICommunicationMessageReceiver
+    public sealed class GatedMessageDriver : MessageDriver, ICommunicationMessageStartupGate
+    {
+        private readonly TaskCompletionSource _startup = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public void AllowStartup() => _startup.TrySetResult();
+        public Task WaitForMessageReadyAsync(CancellationToken cancellationToken) =>
+            _startup.Task.WaitAsync(cancellationToken);
+    }
+
+    public class MessageDriver : ICommunicationSessionLifetime, ICommunicationMessageReceiver
     {
         private readonly Channel<CommunicationMessageEnvelope> _incoming = Channel.CreateBounded<CommunicationMessageEnvelope>(8);
         private readonly TaskCompletionSource _receiveGate = new(TaskCreationOptions.RunContinuationsAsynchronously);

@@ -388,6 +388,7 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
                     }
                     else if (!_stop.Task.IsCompleted && session.Stopped.IsCompleted)
                     { RecordFailure(CommunicationSessionFailure.TransportStoppedUnexpectedly); RequestStop(); }
+                    ICommunicationMessageStartupGate? messageStartupGate = null;
                     lock (_gate)
                     {
                         if (!_stop.Task.IsCompleted)
@@ -429,6 +430,24 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
                                     publishExecution.Options, publishExecution.Kind, _ioSerial);
                                 publishesDrained = false;
                             }
+                            if (_messageLoop is not null && session is ICommunicationMessageStartupGate gate)
+                            {
+                                messageStartupGate = gate;
+                                // The bounded inbox must own a PUBLISH that arrives before SUBACK.
+                                _messageLoop.Start();
+                            }
+                        }
+                    }
+                    if (messageStartupGate is not null && !_stop.Task.IsCompleted)
+                    {
+                        var startup = messageStartupGate.WaitForMessageReadyAsync(_lifetime.Token)
+                            ?? throw new InvalidOperationException("The message startup gate returned no task.");
+                        await startup.WaitAsync(_lifetime.Token).ConfigureAwait(false);
+                    }
+                    lock (_gate)
+                    {
+                        if (!_stop.Task.IsCompleted)
+                        {
                             _state = CommunicationSessionState.Online; _ready.TrySetResult();
                             _polling?.Start();
                             _messageLoop?.Start();

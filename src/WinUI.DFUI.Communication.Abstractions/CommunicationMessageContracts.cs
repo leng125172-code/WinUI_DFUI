@@ -223,3 +223,15 @@ public interface ICommunicationMessageAdmissionReceiver
     Task ReceiveWithAdmissionAsync(CommunicationSessionId session,
         Func<CommunicationMessageEnvelope, bool> tryAdmit, CancellationToken cancellationToken);
 }
+
+/// <summary>
+/// Optional startup gate for a message receiver that must finish a protocol subscription
+/// before the Host reports the session as ready. The Host starts the owned receive worker
+/// and its bounded inbox first, so messages arriving before the subscription response can
+/// still be admitted. This task must represent the actual protocol result, honor cancellation,
+/// and leave no work behind after the session stops.
+/// </summary>
+public interface ICommunicationMessageStartupGate
+{
+    Task WaitForMessageReadyAsync(CancellationToken cancellationToken);
+}
