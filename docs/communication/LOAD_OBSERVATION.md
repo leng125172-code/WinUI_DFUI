@@ -129,10 +129,14 @@ Win11 实际窗口的 [60 秒应用内报告](evidence/2026-12-11-win11-ui-load-
 
 [13 项原始与复算证据归档](evidence/2026-12-12-software-load-8ddc191-8h-subscription-pass.tar.gz) SHA256 `66de78bd61219d8be916a912033d69874624360062e93d337357b8eb004267e3`，包含启动/终态、命令与资源原始行、真实包报告、实际消费者 DLL、独立审计和趋势工具/结果；每项归档成员与本机原件逐字节回比。它是 **Linux x64 自主软件模拟**，不覆盖 hsll 厂商运行、Win11 前台、设备现场、合法授权下 ≥26 小时厂商长稳，也不关闭 P0～P5 或八条停止条件。
 
-### 当前 `398fd0d` 真实预览包八小时软件负载（运行中，2026-12-13）
+### `398fd0d` 真实预览包八小时软件负载终态（2026-12-13）
 
-干净公开提交 `398fd0d327d1cd442d4d346431b6f412a2cd8740` 重新以 SDK 10.0.402 严格构建四个真实预览 NuGet 包，经 452/452 自主软件合同、隔离包消费者、15.066 秒短负载和释放检查通过。报告在本机 `artifacts/communication-current-398fd0d-sdk-preview/report.json`，SHA256 `190bf32863bef8cbbd33be6af87eb97ab5ee941e4339877baef55eaae100ac73`；同一发布消费者 DLL SHA256 `2cf9fd6c1544c796455232870556986a4752df41a627a2926c3c8d1c96b6ac9c`。启动收据、资源与命令原始行在 `artifacts/communication-current-398fd0d-8h/`，原进程 PID `1536672` 请求 28,800 秒；首次复查约 451 秒时进程仍存活、`progress.json` 为 `Running`，60 个订阅，资源与命令行继续写入。这是软件模拟过程观察，**尚无八小时终态和独立审计**；不能用进度、短测或旧 `8ddc191` 合格记录追认本轮通过。该轮也不覆盖 HSL 厂商运行、Win11 全程交互或合法授权下 ≥26 小时厂商长稳。
+干净公开提交 `398fd0d327d1cd442d4d346431b6f412a2cd8740` 重新以 SDK 10.0.402 严格构建四个真实预览 NuGet 包，经 452/452 自主软件合同、隔离包消费者、15.066 秒短负载和释放检查通过。报告在本机 `artifacts/communication-current-398fd0d-sdk-preview/report.json`，SHA256 `190bf32863bef8cbbd33be6af87eb97ab5ee941e4339877baef55eaae100ac73`；同一发布消费者 DLL SHA256 `2cf9fd6c1544c796455232870556986a4752df41a627a2926c3c8d1c96b6ac9c`。原进程 PID `1536672` 自然运行 **28800.0276435 秒**并退出，终态 `Result=PASS`、`EightHourResourceQualification=PASS`、`ResourcesReleased=true`。本轮仅为 Linux x64 自主软件模拟，不覆盖 HSL 厂商运行、Win11 全程交互或合法授权下 ≥26 小时厂商长稳。
 
-终态审计现有可复跑的 [独立审计工具](../../tools/communication_load_independent_audit.py)：重新计算原始命令回执、资源行、半小时 WorkingSet 中位数、资源释放，并核对启动时锁定的真实预览包报告与发布 DLL 摘要。用历史 `8ddc191` 原件重算返回 `PASS_EIGHT_HOUR_SOFTWARE_ONLY_INDEPENDENT_AUDIT`，28,800 条回执、959 行资源采样、最长 4 档上升，与原独立审计一致；历史 `da7edb3` 失败轮重算明确拒绝，最长 8 档上升，未改写旧结论。当前 `398fd0d` 运行仍须自然结束后单独审计，历史通过不转移到它。
+终态[独立审计工具](../../tools/communication_load_independent_audit.py)按启动收据重新核对来源、包报告与运行 DLL 摘要，逐条复算 **28,800** 条唯一 ACK 命令回执、**959** 行原始资源采样、最长采样间隔 **30.113 秒**，WorkingSet 稳定窗口增长 **−1.88%**、半小时中位数最长连续上升 **5 档**，拒绝项为空，返回 `PASS_EIGHT_HOUR_SOFTWARE_ONLY_INDEPENDENT_AUDIT`。真实 Host Stop **24.513 ms**，流量排空 **18.816 ms**，最终 IO、命令容量、订阅和租约归零。完整启动、终态、原始行、包报告、发布 DLL、审计脚本和结果的[十项证据归档](evidence/2026-12-13-software-load-398fd0d-8h-pass.tar.gz) SHA256 `eeb60f62db82db760d6915e0a97d00c05c5a26db8fed680ed845239ae7dfb8d4`；归档成员已按清单逐字节回比。
 
-源版本边界补记：本轮启动后，公开通讯层的消息会话代码在 `220edfd`、`b169d6b`、`c093393`、`d0336e6` 发生运行时改动。即使 `398fd0d` 原进程最后合格，其结论也只覆盖该精确提交与包，不能作为这些后续源码的八小时证据。先让原进程自然收尾并独立审计，再由后续干净源码的真实预览包发起新轮；两轮不拼接时长或资源行。
+源版本边界：本轮启动后，公开通讯层的消息会话代码在 `220edfd`、`b169d6b`、`c093393`、`d0336e6` 发生运行时改动。因此 `398fd0d` 的通过只覆盖该精确提交与包，不能作为这些后续源码的八小时证据；两轮不拼接时长或资源行。
+
+### `f56b64b` 后续源码的真实预览包软件轮（运行中，2026-12-13）
+
+干净公开提交 `f56b64b8447d1b46538b1cee0199e7388d16b37c` 的四个真实 SDK 预览 NuGet 包在 Linux x64 通过严格构建、隔离消费者、15 秒短测及释放检查；包报告 SHA256 `d2521072c42d6ad203d59ab961572523caf86db3b052acfd3c7e46a5f11341cc`，发布消费者 DLL SHA256 `d57d267429fd6da441493e6f639c4ab545252d6386d96776604e31dd8ec195ed`。同源[通讯 SDK x64/原生 ARM64 CI #49044426864](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49044426864)和[完整 Windows CI #49044426826](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49044426826)均已核对成功，前者各原生作业含真实包 20 轮生命周期检查。新原进程 PID `3026866` 于 UTC 2026-12-13 00:42:36 请求运行 28,800 秒，启动收据、原始资源与命令行在 `artifacts/communication-current-f56b64b-8h/`；**尚无自然终态和独立审计**，不能据旧轮合格签发本轮。仍只覆盖自主软件模拟。
