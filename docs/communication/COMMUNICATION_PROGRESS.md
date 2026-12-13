@@ -1313,3 +1313,11 @@ MQTT 仍是 **192 项来源级能力之一**，不因发布方向候选提升为
 私有 DL/T645 v14 候选 [PR #38](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/38)在固定 13.0.4 来源上验证了启动失败回滚、TCP/UDP 端口释放及真实会话的心跳清理；之后 [PR #39](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/39) 用同一 v14 DLL 的真实 Linux TCP 收包负例发现：2007/1997 两版 `ServerClose` 和 `Dispose` 在解码回调仍阻塞时就返回。v14 不能作为 Generic Host `Stopped` 的证据。私有 v15 提交 `62ac56b` 加入消息回调准入与排空的字节精确补丁；两次严格编译各 592 核心输入、123 引用、零诊断且 DLL SHA256 同为 `dbda549541a08bbaebd8d6badeb226f07adbb7aa1f70981564d1dfd1c936cf56`。两版真实本机 TCP 消息回调正向夹具 26 组、原启动/心跳 8 组和 DL/T645 帧防护 20 组通过；错误内核、补丁谱系和私有打包均被拒绝。**该修复只覆盖 `DeviceServer` 已准入的消息处理回调**，尚未持有底层 TCP/UDP 待读、异步回调、串口事件及接入回调；因此仍不注册服务端 Host 工厂，也不提升六项 DL/T645 目录资格。目录保持 **211 候选 / 19 受控合同 / 192 来源级 / 0 硬件**。上述本机夹具不替代 Windows/原生 ARM64 厂商运行、实体表计、现场写入、授权或 ≥26 小时厂商长稳。
 
 精确公开 `f56b64b` 的八小时软件模拟原进程仍在运行、未取终态；最新 README 合并仅改变文档，不能把该运行提前判为通过。P0～P5 整阶段及八条停止条件继续开放。
+
+## 2026-12-13 DL/T645 TCP/UDP 底层回调排空候选
+
+私有[草稿 PR #40](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/40)先在精确 v15 派生内核上用真实 Linux TCP/UDP 回环复现了剩余缺口：两版 DL/T645 服务端在 TCP 登录、TCP 收包和 UDP 收包回调被阻塞时，`ServerClose`/`Dispose` 会提前返回。私有 `6ee06e0` 的 v16 字节精确补丁在调用 `BeginAccept`、`BeginReceive`、`BeginReceiveFrom` 和排入登录工作前登记在途回调，停止时关闭新准入、关闭 socket 并等待已登记回调退出。固定 13.0.4 源归档未修改。
+
+两次独立严格重建各保留 592 个核心输入、123 个引用，零编译诊断且私有 DLL SHA256 同为 `5a4812c1fb557d938eedb881de4a0083dfa2e939526d46c46286615ebf46fb1b`。两版 TCP/UDP 实际回环正向夹具 **66** 项、v15 消息回调回归 **26** 项、启动回滚与心跳清理回归 **8** 项通过；错误补丁摘要、旧 DLL 被拒，私有适配器打包门禁仍拒绝派生二进制分发。这些数字只证明上述 Linux x64 本机路径；串口事件与实体串口重复打开、DTU 出站回调、并发独立关闭、完整 DL/T645 操作、Host 服务端工厂及 Windows/原生 ARM64 厂商运行尚未验收。两项服务端仍为来源级，目录 **211 / 19 / 192 / 0 硬件**不变。
+
+README 补充的示例到源码导览已在公开 `36142c4`；该提交的[通讯基线 CI #49056335489](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49056335489)与[完整 Windows CI #49056335495](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49056335495)成功，均不装载私有 HSL。精确公开 `f56b64b` 的八小时软件模拟仍在原进程运行，尚未自然结束；P0～P5 与目标书八条停止条件继续开放。
