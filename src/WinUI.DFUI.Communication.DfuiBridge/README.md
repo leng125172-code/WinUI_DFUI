@@ -21,7 +21,7 @@ Supported parameter values are integer/decimal numeric points, Boolean, UTF-8 te
 - Numeric good-quality samples become trend values. Non-good or schema-invalid samples become explicit trend gaps rather than invented values; schema-invalid `Good` samples do not fabricate bad-quality alarms.
 - Point samples are fenced by device/point, session generation, connection identity, sequence, and receive time before they affect trends or alarms.
 - Point quality, device offline, and current timeout conditions use separate configured alarms and bounded consecutive-observation debounce.
-- Supervisor snapshots require a strictly increasing application observation revision and exactly one entry for every configured device; stale or incomplete snapshots are rejected without changing alarms or counts.
+- Supervisor snapshots require a strictly increasing application observation revision and exactly one entry for every configured device, with no unconfigured entries; stale, incomplete, or extra-device snapshots are rejected without changing alarms or counts.
 - Applied alarm transitions enter a bounded ordered queue for the existing notification service. Notifications use fixed bridge-owned text, never configured alarm metadata, and notification blocking/failure cannot block alarm/trend ingestion.
 - Diagnostics expose aggregate counters and supervisor/device counts only; device IDs and point IDs are not emitted.
 - Duplicate bindings, non-exclusive alarm/trend keys, byte trends, good-quality alarms, and unbounded option values fail during service construction.

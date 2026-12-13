@@ -185,6 +185,33 @@ public sealed class ObservabilityBridgeTests
     }
 
     [TestMethod]
+    public void SupervisorSnapshotWithUnconfiguredDeviceCannotChangeBoundDeviceState()
+    {
+        using var provider = CreateProvider(qualityDebounce: 1);
+        var bridge = provider.GetRequiredService<IDfuiCommunicationObservabilityBridge>();
+        var alarms = provider.GetRequiredService<IDfuiAlarmService>();
+        var first = Supervisor(CommunicationManagedSessionState.Online);
+        bridge.ApplySupervisorSnapshot(1, first);
+
+        var extraSession = new CommunicationSessionId("device-b", 1, Guid.NewGuid());
+        var extraDevice = new CommunicationManagedSessionSnapshot("device-b", extraSession, true, true, false, null)
+        {
+            State = CommunicationManagedSessionState.Faulted,
+            LastFaults = Array.Empty<CommunicationSessionFault>(),
+            Requirement = CommunicationDeviceRequirement.Required
+        };
+        var changed = Supervisor(CommunicationManagedSessionState.Faulted);
+        bridge.ApplySupervisorSnapshot(2, changed with { Devices = [.. changed.Devices, extraDevice] });
+
+        var result = bridge.GetSnapshot();
+        Assert.AreEqual(1L, result.SupervisorSnapshots);
+        Assert.AreEqual(1L, result.SupervisorSnapshotsRejected);
+        Assert.AreEqual(1, result.OnlineDevices);
+        Assert.AreEqual(0, result.OfflineDevices);
+        Assert.AreEqual(0, alarms.Read().Entries.Count);
+    }
+
+    [TestMethod]
     public void AlarmKeysMustBeExclusiveToTheBridge()
     {
         var services = new ServiceCollection();

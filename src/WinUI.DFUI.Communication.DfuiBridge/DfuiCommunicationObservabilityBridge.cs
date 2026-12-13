@@ -230,6 +230,9 @@ internal sealed class DfuiCommunicationObservabilityBridge : IDfuiCommunicationO
                 device.LastFaults.Any(fault => fault.Kind == CommunicationFailureKind.Timeout);
             prepared[index++] = new(binding, device.Session, online, timedOut);
         }
+        // A snapshot with an unbound device is not the complete configured device set.
+        // Reject the whole snapshot before any alarm, session fence, or count changes.
+        if (devices.Count != _devices.Count) return false;
         observations = prepared;
         return true;
     }
