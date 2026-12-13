@@ -1305,3 +1305,11 @@ MQTT 仍是 **192 项来源级能力之一**，不因发布方向候选提升为
 私有 `43ba213` 再将两版受保护只读服务端默认设为 `EnableWrite=false` 且保持 `StationMatch=true`，方法/TCP/UDP/伪终端夹具 **38** 项通过；[同源私有闭合目录 CI #49047123658](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/actions/runs/49047123658)成功；该 CI 只核对来源/目录，不装载厂商内核。未注册 Host 服务端工厂，两个 DLT 服务端目录 ID 仍只为来源保全。
 
 `398fd0d` 真实预览 NuGet 消费者的软件模拟八小时原进程已自然跑满 **28800.0276435 秒**，终态资源门及[独立审计](../../tools/communication_load_independent_audit.py)通过：28,800 份唯一命令回执、959 行资源，WorkingSet 稳定期增长 −1.88%，半小时中位数最长上升 5 档，Stop 24.513 ms、最终资源释放。完整[证据归档](evidence/2026-12-13-software-load-398fd0d-8h-pass.tar.gz) SHA256 `eeb60f62db82db760d6915e0a97d00c05c5a26db8fed680ed845239ae7dfb8d4`；详见[负载记录](LOAD_OBSERVATION.md)。该源码之后消息会话已有运行时改动，此通过不转移到新源码。干净 `f56b64b` 的真实预览包短测和同源 x64/原生 ARM64 通讯 CI #49044426864、完整 Windows CI #49044426826 已成功，新八小时原进程 PID `3026866` 正在自然运行，终态未取证。二者均非 HSL 厂商授权长稳、现场或 Win11 全程交互；P0～P5 整阶段及八条停止条件继续开放。
+
+## 2026-12-13 README 分支同步与 DL/T645 消息回调排空候选
+
+公开 main 的图文 README、七张新增实窗图及中英文上手说明已并入通讯分支 `b0bf12b`，避免将来合入通讯功能时退回较短的旧版。公开 [通讯基线 CI #49052615385](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49052615385)与[完整 Windows CI #49052615375](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49052615375)均成功；它们不装载私有 HSL 厂商内核。
+
+私有 DL/T645 v14 候选 [PR #38](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/38)在固定 13.0.4 来源上验证了启动失败回滚、TCP/UDP 端口释放及真实会话的心跳清理；之后 [PR #39](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/39) 用同一 v14 DLL 的真实 Linux TCP 收包负例发现：2007/1997 两版 `ServerClose` 和 `Dispose` 在解码回调仍阻塞时就返回。v14 不能作为 Generic Host `Stopped` 的证据。私有 v15 提交 `62ac56b` 加入消息回调准入与排空的字节精确补丁；两次严格编译各 592 核心输入、123 引用、零诊断且 DLL SHA256 同为 `dbda549541a08bbaebd8d6badeb226f07adbb7aa1f70981564d1dfd1c936cf56`。两版真实本机 TCP 消息回调正向夹具 26 组、原启动/心跳 8 组和 DL/T645 帧防护 20 组通过；错误内核、补丁谱系和私有打包均被拒绝。**该修复只覆盖 `DeviceServer` 已准入的消息处理回调**，尚未持有底层 TCP/UDP 待读、异步回调、串口事件及接入回调；因此仍不注册服务端 Host 工厂，也不提升六项 DL/T645 目录资格。目录保持 **211 候选 / 19 受控合同 / 192 来源级 / 0 硬件**。上述本机夹具不替代 Windows/原生 ARM64 厂商运行、实体表计、现场写入、授权或 ≥26 小时厂商长稳。
+
+精确公开 `f56b64b` 的八小时软件模拟原进程仍在运行、未取终态；最新 README 合并仅改变文档，不能把该运行提前判为通过。P0～P5 整阶段及八条停止条件继续开放。
