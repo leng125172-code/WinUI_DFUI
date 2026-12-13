@@ -36,6 +36,11 @@ These are real application windows with sample data. Open an image at full size,
 | [![Demo workbench with expanded navigation](docs/images/readme/demo-rail-expanded.png)](docs/images/readme/demo-rail-expanded.png) | [![Gallery template options and generated command](docs/images/readme/gallery-templates.png)](docs/images/readme/gallery-templates.png) |
 | Browse the navigation and layout examples. | Choose a starter and copy its `dotnet new` command. |
 
+| Sample permissions | SQLite audit sample |
+| --- | --- |
+| [![Gallery sample role and action access](docs/images/readme/gallery-access-candidate.png)](docs/images/readme/gallery-access-candidate.png) | [![Gallery isolated SQLite audit example](docs/images/readme/gallery-sqlite-audit.png)](docs/images/readme/gallery-sqlite-audit.png) |
+| Try role and protected-action states. This is a 2.2.0 local candidate desktop observation. | Inspect an isolated sample audit record and integrity check from an earlier controlled Gallery run. |
+
 **Try it now:** On Windows 11 x64 with the .NET 10 SDK, run the Gallery without signing in. For a complete workbench using simulated data, run the Demo. The [Gallery steps](#try-the-gallery) and [local package steps](#create-an-application-from-local-packages) provide the longer path.
 
 ```powershell
@@ -61,6 +66,10 @@ The following images show an earlier **Windows x64 Demo consumer verification**:
 | Expanded navigation | Station view |
 | --- | --- |
 | [![Demo expanded navigation rail](docs/images/readme/demo-rail-expanded.png)](docs/images/readme/demo-rail-expanded.png) | [![Demo simulated station states and host heartbeat](docs/images/readme/demo-stations.png)](docs/images/readme/demo-stations.png) |
+
+The Demo also opens a separate device dashboard window. Its heartbeat comes from the sample host, not site equipment. This image is from the 2.1.0 stage 4 candidate evidence bundle. [Source and scope](docs/images/readme/README.md)
+
+[![Demo separate dashboard window with sample host heartbeat](docs/images/readme/demo-secondary.png)](docs/images/readme/demo-secondary.png)
 
 ### Searchable Gallery
 
@@ -95,6 +104,27 @@ The [existing-app example](#add-controls-to-an-existing-winui-3-application) sho
 | Try sorting, filtering, column resizing, pagination, and separate loading or error previews. | Submit a local sample task, navigate away, and return to inspect its result. |
 
 These images come from **2.1.0 Win11 x64 Gallery evidence**. They do not establish equipment collection or field task execution.
+
+More interaction states from earlier bounded Gallery verification batches:
+
+| Table error and retry | Window notification |
+| --- | --- |
+| [![Gallery data table error preview and retry action](docs/images/readme/gallery-table-error.png)](docs/images/readme/gallery-table-error.png) | [![Gallery dark notification center](docs/images/readme/gallery-notification-dark.png)](docs/images/readme/gallery-notification-dark.png) |
+| Preview an error without connecting to equipment. | Show, dismiss, and review a notification in the current window. |
+
+| Input dialog | In-place second review |
+| --- | --- |
+| [![Gallery text input dialog](docs/images/readme/gallery-dialog-input.png)](docs/images/readme/gallery-dialog-input.png) | [![Gallery in-place second-review dialog](docs/images/readme/gallery-reauth.png)](docs/images/readme/gallery-reauth.png) |
+| Try input, confirm, cancel, and window-scoped dialog ordering. | Try a sample second review without leaving the page. |
+
+These images demonstrate UI behavior only. The [screenshot inventory](docs/images/readme/README.md) records their source bundles, hashes, and verification limits.
+
+| Writable configuration | SQLite sample audit |
+| --- | --- |
+| [![Gallery sample option saved and read back](docs/images/readme/gallery-config-written.png)](docs/images/readme/gallery-config-written.png) | [![Gallery sample SQLite audit integrity result](docs/images/readme/gallery-sqlite-audit.png)](docs/images/readme/gallery-sqlite-audit.png) |
+| Change an isolated Gallery option, save it, and read it back. | Submit sample audit rows to an isolated store and check integrity. |
+
+These two images come from an earlier service-example candidate with independent package and interaction checks. They are not evidence for a site database or a 2.2.0 release. [Provenance](docs/images/readme/README.md)
 
 #### Navigation and access
 
@@ -133,6 +163,8 @@ The [Chinese control catalog](README.md#控件图鉴) covers the Gallery's eight
 | [Diagnostics](src/WinUI.DFUI.Diagnostics/PACKAGE.md) | Optional diagnostics export and isolated SQLite benchmarking. |
 | [Fonts.NotoSansSC](src/WinUI.DFUI.Fonts.NotoSansSC/PACKAGE.md) | Optional Chinese font package under its own SIL OFL 1.1 license. |
 | [Templates](src/WinUI.DFUI.Templates/PACKAGE.md) | `dfui-app` and `dfui-workbench` application starters. |
+
+Choose **Controls** for an existing WinUI 3 application, **`dfui-app`** for a small new application, **`dfui-workbench`** for a composed workspace, or **Core** alone for host and service lifecycle without a control theme. Storage, diagnostics, and fonts are optional. The [Chinese architecture diagram and starting-point table](README.md#按应用规模选择起点) show these dependencies; commercial HslCommunication is outside the public packages.
 
 ## Try the Gallery
 
@@ -185,6 +217,18 @@ var lifecycle = new DfuiHostLifecycle(builder.Build(), this);
 ```
 
 These are integration excerpts, not a complete `App` implementation. See the [Controls package guide](src/WinUI.DFUI.Controls/PACKAGE.md#安装与自动资源初始化), [Core package guide](src/WinUI.DFUI.Core/PACKAGE.md), and [Demo application](src/WinUI.DFUI.Demo/App.xaml.cs) for lifecycle details.
+
+## Themes and customization
+
+Run the Gallery to try light and dark themes, accent colors, and English. The Demo settings page shows these options in a workbench. In your application, register Controls first and call `IDfuiThemeService.SetTheme` or `SetAccentColor` on the UI thread. You can replace individual industrial control templates or apply selected `DfTextBox` and other styles to native WinUI controls. See the [Core theme guide](src/WinUI.DFUI.Core/PACKAGE.md#应用主题与原生标题栏), [Controls style guide](src/WinUI.DFUI.Controls/PACKAGE.md#主题与样式资源themesindustrialxaml), and [Chinese walkthrough](README.md#主题与扩展). Historical screenshots do not replace a fresh system theme, DPI, or language acceptance run for the 2.2.0 candidate.
+
+## Common questions
+
+**Is 2.2.0 available on NuGet.org?** The current MIT source produces local candidate packages. Follow the [local feed steps](#create-an-application-from-local-packages); the older delivered packages keep their original licenses.
+
+**Can I run the Gallery on Linux or macOS?** Gallery and Demo are WinUI 3 desktop programs. The getting-started path uses Windows 11 x64 with the .NET 10 SDK. Native ARM64 results belong to the corresponding CI and acceptance records.
+
+**Are the displayed device values live?** No. Gallery and Demo use sample data. Production communication needs its own integration and acceptance evidence.
 
 ## Delivery and licensing
 

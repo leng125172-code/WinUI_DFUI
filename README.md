@@ -40,6 +40,11 @@ DF 意为“东风”，取自辛弃疾《青玉案·元夕》：“东风夜放
 | [![Demo 中展开侧栏后的工业工作台](docs/images/readme/demo-rail-expanded.png)](docs/images/readme/demo-rail-expanded.png) | [![Gallery 中双模板的选项和生成命令](docs/images/readme/gallery-templates.png)](docs/images/readme/gallery-templates.png) |
 | [导航与布局](#导航与布局)：侧栏、标签与页面布局 | [生成项目](#生成项目)：按选项生成应用骨架 |
 
+| 操作权限 · `Access` | 配置与审计 · `DfuiSqlite` |
+| --- | --- |
+| [![Gallery 中切换演示角色和操作权限](docs/images/readme/gallery-access-candidate.png)](docs/images/readme/gallery-access-candidate.png) | [![Gallery 中提交示例审计记录并核对完整性](docs/images/readme/gallery-sqlite-audit.png)](docs/images/readme/gallery-sqlite-audit.png) |
+| [安全操作](#安全操作)：演示角色、受保护按钮和二次复核。此图来自 2.2.0 本地候选包基础桌面观察。 | [诊断与存储](#诊断与存储)：隔离示例库的审计记录和链检查。此图来自早期受控交互批次。 |
+
 **现在就试：** 在装有 .NET 10 SDK 的 Windows 11 x64 机器上运行 Gallery；它不要求登录。Demo 展示完整工作台，数据仍是模拟的。构建与模板安装步骤见[快速开始](#快速开始)。
 
 ```powershell
@@ -48,7 +53,7 @@ cd WinUI_DFUI
 dotnet run --project src/WinUI.DFUI.Gallery -c Release -p:Platform=x64
 ```
 
-[看实窗截图](#界面预览) · [四步逛 Gallery](#四步逛完-gallery) · [选模块](#功能与模块) · [运行 Gallery](#快速开始) · [接入现有应用](#把控件放进应用) · [按类别逛 Gallery](#控件图鉴) · [版本与验收](#版本与交付状态) · [许可证](#许可证)
+[看实窗截图](#界面预览) · [四步逛 Gallery](#四步逛完-gallery) · [选模块](#功能与模块) · [运行 Gallery](#快速开始) · [接入现有应用](#把控件放进应用) · [按类别逛 Gallery](#控件图鉴) · [主题与扩展](#主题与扩展) · [常见问题](#常见问题) · [版本与验收](#版本与交付状态) · [许可证](#许可证)
 
 | 我想先做什么 | 从这里开始 |
 | --- | --- |
@@ -79,6 +84,10 @@ dotnet run --project src/WinUI.DFUI.Gallery -c Release -p:Platform=x64
 | --- | --- |
 | [![Demo 展开的侧栏：页面入口和账户操作](docs/images/readme/demo-rail-expanded.png)](docs/images/readme/demo-rail-expanded.png) | [![Demo 深色设备状态页：工位、宿主心跳和多种状态](docs/images/readme/demo-stations.png)](docs/images/readme/demo-stations.png) |
 | 悬停或固定侧栏后可以看到完整页面入口。 | `IHost` 心跳与六个模拟工位状态在同一页面展示。 |
+
+**独立设备看板窗口**也有实窗记录：它和主窗口各自管理显示与关闭，画面里的心跳来自演示宿主，不是设备遥测。下图来自 2.1.0 阶段 4 候选验收包，来源见[图片清单](docs/images/readme/README.md)。
+
+[![Demo 独立设备看板窗口：显示演示宿主心跳](docs/images/readme/demo-secondary.png)](docs/images/readme/demo-secondary.png)
 
 ### Gallery · 可搜索的控件展厅
 
@@ -161,6 +170,28 @@ Gallery 不是一组静态截图；搜索、预览、实时属性和代码区都
 控件使用原生 WinUI 3 外壳与可替换模板；默认工业视觉采用浅色画布、深炭面板、信号黄强调、细网格和技术标签。Gallery 展示的状态、代码与复制按钮可直接帮助定位接入点；具体契约仍以各包说明和公开 API 为准。
 
 只需要托管生命周期、配置和鉴权时可以单独引用 Core；需要工业控件时引用 Controls，它会依赖 Core。SQLite、SQLCipher、中文字体和诊断包按需添加。这样既能从一张空白 WinUI 页面开始，也能用完整工作台模板起步。
+
+### 按应用规模选择起点
+
+| 起点 | 适合什么应用 | 下一步 |
+| --- | --- | --- |
+| 现有 WinUI 3 应用，只想加入工业控件 | 保留自己的窗口与业务结构，引用 Controls（自动依赖 Core） | [现有应用接入](#把控件放进应用)与[控件图鉴](#控件图鉴) |
+| 新建轻量桌面应用 | 从 `dfui-app` 选配 SQLite、HMI，自己组织导航与业务页 | [从本地包生成项目](#再从本地包生成应用) |
+| 新建完整上位机工作台 | 从 `dfui-workbench` 起步，查看导航、启动、设置、任务和鉴权的组合 | [从本地包生成项目](#再从本地包生成应用)与[Demo 页面组合](#把控件组合成页面) |
+| 只需要宿主和服务生命周期 | 引用 Core，按需加入存储、诊断；无需加载控件主题 | [Core 包说明](src/WinUI.DFUI.Core/PACKAGE.md) |
+
+包的依赖关系如下。Gallery、Demo 是可运行示例，模板用于生成应用；商业 hsll 不在公开包依赖图中。
+
+```mermaid
+flowchart LR
+    App[你的 WinUI 3 应用] --> Controls[Controls · 工业控件与主题]
+    Controls --> Core[Core · IHost 与应用服务]
+    App -. 按需 .-> Storage[Storage.Sqlite / SqlCipher]
+    App -. 按需 .-> Diagnostics[Diagnostics]
+    App -. 按需 .-> Fonts[Fonts.NotoSansSC]
+    Storage --> Core
+    Diagnostics --> Core
+```
 
 ## 快速开始
 
@@ -267,6 +298,10 @@ Gallery 将**控件、服务演示和项目模板**放在同一个可搜索目�
 
 [![Gallery 工业数据表格：排序、筛选、列宽和属性](docs/images/readme/gallery-table.png)](docs/images/readme/gallery-table.png)
 
+表格也可以切换到加载、空结果和错误预览。下面是较早的独立表格批次实窗，显示**错误态**和重试入口；它说明控件的展示形态，不表示当前候选包或现场数据已重新验收。[图片来源](docs/images/readme/README.md)
+
+[![Gallery 工业数据表格错误态与重试入口](docs/images/readme/gallery-table-error.png)](docs/images/readme/gallery-table-error.png)
+
 | 搜索名称 | 在 Gallery 里试什么 |
 | --- | --- |
 | [IndustrialDataTable](src/WinUI.DFUI.Controls/Controls/IndustrialDataTable.cs) | 排序、筛选、列宽拖动与滚动。 |
@@ -309,6 +344,13 @@ Gallery 将**控件、服务演示和项目模板**放在同一个可搜索目�
 | [![Gallery 深色原生反馈：信息栏、进度和实时属性](docs/images/readme/gallery-feedback-dark.png)](docs/images/readme/gallery-feedback-dark.png) | [![Gallery 任务面板：跨页后完成的任务与进度](docs/images/readme/gallery-task-panel.png)](docs/images/readme/gallery-task-panel.png) |
 | 在 `NativeFeedback` 试进度、信息栏和展示状态。 | 在 `IndustrialTaskPanel` 提交任务、离开页面，再返回查看完成状态；任务是本地演示。 |
 
+| 窗口级通知 · `IndustrialNotificationCenter` | 输入弹窗 · `IDfuiDialogService` |
+| --- | --- |
+| [![Gallery 深色通知中心与通知历史](docs/images/readme/gallery-notification-dark.png)](docs/images/readme/gallery-notification-dark.png) | [![Gallery 窗口内文本输入弹窗](docs/images/readme/gallery-dialog-input.png)](docs/images/readme/gallery-dialog-input.png) |
+| 在通知中心试显示、关闭和历史；通知会跟随当前窗口。 | 在弹窗与文件选择示例里试输入、确认、取消和窗口内排队。 |
+
+这两张来自早期已验证的 Gallery 交互批次，分别对应阶段 1 通知回执和弹窗限定批次；[图片清单](docs/images/readme/README.md)记录原件摘要与验收边界。
+
 | 搜索名称 | 在 Gallery 里试什么 |
 | --- | --- |
 | [IndustrialNotificationCenter](src/WinUI.DFUI.Controls/Controls/IndustrialNotificationCenter.cs) | 窗口级通知和历史。 |
@@ -324,6 +366,10 @@ Gallery 将**控件、服务演示和项目模板**放在同一个可搜索目�
 
 上图的角色是 Gallery 演示数据，不代表真实身份源或生产授权。
 
+下图展示**就地二次复核**：页面仍在原处，弹窗要求另一位有权角色确认。截图只使用 Gallery 模拟身份，来自阶段 1 实窗回执；它不是生产身份源或设备写入的验收。
+
+[![Gallery 就地二次复核弹窗与取消入口](docs/images/readme/gallery-reauth.png)](docs/images/readme/gallery-reauth.png)
+
 | 搜索名称 | 在 Gallery 里试什么 |
 | --- | --- |
 | [IndustrialLoginView](src/WinUI.DFUI.Controls/Controls/IndustrialLoginView.cs) | 免登录浏览展厅，再单独体验登录视图。 |
@@ -332,6 +378,13 @@ Gallery 将**控件、服务演示和项目模板**放在同一个可搜索目�
 | `IDfuiReAuthService` | 保持当前页面的二次复核流程。 |
 
 ### 诊断与存储
+
+| 可写配置 · `IDfuiConfigStore` | SQLite 审计 · `DfuiSqlite` |
+| --- | --- |
+| [![Gallery 保存并读回演示配置选项](docs/images/readme/gallery-config-written.png)](docs/images/readme/gallery-config-written.png) | [![Gallery 提交示例审计记录并核对完整性](docs/images/readme/gallery-sqlite-audit.png)](docs/images/readme/gallery-sqlite-audit.png) |
+| 修改演示采集周期，保存后读回；使用的是隔离的 Gallery 配置。 | 在示例库提交审计记录并检查链完整性；画面里的行数是样例结果。 |
+
+这两张来自早期服务示例候选批次，已做独立包消费和受控交互；不代表现场数据库或当前 2.2.0 的新验收。[来源与摘要](docs/images/readme/README.md)
 
 | 搜索名称 | 在 Gallery 里试什么 |
 | --- | --- |
@@ -364,6 +417,29 @@ Gallery 将**控件、服务演示和项目模板**放在同一个可搜索目�
 | 工作台导航与设置 | `IndustrialNavigationRail`、`IndustrialWorkspaceTabs`、`IndustrialPageLayout`、Toolkit 设置卡片 | [Demo 主窗](src/WinUI.DFUI.Demo/MainWindow.xaml)和[设置页](src/WinUI.DFUI.Demo/Pages/SettingsPage.xaml)展示主题、侧栏与窗口布局 |
 
 Gallery 负责控件预览，Demo 负责应用组合。两者的示例身份、设备状态和任务数据只用于演示；生产身份源、设备通信和现场操作需要应用另行接入与验收。
+
+## 主题与扩展
+
+运行 Gallery 后可直接在标题栏切换明暗主题、强调色与 English，观察同一批原生 WinUI 控件和 DFUI 控件的外观。Demo 的设置页展示完整工作台里的主题与侧栏偏好。图库里的[深色设置](docs/images/readme/demo-settings.png)、[夜空高对比度仪表](docs/images/readme/gallery-gauge-high-contrast.png)分别来自既有实窗记录；当前 2.2.0 候选包仍需按自己的验收矩阵检查实际系统主题、DPI 和语言。
+
+在自己的应用里，先按[现有应用接入](#把控件放进应用)注册 Controls，再用 `IDfuiThemeService` 在 **UI 线程**切换主题与强调色。应用可以替换工业控件的 `Template`，也可以只选择 `DfTextBox` 等原生控件样式，不必把自己的全部控件改成同一外观。具体资源键、初始化顺序和高对比度边界见 [Core 主题说明](src/WinUI.DFUI.Core/PACKAGE.md#应用主题与原生标题栏)及 [Controls 样式说明](src/WinUI.DFUI.Controls/PACKAGE.md#主题与样式资源themesindustrialxaml)。
+
+| 想改什么 | 从哪里开始 |
+| --- | --- |
+| 全局浅色、深色、跟随系统与强调色 | `IDfuiThemeService.SetTheme`、`SetAccentColor`；看 [Demo 设置页](src/WinUI.DFUI.Demo/Pages/SettingsPage.xaml.cs) |
+| 单个工业控件的形状与内容 | 参考 [Controls 模板与样式](src/WinUI.DFUI.Controls/PACKAGE.md#工业自动化-ui-控件winuidfuicontrols)；先在 Gallery 调属性、复制样例 |
+| 保留原生 WinUI 交互，只换工业样式 | 对所需控件使用 `DfTextBox`、`DfToggleSwitch` 等样式；参见 [原生输入样式](src/WinUI.DFUI.Controls/PACKAGE.md#native-input-and-selection-presets) |
+| 中文与英文界面 | 在初始化 XAML 前设置应用语言，并提供自己的品牌与业务文案；参见 [界面语言说明](src/WinUI.DFUI.Controls/PACKAGE.md#界面语言与应用文案) |
+
+## 常见问题
+
+**能直接从 NuGet.org 安装 2.2.0 吗？** 当前文档对应 MIT 源码和本地候选包，没有宣称正式发布。按[本地打包与模板步骤](#再从本地包生成应用)构建，并让生成项目的还原源指向同一 feed；历史包的许可见[许可沿革](docs/LICENSE_HISTORY.md)。
+
+**Linux 或 macOS 能运行 Gallery 吗？** Gallery 与 Demo 是 WinUI 3 桌面程序，入门运行环境是 Windows 11 x64。纯文档可跨平台阅读；构建与交互验收按 [Windows 步骤](#在-windows-构建与测试)执行，原生 ARM64 的实际验证以对应 CI 和验收记录为准。
+
+**为什么控件有数值，设备却没有连接？** Gallery 与 Demo 使用演示输入。应用需要自己接入数据源；正在进行的通讯集成有独立的协议、许可和现场验收要求，不能从截图推断生产设备读写已可用。
+
+**已有 WinUI 应用一定要换成 Demo 的窗口和登录流程吗？** 不需要。可先[只引用 Controls](#把控件放进应用)，从 Gallery 复制单个控件示例；窗口、身份源、导航和存储仍由应用按需组合。需要完整宿主生命周期时再看 [Core 接入说明](src/WinUI.DFUI.Core/PACKAGE.md)。
 
 ## 文档与验收
 
