@@ -55,6 +55,21 @@ dotnet run --project src/WinUI.DFUI.Gallery -c Release -p:Platform=x64
 
 [看实窗截图](#界面预览) · [四步逛 Gallery](#四步逛完-gallery) · [选模块](#功能与模块) · [运行 Gallery](#快速开始) · [接入现有应用](#把控件放进应用) · [按类别逛 Gallery](#控件图鉴) · [主题与扩展](#主题与扩展) · [常见问题](#常见问题) · [版本与验收](#版本与交付状态) · [许可证](#许可证)
 
+### 从示例走到自己的应用
+
+想先挑控件，可以直接在 Gallery 搜索并试用；要搭完整工作台，可以顺着示例进入 Demo、模板和源码。下面每一行都是一条可操作的路径，不需要先读完这份 README。
+
+| 目标 | 先打开哪个示例 | 在窗口里操作 | 接着看哪里 |
+| --- | --- | --- | --- |
+| 做触屏参数输入 | Gallery 搜索 `IndustrialNumPad` | 输入小数、确认，再试取消与越界 | [输入与表单](#输入与表单)和[参数编辑器](src/WinUI.DFUI.Controls/Controls/IndustrialParameterEditor.cs)；示例没有设备写入 |
+| 做状态与趋势看板 | Gallery 搜索 `IndustrialRadialGauge`，再运行 Demo | 拖动数值跨过阈值；在 Demo 切换总览与工位页 | [HMI 图鉴](#hmi-与监控)和[Demo 总览页](src/WinUI.DFUI.Demo/Pages/OverviewPage.xaml) |
+| 做跨页任务与反馈 | Gallery 搜索 `IndustrialTaskPanel` | 提交演示任务、离开页面、返回查看进度；再试通知与弹窗 | [反馈与任务](#反馈与任务)和[Demo 工作台](src/WinUI.DFUI.Demo/MainWindow.xaml) |
+| 起一个完整项目 | Gallery 打开“快速上手” | 选择 `dfui-app` 或 `dfui-workbench`，复制生成命令 | [本地包与模板步骤](#再从本地包生成应用)；按需加入 SQLite、HMI 与鉴权 |
+
+如果目标是**接入已有应用**，从[最小 XAML 示例](#两个控件先看到效果)开始；如果目标是**组织整机应用**，从 `dfui-workbench` 模板和 Demo 开始。Gallery 的示例可交互、可复制代码；Demo 展示窗口、页面与宿主服务如何配合。两者都只使用演示数据。
+
+当前 `feature/communication-integration` 分支还包含一个[纯内存通讯模拟 Gallery 页](src/WinUI.DFUI.Gallery/Pages/GalleryCommunicationSimulationPage.xaml)和[Demo 可选设备接入页](src/WinUI.DFUI.Demo/Pages/CommunicationPage.xaml)。它们用于检查 Generic Host 会话、趋势与告警桥接，默认不连接、不轮询、不写入真实设备；模拟器无网络、串口和厂商 SDK。[通讯进度与验收边界](docs/communication/COMMUNICATION_PROGRESS.md)单独记录，不能据此推断 HSL 协议或现场已通过。
+
 | 我想先做什么 | 从这里开始 |
 | --- | --- |
 | 看实际运行效果 | 打开下方 [Demo 与 Gallery 截图](#界面预览)，然后在 Windows 运行 Gallery |
@@ -157,6 +172,12 @@ Gallery 不是一组静态截图；搜索、预览、实时属性和代码区都
 可按[输入与表单](#输入与表单)、[导航与布局](#导航与布局)、[集合与内容](#集合与内容)、[HMI 与监控](#hmi-与监控)、[反馈与任务](#反馈与任务)、[安全操作](#安全操作)、[诊断与存储](#诊断与存储)、[生成项目](#生成项目)继续逛完整八类目录。截图只展示其中一些条目，所有当前目录名以 [GalleryCatalog.cs](src/WinUI.DFUI.Gallery/Models/GalleryCatalog.cs) 为准。
 
 想看整机应用时可运行 Demo，切换主题、侧栏和页面，观察指标、公告、任务和副窗；设备数据是模拟输入。图片只覆盖部分示例，其余控件可以在本机 Gallery 中打开。
+
+### 一个可照着做的看板例子
+
+假设要做一页产线总览：先在 Gallery 打开 `IndustrialMetricCard`、`IndustrialStatusBadge` 和 `IndustrialRadialGauge`，分别调整数值、状态和阈值，确认它们在浅色与深色下的表现，再复制对应的 XAML。接着运行 Demo，看[总览页](src/WinUI.DFUI.Demo/Pages/OverviewPage.xaml)如何把指标、状态、任务与公告放进同一页面；[页面 ViewModel](src/WinUI.DFUI.Demo/Pages/WorkbenchViewModels.cs)展示演示数据如何进入绑定。最后用 `dfui-workbench` 生成自己的应用，把绑定源换成自己的服务。
+
+这条路径只验证页面组合和应用生命周期。若要把真实读数接进来，需要另外提供协议会话、质量和时间戳处理，并完成对应设备验收；[当前通讯工作进度](docs/communication/COMMUNICATION_PROGRESS.md)记录了这些边界。
 
 ## 功能与模块
 

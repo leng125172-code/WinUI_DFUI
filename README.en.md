@@ -49,6 +49,19 @@ cd WinUI_DFUI
 dotnet run --project src/WinUI.DFUI.Gallery -c Release -p:Platform=x64
 ```
 
+### Follow an example into your application
+
+| Goal | Try in the Gallery or Demo | Continue with |
+| --- | --- | --- |
+| Touch parameter entry | Search `IndustrialNumPad`; confirm a decimal, then try cancel and range limits | [Input examples in the Chinese guide](README.md#输入与表单) and the [parameter editor source](src/WinUI.DFUI.Controls/Controls/IndustrialParameterEditor.cs) |
+| A status dashboard | Change `IndustrialRadialGauge` thresholds, then open the Demo overview | [HMI examples](README.md#hmi-与监控) and the [Demo overview page](src/WinUI.DFUI.Demo/Pages/OverviewPage.xaml) |
+| A task that survives navigation | Submit a sample in `IndustrialTaskPanel`, leave the page, and return | [Task examples](README.md#反馈与任务) and the [Demo workbench](src/WinUI.DFUI.Demo/MainWindow.xaml) |
+| A new application | Open “Getting started,” choose `dfui-app` or `dfui-workbench`, and copy the command | [Local package and template steps](#create-an-application-from-local-packages) |
+
+For an existing application, start with the [small XAML example](#add-controls-to-an-existing-winui-3-application). For a full workbench, inspect the Demo and start from `dfui-workbench`. All values in these examples are sample data.
+
+The `feature/communication-integration` branch also contains a [managed-memory communication Gallery page](src/WinUI.DFUI.Gallery/Pages/GalleryCommunicationSimulationPage.xaml) and an [optional Demo connection page](src/WinUI.DFUI.Demo/Pages/CommunicationPage.xaml). These exercise the Generic Host session and observability bridge with a simulator. They do not connect to equipment or contain a vendor SDK. See the [communication progress and acceptance limits](docs/communication/COMMUNICATION_PROGRESS.md).
+
 ## See it running
 
 These are actual Win11 x64 windows from the 2.1.0 acceptance work, with **simulated** equipment and task data. Click for the full-size images; the [screenshot inventory](docs/images/readme/README.md) records their origin and limits.
