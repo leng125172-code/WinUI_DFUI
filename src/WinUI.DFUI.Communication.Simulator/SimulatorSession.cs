@@ -137,7 +137,13 @@ public sealed class SimulatorSession : ICommunicationSessionLifetime, ICommunica
     {
         lock (_gate)
         {
-            if (_disposed || _stopping || _faulted || _active || (opening ? _opened : !_online))
+            // An operation racing a reported disconnect must keep that cause. Replacing a
+            // transient disconnect with ResourceFailure would incorrectly block reconnect.
+            if (_disposed)
+                throw new CommunicationTransportException(CommunicationFailureKind.ResourceFailure);
+            if (_faulted && _failure.Task.IsCompletedSuccessfully)
+                throw new CommunicationTransportException(_failure.Task.Result);
+            if (_stopping || _faulted || _active || (opening ? _opened : !_online))
                 throw new CommunicationTransportException(CommunicationFailureKind.ResourceFailure);
             if (opening) _opened = true;
             _active = true; _idle = Signal();

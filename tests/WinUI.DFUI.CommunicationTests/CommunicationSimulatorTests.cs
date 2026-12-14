@@ -154,6 +154,23 @@ public sealed class CommunicationSimulatorTests
     }
 
     [TestMethod]
+    [DataRow(CommunicationFailureKind.TransientTransport)]
+    [DataRow(CommunicationFailureKind.LicenseDenied)]
+    public async Task ReadRacingReportedDisconnectKeepsItsOriginalFailure(CommunicationFailureKind kind)
+    {
+        var device = Device([new(SimulatorOperation.Write, 1, disconnectAfterWrite: kind)]);
+        await using var session = Create(new([device]));
+        await session.OpenAsync(default);
+        var writeError = await Assert.ThrowsExactlyAsync<CommunicationTransportException>(
+            () => session.ExecuteAsync(Write(session.Session), default));
+        Assert.AreEqual(kind, writeError.Kind);
+        Assert.AreEqual(kind, await session.Failure.WaitAsync(Deadline));
+        var readError = await Assert.ThrowsExactlyAsync<CommunicationTransportException>(
+            () => session.ReadAsync(session.Session, device.ReadPlan, default));
+        Assert.AreEqual(kind, readError.Kind);
+    }
+
+    [TestMethod]
     public async Task SessionClaimIsExclusiveAndFailedClaimCannotReleaseAnotherOwner()
     {
         var catalog = new SimulatorCatalog([Device()]); await using var a = Create(catalog); await using var b = Create(catalog, Identity(2));
