@@ -63,6 +63,17 @@ UI load command starts an independent 20-device × 100-point Host and labels its
 nested heartbeat with that combined workload. A passing standalone heartbeat
 JSON alone does not close the plan 8.3 benchmark.
 
+After copying the full result JSON from the guest, run
+`python3 tools/Verify-Win11CommunicationUiLoad.py --report <report.json> --command communication-ui-load-1800 --process-id <actual Demo PID> --output <review.json>`.
+The verifier recomputes the load, heartbeat, subscription, command and stop
+checks instead of trusting the app's `PASS` field. It does not establish that
+the window stayed foreground or that no lock screen covered it; preserve
+independent desktop screenshots and the interactive window identity at
+checkpoints. Restore from the exact CI package feed into an isolated NuGet
+cache, then compare the restored package archives and loaded DLLs with that
+feed. Reusing a version from a previous local cache can silently select older
+bytes even when a new feed is listed first.
+
 The observer reads the existing MainWindow Frame navigation service. It does not
 navigate, alter themes, rebuild views or apply templates. Unknown commands write
 an explicit FAIL response. Wait for each complete JSON file; responses are written

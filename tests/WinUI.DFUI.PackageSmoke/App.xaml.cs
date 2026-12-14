@@ -854,6 +854,18 @@ public partial class App : Application
             && Descendants(rail).Any(child => ReferenceEquals(child, replacementBrand)), token,
             () => "The realized rail did not update its bound width or content.");
 
+        var resizableBrand = new Border { Height = 28 };
+        brandSource.Content = resizableBrand;
+        await WaitForCondition(() => Part<ItemsControl>(rail, "PART_MenuList") is { ActualHeight: > 0 }
+            && resizableBrand.ActualHeight >= 28, token,
+            () => "The rail did not measure a replacement brand.");
+        double menuTopBefore = Part<ItemsControl>(rail, "PART_MenuList")!
+            .TransformToVisual(rail).TransformPoint(new Point()).Y;
+        resizableBrand.Height = 58;
+        await WaitForCondition(() => Part<ItemsControl>(rail, "PART_MenuList") is { } list
+            && list.TransformToVisual(rail).TransformPoint(new Point()).Y >= menuTopBefore + 29, token,
+            () => "Changing the brand height did not move the menu without overlap.");
+
         rail.SetPinned(true);
         Require(rail.IsExpanded && Part<FrameworkElement>(rail, "PART_Pane") is { Width: 205 },
             "The rail default template did not expand when pinned.");

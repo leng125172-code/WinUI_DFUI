@@ -409,7 +409,7 @@ public sealed partial class MainWindow : Window
         bool shortRail = height is > 0 and < 610;
         foreach (var item in NavRail.MenuItems)
             item.Height = shortRail ? 44 : 52;
-        RailBrand.Margin = new Thickness(expanded ? 18 : 20, shortRail ? 64 : 70, 10, shortRail ? 14 : 20);
+        RailBrand.Margin = new Thickness(expanded ? 18 : 20, shortRail ? 64 : 70, 10, shortRail ? 6 : 8);
         RailReplayButton.Height = RailLockButton.Height = shortRail ? 32 : 38;
         var inset = expanded ? 18 : 16;
         RailActionTile.Margin = new Thickness(inset, 0, inset, shortRail ? 12 : 22);
