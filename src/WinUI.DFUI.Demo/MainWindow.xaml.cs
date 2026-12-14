@@ -375,8 +375,12 @@ public sealed partial class MainWindow : Window
     {
         _backdrop.RefreshRailChrome();
         var visibility = VisibilityOf(expanded);
-        RailBrandCopy.Visibility = visibility;
-        RailBrandMarkLabel.Visibility = VisibilityOf(!expanded);
+        RailBrandCopy.Opacity = expanded ? 1 : 0;
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAccessibilityView(RailBrandTitle,
+            expanded ? Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Content : Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Raw);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAccessibilityView(RailBrandText,
+            expanded ? Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Content : Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Raw);
+        RailBrandMarkLabel.Opacity = expanded ? 0 : 1;
         RailReplayLabel.Visibility = RailLockLabel.Visibility = visibility;
         RailActionExpanded.Visibility = visibility;
         RailActionCompact.Visibility = VisibilityOf(!expanded);
@@ -404,12 +408,21 @@ public sealed partial class MainWindow : Window
     private void OnRailSizeChanged(object sender, SizeChangedEventArgs args)
         => UpdateRailDensity(NavRail.IsExpanded, args.NewSize.Height);
 
+    private void OnTitleBarSizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        if (NavRail is not null)
+            UpdateRailDensity(NavRail.IsExpanded, NavRail.ActualHeight);
+    }
+
     private void UpdateRailDensity(bool expanded, double height)
     {
         bool shortRail = height is > 0 and < 610;
         foreach (var item in NavRail.MenuItems)
             item.Height = shortRail ? 44 : 52;
-        RailBrand.Margin = new Thickness(expanded ? 18 : 20, shortRail ? 64 : 70, 10, shortRail ? 6 : 8);
+        // The brand row is Auto-sized by the rail template. Keep its top edge below
+        // the actual title bar instead of reserving a fixed-height brand area.
+        RailBrand.Margin = new Thickness(expanded ? 18 : 20,
+            WorkbenchTitleBar.ActualHeight + (shortRail ? 6 : 10), 10, 4);
         RailReplayButton.Height = RailLockButton.Height = shortRail ? 32 : 38;
         var inset = expanded ? 18 : 16;
         RailActionTile.Margin = new Thickness(inset, 0, inset, shortRail ? 12 : 22);
