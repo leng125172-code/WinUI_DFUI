@@ -1,1 +1,4 @@
 #nullable enable
+static readonly WinUI.DFUI.Controls.IndustrialNavigationRail.PaneDividerTopInsetProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNavigationRail.PaneDividerTopInset.get -> double
+WinUI.DFUI.Controls.IndustrialNavigationRail.PaneDividerTopInset.set -> void

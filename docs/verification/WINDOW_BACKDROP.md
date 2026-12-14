@@ -58,3 +58,15 @@ Windows 11 x64 虚拟机中，将本次修改的 Controls 打为 `2.2.1-material
 深色云母下也复查了[悬浮侧栏](../images/readme/demo-shell-rail-hover-mica-dark.png)和[锁屏登录](../images/readme/demo-shell-full-login-mica-dark.png)：侧栏面板保持实色，登录页盖住工作台及其标题栏。
 
 这些截图验证了本次标题栏与侧栏的层级关系和登录、加载的覆盖范围。Windows 10、系统透明效果关闭及高对比度模式的实窗表现仍待单独验收。
+
+## 侧栏与正文的接缝
+
+在 Win11 x64 虚拟机安装并运行寻空商店版 1.5.0.0。点击左上头像收起侧栏后，窄栏右侧的分界线从标题栏下沿开始，正文左上角是圆角接缝。寻空通过点击开合导航；DFUI 当前仍保留鼠标悬浮展开，这次只对齐接缝位置和形状。
+
+DFUI 的侧栏分界线现在可设置顶部留空；Demo 设置为 48 DIP，与标题栏高度对应，其他控件调用方默认仍从顶端绘制。正文顶部补了一条带圆角的细边，底色沿用当前窗口背景；Mica 或 Acrylic 开启时继续透出材质。没有改动现有侧栏开合方式。
+
+修改后的 Controls 用独立 NuGet 包 `2.2.1-material12` 在同一 Win11 虚拟机重新发布 Demo，`-warnaserror` 通过；实窗分别核对收起、悬浮展开、固定展开。对照图中的 DFUI 分界线从标题栏下方起笔：
+
+| 收起 | 悬浮展开 | 固定展开 |
+| --- | --- | --- |
+| ![收起后的正文接缝](../images/readme/demo-shell-border-compact.png) | ![悬浮展开后的正文接缝](../images/readme/demo-shell-border-hover.png) | ![固定展开后的正文接缝](../images/readme/demo-shell-border-pinned.png) |

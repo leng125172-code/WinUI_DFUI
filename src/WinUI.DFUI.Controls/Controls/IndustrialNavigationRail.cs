@@ -14,6 +14,7 @@ namespace WinUI.DFUI.Controls;
 [TemplatePart(Name = "PART_Pane", Type = typeof(FrameworkElement))]
 [TemplatePart(Name = "PART_RailSpacerColumn", Type = typeof(ColumnDefinition))]
 [TemplatePart(Name = "PART_OverlayShadow", Type = typeof(FrameworkElement))]
+[TemplatePart(Name = "PART_RailDivider", Type = typeof(FrameworkElement))]
 [TemplatePart(Name = "PART_MenuList", Type = typeof(ItemsControl))]
 [TemplatePart(Name = "PART_FooterChrome", Type = typeof(FrameworkElement))]
 [TemplateVisualState(GroupName = "RailLayoutStates", Name = "Compact")]
@@ -30,6 +31,7 @@ public class IndustrialNavigationRail : Control
     private FrameworkElement? _pane;
     private ColumnDefinition? _railSpacer;
     private FrameworkElement? _overlayShadow;
+    private FrameworkElement? _railDivider;
     private ItemsControl? _menuList;
     private FrameworkElement? _footerChrome;
     private bool _pointerInside;
@@ -54,6 +56,9 @@ public class IndustrialNavigationRail : Control
 
     public static readonly DependencyProperty ExpandedWidthProperty = DependencyProperty.Register(
         nameof(ExpandedWidth), typeof(double), typeof(IndustrialNavigationRail), new PropertyMetadata(212.0, OnRailLayoutChanged));
+
+    public static readonly DependencyProperty PaneDividerTopInsetProperty = DependencyProperty.Register(
+        nameof(PaneDividerTopInset), typeof(double), typeof(IndustrialNavigationRail), new PropertyMetadata(0.0, OnRailLayoutChanged));
 
     public static readonly DependencyProperty IsExpandedProperty = DependencyProperty.Register(
         nameof(IsExpanded), typeof(bool), typeof(IndustrialNavigationRail), new PropertyMetadata(false));
@@ -108,6 +113,7 @@ public class IndustrialNavigationRail : Control
         _pane = GetTemplateChild("PART_Pane") as FrameworkElement;
         _railSpacer = GetTemplateChild("PART_RailSpacerColumn") as ColumnDefinition;
         _overlayShadow = GetTemplateChild("PART_OverlayShadow") as FrameworkElement;
+        _railDivider = GetTemplateChild("PART_RailDivider") as FrameworkElement;
         _menuList = GetTemplateChild("PART_MenuList") as ItemsControl;
         _footerChrome = GetTemplateChild("PART_FooterChrome") as FrameworkElement;
         if (_pane is { } pane)
@@ -264,6 +270,13 @@ public class IndustrialNavigationRail : Control
         set => SetValue(ExpandedWidthProperty, NormalizeWidth(value, 212, NormalizeWidth(CompactWidth, 66, 48)));
     }
 
+    /// <summary>Leaves room above the pane divider for a title bar that overlays the rail.</summary>
+    public double PaneDividerTopInset
+    {
+        get => (double)GetValue(PaneDividerTopInsetProperty);
+        set => SetValue(PaneDividerTopInsetProperty, Math.Max(0, double.IsFinite(value) ? value : 0));
+    }
+
     public bool IsExpanded => (bool)GetValue(IsExpandedProperty);
     public bool IsPinned => (bool)GetValue(IsPinnedProperty);
     public event EventHandler<bool>? ExpansionChanged;
@@ -334,6 +347,8 @@ public class IndustrialNavigationRail : Control
             pane.Width = paneWidth;
         if (_overlayShadow is { } shadow)
             shadow.Width = paneWidth + 10;
+        if (_railDivider is { } divider)
+            divider.Margin = new Thickness(0, Math.Max(0, double.IsFinite(PaneDividerTopInset) ? PaneDividerTopInset : 0), 0, 0);
 
         VisualStateManager.GoToState(this, IsPinned ? "PinnedExpanded" : IsExpanded ? "OverlayExpanded" : "Compact", false);
         VisualStateManager.GoToState(this, IsExpanded ? "ExpandedChrome" : "CompactChrome", false);

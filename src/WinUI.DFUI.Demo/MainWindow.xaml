@@ -93,7 +93,7 @@
         <!-- The rail runs behind the title bar; the page starts below it. -->
         <Grid Grid.RowSpan="2" x:Name="WorkbenchLayer" Visibility="Collapsed">
         <ContentControl x:Name="Workspace" IsEnabled="False" Visibility="Collapsed" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
-            <controls:IndustrialNavigationRail x:Name="NavRail" CompactWidth="80" ExpandedWidth="236" SelectedItemStatusText="已选中"
+            <controls:IndustrialNavigationRail x:Name="NavRail" CompactWidth="80" ExpandedWidth="236" PaneDividerTopInset="48" SelectedItemStatusText="已选中"
                                                ExpansionChanged="OnRailExpansionChanged" SizeChanged="OnRailSizeChanged">
                 <controls:IndustrialNavigationRail.Brand>
                     <StackPanel x:Name="RailBrand" Orientation="Horizontal" Spacing="4" Margin="15,70,10,0"
@@ -197,6 +197,9 @@
                 <controls:IndustrialNavigationRail.MainContent>
                     <Grid Margin="0,48,0,0">
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                        <Border Grid.RowSpan="2" CornerRadius="8,0,0,0" BorderBrush="{ThemeResource DfLine}"
+                                BorderThickness="0,1,0,0" Background="{ThemeResource DfCanvas}"
+                                IsHitTestVisible="False" />
                         <StackPanel x:Name="AlarmBannerHost" Margin="0,12,0,0" Spacing="4">
                             <controls:IndustrialAlarmBanner x:Name="WorkbenchAlarmBanner" AutomationProperties.AutomationId="WorkbenchAlarmBanner"/>
                             <TextBlock x:Name="AlarmBannerOperation" Text="" Foreground="{ThemeResource DfQuiet}" FontFamily="{ThemeResource DfUiFont}" FontSize="11" TextWrapping="Wrap" AutomationProperties.AutomationId="AlarmBannerOperation"/>
