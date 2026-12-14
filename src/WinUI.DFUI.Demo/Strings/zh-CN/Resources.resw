@@ -160,4 +160,13 @@
   <data name="ShellRoleAdmin" xml:space="preserve"><value>管理员</value></data>
   <data name="ShellRoleEngineer" xml:space="preserve"><value>工程师</value></data>
   <data name="ShellRoleOperator" xml:space="preserve"><value>操作员</value></data>
+  <data name="OverviewTitle" xml:space="preserve"><value>生产总览</value></data>
+  <data name="OverviewSubtitle" xml:space="preserve"><value>查看装配线的设备状态与近期交接事项。</value></data>
+  <data name="OverviewOpenTelemetry" xml:space="preserve"><value>设备看板</value></data>
+  <data name="OverviewTotal" xml:space="preserve"><value>设备总数</value></data>
+  <data name="OverviewActive" xml:space="preserve"><value>运行中</value></data>
+  <data name="OverviewAlerts" xml:space="preserve"><value>待关注及故障</value></data>
+  <data name="OverviewFeaturedNotices" xml:space="preserve"><value>精选公告</value></data>
+  <data name="OverviewAllNotices" xml:space="preserve"><value>全部公告</value></data>
+  <data name="OverviewFeaturedStation" xml:space="preserve"><value>ST-02 · 装配工位</value></data>
 </root>

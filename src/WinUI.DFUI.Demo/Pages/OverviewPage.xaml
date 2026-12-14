@@ -11,7 +11,7 @@
                 <ColumnDefinition Width="*" MaxWidth="1260" />
             </Grid.ColumnDefinitions>
             <StackPanel x:Name="OverviewContent" HorizontalAlignment="Stretch" Spacing="18">
-            <controls:IndustrialSectionHeader
+            <controls:IndustrialSectionHeader x:Name="OverviewHeader"
                 Eyebrow="// LINE-A WORKBENCH · INDUSTRIAL AUTOMATION"
                 Code="OVERVIEW"
                 Title="生产总览"
@@ -19,7 +19,7 @@
                 TitleAutomationId="OverviewTitle">
                 <controls:IndustrialSectionHeader.Actions>
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button Content="设备看板" Click="OnOpenTelemetry" AutomationProperties.AutomationId="OverviewOpenTelemetry" />
+                        <Button x:Name="OpenTelemetryButton" Content="设备看板" Click="OnOpenTelemetry" AutomationProperties.AutomationId="OverviewOpenTelemetry" />
                         <controls:IndustrialStatusBadge x:Name="HostStatusBadge" Label="{Binding HostSummary}" Status="Ready"
                                                         AutomationProperties.AutomationId="HostStatusBadge" />
                     </StackPanel>
@@ -40,7 +40,7 @@
                     <ColumnDefinition x:Name="MetricCol2" Width="*" />
                     <ColumnDefinition x:Name="MetricCol3" Width="*" />
                 </Grid.ColumnDefinitions>
-                <controls:IndustrialMetricCard Grid.Column="0" Value="{Binding Total}"
+                <controls:IndustrialMetricCard x:Name="TotalMetric" Grid.Column="0" Value="{Binding Total}"
                                                Title="设备总数" IndexTag="SYS.01" Unit="STATIONS"
                                                ShowAccent="True" Status="Neutral"
                                                ValueAutomationId="TotalStationMetric" />
@@ -72,9 +72,9 @@
                         <TextBlock Text="NOTICE" FontFamily="{StaticResource DfNumericFont}" FontSize="11" FontWeight="SemiBold"
                                    CharacterSpacing="80" Foreground="{ThemeResource DfQuiet}" VerticalAlignment="Center" />
                     </StackPanel>
-                    <TextBlock Text="精选公告" Style="{StaticResource DfSectionText}" AutomationProperties.HeadingLevel="Level2" />
+                    <TextBlock x:Name="FeaturedNoticesLabel" Text="精选公告" Style="{StaticResource DfSectionText}" AutomationProperties.HeadingLevel="Level2" />
                 </StackPanel>
-                <Button Grid.Column="1" Content="全部公告" Click="OnAllNotices" Style="{StaticResource DfTechActionButton}"
+                <Button x:Name="AllNoticesButton" Grid.Column="1" Content="全部公告" Click="OnAllNotices" Style="{StaticResource DfTechActionButton}"
                         VerticalAlignment="Bottom" AutomationProperties.AutomationId="AllNotices" />
             </Grid>
 

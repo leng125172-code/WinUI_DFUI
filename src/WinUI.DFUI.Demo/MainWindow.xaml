@@ -245,7 +245,7 @@
                     <Image x:Name="LoginBrandIcon" Source="ms-appx:///Assets/app-icon.svg" Width="52" Height="52" Stretch="Uniform"
                            AutomationProperties.AccessibilityView="Raw" />
                     <StackPanel VerticalAlignment="Center" Spacing="2">
-                        <TextBlock Text="工序台通行证" FontFamily="{ThemeResource DfUiFont}" FontSize="24"
+                        <TextBlock x:Name="LoginBrandTitle" Text="工序台通行证" FontFamily="{ThemeResource DfUiFont}" FontSize="24"
                                    FontWeight="Bold" Foreground="{ThemeResource DfInk}" />
                         <TextBlock Text="DFUI INDUSTRIAL PASSPORT" FontFamily="{StaticResource DfNumericFont}"
                                    FontSize="10" CharacterSpacing="100" Foreground="{ThemeResource DfQuiet}" />

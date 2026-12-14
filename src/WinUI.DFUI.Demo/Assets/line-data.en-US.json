@@ -1,0 +1,32 @@
+{
+  "stations": [
+    { "code": "ST-01", "name": "Loading station", "detail": "Tray in position · current order MO-082", "state": "Running" },
+    { "code": "ST-02", "name": "Robot assembly", "detail": "Cycle time 8.4 s · automatic mode", "state": "Running" },
+    { "code": "ST-03", "name": "Vision inspection", "detail": "Camera online · 2 samples pending review", "state": "Attention" },
+    { "code": "ST-04", "name": "Finished goods transfer", "detail": "Station idle · waiting for upstream release", "state": "Idle" },
+    { "code": "ST-05", "name": "Leak test", "detail": "Simulated alarm · pressure feedback above limit", "state": "Fault" },
+    { "code": "ST-06", "name": "Standby conveyor", "detail": "Simulated offline state · previous shift record retained", "state": "Offline" }
+  ],
+  "notices": [
+    {
+      "id": "MNT-026", "category": "Maintenance", "title": "Scheduled maintenance for robot assembly", "summary": "ST-02 is scheduled for maintenance Wednesday, 14:00–15:30. Allow for a station changeover in the production order.", "date": "2026.11.30", "featured": true, "image": "robot-cell.png",
+      "paragraphs": ["Maintenance covers the ST-02 robot arm, end effector, and nearby equipment. The production schedule allows time to change stations during the maintenance window.", "At shift handover, record the part lot, fixture ID, and latest inspection result. The site lead confirms the next shift after review.", "This is a demo notice. All station names, times, and states are simulated."]
+    },
+    {
+      "id": "QLT-014", "category": "Quality", "title": "Vision inspection checklist updated", "summary": "The ST-03 review checklist now includes exposure stability and edge integrity.", "date": "2026.11.28", "featured": true,
+      "paragraphs": ["The updated checklist applies to simulated samples at ST-03 and records exposure stability and edge integrity.", "Attach the sample ID to each review result for shift traceability."]
+    },
+    {
+      "id": "OPS-082", "category": "Production", "title": "Assembly line switched to order MO-082", "summary": "A simulated order is ready for the next lot. Check station readiness on the Device status page.", "date": "2026.11.27", "featured": true,
+      "paragraphs": ["This example shows a shift handover notice for an order change. Check the loading, assembly, and inspection stations on the Device status page."]
+    },
+    {
+      "id": "MNT-025", "category": "Maintenance", "title": "Standby conveyor maintenance record archived", "summary": "The archive contains inspection and trial run records.", "date": "2026.11.25", "featured": false,
+      "paragraphs": ["The demo maintenance record for the standby conveyor is archived under station ST-06."]
+    },
+    {
+      "id": "OPS-081", "category": "Production", "title": "Shift handover record template published", "summary": "Use one template for pending work and station state.", "date": "2026.11.24", "featured": false,
+      "paragraphs": ["The new template records station, lot, pending work, and record time."]
+    }
+  ]
+}

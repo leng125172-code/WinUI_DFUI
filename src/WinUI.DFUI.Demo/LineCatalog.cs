@@ -1,6 +1,8 @@
 using System.Text.Json;
 using Microsoft.Extensions.Options;
+using Microsoft.Windows.Globalization;
 using WinUI.DFUI.Hosting;
+using System.Globalization;
 
 namespace WinUI.DFUI.Demo;
 
@@ -41,7 +43,11 @@ public sealed class LineCatalog(IOptions<DemoOptions> options) : IDfuiStartupTas
         var delay = TimeSpan.FromMilliseconds(Math.Clamp(options.Value.StagePreviewMilliseconds, 0, 1_500));
         report(0.12, "正在读取工作区配置");
         await Task.Delay(delay, token);
-        await using var source = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "Assets", "line-data.json"));
+        var language = ApplicationLanguages.PrimaryLanguageOverride;
+        if (string.IsNullOrEmpty(language)) language = CultureInfo.CurrentUICulture.Name;
+        var catalogFile = language.StartsWith("zh", StringComparison.OrdinalIgnoreCase)
+            ? "line-data.json" : "line-data.en-US.json";
+        await using var source = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "Assets", catalogFile));
         report(0.44, "正在读取设备和公告");
         var data = await JsonSerializer.DeserializeAsync<LineCatalogData>(source, JsonOptions, token);
         await Task.Delay(delay, token);

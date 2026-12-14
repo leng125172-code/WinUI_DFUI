@@ -32,7 +32,7 @@ public sealed partial class MainWindow
         RailActionCompactLabel.Text = DemoText.Get("ShellMonitorCompact");
         RailActionLabel.Text = DemoText.Get("ShellMonitor");
         AutomationProperties.SetName(RailActionTile, DemoText.Get("ShellMonitor"));
-        LoginGate.BrandTitle = DemoText.Get("ShellPassport");
+        LoginGate.BrandTitle = LoginBrandTitle.Text = DemoText.Get("ShellPassport");
         LoginGate.AgreementText = DemoText.Get("ShellAgreement");
         LoginGate.AgreementRequiredMessage = DemoText.Get("ShellAgreementRequired");
         QuickFillHeader.Text = DemoText.Get("ShellQuickFill");

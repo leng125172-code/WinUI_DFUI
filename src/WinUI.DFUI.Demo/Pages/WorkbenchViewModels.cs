@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using WinUI.DFUI.Controls;
+using WinUI.DFUI.Demo.Localization;
 using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Security;
 using WinUI.DFUI.Messaging;
@@ -33,8 +34,8 @@ public sealed class OverviewViewModel(LineCatalog catalog, LineTelemetryService 
         _data = catalog.Current;
         Featured = _data?.Notices.Where(item => item.Featured).Select(item => new FeatureItem(
             item.Id, item.Title, item.Meta, item.Summary, NoticeDetailViewModel.ImageUri(item),
-            item.Image is not null ? "ST-02 · 装配工位" : item.Category,
-            item.Category == "质量" ? "\uE722" : "\uE7C3")).ToArray() ?? [];
+            item.Image is not null ? DemoText.Get("OverviewFeaturedStation") : item.Category,
+            item.Category is "质量" or "Quality" ? "\uE722" : "\uE7C3")).ToArray() ?? [];
         OnPropertyChanged(nameof(Total));
         OnPropertyChanged(nameof(Active));
         OnPropertyChanged(nameof(Alerts));
