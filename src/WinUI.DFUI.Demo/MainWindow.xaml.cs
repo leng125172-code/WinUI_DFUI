@@ -375,12 +375,12 @@ public sealed partial class MainWindow : Window
     {
         _backdrop.RefreshRailChrome();
         var visibility = VisibilityOf(expanded);
-        RailBrandCopy.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
+        RailBrandCopy.Opacity = expanded ? 1 : 0;
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAccessibilityView(RailBrandTitle,
             expanded ? Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Content : Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Raw);
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAccessibilityView(RailBrandText,
             expanded ? Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Content : Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Raw);
-        RailBrandMarkLabel.Visibility = expanded ? Visibility.Collapsed : Visibility.Visible;
+        RailBrandMarkLabel.Opacity = expanded ? 0 : 1;
         RailReplayLabel.Visibility = RailLockLabel.Visibility = visibility;
         RailActionExpanded.Visibility = visibility;
         RailActionCompact.Visibility = VisibilityOf(!expanded);
@@ -419,8 +419,8 @@ public sealed partial class MainWindow : Window
         bool shortRail = height is > 0 and < 610;
         foreach (var item in NavRail.MenuItems)
             item.Height = shortRail ? 44 : 52;
-        // The brand row is measured from its visible content. Keep it below the
-        // title bar without reserving a second fixed-height slot.
+        // Keep both brand presentations in the Auto row so expansion does not
+        // move the menu. The SVG dimensions still determine the row height.
         RailBrand.Margin = new Thickness(expanded ? 18 : 20,
             WorkbenchTitleBar.ActualHeight + (shortRail ? 4 : 6), 10, 0);
         RailReplayButton.Height = RailLockButton.Height = shortRail ? 32 : 38;

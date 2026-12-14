@@ -120,7 +120,7 @@
                                        CharacterSpacing="220" Foreground="{ThemeResource DfInk}" HorizontalAlignment="Center"
                                        AutomationProperties.AccessibilityView="Raw" />
                         </Grid>
-                        <StackPanel x:Name="RailBrandCopy" Grid.Column="1" Spacing="1" VerticalAlignment="Bottom" Visibility="Collapsed">
+                        <StackPanel x:Name="RailBrandCopy" Grid.Column="1" Spacing="1" VerticalAlignment="Bottom" Opacity="0">
                             <TextBlock x:Name="RailBrandTitle" Text="工序台" FontFamily="{ThemeResource DfUiFont}"
                                        FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource DfInk}" TextWrapping="NoWrap"
                                        AutomationProperties.AccessibilityView="Raw" />
