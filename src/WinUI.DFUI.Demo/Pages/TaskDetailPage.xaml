@@ -6,22 +6,22 @@
         <Grid x:Name="DetailWrap" Padding="28,22,28,26">
             <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="920" /></Grid.ColumnDefinitions>
             <StackPanel Spacing="14" HorizontalAlignment="Stretch">
-                <Button x:Name="BackButton" Content="返回" Click="OnBack" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="TaskDetailBack" />
-                <controls:IndustrialSectionHeader Title="执行详情" Code="EXECUTION" TitleAutomationId="TaskDetailTitle" />
+                <Button x:Name="BackButton" x:Uid="TaskDetailBackButton" Content="返回" Click="OnBack" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="TaskDetailBack" />
+                <controls:IndustrialSectionHeader x:Uid="TaskDetailHeader" Title="执行详情" Code="EXECUTION" TitleAutomationId="TaskDetailTitle" />
                 <TextBlock Text="{Binding ExecutionLabel}" Style="{StaticResource DfMetadataText}" IsTextSelectionEnabled="True" AutomationProperties.AutomationId="TaskDetailId" />
                 <TextBlock Text="{Binding Availability}" Visibility="{Binding MissingVisibility}" Style="{StaticResource DfSecondaryText}" AutomationProperties.AutomationId="TaskDetailAvailability" />
                 <TextBlock x:Name="NavigationMessage" Visibility="Collapsed" Style="{StaticResource DfSecondaryText}" />
                 <StackPanel Spacing="14" Visibility="{Binding RecordVisibility}">
                     <controls:IndustrialTaskCard x:Name="TaskCard" Snapshot="{Binding Snapshot}" ExecutionRetried="OnExecutionRetried" MinWidth="260" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="TaskDetailCard" />
                     <Rectangle Height="1" Fill="{ThemeResource DfLine}" />
-                    <TextBlock Text="执行时间" Style="{StaticResource DfSectionText}" AutomationProperties.HeadingLevel="Level2" />
-                    <TextBlock Text="加入队列" Style="{StaticResource DfMetadataText}" />
+                    <TextBlock x:Uid="TaskDetailTimeline" Text="执行时间" Style="{StaticResource DfSectionText}" AutomationProperties.HeadingLevel="Level2" />
+                    <TextBlock x:Uid="TaskDetailQueued" Text="加入队列" Style="{StaticResource DfMetadataText}" />
                     <TextBlock Text="{Binding QueuedAt}" Style="{StaticResource DfBody}" AutomationProperties.AutomationId="TaskQueuedAt" />
-                    <TextBlock Text="开始执行" Style="{StaticResource DfMetadataText}" />
+                    <TextBlock x:Uid="TaskDetailStarted" Text="开始执行" Style="{StaticResource DfMetadataText}" />
                     <TextBlock Text="{Binding StartedAt}" Style="{StaticResource DfBody}" AutomationProperties.AutomationId="TaskStartedAt" />
-                    <TextBlock Text="完成执行" Style="{StaticResource DfMetadataText}" />
+                    <TextBlock x:Uid="TaskDetailFinished" Text="完成执行" Style="{StaticResource DfMetadataText}" />
                     <TextBlock Text="{Binding FinishedAt}" Style="{StaticResource DfBody}" AutomationProperties.AutomationId="TaskFinishedAt" />
-                    <TextBlock Text="错误信息" Style="{StaticResource DfSectionText}" AutomationProperties.HeadingLevel="Level2" />
+                    <TextBlock x:Uid="TaskDetailErrorHeading" Text="错误信息" Style="{StaticResource DfSectionText}" AutomationProperties.HeadingLevel="Level2" />
                     <TextBlock Text="{Binding Error}" Style="{StaticResource DfBody}" IsTextSelectionEnabled="True" TextWrapping="Wrap" AutomationProperties.AutomationId="TaskDetailError" />
                 </StackPanel>
             </StackPanel>

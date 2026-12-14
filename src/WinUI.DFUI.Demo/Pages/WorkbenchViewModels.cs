@@ -14,7 +14,7 @@ public sealed class OverviewViewModel(LineCatalog catalog, LineTelemetryService 
 {
     private LineCatalogData? _data;
     private IDfuiMessageScope? _messages;
-    private string _hostSummary = "IHost 运行中";
+    private string _hostSummary = DemoText.Get("OverviewHostRunning");
     public string HostSummary { get => _hostSummary; private set => SetProperty(ref _hostSummary, value); }
 
     public string Total => _data?.Stations.Length.ToString() ?? "—";
@@ -49,7 +49,7 @@ public sealed class StationsViewModel(LineCatalog catalog, LineTelemetryService 
 {
     private LineCatalogData? _data;
     private IDfuiMessageScope? _messages;
-    private string _telemetrySummary = "宿主遥测服务已连接 · 等待首次心跳";
+    private string _telemetrySummary = DemoText.Get("StationsWaitingForHeartbeat");
 
     public IReadOnlyList<StationDisplay> Stations { get; private set; } = [];
     public string TelemetrySummary
@@ -81,12 +81,13 @@ public sealed class StationsViewModel(LineCatalog catalog, LineTelemetryService 
     }
 
     private void OnHeartbeatUpdated(object? sender, long beat) =>
-        TelemetrySummary = $"IHost 遥测心跳 #{beat:D4} · 装配线 A 模拟连接正常";
+        TelemetrySummary = string.Format(System.Globalization.CultureInfo.CurrentCulture,
+            DemoText.Get("StationsHeartbeat"), beat);
 }
 
 public sealed class NoticesViewModel(LineCatalog catalog) : ObservableObject, IDfuiViewModel
 {
-    private string _category = "全部";
+    private string _category = DemoText.Get("NoticesAllCategory");
     private LineCatalogData? _data;
 
     public string Category
@@ -100,7 +101,8 @@ public sealed class NoticesViewModel(LineCatalog catalog) : ObservableObject, ID
     }
 
     public IReadOnlyList<Notice> Filtered { get; private set; } = [];
-    public string CountLabel => Filtered.Count == 0 ? "暂无公告" : $"{Filtered.Count} 条";
+    public string CountLabel => Filtered.Count == 0 ? DemoText.Get("NoticesEmpty") :
+        string.Format(System.Globalization.CultureInfo.CurrentCulture, DemoText.Get("NoticesCount"), Filtered.Count);
 
     public void Activate(DfuiNavigationContext context)
     {
@@ -114,7 +116,7 @@ public sealed class NoticesViewModel(LineCatalog catalog) : ObservableObject, ID
 
     private void Filter()
     {
-        Filtered = _data?.Notices.Where(item => Category == "全部" || item.Category == Category).ToArray() ?? [];
+        Filtered = _data?.Notices.Where(item => Category == DemoText.Get("NoticesAllCategory") || item.Category == Category).ToArray() ?? [];
         OnPropertyChanged(nameof(Filtered));
         OnPropertyChanged(nameof(CountLabel));
     }

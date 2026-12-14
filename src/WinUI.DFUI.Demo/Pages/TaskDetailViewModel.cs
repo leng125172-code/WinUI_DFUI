@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml;
 using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Messaging;
 using WinUI.DFUI.Tasks;
+using WinUI.DFUI.Demo.Localization;
 
 namespace WinUI.DFUI.Demo.Pages;
 
@@ -15,14 +16,14 @@ public sealed class TaskDetailViewModel(IDfuiTaskService tasks, IDfuiMessageBus 
     private Guid _execution;
     private bool _active;
     public DfuiTaskSnapshot? Snapshot { get; private set; }
-    public string ExecutionLabel => _execution == Guid.Empty ? "无效执行 ID" : _execution.ToString("D");
-    public string Availability => Snapshot is null ? "记录不存在或已不在宿主保留的历史中。" : "";
+    public string ExecutionLabel => _execution == Guid.Empty ? DemoText.Get("TaskDetailInvalidId") : _execution.ToString("D");
+    public string Availability => Snapshot is null ? DemoText.Get("TaskDetailUnavailable") : "";
     public Visibility RecordVisibility => Snapshot is null ? Visibility.Collapsed : Visibility.Visible;
     public Visibility MissingVisibility => Snapshot is null ? Visibility.Visible : Visibility.Collapsed;
     public string QueuedAt => Format(Snapshot?.QueuedAt);
     public string StartedAt => Format(Snapshot?.StartedAt);
     public string FinishedAt => Format(Snapshot?.FinishedAt);
-    public string Error => Snapshot?.Error ?? "无错误记录";
+    public string Error => Snapshot?.Error ?? DemoText.Get("TaskDetailNoError");
     private static string Format(DateTimeOffset? value) => value?.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss zzz") ?? "—";
 
     public void Activate(DfuiNavigationContext context)

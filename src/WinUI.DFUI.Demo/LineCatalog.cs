@@ -46,7 +46,7 @@ public sealed class LineCatalog(IOptions<DemoOptions> options) : IDfuiStartupTas
         var language = ApplicationLanguages.PrimaryLanguageOverride;
         if (string.IsNullOrEmpty(language)) language = CultureInfo.CurrentUICulture.Name;
         var catalogFile = language.StartsWith("zh", StringComparison.OrdinalIgnoreCase)
-            ? "line-data.json" : "line-data.en-US.json";
+            ? "line-data.json" : "line-data-english.json";
         await using var source = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "Assets", catalogFile));
         report(0.44, "正在读取设备和公告");
         var data = await JsonSerializer.DeserializeAsync<LineCatalogData>(source, JsonOptions, token);

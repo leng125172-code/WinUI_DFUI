@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Tasks;
+using WinUI.DFUI.Demo.Localization;
 
 namespace WinUI.DFUI.Demo.Pages;
 
@@ -27,7 +28,7 @@ public sealed partial class TaskDetailPage : Page, IDfuiNavigationAware, IWorkbe
         if (_route is not { } route) return;
         if (!await route.Navigation.NavigateAsync(WorkbenchRoutes.TaskDetail, execution.ExecutionId, new(SelectionKey: WorkbenchRoutes.Tasks)))
         {
-            NavigationMessage.Text = "新执行已创建，可从任务中心查看。";
+            NavigationMessage.Text = DemoText.Get("TaskDetailRetryNavigationFailed");
             NavigationMessage.Visibility = Visibility.Visible;
         }
     }

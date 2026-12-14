@@ -243,4 +243,41 @@
   <data name="SettingsSignedOut" xml:space="preserve"><value>Signed out</value></data>
   <data name="SettingsWaitingForHeartbeat" xml:space="preserve"><value>Waiting for heartbeat</value></data>
   <data name="SettingsHeartbeat" xml:space="preserve"><value>Heartbeat #{0:D4}</value></data>
+  <data name="OverviewHostRunning" xml:space="preserve"><value>IHost running</value></data>
+  <data name="StationsTitle" xml:space="preserve"><value>Device status</value></data>
+  <data name="StationsSubtitle" xml:space="preserve"><value>Simulated station states monitored by the .NET Generic Host telemetry service.</value></data>
+  <data name="StationsWaitingForHeartbeat" xml:space="preserve"><value>Host telemetry connected · waiting for first heartbeat</value></data>
+  <data name="StationsHeartbeat" xml:space="preserve"><value>IHost heartbeat #{0:D4} · Assembly Line A simulator connected</value></data>
+  <data name="StationRunning" xml:space="preserve"><value>Running</value></data>
+  <data name="StationAttention" xml:space="preserve"><value>Needs attention</value></data>
+  <data name="StationFault" xml:space="preserve"><value>Fault</value></data>
+  <data name="StationIdle" xml:space="preserve"><value>Idle</value></data>
+  <data name="StationOffline" xml:space="preserve"><value>Offline</value></data>
+  <data name="NoticesTitle" xml:space="preserve"><value>Notice archive</value></data>
+  <data name="NoticesCategoryHeader" xml:space="preserve"><value>Category</value></data>
+  <data name="NoticesAllCategory" xml:space="preserve"><value>All</value></data>
+  <data name="NoticesMaintenanceCategory" xml:space="preserve"><value>Maintenance</value></data>
+  <data name="NoticesQualityCategory" xml:space="preserve"><value>Quality</value></data>
+  <data name="NoticesProductionCategory" xml:space="preserve"><value>Production</value></data>
+  <data name="NoticesListName" xml:space="preserve"><value>Notice list</value></data>
+  <data name="NoticesEmpty" xml:space="preserve"><value>No notices</value></data>
+  <data name="NoticesCount" xml:space="preserve"><value>{0} notices</value></data>
+  <data name="NoticeDetailBack.Content" xml:space="preserve"><value>Back</value></data>
+  <data name="NoticeDetailImage.AutomationProperties.Name" xml:space="preserve"><value>Station illustration</value></data>
+  <data name="TasksPageHeader.Title" xml:space="preserve"><value>Task center</value></data>
+  <data name="TasksPageHeader.Subtitle" xml:space="preserve"><value>Review execution records retained by the Host. Tasks continue after you leave this page.</value></data>
+  <data name="TasksStartButton.Content" xml:space="preserve"><value>Start simulated export</value></data>
+  <data name="TaskDetailBackButton.Content" xml:space="preserve"><value>Back</value></data>
+  <data name="TaskDetailHeader.Title" xml:space="preserve"><value>Execution details</value></data>
+  <data name="TaskDetailTimeline.Text" xml:space="preserve"><value>Execution timeline</value></data>
+  <data name="TaskDetailQueued.Text" xml:space="preserve"><value>Queued</value></data>
+  <data name="TaskDetailStarted.Text" xml:space="preserve"><value>Started</value></data>
+  <data name="TaskDetailFinished.Text" xml:space="preserve"><value>Finished</value></data>
+  <data name="TaskDetailErrorHeading.Text" xml:space="preserve"><value>Error details</value></data>
+  <data name="TasksQueued" xml:space="preserve"><value>Added to the execution queue. Select a task record to view details.</value></data>
+  <data name="TasksQueueFailed" xml:space="preserve"><value>Could not start the task. Try again shortly.</value></data>
+  <data name="TaskDetailRetryNavigationFailed" xml:space="preserve"><value>A new execution was created. Open it from the Task center.</value></data>
+  <data name="TaskDetailInvalidId" xml:space="preserve"><value>Invalid execution ID</value></data>
+  <data name="TaskDetailUnavailable" xml:space="preserve"><value>This record is unavailable or no longer retained by the Host.</value></data>
+  <data name="TaskDetailNoError" xml:space="preserve"><value>No error recorded</value></data>
 </root>

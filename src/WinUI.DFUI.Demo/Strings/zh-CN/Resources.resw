@@ -243,4 +243,41 @@
   <data name="SettingsSignedOut" xml:space="preserve"><value>未登录</value></data>
   <data name="SettingsWaitingForHeartbeat" xml:space="preserve"><value>等待心跳</value></data>
   <data name="SettingsHeartbeat" xml:space="preserve"><value>心跳 #{0:D4}</value></data>
+  <data name="OverviewHostRunning" xml:space="preserve"><value>IHost 运行中</value></data>
+  <data name="StationsTitle" xml:space="preserve"><value>设备状态</value></data>
+  <data name="StationsSubtitle" xml:space="preserve"><value>各工位实时模拟状态，由 .NET Generic Host 后台遥测服务持续监控。</value></data>
+  <data name="StationsWaitingForHeartbeat" xml:space="preserve"><value>宿主遥测服务已连接 · 等待首次心跳</value></data>
+  <data name="StationsHeartbeat" xml:space="preserve"><value>IHost 遥测心跳 #{0:D4} · 装配线 A 模拟连接正常</value></data>
+  <data name="StationRunning" xml:space="preserve"><value>运行中</value></data>
+  <data name="StationAttention" xml:space="preserve"><value>待关注</value></data>
+  <data name="StationFault" xml:space="preserve"><value>故障</value></data>
+  <data name="StationIdle" xml:space="preserve"><value>空闲</value></data>
+  <data name="StationOffline" xml:space="preserve"><value>离线</value></data>
+  <data name="NoticesTitle" xml:space="preserve"><value>公告归档</value></data>
+  <data name="NoticesCategoryHeader" xml:space="preserve"><value>公告分类</value></data>
+  <data name="NoticesAllCategory" xml:space="preserve"><value>全部</value></data>
+  <data name="NoticesMaintenanceCategory" xml:space="preserve"><value>维护</value></data>
+  <data name="NoticesQualityCategory" xml:space="preserve"><value>质量</value></data>
+  <data name="NoticesProductionCategory" xml:space="preserve"><value>生产</value></data>
+  <data name="NoticesListName" xml:space="preserve"><value>公告列表</value></data>
+  <data name="NoticesEmpty" xml:space="preserve"><value>暂无公告</value></data>
+  <data name="NoticesCount" xml:space="preserve"><value>{0} 条</value></data>
+  <data name="NoticeDetailBack.Content" xml:space="preserve"><value>返回</value></data>
+  <data name="NoticeDetailImage.AutomationProperties.Name" xml:space="preserve"><value>工位示意图</value></data>
+  <data name="TasksPageHeader.Title" xml:space="preserve"><value>任务中心</value></data>
+  <data name="TasksPageHeader.Subtitle" xml:space="preserve"><value>查看当前宿主保留的执行记录；离开页面后任务仍会继续。</value></data>
+  <data name="TasksStartButton.Content" xml:space="preserve"><value>启动模拟导出</value></data>
+  <data name="TaskDetailBackButton.Content" xml:space="preserve"><value>返回</value></data>
+  <data name="TaskDetailHeader.Title" xml:space="preserve"><value>执行详情</value></data>
+  <data name="TaskDetailTimeline.Text" xml:space="preserve"><value>执行时间</value></data>
+  <data name="TaskDetailQueued.Text" xml:space="preserve"><value>加入队列</value></data>
+  <data name="TaskDetailStarted.Text" xml:space="preserve"><value>开始执行</value></data>
+  <data name="TaskDetailFinished.Text" xml:space="preserve"><value>完成执行</value></data>
+  <data name="TaskDetailErrorHeading.Text" xml:space="preserve"><value>错误信息</value></data>
+  <data name="TasksQueued" xml:space="preserve"><value>已加入执行队列。选择任务记录可查看详情。</value></data>
+  <data name="TasksQueueFailed" xml:space="preserve"><value>暂时无法启动任务，请稍后重试。</value></data>
+  <data name="TaskDetailRetryNavigationFailed" xml:space="preserve"><value>新执行已创建，可从任务中心查看。</value></data>
+  <data name="TaskDetailInvalidId" xml:space="preserve"><value>无效执行 ID</value></data>
+  <data name="TaskDetailUnavailable" xml:space="preserve"><value>记录不存在或已不在宿主保留的历史中。</value></data>
+  <data name="TaskDetailNoError" xml:space="preserve"><value>无错误记录</value></data>
 </root>

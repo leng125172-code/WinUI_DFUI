@@ -455,11 +455,11 @@ public sealed record StationDisplay(string Code, string Heading, string Detail, 
     {
         var (status, label) = station.State switch
         {
-            StationState.Running => (IndustrialStatus.Ready, "运行中"),
-            StationState.Attention => (IndustrialStatus.Attention, "待关注"),
-            StationState.Fault => (IndustrialStatus.Fault, "故障"),
-            StationState.Idle => (IndustrialStatus.Neutral, "空闲"),
-            _ => (IndustrialStatus.Neutral, "离线")
+            StationState.Running => (IndustrialStatus.Ready, DemoText.Get("StationRunning")),
+            StationState.Attention => (IndustrialStatus.Attention, DemoText.Get("StationAttention")),
+            StationState.Fault => (IndustrialStatus.Fault, DemoText.Get("StationFault")),
+            StationState.Idle => (IndustrialStatus.Neutral, DemoText.Get("StationIdle")),
+            _ => (IndustrialStatus.Neutral, DemoText.Get("StationOffline"))
         };
         return new(station.Code, $"{station.Code}  {station.Name}", station.Detail, status, label);
     }
