@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 using Microsoft.UI.Xaml;
 using WinUI.DFUI.Demo.Communication;
 using WinUI.DFUI.Demo.Pages;
+using WinUI.DFUI.Security;
 
 namespace WinUI.DFUI.Demo;
 
@@ -25,13 +26,20 @@ internal static class CommunicationHeartbeatObserver
             throw new InvalidOperationException("The actual communication page must be displayed at probe start.");
 
         var connection = App.GetService<DemoCommunicationConnectionService>();
+        var auth = App.GetService<IDfuiAuthService>();
         var before = connection.Snapshot;
         if (!before.Connected || before.Transitioning || before.SupervisorState != "Running")
             throw new InvalidOperationException("Start the optional managed-memory profile through the real Connect button first.");
 
         using var closed = new CancellationTokenSource();
         void OnClosed(object sender, WindowEventArgs args) => closed.Cancel();
+        int lockObserved = auth.IsLocked ? 1 : 0;
+        void OnLockStateChanged(object? sender, bool locked)
+        {
+            if (locked) Interlocked.Exchange(ref lockObserved, 1);
+        }
         window.Closed += OnClosed;
+        auth.LockStateChanged += OnLockStateChanged;
         var latencies = new List<double>(seconds * 20);
         var startedUtc = DateTimeOffset.UtcNow;
         var run = Stopwatch.StartNew();
@@ -78,6 +86,7 @@ internal static class CommunicationHeartbeatObserver
             Volatile.Write(ref producerFinished, 1);
             if (Volatile.Read(ref pending) == 0) drained.TrySetResult();
             window.Closed -= OnClosed;
+            auth.LockStateChanged -= OnLockStateChanged;
         }
 
         double producerSeconds = run.Elapsed.TotalSeconds;
@@ -95,7 +104,8 @@ internal static class CommunicationHeartbeatObserver
         double maximum = latencies.Count == 0 ? double.PositiveInfinity : latencies[^1];
         int expectedTicks = seconds * 20;
         int missingTicks = Math.Max(0, expectedTicks - observedTicks);
-        bool sustained = completed && callbacksDrained && after.Connected && !after.Transitioning &&
+        bool wasLocked = Volatile.Read(ref lockObserved) != 0 || auth.IsLocked;
+        bool sustained = completed && callbacksDrained && !wasLocked && after.Connected && !after.Transitioning &&
             after.SupervisorState == "Running" && after.Generation == before.Generation &&
             after.SamplesObserved > before.SamplesObserved &&
             latencies.Count == posted && posted >= expectedTicks * 0.95 &&
@@ -122,6 +132,7 @@ internal static class CommunicationHeartbeatObserver
             Posted = posted,
             Executed = latencies.Count,
             CallbacksDrained = callbacksDrained,
+            LockObserved = wasLocked,
             P99DelayMilliseconds = double.IsFinite(p99) ? p99 : (double?)null,
             MaximumDelayMilliseconds = double.IsFinite(maximum) ? maximum : (double?)null,
             BeforeGeneration = before.Generation,

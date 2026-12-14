@@ -30,6 +30,7 @@ def verify(report, command, process_id):
             and report.get("NominalPollMilliseconds") == 100,
         "duration": _number(report.get("ActualSeconds")) and report["ActualSeconds"] >= duration,
         "page stayed loaded": report.get("PageStayedLoaded") is True,
+        "no application lock": report.get("LockObserved") is not True,
         "UI refresh cap": _number(report.get("UiUpdates")) and _number(report.get("ActualSeconds"))
             and 0 < report["UiUpdates"] <= report["ActualSeconds"] * 10 + 1,
         "UI refresh spacing": _number(report.get("MinimumUiIntervalMilliseconds"))
@@ -46,6 +47,7 @@ def verify(report, command, process_id):
             and "no HSL" in str(report.get("Workload", "")),
         "heartbeat result": heartbeat.get("Result") == "PASS"
             and heartbeat.get("Qualification") == "30_MINUTE_UI_DISPATCHER",
+        "heartbeat no application lock": heartbeat.get("LockObserved") is not True,
         "heartbeat identity": heartbeat.get("Command") == f"communication-heartbeat-{duration}"
             and heartbeat.get("ProcessId") == process_id
             and heartbeat.get("ProcessArchitecture") == "X64",

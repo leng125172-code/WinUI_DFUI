@@ -65,9 +65,10 @@ JSON alone does not close the plan 8.3 benchmark.
 
 After copying the full result JSON from the guest, run
 `python3 tools/Verify-Win11CommunicationUiLoad.py --report <report.json> --command communication-ui-load-1800 --process-id <actual Demo PID> --output <review.json>`.
-The verifier recomputes the load, heartbeat, subscription, command and stop
-checks instead of trusting the app's `PASS` field. It does not establish that
-the window stayed foreground or that no lock screen covered it; preserve
+The verifier recomputes the load, heartbeat, subscription, command, lock and stop
+checks instead of trusting the app's `PASS` field. The observer records any
+application lock during the run, including one later cleared by signing in.
+The report does not establish that the window stayed foreground; preserve
 independent desktop screenshots and the interactive window identity at
 checkpoints. Restore from the exact CI package feed into an isolated NuGet
 cache, then compare the restored package archives and loaded DLLs with that

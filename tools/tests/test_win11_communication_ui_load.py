@@ -26,6 +26,16 @@ class Win11UiLoadVerifierTests(unittest.TestCase):
         changed["PageStayedLoaded"] = False
         self.assertFalse(self.verify(changed)["checks"]["page stayed loaded"])
 
+    def test_application_pass_cannot_hide_temporary_lock(self):
+        changed = copy.deepcopy(REPORT)
+        changed["LockObserved"] = True
+        self.assertFalse(self.verify(changed)["checks"]["no application lock"])
+
+    def test_heartbeat_pass_cannot_hide_temporary_lock(self):
+        changed = copy.deepcopy(REPORT)
+        changed["Heartbeat"]["LockObserved"] = True
+        self.assertFalse(self.verify(changed)["checks"]["heartbeat no application lock"])
+
     def test_application_pass_cannot_hide_slow_heartbeat(self):
         changed = copy.deepcopy(REPORT)
         changed["Heartbeat"]["P99DelayMilliseconds"] = 101

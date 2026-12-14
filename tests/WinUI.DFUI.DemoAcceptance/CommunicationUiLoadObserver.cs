@@ -12,6 +12,7 @@ using WinUI.DFUI.Communication.Abstractions;
 using WinUI.DFUI.Communication.Simulator;
 using WinUI.DFUI.Demo.Communication;
 using WinUI.DFUI.Demo.Pages;
+using WinUI.DFUI.Security;
 
 namespace WinUI.DFUI.Demo;
 
@@ -30,6 +31,7 @@ internal static class CommunicationUiLoadObserver
         if (current is not CommunicationPage page || !page.IsLoaded)
             throw new InvalidOperationException("Display the actual communication page before the load run.");
         var connection = App.GetService<DemoCommunicationConnectionService>().Snapshot;
+        var auth = App.GetService<IDfuiAuthService>();
         if (!connection.Connected || connection.Transitioning || connection.SupervisorState != "Running")
             throw new InvalidOperationException("Connect the real Demo button before the UI load run.");
 
@@ -72,13 +74,19 @@ internal static class CommunicationUiLoadObserver
         long lastUiTick = 0, uiUpdates = 0, accepted = 0, acknowledged = 0;
         double minimumUiInterval = double.PositiveInfinity;
         bool pageStayedLoaded = true;
+        int lockObserved = auth.IsLocked ? 1 : 0;
         object? heartbeat = null;
         string? failure = null;
         bool stopped = false;
         double stopMilliseconds = double.NaN;
         void OnWindowClosed(object sender, WindowEventArgs args) => stop.Cancel();
+        void OnLockStateChanged(object? sender, bool locked)
+        {
+            if (locked) Interlocked.Exchange(ref lockObserved, 1);
+        }
         void OnUiTick(DispatcherQueueTimer sender, object args)
         {
+            if (auth.IsLocked) Interlocked.Exchange(ref lockObserved, 1);
             if (!page.IsLoaded) { pageStayedLoaded = false; return; }
             long now = Stopwatch.GetTimestamp();
             if (lastUiTick != 0)
@@ -146,6 +154,7 @@ internal static class CommunicationUiLoadObserver
         }
 
         window.Closed += OnWindowClosed;
+        auth.LockStateChanged += OnLockStateChanged;
         timer.Tick += OnUiTick;
         try
         {
@@ -172,6 +181,7 @@ internal static class CommunicationUiLoadObserver
             timer.Stop();
             watch.Stop();
             timer.Tick -= OnUiTick;
+            auth.LockStateChanged -= OnLockStateChanged;
             window.Closed -= OnWindowClosed;
             await stop.CancelAsync();
             try { await Task.WhenAll(workers); }
@@ -212,7 +222,8 @@ internal static class CommunicationUiLoadObserver
             workers.All(task => task.IsCompletedSuccessfully);
         JsonElement? heartbeatResult = heartbeat is null ? null : JsonSerializer.SerializeToElement(heartbeat);
         bool heartbeatPassed = heartbeatResult?.GetProperty("Result").GetString() == (seconds >= 1800 ? "PASS" : "DIAGNOSTIC");
-        bool loadPassed = failure is null && pageStayedLoaded && reads.Length == DeviceCount &&
+        bool wasLocked = Volatile.Read(ref lockObserved) != 0 || auth.IsLocked;
+        bool loadPassed = failure is null && pageStayedLoaded && !wasLocked && reads.Length == DeviceCount &&
             reads.All(row => row.PointsObserved == PointsPerDevice && row.ReadHz >= 9 &&
                 row.Subscription is { } stats && stats.Offered == stats.Delivered + stats.Coalesced + stats.Dropped + stats.BufferedSamples) &&
             accepted == acknowledged && resourcesReleased && stopMilliseconds <= 10_000 &&
@@ -231,6 +242,7 @@ internal static class CommunicationUiLoadObserver
             UiUpdates = uiUpdates,
             MinimumUiIntervalMilliseconds = double.IsFinite(minimumUiInterval) ? minimumUiInterval : (double?)null,
             PageStayedLoaded = pageStayedLoaded,
+            LockObserved = wasLocked,
             CommandsAccepted = accepted,
             CommandsAcknowledged = acknowledged,
             StopMilliseconds = stopMilliseconds,
