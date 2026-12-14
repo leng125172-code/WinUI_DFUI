@@ -22,4 +22,14 @@ Win11 使用上述 CI 的 12 个实际 NuGet 包，在独立包缓存还原，�
 
 负载期间应用主题为 Light、语言为 zh-CN、XAML 缩放为 1。负载结束后在同一发布版打开设置页，实际切到[深色默认](evidence/5a308a1-win11-ui-load/theme-dark.png)、[深色云母](evidence/5a308a1-win11-ui-load/theme-dark-mica.png)和[深色亚克力](evidence/5a308a1-win11-ui-load/theme-dark-acrylic.png)；设置页分别显示“已切换至云母”和“已切换至亚克力”，对应截图可见背景与图标颜色变化。随后恢复[浅色、默认背景和收起侧栏](evidence/5a308a1-win11-ui-load/theme-restored.png)，返回通讯页明确断开，页面显示[未连接、已停止](evidence/5a308a1-win11-ui-load/comm-disconnected-final.png)，并关闭测试进程。此处是设置页与通讯页的目视抽查，不是所有页面、控件和高对比度的视觉矩阵。
 
-负载只使用公开的托管内存模拟器，没有连接 PLC 或执行 HSL。本结果不替代同版实际 125% DPI、英文、页面回收、厂商协议及现场验收；P0 分发门禁和目标书其他停止条件仍开放。
+随后另起同一发布版 Demo（PID 11148），在 Win11“显示”设置中实切 **100% → 125% → 100%**。三个系统设置画面分别留存为[初始 100%](evidence/5a308a1-win11-ui-load/display-100.png)、[125%](evidence/5a308a1-win11-ui-load/display-125.png)、[恢复 100%](evidence/5a308a1-win11-ui-load/display-restored-100.png)。[125% 的 Demo 实窗](evidence/5a308a1-win11-ui-load/demo-dpi-125.png)和[恢复后的实窗](evidence/5a308a1-win11-ui-load/demo-dpi-restored-100.png)均可见通讯页与模拟连接；恢复后通过界面断开并退出 PID 11148。系统缩放已还原为 100%。
+
+| 系统缩放 | 应用 XAML 缩放 | 会话代数 | 样本数 | 原始短时收据 |
+| --- | ---: | ---: | ---: | --- |
+| 100% | 1 | 1 → 1 | 74 → 82 | [初始](evidence/5a308a1-win11-ui-load/dpi-heartbeat-100.json) |
+| 125% | 1.25 | 1 → 1 | 404 → 416 | [切换后](evidence/5a308a1-win11-ui-load/dpi-heartbeat-125.json) |
+| 恢复 100% | 1 | 1 → 1 | 628 → 644 | [恢复后](evidence/5a308a1-win11-ui-load/dpi-heartbeat-restored.json) |
+
+三份收据均绑定 x64 PID 11148，`Result=DIAGNOSTIC`、`Qualification=DURATION_BELOW_30_MINUTES`，各请求只有 2–4 秒。这组记录证明实际系统缩放切换后应用继续响应、模拟采集未重建会话；它不作为另一轮 30 分钟资格或全部页面的 DPI 视觉矩阵。前述 30 分钟资格仍仅属于 PID 3184 的 100% 缩放运行。
+
+负载只使用公开的托管内存模拟器，没有连接 PLC 或执行 HSL。同版英文、页面回收、完整主题及高对比度矩阵、厂商协议和现场验收仍需完成；P0 分发门禁和目标书其他停止条件仍开放。
