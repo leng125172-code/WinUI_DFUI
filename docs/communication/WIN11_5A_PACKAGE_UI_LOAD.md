@@ -1,0 +1,25 @@
+# 5a308a1 Win11 包发布与通讯页负载
+
+2026-12-15，在 Win11 x64 交互桌面检查公开提交 `5a308a1e1cf45fa74f0f2040aced0ca3a70b5e87` 的 Demo。此提交修正侧栏品牌区在展开时的菜单起点跳动。来源归档与包源摘要见[包清单](evidence/5a308a1-win11-ui-load/package-manifest.json)。[完整 Windows CI #49355510673](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49355510673) 的 x64 打包与消费者作业通过；[通讯 SDK CI #49355510757](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49355510757) 的 x64、原生 ARM64 消费者作业均通过。
+
+Win11 使用上述 CI 的 12 个实际 NuGet 包，在独立包缓存还原，以 `DfuiFromPackage=true`、`DfuiDemoCommunication=true`、`DfuiDemoAcceptance=true` 严格发布 Demo。[发布收据](evidence/5a308a1-win11-ui-load/publish-status.json)为 `PASS`，Demo DLL SHA-256 为 `3b8d60e2a0c5233a61a19e595b923afe4e56d956ec671fbb60dfb9d07948a0c0`。交互进程 PID 3184 中八个 DFUI 模块的字节摘要与各自已还原包一致，见[模块收据](evidence/5a308a1-win11-ui-load/loaded-modules.json)；发布目录未发现 HSL 文件。测试使用独立的 Demo 数据目录，不覆盖用户原有数据。
+
+登录演示账号后打开“可选设备接入”，明确连接本机模拟设备。15 秒[短测原始报告](evidence/5a308a1-win11-ui-load/communication-ui-load-15.json)为 `DIAGNOSTIC`：20 台 × 100 点的读取频率下限约 10 Hz，资源已释放；它不计入 30 分钟资格。
+
+30 分钟负载请求于 2026-12-14 18:52:39 UTC 发给同一进程。第 14 分钟检查点的后续页面读取超时；该时刻的截图已保存并与来宾文件摘要一致，但没有形成完整的前台与页面校验记录。第 15 分 43 秒补拍窗口、补发前台输入，通讯页与模拟连接仍可见，第 16 分钟自动检查点恢复。原始超时和补拍分别保留在[检查点账本](evidence/5a308a1-win11-ui-load/checkpoint-ledger.jsonl)、[第 14 分钟部分收据](evidence/5a308a1-win11-ui-load/checkpoint-07-partial.json)与[补拍收据](evidence/5a308a1-win11-ui-load/checkpoint-07-recovery.json)。监控脚本之后收到外部终止信号，续跑脚本沿用原请求时间和 Demo PID，没有重新发出负载命令。此处只记录监控过程；应用负载资格以原进程的终态报告和独立复算为准。
+
+[原始终态报告](evidence/5a308a1-win11-ui-load/communication-ui-load-1800.json)为 `PASS`，SHA-256 为 `0b9525eacaf9f5df90584e55a805a7f2a1ccf63c657d34db3f9d00e7e5aab79a`。[独立复算](evidence/5a308a1-win11-ui-load/communication-ui-load-1800-review.json)的 51 项规则全部通过，包括页面留驻、应用未锁定、心跳与资源排空。16 个计划时间点的截图均与来宾文件摘要一致，其中 15 次具完整前台和页面校验；第 14 分钟仅有截图，其后续读取超时，由第 15 分 43 秒补拍完整校验，补拍图摘要也一致。[开始](evidence/5a308a1-win11-ui-load/checkpoints/checkpoint-00.png)、[补拍](evidence/5a308a1-win11-ui-load/checkpoints/checkpoint-07-recovery.png)、[第 30 分钟](evidence/5a308a1-win11-ui-load/checkpoints/checkpoint-15.png)均显示通讯页和模拟连接，样本持续增长；离散截图不等于每一毫秒的桌面可见性证明。
+
+| 项目 | 原进程结果 |
+| --- | ---: |
+| 20 台 × 100 点，实际时长 | 1800.0558574 秒 |
+| 各设备最低读取频率 | 10.000245 Hz |
+| UI 合批刷新次数、最小间隔 | 16087 次、100.2267 ms |
+| 50 ms UI 心跳延迟 p99、最大 | 8.5795 ms、115.8731 ms |
+| 命令接收、ACK | 1800、1800 |
+| 停止耗时 | 5.9402 ms |
+| 锁定、页面留驻、资源释放 | 未锁定、留驻、已释放 |
+
+负载期间应用主题为 Light、语言为 zh-CN、XAML 缩放为 1。负载结束后在同一发布版打开设置页，实际切到[深色默认](evidence/5a308a1-win11-ui-load/theme-dark.png)、[深色云母](evidence/5a308a1-win11-ui-load/theme-dark-mica.png)和[深色亚克力](evidence/5a308a1-win11-ui-load/theme-dark-acrylic.png)；设置页分别显示“已切换至云母”和“已切换至亚克力”，对应截图可见背景与图标颜色变化。随后恢复[浅色、默认背景和收起侧栏](evidence/5a308a1-win11-ui-load/theme-restored.png)，返回通讯页明确断开，页面显示[未连接、已停止](evidence/5a308a1-win11-ui-load/comm-disconnected-final.png)，并关闭测试进程。此处是设置页与通讯页的目视抽查，不是所有页面、控件和高对比度的视觉矩阵。
+
+负载只使用公开的托管内存模拟器，没有连接 PLC 或执行 HSL。本结果不替代同版实际 125% DPI、英文、页面回收、厂商协议及现场验收；P0 分发门禁和目标书其他停止条件仍开放。

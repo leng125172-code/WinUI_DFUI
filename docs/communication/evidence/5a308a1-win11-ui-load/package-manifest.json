@@ -1,0 +1,56 @@
+{
+  "sourceCommit": "5a308a1e1cf45fa74f0f2040aced0ca3a70b5e87",
+  "sourceZipSha256": "0294e923ffe80a05b76a968826b940077c3a41359feff7a78d5c7c366d511959",
+  "feedZipSha256": "805d997f7530046ae3711b06b43494f1d7754c6a8e948c18d5320d5d016d38fb",
+  "previewVersion": "0.0.0-sdkpreview.g5a308a1e1cf4.nc8a894e5",
+  "packages": [
+    {
+      "file": "WinUI.DFUI.Communication.0.0.0-sdkpreview.g5a308a1e1cf4.nc8a894e5.nupkg",
+      "sha256": "71f90a37f3072a40d7e1a99abae7f91507533b19348cc4754a9730e5456d279b"
+    },
+    {
+      "file": "WinUI.DFUI.Communication.Abstractions.0.0.0-sdkpreview.g5a308a1e1cf4.nc8a894e5.nupkg",
+      "sha256": "cd4c88cda66b61dfb912c387da8837ce5e088c187c61093915c2cdb90baed785"
+    },
+    {
+      "file": "WinUI.DFUI.Communication.DfuiBridge.0.0.0-sdkpreview.g5a308a1e1cf4.nc8a894e5.nupkg",
+      "sha256": "ad50635041ce1ce37fc4946520789f88531e19be28d8f633f846cea576bab797"
+    },
+    {
+      "file": "WinUI.DFUI.Communication.Simulator.0.0.0-sdkpreview.g5a308a1e1cf4.nc8a894e5.nupkg",
+      "sha256": "4082c08aee0d236572506e63cb9d982e3cbd17b1dd8695da863176f542af2729"
+    },
+    {
+      "file": "WinUI.DFUI.Communication.TestKit.0.0.0-sdkpreview.g5a308a1e1cf4.nc8a894e5.nupkg",
+      "sha256": "c2c916d45e24e4217a7291e6f0d031378069ff4b46509ec8c7c7fb28fb5cfcc1"
+    },
+    {
+      "file": "WinUI.DFUI.Controls.2.2.0.nupkg",
+      "sha256": "959471b9b83cc48b808f5df08b94efcff86421c9d6b8916b79d92f99d88c505c"
+    },
+    {
+      "file": "WinUI.DFUI.Core.2.2.0.nupkg",
+      "sha256": "e39b4bf171f841cfa921b9f91636d727a179a673bfece039ed75b6241c84511a"
+    },
+    {
+      "file": "WinUI.DFUI.Diagnostics.2.2.0.nupkg",
+      "sha256": "a9d6fb3c703cf27150aaf2ef5db9bfcaa4e542c342b7b8b1327e1847e5e7600b"
+    },
+    {
+      "file": "WinUI.DFUI.Fonts.NotoSansSC.2.2.0.nupkg",
+      "sha256": "e4c854a251458fa572e308e36039479c59b6a2f5274f3d8fe38a37d325ab2304"
+    },
+    {
+      "file": "WinUI.DFUI.Storage.Sqlite.2.2.0.nupkg",
+      "sha256": "7698172c3451de5335b47bec44f8ba11429cf4484d9fa85e222e8c5d1f4fa561"
+    },
+    {
+      "file": "WinUI.DFUI.Storage.Sqlite.SqlCipher.2.2.0.nupkg",
+      "sha256": "4e8076aa7b5eba98bf3a36532a1d0cb6d681c442e7d3e9924245e5aeb9fb8b45"
+    },
+    {
+      "file": "WinUI.DFUI.Templates.2.2.0.nupkg",
+      "sha256": "79dd65cb2adf7d9782df08caa5ffcc5c8f0a1c77f5281863205615e14f0ccd9b"
+    }
+  ]
+}

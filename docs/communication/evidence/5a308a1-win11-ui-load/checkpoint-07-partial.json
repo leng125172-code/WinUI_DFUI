@@ -1,0 +1,10 @@
+{
+  "index": 7,
+  "plannedElapsedSeconds": 840,
+  "originalMonitorResult": "get_window_state timed out after screenshot transfer; full checkpoint record absent",
+  "guestLastWriteUtc": "2026-12-14T19:06:40.432000+00:00",
+  "guestFileLength": 151381,
+  "guestSha256": "3030d6387b68e3655a9814f78ebb00be350dc9e843010e0f5462e9428ea41c3f",
+  "copiedFileSha256": "3030d6387b68e3655a9814f78ebb00be350dc9e843010e0f5462e9428ea41c3f",
+  "windowVisualOnly": true
+}
