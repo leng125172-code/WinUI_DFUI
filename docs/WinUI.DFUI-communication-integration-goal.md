@@ -30,7 +30,7 @@
 
 **2026-12-15 当前补记：**公开 `5ed0740` 的侧栏品牌区按实际标题栏与 SVG 内容高度测量，Win11 x64 的方形及宽比例图在收起、固定展开两态均未压住标题栏，菜单起点不跳动；[实窗记录](communication/WIN11_RAIL_ADAPTIVE_HEIGHT_20261215.md)和公开 PR #24 的打包/SDK/ABI CI 已核对，工作流跳过的原生 ARM64 运行不计入验收。私有 v20 Fatek 应答门禁及 TCP D 区字 Host 候选依次进入草稿 PR #50、#51，Linux x64 与 Win11 x64 独立软件对端通过；[执行进度](communication/COMMUNICATION_PROGRESS.md)记录范围。闭合集合现为 **211 / 20 / 191 / 0 硬件**。P0 派生二进制分发门禁仍阻断；串口、其他地址、服务端、现场写入、完整协议及最终八条停止条件继续开放。
 
-**2026-12-15 Fatek 串口追加：**私有草稿 [PR #52](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/52) 将 D 区字限定工厂扩至串口；Linux x64 独立伪终端 11 组通过，共用适配器的 TCP 路径在 Linux x64 与 Win11 x64 各复跑 8 组。闭合集合更新为 **211 / 21 / 190 / 0 硬件**。伪终端不算实体串口，Windows 串口、原生 ARM64、其他 Fatek 操作与现场均未验收；P0 分发门禁继续拒绝，八条停止条件不变。公开 `73e4e7c` 的 Demo 侧栏调整已通过 Windows 构建；实窗发现展开时首项跳动 13 px，现正修正并复验，不把该版计为视觉通过。
+**2026-12-15 Fatek 串口追加：**私有草稿 [PR #52](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/52) 将 D 区字限定工厂扩至串口；Linux x64 独立伪终端 11 组通过，共用适配器的 TCP 路径在 Linux x64 与 Win11 x64 各复跑 8 组。闭合集合更新为 **211 / 21 / 190 / 0 硬件**。伪终端不算实体串口，Windows 串口、原生 ARM64、其他 Fatek 操作与现场均未验收；P0 分发门禁继续拒绝，八条停止条件不变。公开 `73e4e7c` 的 Demo 侧栏调整在 Win11 实窗暴露展开跳动 13 px；`5a308a1` 已修正并以方形和宽版 SVG 的收起/展开四态[复验](communication/WIN11_RAIL_ADAPTIVE_HEIGHT_V5_20261215.md)，同一图形的菜单起点不再跳动。新提交尚未跑 30 分钟交互，不把短程布局检查当成目标书整体验收。
 
 ## 用户补充授权与公私分库约束（2026-12-08，优先于原草案的公开交付假设）
 
