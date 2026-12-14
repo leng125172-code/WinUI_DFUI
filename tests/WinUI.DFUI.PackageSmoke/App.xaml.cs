@@ -8,6 +8,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Markup;
 using Microsoft.UI.Xaml.Navigation;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Imaging;
 using Microsoft.Windows.AppLifecycle;
 using Microsoft.Windows.Globalization;
 using Rectangle = Microsoft.UI.Xaml.Shapes.Rectangle;
@@ -20,6 +21,7 @@ using WinUI.DFUI.Tasks;
 using WinUI.DFUI.Diagnostics;
 #endif
 using Windows.Foundation;
+using Windows.Storage.Streams;
 #if SMOKE_CONTROLS
 using CommunityToolkit.WinUI.Controls;
 using Microsoft.UI.Xaml.Automation.Peers;
@@ -866,6 +868,31 @@ public partial class App : Application
             && list.TransformToVisual(rail).TransformPoint(new Point()).Y >= menuTopBefore + 29, token,
             () => "Changing the brand height did not move the menu without overlap.");
 
+        // The demo reserves 40 DIP horizontally; its SVG height follows the source aspect ratio.
+        // Swapping a wide logo for a tall one must remeasure the Auto brand row.
+        var svgIcon = new Image { MaxWidth = 40, MaxHeight = 40, Stretch = Stretch.Uniform,
+            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top };
+        var svgBrand = new Grid { Width = 40 };
+        svgBrand.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        svgBrand.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        svgBrand.Children.Add(svgIcon);
+        var mark = new TextBlock { Text = "DFUI", HorizontalAlignment = HorizontalAlignment.Center };
+        Grid.SetRow(mark, 1);
+        svgBrand.Children.Add(mark);
+        brandSource.Content = svgBrand;
+        svgIcon.Source = await TestSvgAsync(160, 32);
+        await WaitForCondition(() => svgIcon.ActualWidth is > 30 and <= 40
+            && svgIcon.ActualHeight is > 0 and < 12, token,
+            () => $"The wide SVG did not fit its brand slot: {svgIcon.ActualWidth}x{svgIcon.ActualHeight}.");
+        double wideMenuTop = Part<ItemsControl>(rail, "PART_MenuList")!
+            .TransformToVisual(rail).TransformPoint(new Point()).Y;
+        svgIcon.Source = await TestSvgAsync(32, 160);
+        await WaitForCondition(() => svgIcon.ActualWidth is > 0 and < 12
+            && svgIcon.ActualHeight is > 30 and <= 40
+            && Part<ItemsControl>(rail, "PART_MenuList") is { } list
+            && list.TransformToVisual(rail).TransformPoint(new Point()).Y >= wideMenuTop + 20, token,
+            () => $"The tall SVG did not resize the brand row: {svgIcon.ActualWidth}x{svgIcon.ActualHeight}.");
+
         rail.SetPinned(true);
         Require(rail.IsExpanded && Part<FrameworkElement>(rail, "PART_Pane") is { Width: 205 },
             "The rail default template did not expand when pinned.");
@@ -958,6 +985,20 @@ public partial class App : Application
         Require(overlay.Visibility == Visibility.Visible && overlay.Progress == 0 && overlay.Status == "New startup run",
             "A stale sweep collapsed or changed the newer startup run.");
         root.Children.Remove(overlay);
+    }
+
+    private static async Task<SvgImageSource> TestSvgAsync(int width, int height)
+    {
+        using var stream = new InMemoryRandomAccessStream();
+        using var writer = new DataWriter(stream);
+        string svg = $"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{width}\" height=\"{height}\" viewBox=\"0 0 {width} {height}\"><rect width=\"{width}\" height=\"{height}\" fill=\"#222222\"/></svg>";
+        writer.WriteBytes(System.Text.Encoding.UTF8.GetBytes(svg));
+        await writer.StoreAsync();
+        stream.Seek(0);
+        var source = new SvgImageSource();
+        Require(await source.SetSourceAsync(stream) == SvgImageSourceLoadStatus.Success,
+            $"Could not load {width}x{height} SVG fixture.");
+        return source;
     }
 
     private static async Task VerifyContentTemplates(Panel root, IDfuiAuthService auth, string resultsDirectory, CancellationToken token)

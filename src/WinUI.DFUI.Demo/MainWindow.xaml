@@ -105,13 +105,17 @@
                 <controls:IndustrialNavigationRail.Brand>
                     <StackPanel x:Name="RailBrand" Orientation="Horizontal" Spacing="8" Margin="20,70,10,8"
                                 VerticalAlignment="Top">
-                        <StackPanel Width="40" Spacing="0" VerticalAlignment="Top">
-                            <Image x:Name="RailBrandIcon" Source="ms-appx:///Assets/app-icon.svg" MaxWidth="40" MaxHeight="40"
-                                   Stretch="Uniform" HorizontalAlignment="Center"
+                        <Grid Width="40" VerticalAlignment="Top">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Image x:Name="RailBrandIcon" Grid.Row="0" Source="ms-appx:///Assets/app-icon.svg" MaxWidth="40" MaxHeight="40"
+                                   Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Top"
                                    AutomationProperties.AccessibilityView="Raw" />
-                            <TextBlock x:Name="RailBrandMarkLabel" Text="DFUI" FontFamily="{StaticResource DfNumericFont}" FontSize="9" FontWeight="Bold"
+                            <TextBlock x:Name="RailBrandMarkLabel" Grid.Row="1" Text="DFUI" FontFamily="{StaticResource DfNumericFont}" FontSize="9" FontWeight="Bold"
                                        CharacterSpacing="220" Foreground="{ThemeResource DfInk}" HorizontalAlignment="Center" />
-                        </StackPanel>
+                        </Grid>
                         <StackPanel x:Name="RailBrandCopy" Spacing="1" Margin="0,4,0,0" Visibility="Collapsed">
                             <TextBlock x:Name="RailBrandTitle" Text="工序台" FontFamily="{ThemeResource DfUiFont}"
                                        FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource DfInk}" />
