@@ -58,11 +58,14 @@
         <TitleBar x:Name="WorkbenchTitleBar" Title="工序台" Subtitle="装配线 A" Style="{StaticResource DfTitleBar}"
                   IsPaneToggleButtonVisible="{Binding IsEnabled, ElementName=Workspace}" PaneToggleRequested="OnTitleBarPaneToggle"
                   AutomationProperties.AutomationId="WorkbenchTitleBar">
+            <TitleBar.IconSource>
+                <BitmapIconSource UriSource="ms-appx:///Assets/app-icon.png" ShowAsMonochrome="False" />
+            </TitleBar.IconSource>
             <TitleBar.Resources>
                 <HorizontalAlignment x:Key="TitleBarContentHorizontalAlignment">Stretch</HorizontalAlignment>
             </TitleBar.Resources>
             <TitleBar.Content>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="10" Margin="0,0,7,0">
+                <StackPanel x:Name="WorkbenchTitleCommands" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="10" Margin="0,0,7,0">
                     <controls:IndustrialStatusBadge x:Name="OperatorBadge" Label="未登录" Status="Neutral" VerticalAlignment="Center"
                                                     Visibility="Collapsed" AutomationProperties.AutomationId="OperatorBadge" />
                     <controls:IndustrialStatusBadge x:Name="SimulationStatus" Label="模拟数据" Status="Neutral" VerticalAlignment="Center" />
@@ -88,17 +91,17 @@
             </TitleBar.Content>
         </TitleBar>
 
-        <!-- Main Workbench Shell -->
-        <ContentControl Grid.Row="1" x:Name="Workspace" IsEnabled="False" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+        <!-- Keep inactive pages out of the composition tree while sign-in or startup is shown. -->
+        <Grid Grid.Row="1" x:Name="WorkbenchLayer" Visibility="Collapsed">
+        <ContentControl x:Name="Workspace" IsEnabled="False" Visibility="Collapsed" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
             <controls:IndustrialNavigationRail x:Name="NavRail" CompactWidth="80" ExpandedWidth="236" SelectedItemStatusText="已选中"
                                                ExpansionChanged="OnRailExpansionChanged" SizeChanged="OnRailSizeChanged">
                 <controls:IndustrialNavigationRail.Brand>
                     <StackPanel x:Name="RailBrand" Orientation="Horizontal" Spacing="4" Margin="15,22,10,0"
                                 Height="108" VerticalAlignment="Top">
                         <StackPanel Width="50" Spacing="0" VerticalAlignment="Top">
-                            <Path Height="42" Width="50" Stretch="Fill" HorizontalAlignment="Center"
-                                  Fill="{ThemeResource DfInk}"
-                                  Data="F0 M0,0 H14 L22,8 V22 L14,30 H0 Z M6,6 V24 H12 L16,20 V10 L12,6 Z M26,0 H44 V6 H32 V12 H41 V18 H32 V30 H26 Z" />
+                            <Image Source="ms-appx:///Assets/app-icon.png" Width="50" Height="50" Stretch="Uniform"
+                                   AutomationProperties.AccessibilityView="Raw" />
                             <TextBlock Text="DFUI" FontFamily="{StaticResource DfNumericFont}" FontSize="10" FontWeight="Bold"
                                        CharacterSpacing="280" Foreground="{ThemeResource DfInk}" HorizontalAlignment="Center" />
                         </StackPanel>
@@ -206,13 +209,25 @@
         </ContentControl>
 
         <!-- High-Fidelity Hypergryph-Inspired Industrial Login & Lock Gate -->
-        <controls:IndustrialLoginView Grid.Row="1" x:Name="LoginGate" Visibility="Collapsed"
+        <controls:IndustrialLoginView x:Name="LoginGate" Visibility="Collapsed"
                                       BrandTitle="工序台通行证" BrandSubtitle="DFUI INDUSTRIAL PASSPORT"
                                       HeroFooterText="© 2026 WinUI.DFUI Industrial Workbench · Assembly Line A"
                                       FormFooterText="WinUI.DFUI 1.1 · Assembly Line A MES Gateway"
                                       AgreementText="我同意《工业终端操作规程》《设备安全联锁协议》和《操作审计记录规范》"
                                       AgreementRequiredMessage="请先勾选同意工业终端操作规程与设备安全联锁协议。"
                                       Authenticated="OnUserAuthenticated">
+            <controls:IndustrialLoginView.BrandContent>
+                <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+                    <Image Source="ms-appx:///Assets/app-icon.png" Width="52" Height="52" Stretch="Uniform"
+                           AutomationProperties.AccessibilityView="Raw" />
+                    <StackPanel VerticalAlignment="Center" Spacing="2">
+                        <TextBlock Text="工序台通行证" FontFamily="{ThemeResource DfUiFont}" FontSize="24"
+                                   FontWeight="Bold" Foreground="{ThemeResource DfInk}" />
+                        <TextBlock Text="DFUI INDUSTRIAL PASSPORT" FontFamily="{StaticResource DfNumericFont}"
+                                   FontSize="10" CharacterSpacing="100" Foreground="{ThemeResource DfQuiet}" />
+                    </StackPanel>
+                </StackPanel>
+            </controls:IndustrialLoginView.BrandContent>
             <controls:IndustrialLoginView.ExtraActions>
                 <StackPanel Spacing="8" Margin="0,6,0,0">
                     <TextBlock x:Name="QuickFillHeader" Text="演示快捷工号（密码 123456）" Style="{StaticResource DfMicroTechText}" HorizontalAlignment="Center" />
@@ -235,20 +250,15 @@
                 </StackPanel>
             </controls:IndustrialLoginView.ExtraActions>
         </controls:IndustrialLoginView>
+        </Grid>
 
         <!-- Endfield-inspired Startup Overlay -->
         <controls:StartupOverlay Grid.Row="1" x:Name="Startup" Slogan="ASSEMBLY LINE A  /  INDUSTRIAL WORKBENCH"
                                  AutomationProperties.AutomationId="StartupScreen">
             <controls:StartupOverlay.BrandContent>
                 <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
-                    <Border Width="48" Height="48" CornerRadius="1" Background="{ThemeResource DfAccent}">
-                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="-2">
-                            <TextBlock Text="DF" FontFamily="{StaticResource DfNumericFont}" FontSize="17" FontWeight="Bold"
-                                       Foreground="{ThemeResource DfOnAccent}" HorizontalAlignment="Center" />
-                            <TextBlock Text="UI" FontFamily="{StaticResource DfNumericFont}" FontSize="11" FontWeight="Bold"
-                                       CharacterSpacing="160" Foreground="{ThemeResource DfOnAccent}" HorizontalAlignment="Center" />
-                        </StackPanel>
-                    </Border>
+                    <Image Source="ms-appx:///Assets/app-icon.png" Width="48" Height="48" Stretch="Uniform"
+                           AutomationProperties.AccessibilityView="Raw" />
                     <StackPanel VerticalAlignment="Center" Spacing="1">
                         <TextBlock x:Name="StartupBrandLabel" Text="工序台" FontSize="30" Style="{StaticResource DfDisplayText}" Foreground="{ThemeResource DfRailText}" />
                         <TextBlock Text="ASSEMBLY LINE A // DFUI 1.0" Style="{StaticResource DfMicroTechText}" Foreground="#9A9A9A" />

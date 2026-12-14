@@ -57,6 +57,7 @@ public sealed partial class MainWindow : Window
 
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(WorkbenchTitleBar);
+        AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "app-icon.ico"));
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
 
         LoginGate.DemoVerificationCodeHint = DemoText.Get("ShellVerificationHint");
@@ -105,7 +106,15 @@ public sealed partial class MainWindow : Window
     {
         if (_backdropAttached) return;
         _backdropAttached = true;
-        _backdrop.Attach(this, Root, WorkbenchTitleBar);
+        _backdrop.Attach(this, Root, WorkbenchTitleBar, NavRail, Startup);
+        UpdateLoginChrome(LoginGate.Visibility == Visibility.Visible);
+    }
+
+    private void UpdateLoginChrome(bool loginVisible)
+    {
+        Workspace.Visibility = loginVisible ? Visibility.Collapsed : Visibility.Visible;
+        WorkbenchTitleCommands.Visibility = loginVisible || Startup.Visibility == Visibility.Visible
+            ? Visibility.Collapsed : Visibility.Visible;
     }
 
     public event Func<Task>? StartupRequested;
@@ -131,6 +140,8 @@ public sealed partial class MainWindow : Window
         try
         {
             Workspace.IsEnabled = ReplayButton.IsEnabled = RailReplayButton.IsEnabled = false;
+            WorkbenchLayer.Visibility = Visibility.Collapsed;
+            WorkbenchTitleCommands.Visibility = Visibility.Collapsed;
             Startup.Begin(DemoText.Get("ShellStarting"));
             await _startupRunner.RunAsync(Startup.Report, token);
             if (!await _navigation.NavigateAsync(WorkbenchRoutes.Overview, options: WorkbenchRoutes.TopLevel))
@@ -139,8 +150,11 @@ public sealed partial class MainWindow : Window
             {
                 LoginGate.PrepareForSignIn();
                 LoginGate.Visibility = Visibility.Visible;
+                UpdateLoginChrome(true);
             }
             await Startup.RevealAsync(token);
+            WorkbenchLayer.Visibility = Visibility.Visible;
+            UpdateLoginChrome(LoginGate.Visibility == Visibility.Visible);
 
             if (_authService.IsAuthenticated && !_authService.IsLocked)
             {
@@ -178,6 +192,7 @@ public sealed partial class MainWindow : Window
         if (_authService.IsLocked)
             return;
         LoginGate.Visibility = Visibility.Collapsed;
+        UpdateLoginChrome(false);
         Workspace.IsEnabled = ReplayButton.IsEnabled = RailReplayButton.IsEnabled = true;
         UpdateOperatorBadge(session);
         OverviewNav.Focus(FocusState.Programmatic);
@@ -201,6 +216,7 @@ public sealed partial class MainWindow : Window
         Workspace.IsEnabled = ReplayButton.IsEnabled = RailReplayButton.IsEnabled = false;
         LoginGate.PrepareForSignIn(notice);
         LoginGate.Visibility = Visibility.Visible;
+        UpdateLoginChrome(true);
     }
 
     private void OnSessionChanged(object? sender, DfuiUserSession? session)
@@ -274,6 +290,7 @@ public sealed partial class MainWindow : Window
     private async void OnRailPinnedChanged(object? sender, bool pinned)
     {
         _settingsPage?.SyncPinState(pinned);
+        _backdrop.RefreshRailChrome();
         try
         {
             await _configStore.UpdateAsync(settings => settings.IsNavigationRailPinned = pinned);
@@ -286,6 +303,7 @@ public sealed partial class MainWindow : Window
 
     private void OnRailExpansionChanged(object? sender, bool expanded)
     {
+        _backdrop.RefreshRailChrome();
         var visibility = VisibilityOf(expanded);
         RailBrandText.Visibility = visibility;
         RailReplayLabel.Visibility = RailLockLabel.Visibility = visibility;

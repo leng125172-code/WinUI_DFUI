@@ -28,6 +28,7 @@ public sealed partial class MainWindow : Window
         _session = session; _themes = themes; _logger = logger;
         InitializeComponent();
         ExtendsContentIntoTitleBar = true; SetTitleBar(AppTitleBar);
+        AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "app-icon.ico"));
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
         AppWindow.Resize(new(1280, 860));
         _navigation = navigation.Create(PageFrame); _session.Navigation = _navigation;

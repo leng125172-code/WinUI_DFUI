@@ -18,3 +18,23 @@
 | ![默认背景，深色主题](../images/readme/demo-backdrop-default-dark.png) | ![云母，浅色主题](../images/readme/demo-backdrop-mica.png) | ![亚克力，浅色主题](../images/readme/demo-backdrop-acrylic.png) |
 
 没有 Windows 10 实机截图；Windows 10 的自动降级目前由平台条件判断和规则测试覆盖，仍需在本项目最低支持的 Windows 10 2004（Build 19041）或更新版本上做界面验收。系统关闭透明效果及高对比度的实际界面切换也尚未在本轮复测。
+
+## 控件表面与窗口边界复核（2026-12-14）
+
+同一个窗口背景选项也作用于登录页和加载页。登录显示时，工作台控件从布局中隐藏；加载显示时，登录页与工作台一起隐藏。登录页的主背景透出窗体材质，表单使用浅透明表面；加载页覆盖一层深色半透明底，保证白色进度文字可读。工作台标题栏、收起侧栏和固定展开侧栏都透出窗体材质。侧栏悬浮展开会盖住页面，此时才改为实色。切回默认背景后恢复原有画刷。
+
+在 Windows 11 x64 虚拟机中，从独立 NuGet 包还原并发布 Demo（`-warnaserror` 通过，发布目录 HSL 文件数为 0）。实际切换了云母浅色、云母深色、亚克力深色和默认背景，深色与浅色主题来回切换后进程保持运行。检查了登录、锁屏、加载重播，以及侧栏收起、固定展开、悬浮展开和鼠标离开后的收回。以下图片来自修复后的同一版发布目录。
+
+| 云母浅色：侧栏收起 | 云母浅色：侧栏固定展开 | 亚克力深色：侧栏悬浮展开 |
+| --- | --- | --- |
+| ![侧栏收起](../images/readme/demo-material-rail-compact-mica-light.png) | ![固定展开](../images/readme/demo-material-rail-pinned-mica-light.png) | ![悬浮展开](../images/readme/demo-material-rail-hover-acrylic-dark.png) |
+
+| 云母浅色：锁屏登录 | 亚克力深色：登录 | 亚克力深色：加载 |
+| --- | --- | --- |
+| ![云母登录](../images/readme/demo-material-login-mica-light.png) | ![亚克力登录](../images/readme/demo-material-login-acrylic-dark.png) | ![亚克力加载](../images/readme/demo-material-startup-acrylic-dark.png) |
+
+[云母深色、侧栏固定展开截图](../images/readme/demo-material-rail-pinned-mica-dark.png)；[默认背景恢复截图](../images/readme/demo-material-settings-default-light.png)。窗口图标选用 [01 工位框](../design/app-icon-options/README.md)，显示在标题栏、侧栏、登录页和 Windows 窗口图标中。
+
+本轮没有在 Windows 10 或物理设备上复测，也没有验证系统透明效果开关与高对比度的实际界面。
+
+Gallery 也接入同一图标。Windows 11 x64 上从独立 NuGet 包发布并启动 Gallery，标题栏图标可见，发布目录 HSL 文件数为 0：[Gallery 实窗截图](../images/readme/gallery-app-icon.png)。

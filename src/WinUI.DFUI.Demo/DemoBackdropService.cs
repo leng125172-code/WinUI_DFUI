@@ -1,9 +1,11 @@
 using Microsoft.Extensions.Logging;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Composition.SystemBackdrops;
 using Microsoft.UI.System;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using WinUI.DFUI.Controls;
 using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Storage;
 using Windows.UI;
@@ -19,12 +21,16 @@ public sealed class DemoBackdropService
     private readonly IDfuiConfigStore _config;
     private readonly IDfuiThemeService _theme;
     private readonly ILogger<DemoBackdropService> _logger;
+    private readonly DemoMaterialPalette _palette = new();
     private readonly AccessibilitySettings _accessibility = new();
     private MainWindow? _window;
     private Grid? _root;
     private TitleBar? _titleBar;
+    private IndustrialNavigationRail? _rail;
+    private StartupOverlay? _startup;
     private Brush? _initialRootBrush;
-    private Brush? _initialTitleBrush;
+    private Brush? _initialRailBrush;
+    private Brush? _initialStartupBrush;
     private ThemeSettings? _systemTheme;
     private TypedEventHandler<ThemeSettings, object>? _systemThemeChanged;
 
@@ -44,15 +50,18 @@ public sealed class DemoBackdropService
     internal bool HighContrastOverride { get; private set; }
     internal event EventHandler? Changed;
 
-    internal void Attach(MainWindow window, Grid root, TitleBar titleBar)
+    internal void Attach(MainWindow window, Grid root, TitleBar titleBar, IndustrialNavigationRail rail, StartupOverlay startup)
     {
         if (_window is not null)
             throw new InvalidOperationException("The Demo backdrop is already attached to a window.");
         _window = window;
         _root = root;
         _titleBar = titleBar;
+        _rail = rail;
+        _startup = startup;
         _initialRootBrush = root.Background;
-        _initialTitleBrush = titleBar.Background;
+        _initialRailBrush = rail.Background;
+        _initialStartupBrush = startup.Background;
         _theme.ThemeChanged += OnThemeChanged;
         _systemTheme = ThemeSettings.CreateForWindowId(window.AppWindow.Id);
         _systemThemeChanged = (_, _) =>
@@ -68,6 +77,7 @@ public sealed class DemoBackdropService
     {
         if (!ReferenceEquals(_window, window)) return;
         _theme.ThemeChanged -= OnThemeChanged;
+        _palette.Restore();
         if (_systemTheme is not null && _systemThemeChanged is not null)
             _systemTheme.Changed -= _systemThemeChanged;
         _systemTheme = null;
@@ -75,8 +85,11 @@ public sealed class DemoBackdropService
         _window = null;
         _root = null;
         _titleBar = null;
+        _rail = null;
+        _startup = null;
         _initialRootBrush = null;
-        _initialTitleBrush = null;
+        _initialRailBrush = null;
+        _initialStartupBrush = null;
     }
 
     internal async Task SelectAsync(DemoBackdropMode mode)
@@ -87,11 +100,15 @@ public sealed class DemoBackdropService
         await _config.SetSectionAsync(PreferenceKey, mode.ToString());
     }
 
-    private void OnThemeChanged(object? sender, ElementTheme theme) => Apply();
+    private void OnThemeChanged(object? sender, ElementTheme theme)
+    {
+        if (_window is { } window)
+            window.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, Apply);
+    }
 
     private void Apply()
     {
-        if (_window is not { } window || _root is not { } root || _titleBar is not { } titleBar) return;
+        if (_window is not { } window || _root is not { } root || _titleBar is not { } titleBar || _startup is not { } startup) return;
         bool highContrast = _accessibility.HighContrast;
         HighContrastOverride = highContrast && RequestedMode != DemoBackdropMode.Default;
         bool acrylicSupported = TryIsSupported(DesktopAcrylicController.IsSupported);
@@ -119,9 +136,12 @@ public sealed class DemoBackdropService
                 root.Background = candidate == DemoBackdropMode.Default
                     ? DfuiThemeResources.GetBrush(root, "DfCanvas") ?? _initialRootBrush
                     : new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
-                titleBar.Background = candidate == DemoBackdropMode.Default
-                    ? DfuiThemeResources.GetBrush(root, "DfSurface") ?? _initialTitleBrush
-                    : new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
+                _palette.Apply(root, candidate != DemoBackdropMode.Default);
+                titleBar.Background = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
+                startup.Background = candidate == DemoBackdropMode.Default
+                    ? DfuiThemeResources.GetBrush(root, "DfLoader") ?? _initialStartupBrush
+                    : new SolidColorBrush(Color.FromArgb(0xB8, 0x12, 0x14, 0x18));
+                RefreshRailChrome();
                 AppliedMode = candidate;
                 Changed?.Invoke(this, EventArgs.Empty);
                 return;
@@ -131,6 +151,15 @@ public sealed class DemoBackdropService
                 _logger.LogWarning(error, "Could not apply Demo backdrop {Backdrop}", candidate);
             }
         }
+    }
+
+    internal void RefreshRailChrome()
+    {
+        if (_root is not { } root || _rail is not { } rail) return;
+        // Hover expansion covers page content; compact and pinned modes do not.
+        rail.Background = rail.IsExpanded && !rail.IsPinned
+            ? DfuiThemeResources.GetBrush(root, "DfRailSurface") ?? _initialRailBrush
+            : new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
     }
 
     private static bool TryIsSupported(Func<bool> check)
