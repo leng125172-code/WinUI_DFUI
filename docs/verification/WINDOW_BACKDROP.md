@@ -17,4 +17,4 @@
 | --- | --- | --- |
 | ![默认背景，深色主题](../images/readme/demo-backdrop-default-dark.png) | ![云母，浅色主题](../images/readme/demo-backdrop-mica.png) | ![亚克力，浅色主题](../images/readme/demo-backdrop-acrylic.png) |
 
-没有 Windows 10 实机截图；Windows 10 的自动降级目前由平台条件判断和规则测试覆盖，仍需在 Windows 10 1809 或更新版本上做界面验收。系统关闭透明效果及高对比度的实际界面切换也尚未在本轮复测。
+没有 Windows 10 实机截图；Windows 10 的自动降级目前由平台条件判断和规则测试覆盖，仍需在本项目最低支持的 Windows 10 2004（Build 19041）或更新版本上做界面验收。系统关闭透明效果及高对比度的实际界面切换也尚未在本轮复测。
