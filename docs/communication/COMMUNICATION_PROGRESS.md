@@ -1346,4 +1346,6 @@ Win11 x64 虚拟机已恢复。精确公开 `a5f5a7f` 的实际 CI NuGet 包在�
 
 公开 `74e8337` 将 Demo 侧栏图标改为按 SVG 比例测量、最大 40×40 DIP，并缩短品牌区下方空白；真实包消费测试检查替换品牌内容后菜单随高度移动。[完整 Windows CI #49270680208](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49270680208)成功。[通讯基线 CI #49270680305](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49270680305)的 x64/原生 ARM64 均成功。后续 `b5ff592` 增加锁屏事件记录，避免页面仍加载却被遮挡时误判心跳或负载为通过；[完整 Windows CI #49273165244](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49273165244)及[通讯基线 CI #49273165433](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49273165433)已成功。上述 CI 不装载私有 HSL。
 
+同一 `b5ff592` Demo 在 Win11 x64 以 CI 实际包源还原、发布并目视核对固定展开及收起两态，品牌区到首项的间距已收紧；九个 DFUI 包和八个装载模块的摘要核对通过。见[侧栏实窗记录](WIN11_B5_RAIL_BRAND.md)。该短程布局检查不覆盖不同长宽比 SVG 的逐图目视，也不等于新提交的 30 分钟负载。
+
 私有 P0 门禁在 2026-12-14 的重跑结果：内部开发允许继续，派生二进制分发及发布仍阻断。阻断项包括 hsll 内部闭源交付范围、私有包消费者 MIT 重绑定，以及 OpenSSL、ADS、OPC UA 候选/旧附带 DLL 的分发条款。目录保持 **211 候选 / 19 受控合同 / 192 来源级 / 0 硬件**；不打私有派生包，不合入最终 main。P0～P5 整阶段与八条停止条件继续开放。
