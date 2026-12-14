@@ -1,9 +1,11 @@
 using System.Runtime.InteropServices;
+using System.Text;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media.Imaging;
 using WinUI.DFUI.Controls;
 using WinUI.DFUI.Demo.Localization;
 using WinUI.DFUI.Demo.Pages;
@@ -12,6 +14,7 @@ using WinUI.DFUI.Security;
 using WinUI.DFUI.Storage;
 using WinUI.DFUI.Tasks;
 using Windows.Graphics;
+using Windows.Storage.Streams;
 
 namespace WinUI.DFUI.Demo;
 
@@ -24,7 +27,11 @@ public sealed partial class MainWindow : Window
     private readonly ILogger<MainWindow> _logger;
     private readonly IDfuiTaskService _runtimeTasks;
     private readonly DemoBackdropService _backdrop;
+    private readonly IDfuiThemeService _themeService;
     private readonly IconSource? _workbenchIconSource;
+    private readonly ImageIconSource _brandTitleIcon;
+    private readonly string _brandSvgTemplate;
+    private int _brandIconVersion;
     private bool _backdropAttached;
     private bool _showWorkbenchTitle;
     private SettingsPage? _settingsPage;
@@ -38,6 +45,7 @@ public sealed partial class MainWindow : Window
         ILogger<MainWindow> logger,
         IDfuiTaskService runtimeTasks,
         DemoBackdropService backdrop,
+        IDfuiThemeService themeService,
         WinUI.DFUI.Alarms.IDfuiAlarmService alarms)
     {
         _startupRunner = startupRunner;
@@ -46,8 +54,15 @@ public sealed partial class MainWindow : Window
         _logger = logger;
         _runtimeTasks = runtimeTasks;
         _backdrop = backdrop;
+        _themeService = themeService;
         InitializeComponent();
-        _workbenchIconSource = WorkbenchTitleBar.IconSource;
+        _brandTitleIcon = new ImageIconSource();
+        WorkbenchTitleBar.IconSource = _brandTitleIcon;
+        _workbenchIconSource = _brandTitleIcon;
+        _brandSvgTemplate = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Assets", "app-icon.svg"));
+        _themeService.ThemeChanged += OnBrandThemeChanged;
+        _themeService.AccentColorChanged += OnBrandAccentChanged;
+        _ = RefreshBrandIconAsync();
         Root.Loaded += OnBackdropRootLoaded;
         ApplyLocalizedShellText();
 #if DFUI_DEMO_COMMUNICATION
@@ -78,6 +93,8 @@ public sealed partial class MainWindow : Window
         {
             Root.Loaded -= OnBackdropRootLoaded;
             _backdrop.Detach(this);
+            _themeService.ThemeChanged -= OnBrandThemeChanged;
+            _themeService.AccentColorChanged -= OnBrandAccentChanged;
             ReleaseAlarmBanner();
             _authService.SessionChanged -= OnSessionChanged;
             _authService.LockStateChanged -= OnLockStateChanged;
@@ -105,6 +122,45 @@ public sealed partial class MainWindow : Window
     [DllImport("user32.dll")]
     private static extern uint GetDpiForWindow(nint window);
 
+    private void OnBrandThemeChanged(object? sender, ElementTheme theme) => _ = RefreshBrandIconAsync();
+    private void OnBrandAccentChanged(object? sender, Windows.UI.Color color) => _ = RefreshBrandIconAsync();
+
+    private async Task RefreshBrandIconAsync()
+    {
+        int version = ++_brandIconVersion;
+        var color = _themeService.AccentColor;
+        string accent = $"#{color.R:X2}{color.G:X2}{color.B:X2}";
+        bool dark = _themeService.ActualTheme == ElementTheme.Dark;
+        string svg = _brandSvgTemplate.Replace("#FFF044", accent, StringComparison.OrdinalIgnoreCase);
+        if (dark)
+            svg = svg.Replace("#191919", "#F5F5F5", StringComparison.OrdinalIgnoreCase)
+                     .Replace("#FFFFFF", "#191919", StringComparison.OrdinalIgnoreCase);
+
+        try
+        {
+            using var stream = new InMemoryRandomAccessStream();
+            using var writer = new DataWriter(stream);
+            writer.WriteBytes(Encoding.UTF8.GetBytes(svg));
+            await writer.StoreAsync();
+            stream.Seek(0);
+            var source = new SvgImageSource();
+            var status = await source.SetSourceAsync(stream);
+            if (status != SvgImageSourceLoadStatus.Success)
+                throw new InvalidOperationException($"Brand SVG could not be loaded: {status}");
+            if (version != _brandIconVersion)
+                return;
+            _brandTitleIcon.ImageSource = source;
+            RailBrandIcon.Source = source;
+            NarrowBrandIcon.Source = source;
+            LoginBrandIcon.Source = source;
+            StartupBrandIcon.Source = source;
+        }
+        catch (Exception error)
+        {
+            _logger.LogWarning(error, "Could not refresh the brand SVG icon.");
+        }
+    }
+
     private void OnBackdropRootLoaded(object sender, RoutedEventArgs args)
     {
         if (_backdropAttached) return;
@@ -118,10 +174,11 @@ public sealed partial class MainWindow : Window
         bool startupVisible = Startup.Visibility == Visibility.Visible;
         _showWorkbenchTitle = !loginVisible && !startupVisible && WorkbenchLayer.Visibility == Visibility.Visible;
         Workspace.Visibility = loginVisible ? Visibility.Collapsed : Visibility.Visible;
-        WorkbenchTitleCommands.Visibility = _showWorkbenchTitle ? Visibility.Visible : Visibility.Collapsed;
-        WorkbenchTitleBar.IconSource = _showWorkbenchTitle ? _workbenchIconSource : null;
+        WorkbenchTitleCommands.Visibility = _showWorkbenchTitle && Root.ActualWidth >= 640 ? Visibility.Visible : Visibility.Collapsed;
+        NarrowBrand.Visibility = _showWorkbenchTitle && Root.ActualWidth < 640 ? Visibility.Visible : Visibility.Collapsed;
+        WorkbenchTitleBar.IconSource = _showWorkbenchTitle && Root.ActualWidth >= 640 ? _workbenchIconSource : null;
         WorkbenchTitleBar.Title = _showWorkbenchTitle ? DemoText.Get("ShellTitle") : "";
-        WorkbenchTitleBar.Subtitle = _showWorkbenchTitle && Root.ActualWidth >= 500 ? DemoText.Get("ShellLine") : "";
+        WorkbenchTitleBar.Subtitle = _showWorkbenchTitle && Root.ActualWidth >= 700 ? DemoText.Get("ShellLine") : "";
     }
 
     public event Func<Task>? StartupRequested;
@@ -292,7 +349,12 @@ public sealed partial class MainWindow : Window
     private void OnTitleBarPaneToggle(TitleBar sender, object args)
     {
         if (Workspace.IsEnabled)
-            NavRail.TogglePinned();
+        {
+            if (NavRail.IsMinimal)
+                NavRail.ToggleMinimalPane();
+            else
+                NavRail.TogglePinned();
+        }
     }
 
     private async void OnRailPinnedChanged(object? sender, bool pinned)
@@ -313,7 +375,8 @@ public sealed partial class MainWindow : Window
     {
         _backdrop.RefreshRailChrome();
         var visibility = VisibilityOf(expanded);
-        RailBrandText.Visibility = visibility;
+        RailBrandCopy.Visibility = visibility;
+        RailBrandMarkLabel.Visibility = VisibilityOf(!expanded);
         RailReplayLabel.Visibility = RailLockLabel.Visibility = visibility;
         RailActionExpanded.Visibility = visibility;
         RailActionCompact.Visibility = VisibilityOf(!expanded);
@@ -346,8 +409,7 @@ public sealed partial class MainWindow : Window
         bool shortRail = height is > 0 and < 610;
         foreach (var item in NavRail.MenuItems)
             item.Height = shortRail ? 44 : 52;
-        RailBrand.Height = shortRail ? 62 : 108;
-        RailBrand.Margin = new Thickness(15, shortRail ? 64 : 70, 10, 0);
+        RailBrand.Margin = new Thickness(expanded ? 18 : 20, shortRail ? 64 : 70, 10, shortRail ? 14 : 20);
         RailReplayButton.Height = RailLockButton.Height = shortRail ? 32 : 38;
         var inset = expanded ? 18 : 16;
         RailActionTile.Margin = new Thickness(inset, 0, inset, shortRail ? 12 : 22);
@@ -356,7 +418,11 @@ public sealed partial class MainWindow : Window
 
     private void OnRootSizeChanged(object sender, SizeChangedEventArgs args)
     {
-        WorkbenchTitleBar.Subtitle = _showWorkbenchTitle && args.NewSize.Width >= 500 ? DemoText.Get("ShellLine") : "";
+        WorkbenchTitleBar.Subtitle = _showWorkbenchTitle && args.NewSize.Width >= 700 ? DemoText.Get("ShellLine") : "";
+        WorkbenchTitleCommands.Visibility = args.NewSize.Width < 640 ? Visibility.Collapsed : Visibility.Visible;
+        NarrowBrand.Visibility = _showWorkbenchTitle && args.NewSize.Width < 640 ? Visibility.Visible : Visibility.Collapsed;
+        WorkbenchTitleBar.IconSource = _showWorkbenchTitle && args.NewSize.Width >= 640 ? _workbenchIconSource : null;
+        NavRail.SetMinimal(args.NewSize.Width < 640);
     }
 
     private void OnWorkspaceSizeChanged(object sender, SizeChangedEventArgs args)

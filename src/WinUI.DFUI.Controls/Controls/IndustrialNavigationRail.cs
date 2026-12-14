@@ -15,11 +15,14 @@ namespace WinUI.DFUI.Controls;
 [TemplatePart(Name = "PART_RailSpacerColumn", Type = typeof(ColumnDefinition))]
 [TemplatePart(Name = "PART_OverlayShadow", Type = typeof(FrameworkElement))]
 [TemplatePart(Name = "PART_RailDivider", Type = typeof(FrameworkElement))]
+[TemplatePart(Name = "PART_LightDismiss", Type = typeof(FrameworkElement))]
 [TemplatePart(Name = "PART_MenuList", Type = typeof(ItemsControl))]
 [TemplatePart(Name = "PART_FooterChrome", Type = typeof(FrameworkElement))]
 [TemplateVisualState(GroupName = "RailLayoutStates", Name = "Compact")]
 [TemplateVisualState(GroupName = "RailLayoutStates", Name = "OverlayExpanded")]
 [TemplateVisualState(GroupName = "RailLayoutStates", Name = "PinnedExpanded")]
+[TemplateVisualState(GroupName = "RailLayoutStates", Name = "MinimalClosed")]
+[TemplateVisualState(GroupName = "RailLayoutStates", Name = "MinimalOpen")]
 [TemplateVisualState(GroupName = "RailChromeStates", Name = "CompactChrome")]
 [TemplateVisualState(GroupName = "RailChromeStates", Name = "ExpandedChrome")]
 public class IndustrialNavigationRail : Control
@@ -32,6 +35,7 @@ public class IndustrialNavigationRail : Control
     private ColumnDefinition? _railSpacer;
     private FrameworkElement? _overlayShadow;
     private FrameworkElement? _railDivider;
+    private FrameworkElement? _lightDismiss;
     private ItemsControl? _menuList;
     private FrameworkElement? _footerChrome;
     private bool _pointerInside;
@@ -66,6 +70,9 @@ public class IndustrialNavigationRail : Control
     public static readonly DependencyProperty IsPinnedProperty = DependencyProperty.Register(
         nameof(IsPinned), typeof(bool), typeof(IndustrialNavigationRail), new PropertyMetadata(false));
 
+    public static readonly DependencyProperty IsMinimalProperty = DependencyProperty.Register(
+        nameof(IsMinimal), typeof(bool), typeof(IndustrialNavigationRail), new PropertyMetadata(false));
+
     public static readonly DependencyProperty SelectedItemStatusTextProperty = DependencyProperty.Register(
         nameof(SelectedItemStatusText), typeof(string), typeof(IndustrialNavigationRail), new PropertyMetadata(ControlsText.Get("RailSelection"), OnItemPresentationChanged));
 
@@ -80,7 +87,7 @@ public class IndustrialNavigationRail : Control
         _hoverExit.IsRepeating = false;
         _hoverExit.Tick += (_, _) =>
         {
-            if (!IsPinned && !_pointerInside)
+            if (!IsPinned && !IsMinimal && !_pointerInside)
                 SetExpanded(false);
         };
         MenuItems.CollectionChanged += (_, _) => OnItemsChanged();
@@ -108,12 +115,15 @@ public class IndustrialNavigationRail : Control
             previous.RemoveHandler(PointerMovedEvent, new PointerEventHandler(OnPaneEntered));
             previous.RemoveHandler(PointerExitedEvent, new PointerEventHandler(OnPaneExited));
         }
+        if (_lightDismiss is { } previousDismiss)
+            previousDismiss.Tapped -= OnLightDismissTapped;
 
         base.OnApplyTemplate();
         _pane = GetTemplateChild("PART_Pane") as FrameworkElement;
         _railSpacer = GetTemplateChild("PART_RailSpacerColumn") as ColumnDefinition;
         _overlayShadow = GetTemplateChild("PART_OverlayShadow") as FrameworkElement;
         _railDivider = GetTemplateChild("PART_RailDivider") as FrameworkElement;
+        _lightDismiss = GetTemplateChild("PART_LightDismiss") as FrameworkElement;
         _menuList = GetTemplateChild("PART_MenuList") as ItemsControl;
         _footerChrome = GetTemplateChild("PART_FooterChrome") as FrameworkElement;
         if (_pane is { } pane)
@@ -122,6 +132,8 @@ public class IndustrialNavigationRail : Control
             pane.AddHandler(PointerMovedEvent, new PointerEventHandler(OnPaneEntered), handledEventsToo: true);
             pane.AddHandler(PointerExitedEvent, new PointerEventHandler(OnPaneExited), handledEventsToo: true);
         }
+        if (_lightDismiss is { } dismiss)
+            dismiss.Tapped += OnLightDismissTapped;
 
         ResetHover();
     }
@@ -230,6 +242,8 @@ public class IndustrialNavigationRail : Control
         if (sender is not Button button)
             return;
         ItemInvoked?.Invoke(this, button);
+        if (IsMinimal)
+            SetExpanded(false);
         if (button is not IndustrialNavigationRailItem { RouteKey: { Length: > 0 } key } item)
             return;
 
@@ -279,10 +293,29 @@ public class IndustrialNavigationRail : Control
 
     public bool IsExpanded => (bool)GetValue(IsExpandedProperty);
     public bool IsPinned => (bool)GetValue(IsPinnedProperty);
+    public bool IsMinimal => (bool)GetValue(IsMinimalProperty);
     public event EventHandler<bool>? ExpansionChanged;
     public event EventHandler<bool>? PinnedChanged;
 
     public void TogglePinned() => SetPinned(!IsPinned);
+
+    /// <summary>Hides the compact rail when the available width is too small for it.</summary>
+    public void SetMinimal(bool minimal)
+    {
+        if (IsMinimal == minimal)
+            return;
+        _pointerInside = false;
+        _hoverExit.Stop();
+        SetValue(IsMinimalProperty, minimal);
+        SetExpanded(!minimal && IsPinned);
+    }
+
+    /// <summary>Opens or closes the overlaid pane in minimal mode.</summary>
+    public void ToggleMinimalPane()
+    {
+        if (IsMinimal)
+            SetExpanded(!IsExpanded);
+    }
 
     public void SetPinned(bool pinned)
     {
@@ -290,7 +323,7 @@ public class IndustrialNavigationRail : Control
             return;
         _hoverExit.Stop();
         SetValue(IsPinnedProperty, pinned);
-        SetExpanded(pinned || _pointerInside);
+        SetExpanded(!IsMinimal && (pinned || _pointerInside));
         PinnedChanged?.Invoke(this, pinned);
     }
 
@@ -298,12 +331,12 @@ public class IndustrialNavigationRail : Control
     {
         _pointerInside = false;
         _hoverExit.Stop();
-        SetExpanded(IsPinned);
+        SetExpanded(!IsMinimal && IsPinned);
     }
 
     private void OnPaneEntered(object sender, PointerRoutedEventArgs args)
     {
-        if (args.Pointer.PointerDeviceType != PointerDeviceType.Mouse)
+        if (IsMinimal || args.Pointer.PointerDeviceType != PointerDeviceType.Mouse)
             return;
         _pointerInside = true;
         _hoverExit.Stop();
@@ -313,7 +346,7 @@ public class IndustrialNavigationRail : Control
 
     private void OnPaneExited(object sender, PointerRoutedEventArgs args)
     {
-        if (sender is not FrameworkElement pane || args.Pointer.PointerDeviceType != PointerDeviceType.Mouse)
+        if (IsMinimal || sender is not FrameworkElement pane || args.Pointer.PointerDeviceType != PointerDeviceType.Mouse)
             return;
         var pos = args.GetCurrentPoint(pane).Position;
         if (pos.X >= 0 && pos.X < pane.ActualWidth && pos.Y >= 0 && pos.Y < pane.ActualHeight)
@@ -321,6 +354,12 @@ public class IndustrialNavigationRail : Control
         _pointerInside = false;
         if (!IsPinned)
             _hoverExit.Start();
+    }
+
+    private void OnLightDismissTapped(object sender, TappedRoutedEventArgs args)
+    {
+        if (IsMinimal)
+            SetExpanded(false);
     }
 
     private void SetExpanded(bool expanded)
@@ -340,9 +379,9 @@ public class IndustrialNavigationRail : Control
     {
         double compact = NormalizeWidth(CompactWidth, 66, 48);
         double expanded = NormalizeWidth(ExpandedWidth, 212, compact);
-        double paneWidth = IsExpanded ? expanded : compact;
+        double paneWidth = IsMinimal ? IsExpanded ? expanded : 0 : IsExpanded ? expanded : compact;
         if (_railSpacer is { } spacer)
-            spacer.Width = new GridLength(IsPinned ? expanded : compact);
+            spacer.Width = new GridLength(IsMinimal ? 0 : IsPinned ? expanded : compact);
         if (_pane is { } pane)
             pane.Width = paneWidth;
         if (_overlayShadow is { } shadow)
@@ -350,7 +389,7 @@ public class IndustrialNavigationRail : Control
         if (_railDivider is { } divider)
             divider.Margin = new Thickness(0, Math.Max(0, double.IsFinite(PaneDividerTopInset) ? PaneDividerTopInset : 0), 0, 0);
 
-        VisualStateManager.GoToState(this, IsPinned ? "PinnedExpanded" : IsExpanded ? "OverlayExpanded" : "Compact", false);
+        VisualStateManager.GoToState(this, IsMinimal ? IsExpanded ? "MinimalOpen" : "MinimalClosed" : IsPinned ? "PinnedExpanded" : IsExpanded ? "OverlayExpanded" : "Compact", false);
         VisualStateManager.GoToState(this, IsExpanded ? "ExpandedChrome" : "CompactChrome", false);
         RefreshItems();
     }

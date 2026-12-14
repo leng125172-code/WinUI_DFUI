@@ -1,4 +1,8 @@
 #nullable enable
+static readonly WinUI.DFUI.Controls.IndustrialNavigationRail.IsMinimalProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly WinUI.DFUI.Controls.IndustrialNavigationRail.PaneDividerTopInsetProperty -> Microsoft.UI.Xaml.DependencyProperty!
+WinUI.DFUI.Controls.IndustrialNavigationRail.IsMinimal.get -> bool
 WinUI.DFUI.Controls.IndustrialNavigationRail.PaneDividerTopInset.get -> double
 WinUI.DFUI.Controls.IndustrialNavigationRail.PaneDividerTopInset.set -> void
+WinUI.DFUI.Controls.IndustrialNavigationRail.SetMinimal(bool minimal) -> void
+WinUI.DFUI.Controls.IndustrialNavigationRail.ToggleMinimalPane() -> void

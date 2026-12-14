@@ -57,9 +57,16 @@
         <TitleBar x:Name="WorkbenchTitleBar" Canvas.ZIndex="3" Title="工序台" Subtitle="装配线 A" Style="{StaticResource DfTitleBar}"
                   IsPaneToggleButtonVisible="{Binding IsEnabled, ElementName=Workspace}" PaneToggleRequested="OnTitleBarPaneToggle"
                   AutomationProperties.AutomationId="WorkbenchTitleBar">
-            <TitleBar.IconSource>
-                <BitmapIconSource UriSource="ms-appx:///Assets/app-icon.png" ShowAsMonochrome="False" />
-            </TitleBar.IconSource>
+            <TitleBar.LeftHeader>
+                <StackPanel x:Name="NarrowBrand" Orientation="Horizontal" Spacing="8" Margin="8,0,0,0"
+                            Visibility="Collapsed" VerticalAlignment="Center">
+                    <Image x:Name="NarrowBrandIcon" Source="ms-appx:///Assets/app-icon.svg" Width="20" Height="20"
+                           AutomationProperties.AccessibilityView="Raw" />
+                    <TextBlock x:Name="NarrowTitle" Text="工序台" FontFamily="{ThemeResource DfUiFont}"
+                               FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource DfInk}"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+            </TitleBar.LeftHeader>
             <TitleBar.Resources>
                 <HorizontalAlignment x:Key="TitleBarContentHorizontalAlignment">Stretch</HorizontalAlignment>
             </TitleBar.Resources>
@@ -96,18 +103,21 @@
             <controls:IndustrialNavigationRail x:Name="NavRail" CompactWidth="80" ExpandedWidth="236" PaneDividerTopInset="48" SelectedItemStatusText="已选中"
                                                ExpansionChanged="OnRailExpansionChanged" SizeChanged="OnRailSizeChanged">
                 <controls:IndustrialNavigationRail.Brand>
-                    <StackPanel x:Name="RailBrand" Orientation="Horizontal" Spacing="4" Margin="15,70,10,0"
-                                Height="108" VerticalAlignment="Top">
-                        <StackPanel Width="50" Spacing="0" VerticalAlignment="Top">
-                            <Image Source="ms-appx:///Assets/app-icon.png" Width="50" Height="50" Stretch="Uniform"
+                    <StackPanel x:Name="RailBrand" Orientation="Horizontal" Spacing="8" Margin="20,70,10,20"
+                                VerticalAlignment="Top">
+                        <StackPanel Width="40" Spacing="0" VerticalAlignment="Top">
+                            <Image x:Name="RailBrandIcon" Source="ms-appx:///Assets/app-icon.svg" Width="40" Height="40" Stretch="Uniform"
                                    AutomationProperties.AccessibilityView="Raw" />
-                            <TextBlock Text="DFUI" FontFamily="{StaticResource DfNumericFont}" FontSize="10" FontWeight="Bold"
-                                       CharacterSpacing="280" Foreground="{ThemeResource DfInk}" HorizontalAlignment="Center" />
+                            <TextBlock x:Name="RailBrandMarkLabel" Text="DFUI" FontFamily="{StaticResource DfNumericFont}" FontSize="9" FontWeight="Bold"
+                                       CharacterSpacing="220" Foreground="{ThemeResource DfInk}" HorizontalAlignment="Center" />
                         </StackPanel>
-                        <TextBlock x:Name="RailBrandText" Text="装配线 A" FontFamily="{ThemeResource DfUiFont}"
-                                   FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource DfInk}"
-                                   Margin="0,11,0,0" VerticalAlignment="Top" Visibility="Collapsed"
-                                   AutomationProperties.AutomationId="RailBrandText" />
+                        <StackPanel x:Name="RailBrandCopy" Spacing="1" Margin="0,4,0,0" Visibility="Collapsed">
+                            <TextBlock x:Name="RailBrandTitle" Text="工序台" FontFamily="{ThemeResource DfUiFont}"
+                                       FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource DfInk}" />
+                            <TextBlock x:Name="RailBrandText" Text="装配线 A" FontFamily="{ThemeResource DfUiFont}"
+                                       FontSize="11" Foreground="{ThemeResource DfQuiet}"
+                                       AutomationProperties.AutomationId="RailBrandText" />
+                        </StackPanel>
                     </StackPanel>
                 </controls:IndustrialNavigationRail.Brand>
 
@@ -222,7 +232,7 @@
                                       Authenticated="OnUserAuthenticated">
             <controls:IndustrialLoginView.BrandContent>
                 <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
-                    <Image Source="ms-appx:///Assets/app-icon.png" Width="52" Height="52" Stretch="Uniform"
+                    <Image x:Name="LoginBrandIcon" Source="ms-appx:///Assets/app-icon.svg" Width="52" Height="52" Stretch="Uniform"
                            AutomationProperties.AccessibilityView="Raw" />
                     <StackPanel VerticalAlignment="Center" Spacing="2">
                         <TextBlock Text="工序台通行证" FontFamily="{ThemeResource DfUiFont}" FontSize="24"
@@ -260,7 +270,7 @@
                                  AutomationProperties.AutomationId="StartupScreen">
             <controls:StartupOverlay.BrandContent>
                 <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
-                    <Image Source="ms-appx:///Assets/app-icon.png" Width="48" Height="48" Stretch="Uniform"
+                    <Image x:Name="StartupBrandIcon" Source="ms-appx:///Assets/app-icon.svg" Width="48" Height="48" Stretch="Uniform"
                            AutomationProperties.AccessibilityView="Raw" />
                     <StackPanel VerticalAlignment="Center" Spacing="1">
                         <TextBlock x:Name="StartupBrandLabel" Text="工序台" FontSize="30" Style="{StaticResource DfDisplayText}" Foreground="{ThemeResource DfRailText}" />

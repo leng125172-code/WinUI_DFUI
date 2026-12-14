@@ -70,3 +70,23 @@ DFUI 的侧栏分界线现在可设置顶部留空；Demo 设置为 48 DIP，与
 | 收起 | 悬浮展开 | 固定展开 |
 | --- | --- | --- |
 | ![收起后的正文接缝](../images/readme/demo-shell-border-compact.png) | ![悬浮展开后的正文接缝](../images/readme/demo-shell-border-hover.png) | ![固定展开后的正文接缝](../images/readme/demo-shell-border-pinned.png) |
+
+## 窄窗导航与品牌图标
+
+窗口宽度低于 640 DIP 时，Demo 收起整条侧栏，正文使用完整窗口宽度。标题栏保留导航按钮、SVG 图标和“工序台”；点击导航按钮打开覆盖式侧栏，点击侧栏外部或选中页面后关闭。宽度恢复后，继续使用原先保存的固定展开状态。640 DIP 及以上仍保留收起、悬浮展开和固定展开三种交互。
+
+品牌区按内容测量高度。展开时使用 40×40 DIP 图标和“工序台 / 装配线 A”两行文字；收起时显示图标与 DFUI 短标识。图标按比例缩放，品牌区不设固定高度。首个导航按钮紧接品牌区下方，保留 20 DIP 间距。换用不同比例的 SVG 不会撑大图标区域；品牌内容若变高，菜单区会缩小并滚动。Demo 的动态换色使用 SVG 中的 `#FFF044` 作为主题色槽，换图时需保留这个色值或调整应用层换色逻辑。
+
+Demo 和 Gallery 的界面图标来自各自的 `Assets/app-icon.svg`。主题服务变化时，程序重新将 SVG 载入内存中的 `SvgImageSource`。在 Windows 11 x64 虚拟机中，Demo 将主题色从橙色切到青色再切回橙色，标题栏与侧栏图标中心色随之变化；Gallery 从黄色切到青色再切回黄色，标题栏图标也同步变化。Windows 任务栏仍由静态 ICO 提供图标。
+
+本轮将 Controls 打为独立 NuGet 包 `2.2.1-material13`，Demo 和 Gallery 均通过 NuGet 消费该包后发布，`-warnaserror` 通过，发布目录未发现 HSL 厂商文件。以下截图取自该版本的真实 Win11 x64 窗口：
+
+| 固定展开 | 收起 | 505 DIP：整栏隐藏 | 505 DIP：覆盖展开 |
+| --- | --- | --- | --- |
+| ![品牌区自适应高度，固定展开](../images/readme/demo-shell-brand-expanded-svg.png) | ![品牌区自适应高度，收起](../images/readme/demo-shell-brand-compact-svg.png) | ![窄窗整栏隐藏](../images/readme/demo-shell-minimal-closed.png) | ![窄窗覆盖展开](../images/readme/demo-shell-minimal-open.png) |
+
+| Demo：青色主题 | Gallery：青色主题 |
+| --- | --- |
+| ![Demo SVG 图标随主题色变化](../images/readme/demo-shell-svg-accent-cyan.png) | ![Gallery SVG 图标随主题色变化](../images/readme/gallery-svg-accent-cyan.png) |
+
+Windows 10、高对比度与关闭系统透明效果后的实际界面仍按前述范围另行验收。

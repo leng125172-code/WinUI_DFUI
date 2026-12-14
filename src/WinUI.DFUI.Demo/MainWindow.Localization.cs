@@ -10,7 +10,7 @@ public sealed partial class MainWindow
     private void ApplyLocalizedShellText()
     {
         Title = DemoText.Get("ShellWindowTitle");
-        WorkbenchTitleBar.Title = StartupBrandLabel.Text = DemoText.Get("ShellTitle");
+        WorkbenchTitleBar.Title = StartupBrandLabel.Text = NarrowTitle.Text = RailBrandTitle.Text = DemoText.Get("ShellTitle");
         WorkbenchTitleBar.Subtitle = RailBrandText.Text = DemoText.Get("ShellLine");
         OperatorBadge.Label = DemoText.Get("ShellSignedOut");
         SimulationStatus.Label = DemoText.Get("ShellSimulatedData");

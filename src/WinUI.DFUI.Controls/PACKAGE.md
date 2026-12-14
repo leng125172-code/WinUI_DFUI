@@ -173,7 +173,9 @@ public partial class App : Application
 
 导航项使用 `Glyph` 显示字体图标。设置 `IconData` 可为同一导航项提供自定义矢量轮廓，默认模板会沿用选中和主题状态的前景色。
 
-通过数据绑定提供 `Brand`、`Items`、`Footer`、`ActionTile`、`MainContent`、`CompactWidth` 与 `ExpandedWidth`。替换 `ControlTemplate` 时，可保留 `PART_Pane` 接收悬停交互，保留 `PART_RailSpacerColumn` 让固定侧栏为工作区预留宽度。默认模板使用 `Compact`、`OverlayExpanded`、`PinnedExpanded` 三个布局状态。用 `SetPinned` 或 `TogglePinned` 改变固定状态，用 `IsPinned` 和 `IsExpanded` 绑定当前状态。
+通过数据绑定提供 `Brand`、`Items`、`Footer`、`ActionTile`、`MainContent`、`CompactWidth` 与 `ExpandedWidth`。替换 `ControlTemplate` 时，保留 `PART_Pane` 接收悬停交互、`PART_RailSpacerColumn` 为固定侧栏预留宽度。默认模板支持 `Compact`、`OverlayExpanded`、`PinnedExpanded`、`MinimalClosed`、`MinimalOpen`。窗口过窄时调用 `SetMinimal(true)` 会收起整条侧栏，标题栏按钮可调用 `ToggleMinimalPane()` 打开覆盖式导航；点击导航项或导航外部会关闭。恢复宽窗口时调用 `SetMinimal(false)`，原有的固定状态继续生效。
+
+`Brand` 所在的模板行按内容高度测量。Logo 的具体尺寸由调用方决定；Demo 将 SVG 图形限制在 40×40 DIP 内并按比例缩放，品牌行本身不设置固定高度。换用宽高比不同的 SVG 时，图形仍会限制在该显示区域内；如果品牌内容整体需要更多高度，菜单区会相应缩小并滚动。Demo 的图标换色逻辑使用 `#FFF044` 作为主题色槽，替换 SVG 若需跟随主题色，应保留这个色值或同步修改应用层的换色逻辑。
 
 ### 替换启动遮罩模板
 

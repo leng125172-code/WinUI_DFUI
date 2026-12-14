@@ -8,4 +8,4 @@
 | 02 轴定位 | ![轴定位](02-axis-position.png) | 正交轴与黄色目标位置，适合运动控制方向。 |
 | 03 通讯链路 | ![通讯链路](03-protocol-link.png) | 两端控制器及其连接，适合通讯模块方向。 |
 
-Demo 和 Gallery 各自的 `Assets/app-icon.png` 用于界面，`Assets/app-icon.ico` 用于 Windows 窗口和任务栏。原图留在本目录，便于以后替换。图标只表示产品，不表示现场设备状态。
+Demo 和 Gallery 的界面图标现用各自 `Assets/app-icon.svg`。程序将 SVG 按当前主题色载入 `SvgImageSource`；切换浅色、深色或主题色时重新绘制。Demo 侧栏中的图标按比例限制在 40×40 DIP 内，品牌行按内容测量高度。Windows 窗口和任务栏仍使用 `Assets/app-icon.ico`，它是静态系统图标。PNG 方案图留在本目录，便于比较和替换。图标只表示产品，不表示现场设备状态。

@@ -721,6 +721,20 @@
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="PinnedExpanded" />
+                                <VisualState x:Name="MinimalClosed">
+                                    <VisualState.Setters>
+                                        <Setter Target="PART_Pane.Visibility" Value="Collapsed" />
+                                        <Setter Target="PART_RailDivider.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="MinimalOpen">
+                                    <VisualState.Setters>
+                                        <Setter Target="PART_OverlayShadow.Visibility" Value="Visible" />
+                                        <Setter Target="PART_HoverSurface.Opacity" Value="1" />
+                                        <Setter Target="PART_RailDivider.Visibility" Value="Collapsed" />
+                                        <Setter Target="PART_LightDismiss.Visibility" Value="Visible" />
+                                    </VisualState.Setters>
+                                </VisualState>
                             </VisualStateGroup>
                             <VisualStateGroup x:Name="RailChromeStates">
                                 <VisualState x:Name="CompactChrome" />
@@ -744,6 +758,9 @@
                         <ContentPresenter Content="{TemplateBinding MainContent}" Grid.Column="1"
                                           HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                                           HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+
+                        <Border x:Name="PART_LightDismiss" Grid.ColumnSpan="2" Visibility="Collapsed"
+                                Background="Transparent" AutomationProperties.AccessibilityView="Raw" />
 
                         <!-- Subtle drop edge shown only when hovering in overlay mode -->
                         <Border x:Name="PART_OverlayShadow" Grid.Column="0" Grid.ColumnSpan="2"

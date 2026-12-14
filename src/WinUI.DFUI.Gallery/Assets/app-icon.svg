@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="DFUI">
+  <rect width="48" height="48" rx="5" fill="#191919"/>
+  <path fill="#FFFFFF" d="M4 4h16v5H9v11H4V4zm24 0h16v16h-5V9H28V4zM4 28h5v11h11v5H4V28zm35 0h5v16H28v-5h11V28z"/>
+  <rect x="17" y="17" width="14" height="14" fill="#FFF044"/>
+</svg>

@@ -3,7 +3,7 @@
  <Grid x:Name="Root" Background="{ThemeResource DfCanvas}" SizeChanged="OnRootSizeChanged">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
   <TitleBar x:Name="AppTitleBar" Title="DFUI Gallery" IsBackButtonVisible="True" IsBackButtonEnabled="False" BackRequested="OnBack" IsPaneToggleButtonVisible="True" PaneToggleRequested="OnPaneToggle" Style="{StaticResource DfTitleBar}" AutomationProperties.AutomationId="GalleryTitleBar">
-   <TitleBar.IconSource><BitmapIconSource UriSource="ms-appx:///Assets/app-icon.png" ShowAsMonochrome="False"/></TitleBar.IconSource>
+   <TitleBar.LeftHeader><Image x:Name="GalleryBrandIcon" Source="ms-appx:///Assets/app-icon.svg" Width="20" Height="20" Margin="8,0,0,0" AutomationProperties.AccessibilityView="Raw"/></TitleBar.LeftHeader>
    <TitleBar.Resources><HorizontalAlignment x:Key="TitleBarContentHorizontalAlignment">Stretch</HorizontalAlignment></TitleBar.Resources>
    <TitleBar.Content>
     <Grid ColumnSpacing="12" Margin="0,0,8,0" VerticalAlignment="Center">
