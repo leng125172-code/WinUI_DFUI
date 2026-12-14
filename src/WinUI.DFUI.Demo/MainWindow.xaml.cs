@@ -24,7 +24,9 @@ public sealed partial class MainWindow : Window
     private readonly ILogger<MainWindow> _logger;
     private readonly IDfuiTaskService _runtimeTasks;
     private readonly DemoBackdropService _backdrop;
+    private readonly IconSource? _workbenchIconSource;
     private bool _backdropAttached;
+    private bool _showWorkbenchTitle;
     private SettingsPage? _settingsPage;
     private bool _loading;
 
@@ -45,6 +47,7 @@ public sealed partial class MainWindow : Window
         _runtimeTasks = runtimeTasks;
         _backdrop = backdrop;
         InitializeComponent();
+        _workbenchIconSource = WorkbenchTitleBar.IconSource;
         Root.Loaded += OnBackdropRootLoaded;
         ApplyLocalizedShellText();
 #if DFUI_DEMO_COMMUNICATION
@@ -112,9 +115,13 @@ public sealed partial class MainWindow : Window
 
     private void UpdateLoginChrome(bool loginVisible)
     {
+        bool startupVisible = Startup.Visibility == Visibility.Visible;
+        _showWorkbenchTitle = !loginVisible && !startupVisible && WorkbenchLayer.Visibility == Visibility.Visible;
         Workspace.Visibility = loginVisible ? Visibility.Collapsed : Visibility.Visible;
-        WorkbenchTitleCommands.Visibility = loginVisible || Startup.Visibility == Visibility.Visible
-            ? Visibility.Collapsed : Visibility.Visible;
+        WorkbenchTitleCommands.Visibility = _showWorkbenchTitle ? Visibility.Visible : Visibility.Collapsed;
+        WorkbenchTitleBar.IconSource = _showWorkbenchTitle ? _workbenchIconSource : null;
+        WorkbenchTitleBar.Title = _showWorkbenchTitle ? DemoText.Get("ShellTitle") : "";
+        WorkbenchTitleBar.Subtitle = _showWorkbenchTitle && Root.ActualWidth >= 500 ? DemoText.Get("ShellLine") : "";
     }
 
     public event Func<Task>? StartupRequested;
@@ -143,6 +150,7 @@ public sealed partial class MainWindow : Window
             WorkbenchLayer.Visibility = Visibility.Collapsed;
             WorkbenchTitleCommands.Visibility = Visibility.Collapsed;
             Startup.Begin(DemoText.Get("ShellStarting"));
+            UpdateLoginChrome(LoginGate.Visibility == Visibility.Visible);
             await _startupRunner.RunAsync(Startup.Report, token);
             if (!await _navigation.NavigateAsync(WorkbenchRoutes.Overview, options: WorkbenchRoutes.TopLevel))
                 throw new InvalidOperationException(DemoText.Get("ShellOverviewUnavailable"));
@@ -339,7 +347,7 @@ public sealed partial class MainWindow : Window
         foreach (var item in NavRail.MenuItems)
             item.Height = shortRail ? 44 : 52;
         RailBrand.Height = shortRail ? 62 : 108;
-        RailBrand.Margin = new Thickness(15, shortRail ? 16 : 22, 10, 0);
+        RailBrand.Margin = new Thickness(15, shortRail ? 64 : 70, 10, 0);
         RailReplayButton.Height = RailLockButton.Height = shortRail ? 32 : 38;
         var inset = expanded ? 18 : 16;
         RailActionTile.Margin = new Thickness(inset, 0, inset, shortRail ? 12 : 22);
@@ -348,7 +356,7 @@ public sealed partial class MainWindow : Window
 
     private void OnRootSizeChanged(object sender, SizeChangedEventArgs args)
     {
-        WorkbenchTitleBar.Subtitle = args.NewSize.Width < 500 ? "" : DemoText.Get("ShellLine");
+        WorkbenchTitleBar.Subtitle = _showWorkbenchTitle && args.NewSize.Width >= 500 ? DemoText.Get("ShellLine") : "";
     }
 
     private void OnWorkspaceSizeChanged(object sender, SizeChangedEventArgs args)

@@ -54,8 +54,7 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Native WinUI TitleBar -->
-        <TitleBar x:Name="WorkbenchTitleBar" Title="工序台" Subtitle="装配线 A" Style="{StaticResource DfTitleBar}"
+        <TitleBar x:Name="WorkbenchTitleBar" Canvas.ZIndex="3" Title="工序台" Subtitle="装配线 A" Style="{StaticResource DfTitleBar}"
                   IsPaneToggleButtonVisible="{Binding IsEnabled, ElementName=Workspace}" PaneToggleRequested="OnTitleBarPaneToggle"
                   AutomationProperties.AutomationId="WorkbenchTitleBar">
             <TitleBar.IconSource>
@@ -91,13 +90,13 @@
             </TitleBar.Content>
         </TitleBar>
 
-        <!-- Keep inactive pages out of the composition tree while sign-in or startup is shown. -->
-        <Grid Grid.Row="1" x:Name="WorkbenchLayer" Visibility="Collapsed">
+        <!-- The rail runs behind the title bar; the page starts below it. -->
+        <Grid Grid.RowSpan="2" x:Name="WorkbenchLayer" Visibility="Collapsed">
         <ContentControl x:Name="Workspace" IsEnabled="False" Visibility="Collapsed" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
             <controls:IndustrialNavigationRail x:Name="NavRail" CompactWidth="80" ExpandedWidth="236" SelectedItemStatusText="已选中"
                                                ExpansionChanged="OnRailExpansionChanged" SizeChanged="OnRailSizeChanged">
                 <controls:IndustrialNavigationRail.Brand>
-                    <StackPanel x:Name="RailBrand" Orientation="Horizontal" Spacing="4" Margin="15,22,10,0"
+                    <StackPanel x:Name="RailBrand" Orientation="Horizontal" Spacing="4" Margin="15,70,10,0"
                                 Height="108" VerticalAlignment="Top">
                         <StackPanel Width="50" Spacing="0" VerticalAlignment="Top">
                             <Image Source="ms-appx:///Assets/app-icon.png" Width="50" Height="50" Stretch="Uniform"
@@ -196,7 +195,7 @@
                 </controls:IndustrialNavigationRail.ActionTile>
 
                 <controls:IndustrialNavigationRail.MainContent>
-                    <Grid>
+                    <Grid Margin="0,48,0,0">
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                         <StackPanel x:Name="AlarmBannerHost" Margin="0,12,0,0" Spacing="4">
                             <controls:IndustrialAlarmBanner x:Name="WorkbenchAlarmBanner" AutomationProperties.AutomationId="WorkbenchAlarmBanner"/>
@@ -208,8 +207,10 @@
             </controls:IndustrialNavigationRail>
         </ContentControl>
 
-        <!-- High-Fidelity Hypergryph-Inspired Industrial Login & Lock Gate -->
-        <controls:IndustrialLoginView x:Name="LoginGate" Visibility="Collapsed"
+        </Grid>
+
+        <!-- Sign-in covers the full client area, including the title row. -->
+        <controls:IndustrialLoginView Grid.RowSpan="2" x:Name="LoginGate" Visibility="Collapsed"
                                       BrandTitle="工序台通行证" BrandSubtitle="DFUI INDUSTRIAL PASSPORT"
                                       HeroFooterText="© 2026 WinUI.DFUI Industrial Workbench · Assembly Line A"
                                       FormFooterText="WinUI.DFUI 1.1 · Assembly Line A MES Gateway"
@@ -250,10 +251,9 @@
                 </StackPanel>
             </controls:IndustrialLoginView.ExtraActions>
         </controls:IndustrialLoginView>
-        </Grid>
 
-        <!-- Endfield-inspired Startup Overlay -->
-        <controls:StartupOverlay Grid.Row="1" x:Name="Startup" Slogan="ASSEMBLY LINE A  /  INDUSTRIAL WORKBENCH"
+        <!-- Startup also covers the full client area. -->
+        <controls:StartupOverlay Grid.RowSpan="2" x:Name="Startup" Slogan="ASSEMBLY LINE A  /  INDUSTRIAL WORKBENCH"
                                  AutomationProperties.AutomationId="StartupScreen">
             <controls:StartupOverlay.BrandContent>
                 <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">

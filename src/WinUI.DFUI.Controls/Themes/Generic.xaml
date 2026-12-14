@@ -709,10 +709,15 @@
                     <Grid>
                         <VisualStateManager.VisualStateGroups>
                             <VisualStateGroup x:Name="RailLayoutStates">
+                                <VisualStateGroup.Transitions>
+                                    <VisualTransition GeneratedDuration="0:0:0.16" />
+                                </VisualStateGroup.Transitions>
                                 <VisualState x:Name="Compact" />
                                 <VisualState x:Name="OverlayExpanded">
                                     <VisualState.Setters>
                                         <Setter Target="PART_OverlayShadow.Visibility" Value="Visible" />
+                                        <Setter Target="PART_HoverSurface.Opacity" Value="1" />
+                                        <Setter Target="PART_RailDivider.Visibility" Value="Collapsed" />
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="PinnedExpanded" />
@@ -743,6 +748,7 @@
                         <!-- Subtle drop edge shown only when hovering in overlay mode -->
                         <Border x:Name="PART_OverlayShadow" Grid.Column="0" Grid.ColumnSpan="2"
                                 HorizontalAlignment="Left" Width="222" Visibility="Collapsed" IsHitTestVisible="False"
+                                CornerRadius="0,8,8,0"
                                 Background="{ThemeResource DfRailOverlayShadow}" />
 
                         <!-- Navigation rail pane: overlays Column 1 on hover, pushes Column 1 when pinned -->
@@ -756,6 +762,9 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
+                            <Border x:Name="PART_HoverSurface" Grid.RowSpan="4"
+                                    Background="{ThemeResource DfRailSurface}" CornerRadius="0,8,8,0"
+                                    Opacity="0" IsHitTestVisible="False" />
                             <ContentPresenter Content="{TemplateBinding Brand}" HorizontalAlignment="Stretch" />
                             <ScrollViewer Grid.Row="1" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Hidden"
                                           VerticalScrollMode="Auto">
@@ -772,7 +781,7 @@
                                 </Border>
                             </Grid>
                             <ContentPresenter Content="{TemplateBinding ActionTile}" Grid.Row="3" HorizontalAlignment="Stretch" />
-                            <Rectangle Grid.RowSpan="4" HorizontalAlignment="Right" Fill="{ThemeResource DfLine}"
+                            <Rectangle x:Name="PART_RailDivider" Grid.RowSpan="4" HorizontalAlignment="Right" Fill="{ThemeResource DfLine}"
                                        Width="1" IsHitTestVisible="False" />
                         </Grid>
                     </Grid>

@@ -38,3 +38,23 @@
 本轮没有在 Windows 10 或物理设备上复测，也没有验证系统透明效果开关与高对比度的实际界面。
 
 Gallery 也接入同一图标。Windows 11 x64 上从独立 NuGet 包发布并启动 Gallery，标题栏图标可见，发布目录 HSL 文件数为 0：[Gallery 实窗截图](../images/readme/gallery-app-icon.png)。
+
+## 整窗登录、加载与侧栏顶格布局
+
+登录和启动加载现在占满主窗口的客户区，标题栏所在的顶部 48 DIP 也由当前页面绘制。原生最小化、最大化、关闭按钮仍可用，工作台标题和导航按钮只在工作台显示。锁屏后同样显示整窗登录页，工作台在背后退出布局；重新加载时登录页和工作台一起退出布局。
+
+工作台的侧栏从窗口顶端开始，标题栏叠在其上。页面正文从标题栏下方开始。侧栏收起或固定展开时保持透明；鼠标悬浮展开时，带圆角的实色面板从顶端覆盖页面，离开后收回。品牌图标留在标题栏下方，避免与导航按钮和窗口标题重叠。布局参考了[寻空的 NavigationView 与标题栏层叠方式](https://github.com/xunkong/xunkong/blob/d018f6078aa6558d305b65bdeabf1f3ecc196066/Desktop/App/Pages/MainPage.xaml)，未复制其代码。
+
+Windows 11 x64 虚拟机中，将本次修改的 Controls 打为 `2.2.1-material11` 独立 NuGet 包，再由 Demo 通过 NuGet 还原和发布，`-warnaserror` 通过；发布目录按文件名检查没有 HSL 厂商文件。以下为该发布目录的实窗截图：
+
+| 整窗登录 | 整窗加载 |
+| --- | --- |
+| ![整窗登录](../images/readme/demo-shell-full-login.png) | ![整窗加载](../images/readme/demo-shell-full-startup.png) |
+
+| 侧栏收起 | 悬浮展开 | 固定展开 |
+| --- | --- | --- |
+| ![侧栏收起](../images/readme/demo-shell-rail-compact.png) | ![悬浮展开](../images/readme/demo-shell-rail-hover.png) | ![固定展开](../images/readme/demo-shell-rail-pinned.png) |
+
+深色云母下也复查了[悬浮侧栏](../images/readme/demo-shell-rail-hover-mica-dark.png)和[锁屏登录](../images/readme/demo-shell-full-login-mica-dark.png)：侧栏面板保持实色，登录页盖住工作台及其标题栏。
+
+这些截图验证了本次标题栏与侧栏的层级关系和登录、加载的覆盖范围。Windows 10、系统透明效果关闭及高对比度模式的实窗表现仍待单独验收。

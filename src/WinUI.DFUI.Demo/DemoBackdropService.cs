@@ -29,7 +29,6 @@ public sealed class DemoBackdropService
     private IndustrialNavigationRail? _rail;
     private StartupOverlay? _startup;
     private Brush? _initialRootBrush;
-    private Brush? _initialRailBrush;
     private Brush? _initialStartupBrush;
     private ThemeSettings? _systemTheme;
     private TypedEventHandler<ThemeSettings, object>? _systemThemeChanged;
@@ -50,7 +49,8 @@ public sealed class DemoBackdropService
     internal bool HighContrastOverride { get; private set; }
     internal event EventHandler? Changed;
 
-    internal void Attach(MainWindow window, Grid root, TitleBar titleBar, IndustrialNavigationRail rail, StartupOverlay startup)
+    internal void Attach(MainWindow window, Grid root, TitleBar titleBar, IndustrialNavigationRail rail,
+        StartupOverlay startup)
     {
         if (_window is not null)
             throw new InvalidOperationException("The Demo backdrop is already attached to a window.");
@@ -60,7 +60,6 @@ public sealed class DemoBackdropService
         _rail = rail;
         _startup = startup;
         _initialRootBrush = root.Background;
-        _initialRailBrush = rail.Background;
         _initialStartupBrush = startup.Background;
         _theme.ThemeChanged += OnThemeChanged;
         _systemTheme = ThemeSettings.CreateForWindowId(window.AppWindow.Id);
@@ -88,7 +87,6 @@ public sealed class DemoBackdropService
         _rail = null;
         _startup = null;
         _initialRootBrush = null;
-        _initialRailBrush = null;
         _initialStartupBrush = null;
     }
 
@@ -155,11 +153,10 @@ public sealed class DemoBackdropService
 
     internal void RefreshRailChrome()
     {
-        if (_root is not { } root || _rail is not { } rail) return;
-        // Hover expansion covers page content; compact and pinned modes do not.
-        rail.Background = rail.IsExpanded && !rail.IsPinned
-            ? DfuiThemeResources.GetBrush(root, "DfRailSurface") ?? _initialRailBrush
-            : new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
+        if (_rail is not { } rail) return;
+        // The template fades in its opaque rounded hover surface. The pane itself
+        // stays transparent in compact and pinned modes, including during theme changes.
+        rail.Background = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
     }
 
     private static bool TryIsSupported(Func<bool> check)
