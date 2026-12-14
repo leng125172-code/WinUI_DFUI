@@ -1,0 +1,42 @@
+﻿{
+    "Result":  "PASS",
+    "SourceCommit":  "a5f5a7f12bb9c10609adc031355d651e8892393f",
+    "Packages":  [
+                     {
+                         "Library":  "WinUI.DFUI.Communication/0.0.0-sdkpreview.ga5f5a7f12bb9.n362acff7",
+                         "PackageSha256":  "239e89b99cbef7b701f2225f500e900a14293404b82d7e7fdaa4b9c7e495e874"
+                     },
+                     {
+                         "Library":  "WinUI.DFUI.Communication.Abstractions/0.0.0-sdkpreview.ga5f5a7f12bb9.n362acff7",
+                         "PackageSha256":  "b946a6663b58268b223290bc6be2c091e8c04c24ea75b9f1ea88b133065b7b5c"
+                     },
+                     {
+                         "Library":  "WinUI.DFUI.Communication.DfuiBridge/0.0.0-sdkpreview.ga5f5a7f12bb9.n362acff7",
+                         "PackageSha256":  "b968c6040605ae09ae9e9f1c0fb0fa22e9caa9a5291912f8d194f4cd72737b1b"
+                     },
+                     {
+                         "Library":  "WinUI.DFUI.Communication.Simulator/0.0.0-sdkpreview.ga5f5a7f12bb9.n362acff7",
+                         "PackageSha256":  "ea207f149c9c37dd687d6a58906f8478cf8b5c76b5d0a5136fc9d1fcafaedd2e"
+                     },
+                     {
+                         "Library":  "WinUI.DFUI.Controls/2.2.0",
+                         "PackageSha256":  "994dcc579ff5dbc8102eee6e370414f6f1605297f25795e3b623f016c7fbc0f8"
+                     },
+                     {
+                         "Library":  "WinUI.DFUI.Core/2.2.0",
+                         "PackageSha256":  "be3846ebe47d0c2d2f149472c526674fd09033c70ab09a7a560f6bf56a8a45b4"
+                     },
+                     {
+                         "Library":  "WinUI.DFUI.Diagnostics/2.2.0",
+                         "PackageSha256":  "392546e45b8ec6ab8b2c3db7307bc5eee21f1cf1c9da1ec59603d66118a13118"
+                     },
+                     {
+                         "Library":  "WinUI.DFUI.Fonts.NotoSansSC/2.2.0",
+                         "PackageSha256":  "b92bb9a6b027253e6b160afcf34be04299040d43a0e82184de1de51c6f156d02"
+                     },
+                     {
+                         "Library":  "WinUI.DFUI.Storage.Sqlite/2.2.0",
+                         "PackageSha256":  "2c5524433fba89529e632b01011fce353eb98270851d5ebad30e732dad3c07fc"
+                     }
+                 ]
+}

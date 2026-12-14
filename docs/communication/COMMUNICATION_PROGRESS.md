@@ -1339,3 +1339,11 @@ README 补充的示例到源码导览已在公开 `36142c4`；该提交的[通�
 私有[草稿 PR #43](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/pull/43) 基于 v18 禁写补丁。独立编写的 Linux TCP 对端在真实客户端读取路径复现了 v18 对错站号、错应答命令和错 BCC 的误接收（含有效读对照共 4 组）；私有 `454d513` 的 v19 字节精确补丁校验帧、BCC、请求站号和成功应答命令，五组独立对端用例验证有效读被接受，三种坏应答及有效协议错误应答被拒。两次严格内核重建各选 592 输入、123 引用、零诊断，私有 DLL SHA256 同为 `f96bedf08086a2298c4886d5714b6fe39614cfe235123a56de82ee451a74dda2`；篡改补丁后像摘要被拒。v19 同内核虚拟服务端读写与禁写回归 10 组通过，私有适配器严格构建零警告/错误，打包仍被分发门禁拒绝。[精确私有目录 CI #49189685121](https://github.com/leng125172-code/WinUI_DFUI.Communication.Hsl/actions/runs/49189685121) 成功，仅做无厂商内核的静态核验。随后以 Linux 伪串口接独立应答对端，v18 四组负例再现三种误接收，v19 五组对照正确拒绝错误应答；这不算实体串口或 PLC。完整 Mewtocol 操作、Host 工厂与生命周期、Windows/原生 ARM64 私有运行、实机及许可分发均未验收；Mewtocol 不提升目录资格，仍为 **211 / 19 / 192 / 0 硬件**。
 
 公开当前 `4df4355` 的[通讯基线 CI #49187704215](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49187704215)与[完整 Windows CI #49187704210](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49187704210)均成功；后者的原生 ARM64 作业在该工作流中跳过，不能充作原生 ARM64 私有运行证据。旧 `win11` SSH 地址当前返回 `No route to host`，主机 `vmrun list` 显示 0 台运行 VM；没有新一轮 Win11 全程交互验收。P0～P5 整阶段及八条停止条件仍开放。
+
+## 2026-12-14 Win11 前台模拟负载与侧栏品牌区
+
+Win11 x64 虚拟机已恢复。精确公开 `a5f5a7f` 的实际 CI NuGet 包在独立缓存还原、发布并于交互桌面运行；首次 1343 秒轮次被登录锁定层盖住而失败。第二轮 20 台 ×100 点、30 分钟前台模拟负载自然结束，应用报告及 49 项独立复算均通过，九个桌面检查点未见锁定层。旧报告不含锁屏事件字段，锁屏由截图单独核对。原始报告、包/模块摘要、失败轮次及截图见 [Win11 记录](WIN11_A5_PACKAGE_UI_LOAD.md)。该证据属于自研托管内存模拟器，不转记为 HSL、现场或后续提交的运行通过。
+
+公开 `74e8337` 将 Demo 侧栏图标改为按 SVG 比例测量、最大 40×40 DIP，并缩短品牌区下方空白；真实包消费测试检查替换品牌内容后菜单随高度移动。[完整 Windows CI #49270680208](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49270680208)成功。[通讯基线 CI #49270680305](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49270680305)的 x64/原生 ARM64 均成功。后续 `b5ff592` 增加锁屏事件记录，避免页面仍加载却被遮挡时误判心跳或负载为通过；[完整 Windows CI #49273165244](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49273165244)及[通讯基线 CI #49273165433](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49273165433)已成功。上述 CI 不装载私有 HSL。
+
+私有 P0 门禁在 2026-12-14 的重跑结果：内部开发允许继续，派生二进制分发及发布仍阻断。阻断项包括 hsll 内部闭源交付范围、私有包消费者 MIT 重绑定，以及 OpenSSL、ADS、OPC UA 候选/旧附带 DLL 的分发条款。目录保持 **211 候选 / 19 受控合同 / 192 来源级 / 0 硬件**；不打私有派生包，不合入最终 main。P0～P5 整阶段与八条停止条件继续开放。
