@@ -117,7 +117,7 @@
   <data name="CommunicationStatusReadFailed" xml:space="preserve"><value>Simulated reads stopped. Disconnect and retry.</value></data>
   <data name="CommunicationStatusStopFailed" xml:space="preserve"><value>An error occurred while closing the simulated session. Check its current state.</value></data>
   <data name="CommunicationLifetime" xml:space="preserve"><value>Simulated collection continues when you leave this page. Select Disconnect or exit the app to stop it.</value></data>
-  <data name="CommunicationAuditUnavailable" xml:space="preserve"><value>The audit record is unavailable, so this action was not run. Check the local audit service and retry.</value></data>
+  <data name="CommunicationAuditUnavailable" xml:space="preserve"><value>The audit log is unavailable; this connection is not authorized. Check the local audit service and try again.</value></data>
   <data name="CommunicationTimedOut" xml:space="preserve"><value>The action timed out. Check the current connection state before retrying.</value></data>
   <data name="CommunicationFailed" xml:space="preserve"><value>The action failed. Check the current connection state before retrying.</value></data>
   <data name="CommunicationProcessing" xml:space="preserve"><value>Processing</value></data>

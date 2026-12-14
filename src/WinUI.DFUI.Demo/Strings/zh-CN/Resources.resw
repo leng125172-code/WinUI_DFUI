@@ -117,7 +117,7 @@
   <data name="CommunicationStatusReadFailed" xml:space="preserve"><value>模拟数据读取中断；请断开后重试。</value></data>
   <data name="CommunicationStatusStopFailed" xml:space="preserve"><value>模拟会话关闭时发生错误；请核对当前状态。</value></data>
   <data name="CommunicationLifetime" xml:space="preserve"><value>切换页面后，模拟采集继续运行；点击“断开”或退出程序后停止。</value></data>
-  <data name="CommunicationAuditUnavailable" xml:space="preserve"><value>审计记录不可用，未执行本次操作。请检查本机记录服务后重试。</value></data>
+  <data name="CommunicationAuditUnavailable" xml:space="preserve"><value>审计记录不可用，本次连接未获准执行。请检查本机记录服务后重试。</value></data>
   <data name="CommunicationTimedOut" xml:space="preserve"><value>操作超时。请核对当前连接状态后再试。</value></data>
   <data name="CommunicationFailed" xml:space="preserve"><value>操作失败。请核对当前连接状态后再试。</value></data>
   <data name="CommunicationProcessing" xml:space="preserve"><value>处理中</value></data>
