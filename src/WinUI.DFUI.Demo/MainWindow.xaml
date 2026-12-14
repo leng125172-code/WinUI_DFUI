@@ -103,9 +103,9 @@
             <controls:IndustrialNavigationRail x:Name="NavRail" CompactWidth="80" ExpandedWidth="236" PaneDividerTopInset="48" SelectedItemStatusText="已选中"
                                                ExpansionChanged="OnRailExpansionChanged" SizeChanged="OnRailSizeChanged">
                 <controls:IndustrialNavigationRail.Brand>
-                    <Grid x:Name="RailBrand" ColumnSpacing="8" Margin="20,0,10,4" VerticalAlignment="Top">
+                    <Grid x:Name="RailBrand" ColumnSpacing="8" Margin="20,0,10,0" VerticalAlignment="Top">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="40" />
+                            <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <Grid Grid.Column="0" VerticalAlignment="Bottom">
@@ -120,7 +120,7 @@
                                        CharacterSpacing="220" Foreground="{ThemeResource DfInk}" HorizontalAlignment="Center"
                                        AutomationProperties.AccessibilityView="Raw" />
                         </Grid>
-                        <StackPanel x:Name="RailBrandCopy" Grid.Column="1" Spacing="1" VerticalAlignment="Bottom" Opacity="0">
+                        <StackPanel x:Name="RailBrandCopy" Grid.Column="1" Spacing="1" VerticalAlignment="Bottom" Visibility="Collapsed">
                             <TextBlock x:Name="RailBrandTitle" Text="工序台" FontFamily="{ThemeResource DfUiFont}"
                                        FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource DfInk}" TextWrapping="NoWrap"
                                        AutomationProperties.AccessibilityView="Raw" />
