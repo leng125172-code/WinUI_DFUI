@@ -39,3 +39,9 @@ Win11 使用上述 CI 的 12 个实际 NuGet 包，在独立包缓存还原，�
 同一 `5a308a1` 包发布版以独立数据目录和 `DFUI_DEMO_ACCEPTANCE_LANGUAGE=en-US` 启动 x64 PID 5712。通过实际英文登录界面进入通讯页，明确点击 Connect。[英文通讯页实窗](evidence/5a308a1-win11-ui-load/en-communication.png)显示英文导航、页面标题、按钮、状态及写入边界；但[英文设置页实窗](evidence/5a308a1-win11-ui-load/en-settings-mixed.png)仍显示中文“应用设置”“外观与主题”等。登录品牌标题和总览页也观察到中文。因此**同版全应用英文验收失败**；不能以通讯页英文代替整体通过。
 
 连接后在通讯页发出[页面基线请求](evidence/5a308a1-win11-ui-load/en-lifetime-baseline.json)，记录 `ProcessId=5712`、64 个样本、会话代数 1，页面刷新计时器运行。随后实际点击导航进入设置页，再发出[离页收据](evidence/5a308a1-win11-ui-load/en-lifetime-detached.json)：`Result=PASS`，原页面触发 `Unloaded`、计时器停止、弱引用被回收；后台样本 64→168，代数仍为 1，导航堆栈无旧页。重新进入通讯页后模拟连接仍运行，最后通过界面断开并关闭该进程。此项只证明该发布版通讯页离开时的 UI 资源释放与后台继续采集；强制 GC 在离页后执行，未混入前述 30 分钟心跳。
+
+## 系统高对比度抽查
+
+另起同版中文实例 PID 11852，Win11 设置的“对比度主题”初始为[无](evidence/5a308a1-win11-ui-load/contrast-none.png)，通过设置界面选“夜空”并应用；[系统设置实窗](evidence/5a308a1-win11-ui-load/contrast-night-sky.png)显示选中夜空。[Demo 总览页](evidence/5a308a1-win11-ui-load/contrast-demo-overview.png)与[设置页](evidence/5a308a1-win11-ui-load/contrast-demo-settings.png)在该主题下可见，标题、导航、按钮与卡片边界未在截图中丢失。设置页选择 Mica 后，[应用实窗](evidence/5a308a1-win11-ui-load/contrast-demo-mica-fallback.png)显示“高对比度已开启，暂用默认背景”，而选择器保留 Mica，明确区分用户偏好与当时生效的背景。
+
+测试后在 Demo 设置页将背景偏好改回默认，再在 Win11 设置中将对比度主题改回[无](evidence/5a308a1-win11-ui-load/contrast-restored-none.png)；[Demo 恢复实窗](evidence/5a308a1-win11-ui-load/contrast-demo-restored.png)显示浅色默认背景。测试进程经标题栏正常关闭。该抽查覆盖夜空主题下的总览与设置、Mica 的高对比度回退和恢复，不覆盖所有页面、其余系统对比度主题或新源码提交的视觉验收。
