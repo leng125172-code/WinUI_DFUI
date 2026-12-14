@@ -280,4 +280,36 @@
   <data name="TaskDetailInvalidId" xml:space="preserve"><value>Invalid execution ID</value></data>
   <data name="TaskDetailUnavailable" xml:space="preserve"><value>This record is unavailable or no longer retained by the Host.</value></data>
   <data name="TaskDetailNoError" xml:space="preserve"><value>No error recorded</value></data>
+  <data name="AppDisplayName" xml:space="preserve"><value>Workbench · Assembly Line A</value></data>
+  <data name="DemoOperatorName" xml:space="preserve"><value>Li Ming</value></data>
+  <data name="DemoOperatorShift" xml:space="preserve"><value>Shift A · assembly operator</value></data>
+  <data name="DemoEngineerName" xml:space="preserve"><value>Engineer Chen</value></data>
+  <data name="DemoEngineerShift" xml:space="preserve"><value>Process team · process engineer</value></data>
+  <data name="DemoAdminName" xml:space="preserve"><value>Supervisor Wang</value></data>
+  <data name="DemoAdminShift" xml:space="preserve"><value>Line supervisor · system administrator</value></data>
+  <data name="DemoAdminQrShift" xml:space="preserve"><value>Line supervisor · terminal scan sign-in</value></data>
+  <data name="DemoEngineerCodeShift" xml:space="preserve"><value>Process team · verification code sign-in</value></data>
+  <data name="DemoQrInvalid" xml:space="preserve"><value>This scan credential does not match the demo terminal.</value></data>
+  <data name="DemoCodeInvalid" xml:space="preserve"><value>Invalid verification code. Demo code: 202688.</value></data>
+  <data name="DemoPasswordInvalid" xml:space="preserve"><value>Incorrect account or password. Demo accounts: OP-01 / ENG-02 / ADM-01; password: 123456.</value></data>
+  <data name="CatalogLoadingSettings" xml:space="preserve"><value>Loading workspace settings</value></data>
+  <data name="CatalogLoadingStations" xml:space="preserve"><value>Loading stations and notices</value></data>
+  <data name="CatalogSimulatedFailure" xml:space="preserve"><value>Simulated load failure</value></data>
+  <data name="CatalogMissingData" xml:space="preserve"><value>Station or featured notice data is missing.</value></data>
+  <data name="CatalogPreparingWorkbench" xml:space="preserve"><value>Preparing workbench</value></data>
+  <data name="TelemetryWindowTitle" xml:space="preserve"><value>Assembly Line A · Station dashboard</value></data>
+  <data name="TelemetryTitle" xml:space="preserve"><value>Station dashboard</value></data>
+  <data name="TelemetrySubtitle" xml:space="preserve"><value>Review the local line's telemetry heartbeat and running tasks.</value></data>
+  <data name="TelemetryHeartbeat" xml:space="preserve"><value>IHost heartbeat #{0:D4}</value></data>
+  <data name="TelemetryLocked" xml:space="preserve"><value>Workbench locked</value></data>
+  <data name="TrendDemoWave" xml:space="preserve"><value>Demo waveform</value></data>
+  <data name="TrendCycleTime" xml:space="preserve"><value>Cycle time</value></data>
+  <data name="TrendAirPressure" xml:space="preserve"><value>Air pressure</value></data>
+  <data name="AlarmName" xml:space="preserve"><value>Device alarm ALM-{0:0000}</value></data>
+  <data name="AlarmArea" xml:space="preserve"><value>Assembly Line A</value></data>
+  <data name="ExportProgress" xml:space="preserve"><value>Simulated export {0}%</value></data>
+  <data name="ExportCompleted" xml:space="preserve"><value>Simulated export completed</value></data>
+  <data name="ExportFailed" xml:space="preserve"><value>Simulated export failed</value></data>
+  <data name="ExportCanceled" xml:space="preserve"><value>Simulated export canceled</value></data>
+  <data name="ExportExecution" xml:space="preserve"><value>Execution {0}</value></data>
 </root>

@@ -280,4 +280,36 @@
   <data name="TaskDetailInvalidId" xml:space="preserve"><value>无效执行 ID</value></data>
   <data name="TaskDetailUnavailable" xml:space="preserve"><value>记录不存在或已不在宿主保留的历史中。</value></data>
   <data name="TaskDetailNoError" xml:space="preserve"><value>无错误记录</value></data>
+  <data name="AppDisplayName" xml:space="preserve"><value>工序台 · 装配线 A</value></data>
+  <data name="DemoOperatorName" xml:space="preserve"><value>李明</value></data>
+  <data name="DemoOperatorShift" xml:space="preserve"><value>甲班 · 装配操作员</value></data>
+  <data name="DemoEngineerName" xml:space="preserve"><value>陈工</value></data>
+  <data name="DemoEngineerShift" xml:space="preserve"><value>工艺组 · 工艺工程师</value></data>
+  <data name="DemoAdminName" xml:space="preserve"><value>王主任</value></data>
+  <data name="DemoAdminShift" xml:space="preserve"><value>产线主管 · 系统管理员</value></data>
+  <data name="DemoAdminQrShift" xml:space="preserve"><value>产线主管 · 终端扫码授权</value></data>
+  <data name="DemoEngineerCodeShift" xml:space="preserve"><value>工艺组 · 动态码登录</value></data>
+  <data name="DemoQrInvalid" xml:space="preserve"><value>扫码凭证未匹配演示终端。</value></data>
+  <data name="DemoCodeInvalid" xml:space="preserve"><value>动态验证码无效（演示验证码：202688）。</value></data>
+  <data name="DemoPasswordInvalid" xml:space="preserve"><value>工号或密码错误（演示工号：OP-01 / ENG-02 / ADM-01，密码：123456）。</value></data>
+  <data name="CatalogLoadingSettings" xml:space="preserve"><value>正在读取工作区配置</value></data>
+  <data name="CatalogLoadingStations" xml:space="preserve"><value>正在读取设备和公告</value></data>
+  <data name="CatalogSimulatedFailure" xml:space="preserve"><value>模拟读取失败</value></data>
+  <data name="CatalogMissingData" xml:space="preserve"><value>设备或精选公告数据缺失。</value></data>
+  <data name="CatalogPreparingWorkbench" xml:space="preserve"><value>正在准备工作台</value></data>
+  <data name="TelemetryWindowTitle" xml:space="preserve"><value>装配线 A · 设备看板</value></data>
+  <data name="TelemetryTitle" xml:space="preserve"><value>设备看板</value></data>
+  <data name="TelemetrySubtitle" xml:space="preserve"><value>查看当前产线的遥测心跳和运行任务。</value></data>
+  <data name="TelemetryHeartbeat" xml:space="preserve"><value>IHost 遥测心跳 #{0:D4}</value></data>
+  <data name="TelemetryLocked" xml:space="preserve"><value>工作台已锁定</value></data>
+  <data name="TrendDemoWave" xml:space="preserve"><value>演示波形</value></data>
+  <data name="TrendCycleTime" xml:space="preserve"><value>实时节拍</value></data>
+  <data name="TrendAirPressure" xml:space="preserve"><value>实时气压</value></data>
+  <data name="AlarmName" xml:space="preserve"><value>设备告警 ALM-{0:0000}</value></data>
+  <data name="AlarmArea" xml:space="preserve"><value>装配线 A</value></data>
+  <data name="ExportProgress" xml:space="preserve"><value>模拟导出 {0}%</value></data>
+  <data name="ExportCompleted" xml:space="preserve"><value>模拟导出已完成</value></data>
+  <data name="ExportFailed" xml:space="preserve"><value>模拟导出失败</value></data>
+  <data name="ExportCanceled" xml:space="preserve"><value>模拟导出已取消</value></data>
+  <data name="ExportExecution" xml:space="preserve"><value>执行 {0}</value></data>
 </root>

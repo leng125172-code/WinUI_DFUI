@@ -9,6 +9,7 @@ using WinUI.DFUI.Security;
 using WinUI.DFUI.Storage;
 using WinUI.DFUI.Modules;
 using WinUI.DFUI.Diagnostics;
+using WinUI.DFUI.Demo.Localization;
 
 namespace WinUI.DFUI.Demo;
 
@@ -37,7 +38,7 @@ public partial class App : Application
         var builder = DfuiHost.CreateApplicationBuilder(configure: options =>
         {
             options.AppId = "WinUI.DFUI.Demo";
-            options.DisplayName = "工序台 · 装配线 A";
+            options.DisplayName = DemoText.Get("AppDisplayName");
             options.DefaultTheme = DfuiThemeMode.Light;
             options.AccentColor = DfuiAccentPresets.SignalYellow;
             options.AutoLoadThemeResources = true;

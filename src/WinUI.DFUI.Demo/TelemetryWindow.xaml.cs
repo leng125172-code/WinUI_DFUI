@@ -5,6 +5,7 @@ using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Security;
 using WinUI.DFUI.Messaging;
 using WinUI.DFUI.Tasks;
+using WinUI.DFUI.Demo.Localization;
 using Windows.Graphics;
 
 namespace WinUI.DFUI.Demo;
@@ -21,7 +22,9 @@ public sealed partial class TelemetryWindow : Window
         _telemetry = telemetry;
         _auth = auth;
         InitializeComponent();
-        Title = "装配线 A · 设备看板";
+        Title = TelemetryTitleBar.Title = DemoText.Get("TelemetryWindowTitle");
+        TelemetryHeader.Title = DemoText.Get("TelemetryTitle");
+        TelemetryHeader.Subtitle = DemoText.Get("TelemetrySubtitle");
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(TelemetryTitleBar);
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
@@ -41,8 +44,9 @@ public sealed partial class TelemetryWindow : Window
     private void OnLockChanged(object? sender, bool locked) => Refresh();
 
     private void Refresh() => _heartbeat.Text = _auth.HasRole(DfuiRole.Operator)
-        ? $"IHost 遥测心跳 #{_telemetry.HeartbeatCount:D4}"
-        : "工作台已锁定";
+        ? string.Format(System.Globalization.CultureInfo.CurrentCulture,
+            DemoText.Get("TelemetryHeartbeat"), _telemetry.HeartbeatCount)
+        : DemoText.Get("TelemetryLocked");
 
     private void OnClosed(object sender, WindowEventArgs args)
     {

@@ -15,8 +15,14 @@ public sealed class DemoTaskNotificationHandler(IDfuiNotificationService notific
             return Task.CompletedTask;
         var result = notifications.Show(new()
         {
-            Title = message.Kind switch { DfuiTaskEventKind.Completed => "模拟导出已完成", DfuiTaskEventKind.Failed => "模拟导出失败", _ => "模拟导出已取消" },
-            Message = "执行 " + message.Snapshot.ExecutionId.ToString("N")[..8],
+            Title = Localization.DemoText.Get(message.Kind switch
+            {
+                DfuiTaskEventKind.Completed => "ExportCompleted",
+                DfuiTaskEventKind.Failed => "ExportFailed",
+                _ => "ExportCanceled"
+            }),
+            Message = string.Format(System.Globalization.CultureInfo.CurrentCulture,
+                Localization.DemoText.Get("ExportExecution"), message.Snapshot.ExecutionId.ToString("N")[..8]),
             Severity = message.Kind switch { DfuiTaskEventKind.Completed => DfuiNotificationSeverity.Success, DfuiTaskEventKind.Failed => DfuiNotificationSeverity.Error, _ => DfuiNotificationSeverity.Warning },
             CorrelationId = message.Snapshot.ExecutionId,
             Duration = TimeSpan.FromSeconds(10)

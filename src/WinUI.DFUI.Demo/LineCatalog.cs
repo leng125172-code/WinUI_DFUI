@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Options;
 using Microsoft.Windows.Globalization;
 using WinUI.DFUI.Hosting;
+using WinUI.DFUI.Demo.Localization;
 using System.Globalization;
 
 namespace WinUI.DFUI.Demo;
@@ -41,27 +42,27 @@ public sealed class LineCatalog(IOptions<DemoOptions> options) : IDfuiStartupTas
     public async Task<LineCatalogData> LoadAsync(Action<double, string> report, CancellationToken token)
     {
         var delay = TimeSpan.FromMilliseconds(Math.Clamp(options.Value.StagePreviewMilliseconds, 0, 1_500));
-        report(0.12, "正在读取工作区配置");
+        report(0.12, DemoText.Get("CatalogLoadingSettings"));
         await Task.Delay(delay, token);
         var language = ApplicationLanguages.PrimaryLanguageOverride;
         if (string.IsNullOrEmpty(language)) language = CultureInfo.CurrentUICulture.Name;
         var catalogFile = language.StartsWith("zh", StringComparison.OrdinalIgnoreCase)
             ? "line-data.json" : "line-data-english.json";
         await using var source = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "Assets", catalogFile));
-        report(0.44, "正在读取设备和公告");
+        report(0.44, DemoText.Get("CatalogLoadingStations"));
         var data = await JsonSerializer.DeserializeAsync<LineCatalogData>(source, JsonOptions, token);
         await Task.Delay(delay, token);
         if (options.Value.SimulateFirstLoadFailure && !_failureSimulated)
         {
             _failureSimulated = true;
-            throw new IOException("模拟读取失败");
+            throw new IOException(DemoText.Get("CatalogSimulatedFailure"));
         }
         if (data is null || data.Stations is not { Length: > 0 } || data.Notices is not { Length: > 0 } ||
             !data.Notices.Any(notice => notice.Featured))
         {
-            throw new InvalidDataException("设备或精选公告数据缺失。");
+            throw new InvalidDataException(DemoText.Get("CatalogMissingData"));
         }
-        report(0.78, "正在准备工作台");
+        report(0.78, DemoText.Get("CatalogPreparingWorkbench"));
         await Task.Delay(delay, token);
         Current = data;
         return data;

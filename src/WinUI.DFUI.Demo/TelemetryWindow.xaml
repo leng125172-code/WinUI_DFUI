@@ -13,7 +13,7 @@
         <ScrollViewer Grid.Row="1" Padding="24" HorizontalScrollMode="Disabled"
                       HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
             <StackPanel Spacing="16">
-                <controls:IndustrialSectionHeader
+                <controls:IndustrialSectionHeader x:Name="TelemetryHeader"
                     Eyebrow="// LINE-A · LIVE MONITOR" Code="TELEMETRY" Title="设备看板"
                     Subtitle="查看当前产线的遥测心跳和运行任务。"
                     TitleAutomationId="SecondaryTelemetryTitle" />
