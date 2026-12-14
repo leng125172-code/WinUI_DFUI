@@ -137,6 +137,10 @@ Win11 实际窗口的 [60 秒应用内报告](evidence/2026-12-11-win11-ui-load-
 
 源版本边界：本轮启动后，公开通讯层的消息会话代码在 `220edfd`、`b169d6b`、`c093393`、`d0336e6` 发生运行时改动。因此 `398fd0d` 的通过只覆盖该精确提交与包，不能作为这些后续源码的八小时证据；两轮不拼接时长或资源行。
 
-### `f56b64b` 后续源码的真实预览包软件轮（运行中，2026-12-13）
+### `f56b64b` 后续源码的真实预览包八小时软件终态（2026-12-14 复核）
 
-干净公开提交 `f56b64b8447d1b46538b1cee0199e7388d16b37c` 的四个真实 SDK 预览 NuGet 包在 Linux x64 通过严格构建、隔离消费者、15 秒短测及释放检查；包报告 SHA256 `d2521072c42d6ad203d59ab961572523caf86db3b052acfd3c7e46a5f11341cc`，发布消费者 DLL SHA256 `d57d267429fd6da441493e6f639c4ab545252d6386d96776604e31dd8ec195ed`。同源[通讯 SDK x64/原生 ARM64 CI #49044426864](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49044426864)和[完整 Windows CI #49044426826](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49044426826)均已核对成功，前者各原生作业含真实包 20 轮生命周期检查。新原进程 PID `3026866` 于 UTC 2026-12-13 00:42:36 请求运行 28,800 秒，启动收据、原始资源与命令行在 `artifacts/communication-current-f56b64b-8h/`；**尚无自然终态和独立审计**，不能据旧轮合格签发本轮。仍只覆盖自主软件模拟。
+干净公开提交 `f56b64b8447d1b46538b1cee0199e7388d16b37c` 的四个真实 SDK 预览 NuGet 包在 Linux x64 通过严格构建、隔离消费者、15 秒短测及释放检查；包报告 SHA256 `d2521072c42d6ad203d59ab961572523caf86db3b052acfd3c7e46a5f11341cc`，发布消费者 DLL SHA256 `d57d267429fd6da441493e6f639c4ab545252d6386d96776604e31dd8ec195ed`。同源[通讯 SDK x64/原生 ARM64 CI #49044426864](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49044426864)和[完整 Windows CI #49044426826](https://github.com/leng125172-code/WinUI_DFUI/actions/runs/49044426826)均已核对成功，前者各原生作业含真实包 20 轮生命周期检查。
+
+原进程 PID `3026866` 于 UTC 2026-12-13 00:42:36 启动，2026-12-13 08:42:36 自然运行 **28800.0492308 秒**后完成，未提前停止。终态 `Result=PASS` 且 `EightHourResourceQualification=PASS`。更新后的[独立审计器](../../tools/Verify-CommunicationLongLoad.py)明确读取原 `start-receipt.json`，复核来源提交、包报告与运行 DLL 摘要、启动命令和软件模拟范围，再逐条复算 **28,800** 个唯一 ACK 命令回执、**959** 行原始资源采样，最大间隔 **30.115 秒**。WorkingSet 稳定期首尾中位数增长 **6.98%**，半小时中位数最长连续严格上升 **4 档**；线程中位数首尾均 **23**。Host Stop **19.905 ms**，流量排空 **11.920 ms**，最终 IO、命令容量、订阅、缓冲和租约归零。审计结果 `PASS_EIGHT_HOUR_SOFTWARE_ONLY_INDEPENDENT_AUDIT`；篡改启动收据的软件模拟范围会被拒绝。
+
+原始报告 SHA256 `346c58e1a175ecc070f561a8a87de65d637afd7d324b65221401bd2922a5ebea`；[十项原件及逐成员校验清单归档](evidence/2026-12-14-software-load-f56b64b-8h-pass.tar.gz) SHA256 `0eae9f7207523749c4eff594ddf4b3c9367be861176cface32caeae78eeffa09`。本轮资格仅绑定 `f56b64b` 源码、真实预览包消费者和 **Linux x64 自主软件模拟**。它不覆盖私有 hsll、Win11 前台交互、合法授权下 ≥26 小时厂商长稳或现场设备；后续代码若改动运行路径，需重新取得相应长稳证据。

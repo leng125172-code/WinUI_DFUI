@@ -43,14 +43,25 @@ def audit(output: Path, package_report: Path, consumer_dll: Path, source_commit:
     launch_path = output / "launch-receipt.json"
     if not launch_path.is_file():
         launch_path = output / "launch.json"
+    if not launch_path.is_file():
+        launch_path = output / "start-receipt.json"
     launch = read_json(launch_path)
     report_path = output / "report.json"
     report = read_json(report_path)
     progress = read_json(output / "progress.json")
     require(launch.get("sourceCommit") == source_commit and len(source_commit) == 40,
             "Launch source commit differs from the requested source")
-    require(launch.get("requestedSeconds") == 28_800 and
-            launch.get("mode") == "software_simulation_only", "Launch is not the fixed eight-hour software load")
+    require(launch.get("requestedSeconds") == 28_800,
+            "Launch is not the fixed eight-hour software load")
+    if launch_path.name == "start-receipt.json":
+        require(launch.get("scope") == "software_simulation_only_no_vendor_or_field" and
+                launch.get("command") == ["dotnet", str(consumer_dll.resolve()), "load",
+                                          architecture, "28800", str(output.resolve())] and
+                type(launch.get("pid")) is int and launch["pid"] > 0,
+                "Start receipt does not identify the fixed software load process")
+    else:
+        require(launch.get("mode") == "software_simulation_only",
+                "Launch is not the fixed eight-hour software load")
     expected_package_hash = launch.get("packageReportSha256", launch.get("candidateReportSha256"))
     require(expected_package_hash == sha256(package_report), "Package report differs from the launch receipt")
     package = read_json(package_report)
