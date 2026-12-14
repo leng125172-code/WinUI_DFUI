@@ -37,7 +37,7 @@ internal static class GalleryCatalog
         new("metric", "Hmi", "IndustrialMetricCard", "Controls", "HMI"),
         new("status", "Hmi", "IndustrialStatusBadge", "Controls", "HMI"),
         new("trend", "Hmi", "IndustrialTrendView", "Controls", "HMI"),
-        new("communication", "Hmi", "Communication simulator + observability bridge", "Communication.DfuiBridge", "simulation telemetry alarm trend no device no writes", "communication-simulation"),
+        new("communication", "Hmi", "Communication simulation", "Communication.DfuiBridge", "simulation telemetry alarm trend no device no writes", "communication-simulation"),
         new("gauge", "Hmi", "IndustrialRadialGauge", "Controls", "HMI"),
         new("leds", "Hmi", "IndustrialLedMatrix", "Controls", "IndustrialLedCell HMI"),
         new("steps", "Hmi", "IndustrialStepIndicator", "Controls", "IndustrialStepItem HMI"),

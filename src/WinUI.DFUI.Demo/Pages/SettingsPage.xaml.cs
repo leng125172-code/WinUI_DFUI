@@ -26,9 +26,12 @@ public sealed partial class SettingsPage : Page, IWorkbenchPage
     private readonly IDfuiSqliteStore _sqliteStore;
     private readonly IDfuiAuditStore _auditStore;
     private readonly IDfuiWindowManager _windows;
+    private readonly DemoBackdropService _backdrop;
     private readonly ILogger<SettingsPage> _logger;
     // XAML's initial selection must not overwrite the active application theme.
     private bool _syncing = true;
+    private bool _syncingBackdrop = true;
+    private bool _backdropSaveFailed;
     private bool _benchmarkRunning;
     private readonly IDfuiDiagnosticsBundleService _diagnostics;
     private CancellationTokenSource? _diagnosticsLifetime;
@@ -43,6 +46,7 @@ public sealed partial class SettingsPage : Page, IWorkbenchPage
         IDfuiSqliteStore sqliteStore,
         IDfuiAuditStore auditStore,
         IDfuiWindowManager windows,
+        DemoBackdropService backdrop,
         IDfuiDiagnosticsBundleService diagnostics,
         ILogger<SettingsPage> logger)
     {
@@ -53,6 +57,7 @@ public sealed partial class SettingsPage : Page, IWorkbenchPage
         _sqliteStore = sqliteStore;
         _auditStore = auditStore;
         _windows = windows;
+        _backdrop = backdrop;
         _diagnostics = diagnostics;
         _logger = logger;
         InitializeComponent();
@@ -63,6 +68,9 @@ public sealed partial class SettingsPage : Page, IWorkbenchPage
         SqlitePathLabel.Text = $"SQLITE // {_sqliteStore.DatabasePath}";
 
         SyncThemeSelector();
+        SyncBackdropSelector();
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(BackdropSelector, DemoText.Get("BackdropSelectorName"));
+        RenderBackdropStatus();
         UpdateAccentBorders(_themeService.AccentColor);
         Loaded += OnPageLoaded;
         Unloaded += OnPageUnloaded;
@@ -72,6 +80,9 @@ public sealed partial class SettingsPage : Page, IWorkbenchPage
     private void OnPageLoaded(object sender, RoutedEventArgs args)
     {
         SyncThemeSelector();
+        SyncBackdropSelector();
+        RenderBackdropStatus();
+        _backdrop.Changed += OnBackdropStateChanged;
         UpdateAccentBorders(_themeService.AccentColor);
         _diagnosticsLifetime?.Cancel(); _diagnosticsLifetime?.Dispose(); _diagnosticsLifetime = new();
         _exporting = false; DiagnosticsExportButton.IsEnabled = true;
@@ -83,6 +94,7 @@ public sealed partial class SettingsPage : Page, IWorkbenchPage
     {
         _diagnosticsLifetime?.Cancel(); _diagnosticsLifetime?.Dispose(); _diagnosticsLifetime = null;
         _authService.SessionChanged -= OnSessionChanged;
+        _backdrop.Changed -= OnBackdropStateChanged;
     }
 
     private async void OnExportDiagnosticsClick(object sender, RoutedEventArgs args)
@@ -151,6 +163,42 @@ public sealed partial class SettingsPage : Page, IWorkbenchPage
             };
         }
         finally { _syncing = false; }
+    }
+
+    private void SyncBackdropSelector()
+    {
+        _syncingBackdrop = true;
+        try { BackdropSelector.SelectedIndex = (int)_backdrop.RequestedMode; }
+        finally { _syncingBackdrop = false; }
+    }
+
+    private void OnBackdropStateChanged(object? sender, EventArgs args) => RenderBackdropStatus();
+
+    private void RenderBackdropStatus()
+    {
+        string key = _backdrop.HighContrastOverride ? "BackdropHighContrast" :
+            _backdrop.RequestedMode switch
+            {
+                DemoBackdropMode.Default => "BackdropDefaultActive",
+                DemoBackdropMode.Mica when _backdrop.AppliedMode == DemoBackdropMode.Mica => "BackdropMicaRequested",
+                DemoBackdropMode.Mica when _backdrop.AppliedMode == DemoBackdropMode.Acrylic => "BackdropMicaFallbackAcrylic",
+                DemoBackdropMode.Acrylic when _backdrop.AppliedMode == DemoBackdropMode.Acrylic => "BackdropAcrylicRequested",
+                _ => "BackdropUnavailable"
+            };
+        BackdropStatusText.Text = DemoText.Get(key) + (_backdropSaveFailed ? " " + DemoText.Get("BackdropSaveFailed") : "");
+    }
+
+    private async void OnBackdropChanged(object sender, SelectionChangedEventArgs args)
+    {
+        if (_syncingBackdrop || BackdropSelector.SelectedIndex < 0) return;
+        _backdropSaveFailed = false;
+        try { await _backdrop.SelectAsync((DemoBackdropMode)BackdropSelector.SelectedIndex); }
+        catch (Exception error)
+        {
+            _logger.LogWarning(error, "Could not save the Demo window backdrop preference");
+            _backdropSaveFailed = true;
+        }
+        RenderBackdropStatus();
     }
 
     private void OnSessionChanged(object? sender, DfuiUserSession? session) => _ = RefreshStorageStatsAsync();
@@ -322,7 +370,8 @@ public sealed partial class SettingsPage : Page, IWorkbenchPage
             || !_authorization.IsAuthorized(DfuiRole.Engineer, "Recipe.Edit"))
             return;
 
-        EngineerParamButton.Content = "已触发参数校准";
-        _auditStore.EnqueueAudit(session.Account, session.Role.ToString(), "CalibrateLine", "AssemblyLine-A", "触发工程师工艺参数校准");
+        bool recorded = _auditStore.EnqueueAudit(session.Account, session.Role.ToString(), "SimulatedCalibration", "DemoLine-A",
+            "演示权限检查：记录模拟校准操作，未修改设备参数");
+        EngineerParamButton.Content = recorded ? "已记录模拟校准" : "记录失败";
     }
 }

@@ -10,10 +10,10 @@
             </Grid.ColumnDefinitions>
             <StackPanel Spacing="16">
                 <controls:IndustrialSectionHeader x:Name="CommunicationHeader"
-                    Eyebrow="// OPTIONAL COMMUNICATION · EXPLICIT ADMISSION"
+                    Eyebrow="// LOCAL SIMULATION"
                     Code="CONNECT"
                     Title="可选设备接入"
-                    Subtitle="只有操作员明确点击后才创建独立 Generic Host 通讯会话；默认不连接、不轮询、不写入。"
+                    Subtitle="点击“连接”后开始读取本机模拟数据；默认不采集。"
                     TitleAutomationId="CommunicationTitle" />
 
                 <Border Padding="16,14" Background="{ThemeResource DfSurface}" BorderBrush="{ThemeResource DfLineStrong}" BorderThickness="1" CornerRadius="2">
@@ -25,8 +25,8 @@
                         <controls:IndustrialStatusBadge x:Name="ConnectionBadge" Label="未连接" Status="Neutral"
                                                         AutomationProperties.AutomationId="DemoCommunicationConnectionStatus" />
                         <StackPanel Grid.Column="1" Spacing="4">
-                            <TextBlock x:Name="ProfileLabel" Text="受管内存演示配置" Style="{StaticResource DfSectionText}" />
-                            <TextBlock x:Name="BoundaryNotice" Text="该配置不含现场端点、厂商 SDK、凭据或硬件参数；通讯确认不代表设备应用、授权兼容、再分发或现场验收。"
+                            <TextBlock x:Name="ProfileLabel" Text="本机模拟设备" Style="{StaticResource DfSectionText}" />
+                            <TextBlock x:Name="BoundaryNotice" Text="本页不连接现场设备，写入已关闭。"
                                        Style="{StaticResource DfSecondaryText}" TextWrapping="Wrap"
                                        AutomationProperties.AutomationId="DemoCommunicationBoundaryNotice" />
                         </StackPanel>
@@ -49,8 +49,8 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <controls:IndustrialMetricCard Grid.Column="0" x:Name="TemperatureMetric" Title="模拟温度" IndexTag="SIM.01" Unit="°C" Value="—" Status="Neutral" />
-                    <controls:IndustrialMetricCard Grid.Column="1" x:Name="CycleMetric" Title="模拟周期" IndexTag="SIM.02" Unit="COUNT" Value="—" Status="Neutral" />
-                    <controls:IndustrialMetricCard Grid.Column="2" x:Name="SampleMetric" Title="桥接样本" IndexTag="BRG.01" Unit="SAMPLES" Value="0" Status="Neutral" />
+                    <controls:IndustrialMetricCard Grid.Column="1" x:Name="CycleMetric" Title="模拟循环计数" IndexTag="SIM.02" Unit="COUNT" Value="—" Status="Neutral" />
+                    <controls:IndustrialMetricCard Grid.Column="2" x:Name="SampleMetric" Title="采集样本" IndexTag="BRG.01" Unit="SAMPLES" Value="0" Status="Neutral" />
                 </Grid>
 
                 <Border Padding="16,14" Background="{ThemeResource DfSubtleSurface}" BorderBrush="{ThemeResource DfLine}" BorderThickness="1" CornerRadius="2">
@@ -64,16 +64,16 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="SUPERVISOR" Style="{StaticResource DfMicroTechText}" />
+                        <TextBlock x:Name="SupervisorCaption" Text="通讯服务" Style="{StaticResource DfMicroTechText}" />
                         <TextBlock Grid.Column="1" x:Name="SupervisorStateText" Text="Disabled" Style="{StaticResource DfBody}" />
-                        <TextBlock Grid.Row="1" Text="DEVICE" Style="{StaticResource DfMicroTechText}" />
+                        <TextBlock x:Name="DeviceCaption" Grid.Row="1" Text="模拟设备" Style="{StaticResource DfMicroTechText}" />
                         <TextBlock Grid.Row="1" Grid.Column="1" x:Name="DeviceStateText" Text="Not created" Style="{StaticResource DfBody}" />
-                        <TextBlock Grid.Row="2" Text="OBSERVABILITY" Style="{StaticResource DfMicroTechText}" />
+                        <TextBlock x:Name="ObservationCaption" Grid.Row="2" Text="趋势与告警" Style="{StaticResource DfMicroTechText}" />
                         <TextBlock Grid.Row="2" Grid.Column="1" x:Name="ObservabilityText" Text="趋势 0 · 活动告警 0" Style="{StaticResource DfBody}" TextWrapping="Wrap" />
                     </Grid>
                 </Border>
 
-                <TextBlock x:Name="LifetimeNotice" Text="切换到其他页面不会停止已明确启动的后台采集；本页卸载时只释放界面刷新计时器。断开或应用退出会停止并释放独立 Host。"
+                <TextBlock x:Name="LifetimeNotice" Text="切换页面后，模拟采集继续运行；点击“断开”或退出程序后停止。"
                            Style="{StaticResource DfSecondaryText}" TextWrapping="Wrap"
                            AutomationProperties.AutomationId="DemoCommunicationPageLifetimeNotice" />
             </StackPanel>

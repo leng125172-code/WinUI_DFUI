@@ -1,5 +1,18 @@
 <?xml version='1.0' encoding='utf-8'?>
 <root>
+  <data name="SettingsBackdropCard.Header" xml:space="preserve"><value>窗口背景</value></data>
+  <data name="SettingsBackdropCard.Description" xml:space="preserve"><value>切换默认背景、云母或亚克力；当前系统不支持云母时改用亚克力。</value></data>
+  <data name="BackdropOptionDefault.Content" xml:space="preserve"><value>默认</value></data>
+  <data name="BackdropOptionMica.Content" xml:space="preserve"><value>Mica 云母</value></data>
+  <data name="BackdropOptionAcrylic.Content" xml:space="preserve"><value>Acrylic 亚克力</value></data>
+  <data name="BackdropSelectorName" xml:space="preserve"><value>窗口背景</value></data>
+  <data name="BackdropDefaultActive" xml:space="preserve"><value>当前使用默认背景。</value></data>
+  <data name="BackdropMicaRequested" xml:space="preserve"><value>已切换至云母。系统关闭透明效果时会显示为纯色。</value></data>
+  <data name="BackdropAcrylicRequested" xml:space="preserve"><value>已切换至亚克力。系统关闭透明效果时会显示为纯色。</value></data>
+  <data name="BackdropMicaFallbackAcrylic" xml:space="preserve"><value>此系统不支持云母，已改用亚克力。</value></data>
+  <data name="BackdropUnavailable" xml:space="preserve"><value>此系统不支持所选特效，已改用默认背景。</value></data>
+  <data name="BackdropHighContrast" xml:space="preserve"><value>高对比度已开启，暂用默认背景。</value></data>
+  <data name="BackdropSaveFailed" xml:space="preserve"><value>本次选择未保存，重启后可能恢复原设置。</value></data>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
   </resheader>
@@ -68,19 +81,45 @@
   </data>
   <data name="CommunicationNav" xml:space="preserve"><value>设备接入</value></data>
   <data name="CommunicationTitle" xml:space="preserve"><value>可选设备接入</value></data>
-  <data name="CommunicationSubtitle" xml:space="preserve"><value>只有操作员明确点击后才创建独立 Generic Host 通讯会话；默认不连接、不轮询、不写入。</value></data>
-  <data name="CommunicationProfile" xml:space="preserve"><value>受管内存演示配置</value></data>
-  <data name="CommunicationBoundary" xml:space="preserve"><value>该配置不含现场端点、厂商 SDK、凭据或硬件参数；通讯确认不代表设备应用、授权兼容、再分发或现场验收。</value></data>
+  <data name="CommunicationSubtitle" xml:space="preserve"><value>点击“连接”后开始读取本机模拟数据；默认不采集。</value></data>
+  <data name="CommunicationProfile" xml:space="preserve"><value>本机模拟设备</value></data>
+  <data name="CommunicationBoundary" xml:space="preserve"><value>本页不连接现场设备，写入已关闭。</value></data>
   <data name="CommunicationConnect" xml:space="preserve"><value>连接</value></data>
   <data name="CommunicationDisconnect" xml:space="preserve"><value>断开</value></data>
   <data name="CommunicationReconnect" xml:space="preserve"><value>重新连接</value></data>
   <data name="CommunicationTemperature" xml:space="preserve"><value>模拟温度</value></data>
-  <data name="CommunicationCycle" xml:space="preserve"><value>模拟周期</value></data>
-  <data name="CommunicationSamples" xml:space="preserve"><value>桥接样本</value></data>
-  <data name="CommunicationLifetime" xml:space="preserve"><value>切换到其他页面不会停止已明确启动的后台采集；本页卸载时只释放界面刷新计时器。断开或应用退出会停止并释放独立 Host。</value></data>
-  <data name="CommunicationAuditUnavailable" xml:space="preserve"><value>审计队列不可用，连接操作未获准执行。</value></data>
-  <data name="CommunicationTimedOut" xml:space="preserve"><value>操作未在限定时间内完成；状态保持保守，未执行写入。</value></data>
-  <data name="CommunicationFailed" xml:space="preserve"><value>操作失败；未创建现场端点，也未执行写入。</value></data>
+  <data name="CommunicationCycle" xml:space="preserve"><value>模拟循环计数</value></data>
+  <data name="CommunicationSamples" xml:space="preserve"><value>采集样本</value></data>
+  <data name="CommunicationServiceCaption" xml:space="preserve"><value>通讯服务</value></data>
+  <data name="CommunicationDeviceCaption" xml:space="preserve"><value>模拟设备</value></data>
+  <data name="CommunicationObservationCaption" xml:space="preserve"><value>趋势与告警</value></data>
+  <data name="CommunicationGeneration" xml:space="preserve"><value>会话</value></data>
+  <data name="CommunicationStateCreated" xml:space="preserve"><value>已创建</value></data>
+  <data name="CommunicationStateDisabled" xml:space="preserve"><value>未启用</value></data>
+  <data name="CommunicationStateNotcreated" xml:space="preserve"><value>未创建</value></data>
+  <data name="CommunicationStateStarting" xml:space="preserve"><value>正在启动</value></data>
+  <data name="CommunicationStateRunning" xml:space="preserve"><value>运行中</value></data>
+  <data name="CommunicationStateOnline" xml:space="preserve"><value>已连接</value></data>
+  <data name="CommunicationStateDraining" xml:space="preserve"><value>正在结束</value></data>
+  <data name="CommunicationStateBackoff" xml:space="preserve"><value>等待重试</value></data>
+  <data name="CommunicationStateReconnecting" xml:space="preserve"><value>正在重连</value></data>
+  <data name="CommunicationStateDegraded" xml:space="preserve"><value>通讯异常</value></data>
+  <data name="CommunicationStateStopping" xml:space="preserve"><value>正在停止</value></data>
+  <data name="CommunicationStateStopped" xml:space="preserve"><value>已停止</value></data>
+  <data name="CommunicationStateFaulted" xml:space="preserve"><value>故障</value></data>
+  <data name="CommunicationStateUnavailable" xml:space="preserve"><value>状态不可用</value></data>
+  <data name="CommunicationStatusIdle" xml:space="preserve"><value>尚未连接本机模拟设备。</value></data>
+  <data name="CommunicationStatusStarting" xml:space="preserve"><value>正在连接本机模拟设备。</value></data>
+  <data name="CommunicationStatusReading" xml:space="preserve"><value>正在读取本机模拟数据。</value></data>
+  <data name="CommunicationStatusStopping" xml:space="preserve"><value>正在停止模拟采集。</value></data>
+  <data name="CommunicationStatusStopped" xml:space="preserve"><value>模拟采集已停止。</value></data>
+  <data name="CommunicationStatusStartFailed" xml:space="preserve"><value>模拟设备启动失败，未开始采集。</value></data>
+  <data name="CommunicationStatusReadFailed" xml:space="preserve"><value>模拟数据读取中断；请断开后重试。</value></data>
+  <data name="CommunicationStatusStopFailed" xml:space="preserve"><value>模拟会话关闭时发生错误；请核对当前状态。</value></data>
+  <data name="CommunicationLifetime" xml:space="preserve"><value>切换页面后，模拟采集继续运行；点击“断开”或退出程序后停止。</value></data>
+  <data name="CommunicationAuditUnavailable" xml:space="preserve"><value>审计记录不可用，未执行本次操作。请检查本机记录服务后重试。</value></data>
+  <data name="CommunicationTimedOut" xml:space="preserve"><value>操作超时。请核对当前连接状态后再试。</value></data>
+  <data name="CommunicationFailed" xml:space="preserve"><value>操作失败。请核对当前连接状态后再试。</value></data>
   <data name="CommunicationProcessing" xml:space="preserve"><value>处理中</value></data>
   <data name="CommunicationConnected" xml:space="preserve"><value>已连接（模拟）</value></data>
   <data name="CommunicationDisconnected" xml:space="preserve"><value>未连接</value></data>

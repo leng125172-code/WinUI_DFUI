@@ -5,7 +5,7 @@
     xmlns:controls="using:WinUI.DFUI.Controls">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="28" Spacing="18" MaxWidth="1120" HorizontalAlignment="Stretch">
-            <controls:IndustrialSectionHeader x:Name="Heading" Code="SIM-OBS" />
+            <controls:IndustrialSectionHeader x:Name="Heading" Code="SIM" />
             <InfoBar x:Name="SimulationNotice" IsOpen="True" IsClosable="False" Severity="Informational"
                      AutomationProperties.AutomationId="CommunicationSimulationNotice" />
 

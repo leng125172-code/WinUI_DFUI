@@ -23,6 +23,8 @@ public sealed partial class MainWindow : Window
     private readonly IDfuiConfigStore _configStore;
     private readonly ILogger<MainWindow> _logger;
     private readonly IDfuiTaskService _runtimeTasks;
+    private readonly DemoBackdropService _backdrop;
+    private bool _backdropAttached;
     private SettingsPage? _settingsPage;
     private bool _loading;
 
@@ -33,6 +35,7 @@ public sealed partial class MainWindow : Window
         IDfuiConfigStore configStore,
         ILogger<MainWindow> logger,
         IDfuiTaskService runtimeTasks,
+        DemoBackdropService backdrop,
         WinUI.DFUI.Alarms.IDfuiAlarmService alarms)
     {
         _startupRunner = startupRunner;
@@ -40,7 +43,9 @@ public sealed partial class MainWindow : Window
         _configStore = configStore;
         _logger = logger;
         _runtimeTasks = runtimeTasks;
+        _backdrop = backdrop;
         InitializeComponent();
+        Root.Loaded += OnBackdropRootLoaded;
         ApplyLocalizedShellText();
 #if DFUI_DEMO_COMMUNICATION
         InitializeCommunicationNavigation();
@@ -67,6 +72,8 @@ public sealed partial class MainWindow : Window
         _authService.LockStateChanged += OnLockStateChanged;
         Closed += (_, _) =>
         {
+            Root.Loaded -= OnBackdropRootLoaded;
+            _backdrop.Detach(this);
             ReleaseAlarmBanner();
             _authService.SessionChanged -= OnSessionChanged;
             _authService.LockStateChanged -= OnLockStateChanged;
@@ -93,6 +100,13 @@ public sealed partial class MainWindow : Window
 
     [DllImport("user32.dll")]
     private static extern uint GetDpiForWindow(nint window);
+
+    private void OnBackdropRootLoaded(object sender, RoutedEventArgs args)
+    {
+        if (_backdropAttached) return;
+        _backdropAttached = true;
+        _backdrop.Attach(this, Root, WorkbenchTitleBar);
+    }
 
     public event Func<Task>? StartupRequested;
 

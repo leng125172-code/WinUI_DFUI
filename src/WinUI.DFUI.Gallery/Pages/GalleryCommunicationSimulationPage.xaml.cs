@@ -86,7 +86,7 @@ public sealed partial class GalleryCommunicationSimulationPage : Page, IDfuiNavi
         var alarm = _alarms.Read();
         var latest = trend.Points.LastOrDefault(point => point.Value.HasValue);
 
-        SupervisorValue.Text = supervisor.State.ToString();
+        SupervisorValue.Text = _session.Get("CommunicationState" + supervisor.State);
         TemperatureValue.Text = latest?.Value is { } value
             ? value.ToString("0.0", CultureInfo.CurrentCulture) + " °C"
             : _session.Get("CommunicationNoSample");

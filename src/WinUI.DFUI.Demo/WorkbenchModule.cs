@@ -33,6 +33,7 @@ public sealed class WorkbenchModule : IDfuiModule
         services.AddDfuiTask<DemoExportTask>("demo.export");
         services.AddDfuiMessageHandler<DfuiTaskEvent, DemoTaskNotificationHandler>();
         services.AddSingleton<LineTelemetryService>();
+        services.AddSingleton<DemoBackdropService>();
         services.AddHostedService(provider => provider.GetRequiredService<LineTelemetryService>());
         services.AddDfuiPage<OverviewPage, OverviewViewModel>(WorkbenchRoutes.Overview, ServiceLifetime.Singleton);
         services.AddDfuiPage<StationsPage, StationsViewModel>(WorkbenchRoutes.Stations, ServiceLifetime.Singleton);

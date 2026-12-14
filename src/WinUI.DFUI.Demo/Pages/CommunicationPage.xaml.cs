@@ -63,6 +63,9 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
         TemperatureMetric.Title = DemoText.Get("CommunicationTemperature");
         CycleMetric.Title = DemoText.Get("CommunicationCycle");
         SampleMetric.Title = DemoText.Get("CommunicationSamples");
+        SupervisorCaption.Text = DemoText.Get("CommunicationServiceCaption");
+        DeviceCaption.Text = DemoText.Get("CommunicationDeviceCaption");
+        ObservationCaption.Text = DemoText.Get("CommunicationObservationCaption");
         LifetimeNotice.Text = DemoText.Get("CommunicationLifetime");
     }
 
@@ -157,11 +160,11 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
         CycleMetric.Value = snapshot.CycleCount?.ToString(CultureInfo.CurrentCulture) ?? "—";
         SampleMetric.Value = snapshot.SamplesObserved.ToString(CultureInfo.CurrentCulture);
         TemperatureMetric.Status = CycleMetric.Status = SampleMetric.Status = snapshot.Connected ? IndustrialStatus.Ready : IndustrialStatus.Neutral;
-        SupervisorStateText.Text = $"{snapshot.SupervisorState} · generation {snapshot.Generation}";
-        DeviceStateText.Text = snapshot.DeviceState;
+        SupervisorStateText.Text = $"{DemoText.GetOrFallback("CommunicationState" + snapshot.SupervisorState.Replace(" ", ""), snapshot.SupervisorState)} · {DemoText.Get("CommunicationGeneration")} {snapshot.Generation}";
+        DeviceStateText.Text = DemoText.GetOrFallback("CommunicationState" + snapshot.DeviceState.Replace(" ", ""), snapshot.DeviceState);
         ObservabilityText.Text = string.Format(CultureInfo.CurrentCulture,
             DemoText.Get("CommunicationObservability"), snapshot.TrendPoints, snapshot.ActiveAlarms, snapshot.SamplesObserved);
         if (string.IsNullOrWhiteSpace(OperationStatus.Text) || !transitioning)
-            OperationStatus.Text = snapshot.Status;
+            OperationStatus.Text = DemoText.GetOrFallback(snapshot.Status, snapshot.Status);
     }
 }

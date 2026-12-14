@@ -21,6 +21,7 @@
     <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/Pages/CommunicationPage.xaml" LogicalName="Boundaries.Demo.CommunicationPage.xaml" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/Pages/CommunicationPage.xaml.cs" LogicalName="Boundaries.Demo.CommunicationPage.xaml.cs" />
     <Compile Include="../../src/WinUI.DFUI.Gallery/Code/CodeTokenizer.cs" Link="Production/CodeTokenizer.cs" />
+    <Compile Include="../../src/WinUI.DFUI.Demo/DemoBackdropPolicy.cs" Link="Production/DemoBackdropPolicy.cs" />
     <Compile Include="../../src/WinUI.DFUI.Gallery/Code/XamlCodeFormatter.cs" Link="Production/XamlCodeFormatter.cs" />
     <Compile Include="../../src/WinUI.DFUI.Gallery/Models/*.cs" Link="Production/%(Filename).cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Models/GalleryTableData.cs" LogicalName="Dfui.Gallery.TableData.cs" />

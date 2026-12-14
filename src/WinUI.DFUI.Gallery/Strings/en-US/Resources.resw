@@ -1447,23 +1447,32 @@
     <value>The simulated device applied the write but confirmation was lost; read back to reconcile.</value>
   </data>
   <data name="Sample_communication" xml:space="preserve"><value>Communication simulation</value></data>
-  <data name="Description_communication" xml:space="preserve"><value>Explicit managed-memory simulation through the real communication runtime and DFUI observability bridge.</value></data>
-  <data name="CommunicationSimulationTitle" xml:space="preserve"><value>Communication observability simulation</value></data>
-  <data name="CommunicationSimulationSubtitle" xml:space="preserve"><value>A visible, package-testable path from the vendor-independent runtime into DFUI trends and alarms.</value></data>
+  <data name="Description_communication" xml:space="preserve"><value>Inspect local simulated readings, trends, and alarms, then try disconnect and reconnect.</value></data>
+  <data name="CommunicationSimulationTitle" xml:space="preserve"><value>Device communication simulation</value></data>
+  <data name="CommunicationSimulationSubtitle" xml:space="preserve"><value>Inspect simulated readings, trends, and alarms. Trigger a disconnect to observe reconnection.</value></data>
   <data name="CommunicationSimulationNoticeTitle" xml:space="preserve"><value>SIMULATED DATA ONLY</value></data>
-  <data name="CommunicationSimulationNoticeMessage" xml:space="preserve"><value>No field endpoint, vendor SDK, credential, or hardware is used. Writes are disabled.</value></data>
-  <data name="CommunicationSupervisorLabel" xml:space="preserve"><value>Supervisor state</value></data>
-  <data name="CommunicationTemperatureLabel" xml:space="preserve"><value>Latest simulated temperature</value></data>
-  <data name="CommunicationReadCountLabel" xml:space="preserve"><value>Successful simulated reads</value></data>
-  <data name="CommunicationPipelineHeading" xml:space="preserve"><value>Runtime → observability → trend</value></data>
-  <data name="CommunicationPipelineSummary" xml:space="preserve"><value>{0} samples observed · {1} trend values · {2} explicit gaps · {3} ignored</value></data>
-  <data name="CommunicationAlarmHeading" xml:space="preserve"><value>DFUI alarm output</value></data>
-  <data name="CommunicationAlarmSummary" xml:space="preserve"><value>{0} active · {1} retained occurrences · {2} bridge transitions</value></data>
-  <data name="CommunicationBoundaryHeading" xml:space="preserve"><value>Acceptance boundary</value></data>
-  <data name="CommunicationBoundaryText" xml:space="preserve"><value>This page proves only the application-facing simulation path. It does not prove real devices, field networks, physical serial transport, vendor authorization, redistribution, writes, or production acceptance.</value></data>
+  <data name="CommunicationSimulationNoticeMessage" xml:space="preserve"><value>Data comes from a local simulator. No field device is connected, and writes are disabled.</value></data>
+  <data name="CommunicationSupervisorLabel" xml:space="preserve"><value>Communication service</value></data>
+  <data name="CommunicationStateCreated" xml:space="preserve"><value>Created</value></data>
+  <data name="CommunicationStateDisabled" xml:space="preserve"><value>Disabled</value></data>
+  <data name="CommunicationStateStarting" xml:space="preserve"><value>Starting</value></data>
+  <data name="CommunicationStateRunning" xml:space="preserve"><value>Running</value></data>
+  <data name="CommunicationStateStopping" xml:space="preserve"><value>Stopping</value></data>
+  <data name="CommunicationStateStopped" xml:space="preserve"><value>Stopped</value></data>
+  <data name="CommunicationStateFaulted" xml:space="preserve"><value>Faulted</value></data>
+  <data name="CommunicationStateReconnecting" xml:space="preserve"><value>Reconnecting</value></data>
+  <data name="CommunicationStateDegraded" xml:space="preserve"><value>Communication degraded</value></data>
+  <data name="CommunicationTemperatureLabel" xml:space="preserve"><value>Simulated temperature</value></data>
+  <data name="CommunicationReadCountLabel" xml:space="preserve"><value>Successful reads</value></data>
+  <data name="CommunicationPipelineHeading" xml:space="preserve"><value>Collection and trends</value></data>
+  <data name="CommunicationPipelineSummary" xml:space="preserve"><value>Collected samples {0} · trend points {1} · gaps {2} · not applied {3}</value></data>
+  <data name="CommunicationAlarmHeading" xml:space="preserve"><value>Simulated alarms</value></data>
+  <data name="CommunicationAlarmSummary" xml:space="preserve"><value>Active {0} · recorded {1} · state changes {2}</value></data>
+  <data name="CommunicationBoundaryHeading" xml:space="preserve"><value>Data source</value></data>
+  <data name="CommunicationBoundaryText" xml:space="preserve"><value>Disconnect affects only the local simulation. This page does not access a network, serial port, or field device.</value></data>
   <data name="CommunicationSimulateDisconnect" xml:space="preserve"><value>Simulate disconnect</value></data>
-  <data name="CommunicationSimulationReady" xml:space="preserve"><value>Simulation is local and read-only.</value></data>
-  <data name="CommunicationDisconnectRequested" xml:space="preserve"><value>Simulated disconnect requested; the bounded runtime reconnect policy will recover it.</value></data>
+  <data name="CommunicationSimulationReady" xml:space="preserve"><value>Reading local simulated data. Writes are disabled.</value></data>
+  <data name="CommunicationDisconnectRequested" xml:space="preserve"><value>Simulation disconnected. Waiting for automatic reconnection.</value></data>
   <data name="CommunicationNoSample" xml:space="preserve"><value>Waiting</value></data>
   <data name="CommunicationTrendGap" xml:space="preserve"><value>Gap</value></data>
   <data name="CommunicationNoActiveAlarm" xml:space="preserve"><value>No active simulated communication alarms.</value></data>

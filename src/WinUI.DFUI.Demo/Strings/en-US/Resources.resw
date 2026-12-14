@@ -1,5 +1,18 @@
 <?xml version='1.0' encoding='utf-8'?>
 <root>
+  <data name="SettingsBackdropCard.Header" xml:space="preserve"><value>Window background</value></data>
+  <data name="SettingsBackdropCard.Description" xml:space="preserve"><value>Switch between the default background, Mica, and Acrylic. Acrylic is used when Mica is unavailable.</value></data>
+  <data name="BackdropOptionDefault.Content" xml:space="preserve"><value>Default</value></data>
+  <data name="BackdropOptionMica.Content" xml:space="preserve"><value>Mica</value></data>
+  <data name="BackdropOptionAcrylic.Content" xml:space="preserve"><value>Acrylic</value></data>
+  <data name="BackdropSelectorName" xml:space="preserve"><value>Window background</value></data>
+  <data name="BackdropDefaultActive" xml:space="preserve"><value>Using the default background.</value></data>
+  <data name="BackdropMicaRequested" xml:space="preserve"><value>Mica selected. It appears solid if Windows transparency effects are off.</value></data>
+  <data name="BackdropAcrylicRequested" xml:space="preserve"><value>Acrylic selected. It appears solid if Windows transparency effects are off.</value></data>
+  <data name="BackdropMicaFallbackAcrylic" xml:space="preserve"><value>Mica is unavailable on this system; Acrylic is being used.</value></data>
+  <data name="BackdropUnavailable" xml:space="preserve"><value>The selected effect is unavailable; using the default background.</value></data>
+  <data name="BackdropHighContrast" xml:space="preserve"><value>High contrast is on; using the default background for now.</value></data>
+  <data name="BackdropSaveFailed" xml:space="preserve"><value>This choice was not saved and may reset after restart.</value></data>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
   </resheader>
@@ -68,19 +81,45 @@
   </data>
   <data name="CommunicationNav" xml:space="preserve"><value>Device connection</value></data>
   <data name="CommunicationTitle" xml:space="preserve"><value>Optional device connection</value></data>
-  <data name="CommunicationSubtitle" xml:space="preserve"><value>An independent Generic Host communication session is created only after the operator clicks Connect. By default, there is no connection, polling, or writing.</value></data>
-  <data name="CommunicationProfile" xml:space="preserve"><value>Managed-memory demo profile</value></data>
-  <data name="CommunicationBoundary" xml:space="preserve"><value>This profile has no field endpoint, vendor SDK, credentials, or hardware parameters. A successful connection does not prove device operation, license compatibility, redistribution, or field acceptance.</value></data>
+  <data name="CommunicationSubtitle" xml:space="preserve"><value>Select Connect to start reading local simulated data. Collection is off by default.</value></data>
+  <data name="CommunicationProfile" xml:space="preserve"><value>Local simulated device</value></data>
+  <data name="CommunicationBoundary" xml:space="preserve"><value>This page does not connect to field devices. Writes are disabled.</value></data>
   <data name="CommunicationConnect" xml:space="preserve"><value>Connect</value></data>
   <data name="CommunicationDisconnect" xml:space="preserve"><value>Disconnect</value></data>
   <data name="CommunicationReconnect" xml:space="preserve"><value>Reconnect</value></data>
   <data name="CommunicationTemperature" xml:space="preserve"><value>Simulated temperature</value></data>
-  <data name="CommunicationCycle" xml:space="preserve"><value>Simulated cycle</value></data>
-  <data name="CommunicationSamples" xml:space="preserve"><value>Bridge samples</value></data>
-  <data name="CommunicationLifetime" xml:space="preserve"><value>Switching pages does not stop explicitly started background collection. Unloading this page releases only its UI refresh timer. Disconnecting or exiting the app stops and releases the independent Host.</value></data>
-  <data name="CommunicationAuditUnavailable" xml:space="preserve"><value>The audit queue is unavailable; the connection action was not authorized.</value></data>
-  <data name="CommunicationTimedOut" xml:space="preserve"><value>The action timed out. The state remains conservative and no write was performed.</value></data>
-  <data name="CommunicationFailed" xml:space="preserve"><value>The action failed. No field endpoint was created and no write was performed.</value></data>
+  <data name="CommunicationCycle" xml:space="preserve"><value>Simulated cycle count</value></data>
+  <data name="CommunicationSamples" xml:space="preserve"><value>Collected samples</value></data>
+  <data name="CommunicationServiceCaption" xml:space="preserve"><value>Communication service</value></data>
+  <data name="CommunicationDeviceCaption" xml:space="preserve"><value>Simulated device</value></data>
+  <data name="CommunicationObservationCaption" xml:space="preserve"><value>Trends and alarms</value></data>
+  <data name="CommunicationGeneration" xml:space="preserve"><value>Session</value></data>
+  <data name="CommunicationStateCreated" xml:space="preserve"><value>Created</value></data>
+  <data name="CommunicationStateDisabled" xml:space="preserve"><value>Disabled</value></data>
+  <data name="CommunicationStateNotcreated" xml:space="preserve"><value>Not created</value></data>
+  <data name="CommunicationStateStarting" xml:space="preserve"><value>Starting</value></data>
+  <data name="CommunicationStateRunning" xml:space="preserve"><value>Running</value></data>
+  <data name="CommunicationStateOnline" xml:space="preserve"><value>Connected</value></data>
+  <data name="CommunicationStateDraining" xml:space="preserve"><value>Stopping</value></data>
+  <data name="CommunicationStateBackoff" xml:space="preserve"><value>Waiting to retry</value></data>
+  <data name="CommunicationStateReconnecting" xml:space="preserve"><value>Reconnecting</value></data>
+  <data name="CommunicationStateDegraded" xml:space="preserve"><value>Communication degraded</value></data>
+  <data name="CommunicationStateStopping" xml:space="preserve"><value>Stopping</value></data>
+  <data name="CommunicationStateStopped" xml:space="preserve"><value>Stopped</value></data>
+  <data name="CommunicationStateFaulted" xml:space="preserve"><value>Faulted</value></data>
+  <data name="CommunicationStateUnavailable" xml:space="preserve"><value>State unavailable</value></data>
+  <data name="CommunicationStatusIdle" xml:space="preserve"><value>Local simulated device is not connected.</value></data>
+  <data name="CommunicationStatusStarting" xml:space="preserve"><value>Connecting to the local simulator.</value></data>
+  <data name="CommunicationStatusReading" xml:space="preserve"><value>Reading local simulated data.</value></data>
+  <data name="CommunicationStatusStopping" xml:space="preserve"><value>Stopping simulated collection.</value></data>
+  <data name="CommunicationStatusStopped" xml:space="preserve"><value>Simulated collection has stopped.</value></data>
+  <data name="CommunicationStatusStartFailed" xml:space="preserve"><value>The simulator did not start. No collection began.</value></data>
+  <data name="CommunicationStatusReadFailed" xml:space="preserve"><value>Simulated reads stopped. Disconnect and retry.</value></data>
+  <data name="CommunicationStatusStopFailed" xml:space="preserve"><value>An error occurred while closing the simulated session. Check its current state.</value></data>
+  <data name="CommunicationLifetime" xml:space="preserve"><value>Simulated collection continues when you leave this page. Select Disconnect or exit the app to stop it.</value></data>
+  <data name="CommunicationAuditUnavailable" xml:space="preserve"><value>The audit record is unavailable, so this action was not run. Check the local audit service and retry.</value></data>
+  <data name="CommunicationTimedOut" xml:space="preserve"><value>The action timed out. Check the current connection state before retrying.</value></data>
+  <data name="CommunicationFailed" xml:space="preserve"><value>The action failed. Check the current connection state before retrying.</value></data>
   <data name="CommunicationProcessing" xml:space="preserve"><value>Processing</value></data>
   <data name="CommunicationConnected" xml:space="preserve"><value>Connected (simulation)</value></data>
   <data name="CommunicationDisconnected" xml:space="preserve"><value>Disconnected</value></data>

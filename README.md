@@ -13,9 +13,9 @@
 
 *Win11 x64 实窗 · 2.1.0 阶段验收画面 · 点击看原图。设备状态与指标为演示数据。* [看验收来源](docs/images/readme/README.md)
 
-**从一个控件到一套上位机工作台。** WinUI.DFUI 是面向 Windows 桌面的 **WinUI 3** 组件库与应用框架：有可替换模板的工业控件、明暗主题、`IHost` 宿主、可运行的 Gallery / Demo 和 `dotnet new` 项目模板。Gallery 可以搜索示例、现场修改属性并复制 XAML / C#；Demo 展示这些控件如何组成导航、设置、任务与监控页面。
+WinUI.DFUI 提供上位机项目常用的 WinUI 3 控件和应用骨架，包括可替换模板的控件、明暗主题、`IHost` 生命周期、Gallery、Demo 和 `dotnet new` 模板。在 Gallery 中可搜索控件、调整示例属性并复制 XAML / C#；Demo 展示窗口、导航、设置和监控页面的组合方式。
 
-项目分成按需安装的包：只需要窗口与服务生命周期可用 Core，需要界面再加 Controls，SQLite、诊断与字体各自独立。**公开仓库中的设备状态是演示数据**；生产设备通讯由独立集成工作负责，不能把 Gallery 当作已连接设备的上位机。
+按应用需要安装模块：Core 管理宿主与窗口生命周期，Controls 提供界面控件；SQLite、诊断和字体另行安装。仓库内的设备状态与工艺数值均为演示数据。生产通讯集成的实现和验收进度见[通讯进度](docs/communication/COMMUNICATION_PROGRESS.md)。
 
 DF 意为“东风”，取自辛弃疾《青玉案·元夕》：“东风夜放花千树。更吹落、星如雨。”
 
@@ -68,7 +68,7 @@ dotnet run --project src/WinUI.DFUI.Gallery -c Release -p:Platform=x64
 
 如果目标是**接入已有应用**，从[最小 XAML 示例](#两个控件先看到效果)开始；如果目标是**组织整机应用**，从 `dfui-workbench` 模板和 Demo 开始。Gallery 的示例可交互、可复制代码；Demo 展示窗口、页面与宿主服务如何配合。两者都只使用演示数据。
 
-当前 `feature/communication-integration` 分支还包含一个[纯内存通讯模拟 Gallery 页](src/WinUI.DFUI.Gallery/Pages/GalleryCommunicationSimulationPage.xaml)和[Demo 可选设备接入页](src/WinUI.DFUI.Demo/Pages/CommunicationPage.xaml)。它们用于检查 Generic Host 会话、趋势与告警桥接，默认不连接、不轮询、不写入真实设备；模拟器无网络、串口和厂商 SDK。[通讯进度与验收边界](docs/communication/COMMUNICATION_PROGRESS.md)单独记录，不能据此推断 HSL 协议或现场已通过。
+当前 `feature/communication-integration` 分支增加了[Gallery 通讯模拟](src/WinUI.DFUI.Gallery/Pages/GalleryCommunicationSimulationPage.xaml)和[Demo 设备接入示例](src/WinUI.DFUI.Demo/Pages/CommunicationPage.xaml)。两页使用本机内存模拟器，可观察采集、趋势、告警及断线重连；不连接现场设备，也不进行设备写入。协议适配、厂商许可和现场验收的具体状态见[通讯进度](docs/communication/COMMUNICATION_PROGRESS.md)。
 
 | 我想先做什么 | 从这里开始 |
 | --- | --- |
@@ -467,6 +467,7 @@ Gallery 负责控件预览，Demo 负责应用组合。两者的示例身份、�
 - [Core 接入说明](src/WinUI.DFUI.Core/PACKAGE.md) · [Controls 与控件示例](src/WinUI.DFUI.Controls/PACKAGE.md) · [模板选项](src/WinUI.DFUI.Templates/PACKAGE.md)
 - [2.0.0 正式交付报告](docs/GA_2_0_0_ACCEPTANCE.md) · [2.1.0 Gallery 与双模板验收](docs/GALLERY_STAGE4_ACCEPTANCE.md)
 - [历史交付、打包和升级](docs/RELEASE_AND_UPGRADE.md) · [Core 的 PublicAPI 基线](src/WinUI.DFUI.Core/PublicAPI.Shipped.txt) · [许可沿革](docs/LICENSE_HISTORY.md)
+- [工业场景文案约定](docs/INDUSTRIAL_LANGUAGE.md)：新增或修改界面、README 与验收记录时的术语和证据检查。
 
 有问题或改进建议可使用仓库的 [Issues](https://github.com/leng125172-code/WinUI_DFUI/issues)。
 

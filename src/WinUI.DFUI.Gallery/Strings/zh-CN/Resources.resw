@@ -1447,23 +1447,32 @@
     <value>模拟设备已应用，但确认报文丢失；请读回。</value>
   </data>
   <data name="Sample_communication" xml:space="preserve"><value>通讯模拟</value></data>
-  <data name="Description_communication" xml:space="preserve"><value>显式托管内存模拟，经真实通讯运行时进入 DFUI 可观测桥。</value></data>
-  <data name="CommunicationSimulationTitle" xml:space="preserve"><value>通讯可观测模拟</value></data>
-  <data name="CommunicationSimulationSubtitle" xml:space="preserve"><value>展示可独立做包验证的供应商无关运行时、趋势和告警链路。</value></data>
+  <data name="Description_communication" xml:space="preserve"><value>查看本机模拟设备的采集值、趋势和告警，并试用断线重连。</value></data>
+  <data name="CommunicationSimulationTitle" xml:space="preserve"><value>设备通讯模拟</value></data>
+  <data name="CommunicationSimulationSubtitle" xml:space="preserve"><value>查看模拟采集值、趋势和告警；可触发断线并观察重连。</value></data>
   <data name="CommunicationSimulationNoticeTitle" xml:space="preserve"><value>仅限模拟数据</value></data>
-  <data name="CommunicationSimulationNoticeMessage" xml:space="preserve"><value>不使用现场端点、厂商 SDK、凭据或硬件，并且禁用写入。</value></data>
-  <data name="CommunicationSupervisorLabel" xml:space="preserve"><value>监控器状态</value></data>
-  <data name="CommunicationTemperatureLabel" xml:space="preserve"><value>最新模拟温度</value></data>
-  <data name="CommunicationReadCountLabel" xml:space="preserve"><value>成功模拟读取</value></data>
-  <data name="CommunicationPipelineHeading" xml:space="preserve"><value>运行时 → 可观测桥 → 趋势</value></data>
-  <data name="CommunicationPipelineSummary" xml:space="preserve"><value>已观察 {0} 个样本 · {1} 个趋势值 · {2} 个显式缺口 · 忽略 {3} 个</value></data>
-  <data name="CommunicationAlarmHeading" xml:space="preserve"><value>DFUI 告警输出</value></data>
-  <data name="CommunicationAlarmSummary" xml:space="preserve"><value>{0} 个活动告警 · {1} 条保留记录 · {2} 次桥接切换</value></data>
-  <data name="CommunicationBoundaryHeading" xml:space="preserve"><value>验收边界</value></data>
-  <data name="CommunicationBoundaryText" xml:space="preserve"><value>本页仅证明应用侧模拟链路，不证明真实设备、现场网络、物理串口、厂商授权、再分发、写入或生产验收。</value></data>
+  <data name="CommunicationSimulationNoticeMessage" xml:space="preserve"><value>数据来自本机模拟器；不连接现场设备，写入已关闭。</value></data>
+  <data name="CommunicationSupervisorLabel" xml:space="preserve"><value>通讯服务</value></data>
+  <data name="CommunicationStateCreated" xml:space="preserve"><value>已创建</value></data>
+  <data name="CommunicationStateDisabled" xml:space="preserve"><value>未启用</value></data>
+  <data name="CommunicationStateStarting" xml:space="preserve"><value>正在启动</value></data>
+  <data name="CommunicationStateRunning" xml:space="preserve"><value>运行中</value></data>
+  <data name="CommunicationStateStopping" xml:space="preserve"><value>正在停止</value></data>
+  <data name="CommunicationStateStopped" xml:space="preserve"><value>已停止</value></data>
+  <data name="CommunicationStateFaulted" xml:space="preserve"><value>故障</value></data>
+  <data name="CommunicationStateReconnecting" xml:space="preserve"><value>正在重连</value></data>
+  <data name="CommunicationStateDegraded" xml:space="preserve"><value>通讯异常</value></data>
+  <data name="CommunicationTemperatureLabel" xml:space="preserve"><value>模拟温度</value></data>
+  <data name="CommunicationReadCountLabel" xml:space="preserve"><value>成功读取次数</value></data>
+  <data name="CommunicationPipelineHeading" xml:space="preserve"><value>采集与趋势</value></data>
+  <data name="CommunicationPipelineSummary" xml:space="preserve"><value>采集样本 {0} · 趋势点 {1} · 缺口 {2} · 未采用 {3}</value></data>
+  <data name="CommunicationAlarmHeading" xml:space="preserve"><value>模拟告警</value></data>
+  <data name="CommunicationAlarmSummary" xml:space="preserve"><value>当前 {0} 条 · 记录 {1} 条 · 状态变化 {2} 次</value></data>
+  <data name="CommunicationBoundaryHeading" xml:space="preserve"><value>数据来源</value></data>
+  <data name="CommunicationBoundaryText" xml:space="preserve"><value>断线操作只影响本机模拟会话；本页不访问网络、串口或现场设备。</value></data>
   <data name="CommunicationSimulateDisconnect" xml:space="preserve"><value>模拟断线</value></data>
-  <data name="CommunicationSimulationReady" xml:space="preserve"><value>模拟仅在本机运行，并保持只读。</value></data>
-  <data name="CommunicationDisconnectRequested" xml:space="preserve"><value>已请求模拟断线；运行时将按有界重连策略恢复。</value></data>
+  <data name="CommunicationSimulationReady" xml:space="preserve"><value>正在读取本机模拟数据；写入已关闭。</value></data>
+  <data name="CommunicationDisconnectRequested" xml:space="preserve"><value>模拟连接已断开，正在等待自动重连。</value></data>
   <data name="CommunicationNoSample" xml:space="preserve"><value>等待数据</value></data>
   <data name="CommunicationTrendGap" xml:space="preserve"><value>缺口</value></data>
   <data name="CommunicationNoActiveAlarm" xml:space="preserve"><value>当前没有活动的模拟通讯告警。</value></data>

@@ -27,7 +27,7 @@ internal sealed record DemoCommunicationSnapshot(
 internal sealed class DemoCommunicationState
 {
     private DemoCommunicationSnapshot _current = new(0, false, false, "Disabled", "Not created", null, null,
-        0, 0, 0, "No connection is created until the operator explicitly selects Connect.", DateTimeOffset.UtcNow);
+        0, 0, 0, "CommunicationStatusIdle", DateTimeOffset.UtcNow);
 
     internal DemoCommunicationSnapshot Current => Volatile.Read(ref _current);
 
@@ -46,7 +46,7 @@ internal sealed class DemoCommunicationState
         var device = supervisor.Devices.SingleOrDefault(item => item.DeviceId == DemoCommunicationConnectionService.DeviceId);
         Set(new(generation, true, false, supervisor.State.ToString(), device?.State.ToString() ?? "Unavailable",
             temperature, cycles, observation.SamplesObserved, trendPoints, activeAlarms,
-            "Connected to the managed-memory demonstration profile; this is not field-device evidence.", DateTimeOffset.UtcNow));
+            "CommunicationStatusReading", DateTimeOffset.UtcNow));
     }
 
     internal void SetDisconnected(int generation, string status) => Set(Current with
@@ -67,7 +67,7 @@ internal sealed class DemoCommunicationState
         Transitioning = false,
         SupervisorState = "Faulted",
         DeviceState = "Faulted",
-        Status = "The optional communication profile could not start; no endpoint or write was admitted.",
+        Status = "CommunicationStatusStartFailed",
         UpdatedAt = DateTimeOffset.UtcNow
     });
 
@@ -78,7 +78,7 @@ internal sealed class DemoCommunicationState
         Transitioning = false,
         SupervisorState = "Faulted",
         DeviceState = "Faulted",
-        Status = "The observation pump faulted; disconnect or reconnect remains available to release the owned Host.",
+        Status = "CommunicationStatusReadFailed",
         UpdatedAt = DateTimeOffset.UtcNow
     });
 
@@ -116,7 +116,7 @@ public sealed class DemoCommunicationConnectionService : IAsyncDisposable
     internal async Task DisconnectAsync(CancellationToken cancellationToken)
     {
         await _transition.WaitAsync(cancellationToken).ConfigureAwait(false);
-        try { await StopCoreAsync(cancellationToken, "Disconnected by the operator; background collection has stopped.").ConfigureAwait(false); }
+        try { await StopCoreAsync(cancellationToken, "CommunicationStatusStopped").ConfigureAwait(false); }
         finally { _transition.Release(); }
     }
 
@@ -125,7 +125,7 @@ public sealed class DemoCommunicationConnectionService : IAsyncDisposable
         await _transition.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            await StopCoreAsync(cancellationToken, "Previous managed-memory session released before reconnect.").ConfigureAwait(false);
+            await StopCoreAsync(cancellationToken, "CommunicationStatusStopped").ConfigureAwait(false);
             await StartCoreAsync(cancellationToken).ConfigureAwait(false);
         }
         finally { _transition.Release(); }
@@ -134,7 +134,7 @@ public sealed class DemoCommunicationConnectionService : IAsyncDisposable
     private async Task StartCoreAsync(CancellationToken cancellationToken)
     {
         int generation = checked(++_generation);
-        _state.BeginTransition(generation, "Starting only after the explicit operator action; writes remain disabled.");
+        _state.BeginTransition(generation, "CommunicationStatusStarting");
         var host = BuildHost();
         try
         {
@@ -162,7 +162,7 @@ public sealed class DemoCommunicationConnectionService : IAsyncDisposable
             return;
         }
 
-        _state.BeginTransition(_generation, "Stopping the current session and draining its owned resources.");
+        _state.BeginTransition(_generation, "CommunicationStatusStopping");
         Exception? failure = null;
         try { await host.StopAsync(cancellationToken).ConfigureAwait(false); }
         catch (Exception error)
@@ -180,7 +180,7 @@ public sealed class DemoCommunicationConnectionService : IAsyncDisposable
         {
             _host = null;
             _state.SetDisconnected(_generation, failure is null ? status :
-                "The owned Host was released after a cleanup failure; no endpoint or write remains admitted.");
+                "CommunicationStatusStopFailed");
         }
         if (failure is not null)
             throw new InvalidOperationException("The optional communication Host did not stop cleanly.");

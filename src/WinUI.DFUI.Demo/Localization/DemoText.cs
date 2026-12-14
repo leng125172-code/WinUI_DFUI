@@ -14,6 +14,13 @@ internal static class DemoText
         if (string.IsNullOrEmpty(language)) language = CultureInfo.CurrentUICulture.Name;
         return (language.StartsWith("zh", StringComparison.OrdinalIgnoreCase) ? Chinese.Value : English.Value)[key];
     }
+    public static string GetOrFallback(string key, string fallback)
+    {
+        var language = ApplicationLanguages.PrimaryLanguageOverride;
+        if (string.IsNullOrEmpty(language)) language = CultureInfo.CurrentUICulture.Name;
+        return (language.StartsWith("zh", StringComparison.OrdinalIgnoreCase) ? Chinese.Value : English.Value)
+            .TryGetValue(key, out var value) ? value : fallback;
+    }
     private static IReadOnlyDictionary<string, string> Read(string language)
     {
         using var stream = typeof(DemoText).Assembly.GetManifestResourceStream("Dfui.Demo." + language + ".resw")
