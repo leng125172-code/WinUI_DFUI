@@ -216,7 +216,8 @@ public sealed partial class SettingsPage : Page, IWorkbenchPage
         _themeService.SetTheme(mode);
         var acct = _authService.CurrentSession?.Account ?? "system";
         var role = _authService.CurrentSession?.Role.ToString() ?? "None";
-        _auditStore.EnqueueAudit(acct, role, "ThemeChanged", "Settings", $"切换主题为 {mode}");
+        _auditStore.EnqueueAudit(acct, role, "ThemeChanged", "Settings", string.Format(
+            System.Globalization.CultureInfo.CurrentCulture, DemoText.Get("SettingsAuditThemeChanged"), mode));
     }
 
     private void OnAccentClicked(object sender, RoutedEventArgs args)
@@ -235,7 +236,8 @@ public sealed partial class SettingsPage : Page, IWorkbenchPage
         UpdateAccentBorders(color);
         var acct = _authService.CurrentSession?.Account ?? "system";
         var role = _authService.CurrentSession?.Role.ToString() ?? "None";
-        _auditStore.EnqueueAudit(acct, role, "AccentChanged", "Settings", $"切换主题色为 {DfuiAppSettings.ToHex(color)}");
+        _auditStore.EnqueueAudit(acct, role, "AccentChanged", "Settings", string.Format(
+            System.Globalization.CultureInfo.CurrentCulture, DemoText.Get("SettingsAuditAccentChanged"), DfuiAppSettings.ToHex(color)));
     }
 
     private void UpdateAccentBorders(Color active)
@@ -263,12 +265,13 @@ public sealed partial class SettingsPage : Page, IWorkbenchPage
         try
         {
             await _configStore.SaveAsync();
-            ConfigStatusText.Text = $"已原子保存 ({DateTime.Now:HH:mm:ss})";
+            ConfigStatusText.Text = string.Format(System.Globalization.CultureInfo.CurrentCulture,
+                DemoText.Get("SettingsConfigSaved"), DateTime.Now);
         }
         catch (Exception error)
         {
             _logger.LogError(error, "Could not save workbench settings");
-            ConfigStatusText.Text = "偏好保存失败";
+            ConfigStatusText.Text = DemoText.Get("SettingsConfigSaveFailed");
         }
     }
 
@@ -329,11 +332,13 @@ public sealed partial class SettingsPage : Page, IWorkbenchPage
             var stats = await _sqliteStore.GetStatsAsync();
             double sizeKb = stats.FileSizeBytes / 1024.0;
             if (!_benchmarkRunning && displayVersion == _storageDisplayVersion)
-                SqliteStatsText.Text = $"{stats.JournalMode.ToUpperInvariant()} · 遥测 {stats.TelemetryRowCount} 条 · 审计 {stats.AuditRowCount} 条 · {sizeKb:F0} KB";
+                SqliteStatsText.Text = string.Format(System.Globalization.CultureInfo.CurrentCulture,
+                    DemoText.Get("SettingsStorageStats"), stats.JournalMode.ToUpperInvariant(),
+                    stats.TelemetryRowCount, stats.AuditRowCount, sizeKb);
 
             var audits = await _auditStore.QueryRecentAuditAsync(5);
             AuditPreviewText.Text = audits.Count == 0
-                ? "暂无审计记录"
+                ? DemoText.Get("SettingsAuditEmpty.Text")
                 : string.Join("\n", audits.Select(a =>
                     $"[{a.TimestampUtc.ToLocalTime():HH:mm:ss}] {a.Account} ({a.Role}) · {a.Action} · {a.Detail}"));
         }
@@ -341,7 +346,7 @@ public sealed partial class SettingsPage : Page, IWorkbenchPage
         {
             _logger.LogWarning(error, "Could not refresh workbench storage statistics");
             if (!_benchmarkRunning && displayVersion == _storageDisplayVersion)
-                SqliteStatsText.Text = "存储统计不可用";
+                SqliteStatsText.Text = DemoText.Get("SettingsStorageUnavailable");
         }
     }
 
@@ -371,7 +376,7 @@ public sealed partial class SettingsPage : Page, IWorkbenchPage
             return;
 
         bool recorded = _auditStore.EnqueueAudit(session.Account, session.Role.ToString(), "SimulatedCalibration", "DemoLine-A",
-            "演示权限检查：记录模拟校准操作，未修改设备参数");
-        EngineerParamButton.Content = recorded ? "已记录模拟校准" : "记录失败";
+            DemoText.Get("SettingsAuditCalibrationDetail"));
+        EngineerParamButton.Content = DemoText.Get(recorded ? "SettingsCalibrationRecorded" : "SettingsCalibrationFailed");
     }
 }

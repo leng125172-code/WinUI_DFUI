@@ -169,4 +169,78 @@
   <data name="OverviewFeaturedNotices" xml:space="preserve"><value>精选公告</value></data>
   <data name="OverviewAllNotices" xml:space="preserve"><value>全部公告</value></data>
   <data name="OverviewFeaturedStation" xml:space="preserve"><value>ST-02 · 装配工位</value></data>
+  <data name="SettingsPageHeader.Title" xml:space="preserve"><value>应用设置</value></data>
+  <data name="SettingsPageHeader.Subtitle" xml:space="preserve"><value>调整显示方式，查看当前账户与本机运行记录。</value></data>
+  <data name="SettingsAppearanceHeading.Text" xml:space="preserve"><value>外观与主题</value></data>
+  <data name="SettingsThemeCard.Header" xml:space="preserve"><value>应用主题</value></data>
+  <data name="SettingsThemeCard.Description" xml:space="preserve"><value>选择浅色、深色，或跟随 Windows 设置。</value></data>
+  <data name="SettingsThemeSelector.AutomationProperties.Name" xml:space="preserve"><value>应用主题</value></data>
+  <data name="SettingsBackdropSelector.AutomationProperties.Name" xml:space="preserve"><value>窗口背景</value></data>
+  <data name="SettingsBackdropInitial.Text" xml:space="preserve"><value>当前使用默认背景。</value></data>
+  <data name="SettingsAccentCard.Header" xml:space="preserve"><value>全局主题色</value></data>
+  <data name="SettingsAccentCard.Description" xml:space="preserve"><value>调整按钮和选中状态使用的颜色。</value></data>
+  <data name="SettingsAccentYellow.ToolTipService.ToolTip" xml:space="preserve"><value>黄色 (#FFF044)</value></data>
+  <data name="SettingsAccentYellow.AutomationProperties.Name" xml:space="preserve"><value>黄色</value></data>
+  <data name="SettingsAccentOrange.ToolTipService.ToolTip" xml:space="preserve"><value>橙色 (#FF8A1C)</value></data>
+  <data name="SettingsAccentOrange.AutomationProperties.Name" xml:space="preserve"><value>橙色</value></data>
+  <data name="SettingsAccentCyan.ToolTipService.ToolTip" xml:space="preserve"><value>青色 (#00D9F5)</value></data>
+  <data name="SettingsAccentCyan.AutomationProperties.Name" xml:space="preserve"><value>青色</value></data>
+  <data name="SettingsAccentGreen.ToolTipService.ToolTip" xml:space="preserve"><value>绿色 (#22D37A)</value></data>
+  <data name="SettingsAccentGreen.AutomationProperties.Name" xml:space="preserve"><value>绿色</value></data>
+  <data name="SettingsAccentBlue.ToolTipService.ToolTip" xml:space="preserve"><value>蓝色 (#4C8DFF)</value></data>
+  <data name="SettingsAccentBlue.AutomationProperties.Name" xml:space="preserve"><value>蓝色</value></data>
+  <data name="SettingsPinRailCard.Header" xml:space="preserve"><value>固定展开左侧导航</value></data>
+  <data name="SettingsPinRailCard.Description" xml:space="preserve"><value>打开后持续显示页面名称；关闭后仅显示图标，悬停时展开。</value></data>
+  <data name="SettingsPinRailSwitch.OnContent" xml:space="preserve"><value>已固定</value></data>
+  <data name="SettingsPinRailSwitch.OffContent" xml:space="preserve"><value>悬停模式</value></data>
+  <data name="SettingsAccountHeading.Text" xml:space="preserve"><value>账户与权限</value></data>
+  <data name="SettingsCurrentAccountCard.Header" xml:space="preserve"><value>当前登录账户</value></data>
+  <data name="SettingsCurrentAccountCard.Description" xml:space="preserve"><value>查看当前账户，或锁屏后切换账户。</value></data>
+  <data name="SettingsLockButtonLocale.Content" xml:space="preserve"><value>锁屏 / 切换账号</value></data>
+  <data name="SettingsCalibrationCard.Header" xml:space="preserve"><value>模拟校准操作</value></data>
+  <data name="SettingsCalibrationCard.Description" xml:space="preserve"><value>仅演示权限检查和审计记录，不修改设备参数；需要工程师权限和演示心跳在线。</value></data>
+  <data name="SettingsCalibrationButton.Content" xml:space="preserve"><value>记录模拟校准</value></data>
+  <data name="SettingsLocalRecordsHeading.Text" xml:space="preserve"><value>本机配置与记录</value></data>
+  <data name="SettingsConfigCard.Header" xml:space="preserve"><value>应用配置</value></data>
+  <data name="SettingsConfigCard.Description" xml:space="preserve"><value>保存本机设置；写入前保留备份文件。</value></data>
+  <data name="SettingsConfigInitial.Text" xml:space="preserve"><value>自动保存已启用</value></data>
+  <data name="SettingsSaveConfigButton.Content" xml:space="preserve"><value>立即保存</value></data>
+  <data name="SettingsSqliteInitial.Text" xml:space="preserve"><value>WAL · 读取中...</value></data>
+  <data name="SettingsSqliteBenchmarkButton.Content" xml:space="preserve"><value>测试本机库 5,000 次写入</value></data>
+  <data name="SettingsAuditExpander.Header" xml:space="preserve"><value>本机审计记录与文件位置</value></data>
+  <data name="SettingsAuditExpander.Description" xml:space="preserve"><value>查看最近的审计记录及配置、数据库文件位置。</value></data>
+  <data name="SettingsRefreshRecordsButton.Content" xml:space="preserve"><value>刷新记录</value></data>
+  <data name="SettingsAuditEmpty.Text" xml:space="preserve"><value>暂无审计记录</value></data>
+  <data name="SettingsRuntimeHeading.Text" xml:space="preserve"><value>应用运行与启动</value></data>
+  <data name="SettingsBackgroundServicesCard.Header" xml:space="preserve"><value>应用后台服务</value></data>
+  <data name="SettingsBackgroundServicesCard.Description" xml:space="preserve"><value>查看本机演示心跳和后台服务状态。</value></data>
+  <data name="SettingsAppRunningBadge.Label" xml:space="preserve"><value>应用运行中</value></data>
+  <data name="SettingsTelemetryCard.Header" xml:space="preserve"><value>设备看板</value></data>
+  <data name="SettingsTelemetryCard.Description" xml:space="preserve"><value>在独立窗口显示本机应用心跳，不含现场设备数据。</value></data>
+  <data name="SettingsReplayCard.Header" xml:space="preserve"><value>重新播放启动转场</value></data>
+  <data name="SettingsReplayCard.Description" xml:space="preserve"><value>重新显示启动进度和过渡动画。</value></data>
+  <data name="SettingsReplayButton.Content" xml:space="preserve"><value>重播启动</value></data>
+  <data name="SettingsAboutHeading.Text" xml:space="preserve"><value>关于</value></data>
+  <data name="SettingsAboutExpander.Header" xml:space="preserve"><value>工序台 · WinUI.DFUI</value></data>
+  <data name="SettingsAboutExpander.Description" xml:space="preserve"><value>WinUI 3 控件与应用框架演示程序</value></data>
+  <data name="SettingsRuntimeLabel.Text" xml:space="preserve"><value>运行框架</value></data>
+  <data name="SettingsUiSettingsLabel.Text" xml:space="preserve"><value>界面设置</value></data>
+  <data name="SettingsUiSettingsDescription.Text" xml:space="preserve"><value>主题和强调色应用到当前窗口。</value></data>
+  <data name="SettingsFontsLabel.Text" xml:space="preserve"><value>内置开源字体</value></data>
+  <data name="SettingsFontsDescription.Text" xml:space="preserve"><value>可选 Noto Sans SC · Manrope · Space Grotesk（SIL OFL 1.1）</value></data>
+  <data name="SettingsThemeLight.Content" xml:space="preserve"><value>浅色</value></data>
+  <data name="SettingsThemeDark.Content" xml:space="preserve"><value>深色</value></data>
+  <data name="SettingsThemeSystem.Content" xml:space="preserve"><value>跟随系统</value></data>
+  <data name="SettingsAuditThemeChanged" xml:space="preserve"><value>切换主题为 {0}</value></data>
+  <data name="SettingsAuditAccentChanged" xml:space="preserve"><value>切换主题色为 {0}</value></data>
+  <data name="SettingsConfigSaved" xml:space="preserve"><value>已原子保存 ({0:HH:mm:ss})</value></data>
+  <data name="SettingsConfigSaveFailed" xml:space="preserve"><value>偏好保存失败</value></data>
+  <data name="SettingsStorageStats" xml:space="preserve"><value>{0} · 遥测 {1} 条 · 审计 {2} 条 · {3:F0} KB</value></data>
+  <data name="SettingsStorageUnavailable" xml:space="preserve"><value>存储统计不可用</value></data>
+  <data name="SettingsAuditCalibrationDetail" xml:space="preserve"><value>演示权限检查：记录模拟校准操作，未修改设备参数</value></data>
+  <data name="SettingsCalibrationRecorded" xml:space="preserve"><value>已记录模拟校准</value></data>
+  <data name="SettingsCalibrationFailed" xml:space="preserve"><value>记录失败</value></data>
+  <data name="SettingsSignedOut" xml:space="preserve"><value>未登录</value></data>
+  <data name="SettingsWaitingForHeartbeat" xml:space="preserve"><value>等待心跳</value></data>
+  <data name="SettingsHeartbeat" xml:space="preserve"><value>心跳 #{0:D4}</value></data>
 </root>

@@ -155,8 +155,8 @@ public sealed class NoticeDetailViewModel(LineCatalog catalog) : ObservableObjec
 
 public sealed class SettingsViewModel(IDfuiAuthService auth, LineTelemetryService telemetry) : ObservableObject, IDfuiViewModel
 {
-    private string _operatorSummary = "未登录";
-    private string _telemetrySummary = "等待心跳";
+    private string _operatorSummary = DemoText.Get("SettingsSignedOut");
+    private string _telemetrySummary = DemoText.Get("SettingsWaitingForHeartbeat");
     private bool _canCalibrateLine;
 
     public string OperatorSummary
@@ -193,11 +193,12 @@ public sealed class SettingsViewModel(IDfuiAuthService auth, LineTelemetryServic
     }
 
     private void OnSessionChanged(object? sender, DfuiUserSession? session) =>
-        OperatorSummary = session is null ? "未登录" : $"{session.DisplayName} ({session.Account} · {DemoAuthenticator.RoleLabel(session.Role)})";
+        OperatorSummary = session is null ? DemoText.Get("SettingsSignedOut") : $"{session.DisplayName} ({session.Account} · {DemoAuthenticator.RoleLabel(session.Role)})";
 
     private void OnHeartbeatUpdated(object? sender, long beat)
     {
-        TelemetrySummary = $"心跳 #{beat:D4}";
+        TelemetrySummary = string.Format(System.Globalization.CultureInfo.CurrentCulture,
+            DemoText.Get("SettingsHeartbeat"), beat);
         CanCalibrateLine = telemetry.IsOnline;
     }
 }

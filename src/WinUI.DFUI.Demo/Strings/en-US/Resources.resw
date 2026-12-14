@@ -169,4 +169,78 @@
   <data name="OverviewFeaturedNotices" xml:space="preserve"><value>Featured notices</value></data>
   <data name="OverviewAllNotices" xml:space="preserve"><value>All notices</value></data>
   <data name="OverviewFeaturedStation" xml:space="preserve"><value>ST-02 · Robot assembly</value></data>
+  <data name="SettingsPageHeader.Title" xml:space="preserve"><value>Application settings</value></data>
+  <data name="SettingsPageHeader.Subtitle" xml:space="preserve"><value>Adjust display options and review the current account and local records.</value></data>
+  <data name="SettingsAppearanceHeading.Text" xml:space="preserve"><value>Appearance and theme</value></data>
+  <data name="SettingsThemeCard.Header" xml:space="preserve"><value>App theme</value></data>
+  <data name="SettingsThemeCard.Description" xml:space="preserve"><value>Choose light, dark, or follow Windows.</value></data>
+  <data name="SettingsThemeSelector.AutomationProperties.Name" xml:space="preserve"><value>App theme</value></data>
+  <data name="SettingsBackdropSelector.AutomationProperties.Name" xml:space="preserve"><value>Window background</value></data>
+  <data name="SettingsBackdropInitial.Text" xml:space="preserve"><value>Using the default background.</value></data>
+  <data name="SettingsAccentCard.Header" xml:space="preserve"><value>Accent color</value></data>
+  <data name="SettingsAccentCard.Description" xml:space="preserve"><value>Choose the color used for buttons and selection.</value></data>
+  <data name="SettingsAccentYellow.ToolTipService.ToolTip" xml:space="preserve"><value>Yellow (#FFF044)</value></data>
+  <data name="SettingsAccentYellow.AutomationProperties.Name" xml:space="preserve"><value>Yellow</value></data>
+  <data name="SettingsAccentOrange.ToolTipService.ToolTip" xml:space="preserve"><value>Orange (#FF8A1C)</value></data>
+  <data name="SettingsAccentOrange.AutomationProperties.Name" xml:space="preserve"><value>Orange</value></data>
+  <data name="SettingsAccentCyan.ToolTipService.ToolTip" xml:space="preserve"><value>Cyan (#00D9F5)</value></data>
+  <data name="SettingsAccentCyan.AutomationProperties.Name" xml:space="preserve"><value>Cyan</value></data>
+  <data name="SettingsAccentGreen.ToolTipService.ToolTip" xml:space="preserve"><value>Green (#22D37A)</value></data>
+  <data name="SettingsAccentGreen.AutomationProperties.Name" xml:space="preserve"><value>Green</value></data>
+  <data name="SettingsAccentBlue.ToolTipService.ToolTip" xml:space="preserve"><value>Blue (#4C8DFF)</value></data>
+  <data name="SettingsAccentBlue.AutomationProperties.Name" xml:space="preserve"><value>Blue</value></data>
+  <data name="SettingsPinRailCard.Header" xml:space="preserve"><value>Keep navigation expanded</value></data>
+  <data name="SettingsPinRailCard.Description" xml:space="preserve"><value>Show page names at all times. Turn off to show icons and expand on hover.</value></data>
+  <data name="SettingsPinRailSwitch.OnContent" xml:space="preserve"><value>Pinned</value></data>
+  <data name="SettingsPinRailSwitch.OffContent" xml:space="preserve"><value>Hover mode</value></data>
+  <data name="SettingsAccountHeading.Text" xml:space="preserve"><value>Account and permissions</value></data>
+  <data name="SettingsCurrentAccountCard.Header" xml:space="preserve"><value>Signed-in account</value></data>
+  <data name="SettingsCurrentAccountCard.Description" xml:space="preserve"><value>Review the current account, or lock the workbench to switch accounts.</value></data>
+  <data name="SettingsLockButtonLocale.Content" xml:space="preserve"><value>Lock / switch account</value></data>
+  <data name="SettingsCalibrationCard.Header" xml:space="preserve"><value>Simulated calibration</value></data>
+  <data name="SettingsCalibrationCard.Description" xml:space="preserve"><value>Demonstrates access checks and audit records without changing device parameters. Requires Engineer access and a running demo heartbeat.</value></data>
+  <data name="SettingsCalibrationButton.Content" xml:space="preserve"><value>Record simulated calibration</value></data>
+  <data name="SettingsLocalRecordsHeading.Text" xml:space="preserve"><value>Local settings and records</value></data>
+  <data name="SettingsConfigCard.Header" xml:space="preserve"><value>App configuration</value></data>
+  <data name="SettingsConfigCard.Description" xml:space="preserve"><value>Save local settings with a backup before replacing the file.</value></data>
+  <data name="SettingsConfigInitial.Text" xml:space="preserve"><value>Automatic saving is on</value></data>
+  <data name="SettingsSaveConfigButton.Content" xml:space="preserve"><value>Save now</value></data>
+  <data name="SettingsSqliteInitial.Text" xml:space="preserve"><value>WAL · loading...</value></data>
+  <data name="SettingsSqliteBenchmarkButton.Content" xml:space="preserve"><value>Test 5,000 local database writes</value></data>
+  <data name="SettingsAuditExpander.Header" xml:space="preserve"><value>Local audit records and file paths</value></data>
+  <data name="SettingsAuditExpander.Description" xml:space="preserve"><value>Review recent audit records and the locations of the configuration and database files.</value></data>
+  <data name="SettingsRefreshRecordsButton.Content" xml:space="preserve"><value>Refresh records</value></data>
+  <data name="SettingsAuditEmpty.Text" xml:space="preserve"><value>No audit records yet</value></data>
+  <data name="SettingsRuntimeHeading.Text" xml:space="preserve"><value>App runtime and startup</value></data>
+  <data name="SettingsBackgroundServicesCard.Header" xml:space="preserve"><value>Background services</value></data>
+  <data name="SettingsBackgroundServicesCard.Description" xml:space="preserve"><value>Review the local demo heartbeat and background service state.</value></data>
+  <data name="SettingsAppRunningBadge.Label" xml:space="preserve"><value>App running</value></data>
+  <data name="SettingsTelemetryCard.Header" xml:space="preserve"><value>Station dashboard</value></data>
+  <data name="SettingsTelemetryCard.Description" xml:space="preserve"><value>Open the local app heartbeat in a separate window. No field device data is shown.</value></data>
+  <data name="SettingsReplayCard.Header" xml:space="preserve"><value>Replay startup</value></data>
+  <data name="SettingsReplayCard.Description" xml:space="preserve"><value>Show the startup progress and transition again.</value></data>
+  <data name="SettingsReplayButton.Content" xml:space="preserve"><value>Replay startup</value></data>
+  <data name="SettingsAboutHeading.Text" xml:space="preserve"><value>About</value></data>
+  <data name="SettingsAboutExpander.Header" xml:space="preserve"><value>Workbench · WinUI.DFUI</value></data>
+  <data name="SettingsAboutExpander.Description" xml:space="preserve"><value>WinUI 3 controls and app framework demo</value></data>
+  <data name="SettingsRuntimeLabel.Text" xml:space="preserve"><value>Runtime</value></data>
+  <data name="SettingsUiSettingsLabel.Text" xml:space="preserve"><value>Display settings</value></data>
+  <data name="SettingsUiSettingsDescription.Text" xml:space="preserve"><value>Theme and accent color apply to this window.</value></data>
+  <data name="SettingsFontsLabel.Text" xml:space="preserve"><value>Bundled open-source fonts</value></data>
+  <data name="SettingsFontsDescription.Text" xml:space="preserve"><value>Optional Noto Sans SC · Manrope · Space Grotesk (SIL OFL 1.1)</value></data>
+  <data name="SettingsThemeLight.Content" xml:space="preserve"><value>Light</value></data>
+  <data name="SettingsThemeDark.Content" xml:space="preserve"><value>Dark</value></data>
+  <data name="SettingsThemeSystem.Content" xml:space="preserve"><value>Follow system</value></data>
+  <data name="SettingsAuditThemeChanged" xml:space="preserve"><value>Theme changed to {0}</value></data>
+  <data name="SettingsAuditAccentChanged" xml:space="preserve"><value>Accent color changed to {0}</value></data>
+  <data name="SettingsConfigSaved" xml:space="preserve"><value>Saved atomically ({0:HH:mm:ss})</value></data>
+  <data name="SettingsConfigSaveFailed" xml:space="preserve"><value>Could not save preferences</value></data>
+  <data name="SettingsStorageStats" xml:space="preserve"><value>{0} · telemetry {1} · audit {2} · {3:F0} KB</value></data>
+  <data name="SettingsStorageUnavailable" xml:space="preserve"><value>Storage statistics unavailable</value></data>
+  <data name="SettingsAuditCalibrationDetail" xml:space="preserve"><value>Demo access check: recorded simulated calibration; no device parameters were changed.</value></data>
+  <data name="SettingsCalibrationRecorded" xml:space="preserve"><value>Simulated calibration recorded</value></data>
+  <data name="SettingsCalibrationFailed" xml:space="preserve"><value>Recording failed</value></data>
+  <data name="SettingsSignedOut" xml:space="preserve"><value>Signed out</value></data>
+  <data name="SettingsWaitingForHeartbeat" xml:space="preserve"><value>Waiting for heartbeat</value></data>
+  <data name="SettingsHeartbeat" xml:space="preserve"><value>Heartbeat #{0:D4}</value></data>
 </root>
