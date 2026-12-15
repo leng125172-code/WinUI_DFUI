@@ -123,7 +123,13 @@
   <data name="LoginCodeTab.Content" xml:space="preserve">
     <value>验证码登录</value>
   </data>
+  <data name="LoginCodeTab.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>验证码登录</value>
+  </data>
   <data name="LoginPasswordTab.Content" xml:space="preserve">
+    <value>账号密码登录</value>
+  </data>
+  <data name="LoginPasswordTab.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>账号密码登录</value>
   </data>
   <data name="LoginPasswordMode.Text" xml:space="preserve">
