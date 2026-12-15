@@ -108,19 +108,17 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Grid Grid.Column="0" VerticalAlignment="Bottom">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <Image x:Name="RailBrandIcon" Grid.Row="0" Source="ms-appx:///Assets/app-icon.svg" MaxWidth="40" MaxHeight="40"
-                                   Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Top"
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Image x:Name="RailBrandIcon" Grid.Row="0" Source="ms-appx:///Assets/app-icon.svg" MaxWidth="40" MaxHeight="40"
+                               Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               AutomationProperties.AccessibilityView="Raw" />
+                        <TextBlock x:Name="RailBrandMarkLabel" Grid.Row="1" Text="DFUI" FontFamily="{StaticResource DfNumericFont}" FontSize="9" FontWeight="Bold"
+                                   CharacterSpacing="220" Foreground="{ThemeResource DfInk}" HorizontalAlignment="Center"
                                    AutomationProperties.AccessibilityView="Raw" />
-                            <TextBlock x:Name="RailBrandMarkLabel" Grid.Row="1" Text="DFUI" FontFamily="{StaticResource DfNumericFont}" FontSize="9" FontWeight="Bold"
-                                       CharacterSpacing="220" Foreground="{ThemeResource DfInk}" HorizontalAlignment="Center"
-                                       AutomationProperties.AccessibilityView="Raw" />
-                        </Grid>
-                        <StackPanel x:Name="RailBrandCopy" Grid.Column="1" Spacing="1" VerticalAlignment="Bottom" Opacity="0">
+                        <StackPanel x:Name="RailBrandCopy" Grid.Row="0" Grid.Column="1" Spacing="1" VerticalAlignment="Center" Opacity="0">
                             <TextBlock x:Name="RailBrandTitle" Text="工序台" FontFamily="{ThemeResource DfUiFont}"
                                        FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource DfInk}" TextWrapping="NoWrap"
                                        AutomationProperties.AccessibilityView="Raw" />

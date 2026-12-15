@@ -98,12 +98,12 @@
 
                     <toolkit:SettingsCard x:Uid="SettingsPinRailCard" Style="{StaticResource DfSettingsCardStyle}"
                         Header="固定展开左侧导航"
-                        Description="打开后持续显示页面名称；关闭后仅显示图标，悬停时展开。">
+                        Description="打开后持续显示页面名称；关闭后仅显示图标。可用标题栏按钮切换。">
                         <toolkit:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE8A0;" FontSize="16" />
                         </toolkit:SettingsCard.HeaderIcon>
                         <toolkit:SettingsCard.Content>
-                            <ToggleSwitch x:Uid="SettingsPinRailSwitch" x:Name="PinRailSwitch" OnContent="已固定" OffContent="悬停模式"
+                            <ToggleSwitch x:Uid="SettingsPinRailSwitch" x:Name="PinRailSwitch" OnContent="已展开" OffContent="已收起"
                                           Toggled="OnPinRailToggled"
                                           AutomationProperties.AutomationId="PinRailSwitch" />
                         </toolkit:SettingsCard.Content>

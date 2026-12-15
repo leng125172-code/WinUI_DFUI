@@ -308,7 +308,7 @@ Gallery 将**控件、服务演示和项目模板**放在同一个可搜索目�
 
 | 搜索名称 | 在 Gallery 里试什么 |
 | --- | --- |
-| [IndustrialNavigationRail](src/WinUI.DFUI.Controls/Controls/IndustrialNavigationRail.cs) | 悬停展开、固定侧栏与选中反馈。 |
+| [IndustrialNavigationRail](src/WinUI.DFUI.Controls/Controls/IndustrialNavigationRail.cs) | 标题栏按钮展开、固定侧栏与选中反馈。 |
 | `NativeTabNavigation` | 原生文档标签、切换和键盘操作。 |
 | [IndustrialWorkspaceTabs](src/WinUI.DFUI.Controls/Controls/IndustrialWorkspaceTabs.cs) | 固定标签、工作区切换与双栏布局。 |
 | [IndustrialPageLayout](src/WinUI.DFUI.Controls/Controls/IndustrialPageLayout.cs) | 页边距、标题区与内容区域的布局。 |

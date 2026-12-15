@@ -190,9 +190,9 @@
   <data name="SettingsAccentBlue.ToolTipService.ToolTip" xml:space="preserve"><value>蓝色 (#4C8DFF)</value></data>
   <data name="SettingsAccentBlue.AutomationProperties.Name" xml:space="preserve"><value>蓝色</value></data>
   <data name="SettingsPinRailCard.Header" xml:space="preserve"><value>固定展开左侧导航</value></data>
-  <data name="SettingsPinRailCard.Description" xml:space="preserve"><value>打开后持续显示页面名称；关闭后仅显示图标，悬停时展开。</value></data>
-  <data name="SettingsPinRailSwitch.OnContent" xml:space="preserve"><value>已固定</value></data>
-  <data name="SettingsPinRailSwitch.OffContent" xml:space="preserve"><value>悬停模式</value></data>
+  <data name="SettingsPinRailCard.Description" xml:space="preserve"><value>打开后持续显示页面名称；关闭后仅显示图标。可用标题栏按钮切换。</value></data>
+  <data name="SettingsPinRailSwitch.OnContent" xml:space="preserve"><value>已展开</value></data>
+  <data name="SettingsPinRailSwitch.OffContent" xml:space="preserve"><value>已收起</value></data>
   <data name="SettingsAccountHeading.Text" xml:space="preserve"><value>账户与权限</value></data>
   <data name="SettingsCurrentAccountCard.Header" xml:space="preserve"><value>当前登录账户</value></data>
   <data name="SettingsCurrentAccountCard.Description" xml:space="preserve"><value>查看当前账户，或锁屏后切换账户。</value></data>

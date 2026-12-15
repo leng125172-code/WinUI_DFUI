@@ -190,9 +190,9 @@
   <data name="SettingsAccentBlue.ToolTipService.ToolTip" xml:space="preserve"><value>Blue (#4C8DFF)</value></data>
   <data name="SettingsAccentBlue.AutomationProperties.Name" xml:space="preserve"><value>Blue</value></data>
   <data name="SettingsPinRailCard.Header" xml:space="preserve"><value>Keep navigation expanded</value></data>
-  <data name="SettingsPinRailCard.Description" xml:space="preserve"><value>Show page names at all times. Turn off to show icons and expand on hover.</value></data>
-  <data name="SettingsPinRailSwitch.OnContent" xml:space="preserve"><value>Pinned</value></data>
-  <data name="SettingsPinRailSwitch.OffContent" xml:space="preserve"><value>Hover mode</value></data>
+  <data name="SettingsPinRailCard.Description" xml:space="preserve"><value>Show page names when expanded or icons when collapsed. Use the title bar button to switch.</value></data>
+  <data name="SettingsPinRailSwitch.OnContent" xml:space="preserve"><value>Expanded</value></data>
+  <data name="SettingsPinRailSwitch.OffContent" xml:space="preserve"><value>Collapsed</value></data>
   <data name="SettingsAccountHeading.Text" xml:space="preserve"><value>Account and permissions</value></data>
   <data name="SettingsCurrentAccountCard.Header" xml:space="preserve"><value>Signed-in account</value></data>
   <data name="SettingsCurrentAccountCard.Description" xml:space="preserve"><value>Review the current account, or lock the workbench to switch accounts.</value></data>

@@ -1,6 +1,4 @@
 using System.Collections.ObjectModel;
-using Microsoft.UI.Dispatching;
-using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -27,7 +25,6 @@ namespace WinUI.DFUI.Controls;
 [TemplateVisualState(GroupName = "RailChromeStates", Name = "ExpandedChrome")]
 public class IndustrialNavigationRail : Control
 {
-    private readonly DispatcherQueueTimer _hoverExit;
     private readonly HashSet<Button> _buttons = [];
     private IDfuiNavigationService? _navigation;
     private IDfuiNavigationService? _observedNavigation;
@@ -38,7 +35,6 @@ public class IndustrialNavigationRail : Control
     private FrameworkElement? _lightDismiss;
     private ItemsControl? _menuList;
     private FrameworkElement? _footerChrome;
-    private bool _pointerInside;
 
     public static readonly DependencyProperty BrandProperty = DependencyProperty.Register(
         nameof(Brand), typeof(UIElement), typeof(IndustrialNavigationRail), new PropertyMetadata(null));
@@ -82,14 +78,6 @@ public class IndustrialNavigationRail : Control
     public IndustrialNavigationRail()
     {
         DefaultStyleKey = typeof(IndustrialNavigationRail);
-        _hoverExit = DispatcherQueue.CreateTimer();
-        _hoverExit.Interval = TimeSpan.FromMilliseconds(150);
-        _hoverExit.IsRepeating = false;
-        _hoverExit.Tick += (_, _) =>
-        {
-            if (!IsPinned && !IsMinimal && !_pointerInside)
-                SetExpanded(false);
-        };
         MenuItems.CollectionChanged += (_, _) => OnItemsChanged();
         FooterItems.CollectionChanged += (_, _) => OnItemsChanged();
         Loaded += (_, _) =>
@@ -102,19 +90,13 @@ public class IndustrialNavigationRail : Control
             if (!IsLoaded)
             {
                 ObserveNavigation(null);
-                ResetHover();
+                SetExpanded(!IsMinimal && IsPinned);
             }
         };
     }
 
     protected override void OnApplyTemplate()
     {
-        if (_pane is { } previous)
-        {
-            previous.RemoveHandler(PointerEnteredEvent, new PointerEventHandler(OnPaneEntered));
-            previous.RemoveHandler(PointerMovedEvent, new PointerEventHandler(OnPaneEntered));
-            previous.RemoveHandler(PointerExitedEvent, new PointerEventHandler(OnPaneExited));
-        }
         if (_lightDismiss is { } previousDismiss)
             previousDismiss.Tapped -= OnLightDismissTapped;
 
@@ -126,16 +108,10 @@ public class IndustrialNavigationRail : Control
         _lightDismiss = GetTemplateChild("PART_LightDismiss") as FrameworkElement;
         _menuList = GetTemplateChild("PART_MenuList") as ItemsControl;
         _footerChrome = GetTemplateChild("PART_FooterChrome") as FrameworkElement;
-        if (_pane is { } pane)
-        {
-            pane.AddHandler(PointerEnteredEvent, new PointerEventHandler(OnPaneEntered), handledEventsToo: true);
-            pane.AddHandler(PointerMovedEvent, new PointerEventHandler(OnPaneEntered), handledEventsToo: true);
-            pane.AddHandler(PointerExitedEvent, new PointerEventHandler(OnPaneExited), handledEventsToo: true);
-        }
         if (_lightDismiss is { } dismiss)
             dismiss.Tapped += OnLightDismissTapped;
 
-        ResetHover();
+        SetExpanded(!IsMinimal && IsPinned);
     }
 
     private static void OnItemPresentationChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) =>
@@ -304,8 +280,6 @@ public class IndustrialNavigationRail : Control
     {
         if (IsMinimal == minimal)
             return;
-        _pointerInside = false;
-        _hoverExit.Stop();
         SetValue(IsMinimalProperty, minimal);
         SetExpanded(!minimal && IsPinned);
     }
@@ -321,39 +295,9 @@ public class IndustrialNavigationRail : Control
     {
         if (IsPinned == pinned)
             return;
-        _hoverExit.Stop();
         SetValue(IsPinnedProperty, pinned);
-        SetExpanded(!IsMinimal && (pinned || _pointerInside));
+        SetExpanded(!IsMinimal && pinned);
         PinnedChanged?.Invoke(this, pinned);
-    }
-
-    private void ResetHover()
-    {
-        _pointerInside = false;
-        _hoverExit.Stop();
-        SetExpanded(!IsMinimal && IsPinned);
-    }
-
-    private void OnPaneEntered(object sender, PointerRoutedEventArgs args)
-    {
-        if (IsMinimal || args.Pointer.PointerDeviceType != PointerDeviceType.Mouse)
-            return;
-        _pointerInside = true;
-        _hoverExit.Stop();
-        if (!IsExpanded)
-            SetExpanded(true);
-    }
-
-    private void OnPaneExited(object sender, PointerRoutedEventArgs args)
-    {
-        if (IsMinimal || sender is not FrameworkElement pane || args.Pointer.PointerDeviceType != PointerDeviceType.Mouse)
-            return;
-        var pos = args.GetCurrentPoint(pane).Position;
-        if (pos.X >= 0 && pos.X < pane.ActualWidth && pos.Y >= 0 && pos.Y < pane.ActualHeight)
-            return;
-        _pointerInside = false;
-        if (!IsPinned)
-            _hoverExit.Start();
     }
 
     private void OnLightDismissTapped(object sender, TappedRoutedEventArgs args)
