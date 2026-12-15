@@ -339,6 +339,12 @@ public class IndustrialLoginView : Control
     {
         var mode = LoginMode;
         SetValue(SubmitTextProperty, ControlsText.Get(mode == DfuiLoginKind.VerificationCode ? "LoginVerifyAndSubmit" : "LoginSubmit"));
+        if (_qrToggle is not null)
+        {
+            string action = ControlsText.Get(mode == DfuiLoginKind.QrScan ? "LoginSwitchToAccount" : "LoginSwitchToScan");
+            AutomationProperties.SetName(_qrToggle, action);
+            ToolTipService.SetToolTip(_qrToggle, action);
+        }
         VisualStateManager.GoToState(this, mode switch
         {
             DfuiLoginKind.VerificationCode => "VerificationCodeLogin",

@@ -1343,17 +1343,11 @@
                                         </Grid>
                                     </Grid>
 
-                                    <!-- QR Mode Header with dark speech-bubble badge -->
+                                    <!-- The corner button switches back; keep the scan heading clear at narrow widths. -->
                                     <Grid x:Name="QrHeaderGrid" Grid.Column="1" Visibility="Collapsed">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="6,0,0,0">
-                                            <Border Background="{ThemeResource DfCharcoal}" CornerRadius="2" Padding="10,4">
-                                                <TextBlock x:Uid="ms-resource:///WinUI.DFUI.Controls/Resources/LoginPasswordMode" FontFamily="{ThemeResource DfUiFont}" FontSize="11"
-                                                           Foreground="{ThemeResource DfLoginBadgeInk}" />
-                                            </Border>
-                                        </StackPanel>
                                         <TextBlock x:Uid="ms-resource:///WinUI.DFUI.Controls/Resources/LoginQrHeading" FontFamily="{ThemeResource DfUiFont}" FontSize="16" FontWeight="SemiBold"
                                                    Foreground="{ThemeResource DfInk}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                   Margin="0,0,38,0" AutomationProperties.AutomationId="LoginQrHeading" />
+                                                   AutomationProperties.AutomationId="LoginQrHeading" />
                                     </Grid>
                                 </Grid>
 
