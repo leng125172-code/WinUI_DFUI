@@ -3,6 +3,8 @@ name: Windows
 on:
   push:
   pull_request:
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       verify_native_arm64:
@@ -26,12 +28,25 @@ env:
 
 jobs:
   build-test-pack:
+    if: github.event_name != 'release' || !github.event.release.prerelease
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          fetch-depth: ${{ github.event_name == 'release' && '0' || '1' }}
+      - name: Require an exact version tag on main
+        if: github.event_name == 'release'
+        shell: pwsh
+        run: |
+          [xml]$props = Get-Content Directory.Build.props -Raw
+          $version = $props.Project.PropertyGroup.DfuiPackageVersion
+          if ($version -cnotmatch '^\d+\.\d+\.\d+$' -or $env:GITHUB_REF -cne "refs/tags/v$version") {
+            throw "Release tag must be v$version"
+          }
+          git merge-base --is-ancestor $env:GITHUB_SHA refs/remotes/origin/main
+          if ($LASTEXITCODE -ne 0) { throw "Release commit must be on main" }
       - name: Reject licensed communication implementation in public Git
         run: |
           python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p test_communication_boundary.py -v
@@ -100,7 +115,7 @@ jobs:
       - name: Verify release packages and write checksums
         run: |
           [xml]$props = Get-Content Directory.Build.props -Raw
-          $requireShipped = '${{ inputs.verify_shipped_api }}' -eq 'true'
+          $requireShipped = '${{ github.event_name == 'release' || inputs.verify_shipped_api }}' -eq 'true'
           ./tools/Verify-ReleasePackages.ps1 -FeedDirectory artifacts/nuget -PackageVersion $props.Project.PropertyGroup.DfuiPackageVersion -ExpectedRepositoryCommit $env:GITHUB_SHA -RequireShippedApi:$requireShipped
       - name: Pack and execute the optional communication bridge preview on x64
         run: >-
@@ -233,10 +248,10 @@ jobs:
           path: artifacts/nuget/*
           if-no-files-found: error
       - name: Publish the ARM64 hosting test runner
-        if: github.event_name == 'workflow_dispatch' && inputs.verify_native_arm64
+        if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.verify_native_arm64)
         run: dotnet publish tests/WinUI.DFUI.HostingTests/WinUI.DFUI.HostingTests.csproj -c Release -p:Platform=ARM64 -r win-arm64 --self-contained false --artifacts-path artifacts/arm64-build -o artifacts/arm64-hosting -warnaserror:CS8012
       - uses: actions/upload-artifact@v7
-        if: github.event_name == 'workflow_dispatch' && inputs.verify_native_arm64
+        if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.verify_native_arm64)
         with:
           name: windows-arm64-probes
           path: |
@@ -248,7 +263,7 @@ jobs:
           if-no-files-found: error
 
   test-native-arm64:
-    if: github.event_name == 'workflow_dispatch' && inputs.verify_native_arm64
+    if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.verify_native_arm64)
     needs: build-test-pack
     runs-on: windows-11-arm
     timeout-minutes: 20
@@ -340,3 +355,60 @@ jobs:
         with:
           name: windows-arm64-runtime-results
           path: artifacts/arm64-runtime-results/*
+
+  publish-nuget:
+    if: github.event_name == 'release' && !github.event.release.prerelease && github.repository == 'leng125172-code/WinUI_DFUI'
+    needs: [build-test-pack, test-native-arm64]
+    runs-on: ubuntu-latest
+    environment: nuget-public
+    permissions:
+      contents: read
+      id-token: write
+    concurrency: nuget-${{ github.ref }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows-x64-nuget
+          path: feed
+      - name: Check release identity and all package hashes before login
+        shell: python
+        run: |
+          import hashlib, json, os, re
+          from pathlib import Path
+          feed = Path("feed")
+          report = json.loads((feed / "package-verification.json").read_text(encoding="utf-8-sig"))
+          version = report["Version"]
+          if (report["Result"] != "PASS" or report["RepositoryCommitVerified"] is not True
+              or report["ApiPromotionVerified"] is not True or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version)
+              or report["RepositoryCommit"] != os.environ["GITHUB_SHA"]
+              or f"refs/tags/v{version}" != os.environ["GITHUB_REF"]):
+              raise SystemExit("Release metadata does not match the verified tag and commit")
+          libraries = ["Core", "Diagnostics", "Controls", "Storage.Sqlite", "Storage.Sqlite.SqlCipher"]
+          names = [f"WinUI.DFUI.{name}.{version}.nupkg" for name in libraries + ["Fonts.NotoSansSC", "Templates"]]
+          expected = set(names) | {f"WinUI.DFUI.{name}.{version}.snupkg" for name in libraries}
+          files = {item["name"]: item["sha256"] for item in report["Files"]}
+          if (len(report["Files"]) != len(expected) or set(files) != expected
+              or {p.name for p in feed.glob("*nupkg")} != expected):
+              raise SystemExit("Unexpected public package set")
+          for name, digest in files.items():
+              if hashlib.sha256((feed / name).read_bytes()).hexdigest() != digest.lower():
+                  raise SystemExit(f"Checksum mismatch for {name}")
+          Path("packages.txt").write_text("".join(name + "\n" for name in names), encoding="utf-8")
+      - uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+      - name: Publish verified framework packages and matching symbols
+        shell: bash
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+          NUGET_SYMBOL_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          set -euo pipefail
+          while IFS= read -r package; do
+            dotnet nuget push "feed/$package" --source https://api.nuget.org/v3/index.json
+          done < packages.txt

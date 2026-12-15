@@ -2,6 +2,16 @@
 
 # 打包与 2.0 升级
 
+## 公开框架的 GitHub Release 发布流程
+
+[Windows 工作流](../.github/workflows/windows.yml) 在发布正式 GitHub Release 时自动推送公开框架包。直接推送分支、创建标签、预发布和手动验收均不会上传。标签必须是 `v` 加 [DfuiPackageVersion](../Directory.Build.props) 的正式版本号，且对应提交已进入 main。
+
+1. 在 nuget.org 账号下配置 [Trusted Publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing)。仓库所有者填 `leng125172-code`，仓库填 `WinUI_DFUI`，工作流文件填 `windows.yml`，环境填 `nuget-public`。GitHub Actions 的 `NUGET_USER` 保存 NuGet 个人资料用户名。
+2. 发布前将本版公开 API 转入 Shipped。手动运行 Windows 工作流，勾选 `verify_native_arm64` 和 `verify_shipped_api`。检查结果后再发布对应版本的正式 Release。
+3. Release 会重新验证 API、x64 与原生 ARM64。发布作业只下载同一次运行的 `windows-x64-nuget`，核对提交、版本、七个包和五个符号包的 SHA-256，再通过 GitHub OIDC 获取短期推送凭据。包清单不包含通讯预览包或私有内核。
+
+若上传中断，先核对 nuget.org 上已存在的包 ID、版本和内容，再补发缺少的文件。已发布的版本不能覆盖。不要在开发机、工作流文件或仓库中保存长期推送密钥。
+
 ## 2.0.0 发布合同
 
 2.0.0已完成阶段A、B并合入main。最终验收源 `12efcee`，CI #269两架构各544项、真实包和Win11系统桌面通过；普通Demo桌面入口已更新，旧版保留。见 [最终报告](GA_2_0_0_ACCEPTANCE.md) 与 [七个nupkg/五个snupkg校验清单](RELEASE_2_0_0_SHA256SUMS.txt)。交付文件位于仓库本地 `artifacts/releases/2.0.0/`，整包为 `artifacts/releases/WinUI.DFUI.2.0.0.zip`。
