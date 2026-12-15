@@ -117,7 +117,7 @@ public sealed class CommunicationPublishQueue : IAsyncDisposable
             if (admission != CommunicationPublishAdmission.Accepted)
             { _rejected++; return Reject(request, admission); }
             _pending.EnsureCapacity(_pending.Count + 1);
-            _remembered.EnsureCapacity(_remembered.Count + 1);
+            OperationHistory.ReserveNext(_remembered, _options.MaximumRememberedOperations);
             var ticket = new CommunicationPublishTicket(request);
             var entry = new Entry(ticket, cancellationToken);
             _remembered.Add(request.OperationId);

@@ -113,7 +113,8 @@ public sealed class CommunicationCommandQueue : IAsyncDisposable
             {
                 // Allocate local storage before reserving shared capacity; local rejections do
                 // not consume Host capacity or dedupe IDs. Only accepted queue entries hold leases.
-                _pending.EnsureCapacity(_pending.Count + 1); _remembered.EnsureCapacity(_remembered.Count + 1);
+                _pending.EnsureCapacity(_pending.Count + 1);
+                OperationHistory.ReserveNext(_remembered, _options.MaximumRememberedOperations);
                 var reservation = _capacity?.TryReserve(request.PayloadSizeBytes);
                 if (reservation is not null && reservation.Admission != CommunicationCommandCapacityAdmission.Granted)
                 { _rejected++; return Reject(request, CommunicationCommandAdmission.HostCapacityFull); }

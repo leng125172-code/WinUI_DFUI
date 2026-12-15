@@ -140,7 +140,7 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
                 return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.DuplicateOperation);
             if (entry.Operations.Count == _configuration.CommandQueue.MaximumRememberedOperations)
                 return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.DeduplicationCapacityReached);
-            entry.Operations.EnsureCapacity(entry.Operations.Count + 1);
+            OperationHistory.ReserveNext(entry.Operations, _configuration.CommandQueue.MaximumRememberedOperations);
             var submission = entry.Owner?.TryEnqueue(request, cancellationToken) ?? CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.NotReady);
             if (submission.Admission == CommunicationCommandAdmission.Accepted) entry.Operations.Add(request.OperationId);
             return submission;
@@ -166,7 +166,7 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
                 return CommunicationPublishQueue.Reject(request, CommunicationPublishAdmission.DuplicateOperation);
             if (entry.PublishOperations.Count == _configuration.Publishers[request.Session.DeviceId].Options.MaximumRememberedOperations)
                 return CommunicationPublishQueue.Reject(request, CommunicationPublishAdmission.DeduplicationCapacityReached);
-            entry.PublishOperations.EnsureCapacity(entry.PublishOperations.Count + 1);
+            OperationHistory.ReserveNext(entry.PublishOperations, _configuration.Publishers[request.Session.DeviceId].Options.MaximumRememberedOperations);
             var submission = entry.Owner?.TryPublish(request, cancellationToken)
                 ?? CommunicationPublishQueue.Reject(request, CommunicationPublishAdmission.NotReady);
             if (submission.Admission == CommunicationPublishAdmission.Accepted)
