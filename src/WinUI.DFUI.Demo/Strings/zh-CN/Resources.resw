@@ -144,6 +144,9 @@
   <data name="ShellMonitorCompact" xml:space="preserve"><value>设备&#10;监控</value></data>
   <data name="ShellMonitor" xml:space="preserve"><value>进入设备监控</value></data>
   <data name="ShellPassport" xml:space="preserve"><value>工序台通行证</value></data>
+  <data name="ShellLanguage" xml:space="preserve"><value>界面语言</value></data>
+  <data name="ShellLanguageRestartFailed" xml:space="preserve"><value>语言已保存，请重新启动应用以完成切换。</value></data>
+  <data name="ShellLanguageSwitchFailed" xml:space="preserve"><value>语言切换失败，请检查本机配置目录。</value></data>
   <data name="ShellAgreement" xml:space="preserve"><value>我同意《工业终端操作规程》《设备安全联锁协议》和《操作审计记录规范》</value></data>
   <data name="ShellAgreementRequired" xml:space="preserve"><value>请先勾选同意工业终端操作规程与设备安全联锁协议。</value></data>
   <data name="ShellQuickFill" xml:space="preserve"><value>演示快捷工号（密码 123456）</value></data>

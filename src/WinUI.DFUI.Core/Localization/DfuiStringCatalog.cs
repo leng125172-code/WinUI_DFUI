@@ -14,14 +14,12 @@ internal sealed class DfuiStringCatalog
     public static DfuiStringCatalog Core { get; } = new(typeof(DfuiStringCatalog).Assembly);
 
     private readonly Lazy<(MrtResourceManager Manager, ResourceMap Map)?> _resources;
-    private readonly Lazy<IReadOnlyDictionary<string, string>> _english;
-    private readonly Lazy<IReadOnlyDictionary<string, string>> _chinese;
+    private readonly Lazy<IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>> _catalogs;
 
     public DfuiStringCatalog(Assembly assembly)
     {
         _resources = new(() => LoadPri(assembly.GetName().Name + "/Resources"));
-        _english = new(() => ReadEmbedded(assembly, "en-US"));
-        _chinese = new(() => ReadEmbedded(assembly, "zh-CN"));
+        _catalogs = new(() => ReadEmbedded(assembly));
     }
 
     public string Get(string name)
@@ -47,9 +45,18 @@ internal sealed class DfuiStringCatalog
         }
 
         if (language.Length == 0) language = CultureInfo.CurrentUICulture.Name;
-        bool chinese = language.Equals("zh", StringComparison.OrdinalIgnoreCase)
-            || language.StartsWith("zh-", StringComparison.OrdinalIgnoreCase);
-        return (chinese ? _chinese.Value : _english.Value)[name];
+        var catalogs = _catalogs.Value;
+        if (catalogs.TryGetValue(language, out var exact) && exact.TryGetValue(name, out var value))
+            return value;
+        string neutral = language.Split('-')[0];
+        foreach (var (tag, entries) in catalogs)
+            if (tag.Split('-')[0].Equals(neutral, StringComparison.OrdinalIgnoreCase)
+                && entries.TryGetValue(name, out value)) return value;
+        if (catalogs.TryGetValue("en-US", out var english) && english.TryGetValue(name, out value))
+            return value;
+        foreach (var entries in catalogs.Values)
+            if (entries.TryGetValue(name, out value)) return value;
+        throw new MissingManifestResourceException($"Missing DFUI string '{name}' in {nameof(DfuiStringCatalog)}.");
     }
 
     private static (MrtResourceManager Manager, ResourceMap Map)? LoadPri(string map)
@@ -75,12 +82,20 @@ internal sealed class DfuiStringCatalog
         catch (Exception error) when (error is COMException or FileNotFoundException) { return ""; }
     }
 
-    private static IReadOnlyDictionary<string, string> ReadEmbedded(Assembly assembly, string language)
+    private static IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> ReadEmbedded(Assembly assembly)
     {
-        string resource = $"Dfui.Strings.{language}.resw";
-        using Stream stream = assembly.GetManifestResourceStream(resource)
-            ?? throw new MissingManifestResourceException(assembly.GetName().Name + ": " + resource);
-        return XElement.Load(stream).Elements("data")
-            .ToDictionary(entry => entry.Attribute("name")!.Value, entry => entry.Element("value")!.Value);
+        const string prefix = "Dfui.Strings.";
+        var catalogs = assembly.GetManifestResourceNames()
+            .Where(name => name.StartsWith(prefix, StringComparison.Ordinal) && name.EndsWith(".resw", StringComparison.OrdinalIgnoreCase))
+            .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(name => name[prefix.Length..^5], name =>
+            {
+                using Stream stream = assembly.GetManifestResourceStream(name)!;
+                return (IReadOnlyDictionary<string, string>)XElement.Load(stream).Elements("data")
+                    .ToDictionary(entry => entry.Attribute("name")!.Value, entry => entry.Element("value")!.Value);
+            }, StringComparer.OrdinalIgnoreCase);
+        if (catalogs.Count == 0)
+            throw new MissingManifestResourceException(assembly.GetName().Name + ": " + prefix + "*.resw");
+        return catalogs;
     }
 }

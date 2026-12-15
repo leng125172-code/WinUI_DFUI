@@ -10,6 +10,7 @@ using WinUI.DFUI.Storage;
 using WinUI.DFUI.Modules;
 using WinUI.DFUI.Diagnostics;
 using WinUI.DFUI.Demo.Localization;
+using WinUI.DFUI.Localization;
 
 namespace WinUI.DFUI.Demo;
 
@@ -24,25 +25,25 @@ public partial class App : Application
 
     public App()
     {
+        string? requestedLanguage = Environment.GetCommandLineArgs()
+            .FirstOrDefault(argument => argument.StartsWith("--dfui-language=", StringComparison.OrdinalIgnoreCase))?
+            .Split('=', 2)[1];
 #if DFUI_DEMO_ACCEPTANCE
-        var acceptanceLanguage = Environment.GetEnvironmentVariable("DFUI_DEMO_ACCEPTANCE_LANGUAGE");
-        if (acceptanceLanguage is not null)
-        {
-            if (acceptanceLanguage is not ("zh-CN" or "en-US"))
-                throw new InvalidOperationException("The acceptance UI language must be zh-CN or en-US.");
-            Microsoft.Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = acceptanceLanguage;
-        }
+        requestedLanguage ??= Environment.GetEnvironmentVariable("DFUI_DEMO_ACCEPTANCE_LANGUAGE");
 #endif
-        InitializeComponent();
-
+        string dataDirectory = Environment.GetEnvironmentVariable("DfuiStorage__DataDirectory")
+            ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WinUI.DFUI.Demo");
         var builder = DfuiHost.CreateApplicationBuilder(configure: options =>
         {
             options.AppId = "WinUI.DFUI.Demo";
-            options.DisplayName = DemoText.Get("AppDisplayName");
             options.DefaultTheme = DfuiThemeMode.Light;
             options.AccentColor = DfuiAccentPresets.SignalYellow;
             options.AutoLoadThemeResources = true;
         });
+        builder.Services.AddDfuiLanguageResources(typeof(App).Assembly, "Dfui.Demo.",
+            Path.Combine(dataDirectory, "ui-language.txt"), requestedLanguage);
+        builder.Services.Configure<DfuiHostOptions>(options => options.DisplayName = DemoText.Get("AppDisplayName"));
+        InitializeComponent();
 
         builder.AddDfuiSqlite();
         builder.Services.AddDfuiDiagnosticsBundles();

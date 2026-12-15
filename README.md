@@ -98,7 +98,7 @@ dotnet run --project src/WinUI.DFUI.Gallery -c Release -p:Platform=x64
 | 展开工作区导航 | 监控页的工位状态 |
 | --- | --- |
 | [![Demo 展开的侧栏：页面入口和账户操作](docs/images/readme/demo-rail-expanded.png)](docs/images/readme/demo-rail-expanded.png) | [![Demo 深色设备状态页：工位、宿主心跳和多种状态](docs/images/readme/demo-stations.png)](docs/images/readme/demo-stations.png) |
-| 悬停或固定侧栏后可以看到完整页面入口。 | `IHost` 心跳与六个模拟工位状态在同一页面展示。 |
+| 点击标题栏导航按钮展开侧栏后可以看到完整页面入口。 | `IHost` 心跳与六个模拟工位状态在同一页面展示。 |
 
 **独立设备看板窗口**也有实窗记录：它和主窗口各自管理显示与关闭，画面里的心跳来自演示宿主，不是设备遥测。下图来自 2.1.0 阶段 4 候选验收包，来源见[图片清单](docs/images/readme/README.md)。
 
@@ -563,7 +563,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Verify-NuGet.ps1 -Fe
 
 使用 `DfuiAuthorizationOptions` 按角色授予命名操作权限，也可注入一个 `IDfuiAuthorizationPolicy`。窗口中的 `Access.RequiredPermission` 与业务启用绑定共同生效，锁屏会收回授权。参见 [操作权限与绑定示例](src/WinUI.DFUI.Controls/PACKAGE.md#将授权和业务条件用于同一个控件)。
 
-侧栏和启动遮罩提供默认 WinUI 模板、可绑定内容及可自定义视觉状态。使用方可以替换模板，继续复用悬停展开、固定布局、启动重试及向右转场。参见 [侧栏接入说明](src/WinUI.DFUI.Controls/PACKAGE.md#侧栏连接导航)和 [启动遮罩模板](src/WinUI.DFUI.Controls/PACKAGE.md#替换启动遮罩模板)。
+侧栏和启动遮罩提供默认 WinUI 模板、可绑定内容及可自定义视觉状态。使用方可以替换模板，继续复用按钮展开、固定布局、启动重试及向右转场。参见 [侧栏接入说明](src/WinUI.DFUI.Controls/PACKAGE.md#侧栏连接导航)和 [启动遮罩模板](src/WinUI.DFUI.Controls/PACKAGE.md#替换启动遮罩模板)。
 
 库内界面、启动提示和鉴权提示提供简体中文与英文。宿主可在初始化 XAML 前设置应用语言，并提供自己的品牌、协议及支持文字。参见 [界面语言与应用文案](src/WinUI.DFUI.Controls/PACKAGE.md#界面语言与应用文案)。
 
@@ -592,7 +592,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Verify-Demo.ps1 `
   -RequireAnimatedSweep
 ```
 
-脚本会验证竖向加载进度、首次失败与重试、GPU Composition 右扫转场、总览指标与 `IHost` 状态、侧栏紧凑/悬停展开/收起/标题栏固定、原生 `TitleBar` 拖动与最小化/最大化/还原、轮播与详情往返、`IHost` `BackgroundService` 实时心跳、设备 5 种状态区分、公告分类筛选与返回保持、650 px 窄窗布局、重播启动与宿主优雅关闭，并保存实机截图与 `verification.json`。
+脚本会验证竖向加载进度、首次失败与重试、GPU Composition 右扫转场、总览指标与 `IHost` 状态、侧栏紧凑/按钮展开/收起/固定、原生 `TitleBar` 拖动与最小化/最大化/还原、轮播与详情往返、`IHost` `BackgroundService` 实时心跳、设备 5 种状态区分、公告分类筛选与返回保持、650 px 窄窗布局、重播启动与宿主优雅关闭，并保存实机截图与 `verification.json`。
 
 调试应用时，可追加 `-VerifyPersistedStartup`。脚本会用独立的数据目录准备深色和固定侧栏偏好，检查首个可读取的 TitleBar 画面、侧栏让位和启动期间的文件写入。追加 `-VerifySingleInstance` 可启动第二个进程，验证主窗恢复和激活重定向。
 

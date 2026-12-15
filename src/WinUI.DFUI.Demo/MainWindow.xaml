@@ -252,6 +252,19 @@
             </controls:IndustrialLoginView.BrandContent>
             <controls:IndustrialLoginView.ExtraActions>
                 <StackPanel Spacing="8" Margin="0,6,0,0">
+                    <Grid ColumnSpacing="12" Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="LoginLanguageLabel" Text="界面语言" Style="{StaticResource DfSecondaryText}"
+                                   VerticalAlignment="Center" />
+                        <ComboBox x:Name="LoginLanguageSelector" Grid.Column="1" MinWidth="154"
+                                  Style="{StaticResource DfFilterComboBox}" SelectionChanged="OnLoginLanguageChanged"
+                                  AutomationProperties.AutomationId="LoginLanguageSelector" />
+                    </Grid>
+                    <TextBlock x:Name="LoginLanguageStatus" Visibility="Collapsed" TextWrapping="Wrap"
+                               Style="{StaticResource DfSecondaryText}" AutomationProperties.AutomationId="LoginLanguageStatus" />
                     <TextBlock x:Name="QuickFillHeader" Text="演示快捷工号（密码 123456）" Style="{StaticResource DfMicroTechText}" HorizontalAlignment="Center" />
                     <Grid ColumnSpacing="8">
                         <Grid.ColumnDefinitions>

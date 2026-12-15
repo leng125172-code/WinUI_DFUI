@@ -1,1 +1,11 @@
 #nullable enable
+static WinUI.DFUI.Hosting.DfuiHostExtensions.AddDfuiLanguageResources(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Reflection.Assembly! assembly, string! resourcePrefix, string! preferenceFile, string? startupOverride = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+WinUI.DFUI.Localization.DfuiLanguage
+WinUI.DFUI.Localization.DfuiLanguage.DfuiLanguage(string! tag, string! nativeName) -> void
+WinUI.DFUI.Localization.DfuiLanguage.NativeName.get -> string!
+WinUI.DFUI.Localization.DfuiLanguage.Tag.get -> string!
+WinUI.DFUI.Localization.IDfuiLanguageService
+WinUI.DFUI.Localization.IDfuiLanguageService.AvailableLanguages.get -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Localization.DfuiLanguage!>!
+WinUI.DFUI.Localization.IDfuiLanguageService.CurrentLanguage.get -> string!
+WinUI.DFUI.Localization.IDfuiLanguageService.LanguageChanged -> System.EventHandler<string!>?
+WinUI.DFUI.Localization.IDfuiLanguageService.SetLanguage(string! tag) -> void

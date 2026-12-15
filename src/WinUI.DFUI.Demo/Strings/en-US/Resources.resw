@@ -144,6 +144,9 @@
   <data name="ShellMonitorCompact" xml:space="preserve"><value>Device&#10;monitor</value></data>
   <data name="ShellMonitor" xml:space="preserve"><value>Open device monitor</value></data>
   <data name="ShellPassport" xml:space="preserve"><value>Workbench sign-in</value></data>
+  <data name="ShellLanguage" xml:space="preserve"><value>Display language</value></data>
+  <data name="ShellLanguageRestartFailed" xml:space="preserve"><value>Language saved. Restart the app to finish switching.</value></data>
+  <data name="ShellLanguageSwitchFailed" xml:space="preserve"><value>Could not switch language. Check the local settings folder.</value></data>
   <data name="ShellAgreement" xml:space="preserve"><value>I agree to the Industrial Terminal Operating Rules, Equipment Safety Interlock Agreement, and Operation Audit Record Policy.</value></data>
   <data name="ShellAgreementRequired" xml:space="preserve"><value>Agree to the terminal operating rules and equipment safety interlock agreement first.</value></data>
   <data name="ShellQuickFill" xml:space="preserve"><value>Demo accounts (password: 123456)</value></data>

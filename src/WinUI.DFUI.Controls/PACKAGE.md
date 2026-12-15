@@ -134,7 +134,7 @@ public partial class App : Application
 | `IndustrialLoginView` | 50/50 工业网格分屏登录与锁屏控件，支持账号密码、动态验证码（含 60s 倒计时）与 45° 切角扫码/工卡三种模式，适配浅色/深色与全局主题色。 |
 | `Access`（附加属性） | 可声明 `RequiredRole`、`RequiredPermission` 或同时声明两项。使用所在窗口的宿主会话按授权切换禁用或折叠状态。 |
 | `StartupOverlay` | 深炭工业启动遮罩，含左侧竖向信号黄进度轨、三角/微点阵 HUD 装饰、错误与重试面板以及 GPU Composition 向右黄扫转场（`Begin` / `Report` / `RevealAsync` / `ShowError` / `RetryRequested`）。 |
-| `IndustrialNavigationRail` | 可替换模板的双列导航侧栏，可绑定宽度及内容。鼠标悬停时浮层展开，固定时推开主工作区。Demo 使用 80 DIP 窄轨与 236 DIP 展开宽度，在较矮窗口中收紧品牌区与底部操作区的间距。 |
+| `IndustrialNavigationRail` | 可替换模板的双列导航侧栏，可绑定宽度及内容。标题栏按钮控制展开和收起，固定时推开主工作区。Demo 使用 80 DIP 窄轨与 236 DIP 展开宽度，在较矮窗口中收紧品牌区与底部操作区的间距。 |
 | `IndustrialSectionHeader` | 工业节标题，包含 `//` 微眉标、灰色 `↘` 箭头代码徽章、CMY 三色校准条、6×2 微点阵、粗体主标题与右侧 `Actions` 插槽。 |
 | `IndustrialMetricCard` | 锐利工业 KPI 指标卡，支持 `Title`、`IndexTag`、`Value`、`Unit`、`Subtitle`、`ShowAccent`、`Status` 与 `ValueAutomationId`。 |
 | `IndustrialStatusBadge` | 工业状态语义标签，提供 `Neutral`、`Ready`、`Attention`、`Fault` 四种状态并支持浅色、深色与高对比度主题。 |
@@ -156,7 +156,7 @@ public partial class App : Application
 
 ### 界面语言与应用文案
 
-控件、Core 和 SQLite 包提供 `zh-CN` 与 `en-US` 字符串。WinUI 会依据应用语言从 PRI 读取模板标题、占位文字和无障碍名称。程序提示也从同一份资源目录读取。需要指定语言时，在 WinUI `App` 构造函数中先设置 `Microsoft.Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride`，再调用 `InitializeComponent()`。变更应用语言后重新启动进程，让模板和控件默认值一起重新载入。
+控件、Core 和 SQLite 包提供 `zh-CN` 与 `en-US` 字符串。WinUI 会依据应用语言从 PRI 读取模板标题、占位文字和无障碍名称。程序提示也从同一份资源目录读取。应用可在 `App.InitializeComponent()` 前调用 Core 的 [`AddDfuiLanguageResources`](../WinUI.DFUI.Core/PACKAGE.md#界面语言)，从自己的 RESW 自动发现语言、保存选择并设置应用语言。变更后重启进程，让模板和控件默认值一起重新载入。
 
 ```xaml
 <controls:IndustrialLoginView BrandTitle="装配线 A 认证"
@@ -173,7 +173,7 @@ public partial class App : Application
 
 导航项使用 `Glyph` 显示字体图标。设置 `IconData` 可为同一导航项提供自定义矢量轮廓，默认模板会沿用选中和主题状态的前景色。
 
-通过数据绑定提供 `Brand`、`Items`、`Footer`、`ActionTile`、`MainContent`、`CompactWidth` 与 `ExpandedWidth`。替换 `ControlTemplate` 时，保留 `PART_Pane` 接收悬停交互、`PART_RailSpacerColumn` 为固定侧栏预留宽度。默认模板支持 `Compact`、`OverlayExpanded`、`PinnedExpanded`、`MinimalClosed`、`MinimalOpen`。窗口过窄时调用 `SetMinimal(true)` 会收起整条侧栏，标题栏按钮可调用 `ToggleMinimalPane()` 打开覆盖式导航；点击导航项或导航外部会关闭。恢复宽窗口时调用 `SetMinimal(false)`，原有的固定状态继续生效。
+通过数据绑定提供 `Brand`、`Items`、`Footer`、`ActionTile`、`MainContent`、`CompactWidth` 与 `ExpandedWidth`。替换 `ControlTemplate` 时，保留 `PART_Pane` 作为侧栏容器、`PART_RailSpacerColumn` 为固定侧栏预留宽度。默认模板支持 `Compact`、`OverlayExpanded`、`PinnedExpanded`、`MinimalClosed`、`MinimalOpen`。标题栏按钮调用 `TogglePinned()` 控制常规宽度下的展开与收起。窗口过窄时调用 `SetMinimal(true)` 会收起整条侧栏，标题栏按钮可调用 `ToggleMinimalPane()` 打开覆盖式导航；点击导航项或导航外部会关闭。恢复宽窗口时调用 `SetMinimal(false)`，原有的固定状态继续生效。
 
 `Brand` 所在的模板行按内容高度测量。Logo 的具体尺寸由调用方决定；Demo 将 SVG 图形限制在 40×40 DIP 内并按比例缩放，品牌行本身不设置固定高度。换用宽高比不同的 SVG 时，图形仍会限制在该显示区域内；如果品牌内容整体需要更多高度，菜单区会相应缩小并滚动。Demo 的图标换色逻辑使用 `#FFF044` 作为主题色槽，替换 SVG 若需跟随主题色，应保留这个色值或同步修改应用层的换色逻辑。
 

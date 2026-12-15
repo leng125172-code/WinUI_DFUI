@@ -3,7 +3,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using System.Reflection;
 using Microsoft.UI.Xaml;
+using WinUI.DFUI.Localization;
 using WinUI.DFUI.Storage;
 using WinUI.DFUI.Security;
 using WinUI.DFUI.Messaging;
@@ -36,6 +38,21 @@ public static class DfuiHost
 /// </summary>
 public static class DfuiHostExtensions
 {
+    /// <summary>
+    /// Registers the languages found in an application's embedded RESW catalogs.
+    /// Call before loading XAML so x:Uid uses the selected language.
+    /// </summary>
+    public static IServiceCollection AddDfuiLanguageResources(
+        this IServiceCollection services, Assembly assembly, string resourcePrefix,
+        string preferenceFile, string? startupOverride = null)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        if (!services.Any(descriptor => descriptor.ServiceType == typeof(IDfuiLanguageService)))
+            services.AddSingleton<IDfuiLanguageService>(new DfuiLanguageService(
+                assembly, resourcePrefix, preferenceFile, startupOverride));
+        return services;
+    }
+
     public static IHostApplicationBuilder AddWinUiDfui(
         this IHostApplicationBuilder builder,
         Action<DfuiHostOptions>? configure = null)

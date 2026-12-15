@@ -10,6 +10,7 @@ using WinUI.DFUI.Controls;
 using WinUI.DFUI.Demo.Localization;
 using WinUI.DFUI.Demo.Pages;
 using WinUI.DFUI.Hosting;
+using WinUI.DFUI.Localization;
 using WinUI.DFUI.Security;
 using WinUI.DFUI.Storage;
 using WinUI.DFUI.Tasks;
@@ -28,6 +29,7 @@ public sealed partial class MainWindow : Window
     private readonly IDfuiTaskService _runtimeTasks;
     private readonly DemoBackdropService _backdrop;
     private readonly IDfuiThemeService _themeService;
+    private readonly IDfuiLanguageService _languageService;
     private readonly IconSource? _workbenchIconSource;
     private readonly ImageIconSource _brandTitleIcon;
     private readonly string _brandSvgTemplate;
@@ -36,6 +38,7 @@ public sealed partial class MainWindow : Window
     private bool _showWorkbenchTitle;
     private SettingsPage? _settingsPage;
     private bool _loading;
+    private bool _languageSelectorReady;
 
     public MainWindow(
         IDfuiStartupRunner startupRunner,
@@ -46,6 +49,7 @@ public sealed partial class MainWindow : Window
         IDfuiTaskService runtimeTasks,
         DemoBackdropService backdrop,
         IDfuiThemeService themeService,
+        IDfuiLanguageService languageService,
         WinUI.DFUI.Alarms.IDfuiAlarmService alarms)
     {
         _startupRunner = startupRunner;
@@ -55,7 +59,9 @@ public sealed partial class MainWindow : Window
         _runtimeTasks = runtimeTasks;
         _backdrop = backdrop;
         _themeService = themeService;
+        _languageService = languageService;
         InitializeComponent();
+        InitializeLoginLanguageSelector();
         _brandTitleIcon = new ImageIconSource();
         WorkbenchTitleBar.IconSource = _brandTitleIcon;
         _workbenchIconSource = _brandTitleIcon;
@@ -252,6 +258,41 @@ public sealed partial class MainWindow : Window
             LoginGate.FillCredentials(account, "123456", DfuiLoginKind.Password, acceptAgreement: true);
     }
 
+    private void InitializeLoginLanguageSelector()
+    {
+        LoginLanguageLabel.Text = DemoText.Get("ShellLanguage");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(LoginLanguageSelector, LoginLanguageLabel.Text);
+        foreach (var language in _languageService.AvailableLanguages)
+        {
+            var option = new ComboBoxItem { Content = language.NativeName, Tag = language.Tag };
+            LoginLanguageSelector.Items.Add(option);
+            if (language.Tag.Equals(_languageService.CurrentLanguage, StringComparison.OrdinalIgnoreCase))
+                LoginLanguageSelector.SelectedItem = option;
+        }
+        _languageSelectorReady = true;
+    }
+
+    private void OnLoginLanguageChanged(object sender, SelectionChangedEventArgs args)
+    {
+        if (!_languageSelectorReady || LoginLanguageSelector.SelectedItem is not ComboBoxItem { Tag: string tag }
+            || tag.Equals(_languageService.CurrentLanguage, StringComparison.OrdinalIgnoreCase)) return;
+        if (_authService.CurrentSession is not null) return;
+        try
+        {
+            _languageService.SetLanguage(tag);
+            // WinUI x:Uid values are loaded with the window. Restart before sign-in
+            // so the whole application, including control templates, uses one language.
+            var result = Microsoft.Windows.AppLifecycle.AppInstance.Restart("--dfui-language=" + tag);
+            LoginLanguageStatus.Text = $"{DemoText.Get("ShellLanguageRestartFailed")} ({result})";
+        }
+        catch (Exception error)
+        {
+            _logger.LogWarning(error, "Could not switch the workbench language.");
+            LoginLanguageStatus.Text = DemoText.Get("ShellLanguageSwitchFailed");
+        }
+        LoginLanguageStatus.Visibility = Visibility.Visible;
+    }
+
     private void OnUserAuthenticated(object? sender, DfuiUserSession session)
     {
         if (_authService.IsLocked)
@@ -274,6 +315,7 @@ public sealed partial class MainWindow : Window
 
     private void ShowLockedWorkspace()
     {
+        LoginLanguageSelector.IsEnabled = _authService.CurrentSession is null;
         string notice = _authService.CurrentSession is { } s
             ? string.Format(System.Globalization.CultureInfo.CurrentCulture, DemoText.Get("ShellLockedAccount"),
                 s.DisplayName, DemoAuthenticator.RoleLabel(s.Role))

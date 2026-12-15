@@ -18,8 +18,9 @@
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" PrivateAssets="all" />
     <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />
     <ProjectReference Include="..\WinUI.DFUI.Core\WinUI.DFUI.Core.csproj" />
-    <EmbeddedResource Include="Strings\en-US\Resources.resw" LogicalName="Dfui.Strings.en-US.resw" />
-    <EmbeddedResource Include="Strings\zh-CN\Resources.resw" LogicalName="Dfui.Strings.zh-CN.resw" />
+    <EmbeddedResource Include="Strings\*\Resources.resw">
+      <LogicalName>Dfui.Strings.$([System.IO.Path]::GetFileName($([System.IO.Path]::GetDirectoryName('%(Identity)')))).resw</LogicalName>
+    </EmbeddedResource>
     <Content Include="Assets\Fonts\*.ttf;Assets\Fonts\*-OFL.txt" Pack="false"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Update="buildTransitive\WinUI.DFUI.Controls.targets" Pack="true" PackagePath="buildTransitive/WinUI.DFUI.Controls.targets" />

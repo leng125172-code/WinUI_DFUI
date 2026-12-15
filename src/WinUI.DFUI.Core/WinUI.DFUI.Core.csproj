@@ -16,8 +16,9 @@
     <InternalsVisibleTo Include="WinUI.DFUI.Controls" />
     <InternalsVisibleTo Include="WinUI.DFUI.Storage.Sqlite" />
     <InternalsVisibleTo Include="WinUI.DFUI.HostingTests" />
-    <EmbeddedResource Include="Strings\en-US\Resources.resw" LogicalName="Dfui.Strings.en-US.resw" />
-    <EmbeddedResource Include="Strings\zh-CN\Resources.resw" LogicalName="Dfui.Strings.zh-CN.resw" />
+    <EmbeddedResource Include="Strings\*\Resources.resw">
+      <LogicalName>Dfui.Strings.$([System.IO.Path]::GetFileName($([System.IO.Path]::GetDirectoryName('%(Identity)')))).resw</LogicalName>
+    </EmbeddedResource>
     <None Update="PACKAGE.md" Pack="true" PackagePath="\" />
   </ItemGroup>
   <Import Project="NormalizeFrameChecksum.targets" />
