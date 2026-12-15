@@ -474,7 +474,8 @@ public sealed partial class MainWindow : Window
     private void OnRootSizeChanged(object sender, SizeChangedEventArgs args)
     {
         WorkbenchTitleBar.Subtitle = _showWorkbenchTitle && args.NewSize.Width >= 700 ? DemoText.Get("ShellLine") : "";
-        WorkbenchTitleCommands.Visibility = args.NewSize.Width < 640 ? Visibility.Collapsed : Visibility.Visible;
+        WorkbenchTitleCommands.Visibility = _showWorkbenchTitle && args.NewSize.Width >= 640
+            ? Visibility.Visible : Visibility.Collapsed;
         NarrowBrand.Visibility = _showWorkbenchTitle && args.NewSize.Width < 640 ? Visibility.Visible : Visibility.Collapsed;
         WorkbenchTitleBar.IconSource = _showWorkbenchTitle && args.NewSize.Width >= 640 ? _workbenchIconSource : null;
         NavRail.SetMinimal(args.NewSize.Width < 640);
