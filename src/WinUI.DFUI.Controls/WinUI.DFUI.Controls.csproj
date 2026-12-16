@@ -1,3 +1,22 @@
+<!--
+============================================================================
+文件名称 / File Name   : WinUI.DFUI.Controls.csproj
+项目/模块 / Module      : WinUI.DFUI.Controls
+创建人员 / Author      : leng125172-code
+创建时间 / Created     : 2026-12-01
+修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
+                         2026-12-16 Codex 补充双语构建说明 / Added bilingual build notes
+功能说明 / Description : 打包工业控件、主题资源和导航界面。
+                         Packages industrial controls, theme resources and navigation views.
+============================================================================
+AI 修改 / AI Edit      : Codex / GPT-6，仅补充注释 / Documentation only
+核心职责 / Core Duty   : 控制此组件的编译输入和包依赖。
+                         Controls compilation inputs and package dependencies for this component.
+关键约束 / Constraints : 资源路径必须与控件模板中的引用一致。
+                         Keep resource paths consistent with control template references.
+审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+============================================================================
+-->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <Version>$(DfuiPackageVersion)</Version>

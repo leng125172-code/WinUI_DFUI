@@ -1,0 +1,135 @@
+// ============================================================================
+// 文件名称 / File Name   : Program.cs
+// 项目/模块 / Module      : DocumentationAudit
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-16
+// 修改记录 / History     : 2026-12-16 Codex 初始创建 / Initial creation
+//                          2026-12-16 Codex 补充双语契约说明 / Documented the contract in Chinese and English
+// 功能说明 / Description : 检查版本库中代码文件的双语文件头与 C# 文档结构。
+//                          Checks bilingual source headers and C# documentation structure in tracked files.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-16
+// 核心职责 / Core Duty   : 以文件和声明位置输出缺项，供逐批修改和复核。
+//                          Reports gaps by file and declaration for incremental review.
+// 关键约束 / Constraints : 静态解析不执行被检查代码，也不能替代业务语义审核。
+//                          Static parsing neither executes inspected code nor certifies the accuracy of its documentation.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
+
+using System.Diagnostics;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+var root = Path.GetFullPath(args.FirstOrDefault() ?? ".");
+var git = new ProcessStartInfo("git") { WorkingDirectory = root, RedirectStandardOutput = true };
+git.ArgumentList.Add("ls-files");
+git.ArgumentList.Add("-z");
+using var process = Process.Start(git) ?? throw new InvalidOperationException("Git unavailable.");
+var paths = process.StandardOutput.ReadToEnd().Split('\0', StringSplitOptions.RemoveEmptyEntries);
+process.WaitForExit();
+if (process.ExitCode != 0) return 2;
+var targets = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+{
+    ".cs", ".py", ".ps1", ".psm1", ".sh", ".cmd", ".bat", ".c", ".h", ".cpp", ".xaml", ".csproj",
+    ".proj", ".props", ".targets", ".yml", ".yaml", ".manifest", ".resw", ".config", ".slnx", ".svg"
+};
+var files = new List<object>();
+int errors = 0;
+foreach (string path in paths.Order(StringComparer.Ordinal))
+{
+    string extension = Path.GetExtension(path).ToLowerInvariant();
+    if (!targets.Contains(extension)) continue;
+    var issues = new List<string>();
+    string text = File.ReadAllText(Path.Combine(root, path));
+    var header = string.Join('\n', text.Split('\n', 30).Take(28));
+    foreach (string key in new[] { "文件名称 / File Name", "项目/模块 / Module", "创建人员 / Author",
+        "创建时间 / Created", "修改记录 / History", "功能说明 / Description" })
+        if (!header.Contains(key, StringComparison.Ordinal)) { issues.Add("header"); break; }
+    if (!issues.Contains("header") && !header.Contains(Path.GetFileName(path), StringComparison.Ordinal))
+        issues.Add("filename");
+    if (header.Contains("[AI-Generated]", StringComparison.Ordinal))
+        foreach (string key in new[] { "生成工具 / AI Tool", "生成时间 / Generated", "核心职责 / Core Duty",
+            "关键约束 / Constraints", "审核状态 / Review" })
+            if (!header.Contains(key, StringComparison.Ordinal)) issues.Add(key);
+    int declarations = 0, incomplete = 0;
+    if (extension == ".cs")
+    {
+        // [AI-Note] 分别解析默认和启用条件符号的源码，按源码偏移去重，避免重复计算公共声明。
+        // [AI-Note] Parse default and enabled symbols separately and deduplicate declarations by source offset.
+        var symbols = Regex.Matches(text, @"(?m)^\s*#(?:if|elif)\s+([^\r\n/]+)")
+            .SelectMany(m => Regex.Matches(m.Groups[1].Value, @"[A-Za-z_]\w*").Select(v => v.Value))
+            .Where(name => name is not ("true" or "false")).Distinct().ToArray();
+        var seen = new HashSet<int>();
+        IEnumerable<string[]> profiles = new[] { Array.Empty<string>(), symbols }
+            .Concat(symbols.Length > 1 ? symbols.Select(s => new[]{s}) : []);
+        foreach (var profile in profiles.Take(symbols.Length == 0 ? 1 : int.MaxValue))
+        {
+            var options = new CSharpParseOptions(LanguageVersion.Preview, documentationMode: DocumentationMode.Parse,
+                preprocessorSymbols: profile);
+            var tree = CSharpSyntaxTree.ParseText(text, options);
+            foreach (var node in tree.GetRoot().DescendantNodes().OfType<MemberDeclarationSyntax>())
+            {
+                if (node is BaseNamespaceDeclarationSyntax or GlobalStatementSyntax) continue;
+                var modifiers = node.Modifiers;
+                bool exported = modifiers.Any(SyntaxKind.PublicKeyword) || modifiers.Any(SyntaxKind.ProtectedKeyword)
+                    || node is EnumMemberDeclarationSyntax || node.Parent is InterfaceDeclarationSyntax &&
+                        !modifiers.Any(SyntaxKind.PrivateKeyword) && !modifiers.Any(SyntaxKind.InternalKeyword);
+                if (!exported || !seen.Add(node.SpanStart)) continue;
+                declarations++;
+                int before = issues.Count;
+                var line = tree.GetLineSpan(node.Span).StartLinePosition.Line + 1;
+                var docs = node.GetLeadingTrivia().Select(t => t.GetStructure()).OfType<DocumentationCommentTriviaSyntax>().LastOrDefault();
+                if (docs == null) { incomplete++; issues.Add($"{line}:missing"); continue; }
+                string source = Regex.Replace(docs.ToFullString(), @"(?m)^\s*/// ?", "");
+                XElement xml;
+                try { xml = XElement.Parse("<doc>" + source + "</doc>"); }
+                catch (System.Xml.XmlException) { incomplete++; issues.Add($"{line}:xml"); continue; }
+                bool inherit = xml.Element("inheritdoc") != null;
+                if (!inherit && xml.Element("summary") == null) issues.Add($"{line}:summary");
+                foreach (var item in xml.Elements().Where(e => e.Name.LocalName is "summary" or "remarks"))
+                {
+                    if (node is EnumMemberDeclarationSyntax && item.Name.LocalName == "summary")
+                    {
+                        if (!Pair(item)) issues.Add($"{line}:enum");
+                    }
+                    else if (!Chinese(string.Concat(item.Nodes().OfType<XText>().Select(t => t.Value))) ||
+                        !item.Elements("para").Any(e => English(e.Value)))
+                        issues.Add($"{line}:{item.Name.LocalName}");
+                }
+                foreach (var item in xml.Elements().Where(e => e.Name.LocalName is "param" or "typeparam" or "returns" or "exception"))
+                    if (!Pair(item)) issues.Add($"{line}:{item.Name.LocalName}");
+                if (inherit)
+                {
+                    if (issues.Count > before) incomplete++;
+                    continue;
+                }
+                foreach (var parameter in node.ChildNodes().OfType<BaseParameterListSyntax>().SelectMany(l => l.Parameters))
+                    Require("param", parameter.Identifier.ValueText);
+                foreach (var parameter in node.ChildNodes().OfType<TypeParameterListSyntax>().SelectMany(l => l.Parameters))
+                    Require("typeparam", parameter.Identifier.ValueText);
+                if (node is MethodDeclarationSyntax method && method.ReturnType.ToString() != "void" && xml.Element("returns") == null)
+                    issues.Add($"{line}:returns");
+                if (issues.Count > before) incomplete++;
+                void Require(string tag, string name)
+                {
+                    if (!xml.Elements(tag).Any(e => e.Attribute("name")?.Value == name)) issues.Add($"{line}:{tag}:{name}");
+                }
+            }
+        }
+    }
+    files.Add(new { path, extension, declarations, incomplete, issues });
+    errors += issues.Count;
+}
+Console.WriteLine(JsonSerializer.Serialize(new { errors, files }));
+return errors == 0 ? 0 : 1;
+
+static bool Chinese(string s) => Regex.IsMatch(s, @"[\u3400-\u9fff]");
+static bool English(string s) => Regex.IsMatch(s, "[A-Za-z]{2,}");
+static bool Pair(XElement element) => element.Value.Trim().Split(" / ", 2) is [var zh, var en]
+    && Chinese(zh) && English(en) && !element.Value.Trim().Contains('\n');

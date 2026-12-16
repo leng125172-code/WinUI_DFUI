@@ -1,3 +1,24 @@
+<!--
+============================================================================
+文件名称 / File Name   : WinUI.DFUI.Gallery.csproj
+项目/模块 / Module      : WinUI.DFUI.Gallery
+创建人员 / Author      : Codex (AI Assisted)
+创建时间 / Created     : 2026-12-04
+修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
+                         2026-12-16 Codex 补充双语构建说明 / Added bilingual build notes
+功能说明 / Description : 构建控件示例和代码浏览应用。
+                         Builds the control gallery and code browser.
+============================================================================
+[AI-Generated]
+生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+生成时间 / Generated   : 2026-12-04
+核心职责 / Core Duty   : 控制此组件的编译输入和包依赖。
+                         Controls compilation inputs and package dependencies for this component.
+关键约束 / Constraints : 示例属于应用，不能作为控件库依赖发布。
+                         Keep sample application dependencies out of the control package.
+审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+============================================================================
+-->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>

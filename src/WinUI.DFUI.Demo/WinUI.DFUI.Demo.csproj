@@ -1,3 +1,22 @@
+<!--
+============================================================================
+文件名称 / File Name   : WinUI.DFUI.Demo.csproj
+项目/模块 / Module      : WinUI.DFUI.Demo
+创建人员 / Author      : leng125172-code
+创建时间 / Created     : 2026-12-01
+修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
+                         2026-12-16 Codex 补充双语构建说明 / Added bilingual build notes
+功能说明 / Description : 构建工序台示例应用。
+                         Builds the workstation sample application.
+============================================================================
+AI 修改 / AI Edit      : Codex / GPT-6，仅补充注释 / Documentation only
+核心职责 / Core Duty   : 控制此组件的编译输入和包依赖。
+                         Controls compilation inputs and package dependencies for this component.
+关键约束 / Constraints : 界面验收观察器只能在指定构建条件下引入。
+                         Include UI acceptance observers only under their designated build conditions.
+审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+============================================================================
+-->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>

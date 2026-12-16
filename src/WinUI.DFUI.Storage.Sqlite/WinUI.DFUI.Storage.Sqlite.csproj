@@ -1,3 +1,22 @@
+<!--
+============================================================================
+文件名称 / File Name   : WinUI.DFUI.Storage.Sqlite.csproj
+项目/模块 / Module      : WinUI.DFUI.Storage.Sqlite
+创建人员 / Author      : leng125172-code
+创建时间 / Created     : 2026-12-01
+修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
+                         2026-12-16 Codex 补充双语构建说明 / Added bilingual build notes
+功能说明 / Description : 打包后台写入及数据保留所用的 SQLite 存储。
+                         Packages SQLite storage for background writes and retention.
+============================================================================
+AI 修改 / AI Edit      : Codex / GPT-6，仅补充注释 / Documentation only
+核心职责 / Core Duty   : 控制此组件的编译输入和包依赖。
+                         Controls compilation inputs and package dependencies for this component.
+关键约束 / Constraints : 按构建条件选择普通或加密提供程序，避免混用原生库。
+                         Select the plain or encrypted provider by build condition to avoid mixed native libraries.
+审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+============================================================================
+-->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <Version>$(DfuiPackageVersion)</Version>
