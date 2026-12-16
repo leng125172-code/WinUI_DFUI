@@ -1,0 +1,100 @@
+# ============================================================================
+# 文件名称 / File Name   : test_documentation_audit.py
+# 项目/模块 / Module      : tools.tests.documentation_audit
+# 创建人员 / Author      : Codex (AI Assisted)
+# 创建时间 / Created     : 2026-12-16
+# 修改记录 / History     : 2026-12-16 Codex 初始创建 / Initial creation
+#                          2026-12-16 Codex 补充双语契约说明 / Documented the contract in Chinese and English
+# 功能说明 / Description : 验证双语文档检查对条件编译、接口和枚举的覆盖。
+#                          Checks documentation coverage for conditional compilation, interfaces and enums.
+# ----------------------------------------------------------------------------
+# [AI-Generated]
+# 生成工具 / AI Tool     : Codex / GPT-6
+# 生成时间 / Generated   : 2026-12-16
+# 核心职责 / Core Duty   : 在临时索引中构造合规和缺项样本，验证退出码及声明计数。
+#                          Uses a disposable index to check exit codes and declaration counts on valid and invalid examples.
+# 关键约束 / Constraints : 只解析测试文本，不编译或执行被检查的项目。
+#                          Only parse fixture text. Never build or execute the inspected project.
+# 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+# ============================================================================
+
+"""在独立目录验证文档检查工具。 / Exercise the documentation checker in an isolated directory."""
+
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[2]
+PROJECT = ROOT / "tools/DocumentationAudit"
+DLL = PROJECT / "bin/Release/net10.0/DocumentationAudit.dll"
+
+
+class DocumentationAuditTests(unittest.TestCase):
+    """检查工具须能识别局部漏注。 / Verify that partial documentation cannot mask gaps."""
+
+    @classmethod
+    def setUpClass(cls):
+        """只构建检查器，构建失败则终止本组。 / Build only the checker and abort the suite on build failure."""
+        subprocess.run(["dotnet", "build", str(PROJECT), "-c", "Release", "-warnaserror"], check=True, cwd=ROOT)
+
+    def inspect_sources(self, files, expected):
+        """检查临时索引并返回文件级结果。 / Check a disposable index and return per-file results.
+
+        Args:
+            files: 相对文件名和内容。 / Relative names and fixture contents.
+            expected: 预期进程退出码。 / Expected process exit code.
+
+        Returns:
+            按文件名索引的缺项清单。 / File reports indexed by name.
+        """
+        with tempfile.TemporaryDirectory() as folder:
+            for name, data in files.items():
+                (Path(folder) / name).write_text(data, encoding="utf-8")
+            subprocess.run(["git", "init", "-q"], cwd=folder, check=True)
+            subprocess.run(["git", "add", "."], cwd=folder, check=True)
+            run = subprocess.run(["dotnet", str(DLL), folder], cwd=ROOT, stdout=subprocess.PIPE)
+            self.assertEqual(run.returncode, expected)
+            return {item["path"]: item for item in json.loads(run.stdout)["files"]}
+
+    def test_contracts(self):
+        """以公开契约作正例，防止合规成员被误报。 / Use public contracts as positive cases to detect false positives."""
+        path = ROOT / "src/WinUI.DFUI.Communication.Abstractions"
+        files = {p.name: p.read_text(encoding="utf-8") for p in path.glob("*.cs")}
+        reports = self.inspect_sources(files, 0)
+        self.assertEqual(set(reports), set(files))
+        self.assertGreater(sum(item["declarations"] for item in reports.values()), 0)
+
+    def test_conditional_and_same_line(self):
+        """按声明计数，包含隐式接口成员、条件代码和同一行的枚举值。 / Count implicit interface members, conditional code and same-line enum values."""
+        text = """public interface I { void Read(); }
+#if A && B
+public enum State { Ok, Bad }
+#else
+public class Driver { protected void Stop() {} }
+#endif
+"""
+        report = self.inspect_sources({"Driver.cs.in": text}, 1)["Driver.cs.in"]
+        self.assertEqual((report["declarations"], report["incomplete"]), (7, 7))
+        self.assertIn("header", report["issues"])
+
+    def test_missing_tags(self):
+        """同一声明的多个缺项只计一次。 / Multiple missing tags count once per declaration."""
+        text = """/// <summary>Only English</summary>
+public class Sample {
+    /// <summary>读数。<para>Reading.</para></summary>
+    public int Read(int index) => index;
+}
+"""
+        report = self.inspect_sources({"Sample.cs": text}, 1)["Sample.cs"]
+        self.assertEqual(report["incomplete"], 2)
+        self.assertTrue({"2:summary", "4:param:index", "4:returns"} <= set(report["issues"]))
+
+    def test_language_prefix(self):
+        """XML 文件不得照搬 C# 行注释。 / XML files must not copy C# line comments."""
+        data = (PROJECT / "DocumentationAudit.csproj").read_text(encoding="utf-8")
+        self.inspect_sources({"DocumentationAudit.csproj": data}, 0)
+        bad = self.inspect_sources({"DocumentationAudit.csproj": data.replace("<!--", "//")}, 1)
+        self.assertIn("comment-syntax", bad["DocumentationAudit.csproj"]["issues"])

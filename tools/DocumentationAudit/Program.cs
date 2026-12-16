@@ -43,7 +43,10 @@ var files = new List<object>();
 int errors = 0;
 foreach (string path in paths.Order(StringComparer.Ordinal))
 {
-    string extension = Path.GetExtension(path).ToLowerInvariant();
+    // [AI-Note] 对生成模板检查其目标语言，避免漏掉双扩展名的代码输入。
+    // [AI-Note] Use the target language for templates so compound source extensions are covered.
+    string target = path.EndsWith(".in", StringComparison.OrdinalIgnoreCase) ? path[..^3] : path;
+    string extension = Path.GetExtension(target).ToLowerInvariant();
     if (!targets.Contains(extension)) continue;
     var issues = new List<string>();
     string text = File.ReadAllText(Path.Combine(root, path));
@@ -57,6 +60,23 @@ foreach (string path in paths.Order(StringComparer.Ordinal))
         foreach (string key in new[] { "生成工具 / AI Tool", "生成时间 / Generated", "核心职责 / Core Duty",
             "关键约束 / Constraints", "审核状态 / Review" })
             if (!header.Contains(key, StringComparison.Ordinal)) issues.Add(key);
+    if (!issues.Contains("header"))
+    {
+        string prefix = extension switch
+        {
+            ".cs" or ".cpp" or ".c" or ".h" => "//",
+            ".sh" or ".py" or ".ps1" or ".psm1" or ".yml" or ".yaml" => "#",
+            ".cmd" or ".bat" => "rem ",
+            _ => "<!--"
+        };
+        var start = header.TrimStart();
+        if (start.StartsWith("<?xml", StringComparison.Ordinal) && start.Contains("?>", StringComparison.Ordinal))
+            start = start[(start.IndexOf("?>", StringComparison.Ordinal) + 2)..].TrimStart();
+        if (start.StartsWith("@echo off", StringComparison.OrdinalIgnoreCase)) start = start[9..].TrimStart();
+        bool block = prefix == "//" && start.StartsWith("/*", StringComparison.Ordinal)
+            || prefix == "#" && extension is ".ps1" or ".psm1" && start.StartsWith("<#", StringComparison.Ordinal);
+        if (!block && !start.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) issues.Add("comment-syntax");
+    }
     int declarations = 0, incomplete = 0;
     if (extension == ".cs")
     {
