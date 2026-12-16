@@ -8,6 +8,7 @@ using WinUI.DFUI.Controls;
 using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Messaging;
 using WinUI.DFUI.Tasks;
+using WinUI.DFUI.Demo.Localization;
 
 namespace WinUI.DFUI.Demo.Pages;
 
@@ -55,8 +56,8 @@ public sealed partial class TasksPage : Page, IDfuiNavigationAware, IWorkbenchPa
     }
     private void OnStart(object sender, RoutedEventArgs args)
     {
-        try { _tasks.Enqueue("demo.export"); OperationMessage.Text = "已加入执行队列。选择任务记录可查看详情。"; }
-        catch (InvalidOperationException) { OperationMessage.Text = "暂时无法启动任务，请稍后重试。"; }
+        try { _tasks.Enqueue("demo.export"); OperationMessage.Text = DemoText.Get("TasksQueued"); }
+        catch (InvalidOperationException) { OperationMessage.Text = DemoText.Get("TasksQueueFailed"); }
     }
     private static IEnumerable<DependencyObject> Descendants(DependencyObject node)
     {

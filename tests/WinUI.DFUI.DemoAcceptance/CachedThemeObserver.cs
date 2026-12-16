@@ -33,6 +33,30 @@ internal static class CachedThemeObserver
                 object result;
                 if (command.StartsWith("settings-", StringComparison.Ordinal))
                     result = await SettingsRegressionObserver.ObserveAsync(command, window, navigation.CurrentView);
+                else if (command.StartsWith("communication-heartbeat-", StringComparison.Ordinal))
+                {
+#if DFUI_DEMO_COMMUNICATION
+                    result = await CommunicationHeartbeatObserver.ObserveAsync(command, window, navigation.CurrentView);
+#else
+                    throw new InvalidOperationException("Communication acceptance requires DfuiDemoCommunication=true.");
+#endif
+                }
+                else if (command is "communication-lifetime-baseline" or "communication-lifetime-detached")
+                {
+#if DFUI_DEMO_COMMUNICATION
+                    result = await CommunicationPageLifetimeObserver.ObserveAsync(command, navigation);
+#else
+                    throw new InvalidOperationException("Communication acceptance requires DfuiDemoCommunication=true.");
+#endif
+                }
+                else if (command.StartsWith("communication-ui-load-", StringComparison.Ordinal))
+                {
+#if DFUI_DEMO_COMMUNICATION
+                    result = await CommunicationUiLoadObserver.ObserveAsync(command, window, navigation.CurrentView);
+#else
+                    throw new InvalidOperationException("Communication acceptance requires DfuiDemoCommunication=true.");
+#endif
+                }
                 else
                 {
                     var checks = new Dictionary<string, bool>();

@@ -76,6 +76,8 @@ public sealed class GalleryCatalogTests
             Assert.AreEqual("numpad", GalleryCatalog.Search("INDUSTRIALNUMPAD", null, SearchText).Single().Id);
             Assert.AreEqual(GalleryCatalog.Entries.Count, GalleryCatalog.Search(null, null, SearchText).Count);
             Assert.ThrowsExactly<NotSupportedException>(() => ((IList<GalleryEntry>)GalleryCatalog.Entries).Clear());
+            Assert.AreEqual("communication-simulation", GalleryCatalog.Find("communication").Route);
+            Assert.IsTrue(GalleryCatalog.Entries.Where(entry => entry.Id != "communication").All(entry => entry.Route == "sample"));
             Assert.ThrowsExactly<KeyNotFoundException>(() => GalleryCatalog.Find("unknown"));
         }
         finally { CultureInfo.CurrentCulture = previous; }

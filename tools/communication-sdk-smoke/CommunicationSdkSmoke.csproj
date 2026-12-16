@@ -1,0 +1,51 @@
+<!--
+============================================================================
+文件名称 / File Name   : CommunicationSdkSmoke.csproj
+项目/模块 / Module      : CommunicationSdkSmoke
+创建人员 / Author      : Codex (AI Assisted)
+创建时间 / Created     : 2026-12-08
+修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
+                         2026-12-16 Codex 补充双语构建说明 / Added bilingual build notes
+功能说明 / Description : 通过独立控制台核对通讯 SDK 的运行依赖。
+                         Checks communication SDK runtime dependencies from a standalone console.
+============================================================================
+[AI-Generated]
+生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+生成时间 / Generated   : 2026-12-08
+核心职责 / Core Duty   : 控制此组件的编译输入和包依赖。
+                         Controls compilation inputs and package dependencies for this component.
+关键约束 / Constraints : 串口依赖须匹配目标平台，成功加载不能证明设备在线。
+                         Match serial dependencies to the platform. Successful loading cannot prove device availability.
+审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+============================================================================
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <DisableImplicitLibraryPacksFolder>true</DisableImplicitLibraryPacksFolder>
+    <DisableImplicitNuGetFallbackFolder>true</DisableImplicitNuGetFallbackFolder>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+    <UseWinUI>false</UseWinUI>
+    <UseWPF>false</UseWPF>
+    <UseWindowsForms>false</UseWindowsForms>
+    <TargetPlatformMinVersion />
+    <WindowsSdkPackageVersion />
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.IO.Ports" Version="[10.0.15]" />
+    <PackageReference Include="Newtonsoft.Json" Version="[13.0.4]" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="[10.0.15]" />
+    <AssemblyMetadata Include="DfuiSmokeSourceFingerprint" Value="$(DfuiSmokeSourceFingerprint)" />
+  </ItemGroup>
+  <Target Name="RequireSmokeSourceFingerprint" BeforeTargets="CoreCompile">
+    <Error Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(DfuiSmokeSourceFingerprint)', '^[a-f0-9]{64}$'))"
+           Text="A SHA256 DfuiSmokeSourceFingerprint is required for this verification tool." />
+  </Target>
+</Project>

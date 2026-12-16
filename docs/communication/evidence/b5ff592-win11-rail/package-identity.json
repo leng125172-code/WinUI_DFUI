@@ -1,0 +1,42 @@
+{
+  "Result": "PASS",
+  "SourceCommit": "b5ff592b99cc6ef38355b499df34f4e792d31df5",
+  "Packages": [
+    {
+      "Library": "WinUI.DFUI.Communication/0.0.0-sdkpreview.g1b2773b40bdf.n31cd0552",
+      "PackageSha256": "84e918bad5ec6b11311b4467d61d044705239228f5277045e317a293c696efeb"
+    },
+    {
+      "Library": "WinUI.DFUI.Communication.Abstractions/0.0.0-sdkpreview.g1b2773b40bdf.n31cd0552",
+      "PackageSha256": "a636bdf3a95eeaf6e22f9c73ef67ca4c1d14529cc62dc145c415134107143d41"
+    },
+    {
+      "Library": "WinUI.DFUI.Communication.DfuiBridge/0.0.0-sdkpreview.g1b2773b40bdf.n31cd0552",
+      "PackageSha256": "89b337fe834fc457f40ce2f119465e0ae8f7205052d3d6fcce1cf56b2f3df75f"
+    },
+    {
+      "Library": "WinUI.DFUI.Communication.Simulator/0.0.0-sdkpreview.g1b2773b40bdf.n31cd0552",
+      "PackageSha256": "318210df9f7b337e7d9ca712235ef85781936e1195235802f1b86034f8359f3b"
+    },
+    {
+      "Library": "WinUI.DFUI.Controls/2.2.0",
+      "PackageSha256": "9602265c6fd37d97f8152995dbee92f06858546e983e9a9574983306bb6ed367"
+    },
+    {
+      "Library": "WinUI.DFUI.Core/2.2.0",
+      "PackageSha256": "4f32f43bdd3aaced7dc77d3e8aeda44ccd827e6a22f1819bff60e5f3d04a0f5f"
+    },
+    {
+      "Library": "WinUI.DFUI.Diagnostics/2.2.0",
+      "PackageSha256": "04d249cb381ba74495885fac00835727cce5e211b45041228d46a89aa9101553"
+    },
+    {
+      "Library": "WinUI.DFUI.Fonts.NotoSansSC/2.2.0",
+      "PackageSha256": "86ef582a4433fe51c4320dd5ccf7e7717e178e60da4719824d8c95dfb6a6e148"
+    },
+    {
+      "Library": "WinUI.DFUI.Storage.Sqlite/2.2.0",
+      "PackageSha256": "69de62f81457d008c487943ebeb0849b93dc2f796b5d88ec9754915111ca9846"
+    }
+  ]
+}

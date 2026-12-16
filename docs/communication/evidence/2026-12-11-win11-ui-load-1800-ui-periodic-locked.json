@@ -1,0 +1,14 @@
+﻿{
+    "result":  "PASS_UI_LOAD",
+    "processId":  10352,
+    "dllSha256":  "3f4e512cbea0deed6cf5a2dcd6e757ab43e40facf97ce1c70f8cd358f318a66b",
+    "loadResult":  "PASS",
+    "actualSeconds":  1800.0178959,
+    "minimumReadHz":  10.000456129353974,
+    "minimumPoints":  100,
+    "heartbeatP99Milliseconds":  6.0758,
+    "heartbeatMaxMilliseconds":  16.9056,
+    "summaryOffscreen":  false,
+    "summaryText":  "UI load finished · 16069 batched refreshes · clean stop",
+    "observedUtc":  "2026-12-11T14:12:05.3304308+00:00"
+}

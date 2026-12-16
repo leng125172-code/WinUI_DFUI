@@ -11,7 +11,7 @@
                 <ColumnDefinition Width="*" MaxWidth="1260" />
             </Grid.ColumnDefinitions>
             <StackPanel x:Name="StationContent" HorizontalAlignment="Stretch" Spacing="16">
-            <controls:IndustrialSectionHeader
+            <controls:IndustrialSectionHeader x:Name="StationsHeader"
                 Eyebrow="// AIC · TELEMETRY &amp; WORKCELL MONITOR"
                 Code="STATIONS"
                 Title="设备状态"

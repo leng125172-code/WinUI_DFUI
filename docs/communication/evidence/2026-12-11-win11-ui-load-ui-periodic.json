@@ -1,0 +1,10 @@
+{
+  "result": "DIAGNOSTIC_UI_LOAD",
+  "processId": 10352,
+  "dllSha256": "3f4e512cbea0deed6cf5a2dcd6e757ab43e40facf97ce1c70f8cd358f318a66b",
+  "loadReport": "DIAGNOSTIC",
+  "summaryFound": true,
+  "summaryOffscreen": false,
+  "summaryText": "UI load finished · 535 batched refreshes · clean stop",
+  "observedUtc": "2026-12-11T13:39:38.8502332+00:00"
+}

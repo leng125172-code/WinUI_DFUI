@@ -9,6 +9,9 @@ internal static class WorkbenchRoutes
 {
     public const string Overview = nameof(Overview);
     public const string Stations = nameof(Stations);
+#if DFUI_DEMO_COMMUNICATION
+    public const string Communication = nameof(Communication);
+#endif
     public const string Notices = nameof(Notices);
     public const string Detail = nameof(Detail);
     public const string Settings = nameof(Settings);

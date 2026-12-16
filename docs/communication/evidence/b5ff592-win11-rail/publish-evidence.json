@@ -1,0 +1,12 @@
+{
+  "Result": "PASS",
+  "SourceCommit": "b5ff592b99cc6ef38355b499df34f4e792d31df5",
+  "SourceArchiveSha256": "d27a9504192bd6c82e349eb714a5119f70ef4e95464e11c2f8a4fb11da0cbf6b",
+  "PreviewVersion": "0.0.0-sdkpreview.g1b2773b40bdf.n31cd0552",
+  "ControlsVersion": "2.2.0",
+  "AssetsSha256": "0fc4b5182d810755e9f4f646a7798d3cdb24faac49aa7c9628f50e27b6b5ca0b",
+  "ExeSha256": "c6c72a29bdce6295fb9d5aac919b12bf5f64f49c9085976612241b16d87fabd4",
+  "DllSha256": "78f6c286f11648f7b3a24a1a81eb27e943a293980fb2fa3349e8aafed92dd0d7",
+  "VendorNamedFiles": 0,
+  "Publish": "C:\\Users\\user\\Documents\\DFUI-Acceptance-b5ff592\\demo-publish"
+}

@@ -13,9 +13,9 @@
 
 *Win11 x64 实窗 · 2.1.0 阶段验收画面 · 点击看原图。设备状态与指标为演示数据。* [看验收来源](docs/images/readme/README.md)
 
-**从一个控件到一套上位机工作台。** WinUI.DFUI 是面向 Windows 桌面的 **WinUI 3** 组件库与应用框架：有可替换模板的工业控件、明暗主题、`IHost` 宿主、可运行的 Gallery / Demo 和 `dotnet new` 项目模板。Gallery 可以搜索示例、现场修改属性并复制 XAML / C#；Demo 展示这些控件如何组成导航、设置、任务与监控页面。
+WinUI.DFUI 提供上位机项目常用的 WinUI 3 控件和应用骨架，包括可替换模板的控件、明暗主题、`IHost` 生命周期、Gallery、Demo 和 `dotnet new` 模板。在 Gallery 中可搜索控件、调整示例属性并复制 XAML / C#；Demo 展示窗口、导航、设置和监控页面的组合方式。
 
-项目分成按需安装的包：只需要窗口与服务生命周期可用 Core，需要界面再加 Controls，SQLite、诊断与字体各自独立。**公开仓库中的设备状态是演示数据**；生产设备通讯由独立集成工作负责，不能把 Gallery 当作已连接设备的上位机。
+按应用需要安装模块：Core 管理宿主与窗口生命周期，Controls 提供界面控件；SQLite、诊断和字体另行安装。仓库内的设备状态与工艺数值均为演示数据。生产通讯集成的实现和验收进度见[通讯进度](docs/communication/COMMUNICATION_PROGRESS.md)。
 
 DF 意为“东风”，取自辛弃疾《青玉案·元夕》：“东风夜放花千树。更吹落、星如雨。”
 
@@ -55,6 +55,21 @@ dotnet run --project src/WinUI.DFUI.Gallery -c Release -p:Platform=x64
 
 [看实窗截图](#界面预览) · [四步逛 Gallery](#四步逛完-gallery) · [选模块](#功能与模块) · [运行 Gallery](#快速开始) · [接入现有应用](#把控件放进应用) · [按类别逛 Gallery](#控件图鉴) · [主题与扩展](#主题与扩展) · [常见问题](#常见问题) · [版本与验收](#版本与交付状态) · [许可证](#许可证)
 
+### 从示例走到自己的应用
+
+想先挑控件，可以直接在 Gallery 搜索并试用；要搭完整工作台，可以顺着示例进入 Demo、模板和源码。下面每一行都是一条可操作的路径，不需要先读完这份 README。
+
+| 目标 | 先打开哪个示例 | 在窗口里操作 | 接着看哪里 |
+| --- | --- | --- | --- |
+| 做触屏参数输入 | Gallery 搜索 `IndustrialNumPad` | 输入小数、确认，再试取消与越界 | [输入与表单](#输入与表单)和[参数编辑器](src/WinUI.DFUI.Controls/Controls/IndustrialParameterEditor.cs)；示例没有设备写入 |
+| 做状态与趋势看板 | Gallery 搜索 `IndustrialRadialGauge`，再运行 Demo | 拖动数值跨过阈值；在 Demo 切换总览与工位页 | [HMI 图鉴](#hmi-与监控)和[Demo 总览页](src/WinUI.DFUI.Demo/Pages/OverviewPage.xaml) |
+| 做跨页任务与反馈 | Gallery 搜索 `IndustrialTaskPanel` | 提交演示任务、离开页面、返回查看进度；再试通知与弹窗 | [反馈与任务](#反馈与任务)和[Demo 工作台](src/WinUI.DFUI.Demo/MainWindow.xaml) |
+| 起一个完整项目 | Gallery 打开“快速上手” | 选择 `dfui-app` 或 `dfui-workbench`，复制生成命令 | [本地包与模板步骤](#再从本地包生成应用)；按需加入 SQLite、HMI 与鉴权 |
+
+如果目标是**接入已有应用**，从[最小 XAML 示例](#两个控件先看到效果)开始；如果目标是**组织整机应用**，从 `dfui-workbench` 模板和 Demo 开始。Gallery 的示例可交互、可复制代码；Demo 展示窗口、页面与宿主服务如何配合。两者都只使用演示数据。
+
+当前 `feature/communication-integration` 分支增加了[Gallery 通讯模拟](src/WinUI.DFUI.Gallery/Pages/GalleryCommunicationSimulationPage.xaml)和[Demo 设备接入示例](src/WinUI.DFUI.Demo/Pages/CommunicationPage.xaml)。两页使用本机内存模拟器，可观察采集、趋势、告警及断线重连；不连接现场设备，也不进行设备写入。协议适配、厂商许可和现场验收的具体状态见[通讯进度](docs/communication/COMMUNICATION_PROGRESS.md)。
+
 | 我想先做什么 | 从这里开始 |
 | --- | --- |
 | 看实际运行效果 | 打开下方 [Demo 与 Gallery 截图](#界面预览)，然后在 Windows 运行 Gallery |
@@ -83,7 +98,7 @@ dotnet run --project src/WinUI.DFUI.Gallery -c Release -p:Platform=x64
 | 展开工作区导航 | 监控页的工位状态 |
 | --- | --- |
 | [![Demo 展开的侧栏：页面入口和账户操作](docs/images/readme/demo-rail-expanded.png)](docs/images/readme/demo-rail-expanded.png) | [![Demo 深色设备状态页：工位、宿主心跳和多种状态](docs/images/readme/demo-stations.png)](docs/images/readme/demo-stations.png) |
-| 悬停或固定侧栏后可以看到完整页面入口。 | `IHost` 心跳与六个模拟工位状态在同一页面展示。 |
+| 点击标题栏导航按钮展开侧栏后可以看到完整页面入口。 | `IHost` 心跳与六个模拟工位状态在同一页面展示。 |
 
 **独立设备看板窗口**也有实窗记录：它和主窗口各自管理显示与关闭，画面里的心跳来自演示宿主，不是设备遥测。下图来自 2.1.0 阶段 4 候选验收包，来源见[图片清单](docs/images/readme/README.md)。
 
@@ -157,6 +172,12 @@ Gallery 不是一组静态截图；搜索、预览、实时属性和代码区都
 可按[输入与表单](#输入与表单)、[导航与布局](#导航与布局)、[集合与内容](#集合与内容)、[HMI 与监控](#hmi-与监控)、[反馈与任务](#反馈与任务)、[安全操作](#安全操作)、[诊断与存储](#诊断与存储)、[生成项目](#生成项目)继续逛完整八类目录。截图只展示其中一些条目，所有当前目录名以 [GalleryCatalog.cs](src/WinUI.DFUI.Gallery/Models/GalleryCatalog.cs) 为准。
 
 想看整机应用时可运行 Demo，切换主题、侧栏和页面，观察指标、公告、任务和副窗；设备数据是模拟输入。图片只覆盖部分示例，其余控件可以在本机 Gallery 中打开。
+
+### 一个可照着做的看板例子
+
+假设要做一页产线总览：先在 Gallery 打开 `IndustrialMetricCard`、`IndustrialStatusBadge` 和 `IndustrialRadialGauge`，分别调整数值、状态和阈值，确认它们在浅色与深色下的表现，再复制对应的 XAML。接着运行 Demo，看[总览页](src/WinUI.DFUI.Demo/Pages/OverviewPage.xaml)如何把指标、状态、任务与公告放进同一页面；[页面 ViewModel](src/WinUI.DFUI.Demo/Pages/WorkbenchViewModels.cs)展示演示数据如何进入绑定。最后用 `dfui-workbench` 生成自己的应用，把绑定源换成自己的服务。
+
+这条路径只验证页面组合和应用生命周期。若要把真实读数接进来，需要另外提供协议会话、质量和时间戳处理，并完成对应设备验收；[当前通讯工作进度](docs/communication/COMMUNICATION_PROGRESS.md)记录了这些边界。
 
 ## 功能与模块
 
@@ -287,7 +308,7 @@ Gallery 将**控件、服务演示和项目模板**放在同一个可搜索目�
 
 | 搜索名称 | 在 Gallery 里试什么 |
 | --- | --- |
-| [IndustrialNavigationRail](src/WinUI.DFUI.Controls/Controls/IndustrialNavigationRail.cs) | 悬停展开、固定侧栏与选中反馈。 |
+| [IndustrialNavigationRail](src/WinUI.DFUI.Controls/Controls/IndustrialNavigationRail.cs) | 标题栏按钮展开、固定侧栏与选中反馈。 |
 | `NativeTabNavigation` | 原生文档标签、切换和键盘操作。 |
 | [IndustrialWorkspaceTabs](src/WinUI.DFUI.Controls/Controls/IndustrialWorkspaceTabs.cs) | 固定标签、工作区切换与双栏布局。 |
 | [IndustrialPageLayout](src/WinUI.DFUI.Controls/Controls/IndustrialPageLayout.cs) | 页边距、标题区与内容区域的布局。 |
@@ -446,6 +467,7 @@ Gallery 负责控件预览，Demo 负责应用组合。两者的示例身份、�
 - [Core 接入说明](src/WinUI.DFUI.Core/PACKAGE.md) · [Controls 与控件示例](src/WinUI.DFUI.Controls/PACKAGE.md) · [模板选项](src/WinUI.DFUI.Templates/PACKAGE.md)
 - [2.0.0 正式交付报告](docs/GA_2_0_0_ACCEPTANCE.md) · [2.1.0 Gallery 与双模板验收](docs/GALLERY_STAGE4_ACCEPTANCE.md)
 - [历史交付、打包和升级](docs/RELEASE_AND_UPGRADE.md) · [Core 的 PublicAPI 基线](src/WinUI.DFUI.Core/PublicAPI.Shipped.txt) · [许可沿革](docs/LICENSE_HISTORY.md)
+- [工业场景文案约定](docs/INDUSTRIAL_LANGUAGE.md)：新增或修改界面、README 与验收记录时的术语和证据检查。
 
 有问题或改进建议可使用仓库的 [Issues](https://github.com/leng125172-code/WinUI_DFUI/issues)。
 
@@ -541,7 +563,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Verify-NuGet.ps1 -Fe
 
 使用 `DfuiAuthorizationOptions` 按角色授予命名操作权限，也可注入一个 `IDfuiAuthorizationPolicy`。窗口中的 `Access.RequiredPermission` 与业务启用绑定共同生效，锁屏会收回授权。参见 [操作权限与绑定示例](src/WinUI.DFUI.Controls/PACKAGE.md#将授权和业务条件用于同一个控件)。
 
-侧栏和启动遮罩提供默认 WinUI 模板、可绑定内容及可自定义视觉状态。使用方可以替换模板，继续复用悬停展开、固定布局、启动重试及向右转场。参见 [侧栏接入说明](src/WinUI.DFUI.Controls/PACKAGE.md#侧栏连接导航)和 [启动遮罩模板](src/WinUI.DFUI.Controls/PACKAGE.md#替换启动遮罩模板)。
+侧栏和启动遮罩提供默认 WinUI 模板、可绑定内容及可自定义视觉状态。使用方可以替换模板，继续复用按钮展开、固定布局、启动重试及向右转场。参见 [侧栏接入说明](src/WinUI.DFUI.Controls/PACKAGE.md#侧栏连接导航)和 [启动遮罩模板](src/WinUI.DFUI.Controls/PACKAGE.md#替换启动遮罩模板)。
 
 库内界面、启动提示和鉴权提示提供简体中文与英文。宿主可在初始化 XAML 前设置应用语言，并提供自己的品牌、协议及支持文字。参见 [界面语言与应用文案](src/WinUI.DFUI.Controls/PACKAGE.md#界面语言与应用文案)。
 
@@ -570,7 +592,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Verify-Demo.ps1 `
   -RequireAnimatedSweep
 ```
 
-脚本会验证竖向加载进度、首次失败与重试、GPU Composition 右扫转场、总览指标与 `IHost` 状态、侧栏紧凑/悬停展开/收起/标题栏固定、原生 `TitleBar` 拖动与最小化/最大化/还原、轮播与详情往返、`IHost` `BackgroundService` 实时心跳、设备 5 种状态区分、公告分类筛选与返回保持、650 px 窄窗布局、重播启动与宿主优雅关闭，并保存实机截图与 `verification.json`。
+脚本会验证竖向加载进度、首次失败与重试、GPU Composition 右扫转场、总览指标与 `IHost` 状态、侧栏紧凑/按钮展开/收起/固定、原生 `TitleBar` 拖动与最小化/最大化/还原、轮播与详情往返、`IHost` `BackgroundService` 实时心跳、设备 5 种状态区分、公告分类筛选与返回保持、650 px 窄窗布局、重播启动与宿主优雅关闭，并保存实机截图与 `verification.json`。
 
 调试应用时，可追加 `-VerifyPersistedStartup`。脚本会用独立的数据目录准备深色和固定侧栏偏好，检查首个可读取的 TitleBar 画面、侧栏让位和启动期间的文件写入。追加 `-VerifySingleInstance` 可启动第二个进程，验证主窗恢复和激活重定向。
 

@@ -73,7 +73,10 @@ public sealed class GalleryTemplateCommandTests
         {
             using var definition = JsonDocument.Parse(Read(template + ".json"));
             Assert.AreEqual(template, definition.RootElement.GetProperty("shortName").GetString());
-            Assert.AreEqual(version, definition.RootElement.GetProperty("symbols").GetProperty("dfui-version").GetProperty("defaultValue").GetString());
+            var symbols = definition.RootElement.GetProperty("symbols");
+            Assert.AreEqual(version, symbols.GetProperty("dfui-version").GetProperty("defaultValue").GetString());
+            Assert.AreEqual("false", symbols.GetProperty("with-communication").GetProperty("defaultValue").GetString());
+            Assert.AreEqual("0.0.0-sdkpreview", symbols.GetProperty("communication-version").GetProperty("defaultValue").GetString());
         }
     }
     [TestMethod]

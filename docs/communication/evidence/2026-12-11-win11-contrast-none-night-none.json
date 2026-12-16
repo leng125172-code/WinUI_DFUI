@@ -1,0 +1,12 @@
+﻿{
+    "result":  "PASS",
+    "beforeTheme":  "无",
+    "beforeHighContrast":  false,
+    "duringTheme":  "夜空",
+    "duringHighContrast":  true,
+    "connectedDuringHighContrast":  true,
+    "afterTheme":  "无",
+    "afterHighContrast":  false,
+    "restored":  true,
+    "observedUtc":  "2026-12-11T10:49:20.3366404+00:00"
+}

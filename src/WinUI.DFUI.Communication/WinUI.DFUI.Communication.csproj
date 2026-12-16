@@ -1,0 +1,38 @@
+<!--
+============================================================================
+文件名称 / File Name   : WinUI.DFUI.Communication.csproj
+项目/模块 / Module      : WinUI.DFUI.Communication
+创建人员 / Author      : Codex (AI Assisted)
+创建时间 / Created     : 2026-12-08
+修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
+                         2026-12-16 Codex 补充双语构建说明 / Added bilingual build notes
+功能说明 / Description : 在通用宿主中调度采集、命令和重连。
+                         Schedules polling, commands and reconnection in a generic host.
+============================================================================
+[AI-Generated]
+生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+生成时间 / Generated   : 2026-12-08
+核心职责 / Core Duty   : 控制此组件的编译输入和包依赖。
+                         Controls compilation inputs and package dependencies for this component.
+关键约束 / Constraints : 依赖通讯契约和宿主服务，不能绑定 WinUI 或 WinForms。
+                         Use host services and communication contracts without WinUI or WinForms.
+审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+============================================================================
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <TargetPlatformMinVersion />
+    <WindowsSdkPackageVersion />
+    <UseWinUI>false</UseWinUI>
+    <UseWPF>false</UseWPF>
+    <UseWindowsForms>false</UseWindowsForms>
+    <IsPackable>false</IsPackable>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../WinUI.DFUI.Communication.Abstractions/WinUI.DFUI.Communication.Abstractions.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+  </ItemGroup>
+  <Import Project="../../tools/CommunicationApi.targets" />
+</Project>

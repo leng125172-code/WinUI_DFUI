@@ -38,6 +38,19 @@ var lifecycle = new DfuiHostLifecycle(builder.Build(), this);
 
 工序台控件和工业主题由 `WinUI.DFUI.Controls` 提供。数据库由 `WinUI.DFUI.Storage.Sqlite` 提供。
 
+## 界面语言
+
+应用把 `Strings/<语言标签>/Resources.resw` 编入程序集，并以 `Dfui.App.<语言标签>.resw` 作为逻辑名。创建宿主后、调用 `App.InitializeComponent()` 前注册语言资源：
+
+```csharp
+builder.Services.AddDfuiLanguageResources(
+    typeof(App).Assembly, "Dfui.App.",
+    Path.Combine(dataDirectory, "ui-language.txt"));
+InitializeComponent();
+```
+
+`IDfuiLanguageService.AvailableLanguages` 从已编入的 RESW 目录生成，不维护固定语言名单。`SetLanguage(tag)` 保存选择并设置 WinUI 应用语言；随后重启应用，让已加载的 XAML、模板和 `x:Uid` 一起使用新语言。应用需要自行维护品牌和业务文案的对应 RESW。登录页可参考 [Demo](../WinUI.DFUI.Demo/App.xaml.cs) 的注册与选择框。
+
 ## 事件与线程
 
 附加主窗口的 `IDfuiDispatcher` 后，内置鉴权的 `SessionChanged`、`LockStateChanged` 和 `SessionTransitioned`，以及配置的 `SettingsChanged` 会发往宿主 UI 线程。无窗口的宿主可在调用线程或工作线程收到通知。主题切换从 UI 线程调用，导航变更在所属 Frame 的 UI 线程通知。

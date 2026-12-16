@@ -1,0 +1,57 @@
+name: OpenSSL managed ABI diagnostic
+on:
+  push:
+    paths:
+      - 'tools/openssl-managed-abi/**'
+      - 'tools/Verify-OpenSslManagedAbi.py'
+      - 'tools/tests/test_openssl_managed_abi.py'
+      - '.github/workflows/openssl-managed-abi.yml'
+  pull_request:
+    paths:
+      - 'tools/openssl-managed-abi/**'
+      - 'tools/Verify-OpenSslManagedAbi.py'
+      - 'tools/tests/test_openssl_managed_abi.py'
+      - '.github/workflows/openssl-managed-abi.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  managed-abi:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            architecture: x64
+          - runner: windows-11-arm
+            architecture: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+          architecture: ${{ matrix.architecture }}
+      - name: Reject altered diagnostic evidence
+        run: |
+          python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p test_openssl_managed_abi.py -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/Verify-CommunicationBoundary.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build fixed SDK and exercise actual managed ABI
+        run: python tools/Verify-OpenSslManagedAbi.py --expected ${{ matrix.architecture }} --output artifacts/openssl-managed-abi-${{ matrix.architecture }}
+      - name: Save evidence without binaries or SDK source
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: openssl-managed-abi-${{ matrix.architecture }}
+          if-no-files-found: error
+          path: |
+            artifacts/openssl-managed-abi-${{ matrix.architecture }}/*.json
+            artifacts/openssl-managed-abi-${{ matrix.architecture }}/*.log
+            artifacts/openssl-managed-abi-${{ matrix.architecture }}/sdk/*.json
+            artifacts/openssl-managed-abi-${{ matrix.architecture }}/sdk/*.log
+            artifacts/openssl-managed-abi-${{ matrix.architecture }}/sdk/LICENSE-OpenSSL.txt

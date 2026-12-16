@@ -1,0 +1,23 @@
+{
+  "Result": "PASS",
+  "Command": "communication-lifetime-detached",
+  "ProcessId": 4076,
+  "PreviousPageUnloaded": true,
+  "PreviousRefreshTimerStopped": true,
+  "PreviousPageCollected": true,
+  "BackgroundCollectionContinued": true,
+  "BeforeSamples": 310,
+  "AfterSamples": 408,
+  "BeforeGeneration": 1,
+  "AfterGeneration": 1,
+  "Navigation": {
+    "EntryCount": 1,
+    "OldPageInEntries": false,
+    "BackStackCount": 0,
+    "ForwardStackCount": 0,
+    "OldPageParent": null,
+    "OldPageLoaded": null,
+    "OldPageTimerRunning": null,
+    "OldPageNavigationCache": null
+  }
+}

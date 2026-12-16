@@ -1,3 +1,24 @@
+<!--
+============================================================================
+文件名称 / File Name   : WinUI.DFUI.Templates.csproj
+项目/模块 / Module      : WinUI.DFUI.Templates
+创建人员 / Author      : Codex (AI Assisted)
+创建时间 / Created     : 2026-12-04
+修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
+                         2026-12-16 Codex 补充双语构建说明 / Added bilingual build notes
+功能说明 / Description : 将启动应用和工序台样板打包为项目模板。
+                         Packages starter and workstation application templates.
+============================================================================
+[AI-Generated]
+生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+生成时间 / Generated   : 2026-12-04
+核心职责 / Core Duty   : 维护模板展开后的目录和文件引用。
+                         Maintains paths and file references after template expansion.
+关键约束 / Constraints : 模板源文件是包内容，不参与模板包自身的编译。
+                         Treat template sources as package content rather than compilation inputs.
+审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+============================================================================
+-->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -7,7 +28,7 @@
     <PackageId>WinUI.DFUI.Templates</PackageId>
     <Version>$(DfuiPackageVersion)</Version>
     <Authors>WinUI DFUI contributors</Authors>
-    <Description>DFUI starter and industrial workbench WinUI templates with optional authentication, SQLite and HMI examples.</Description>
+    <Description>DFUI starter and industrial workbench WinUI templates with optional authentication, SQLite, HMI and fail-closed communication integration.</Description>
     <PackageType>Template</PackageType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <IncludeBuildOutput>false</IncludeBuildOutput>

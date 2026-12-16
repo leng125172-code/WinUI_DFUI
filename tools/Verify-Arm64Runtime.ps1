@@ -40,8 +40,12 @@ foreach ($image in $hosting, $plainDriver, $sqlCipher, $encryptedDriver, $runtim
 }
 $templateRoot = Join-Path $root 'arm64-template'
 $templateReport = Get-Content "$templateRoot/verification.json" -Raw | ConvertFrom-Json
-if ($templateReport.Result -ne 'PASS' -or $templateReport.Platform -ne 'ARM64' -or $templateReport.IndependentProjectCount -ne 8 -or ($templateReport.Templates -join ',') -ne 'dfui-app,dfui-workbench') {
-    throw 'The generated ARM64 template applications were not built successfully.'
+if ($templateReport.Result -ne 'PASS' -or $templateReport.Platform -ne 'ARM64' -or
+    $templateReport.IndependentProjectCount -ne 10 -or $templateReport.CommunicationProjectCount -ne 2 -or
+    $templateReport.CommunicationVersionOverride -ne $true -or $templateReport.LocalMappedFeeds -ne $true -or
+    $templateReport.FreshPackageCaches -ne $true -or ($templateReport.Templates -join ',') -ne 'dfui-app,dfui-workbench' -or
+    @($templateReport.Variants | Where-Object Communication).Count -ne 2) {
+    throw 'The generated ARM64 template applications, including the opt-in communication consumers, were not built successfully.'
 }
 $templateImages = @()
 foreach ($variant in $templateReport.Variants) {

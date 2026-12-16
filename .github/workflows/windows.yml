@@ -3,6 +3,8 @@ name: Windows
 on:
   push:
   pull_request:
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       verify_native_arm64:
@@ -22,15 +24,34 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   DOTNET_DISABLE_GUI_ERRORS: '1'
   DFUI_MINIMUM_HOSTING_TESTS: '556'
+  DFUI_MINIMUM_COMMUNICATION_TESTS: '462'
 
 jobs:
   build-test-pack:
+    if: github.event_name != 'release' || !github.event.release.prerelease
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          fetch-depth: ${{ github.event_name == 'release' && '0' || '1' }}
+      - name: Require an exact version tag on main
+        if: github.event_name == 'release'
+        shell: pwsh
+        run: |
+          [xml]$props = Get-Content Directory.Build.props -Raw
+          $version = $props.Project.PropertyGroup.DfuiPackageVersion
+          if ($version -cnotmatch '^\d+\.\d+\.\d+$' -or $env:GITHUB_REF -cne "refs/tags/v$version") {
+            throw "Release tag must be v$version"
+          }
+          git merge-base --is-ancestor $env:GITHUB_SHA refs/remotes/origin/main
+          if ($LASTEXITCODE -ne 0) { throw "Release commit must be on main" }
+      - name: Reject licensed communication implementation in public Git
+        run: |
+          python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p test_communication_boundary.py -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/Verify-CommunicationBoundary.py
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
@@ -38,34 +59,90 @@ jobs:
         run: dotnet build WinUI.DFUI.slnx -c Release -p:Platform=x64 -warnaserror
       - name: Run Gallery model tests
         run: dotnet run --project tests/WinUI.DFUI.GalleryModelTests -c Release -p:Platform=x64 --no-build -- --progress off
+      - name: Run vendor-independent communication contract tests
+        run: dotnet run --project tests/WinUI.DFUI.CommunicationTests -c Release -p:Platform=x64 --no-build -- --progress off --minimum-expected-tests $env:DFUI_MINIMUM_COMMUNICATION_TESTS
+      - name: Run optional DFUI communication bridge tests
+        run: dotnet test --project tests/WinUI.DFUI.Communication.DfuiBridgeTests/WinUI.DFUI.Communication.DfuiBridgeTests.csproj -c Release -p:Platform=x64 --no-build --no-restore --report-trx --results-directory artifacts/test-results
+      - name: Check communication package evidence rejection
+        run: python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p test_communication_packages.py -v
+      - name: Check communication Gallery and Demo package evidence rejection
+        run: python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p test_communication_gallery_packages.py -v
+      - name: Check Win11 UI load report verifier negatives
+        run: python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p test_win11_communication_ui_load.py -v
+      - name: Prove communication draft API guards reject drift
+        run: python -X warn_default_encoding -W error::EncodingWarning tools/Verify-CommunicationApi.py --platform x64 --output artifacts/communication-api-x64
+      - name: Save communication API guard evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: communication-api-guards-x64
+          if-no-files-found: error
+          path: |
+            artifacts/communication-api-x64/report.json
+            artifacts/communication-api-x64/*.log
+      - name: Consume actual SDK communication previews on x64
+        run: python tools/Verify-CommunicationPackages.py --platform x64 --sdk-preview --load-seconds 5 --lifecycle-cycles 20 --output artifacts/communication-package-x64
+      - name: Save x64 communication package consumer evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: communication-package-consumer-x64
+          path: |
+            artifacts/communication-package-x64/report.json
+            artifacts/communication-package-x64/runtime-report.json
+            artifacts/communication-package-x64/pdb-report.json
+            artifacts/communication-package-x64/pdb-inputs.json
+            artifacts/communication-package-x64/pdb-negative-report.json
+            artifacts/communication-package-x64/logs/*.log
+            artifacts/communication-package-x64/feed/*.nupkg
+            artifacts/communication-package-x64/consumer/obj/project.assets.json
+            artifacts/communication-package-x64/publish/*.deps.json
+            artifacts/communication-package-x64/publish/*.runtimeconfig.json
+            artifacts/communication-package-x64/publish/WinUI.DFUI.Communication*.dll
+            artifacts/communication-package-x64/load/*.json
+            artifacts/communication-package-x64/load/*.jsonl
+            artifacts/communication-package-x64/lifecycle/*.json
+            artifacts/communication-package-x64/lifecycle/*.jsonl
+            artifacts/communication-package-x64/feed/*.nupkg
+            artifacts/communication-package-x64/feed/*.snupkg
+            artifacts/communication-package-x64/build/obj/**/*.sourcelink.json
       - name: Run hosting tests
         run: dotnet test --project tests/WinUI.DFUI.HostingTests/WinUI.DFUI.HostingTests.csproj -c Release --no-build -p:Platform=x64 --report-trx --results-directory artifacts/test-results --minimum-expected-tests $env:DFUI_MINIMUM_HOSTING_TESTS
       - name: Pack NuGet and symbols
         run: dotnet pack WinUI.DFUI.slnx -c Release --no-build -p:Platform=x64 -o artifacts/nuget -warnaserror
       - name: Pack optional SQLCipher variant
         run: dotnet pack src/WinUI.DFUI.Storage.Sqlite/WinUI.DFUI.Storage.Sqlite.csproj -c Release -p:Platform=x64 -p:DfuiSqlCipher=true --artifacts-path artifacts/sqlcipher-build -o artifacts/nuget -warnaserror
-      - name: Publish Gallery from the actual NuGet packages
-        run: >-
-          dotnet publish src/WinUI.DFUI.Gallery/WinUI.DFUI.Gallery.csproj
-          -c Release -p:Platform=x64 -p:DfuiFromPackage=true
-          "-p:RestoreAdditionalProjectSources=$PWD/artifacts/nuget"
-          --artifacts-path artifacts/gallery-package-build
-          -o artifacts/gallery-x64-package -warnaserror
       - name: Verify release packages and write checksums
         run: |
           [xml]$props = Get-Content Directory.Build.props -Raw
-          $requireShipped = '${{ inputs.verify_shipped_api }}' -eq 'true'
+          $requireShipped = '${{ github.event_name == 'release' || inputs.verify_shipped_api }}' -eq 'true'
           ./tools/Verify-ReleasePackages.ps1 -FeedDirectory artifacts/nuget -PackageVersion $props.Project.PropertyGroup.DfuiPackageVersion -ExpectedRepositoryCommit $env:GITHUB_SHA -RequireShippedApi:$requireShipped
+      - name: Pack and execute the optional communication bridge preview on x64
+        run: >-
+          python tools/Verify-CommunicationGalleryPackages.py
+          --communication-evidence artifacts/communication-package-x64
+          --stable-feed artifacts/nuget
+          --platform x64
+          --output artifacts/communication-gallery-package-x64
       - name: Install templates and build independent applications
         run: |
           [xml]$props = Get-Content Directory.Build.props -Raw
           $version = $props.Project.PropertyGroup.DfuiPackageVersion
+          $communicationReport = Get-Content artifacts/communication-gallery-package-x64/report.json -Raw | ConvertFrom-Json
+          if ($communicationReport.result -ne 'PASS') { throw 'Communication Gallery package evidence must pass before template consumption.' }
+          $communicationVersion = $communicationReport.portablePreviewVersion
           foreach ($platform in 'x64','ARM64') {
             $root = Join-Path $env:RUNNER_TEMP "dfui-template-$platform"
-            ./tools/Verify-Templates.ps1 -FeedDirectory artifacts/nuget -OutputDirectory $root -PackageVersion $version -Platform $platform
             $proof = "artifacts/template-verification/$platform"
             New-Item -ItemType Directory $proof -Force | Out-Null
-            Get-ChildItem $root -File | Where-Object { $_.Extension -in '.json','.log' } | Copy-Item -Destination $proof
+            try {
+              ./tools/Verify-Templates.ps1 -FeedDirectory artifacts/nuget -OutputDirectory $root -PackageVersion $version -Platform $platform -CommunicationFeedDirectory artifacts/communication-package-x64/feed -CommunicationBridgeFeedDirectory artifacts/communication-gallery-package-x64/feed -CommunicationPackageVersion $communicationVersion -NuGetConfigPath artifacts/communication-gallery-package-x64/NuGet.config
+            }
+            finally {
+              if (Test-Path $root -PathType Container) {
+                Get-ChildItem $root -File | Where-Object { $_.Extension -in '.json','.log' } | Copy-Item -Destination $proof
+              }
+            }
             $report = Get-Content "$root/verification.json" -Raw | ConvertFrom-Json
             foreach ($variant in $report.Variants) {
               Copy-Item (Join-Path (Split-Path $variant.Project) 'obj/project.assets.json') "$proof/$($variant.Variant)-assets.json"
@@ -144,6 +221,26 @@ jobs:
         with:
           name: windows-x64-test-results
           path: artifacts/test-results/*.trx
+      - name: Save optional communication bridge and Gallery package evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: communication-gallery-package-consumer-x64
+          path: |
+            artifacts/communication-gallery-package-x64/report.json
+            artifacts/communication-gallery-package-x64/consumer-runtime.json
+            artifacts/communication-gallery-package-x64/pdb-report.json
+            artifacts/communication-gallery-package-x64/logs/*.log
+            artifacts/communication-gallery-package-x64/feed/*.nupkg
+            artifacts/communication-gallery-package-x64/feed/*.snupkg
+            artifacts/communication-gallery-package-x64/consumer/obj/project.assets.json
+            artifacts/communication-gallery-package-x64/gallery-build/obj/WinUI.DFUI.Gallery/**/project.assets.json
+            artifacts/communication-gallery-package-x64/gallery-publish/WinUI.DFUI.Gallery.exe
+            artifacts/communication-gallery-package-x64/gallery-publish/WinUI.DFUI.Gallery.dll
+            artifacts/communication-gallery-package-x64/demo-build/obj/WinUI.DFUI.Demo/**/project.assets.json
+            artifacts/communication-gallery-package-x64/demo-publish/WinUI.DFUI.Demo.exe
+            artifacts/communication-gallery-package-x64/demo-publish/WinUI.DFUI.Demo.dll
+          if-no-files-found: error
       - name: Save packages
         uses: actions/upload-artifact@v7
         with:
@@ -151,10 +248,10 @@ jobs:
           path: artifacts/nuget/*
           if-no-files-found: error
       - name: Publish the ARM64 hosting test runner
-        if: github.event_name == 'workflow_dispatch' && inputs.verify_native_arm64
+        if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.verify_native_arm64)
         run: dotnet publish tests/WinUI.DFUI.HostingTests/WinUI.DFUI.HostingTests.csproj -c Release -p:Platform=ARM64 -r win-arm64 --self-contained false --artifacts-path artifacts/arm64-build -o artifacts/arm64-hosting -warnaserror:CS8012
       - uses: actions/upload-artifact@v7
-        if: github.event_name == 'workflow_dispatch' && inputs.verify_native_arm64
+        if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.verify_native_arm64)
         with:
           name: windows-arm64-probes
           path: |
@@ -166,10 +263,10 @@ jobs:
           if-no-files-found: error
 
   test-native-arm64:
-    if: github.event_name == 'workflow_dispatch' && inputs.verify_native_arm64
+    if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.verify_native_arm64)
     needs: build-test-pack
     runs-on: windows-11-arm
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:
@@ -182,6 +279,36 @@ jobs:
         run: dotnet build tests/WinUI.DFUI.GalleryModelTests -c Release -p:Platform=ARM64 -warnaserror
       - name: Run Gallery model tests on native ARM64
         run: dotnet run --project tests/WinUI.DFUI.GalleryModelTests -c Release -p:Platform=ARM64 --no-build -- --progress off
+      - name: Build communication contracts on native ARM64
+        run: dotnet build tests/WinUI.DFUI.CommunicationTests -c Release -p:Platform=ARM64 -warnaserror
+      - name: Run communication contracts on native ARM64
+        run: dotnet run --project tests/WinUI.DFUI.CommunicationTests -c Release -p:Platform=ARM64 --no-build -- --progress off --minimum-expected-tests $env:DFUI_MINIMUM_COMMUNICATION_TESTS
+      - name: Consume actual SDK communication previews on native ARM64
+        run: python tools/Verify-CommunicationPackages.py --platform ARM64 --sdk-preview --load-seconds 5 --lifecycle-cycles 20 --output artifacts/communication-package-arm64
+      - name: Save native ARM64 communication package consumer evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: communication-package-consumer-arm64
+          path: |
+            artifacts/communication-package-arm64/report.json
+            artifacts/communication-package-arm64/runtime-report.json
+            artifacts/communication-package-arm64/pdb-report.json
+            artifacts/communication-package-arm64/pdb-inputs.json
+            artifacts/communication-package-arm64/pdb-negative-report.json
+            artifacts/communication-package-arm64/logs/*.log
+            artifacts/communication-package-arm64/feed/*.nupkg
+            artifacts/communication-package-arm64/consumer/obj/project.assets.json
+            artifacts/communication-package-arm64/publish/*.deps.json
+            artifacts/communication-package-arm64/publish/*.runtimeconfig.json
+            artifacts/communication-package-arm64/publish/WinUI.DFUI.Communication*.dll
+            artifacts/communication-package-arm64/load/*.json
+            artifacts/communication-package-arm64/load/*.jsonl
+            artifacts/communication-package-arm64/lifecycle/*.json
+            artifacts/communication-package-arm64/lifecycle/*.jsonl
+            artifacts/communication-package-arm64/feed/*.nupkg
+            artifacts/communication-package-arm64/feed/*.snupkg
+            artifacts/communication-package-arm64/build/obj/**/*.sourcelink.json
       - uses: actions/download-artifact@v8
         with:
           name: windows-arm64-probes
@@ -190,22 +317,32 @@ jobs:
         with:
           name: windows-x64-nuget
           path: artifacts/nuget
-      - name: Publish Gallery from actual packages on native ARM64
+      - name: Pack and execute the optional communication bridge preview on native ARM64
         run: >-
-          dotnet publish src/WinUI.DFUI.Gallery/WinUI.DFUI.Gallery.csproj
-          -c Release -p:Platform=ARM64 -p:DfuiFromPackage=true -r win-arm64
-          "-p:RestoreAdditionalProjectSources=$PWD/artifacts/nuget"
-          --artifacts-path artifacts/gallery-native-arm64-build
-          -o artifacts/gallery-arm64-package -warnaserror
-      - name: Save native ARM64 Gallery package consumer evidence
+          python tools/Verify-CommunicationGalleryPackages.py
+          --communication-evidence artifacts/communication-package-arm64
+          --stable-feed artifacts/nuget
+          --platform ARM64
+          --output artifacts/communication-gallery-package-arm64
+      - name: Save native ARM64 Gallery and Demo package consumer evidence
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: windows-arm64-gallery-package
           path: |
-            artifacts/gallery-arm64-package/WinUI.DFUI.Gallery.exe
-            artifacts/gallery-arm64-package/WinUI.DFUI.Gallery.dll
-            artifacts/gallery-native-arm64-build/obj/WinUI.DFUI.Gallery/**/project.assets.json
+            artifacts/communication-gallery-package-arm64/gallery-publish/WinUI.DFUI.Gallery.exe
+            artifacts/communication-gallery-package-arm64/gallery-publish/WinUI.DFUI.Gallery.dll
+            artifacts/communication-gallery-package-arm64/gallery-build/obj/WinUI.DFUI.Gallery/**/project.assets.json
+            artifacts/communication-gallery-package-arm64/demo-publish/WinUI.DFUI.Demo.exe
+            artifacts/communication-gallery-package-arm64/demo-publish/WinUI.DFUI.Demo.dll
+            artifacts/communication-gallery-package-arm64/demo-build/obj/WinUI.DFUI.Demo/**/project.assets.json
+            artifacts/communication-gallery-package-arm64/report.json
+            artifacts/communication-gallery-package-arm64/consumer-runtime.json
+            artifacts/communication-gallery-package-arm64/pdb-report.json
+            artifacts/communication-gallery-package-arm64/logs/*.log
+            artifacts/communication-gallery-package-arm64/feed/*.nupkg
+            artifacts/communication-gallery-package-arm64/feed/*.snupkg
+            artifacts/communication-gallery-package-arm64/consumer/obj/project.assets.json
           if-no-files-found: error
       - name: Run the published binaries on Windows ARM64
         run: >-
@@ -218,3 +355,60 @@ jobs:
         with:
           name: windows-arm64-runtime-results
           path: artifacts/arm64-runtime-results/*
+
+  publish-nuget:
+    if: github.event_name == 'release' && !github.event.release.prerelease && github.repository == 'leng125172-code/WinUI_DFUI'
+    needs: [build-test-pack, test-native-arm64]
+    runs-on: ubuntu-latest
+    environment: nuget-public
+    permissions:
+      contents: read
+      id-token: write
+    concurrency: nuget-${{ github.ref }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows-x64-nuget
+          path: feed
+      - name: Check release identity and all package hashes before login
+        shell: python
+        run: |
+          import hashlib, json, os, re
+          from pathlib import Path
+          feed = Path("feed")
+          report = json.loads((feed / "package-verification.json").read_text(encoding="utf-8-sig"))
+          version = report["Version"]
+          if (report["Result"] != "PASS" or report["RepositoryCommitVerified"] is not True
+              or report["ApiPromotionVerified"] is not True or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version)
+              or report["RepositoryCommit"] != os.environ["GITHUB_SHA"]
+              or f"refs/tags/v{version}" != os.environ["GITHUB_REF"]):
+              raise SystemExit("Release metadata does not match the verified tag and commit")
+          libraries = ["Core", "Diagnostics", "Controls", "Storage.Sqlite", "Storage.Sqlite.SqlCipher"]
+          names = [f"WinUI.DFUI.{name}.{version}.nupkg" for name in libraries + ["Fonts.NotoSansSC", "Templates"]]
+          expected = set(names) | {f"WinUI.DFUI.{name}.{version}.snupkg" for name in libraries}
+          files = {item["name"]: item["sha256"] for item in report["Files"]}
+          if (len(report["Files"]) != len(expected) or set(files) != expected
+              or {p.name for p in feed.glob("*nupkg")} != expected):
+              raise SystemExit("Unexpected public package set")
+          for name, digest in files.items():
+              if hashlib.sha256((feed / name).read_bytes()).hexdigest() != digest.lower():
+                  raise SystemExit(f"Checksum mismatch for {name}")
+          Path("packages.txt").write_text("".join(name + "\n" for name in names), encoding="utf-8")
+      - uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+      - name: Publish verified framework packages and matching symbols
+        shell: bash
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+          NUGET_SYMBOL_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          set -euo pipefail
+          while IFS= read -r package; do
+            dotnet nuget push "feed/$package" --source https://api.nuget.org/v3/index.json
+          done < packages.txt

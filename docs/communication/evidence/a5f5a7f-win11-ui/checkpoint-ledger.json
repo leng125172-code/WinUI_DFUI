@@ -1,0 +1,71 @@
+{
+  "sourceCommit": "a5f5a7f12bb9c10609adc031355d651e8892393f",
+  "requestWrittenUtc": "2026-12-14T10:56:34Z",
+  "processId": 7568,
+  "windowId": 29820362,
+  "checkpoints": [
+    {
+      "file": "checkpoints/desktop-elapsed-04m30s.png",
+      "capturedUtc": "2026-12-14T11:01:04Z",
+      "elapsedSinceRequestSeconds": 270,
+      "sha256": "25c95b75573317c5962bd1814b4fee46a224d42b10b0e1cbd404b90e6c8ecef7",
+      "foregroundHwndObserved": "0x1c705ca"
+    },
+    {
+      "file": "checkpoints/desktop-elapsed-06m44s.png",
+      "capturedUtc": "2026-12-14T11:03:18Z",
+      "elapsedSinceRequestSeconds": 404,
+      "sha256": "b8a79f69686026a6cb1800aca583746028c0796860c31b9a2a2af2f581daba82",
+      "foregroundHwndObserved": "0x1c705ca"
+    },
+    {
+      "file": "checkpoints/desktop-elapsed-12m02s.png",
+      "capturedUtc": "2026-12-14T11:08:36Z",
+      "elapsedSinceRequestSeconds": 722,
+      "sha256": "dfcf0a897af50d8c3c02f180e0b63a012abbdce72ac93a8f30f1828832afc725",
+      "foregroundHwndObserved": "0x1c705ca"
+    },
+    {
+      "file": "checkpoints/desktop-elapsed-14m20s.png",
+      "capturedUtc": "2026-12-14T11:10:54Z",
+      "elapsedSinceRequestSeconds": 860,
+      "sha256": "c1a143017c7a8145e47d262ef78711d1f9a227436a24e8e47cb6ee30e9b4fdfa",
+      "foregroundHwndObserved": "0x1c705ca"
+    },
+    {
+      "file": "checkpoints/desktop-elapsed-18m20s.png",
+      "capturedUtc": "2026-12-14T11:14:54Z",
+      "elapsedSinceRequestSeconds": 1100,
+      "sha256": "c6402c105694bb6ee5868381b1612ee2df04f05cef242efa1124b1f29d39db09",
+      "foregroundHwndObserved": "0x1c705ca"
+    },
+    {
+      "file": "checkpoints/desktop-elapsed-20m47s.png",
+      "capturedUtc": "2026-12-14T11:17:21Z",
+      "elapsedSinceRequestSeconds": 1247,
+      "sha256": "c0a3b2014b1f5e3c25410d97b29c246e63a19c1cb687b7d7efafa07fccf29aa4",
+      "foregroundHwndObserved": "0x1c705ca"
+    },
+    {
+      "file": "checkpoints/desktop-elapsed-24m21s.png",
+      "capturedUtc": "2026-12-14T11:20:55Z",
+      "elapsedSinceRequestSeconds": 1461,
+      "sha256": "13a155e6537d0a8946883ddd61d56069e560f8c281cbe67675d32a90c78a78a6",
+      "foregroundHwndObserved": "0x1c705ca"
+    },
+    {
+      "file": "checkpoints/desktop-elapsed-28m12s.png",
+      "capturedUtc": "2026-12-14T11:24:46Z",
+      "elapsedSinceRequestSeconds": 1692,
+      "sha256": "91f570988da3873f2f7f3e6c108f0e57a43e956a8479fffe3caf74ae556d26e3",
+      "foregroundHwndObserved": "0x1c705ca"
+    },
+    {
+      "file": "checkpoints/desktop-finished-30m37s.png",
+      "capturedUtc": "2026-12-14T11:27:11Z",
+      "elapsedSinceRequestSeconds": 1837,
+      "sha256": "81719202503df725c575011a3257be92040e23ae17fd0eaaa0535529c34dc1cb",
+      "foregroundHwndObserved": "0x1c705ca"
+    }
+  ]
+}

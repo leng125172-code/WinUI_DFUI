@@ -1,0 +1,12 @@
+﻿{
+    "result":  "PASS",
+    "beforeScale":  "100% (推荐)",
+    "beforeDpi":  96,
+    "duringScale":  "125%",
+    "duringDpi":  120,
+    "connectedDuring125":  true,
+    "afterScale":  "100% (推荐)",
+    "afterDpi":  96,
+    "restored":  true,
+    "observedUtc":  "2026-12-11T10:44:39.4730289+00:00"
+}

@@ -1,0 +1,21 @@
+{
+  "result": "PASS_PACKAGE_ONLY",
+  "sourceCommit": "3a263bb",
+  "assetsSha256": "b67c6c6a590a6e2e8c653ec9dfc7b925bb47cd00264c94b2c6a8047e8825b011",
+  "targetFrameworks": [
+    "net10.0-windows10.0.26100.0",
+    "net10.0-windows10.0.26100.0/win-x64"
+  ],
+  "projectReferences": {},
+  "dfuiLibraries": {
+    "WinUI.DFUI.Communication/0.0.0-sdkpreview.gdfaacc8c2700.nf1336183": "package",
+    "WinUI.DFUI.Communication.Abstractions/0.0.0-sdkpreview.gdfaacc8c2700.nf1336183": "package",
+    "WinUI.DFUI.Communication.DfuiBridge/0.0.0-sdkpreview.gdfaacc8c2700.nf1336183": "package",
+    "WinUI.DFUI.Communication.Simulator/0.0.0-sdkpreview.gdfaacc8c2700.nf1336183": "package",
+    "WinUI.DFUI.Controls/2.2.0": "package",
+    "WinUI.DFUI.Core/2.2.0": "package",
+    "WinUI.DFUI.Diagnostics/2.2.0": "package",
+    "WinUI.DFUI.Fonts.NotoSansSC/2.2.0": "package",
+    "WinUI.DFUI.Storage.Sqlite/2.2.0": "package"
+  }
+}

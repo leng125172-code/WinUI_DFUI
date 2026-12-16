@@ -1,0 +1,9 @@
+﻿{
+    "result":  "STARTED",
+    "processId":  760,
+    "sessionId":  1,
+    "requestedSeconds":  1800,
+    "requestedUtc":  "2026-12-11T14:15:38.3794956+00:00",
+    "demoDllSha256":  "8c535a313749b1a7ae50ddc0d4258b76a7bac9a31b5f747ecae6c115a5ea18c5",
+    "results":  "C:\\Users\\user\\Documents\\DFUI-Acceptance-dfaacc8\\ui-results-load-v8"
+}

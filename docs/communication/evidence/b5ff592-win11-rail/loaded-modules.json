@@ -1,0 +1,63 @@
+{
+  "Result": "PASS",
+  "ProcessId": 2996,
+  "SourceCommit": "b5ff592b99cc6ef38355b499df34f4e792d31df5",
+  "Modules": [
+    {
+      "Library": "WinUI.DFUI.Communication/0.0.0-sdkpreview.g1b2773b40bdf.n31cd0552",
+      "Module": "WinUI.DFUI.Communication.dll",
+      "LoadedSha256": "1e27ce1c59f1559680294701228f4ecc463f16ab62fde81428bdf723b55fc2bd",
+      "LoadedPath": "C:\\Users\\user\\Documents\\DFUI-Acceptance-b5ff592\\demo-publish\\WinUI.DFUI.Communication.dll",
+      "PackagePath": "C:\\Users\\user\\Documents\\DFUI-Acceptance-b5ff592\\packages\\winui.dfui.communication\\0.0.0-sdkpreview.g1b2773b40bdf.n31cd0552\\lib\\net10.0\\WinUI.DFUI.Communication.dll"
+    },
+    {
+      "Library": "WinUI.DFUI.Communication.Abstractions/0.0.0-sdkpreview.g1b2773b40bdf.n31cd0552",
+      "Module": "WinUI.DFUI.Communication.Abstractions.dll",
+      "LoadedSha256": "99f32d95947fbd6846b42a33d92d3755f7acd40bf5689dbe8d645b19f217212b",
+      "LoadedPath": "C:\\Users\\user\\Documents\\DFUI-Acceptance-b5ff592\\demo-publish\\WinUI.DFUI.Communication.Abstractions.dll",
+      "PackagePath": "C:\\Users\\user\\Documents\\DFUI-Acceptance-b5ff592\\packages\\winui.dfui.communication.abstractions\\0.0.0-sdkpreview.g1b2773b40bdf.n31cd0552\\lib\\net10.0\\WinUI.DFUI.Communication.Abstractions.dll"
+    },
+    {
+      "Library": "WinUI.DFUI.Communication.DfuiBridge/0.0.0-sdkpreview.g1b2773b40bdf.n31cd0552",
+      "Module": "WinUI.DFUI.Communication.DfuiBridge.dll",
+      "LoadedSha256": "8c0b24ce7c9d3cba524d3886c484590647fab4f1a5b693502d245cd3a5c8d4a6",
+      "LoadedPath": "C:\\Users\\user\\Documents\\DFUI-Acceptance-b5ff592\\demo-publish\\WinUI.DFUI.Communication.DfuiBridge.dll",
+      "PackagePath": "C:\\Users\\user\\Documents\\DFUI-Acceptance-b5ff592\\packages\\winui.dfui.communication.dfuibridge\\0.0.0-sdkpreview.g1b2773b40bdf.n31cd0552\\lib\\net10.0-windows10.0.26100\\WinUI.DFUI.Communication.DfuiBridge.dll"
+    },
+    {
+      "Library": "WinUI.DFUI.Communication.Simulator/0.0.0-sdkpreview.g1b2773b40bdf.n31cd0552",
+      "Module": "WinUI.DFUI.Communication.Simulator.dll",
+      "LoadedSha256": "8bc9e06dbd1c186770471dc2128d9b8beb43f3662326698b1ab32bff7187b0ea",
+      "LoadedPath": "C:\\Users\\user\\Documents\\DFUI-Acceptance-b5ff592\\demo-publish\\WinUI.DFUI.Communication.Simulator.dll",
+      "PackagePath": "C:\\Users\\user\\Documents\\DFUI-Acceptance-b5ff592\\packages\\winui.dfui.communication.simulator\\0.0.0-sdkpreview.g1b2773b40bdf.n31cd0552\\lib\\net10.0\\WinUI.DFUI.Communication.Simulator.dll"
+    },
+    {
+      "Library": "WinUI.DFUI.Controls/2.2.0",
+      "Module": "WinUI.DFUI.Controls.dll",
+      "LoadedSha256": "c8e8821cfda9661290b4140251d3eb372edee44d2419a79ac67684d09856b5c8",
+      "LoadedPath": "C:\\Users\\user\\Documents\\DFUI-Acceptance-b5ff592\\demo-publish\\WinUI.DFUI.Controls.dll",
+      "PackagePath": "C:\\Users\\user\\Documents\\DFUI-Acceptance-b5ff592\\packages\\winui.dfui.controls\\2.2.0\\lib\\net10.0-windows10.0.26100\\WinUI.DFUI.Controls.dll"
+    },
+    {
+      "Library": "WinUI.DFUI.Core/2.2.0",
+      "Module": "WinUI.DFUI.Core.dll",
+      "LoadedSha256": "5b33818f5856b4dcbd7437de27db17ee86bf88b2dc25f67a1516478271988e9b",
+      "LoadedPath": "C:\\Users\\user\\Documents\\DFUI-Acceptance-b5ff592\\demo-publish\\WinUI.DFUI.Core.dll",
+      "PackagePath": "C:\\Users\\user\\Documents\\DFUI-Acceptance-b5ff592\\packages\\winui.dfui.core\\2.2.0\\lib\\net10.0-windows10.0.26100\\WinUI.DFUI.Core.dll"
+    },
+    {
+      "Library": "WinUI.DFUI.Diagnostics/2.2.0",
+      "Module": "WinUI.DFUI.Diagnostics.dll",
+      "LoadedSha256": "1de5c8f77da32c89d88ef492d958f3cf99aead5e5502bab544eee03c101d6627",
+      "LoadedPath": "C:\\Users\\user\\Documents\\DFUI-Acceptance-b5ff592\\demo-publish\\WinUI.DFUI.Diagnostics.dll",
+      "PackagePath": "C:\\Users\\user\\Documents\\DFUI-Acceptance-b5ff592\\packages\\winui.dfui.diagnostics\\2.2.0\\lib\\net10.0-windows10.0.26100\\WinUI.DFUI.Diagnostics.dll"
+    },
+    {
+      "Library": "WinUI.DFUI.Storage.Sqlite/2.2.0",
+      "Module": "WinUI.DFUI.Storage.Sqlite.dll",
+      "LoadedSha256": "2e367f20d6d02ed0a1e92dd24b14bf1d1beb76b607614e967a0da10f05eb0792",
+      "LoadedPath": "C:\\Users\\user\\Documents\\DFUI-Acceptance-b5ff592\\demo-publish\\WinUI.DFUI.Storage.Sqlite.dll",
+      "PackagePath": "C:\\Users\\user\\Documents\\DFUI-Acceptance-b5ff592\\packages\\winui.dfui.storage.sqlite\\2.2.0\\lib\\net10.0-windows10.0.26100\\WinUI.DFUI.Storage.Sqlite.dll"
+    }
+  ]
+}

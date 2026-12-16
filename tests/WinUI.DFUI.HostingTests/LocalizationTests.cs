@@ -56,6 +56,24 @@ public sealed class LocalizationTests
             session.SetActive(true); session.ReadAsync().GetAwaiter().GetResult();
             Assert.AreEqual(chinese ? "已读取设备修订 1。" : "Read device revision 1.", session.Status);
         }
+
+        string folder = Path.Combine(Path.GetTempPath(), "dfui-language-service-" + Guid.NewGuid().ToString("N"));
+        string preference = Path.Combine(folder, "ui-language.txt");
+        try
+        {
+            var languages = new DfuiLanguageService(typeof(DfuiStringCatalog).Assembly,
+                "Dfui.Strings.", preference, "en-US");
+            CollectionAssert.AreEquivalent(new[] { "en-US", "zh-CN" },
+                languages.AvailableLanguages.Select(language => language.Tag).ToArray());
+            Assert.AreEqual("en-US", languages.CurrentLanguage);
+            languages.SetLanguage("zh-CN");
+            Assert.AreEqual("zh-CN", File.ReadAllText(preference));
+            Assert.AreEqual("zh-CN", new DfuiLanguageService(typeof(DfuiStringCatalog).Assembly,
+                "Dfui.Strings.", preference, null).CurrentLanguage);
+            Assert.ThrowsExactly<ArgumentException>(() => languages.SetLanguage("de-DE"));
+            Assert.AreEqual("zh-CN", File.ReadAllText(preference));
+        }
+        finally { if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true); }
     }
     private sealed class LocalizedParameterAdapter : IDfuiParameterAdapter
     {

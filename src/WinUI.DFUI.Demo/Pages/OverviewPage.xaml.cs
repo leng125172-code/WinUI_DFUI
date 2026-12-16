@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using WinUI.DFUI.Controls;
+using WinUI.DFUI.Demo.Localization;
 using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Messaging;
 using WinUI.DFUI.Tasks;
@@ -19,6 +20,14 @@ public sealed partial class OverviewPage : Page, IDfuiNavigationAware, IWorkbenc
     {
         _windows = windows;
         InitializeComponent();
+        OverviewHeader.Title = DemoText.Get("OverviewTitle");
+        OverviewHeader.Subtitle = DemoText.Get("OverviewSubtitle");
+        OpenTelemetryButton.Content = DemoText.Get("OverviewOpenTelemetry");
+        TotalMetric.Title = DemoText.Get("OverviewTotal");
+        MetricTwo.Title = DemoText.Get("OverviewActive");
+        MetricThree.Title = DemoText.Get("OverviewAlerts");
+        FeaturedNoticesLabel.Text = DemoText.Get("OverviewFeaturedNotices");
+        AllNoticesButton.Content = DemoText.Get("OverviewAllNotices");
         RuntimeTasks.TaskService = tasks;
         RuntimeTasks.MessageBus = messages;
     }

@@ -6,6 +6,9 @@ using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Logging;
 using WinUI.DFUI.Security;
 using WinUI.DFUI.Tasks;
+// #if (with-communication)
+using DFUI_APP_NAMESPACE.Communication;
+// #endif
 // #if (with-sqlite)
 using WinUI.DFUI.Storage;
 // #endif
@@ -27,6 +30,9 @@ public partial class App : Application
         });
         builder.Services.AddDfuiControls();
         builder.Services.AddDfuiLogBuffer();
+        // #if (with-communication)
+        builder.Services.AddTemplateCommunication();
+        // #endif
         builder.Services.AddDfuiTask<SampleTask>("sample.task");
         builder.Services.AddDfuiPage<Pages.HomePage, Pages.HomeViewModel>("home");
         builder.Services.AddDfuiPage<Pages.ActivityPage>("activity");

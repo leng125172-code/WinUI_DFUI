@@ -1,0 +1,36 @@
+<!--
+ ============================================================================
+ 文件名称 / File Name   : DocumentationAudit.csproj
+ 项目/模块 / Module      : DocumentationAudit
+ 创建人员 / Author      : Codex (AI Assisted)
+ 创建时间 / Created     : 2026-12-16
+ 修改记录 / History     : 2026-12-16 Codex 初始创建 / Initial creation
+                          2026-12-16 Codex 补充双语契约说明 / Documented the contract in Chinese and English
+ 功能说明 / Description : 编译跨平台源代码注释检查工具。
+                          Builds the cross-platform source documentation checker.
+ ============================================================================
+ [AI-Generated]
+ 生成工具 / AI Tool     : Codex / GPT-6
+ 生成时间 / Generated   : 2026-12-16
+ 核心职责 / Core Duty   : 直接引用当前 SDK 的 C# 语法分析器。
+                          Uses the C# syntax parser bundled with the active SDK.
+ 关键约束 / Constraints : 不引入 WinUI、Windows 桌面框架或外部分析器包。
+                          Avoid WinUI, Windows desktop frameworks and external analyzer packages.
+ 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+ ============================================================================
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <TargetPlatformMinVersion />
+    <WindowsSdkPackageVersion />
+    <UseWinUI>false</UseWinUI>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- 解析项目使用的 C# 语法。 / Parse the C# dialect of the project's SDK. -->
+    <Reference Include="Microsoft.CodeAnalysis" HintPath="$(MSBuildToolsPath)/Roslyn/bincore/Microsoft.CodeAnalysis.dll" />
+    <Reference Include="Microsoft.CodeAnalysis.CSharp" HintPath="$(MSBuildToolsPath)/Roslyn/bincore/Microsoft.CodeAnalysis.CSharp.dll" />
+  </ItemGroup>
+</Project>

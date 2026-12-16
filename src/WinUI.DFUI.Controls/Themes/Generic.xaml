@@ -709,13 +709,32 @@
                     <Grid>
                         <VisualStateManager.VisualStateGroups>
                             <VisualStateGroup x:Name="RailLayoutStates">
+                                <VisualStateGroup.Transitions>
+                                    <VisualTransition GeneratedDuration="0:0:0.16" />
+                                </VisualStateGroup.Transitions>
                                 <VisualState x:Name="Compact" />
                                 <VisualState x:Name="OverlayExpanded">
                                     <VisualState.Setters>
                                         <Setter Target="PART_OverlayShadow.Visibility" Value="Visible" />
+                                        <Setter Target="PART_HoverSurface.Opacity" Value="1" />
+                                        <Setter Target="PART_RailDivider.Visibility" Value="Collapsed" />
                                     </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="PinnedExpanded" />
+                                <VisualState x:Name="MinimalClosed">
+                                    <VisualState.Setters>
+                                        <Setter Target="PART_Pane.Visibility" Value="Collapsed" />
+                                        <Setter Target="PART_RailDivider.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="MinimalOpen">
+                                    <VisualState.Setters>
+                                        <Setter Target="PART_OverlayShadow.Visibility" Value="Visible" />
+                                        <Setter Target="PART_HoverSurface.Opacity" Value="1" />
+                                        <Setter Target="PART_RailDivider.Visibility" Value="Collapsed" />
+                                        <Setter Target="PART_LightDismiss.Visibility" Value="Visible" />
+                                    </VisualState.Setters>
+                                </VisualState>
                             </VisualStateGroup>
                             <VisualStateGroup x:Name="RailChromeStates">
                                 <VisualState x:Name="CompactChrome" />
@@ -740,9 +759,13 @@
                                           HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                                           HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
 
+                        <Border x:Name="PART_LightDismiss" Grid.ColumnSpan="2" Visibility="Collapsed"
+                                Background="Transparent" AutomationProperties.AccessibilityView="Raw" />
+
                         <!-- Subtle drop edge shown only when hovering in overlay mode -->
                         <Border x:Name="PART_OverlayShadow" Grid.Column="0" Grid.ColumnSpan="2"
                                 HorizontalAlignment="Left" Width="222" Visibility="Collapsed" IsHitTestVisible="False"
+                                CornerRadius="0,8,8,0"
                                 Background="{ThemeResource DfRailOverlayShadow}" />
 
                         <!-- Navigation rail pane: overlays Column 1 on hover, pushes Column 1 when pinned -->
@@ -756,6 +779,9 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
+                            <Border x:Name="PART_HoverSurface" Grid.RowSpan="4"
+                                    Background="{ThemeResource DfRailSurface}" CornerRadius="0,8,8,0"
+                                    Opacity="0" IsHitTestVisible="False" />
                             <ContentPresenter Content="{TemplateBinding Brand}" HorizontalAlignment="Stretch" />
                             <ScrollViewer Grid.Row="1" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Hidden"
                                           VerticalScrollMode="Auto">
@@ -772,7 +798,7 @@
                                 </Border>
                             </Grid>
                             <ContentPresenter Content="{TemplateBinding ActionTile}" Grid.Row="3" HorizontalAlignment="Stretch" />
-                            <Rectangle Grid.RowSpan="4" HorizontalAlignment="Right" Fill="{ThemeResource DfLine}"
+                            <Rectangle x:Name="PART_RailDivider" Grid.RowSpan="4" HorizontalAlignment="Right" Fill="{ThemeResource DfLine}"
                                        Width="1" IsHitTestVisible="False" />
                         </Grid>
                     </Grid>
@@ -1317,17 +1343,11 @@
                                         </Grid>
                                     </Grid>
 
-                                    <!-- QR Mode Header with dark speech-bubble badge -->
+                                    <!-- The corner button switches back; keep the scan heading clear at narrow widths. -->
                                     <Grid x:Name="QrHeaderGrid" Grid.Column="1" Visibility="Collapsed">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="6,0,0,0">
-                                            <Border Background="{ThemeResource DfCharcoal}" CornerRadius="2" Padding="10,4">
-                                                <TextBlock x:Uid="ms-resource:///WinUI.DFUI.Controls/Resources/LoginPasswordMode" FontFamily="{ThemeResource DfUiFont}" FontSize="11"
-                                                           Foreground="{ThemeResource DfLoginBadgeInk}" />
-                                            </Border>
-                                        </StackPanel>
                                         <TextBlock x:Uid="ms-resource:///WinUI.DFUI.Controls/Resources/LoginQrHeading" FontFamily="{ThemeResource DfUiFont}" FontSize="16" FontWeight="SemiBold"
                                                    Foreground="{ThemeResource DfInk}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                   Margin="0,0,38,0" AutomationProperties.AutomationId="LoginQrHeading" />
+                                                   AutomationProperties.AutomationId="LoginQrHeading" />
                                     </Grid>
                                 </Grid>
 

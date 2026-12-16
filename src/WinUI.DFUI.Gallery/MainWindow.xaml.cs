@@ -1,3 +1,4 @@
+using System.Text;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.System;
 using Microsoft.UI.Windowing;
@@ -5,9 +6,11 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Imaging;
 using WinUI.DFUI.Gallery.Models;
 using WinUI.DFUI.Hosting;
 using Windows.UI;
+using Windows.Storage.Streams;
 
 namespace WinUI.DFUI.Gallery;
 
@@ -18,6 +21,8 @@ public sealed partial class MainWindow : Window
     private readonly IDfuiThemeService _themes;
     private readonly ILogger<MainWindow> _logger;
     private readonly ThemeSettings _settings;
+    private readonly string _brandSvgTemplate;
+    private int _brandIconVersion;
     private bool _syncing;
     private bool _headerReady;
     private bool _closed, _dragUpdateQueued, _searchUpdateQueued;
@@ -27,7 +32,11 @@ public sealed partial class MainWindow : Window
     {
         _session = session; _themes = themes; _logger = logger;
         InitializeComponent();
+        _brandSvgTemplate = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Assets", "app-icon.svg"));
+        _themes.AccentColorChanged += OnAccentChanged;
+        _ = RefreshBrandIconAsync();
         ExtendsContentIntoTitleBar = true; SetTitleBar(AppTitleBar);
+        AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "app-icon.ico"));
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
         AppWindow.Resize(new(1280, 860));
         _navigation = navigation.Create(PageFrame); _session.Navigation = _navigation;
@@ -53,7 +62,36 @@ public sealed partial class MainWindow : Window
     public async Task StartAsync(CancellationToken token)
     { token.ThrowIfCancellationRequested(); await Go("home"); }
     private void OnSettings(ThemeSettings sender, object args) => Root.DispatcherQueue.TryEnqueue(() => _session.RefreshAppearance());
-    private void OnThemeChanged(object? sender, ElementTheme theme) { LocalizeThemes(); _session.RefreshAppearance(); }
+    private void OnThemeChanged(object? sender, ElementTheme theme) { LocalizeThemes(); _session.RefreshAppearance(); _ = RefreshBrandIconAsync(); }
+    private void OnAccentChanged(object? sender, Color color) => _ = RefreshBrandIconAsync();
+
+    private async Task RefreshBrandIconAsync()
+    {
+        int version = ++_brandIconVersion;
+        var color = _themes.AccentColor;
+        string svg = _brandSvgTemplate.Replace("#FFF044", $"#{color.R:X2}{color.G:X2}{color.B:X2}", StringComparison.OrdinalIgnoreCase);
+        if (_themes.ActualTheme == ElementTheme.Dark)
+            svg = svg.Replace("#191919", "#F5F5F5", StringComparison.OrdinalIgnoreCase)
+                     .Replace("#FFFFFF", "#191919", StringComparison.OrdinalIgnoreCase);
+        try
+        {
+            using var stream = new InMemoryRandomAccessStream();
+            using var writer = new DataWriter(stream);
+            writer.WriteBytes(Encoding.UTF8.GetBytes(svg));
+            await writer.StoreAsync();
+            stream.Seek(0);
+            var source = new SvgImageSource();
+            var status = await source.SetSourceAsync(stream);
+            if (status != SvgImageSourceLoadStatus.Success)
+                throw new InvalidOperationException($"Gallery brand SVG could not be loaded: {status}");
+            if (version == _brandIconVersion)
+                GalleryBrandIcon.Source = source;
+        }
+        catch (Exception error)
+        {
+            _logger.LogWarning(error, "Could not refresh the Gallery brand SVG icon.");
+        }
+    }
     private void OnLanguageChanged(object? sender, EventArgs args) => Localize();
     private void LocalizeThemes()
     {
@@ -161,14 +199,19 @@ public sealed partial class MainWindow : Window
     {
         var selected = args.ChosenSuggestion as GalleryTile;
         var entry = selected is null ? GalleryCatalog.Search(args.QueryText, null, GallerySession.SearchText).FirstOrDefault() : GalleryCatalog.Find(selected.Id);
-        if (entry is not null) await Go("sample", entry.Id);
+        if (entry is not null) await Go(entry.Route, entry.Route == "sample" ? entry.Id : null);
         sender.IsSuggestionListOpen = false;
     }
     private async void OnNavigate(NavigationView sender, NavigationViewItemInvokedEventArgs args)
     {
         if (args.InvokedItemContainer is not NavigationViewItem { Tag: string id }) return;
         if (id.StartsWith("category:", StringComparison.Ordinal)) await Go("home", id[9..]);
-        else await Go(id == "home" ? "home" : "sample", id == "home" ? null : id);
+        else if (id == "home") await Go("home");
+        else
+        {
+            var entry = GalleryCatalog.Find(id);
+            await Go(entry.Route, entry.Route == "sample" ? entry.Id : null);
+        }
     }
     private async Task Go(string route, object? parameter = null)
     {
@@ -188,7 +231,7 @@ public sealed partial class MainWindow : Window
     private void OnClosed(object sender, WindowEventArgs args)
     {
         _closed = true;
-        _settings.Changed -= OnSettings; _themes.ThemeChanged -= OnThemeChanged;
+        _settings.Changed -= OnSettings; _themes.ThemeChanged -= OnThemeChanged; _themes.AccentColorChanged -= OnAccentChanged;
         _session.LanguageChanged -= OnLanguageChanged; _session.Navigation = null;
         _navigation.Navigated -= OnNavigated; _navigation.Dispose(); Closed -= OnClosed;
         Search.Loaded -= OnSearchLoaded; Search.Unloaded -= OnSearchUnloaded; OnSearchUnloaded(Search, new());

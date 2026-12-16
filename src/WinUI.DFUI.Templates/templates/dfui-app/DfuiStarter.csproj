@@ -1,3 +1,24 @@
+<!--
+============================================================================
+文件名称 / File Name   : DfuiStarter.csproj
+项目/模块 / Module      : DfuiStarter
+创建人员 / Author      : Codex (AI Assisted)
+创建时间 / Created     : 2026-12-04
+修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
+                         2026-12-16 Codex 补充双语构建说明 / Added bilingual build notes
+功能说明 / Description : 定义新建基础 WinUI 应用所需的项目设置。
+                         Defines project settings for a generated WinUI starter.
+============================================================================
+[AI-Generated]
+生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+生成时间 / Generated   : 2026-12-04
+核心职责 / Core Duty   : 维护模板展开后的目录和文件引用。
+                         Maintains paths and file references after template expansion.
+关键约束 / Constraints : 项目生成后必须能独立还原包，不能引用开发机目录。
+                         Generated projects must restore without paths to the development checkout.
+审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+============================================================================
+-->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -24,10 +45,15 @@
     <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.0" />
     <PackageReference Include="Microsoft.WindowsAppSDK.Runtime" Version="2.7.0" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.15" />
-    <PackageReference Include="WinUI.DFUI.Core" Version="DFUI_PACKAGE_VERSION" />
-    <PackageReference Include="WinUI.DFUI.Controls" Version="DFUI_PACKAGE_VERSION" />
+    <PackageReference Include="WinUI.DFUI.Core" Version="[DFUI_PACKAGE_VERSION]" />
+    <PackageReference Include="WinUI.DFUI.Controls" Version="[DFUI_PACKAGE_VERSION]" />
     <!--#if (with-sqlite)-->
-    <PackageReference Include="WinUI.DFUI.Storage.Sqlite" Version="DFUI_PACKAGE_VERSION" />
+    <PackageReference Include="WinUI.DFUI.Storage.Sqlite" Version="[DFUI_PACKAGE_VERSION]" />
+    <!--#endif-->
+    <!--#if (with-communication)-->
+    <PackageReference Include="WinUI.DFUI.Communication.Abstractions" Version="[DFUI_COMMUNICATION_PACKAGE_VERSION]" />
+    <PackageReference Include="WinUI.DFUI.Communication" Version="[DFUI_COMMUNICATION_PACKAGE_VERSION]" />
+    <PackageReference Include="WinUI.DFUI.Communication.DfuiBridge" Version="[DFUI_COMMUNICATION_PACKAGE_VERSION]" />
     <!--#endif-->
     <EmbeddedResource Include="Strings/en-US/Resources.resw" LogicalName="DFUI_APP_NAMESPACE.en-US.resw" />
     <EmbeddedResource Include="Strings/zh-CN/Resources.resw" LogicalName="DFUI_APP_NAMESPACE.zh-CN.resw" />

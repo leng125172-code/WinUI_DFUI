@@ -1,3 +1,22 @@
+<!--
+============================================================================
+文件名称 / File Name   : WinUI.DFUI.SqlCipherSmoke.csproj
+项目/模块 / Module      : WinUI.DFUI.SqlCipherSmoke
+创建人员 / Author      : leng125172-code
+创建时间 / Created     : 2026-12-01
+修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
+                         2026-12-16 Codex 补充双语构建说明 / Added bilingual build notes
+功能说明 / Description : 验证加密存储包和原生依赖的组合。
+                         Checks encrypted storage packages and their native dependencies.
+============================================================================
+AI 修改 / AI Edit      : Codex / GPT-6，仅补充注释 / Documentation only
+核心职责 / Core Duty   : 确定测试入口和可用依赖。
+                         Defines the test entry point and dependencies.
+关键约束 / Constraints : 依照测试条件选择数据库提供程序，避免共用密钥材料。
+                         Select the provider per test configuration and avoid sharing key material.
+审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+============================================================================
+-->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>

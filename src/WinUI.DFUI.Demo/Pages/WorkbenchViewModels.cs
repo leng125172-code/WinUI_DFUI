@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using WinUI.DFUI.Controls;
+using WinUI.DFUI.Demo.Localization;
 using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Security;
 using WinUI.DFUI.Messaging;
@@ -13,7 +14,7 @@ public sealed class OverviewViewModel(LineCatalog catalog, LineTelemetryService 
 {
     private LineCatalogData? _data;
     private IDfuiMessageScope? _messages;
-    private string _hostSummary = "IHost 运行中";
+    private string _hostSummary = DemoText.Get("OverviewHostRunning");
     public string HostSummary { get => _hostSummary; private set => SetProperty(ref _hostSummary, value); }
 
     public string Total => _data?.Stations.Length.ToString() ?? "—";
@@ -33,8 +34,8 @@ public sealed class OverviewViewModel(LineCatalog catalog, LineTelemetryService 
         _data = catalog.Current;
         Featured = _data?.Notices.Where(item => item.Featured).Select(item => new FeatureItem(
             item.Id, item.Title, item.Meta, item.Summary, NoticeDetailViewModel.ImageUri(item),
-            item.Image is not null ? "ST-02 · 装配工位" : item.Category,
-            item.Category == "质量" ? "\uE722" : "\uE7C3")).ToArray() ?? [];
+            item.Image is not null ? DemoText.Get("OverviewFeaturedStation") : item.Category,
+            item.Category is "质量" or "Quality" ? "\uE722" : "\uE7C3")).ToArray() ?? [];
         OnPropertyChanged(nameof(Total));
         OnPropertyChanged(nameof(Active));
         OnPropertyChanged(nameof(Alerts));
@@ -48,7 +49,7 @@ public sealed class StationsViewModel(LineCatalog catalog, LineTelemetryService 
 {
     private LineCatalogData? _data;
     private IDfuiMessageScope? _messages;
-    private string _telemetrySummary = "宿主遥测服务已连接 · 等待首次心跳";
+    private string _telemetrySummary = DemoText.Get("StationsWaitingForHeartbeat");
 
     public IReadOnlyList<StationDisplay> Stations { get; private set; } = [];
     public string TelemetrySummary
@@ -80,12 +81,13 @@ public sealed class StationsViewModel(LineCatalog catalog, LineTelemetryService 
     }
 
     private void OnHeartbeatUpdated(object? sender, long beat) =>
-        TelemetrySummary = $"IHost 遥测心跳 #{beat:D4} · 装配线 A 模拟连接正常";
+        TelemetrySummary = string.Format(System.Globalization.CultureInfo.CurrentCulture,
+            DemoText.Get("StationsHeartbeat"), beat);
 }
 
 public sealed class NoticesViewModel(LineCatalog catalog) : ObservableObject, IDfuiViewModel
 {
-    private string _category = "全部";
+    private string _category = DemoText.Get("NoticesAllCategory");
     private LineCatalogData? _data;
 
     public string Category
@@ -99,7 +101,8 @@ public sealed class NoticesViewModel(LineCatalog catalog) : ObservableObject, ID
     }
 
     public IReadOnlyList<Notice> Filtered { get; private set; } = [];
-    public string CountLabel => Filtered.Count == 0 ? "暂无公告" : $"{Filtered.Count} 条";
+    public string CountLabel => Filtered.Count == 0 ? DemoText.Get("NoticesEmpty") :
+        string.Format(System.Globalization.CultureInfo.CurrentCulture, DemoText.Get("NoticesCount"), Filtered.Count);
 
     public void Activate(DfuiNavigationContext context)
     {
@@ -113,7 +116,7 @@ public sealed class NoticesViewModel(LineCatalog catalog) : ObservableObject, ID
 
     private void Filter()
     {
-        Filtered = _data?.Notices.Where(item => Category == "全部" || item.Category == Category).ToArray() ?? [];
+        Filtered = _data?.Notices.Where(item => Category == DemoText.Get("NoticesAllCategory") || item.Category == Category).ToArray() ?? [];
         OnPropertyChanged(nameof(Filtered));
         OnPropertyChanged(nameof(CountLabel));
     }
@@ -154,8 +157,8 @@ public sealed class NoticeDetailViewModel(LineCatalog catalog) : ObservableObjec
 
 public sealed class SettingsViewModel(IDfuiAuthService auth, LineTelemetryService telemetry) : ObservableObject, IDfuiViewModel
 {
-    private string _operatorSummary = "未登录";
-    private string _telemetrySummary = "等待心跳";
+    private string _operatorSummary = DemoText.Get("SettingsSignedOut");
+    private string _telemetrySummary = DemoText.Get("SettingsWaitingForHeartbeat");
     private bool _canCalibrateLine;
 
     public string OperatorSummary
@@ -192,11 +195,12 @@ public sealed class SettingsViewModel(IDfuiAuthService auth, LineTelemetryServic
     }
 
     private void OnSessionChanged(object? sender, DfuiUserSession? session) =>
-        OperatorSummary = session is null ? "未登录" : $"{session.DisplayName} ({session.Account} · {DemoAuthenticator.RoleLabel(session.Role)})";
+        OperatorSummary = session is null ? DemoText.Get("SettingsSignedOut") : $"{session.DisplayName} ({session.Account} · {DemoAuthenticator.RoleLabel(session.Role)})";
 
     private void OnHeartbeatUpdated(object? sender, long beat)
     {
-        TelemetrySummary = $"心跳 #{beat:D4}";
+        TelemetrySummary = string.Format(System.Globalization.CultureInfo.CurrentCulture,
+            DemoText.Get("SettingsHeartbeat"), beat);
         CanCalibrateLine = telemetry.IsOnline;
     }
 }

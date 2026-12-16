@@ -1,0 +1,37 @@
+﻿{
+    "result":  "PASS",
+    "source":  "C:\\Users\\user\\Documents\\DFUI-Acceptance-dfaacc8\\demo-localized",
+    "packageVersion":  "0.0.0-sdkpreview.gbb71ba77c636.n86467dc1",
+    "files":  [
+                  {
+                      "path":  "src\\WinUI.DFUI.Demo\\WorkbenchModule.cs",
+                      "sha256":  "817c10255228d82a34b9e63d031785b6463fc0749bb67cd3472aa738b1ab2f8d"
+                  },
+                  {
+                      "path":  "tests\\WinUI.DFUI.DemoAcceptance\\CommunicationHeartbeatObserver.cs",
+                      "sha256":  "b38432fe1b142fb7823a69b7cd6ce720ae35d2d8d89d563f72e7f452c3bf4270"
+                  },
+                  {
+                      "path":  "src\\WinUI.DFUI.Demo\\Pages\\CommunicationPage.xaml.cs",
+                      "sha256":  "898fa00fc7ad30c89c2b6bee1d798962bcb7f6f8db13d2a0d939e1e193275699"
+                  },
+                  {
+                      "path":  "src\\WinUI.DFUI.Demo\\WinUI.DFUI.Demo.csproj",
+                      "sha256":  "5f54970d45187f1447815b5e7057cd36451872691c9e604c0c51d9972f66984b"
+                  },
+                  {
+                      "path":  "tests\\WinUI.DFUI.DemoAcceptance\\CachedThemeObserver.cs",
+                      "sha256":  "07936a36674d27626b97f13acf6e0a625198538586a147929da2289b60bda701"
+                  },
+                  {
+                      "path":  "tests\\WinUI.DFUI.DemoAcceptance\\CommunicationPageLifetimeObserver.cs",
+                      "sha256":  "f5e6f0627ee5004854d68fee11eaebe5ccd16d5155aa70da9c83b7f2cc33671c"
+                  },
+                  {
+                      "path":  "tests\\WinUI.DFUI.DemoAcceptance\\CommunicationUiLoadObserver.cs",
+                      "sha256":  "c14998e3a98abaafa1d3c1a390205ec33e92ee8dcea7f78f9fdcd5a71afb469e"
+                  }
+              ],
+    "exeSha256":  "c6c72a29bdce6295fb9d5aac919b12bf5f64f49c9085976612241b16d87fabd4",
+    "dllSha256":  "8c535a313749b1a7ae50ddc0d4258b76a7bac9a31b5f747ecae6c115a5ea18c5"
+}

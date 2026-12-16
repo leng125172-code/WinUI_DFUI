@@ -120,10 +120,22 @@
   <data name="LoginQrToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Switch scan sign-in</value>
   </data>
+  <data name="LoginSwitchToScan" xml:space="preserve">
+    <value>Switch to scan sign-in</value>
+  </data>
+  <data name="LoginSwitchToAccount" xml:space="preserve">
+    <value>Return to account sign-in</value>
+  </data>
   <data name="LoginCodeTab.Content" xml:space="preserve">
+    <value>Code sign-in</value>
+  </data>
+  <data name="LoginCodeTab.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Sign in with a code</value>
   </data>
   <data name="LoginPasswordTab.Content" xml:space="preserve">
+    <value>Password sign-in</value>
+  </data>
+  <data name="LoginPasswordTab.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Sign in with a password</value>
   </data>
   <data name="LoginPasswordMode.Text" xml:space="preserve">

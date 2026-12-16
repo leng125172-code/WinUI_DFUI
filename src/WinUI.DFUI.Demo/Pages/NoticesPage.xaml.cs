@@ -3,6 +3,8 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using WinUI.DFUI.Hosting;
+using WinUI.DFUI.Demo.Localization;
+using Microsoft.UI.Xaml.Automation;
 
 namespace WinUI.DFUI.Demo.Pages;
 
@@ -12,7 +14,17 @@ public sealed partial class NoticesPage : Page, IDfuiNavigationAware, IWorkbench
     private Control? _returnFocus;
     private double _returnOffset;
 
-    public NoticesPage() => InitializeComponent();
+    public NoticesPage()
+    {
+        InitializeComponent();
+        NoticesHeader.Title = DemoText.Get("NoticesTitle");
+        CategoryFilter.Header = DemoText.Get("NoticesCategoryHeader");
+        CategoryFilter.Items.Add(DemoText.Get("NoticesAllCategory"));
+        CategoryFilter.Items.Add(DemoText.Get("NoticesMaintenanceCategory"));
+        CategoryFilter.Items.Add(DemoText.Get("NoticesQualityCategory"));
+        CategoryFilter.Items.Add(DemoText.Get("NoticesProductionCategory"));
+        AutomationProperties.SetName(NoticeList, DemoText.Get("NoticesListName"));
+    }
 
     public void SetViewportWidth(double width) => NoticesWrap.Padding = IWorkbenchPage.PaddingFor(width);
     public void FocusCategory() => WorkbenchFocus.Restore(this, CategoryFilter);

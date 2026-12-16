@@ -1,16 +1,21 @@
 using System.Runtime.InteropServices;
+using System.Text;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media.Imaging;
 using WinUI.DFUI.Controls;
+using WinUI.DFUI.Demo.Localization;
 using WinUI.DFUI.Demo.Pages;
 using WinUI.DFUI.Hosting;
+using WinUI.DFUI.Localization;
 using WinUI.DFUI.Security;
 using WinUI.DFUI.Storage;
 using WinUI.DFUI.Tasks;
 using Windows.Graphics;
+using Windows.Storage.Streams;
 
 namespace WinUI.DFUI.Demo;
 
@@ -22,8 +27,18 @@ public sealed partial class MainWindow : Window
     private readonly IDfuiConfigStore _configStore;
     private readonly ILogger<MainWindow> _logger;
     private readonly IDfuiTaskService _runtimeTasks;
+    private readonly DemoBackdropService _backdrop;
+    private readonly IDfuiThemeService _themeService;
+    private readonly IDfuiLanguageService _languageService;
+    private readonly IconSource? _workbenchIconSource;
+    private readonly ImageIconSource _brandTitleIcon;
+    private readonly string _brandSvgTemplate;
+    private int _brandIconVersion;
+    private bool _backdropAttached;
+    private bool _showWorkbenchTitle;
     private SettingsPage? _settingsPage;
     private bool _loading;
+    private bool _languageSelectorReady;
 
     public MainWindow(
         IDfuiStartupRunner startupRunner,
@@ -32,6 +47,9 @@ public sealed partial class MainWindow : Window
         IDfuiConfigStore configStore,
         ILogger<MainWindow> logger,
         IDfuiTaskService runtimeTasks,
+        DemoBackdropService backdrop,
+        IDfuiThemeService themeService,
+        IDfuiLanguageService languageService,
         WinUI.DFUI.Alarms.IDfuiAlarmService alarms)
     {
         _startupRunner = startupRunner;
@@ -39,7 +57,23 @@ public sealed partial class MainWindow : Window
         _configStore = configStore;
         _logger = logger;
         _runtimeTasks = runtimeTasks;
+        _backdrop = backdrop;
+        _themeService = themeService;
+        _languageService = languageService;
         InitializeComponent();
+        InitializeLoginLanguageSelector();
+        _brandTitleIcon = new ImageIconSource();
+        WorkbenchTitleBar.IconSource = _brandTitleIcon;
+        _workbenchIconSource = _brandTitleIcon;
+        _brandSvgTemplate = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Assets", "app-icon.svg"));
+        _themeService.ThemeChanged += OnBrandThemeChanged;
+        _themeService.AccentColorChanged += OnBrandAccentChanged;
+        _ = RefreshBrandIconAsync();
+        Root.Loaded += OnBackdropRootLoaded;
+        ApplyLocalizedShellText();
+#if DFUI_DEMO_COMMUNICATION
+        InitializeCommunicationNavigation();
+#endif
         InitializeAlarmBanner(alarms);
         _navigation = navigation.Create(WorkspaceFrame);
         _navigation.Navigated += OnNavigationCompleted;
@@ -47,9 +81,10 @@ public sealed partial class MainWindow : Window
 
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(WorkbenchTitleBar);
+        AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "app-icon.ico"));
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
 
-        LoginGate.DemoVerificationCodeHint = "演示动态验证码：202688";
+        LoginGate.DemoVerificationCodeHint = DemoText.Get("ShellVerificationHint");
         LoginGate.DemoScanRequest = new(DfuiLoginKind.QrScan, "SCAN-TERMINAL", "OK");
         LoginGate.BindAuthService(_authService);
         LoginGate.HeroImageSource = new Uri("ms-appx:///Assets/login-hero.png");
@@ -62,6 +97,10 @@ public sealed partial class MainWindow : Window
         _authService.LockStateChanged += OnLockStateChanged;
         Closed += (_, _) =>
         {
+            Root.Loaded -= OnBackdropRootLoaded;
+            _backdrop.Detach(this);
+            _themeService.ThemeChanged -= OnBrandThemeChanged;
+            _themeService.AccentColorChanged -= OnBrandAccentChanged;
             ReleaseAlarmBanner();
             _authService.SessionChanged -= OnSessionChanged;
             _authService.LockStateChanged -= OnLockStateChanged;
@@ -89,6 +128,65 @@ public sealed partial class MainWindow : Window
     [DllImport("user32.dll")]
     private static extern uint GetDpiForWindow(nint window);
 
+    private void OnBrandThemeChanged(object? sender, ElementTheme theme) => _ = RefreshBrandIconAsync();
+    private void OnBrandAccentChanged(object? sender, Windows.UI.Color color) => _ = RefreshBrandIconAsync();
+
+    private async Task RefreshBrandIconAsync()
+    {
+        int version = ++_brandIconVersion;
+        var color = _themeService.AccentColor;
+        string accent = $"#{color.R:X2}{color.G:X2}{color.B:X2}";
+        bool dark = _themeService.ActualTheme == ElementTheme.Dark;
+        string svg = _brandSvgTemplate.Replace("#FFF044", accent, StringComparison.OrdinalIgnoreCase);
+        if (dark)
+            svg = svg.Replace("#191919", "#F5F5F5", StringComparison.OrdinalIgnoreCase)
+                     .Replace("#FFFFFF", "#191919", StringComparison.OrdinalIgnoreCase);
+
+        try
+        {
+            using var stream = new InMemoryRandomAccessStream();
+            using var writer = new DataWriter(stream);
+            writer.WriteBytes(Encoding.UTF8.GetBytes(svg));
+            await writer.StoreAsync();
+            stream.Seek(0);
+            var source = new SvgImageSource();
+            var status = await source.SetSourceAsync(stream);
+            if (status != SvgImageSourceLoadStatus.Success)
+                throw new InvalidOperationException($"Brand SVG could not be loaded: {status}");
+            if (version != _brandIconVersion)
+                return;
+            _brandTitleIcon.ImageSource = source;
+            RailBrandIcon.Source = source;
+            NarrowBrandIcon.Source = source;
+            LoginBrandIcon.Source = source;
+            StartupBrandIcon.Source = source;
+        }
+        catch (Exception error)
+        {
+            _logger.LogWarning(error, "Could not refresh the brand SVG icon.");
+        }
+    }
+
+    private void OnBackdropRootLoaded(object sender, RoutedEventArgs args)
+    {
+        if (_backdropAttached) return;
+        _backdropAttached = true;
+        _backdrop.Attach(this, Root, WorkbenchTitleBar, NavRail, Startup);
+        UpdateLoginChrome(LoginGate.Visibility == Visibility.Visible);
+    }
+
+    private void UpdateLoginChrome(bool loginVisible)
+    {
+        bool startupVisible = Startup.Visibility == Visibility.Visible;
+        _showWorkbenchTitle = !loginVisible && !startupVisible && WorkbenchLayer.Visibility == Visibility.Visible;
+        Workspace.Visibility = loginVisible ? Visibility.Collapsed : Visibility.Visible;
+        WorkbenchTitleCommands.Visibility = _showWorkbenchTitle && Root.ActualWidth >= 640 ? Visibility.Visible : Visibility.Collapsed;
+        NarrowBrand.Visibility = _showWorkbenchTitle && Root.ActualWidth < 640 ? Visibility.Visible : Visibility.Collapsed;
+        WorkbenchTitleBar.IconSource = _showWorkbenchTitle && Root.ActualWidth >= 640 ? _workbenchIconSource : null;
+        WorkbenchTitleBar.Title = _showWorkbenchTitle ? DemoText.Get("ShellTitle") : "";
+        WorkbenchTitleBar.Subtitle = _showWorkbenchTitle && Root.ActualWidth >= 700 ? DemoText.Get("ShellLine") : "";
+    }
+
     public event Func<Task>? StartupRequested;
 
     private void OnNotificationCenterLoaded(object sender, RoutedEventArgs args) =>
@@ -112,16 +210,22 @@ public sealed partial class MainWindow : Window
         try
         {
             Workspace.IsEnabled = ReplayButton.IsEnabled = RailReplayButton.IsEnabled = false;
-            Startup.Begin("正在启动");
+            WorkbenchLayer.Visibility = Visibility.Collapsed;
+            WorkbenchTitleCommands.Visibility = Visibility.Collapsed;
+            Startup.Begin(DemoText.Get("ShellStarting"));
+            UpdateLoginChrome(LoginGate.Visibility == Visibility.Visible);
             await _startupRunner.RunAsync(Startup.Report, token);
             if (!await _navigation.NavigateAsync(WorkbenchRoutes.Overview, options: WorkbenchRoutes.TopLevel))
-                throw new InvalidOperationException("无法打开生产总览。");
+                throw new InvalidOperationException(DemoText.Get("ShellOverviewUnavailable"));
             if (!_authService.IsAuthenticated || _authService.IsLocked)
             {
                 LoginGate.PrepareForSignIn();
                 LoginGate.Visibility = Visibility.Visible;
+                UpdateLoginChrome(true);
             }
             await Startup.RevealAsync(token);
+            WorkbenchLayer.Visibility = Visibility.Visible;
+            UpdateLoginChrome(LoginGate.Visibility == Visibility.Visible);
 
             if (_authService.IsAuthenticated && !_authService.IsLocked)
             {
@@ -138,7 +242,7 @@ public sealed partial class MainWindow : Window
         catch (Exception error)
         {
             _logger.LogError(error, "Unable to initialize the workbench catalog");
-            Startup.ShowError("工作区数据未能加载。请重试。");
+            Startup.ShowError(DemoText.Get("ShellWorkspaceLoadFailed"));
         }
         finally
         {
@@ -146,7 +250,7 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    public void ReportHostFailure() => Startup.ShowError("应用初始化失败。关闭窗口后重新启动。", retryable: false);
+    public void ReportHostFailure() => Startup.ShowError(DemoText.Get("ShellHostFailed"), retryable: false);
 
     private void OnQuickFillAccount(object sender, RoutedEventArgs args)
     {
@@ -154,11 +258,47 @@ public sealed partial class MainWindow : Window
             LoginGate.FillCredentials(account, "123456", DfuiLoginKind.Password, acceptAgreement: true);
     }
 
+    private void InitializeLoginLanguageSelector()
+    {
+        LoginLanguageLabel.Text = DemoText.Get("ShellLanguage");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(LoginLanguageSelector, LoginLanguageLabel.Text);
+        foreach (var language in _languageService.AvailableLanguages)
+        {
+            var option = new ComboBoxItem { Content = language.NativeName, Tag = language.Tag };
+            LoginLanguageSelector.Items.Add(option);
+            if (language.Tag.Equals(_languageService.CurrentLanguage, StringComparison.OrdinalIgnoreCase))
+                LoginLanguageSelector.SelectedItem = option;
+        }
+        _languageSelectorReady = true;
+    }
+
+    private void OnLoginLanguageChanged(object sender, SelectionChangedEventArgs args)
+    {
+        if (!_languageSelectorReady || LoginLanguageSelector.SelectedItem is not ComboBoxItem { Tag: string tag }
+            || tag.Equals(_languageService.CurrentLanguage, StringComparison.OrdinalIgnoreCase)) return;
+        if (_authService.CurrentSession is not null) return;
+        try
+        {
+            _languageService.SetLanguage(tag);
+            // WinUI x:Uid values are loaded with the window. Restart before sign-in
+            // so the whole application, including control templates, uses one language.
+            var result = Microsoft.Windows.AppLifecycle.AppInstance.Restart("--dfui-language=" + tag);
+            LoginLanguageStatus.Text = $"{DemoText.Get("ShellLanguageRestartFailed")} ({result})";
+        }
+        catch (Exception error)
+        {
+            _logger.LogWarning(error, "Could not switch the workbench language.");
+            LoginLanguageStatus.Text = DemoText.Get("ShellLanguageSwitchFailed");
+        }
+        LoginLanguageStatus.Visibility = Visibility.Visible;
+    }
+
     private void OnUserAuthenticated(object? sender, DfuiUserSession session)
     {
         if (_authService.IsLocked)
             return;
         LoginGate.Visibility = Visibility.Collapsed;
+        UpdateLoginChrome(false);
         Workspace.IsEnabled = ReplayButton.IsEnabled = RailReplayButton.IsEnabled = true;
         UpdateOperatorBadge(session);
         OverviewNav.Focus(FocusState.Programmatic);
@@ -175,12 +315,15 @@ public sealed partial class MainWindow : Window
 
     private void ShowLockedWorkspace()
     {
+        LoginLanguageSelector.IsEnabled = _authService.CurrentSession is null;
         string notice = _authService.CurrentSession is { } s
-            ? $"工作台已锁定（原登录：{s.DisplayName} · {DemoAuthenticator.RoleLabel(s.Role)}）· 请重新验证身份"
-            : "工作台已锁定 · 请重新登录";
+            ? string.Format(System.Globalization.CultureInfo.CurrentCulture, DemoText.Get("ShellLockedAccount"),
+                s.DisplayName, DemoAuthenticator.RoleLabel(s.Role))
+            : DemoText.Get("ShellLocked");
         Workspace.IsEnabled = ReplayButton.IsEnabled = RailReplayButton.IsEnabled = false;
         LoginGate.PrepareForSignIn(notice);
         LoginGate.Visibility = Visibility.Visible;
+        UpdateLoginChrome(true);
     }
 
     private void OnSessionChanged(object? sender, DfuiUserSession? session)
@@ -248,12 +391,18 @@ public sealed partial class MainWindow : Window
     private void OnTitleBarPaneToggle(TitleBar sender, object args)
     {
         if (Workspace.IsEnabled)
-            NavRail.TogglePinned();
+        {
+            if (NavRail.IsMinimal)
+                NavRail.ToggleMinimalPane();
+            else
+                NavRail.TogglePinned();
+        }
     }
 
     private async void OnRailPinnedChanged(object? sender, bool pinned)
     {
         _settingsPage?.SyncPinState(pinned);
+        _backdrop.RefreshRailChrome();
         try
         {
             await _configStore.UpdateAsync(settings => settings.IsNavigationRailPinned = pinned);
@@ -266,8 +415,14 @@ public sealed partial class MainWindow : Window
 
     private void OnRailExpansionChanged(object? sender, bool expanded)
     {
+        _backdrop.RefreshRailChrome();
         var visibility = VisibilityOf(expanded);
-        RailBrandText.Visibility = visibility;
+        RailBrandCopy.Opacity = expanded ? 1 : 0;
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAccessibilityView(RailBrandTitle,
+            expanded ? Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Content : Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Raw);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAccessibilityView(RailBrandText,
+            expanded ? Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Content : Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Raw);
+        RailBrandMarkLabel.Opacity = expanded ? 0 : 1;
         RailReplayLabel.Visibility = RailLockLabel.Visibility = visibility;
         RailActionExpanded.Visibility = visibility;
         RailActionCompact.Visibility = VisibilityOf(!expanded);
@@ -295,13 +450,21 @@ public sealed partial class MainWindow : Window
     private void OnRailSizeChanged(object sender, SizeChangedEventArgs args)
         => UpdateRailDensity(NavRail.IsExpanded, args.NewSize.Height);
 
+    private void OnTitleBarSizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        if (NavRail is not null)
+            UpdateRailDensity(NavRail.IsExpanded, NavRail.ActualHeight);
+    }
+
     private void UpdateRailDensity(bool expanded, double height)
     {
         bool shortRail = height is > 0 and < 610;
         foreach (var item in NavRail.MenuItems)
             item.Height = shortRail ? 44 : 52;
-        RailBrand.Height = shortRail ? 62 : 108;
-        RailBrand.Margin = new Thickness(15, shortRail ? 16 : 22, 10, 0);
+        // Keep both brand presentations in the Auto row so expansion does not
+        // move the menu. The SVG dimensions still determine the row height.
+        RailBrand.Margin = new Thickness(expanded ? 18 : 20,
+            WorkbenchTitleBar.ActualHeight + (shortRail ? 4 : 6), 10, 0);
         RailReplayButton.Height = RailLockButton.Height = shortRail ? 32 : 38;
         var inset = expanded ? 18 : 16;
         RailActionTile.Margin = new Thickness(inset, 0, inset, shortRail ? 12 : 22);
@@ -310,7 +473,12 @@ public sealed partial class MainWindow : Window
 
     private void OnRootSizeChanged(object sender, SizeChangedEventArgs args)
     {
-        WorkbenchTitleBar.Subtitle = args.NewSize.Width < 500 ? "" : "装配线 A";
+        WorkbenchTitleBar.Subtitle = _showWorkbenchTitle && args.NewSize.Width >= 700 ? DemoText.Get("ShellLine") : "";
+        WorkbenchTitleCommands.Visibility = _showWorkbenchTitle && args.NewSize.Width >= 640
+            ? Visibility.Visible : Visibility.Collapsed;
+        NarrowBrand.Visibility = _showWorkbenchTitle && args.NewSize.Width < 640 ? Visibility.Visible : Visibility.Collapsed;
+        WorkbenchTitleBar.IconSource = _showWorkbenchTitle && args.NewSize.Width >= 640 ? _workbenchIconSource : null;
+        NavRail.SetMinimal(args.NewSize.Width < 640);
     }
 
     private void OnWorkspaceSizeChanged(object sender, SizeChangedEventArgs args)
@@ -330,11 +498,11 @@ public sealed record StationDisplay(string Code, string Heading, string Detail, 
     {
         var (status, label) = station.State switch
         {
-            StationState.Running => (IndustrialStatus.Ready, "运行中"),
-            StationState.Attention => (IndustrialStatus.Attention, "待关注"),
-            StationState.Fault => (IndustrialStatus.Fault, "故障"),
-            StationState.Idle => (IndustrialStatus.Neutral, "空闲"),
-            _ => (IndustrialStatus.Neutral, "离线")
+            StationState.Running => (IndustrialStatus.Ready, DemoText.Get("StationRunning")),
+            StationState.Attention => (IndustrialStatus.Attention, DemoText.Get("StationAttention")),
+            StationState.Fault => (IndustrialStatus.Fault, DemoText.Get("StationFault")),
+            StationState.Idle => (IndustrialStatus.Neutral, DemoText.Get("StationIdle")),
+            _ => (IndustrialStatus.Neutral, DemoText.Get("StationOffline"))
         };
         return new(station.Code, $"{station.Code}  {station.Name}", station.Detail, status, label);
     }

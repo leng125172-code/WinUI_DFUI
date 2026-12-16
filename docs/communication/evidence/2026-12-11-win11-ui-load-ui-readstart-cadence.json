@@ -1,0 +1,10 @@
+{
+  "result": "FAIL",
+  "processId": 2160,
+  "dllSha256": "73f3675f76502e090084126820ef333aaf7ae37d5d4754930d6f51a594393226",
+  "loadReport": "FAIL",
+  "summaryFound": true,
+  "summaryOffscreen": false,
+  "summaryText": "UI load finished · 535 batched refreshes · clean stop",
+  "observedUtc": "2026-12-11T13:23:28.8086473+00:00"
+}

@@ -13,7 +13,7 @@
 
 *Actual Win11 x64 window from the 2.1.0 acceptance work. Equipment status and metrics are sample data.* [Screenshot provenance](docs/images/readme/README.md)
 
-WinUI.DFUI combines templatable industrial controls, light and dark themes, a Generic Host based application shell, a searchable Gallery, a runnable Demo, and two `dotnet new` templates. The Gallery lets you interact with controls, change properties, and copy XAML or C# examples. The Demo shows how navigation, settings, tasks, and monitoring fit together.
+WinUI.DFUI provides WinUI 3 controls and an application shell for industrial desktop software. It includes replaceable control templates, light and dark themes, `IHost` lifecycle integration, a Gallery, a Demo, and two `dotnet new` templates. Use the Gallery to inspect controls, change sample properties, and copy XAML or C#. The Demo shows how the window, navigation, settings, and monitoring pages fit together. Equipment states and process values in this repository are sample data.
 
 > **Release status:** The accepted Gallery, Demo, and templates were tested with **2.1.0 local packages**. This does not mean those packages are on NuGet.org. The current `main` source is MIT licensed and prepares **2.2.0 candidate packages**, which have not been released. Existing 2.0.0 and 2.1.0 packages retain their original AGPL-3.0-only license. See the [license history](docs/LICENSE_HISTORY.md).
 
@@ -48,6 +48,19 @@ git clone https://github.com/leng125172-code/WinUI_DFUI.git
 cd WinUI_DFUI
 dotnet run --project src/WinUI.DFUI.Gallery -c Release -p:Platform=x64
 ```
+
+### Follow an example into your application
+
+| Goal | Try in the Gallery or Demo | Continue with |
+| --- | --- | --- |
+| Touch parameter entry | Search `IndustrialNumPad`; confirm a decimal, then try cancel and range limits | [Input examples in the Chinese guide](README.md#输入与表单) and the [parameter editor source](src/WinUI.DFUI.Controls/Controls/IndustrialParameterEditor.cs) |
+| A status dashboard | Change `IndustrialRadialGauge` thresholds, then open the Demo overview | [HMI examples](README.md#hmi-与监控) and the [Demo overview page](src/WinUI.DFUI.Demo/Pages/OverviewPage.xaml) |
+| A task that survives navigation | Submit a sample in `IndustrialTaskPanel`, leave the page, and return | [Task examples](README.md#反馈与任务) and the [Demo workbench](src/WinUI.DFUI.Demo/MainWindow.xaml) |
+| A new application | Open “Getting started,” choose `dfui-app` or `dfui-workbench`, and copy the command | [Local package and template steps](#create-an-application-from-local-packages) |
+
+For an existing application, start with the [small XAML example](#add-controls-to-an-existing-winui-3-application). For a full workbench, inspect the Demo and start from `dfui-workbench`. All values in these examples are sample data.
+
+The `feature/communication-integration` branch adds a [Gallery communication simulation](src/WinUI.DFUI.Gallery/Pages/GalleryCommunicationSimulationPage.xaml) and a [Demo connection example](src/WinUI.DFUI.Demo/Pages/CommunicationPage.xaml). Both use a local memory simulator to show collection, trends, alarms, and reconnection. Neither connects to field equipment or sends device writes. See [communication progress](docs/communication/COMMUNICATION_PROGRESS.md) for protocol, licensing, and field acceptance status.
 
 ## See it running
 

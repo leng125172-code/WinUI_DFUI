@@ -1,0 +1,13 @@
+﻿{
+    "result":  "PASS_BACKGROUND_COLLECTION_ROUNDTRIP",
+    "processId":  7576,
+    "startSamples":  1404,
+    "endSamples":  1424,
+    "pageHidden":  true,
+    "startBadge":  "Connected (simulation)",
+    "endBadge":  "Connected (simulation)",
+    "startGeneration":  "Running · generation 1",
+    "endGeneration":  "Running · generation 1",
+    "offPageSeconds":  4,
+    "observedUtc":  "2026-12-11T11:22:02.2612970+00:00"
+}

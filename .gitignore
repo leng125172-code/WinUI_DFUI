@@ -4,3 +4,11 @@
 artifacts/
 *.user
 .project-atlas/
+__pycache__/
+/.private/
+/communication.local.json
+/NuGet.Private.config
+# Licensed vendor source belongs to the separate private companion repository.
+/vendor/
+/src/WinUI.DFUI.Communication.HslKernel/
+/src/WinUI.DFUI.Communication.Drivers.Hsl/

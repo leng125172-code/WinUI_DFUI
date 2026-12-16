@@ -1,0 +1,35 @@
+<!--
+============================================================================
+文件名称 / File Name   : WinUI.DFUI.Communication.Abstractions.csproj
+项目/模块 / Module      : WinUI.DFUI.Communication.Abstractions
+创建人员 / Author      : Codex (AI Assisted)
+创建时间 / Created     : 2026-12-08
+修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
+                         2026-12-16 Codex 补充双语构建说明 / Added bilingual build notes
+功能说明 / Description : 定义跨平台点位与会话契约。
+                         Defines portable point and session contracts.
+============================================================================
+[AI-Generated]
+生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+生成时间 / Generated   : 2026-12-08
+核心职责 / Core Duty   : 控制此组件的编译输入和包依赖。
+                         Controls compilation inputs and package dependencies for this component.
+关键约束 / Constraints : 保持 AnyCPU，不引入桌面框架或驱动实现。
+                         Keep AnyCPU independent of desktop frameworks and concrete drivers.
+审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+============================================================================
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <TargetPlatformMinVersion />
+    <WindowsSdkPackageVersion />
+    <UseWinUI>false</UseWinUI>
+    <UseWPF>false</UseWPF>
+    <UseWindowsForms>false</UseWindowsForms>
+    <IsPackable>false</IsPackable>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <RootNamespace>WinUI.DFUI.Communication.Abstractions</RootNamespace>
+  </PropertyGroup>
+  <Import Project="../../tools/CommunicationApi.targets" />
+</Project>

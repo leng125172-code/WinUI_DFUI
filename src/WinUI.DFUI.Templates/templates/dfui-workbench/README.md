@@ -28,6 +28,9 @@ This project was explicitly generated with `--with-auth false`. It has no login 
 <!--#if (with-sqlite)-->
 - SQLite WAL, telemetry persistence and audit services are registered. Add producers and an application-specific retention policy before collecting production data.
 <!--#endif-->
+<!--#if (with-communication)-->
+- Communication is present only as a fail-closed integration scaffold. `CommunicationModule` registers the Generic Host runtime with connections, polling and writes disabled, and it creates no device or endpoint. Add a reviewed driver/profile and immutable point catalog, then explicitly enable only the approved behavior. `AddTemplateCommunicationObservability` is an opt-in DFUI bridge hook; configure fenced point bindings before calling it. The preview packages do not establish device, field-write, authorization or production acceptance.
+<!--#endif-->
 
 `DfuiHostLifecycle` owns IHost startup/shutdown, single-instance activation, global exception logging and rolling file logs. `StartupOverlay` displays the existing startup runner's progress. Closing the window releases navigation/auth/language subscriptions and drains the host. Keep the generated ASCII `AppId` stable; the display name is independent.
 

@@ -1,3 +1,22 @@
+<!--
+============================================================================
+文件名称 / File Name   : WinUI.DFUI.Demo.csproj
+项目/模块 / Module      : WinUI.DFUI.Demo
+创建人员 / Author      : leng125172-code
+创建时间 / Created     : 2026-12-01
+修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
+                         2026-12-16 Codex 补充双语构建说明 / Added bilingual build notes
+功能说明 / Description : 构建工序台示例应用。
+                         Builds the workstation sample application.
+============================================================================
+AI 修改 / AI Edit      : Codex / GPT-6，仅补充注释 / Documentation only
+核心职责 / Core Duty   : 控制此组件的编译输入和包依赖。
+                         Controls compilation inputs and package dependencies for this component.
+关键约束 / Constraints : 界面验收观察器只能在指定构建条件下引入。
+                         Include UI acceptance observers only under their designated build conditions.
+审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+============================================================================
+-->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -14,10 +33,21 @@
   <ItemGroup Condition="'$(DfuiDemoAcceptance)' == 'true'">
     <Compile Include="../../tests/WinUI.DFUI.DemoAcceptance/CachedThemeObserver.cs" Link="CachedThemeObserver.cs" />
     <Compile Include="../../tests/WinUI.DFUI.DemoAcceptance/SettingsRegressionObserver.cs" Link="SettingsRegressionObserver.cs" />
+    <Compile Include="../../tests/WinUI.DFUI.DemoAcceptance/CommunicationHeartbeatObserver.cs" Link="CommunicationHeartbeatObserver.cs" Condition="'$(DfuiDemoCommunication)' == 'true'" />
+    <Compile Include="../../tests/WinUI.DFUI.DemoAcceptance/CommunicationPageLifetimeObserver.cs" Link="CommunicationPageLifetimeObserver.cs" Condition="'$(DfuiDemoCommunication)' == 'true'" />
+    <Compile Include="../../tests/WinUI.DFUI.DemoAcceptance/CommunicationUiLoadObserver.cs" Link="CommunicationUiLoadObserver.cs" Condition="'$(DfuiDemoCommunication)' == 'true'" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(DfuiDemoCommunication)' == 'true'">
+    <DefineConstants>$(DefineConstants);DFUI_DEMO_COMMUNICATION</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(DfuiDemoCommunication)' != 'true'">
+    <Compile Remove="Communication\**\*.cs;MainWindow.Communication.cs;Pages\CommunicationPage.xaml.cs" />
+    <Page Remove="Pages\CommunicationPage.xaml" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Strings\en-US\Resources.resw" LogicalName="Dfui.Demo.en-US.resw" />
-    <EmbeddedResource Include="Strings\zh-CN\Resources.resw" LogicalName="Dfui.Demo.zh-CN.resw" />
+    <EmbeddedResource Include="Strings\*\Resources.resw">
+      <LogicalName>Dfui.Demo.$([System.IO.Path]::GetFileName($([System.IO.Path]::GetDirectoryName('%(Identity)')))).resw</LogicalName>
+    </EmbeddedResource>
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" PrivateAssets="all" />
     <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />
@@ -30,6 +60,14 @@
     <PackageReference Include="WinUI.DFUI.Storage.Sqlite" Condition="'$(DfuiFromPackage)' == 'true'" />
     <ProjectReference Include="..\WinUI.DFUI.Diagnostics\WinUI.DFUI.Diagnostics.csproj" Condition="'$(DfuiFromPackage)' != 'true'" />
     <PackageReference Include="WinUI.DFUI.Diagnostics" Condition="'$(DfuiFromPackage)' == 'true'" />
+    <ProjectReference Include="..\WinUI.DFUI.Communication.Abstractions\WinUI.DFUI.Communication.Abstractions.csproj" Condition="'$(DfuiDemoCommunication)' == 'true' and '$(DfuiFromPackage)' != 'true'" />
+    <ProjectReference Include="..\WinUI.DFUI.Communication\WinUI.DFUI.Communication.csproj" Condition="'$(DfuiDemoCommunication)' == 'true' and '$(DfuiFromPackage)' != 'true'" />
+    <ProjectReference Include="..\WinUI.DFUI.Communication.Simulator\WinUI.DFUI.Communication.Simulator.csproj" Condition="'$(DfuiDemoCommunication)' == 'true' and '$(DfuiFromPackage)' != 'true'" />
+    <ProjectReference Include="..\WinUI.DFUI.Communication.DfuiBridge\WinUI.DFUI.Communication.DfuiBridge.csproj" Condition="'$(DfuiDemoCommunication)' == 'true' and '$(DfuiFromPackage)' != 'true'" />
+    <PackageReference Include="WinUI.DFUI.Communication.Abstractions" VersionOverride="[$(DfuiCommunicationPreviewVersion)]" Condition="'$(DfuiDemoCommunication)' == 'true' and '$(DfuiFromPackage)' == 'true'" />
+    <PackageReference Include="WinUI.DFUI.Communication" VersionOverride="[$(DfuiCommunicationPreviewVersion)]" Condition="'$(DfuiDemoCommunication)' == 'true' and '$(DfuiFromPackage)' == 'true'" />
+    <PackageReference Include="WinUI.DFUI.Communication.Simulator" VersionOverride="[$(DfuiCommunicationPreviewVersion)]" Condition="'$(DfuiDemoCommunication)' == 'true' and '$(DfuiFromPackage)' == 'true'" />
+    <PackageReference Include="WinUI.DFUI.Communication.DfuiBridge" VersionOverride="[$(DfuiCommunicationPreviewVersion)]" Condition="'$(DfuiDemoCommunication)' == 'true' and '$(DfuiFromPackage)' == 'true'" />
     <Content Include="Assets\**\*;appsettings.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <Target Name="PublishCompiledAppResources" AfterTargets="ComputeFilesToPublish">

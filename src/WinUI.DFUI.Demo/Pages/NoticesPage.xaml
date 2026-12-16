@@ -12,7 +12,7 @@
                 <ColumnDefinition Width="*" MaxWidth="1260" />
             </Grid.ColumnDefinitions>
             <StackPanel x:Name="NoticesContent" HorizontalAlignment="Stretch" Spacing="16">
-            <controls:IndustrialSectionHeader
+            <controls:IndustrialSectionHeader x:Name="NoticesHeader"
                 Eyebrow="// ARCHIVE · SHIFT HANDOVER LOGS"
                 Code="NOTICE"
                 Title="公告归档"
@@ -23,16 +23,12 @@
             <StackPanel Orientation="Horizontal" Spacing="14">
                 <ComboBox x:Name="CategoryFilter" Header="公告分类" Style="{StaticResource DfFilterComboBox}" SelectedItem="{Binding Category, Mode=TwoWay}" MinWidth="150" SelectionChanged="OnCategoryChanged"
                           AutomationProperties.AutomationId="NoticeCategory">
-                    <x:String>全部</x:String>
-                    <x:String>维护</x:String>
-                    <x:String>质量</x:String>
-                    <x:String>生产</x:String>
                 </ComboBox>
                 <TextBlock Text="{Binding CountLabel}" VerticalAlignment="Bottom" Margin="0,0,0,7" Style="{StaticResource DfMetadataText}"
                            AutomationProperties.AutomationId="NoticeCount" />
             </StackPanel>
 
-            <ListView ItemsSource="{Binding Filtered}" SelectionMode="None" IsItemClickEnabled="True" ItemClick="OnNoticeClicked"
+            <ListView x:Name="NoticeList" ItemsSource="{Binding Filtered}" SelectionMode="None" IsItemClickEnabled="True" ItemClick="OnNoticeClicked"
                       ScrollViewer.VerticalScrollMode="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled"
                       AutomationProperties.AutomationId="NoticeList" AutomationProperties.Name="公告列表">
                 <ListView.ItemContainerStyle>

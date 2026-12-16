@@ -1,0 +1,61 @@
+{
+  "target_minute": 16,
+  "observed_utc": "2026-12-14T02:28:18.773782+00:00",
+  "elapsed_seconds": 963.098088,
+  "pid": 5216,
+  "window_id": 394624,
+  "window_title": "工序台",
+  "window_bounds": {
+    "height": 793,
+    "width": 1186,
+    "x": 254,
+    "y": 24
+  },
+  "element_count": 68,
+  "elements_complete": true,
+  "summary_lines": [
+    "        - [21] Text \"可选设备接入\" [id=CommunicationTitle actions=[text]]",
+    "Total delivered: 19240000\" [id=DemoCommunicationLoadSummary actions=[text]]"
+  ],
+  "desktop": {
+    "agent_overlay_capture": {
+      "method": "win32_display_affinity_exclude_from_capture",
+      "status": "excluded"
+    },
+    "capture_id": "capture_2f6f46272e9f4212a3481b38ae6e4a02_0000000000000038",
+    "display": "primary",
+    "platform": "windows",
+    "scale_factor": 1.0,
+    "screen_height": 896,
+    "screen_width": 1694,
+    "screenshot_height": 896,
+    "screenshot_mime_type": "image/png",
+    "screenshot_width": 1694
+  },
+  "raised": {
+    "landed_on_target": true,
+    "now_fg_hwnd": "0x60580",
+    "previous_fg_hwnd": "0x60580",
+    "raised": true,
+    "restored": false,
+    "target_hwnd": "0x60580"
+  },
+  "action": {
+    "delivery": {
+      "mode": "foreground"
+    },
+    "effect": "unverifiable",
+    "hint": "The click was sent but nothing confirmed it. Read what changed before clicking again; a repeat can toggle or double-fire.",
+    "next_call": {
+      "arguments": {
+        "pid": 5216,
+        "session": "dfui-b919e6f-ui-full",
+        "since": "latest",
+        "window_id": 394624
+      },
+      "tool": "get_window_state"
+    },
+    "route": "global_input",
+    "summary": "Sent, effect not verified: Sent click via SendInput to pid 5216 at (435,215) (delivery_mode:foreground)."
+  }
+}

@@ -1,0 +1,42 @@
+<!--
+============================================================================
+文件名称 / File Name   : WinUI.DFUI.Communication.DfuiBridgeTests.csproj
+项目/模块 / Module      : WinUI.DFUI.Communication.DfuiBridgeTests
+创建人员 / Author      : Codex (AI Assisted)
+创建时间 / Created     : 2026-12-10
+修改记录 / History     : 2026-12-10 Codex 首次纳入版本库 / First tracked revision
+                         2026-12-16 Codex 补充双语构建说明 / Added bilingual build notes
+功能说明 / Description : 验证通讯参数和命令到 DFUI 的映射。
+                         Verifies communication parameter and command mappings into DFUI.
+============================================================================
+[AI-Generated]
+生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+生成时间 / Generated   : 2026-12-10
+核心职责 / Core Duty   : 确定测试入口和可用依赖。
+                         Defines the test entry point and dependencies.
+关键约束 / Constraints : 桥接集成测试依赖 Windows 组件，不得据此限制通用通讯层的平台。
+                         Windows bridge tests do not constrain the portability of the communication core.
+审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+============================================================================
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UseWinUI>false</UseWinUI>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <EnableMSTestRunner>true</EnableMSTestRunner>
+    <GenerateTestingPlatformEntryPoint>true</GenerateTestingPlatformEntryPoint>
+    <RuntimeIdentifier Condition="'$(Platform)' == 'ARM64' and '$(RuntimeIdentifier)' == ''">win-arm64</RuntimeIdentifier>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" PrivateAssets="all" />
+    <PackageReference Include="MSTest.TestAdapter" />
+    <PackageReference Include="MSTest.TestFramework" />
+    <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" />
+    <ProjectReference Include="../../src/WinUI.DFUI.Communication.DfuiBridge/WinUI.DFUI.Communication.DfuiBridge.csproj" />
+  </ItemGroup>
+</Project>

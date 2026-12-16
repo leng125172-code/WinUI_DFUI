@@ -1,0 +1,16 @@
+{
+  "result": "PHASE1_COMPLETE",
+  "processId": 4076,
+  "packageDllSha256": "74d8e2e5aa55f151b97c4ca91eaf26ee5505a30eff0b1bebe345cd79114b753c",
+  "baseline": {
+    "Result": "BASELINE",
+    "Command": "communication-lifetime-baseline",
+    "ProcessId": 4076,
+    "Samples": 310,
+    "Generation": 1,
+    "TimerRunning": true
+  },
+  "settingsWasDisplayed": true,
+  "finalRoute": "Settings",
+  "observedUtc": "2026-12-11T12:39:22.3479974+00:00"
+}

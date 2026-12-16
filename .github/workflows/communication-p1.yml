@@ -1,0 +1,69 @@
+name: Communication current SDK candidate
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: '1'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_DISABLE_GUI_ERRORS: '1'
+
+jobs:
+  current-sdk-candidate:
+    name: Current communication SDK (${{ matrix.architecture }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            architecture: x64
+            dotnetArchitecture: x64
+          - runner: windows-11-arm
+            architecture: ARM64
+            dotnetArchitecture: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+          architecture: ${{ matrix.dotnetArchitecture }}
+      - name: Prove the public boundary, historical P1, and package gates reject stale evidence
+        run: |
+          python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p test_communication_boundary.py -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p 'test_communication_p*.py' -v
+      - name: Verify public source boundary
+        run: python -X warn_default_encoding -W error::EncodingWarning tools/Verify-CommunicationBoundary.py
+      - name: Verify current draft PublicAPI natively
+        run: python -X warn_default_encoding -W error::EncodingWarning tools/Verify-CommunicationApi.py --platform ${{ matrix.architecture }} --output artifacts/communication-current-${{ matrix.architecture }}/api
+      - name: Build and consume current SDK previews natively
+        run: python -X warn_default_encoding -W error::EncodingWarning tools/Verify-CommunicationPackages.py --platform ${{ matrix.architecture }} --sdk-preview --load-seconds 5 --lifecycle-cycles 20 --output artifacts/communication-current-${{ matrix.architecture }}/packages
+      - name: Save current candidate evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: communication-current-${{ matrix.architecture }}
+          if-no-files-found: error
+          path: |
+            artifacts/communication-current-${{ matrix.architecture }}/api/report.json
+            artifacts/communication-current-${{ matrix.architecture }}/api/*.log
+            artifacts/communication-current-${{ matrix.architecture }}/packages/report.json
+            artifacts/communication-current-${{ matrix.architecture }}/packages/runtime-report.json
+            artifacts/communication-current-${{ matrix.architecture }}/packages/pdb-report.json
+            artifacts/communication-current-${{ matrix.architecture }}/packages/pdb-negative-report.json
+            artifacts/communication-current-${{ matrix.architecture }}/packages/logs/*.log
+            artifacts/communication-current-${{ matrix.architecture }}/packages/load/*.json
+            artifacts/communication-current-${{ matrix.architecture }}/packages/load/*.jsonl
+            artifacts/communication-current-${{ matrix.architecture }}/packages/lifecycle/*.json
+            artifacts/communication-current-${{ matrix.architecture }}/packages/lifecycle/*.jsonl
+            artifacts/communication-current-${{ matrix.architecture }}/packages/feed/*.nupkg
+            artifacts/communication-current-${{ matrix.architecture }}/packages/feed/*.snupkg

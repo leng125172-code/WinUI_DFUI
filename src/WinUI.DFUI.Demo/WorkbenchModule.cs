@@ -11,6 +11,10 @@ using WinUI.DFUI.Messaging;
 using WinUI.DFUI.Logging;
 using WinUI.DFUI.Alarms;
 using WinUI.DFUI.Trends;
+using WinUI.DFUI.Demo.Localization;
+#if DFUI_DEMO_COMMUNICATION
+using WinUI.DFUI.Demo.Communication;
+#endif
 
 namespace WinUI.DFUI.Demo;
 
@@ -21,8 +25,20 @@ public sealed class WorkbenchModule : IDfuiModule
     {
         services.AddDfuiControls();
         services.AddDfuiLogBuffer();
-        services.AddDfuiTrends(options => { options.Definitions.Add(new("wave","演示波形","°C")); options.Definitions.Add(new("cycle","实时节拍","s")); options.Definitions.Add(new("pressure","实时气压","MPa")); });
-        services.AddDfuiAlarms(options => { options.Capacity = 64; for(int i=0;i<128;i++) options.Definitions.Add(new($"ALM-{i:0000}", $"设备告警 ALM-{i:0000}", "装配线 A", (DfuiAlarmSeverity)(i % 3))); });
+        services.AddDfuiTrends(options =>
+        {
+            options.Definitions.Add(new("wave", DemoText.Get("TrendDemoWave"), "°C"));
+            options.Definitions.Add(new("cycle", DemoText.Get("TrendCycleTime"), "s"));
+            options.Definitions.Add(new("pressure", DemoText.Get("TrendAirPressure"), "MPa"));
+        });
+        services.AddDfuiAlarms(options =>
+        {
+            options.Capacity = 64;
+            for (int i = 0; i < 128; i++)
+                options.Definitions.Add(new($"ALM-{i:0000}",
+                    string.Format(System.Globalization.CultureInfo.InvariantCulture, DemoText.Get("AlarmName"), i),
+                    DemoText.Get("AlarmArea"), (DfuiAlarmSeverity)(i % 3)));
+        });
         services.AddDfuiSqliteTelemetry().AddDfuiSqliteAudit();
         services.AddDfuiAuthenticator<DemoAuthenticator>();
         services.Configure<DfuiAuthorizationOptions>(options => options.Grant(DfuiRole.Engineer, "Recipe.Edit", "Parameters.Write"));
@@ -30,9 +46,14 @@ public sealed class WorkbenchModule : IDfuiModule
         services.AddDfuiTask<DemoExportTask>("demo.export");
         services.AddDfuiMessageHandler<DfuiTaskEvent, DemoTaskNotificationHandler>();
         services.AddSingleton<LineTelemetryService>();
+        services.AddSingleton<DemoBackdropService>();
         services.AddHostedService(provider => provider.GetRequiredService<LineTelemetryService>());
         services.AddDfuiPage<OverviewPage, OverviewViewModel>(WorkbenchRoutes.Overview, ServiceLifetime.Singleton);
         services.AddDfuiPage<StationsPage, StationsViewModel>(WorkbenchRoutes.Stations, ServiceLifetime.Singleton);
+#if DFUI_DEMO_COMMUNICATION
+        services.AddSingleton<DemoCommunicationConnectionService>();
+        services.AddDfuiPage<CommunicationPage>(WorkbenchRoutes.Communication);
+#endif
         services.AddDfuiPage<NoticesPage, NoticesViewModel>(WorkbenchRoutes.Notices, ServiceLifetime.Singleton);
         services.AddDfuiPage<NoticeDetailPage, NoticeDetailViewModel>(WorkbenchRoutes.Detail);
         services.AddDfuiPage<SettingsPage, SettingsViewModel>(WorkbenchRoutes.Settings, ServiceLifetime.Singleton);

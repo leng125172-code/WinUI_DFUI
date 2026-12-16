@@ -1,3 +1,24 @@
+<!--
+============================================================================
+文件名称 / File Name   : WinUI.DFUI.GalleryModelTests.csproj
+项目/模块 / Module      : WinUI.DFUI.GalleryModelTests
+创建人员 / Author      : Codex (AI Assisted)
+创建时间 / Created     : 2026-12-04
+修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
+                         2026-12-16 Codex 补充双语构建说明 / Added bilingual build notes
+功能说明 / Description : 独立测试示例代码解析和窗口背景策略。
+                         Tests sample code parsing and window backdrop policy independently.
+============================================================================
+[AI-Generated]
+生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+生成时间 / Generated   : 2026-12-04
+核心职责 / Core Duty   : 确定测试入口和可用依赖。
+                         Defines the test entry point and dependencies.
+关键约束 / Constraints : 链接真实实现文件，不能把模型测试计作窗口交互验收。
+                         Link the actual implementations. Model tests cannot certify window interaction.
+审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+============================================================================
+-->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -16,10 +37,17 @@
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/WinUI.DFUI.Gallery.csproj" LogicalName="Boundaries.Gallery.csproj" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/MainWindow.xaml" LogicalName="Boundaries.Demo.xaml" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/WorkbenchModule.cs" LogicalName="Boundaries.Demo.Module.cs" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/MainWindow.Communication.cs" LogicalName="Boundaries.Demo.CommunicationNavigation.cs" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/Communication/DemoCommunicationConnectionService.cs" LogicalName="Boundaries.Demo.CommunicationService.cs" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/Pages/CommunicationPage.xaml" LogicalName="Boundaries.Demo.CommunicationPage.xaml" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/Pages/CommunicationPage.xaml.cs" LogicalName="Boundaries.Demo.CommunicationPage.xaml.cs" />
     <Compile Include="../../src/WinUI.DFUI.Gallery/Code/CodeTokenizer.cs" Link="Production/CodeTokenizer.cs" />
+    <Compile Include="../../src/WinUI.DFUI.Demo/DemoBackdropPolicy.cs" Link="Production/DemoBackdropPolicy.cs" />
     <Compile Include="../../src/WinUI.DFUI.Gallery/Code/XamlCodeFormatter.cs" Link="Production/XamlCodeFormatter.cs" />
     <Compile Include="../../src/WinUI.DFUI.Gallery/Models/*.cs" Link="Production/%(Filename).cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Models/GalleryTableData.cs" LogicalName="Dfui.Gallery.TableData.cs" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Communication/GalleryCommunicationSimulation.cs" LogicalName="Boundaries.Gallery.CommunicationSimulation.cs" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Pages/GalleryCommunicationSimulationPage.xaml" LogicalName="Boundaries.Gallery.CommunicationPage.xaml" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/GalleryTablePreview.cs" LogicalName="Dfui.Gallery.TablePreview.cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/GalleryDiagnosticsSample.cs" LogicalName="Dfui.Gallery.DiagnosticsSample.cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/Parameters/DemoParameterAdapter.cs" LogicalName="Dfui.Gallery.ParameterAdapter.cs" />
@@ -32,7 +60,7 @@
     <EmbeddedResource Include="../../src/WinUI.DFUI.Controls/Controls/*.cs" LogicalName="Gallery.Source.%(Filename).cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Controls/Themes/*.xaml" LogicalName="Gallery.Theme.%(Filename).xaml" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/**/*.xaml"
-                      Exclude="../../src/WinUI.DFUI.Gallery/obj/**;../../src/WinUI.DFUI.Gallery/bin/**"
+                      Exclude="../../src/WinUI.DFUI.Gallery/obj/**;../../src/WinUI.DFUI.Gallery/bin/**;../../src/WinUI.DFUI.Gallery/Pages/GalleryCommunicationSimulationPage.xaml"
                       LogicalName="Gallery.Xaml.%(Filename).xaml" />
     <PackageReference Include="MSTest.TestFramework" />
     <PackageReference Include="MSTest.TestAdapter" />
