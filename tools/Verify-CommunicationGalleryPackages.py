@@ -6,6 +6,7 @@
 # 创建时间 / Created     : 2026-12-11
 # 修改记录 / History     : 2026-12-11 Codex 首次纳入版本库 / First tracked revision
 #                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+#                          2026-12-21 Codex 核对桥接符号中的生成文件 / Validate generated bridge documents
 # 功能说明 / Description : 用已核对的依赖打包可选桥接层，并在独立项目中还原验证。
 #                          Pack and consume the optional DFUI communication bridge from verified package inputs.
 # ----------------------------------------------------------------------------
@@ -804,6 +805,34 @@ def create_config(path: Path, bridge_feed: Path, communication_feed: Path, stabl
     write_xml(path, root)
 
 
+def generated_bridge_documents(build: Path) -> dict:
+    """按本次构建路径固定三个 SDK 生成文件。 / Pin the three SDK documents to this build.
+
+    Args:
+        build: 验证目录下的 build 子目录。 / Build directory under the verification output.
+    Returns:
+        两种 SDK 路径映射和各生成文件的 SHA-256。 / SDK path mappings and SHA-256 per generated input.
+    Raises:
+        ValueError: 路径不属于本次构建或缺失文件。 / Invalid build location or missing input.
+    """
+    artifacts = ROOT / "artifacts"
+    require(build.parent.parent == artifacts and build.name == "build", "Unexpected bridge build location")
+    directory = build / "obj" / BRIDGE / "release"
+    require(directory.resolve() == directory, "Redirected bridge intermediate directory")
+    names = (BRIDGE + ".GlobalUsings.g.cs", BRIDGE + ".AssemblyInfo.cs",
+             ".NETCoreApp,Version=v10.0.AssemblyAttributes.cs")
+    checksums = {}
+    for name in names:
+        path = directory / name
+        require(path.is_file() and not path.is_symlink(), "Missing or linked generated document: " + name)
+        checksums[name] = digest(path.read_bytes())
+    # [AI-Note] SDK 可能映射仓库根或构建根，单个 PDB 内不允许两种路径混用。
+    # [AI-Note] SDKs map either the repository or build root. Require a single mapping per PDB.
+    return {"GeneratedRoots": ["/_/" + directory.relative_to(ROOT).as_posix() + "/",
+                               "/_1/" + directory.relative_to(build).as_posix() + "/"],
+            "GeneratedChecksums": checksums}
+
+
 PDB_PROBE = r'''using System;
 using System.Collections.Generic;
 using System.IO;
@@ -814,6 +843,8 @@ var input = JsonSerializer.Deserialize<Input>(await File.ReadAllTextAsync(args[0
 using var file = File.OpenRead(input.PdbPath);
 using var provider = MetadataReaderProvider.FromPortablePdbStream(file);
 var reader = provider.GetMetadataReader(); var seen = new HashSet<string>(StringComparer.Ordinal); var tracked = 0; string? failure = null;
+string? generatedRoot = null;
+var generated = new HashSet<string>(StringComparer.Ordinal);
 foreach (var handle in reader.Documents) {
   var document = reader.GetDocument(handle); var name = reader.GetString(document.Name);
   if (!seen.Add(name)) { failure = "DuplicateDocument"; break; }
@@ -823,15 +854,24 @@ foreach (var handle in reader.Documents) {
     tracked++;
   } else {
     var fileName = name.Split('/').Last();
-    var allowed = new[] { "WinUI.DFUI.Communication.DfuiBridge.GlobalUsings.g.cs", "WinUI.DFUI.Communication.DfuiBridge.AssemblyInfo.cs", ".NETCoreApp,Version=v10.0.AssemblyAttributes.cs" };
-    const string generatedRoot = "/_1/obj/WinUI.DFUI.Communication.DfuiBridge/release/";
-    if (!name.StartsWith(generatedRoot, StringComparison.Ordinal) || name != generatedRoot + fileName || !allowed.Contains(fileName, StringComparer.Ordinal)) { failure = "UnexpectedDocument"; break; }
+    // 同一文件不能从不同目录重复出现。 / Reject duplicate names across mapped roots.
+    var root = name[..^fileName.Length];
+    if (!input.GeneratedRoots.Contains(root, StringComparer.Ordinal) ||
+        (generatedRoot is not null && root != generatedRoot) ||
+        !input.GeneratedChecksums.TryGetValue(fileName, out var checksum) || !generated.Add(fileName))
+    { failure = "UnexpectedDocument"; break; }
+    generatedRoot = root;
+    if (reader.GetGuid(document.HashAlgorithm) != new Guid("8829d00f-11b8-4213-878b-770e8597ac16") ||
+        Convert.ToHexStringLower(reader.GetBlobBytes(document.Hash)) != checksum)
+    { failure = "GeneratedChecksumMismatch"; break; }
   }
 }
+if (generated.Count != 3) failure ??= "IncompleteGeneratedDocuments";
 if (tracked == 0 || tracked != input.SourceChecksums.Count) failure ??= "IncompleteTrackedDocuments";
-await File.WriteAllTextAsync(args[1], JsonSerializer.Serialize(new { Result = failure is null ? "PASS" : "FAIL", TrackedDocuments = tracked, Failure = failure }, new JsonSerializerOptions { WriteIndented = true }));
+await File.WriteAllTextAsync(args[1], JsonSerializer.Serialize(new { Result = failure is null ? "PASS" : "FAIL", TrackedDocuments = tracked, GeneratedDocuments = generated.Count, GeneratedRoot = generatedRoot, Failure = failure }, new JsonSerializerOptions { WriteIndented = true }));
 if (failure is not null) Environment.ExitCode = 1;
-internal sealed record Input(string PdbPath, Dictionary<string,string> SourceChecksums);
+internal sealed record Input(string PdbPath, Dictionary<string,string> SourceChecksums,
+    string[] GeneratedRoots, Dictionary<string,string> GeneratedChecksums);
 '''
 
 
@@ -1081,11 +1121,13 @@ if (!passed) Environment.ExitCode = 1;
     (probe / "Program.cs").write_text(PDB_PROBE, encoding="utf-8")
     sources = committed_bridge_source_checksums(commit)
     manifest = output / "pdb-inputs.json"
-    manifest.write_text(json.dumps({"PdbPath": str(symbols_path), "SourceChecksums": sources}), encoding="utf-8")
+    manifest.write_text(json.dumps({"PdbPath": str(symbols_path), "SourceChecksums": sources,
+                                    **generated_bridge_documents(build)}), encoding="utf-8")
     run(["dotnet", "run", "--project", str(probe / "PdbProbe.csproj"), "-c", "Release", "--", str(manifest),
          str(output / "pdb-report.json")], logs / "pdb-probe.log", cwd=probe, env=env)
     pdb_report = load_json(output / "pdb-report.json")
-    require(pdb_report.get("Result") == "PASS" and pdb_report.get("TrackedDocuments") == len(sources) and pdb_report.get("Failure") is None,
+    require(pdb_report.get("Result") == "PASS" and pdb_report.get("TrackedDocuments") == len(sources) and
+            pdb_report.get("GeneratedDocuments") == 3 and pdb_report.get("Failure") is None,
             "Bridge PDB document checksums do not match committed sources.")
 
     report = {"result": "PASS", "scope": "optional_dfui_bridge_sdk_preview_not_release_or_field_acceptance",

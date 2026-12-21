@@ -5,6 +5,7 @@
 # 创建时间 / Created     : 2026-12-11
 # 修改记录 / History     : 2026-12-11 Codex 首次纳入版本库 / First tracked revision
 #                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+#                          2026-12-21 Codex 核对桥接符号中的生成文件 / Validate generated bridge documents
 # 功能说明 / Description : 检查可选桥接包缺失或证据不全时验证器能否拒绝通过。
 #                          Fail-closed checks for the optional DFUI bridge preview package verifier.
 # ----------------------------------------------------------------------------
@@ -332,8 +333,29 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
         verifier_source = (VERIFIER.ROOT / "tools" / "Verify-CommunicationGalleryPackages.py").read_text(
             encoding="utf-8-sig")
         self.assertIn("<Nullable>enable</Nullable><ImplicitUsings>disable</ImplicitUsings>", verifier_source)
-        self.assertIn('const string generatedRoot = "/_1/obj/WinUI.DFUI.Communication.DfuiBridge/release/";',
-                      VERIFIER.PDB_PROBE)
+    def test_bridge_generated_documents_bind_exact_paths_and_bytes(self):
+        """核对两种 SDK 映射和缺失输入。 / Verify both SDK mappings and missing-file rejection."""
+        with tempfile.TemporaryDirectory() as temp, mock.patch.object(VERIFIER, "ROOT", Path(temp).resolve()):
+            build = VERIFIER.ROOT / "artifacts" / "bridge" / "build"
+            obj = build / "obj" / VERIFIER.BRIDGE / "release"
+            obj.mkdir(parents=True)
+            names = ["WinUI.DFUI.Communication.DfuiBridge.GlobalUsings.g.cs",
+                     "WinUI.DFUI.Communication.DfuiBridge.AssemblyInfo.cs",
+                     ".NETCoreApp,Version=v10.0.AssemblyAttributes.cs"]
+            for name in names:
+                (obj / name).write_bytes(name.encode("utf-8"))
+            (obj / "Unrelated.cs").touch()
+            evidence = VERIFIER.generated_bridge_documents(build)
+            self.assertEqual(evidence["GeneratedRoots"], [
+                "/_/artifacts/bridge/build/obj/WinUI.DFUI.Communication.DfuiBridge/release/",
+                "/_1/obj/WinUI.DFUI.Communication.DfuiBridge/release/"])
+            self.assertEqual(evidence["GeneratedChecksums"],
+                             {name: VERIFIER.digest(name.encode("utf-8")) for name in names})
+            (obj / names[0]).unlink()
+            with self.assertRaisesRegex(ValueError, "Missing or linked"):
+                VERIFIER.generated_bridge_documents(build)
+            with self.assertRaisesRegex(ValueError, "Unexpected bridge build"):
+                VERIFIER.generated_bridge_documents(VERIFIER.ROOT / "bridge" / "build")
 
     def test_pdb_source_manifest_uses_only_committed_bridge_sources(self):
         """验证 communication gallery packages.py 场景下的 pdb source manifest uses only committed bridge sources，以实际断言为判据。 / Check the observable outcome for “pdb source manifest uses only committed bridge sources” in communication gallery packages.py.
