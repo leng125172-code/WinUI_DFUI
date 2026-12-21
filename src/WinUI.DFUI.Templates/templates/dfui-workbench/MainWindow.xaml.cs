@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-07
 // 修改记录 / History     : 2026-12-07 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-21 Codex 按登录选项生成参数说明 / Match parameter docs to the authentication option
 // 功能说明 / Description : 在 DFUI_APP_NAMESPACE 中组织 dfui-workbench MainWindow 的窗口作用域与生命周期。
 //                          Coordinates window scope and lifetime for dfui-workbench MainWindow in DFUI_APP_NAMESPACE.
 // ----------------------------------------------------------------------------
@@ -49,7 +50,9 @@ public sealed partial class MainWindow : Window
     /// <param name="navigation">传给 MainWindow 的 IDfuiNavigationServiceFactory 输入。 / IDfuiNavigationServiceFactory input to MainWindow.</param>
     /// <param name="startup">按启动任务依赖关系安排执行的服务。 / Service sequencing startup tasks according to dependencies.</param>
     /// <param name="config">传给 SetPinned 的 IDfuiConfigStore 输入。 / IDfuiConfigStore input to SetPinned.</param>
-    /// <param name="auth">传给 BindAuthService 的 IDfuiAuthService 输入。 / IDfuiAuthService input to BindAuthService.</param>
+    // #if (with-auth)
+    /// <param name="auth">工作台登录和锁屏使用的身份验证服务。 / Authentication service for workbench sign-in and locking.</param>
+    // #endif
     public MainWindow(IDfuiNavigationServiceFactory navigation,
         IDfuiStartupRunner startup, IDfuiConfigStore config
         // #if (with-auth)

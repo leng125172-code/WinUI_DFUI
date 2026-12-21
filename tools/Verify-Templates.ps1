@@ -5,6 +5,7 @@
 # 创建时间 / Created     : 2026-12-04
 # 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
 #                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+#                          2026-12-21 Codex 核对可选登录参数说明 / Verify optional authentication parameter docs
 # 功能说明 / Description : 执行 Verify-Templates.ps1 对应的工程核验。
 #                          Runs the project checks defined by Verify-Templates.ps1.
 # ----------------------------------------------------------------------------
@@ -333,6 +334,7 @@ try {
             $shell = Get-Content "$path/MainWindow.xaml" -Raw
             $shellCode = Get-Content "$path/MainWindow.xaml.cs" -Raw
             if ($shell.Contains('IndustrialLoginView') -ne $auth -or $shellCode.Contains('IDfuiAuthService') -ne $auth) { throw 'Workbench login source mismatch' }
+            if ($shellCode.Contains('<param name="auth">') -ne $auth) { throw 'Workbench login parameter documentation mismatch' }
             if (!$shell.Contains('IndustrialNavigationRail') -or !$shell.Contains('StartupOverlay') -or !$entry.Contains('AddDfuiPage<Pages.SettingsPage>')) { throw 'Workbench shell/route missing' }
             $monitor = Get-Content "$path/Pages/MonitorPage.xaml" -Raw
             if ($monitor.Contains('IndustrialRadialGauge') -ne $hmi) { throw 'Workbench HMI option mismatch' }

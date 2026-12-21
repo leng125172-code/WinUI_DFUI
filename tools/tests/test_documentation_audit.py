@@ -5,6 +5,7 @@
 # 创建时间 / Created     : 2026-12-16
 # 修改记录 / History     : 2026-12-16 Codex 初始创建 / Initial creation
 #                          2026-12-16 Codex 补充双语契约说明 / Documented the contract in Chinese and English
+#                          2026-12-21 Codex 验证可选参数文档 / Check optional parameter documentation
 # 功能说明 / Description : 验证双语文档检查对条件编译、接口和枚举的覆盖。
 #                          Checks documentation coverage for conditional compilation, interfaces and enums.
 # ----------------------------------------------------------------------------
@@ -99,6 +100,16 @@ class DocumentationAuditTests(unittest.TestCase):
         reports = self.inspect_sources(files, 0)
         self.assertEqual(set(reports), set(files))
         self.assertGreater(sum(item["declarations"] for item in reports.values()), 0)
+
+    def test_workbench_optional_auth_docs(self):
+        """登录参数与常规参数都要有说明。 / Require docs for both optional auth and unconditional parameters."""
+        name = "src/WinUI.DFUI.Templates/templates/dfui-workbench/MainWindow.xaml.cs"
+        source = (ROOT / name).read_text(encoding="utf-8")
+        self.inspect_sources({name: source}, 0)
+        for parameter in ("auth", "startup"):
+            damaged = source.replace(f'<param name="{parameter}">', '<param name="wrong">')
+            issues = self.inspect_sources({name: damaged}, 1)[name]["issues"]
+            self.assertTrue(any(issue.endswith(":param:" + parameter) for issue in issues))
 
     def test_conditional_and_same_line(self):
         """按声明计数，包含隐式接口成员、条件代码和同一行的枚举值。 / Count implicit interface members, conditional code and same-line enum values."""

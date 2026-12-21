@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-16
 // 修改记录 / History     : 2026-12-16 Codex 初始创建 / Initial creation
 //                          2026-12-16 Codex 补充双语契约说明 / Documented the contract in Chinese and English
+//                          2026-12-21 Codex 处理模板条件参数文档 / Preserve conditional template parameter docs
 // 功能说明 / Description : 检查版本库中代码文件的双语文件头与 C# 文档结构。
 //                          Checks bilingual source headers and C# documentation structure in tracked files.
 // ----------------------------------------------------------------------------
@@ -98,6 +99,15 @@ foreach (string path in paths.Distinct(StringComparer.Ordinal).Order(StringCompa
     int declarations = 0, incomplete = 0;
     if (extension == ".cs")
     {
+        // [AI-Note] 模板指令会把构造函数文档分成两段。只合并包围参数说明的指令，保留原行号。
+        // [AI-Note] Join parameter docs split by template directives without changing source line numbers.
+        if (path.StartsWith("src/WinUI.DFUI.Templates/templates/", StringComparison.Ordinal))
+        {
+            text = Regex.Replace(text,
+                @"(?m)^([ \t]*)// #if \([a-zA-Z0-9_-]+\)(\r?\n(?:[ \t]*/// <param [^\r\n]+</param>\r?\n)+)[ \t]*// #endif(?=\r?$)",
+                "$1///$2$1///");
+        }
+
         // [AI-Note] 分别解析默认和启用条件符号的源码，按源码偏移去重，避免重复计算公共声明。
         // [AI-Note] Parse default and enabled symbols separately and deduplicate declarations by source offset.
         var symbols = Regex.Matches(text, @"(?m)^\s*#(?:if|elif)\s+([^\r\n/]+)")
