@@ -31,7 +31,7 @@ Loading, empty and error feedback sit outside the scrolling column extent,
 so retry remains visible after horizontal scrolling. Filtering and pagination
 slots remain outside the scrolling data region.
 
-Regression coverage is in `tests/WinUI.DFUI.PackageSmoke/TableChecks.cs`: actual
+Regression coverage is in `tests/WinUI.DFUI.PackageSmoke/App.TableChecks.cs`: actual
 package consumption verifies bounded realization of 10,000 rows, shared widths,
 minimum-width padding, wide surfaces, horizontal alignment, pinned scrolling,
 source shrink/replacement, visible retry, bindings, sorting, selection, theme

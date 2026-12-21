@@ -6,6 +6,7 @@
 创建时间 / Created     : 2026-12-04
 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
                          2026-12-16 Codex 补充双语构建说明 / Added bilingual build notes
+                         2026-12-21 Codex 按既有命名空间对齐源码布局 / Aligned source layout with existing namespaces
 功能说明 / Description : 构建控件示例和代码浏览应用。
                          Builds the control gallery and code browser.
 ============================================================================
@@ -34,8 +35,8 @@
     <EmbeddedResource Include="Strings\zh-CN\Resources.resw" LogicalName="Dfui.Gallery.zh-CN.resw" />
     <EmbeddedResource Include="Models/GalleryTableData.cs" LogicalName="Dfui.Gallery.TableData.cs" />
     <EmbeddedResource Include="Models/GalleryTableItem.cs" LogicalName="Dfui.Gallery.TableItem.cs" />
-    <EmbeddedResource Include="Samples/GalleryTablePreview.cs" LogicalName="Dfui.Gallery.TablePreview.cs" />
-    <EmbeddedResource Include="Samples/GalleryTableItem.Bindable.cs" LogicalName="Dfui.Gallery.TableItemBindable.cs" />
+    <EmbeddedResource Include="Models/GalleryTablePreview.cs" LogicalName="Dfui.Gallery.TablePreview.cs" />
+    <EmbeddedResource Include="Models/GalleryTableItem.Bindable.cs" LogicalName="Dfui.Gallery.TableItemBindable.cs" />
     <EmbeddedResource Include="Samples/GalleryDiagnosticsSample.cs" LogicalName="Dfui.Gallery.DiagnosticsSample.cs" />
     <EmbeddedResource Include="Samples/GalleryDiagnosticsOutcome.cs" LogicalName="Dfui.Gallery.DiagnosticsOutcome.cs" />
     <EmbeddedResource Include="Samples/Parameters/DemoParameterAdapter.cs" LogicalName="Dfui.Gallery.ParameterAdapter.cs" />

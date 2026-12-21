@@ -6,14 +6,15 @@
 // 修改记录 / History     : 2026-12-02 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-21 Codex 从 IDfuiReAuthService.cs 拆分 / Extracted from IDfuiReAuthService.cs
-// 功能说明 / Description : 为 IDfuiReAuthService 提供 ShowReAuthAsync 操作，调用范围由 IDfuiReAuthPresenter 限定。
-//                          Provides ShowReAuthAsync operations for IDfuiReAuthService through IDfuiReAuthPresenter.
+//                          2026-12-21 Codex 说明窗口关闭与回调约束 / Clarified dismissal and callback contracts
+// 功能说明 / Description : 为当前操作请求一次身份复核。
+//                          Requests identity verification for the current action.
 // ----------------------------------------------------------------------------
 // [AI-Generated]
 // 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
 // 生成时间 / Generated   : 2026-12-02
-// 核心职责 / Core Duty   : 在 Security 内协调调用方和 ReAuthService 的数据边界。
-//                          Coordinates data exchanged with ReAuthService in Security.
+// 核心职责 / Core Duty   : 限制每次提交的核验次数，并等待验证回调和对话框都结束。
+//                          Limit verification to one submission per dialog and await both the callback and dismissal.
 // 关键约束 / Constraints : 身份验证与操作授权分开判定，界面可见性不能替代权限检查。
 //                          Check authorization separately from sign-in and control visibility.
 // 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
@@ -25,19 +26,19 @@ using WinUI.DFUI.Dialogs;
 namespace WinUI.DFUI.Security;
 
 /// <summary>
-/// 在 ReAuthService 中隔离 IDfuiReAuthPresenter 的身份验证和会话权限。
+/// 窗口可选的身份复核接口。取消时仍须等待正在执行的核验和原生对话框关闭。
 /// <para>Optional window presenter capability. Invoke verify at most once, while the modal is open, and await both verification and native closure. Cancellation must not abandon an active validator.</para>
 /// </summary>
 public interface IDfuiReAuthPresenter : IDfuiDialogPresenter
 {
     /// <summary>
-    /// 在 IDfuiReAuthPresenter 中调度 Show Re Auth，调用方需要观察异步结果及异常。
-    /// <para>Coordinates show re auth in IDfuiReAuthPresenter. Observe completion and failures through the returned operation.</para>
+    /// 在对话框内核验操作者身份，每次打开最多提交一次。
+    /// <para>Verify the operator’s identity with at most one submission per dialog.</para>
     /// </summary>
-    /// <param name="request">本次调用的请求数据及上下文。 / Request data and context for this invocation.</param>
-    /// <param name="verify">传播取消请求，不代表底层工作已结束。 / Requests cancellation without certifying completion.</param>
-    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。 / Requests cancellation without certifying completion.</param>
-    /// <returns>异步完成后提供 ShowReAuthAsync 的处理结果。 / Await for the result of show re auth.</returns>
+    /// <param name="request">对话框标题及本次复核原因。 / Dialog title and reason for reauthentication.</param>
+    /// <param name="verify">接收登录请求和本次提交的取消令牌，返回核验结果。关闭窗口前需等待该回调结束。 / Receives the login request and submission token. Await its decision before completing dismissal.</param>
+    /// <param name="cancellationToken">调用方请求取消本次交互的信号。 / Caller cancellation for this interaction.</param>
+    /// <returns>核验结果，或未提交即关闭时的取消状态。 / Verification outcome, or dismissal if closed without submission.</returns>
     Task<DfuiReAuthResult> ShowReAuthAsync(DfuiReAuthRequest request,
         Func<DfuiLoginRequest, CancellationToken, Task<DfuiReAuthResult>> verify, CancellationToken cancellationToken);
 }

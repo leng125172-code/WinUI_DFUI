@@ -6,6 +6,7 @@
 # 创建时间 / Created     : 2026-12-14
 # 修改记录 / History     : 2026-12-14 Codex 首次纳入版本库 / First tracked revision
 #                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+#                          2026-12-21 Codex 复算峰值时段并核对丢失心跳 / Check peak intervals and missed ticks
 # 功能说明 / Description : 复核 Win11 演示程序的半小时界面心跳和模拟负载记录。
 #                          Independently check the opt-in Win11 Demo's 30-minute simulation report.
 # ----------------------------------------------------------------------------
@@ -25,31 +26,64 @@ import argparse
 import hashlib
 import json
 import math
+from datetime import datetime, timedelta
 from pathlib import Path
 
 
 def _number(value):
-    """为 Verify-Win11CommunicationUiLoad.py 处理  number，结果仅对应当前输入。 / Handle  number for the current Verify-Win11CommunicationUiLoad.py inputs.
+    """排除布尔值和非有限数，防止它们参与阈值比较。 / Reject booleans and non-finite numbers before threshold checks.
 
     Args:
-        value: _number 调用所用的 value。 / Value supplied by the caller.
+        value: 从验收报告读取的测量值。 / Measurement read from the acceptance report.
 
     Returns:
-        _number 针对本次输入的结果。 / Result of  number for this input.
+        仅接受有限的整数和浮点数。 / True for finite integers and floating-point values.
     """
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
+def _peak_matches(heartbeat):
+    """核对采样与派发峰值是否落在本次观测内。 / Check peak intervals against the observation window.
+
+    Args:
+        heartbeat: 包含 UTC 时间及单调时钟耗时的心跳报告。 / Heartbeat report with UTC timestamps and monotonic durations.
+
+    Returns:
+        时间顺序、范围与最大延迟一致时返回真。 / True when ordering, bounds and maximum delay agree.
+    """
+    try:
+        peak = heartbeat["PeakTiming"]
+        start = datetime.fromisoformat(heartbeat["StartedUtc"])
+        gap = datetime.fromisoformat(peak["ProducerGapStartUtc"])
+        post = datetime.fromisoformat(peak["DispatcherPostUtc"])
+        run = datetime.fromisoformat(peak["DispatcherRunUtc"])
+        span = peak["ProducerGapMilliseconds"]
+        maximum = heartbeat["MaximumDelayMilliseconds"]
+        elapsed = heartbeat["ActualProducerSeconds"]
+        if not all(_number(v) and v >= 0 for v in (span, maximum, elapsed)):
+            return False
+        if any(t.utcoffset() != timedelta(0) for t in (start, gap, post, run)):
+            return False
+        # [AI-Note] .NET 时间戳精度为 100 纳秒，Python 截到微秒。仅给时间戳差值留舍入余量。
+        # [AI-Note] Python truncates 100 ns timestamps to microseconds. Allow rounding only in timestamp comparisons.
+        end = start + timedelta(seconds=elapsed, microseconds=2)
+        return (start <= gap <= gap + timedelta(milliseconds=span) <= end
+                and start <= post <= end and post <= run <= end + timedelta(seconds=2)
+                and abs((run - post).total_seconds() * 1000 - maximum) <= 0.002)
+    except (KeyError, TypeError, ValueError, OverflowError):
+        return False
+
+
 def verify(report, command, process_id):
-    """核对 Verify-Win11CommunicationUiLoad.py 的输入约束，检查范围包括 ActualSeconds, UiUpdates, MinimumUiIntervalMilliseconds, CommandsAccepted。 / Check Verify-Win11CommunicationUiLoad.py invariants including ActualSeconds, UiUpdates, MinimumUiIntervalMilliseconds, CommandsAccepted.
+    """按指定进程和时长复算采集频率、订阅收支与界面心跳。 / Recheck acquisition rates, subscription counts and UI heartbeats for the requested run.
 
     Args:
         report: 待处理的原始输入，不能预先视作已通过。 / Original input whose validity must not be assumed.
-        command: verify 调用所用的 command。 / Command supplied by the caller.
-        process_id: verify 调用所用的 process_id。 / Process id supplied by the caller.
+        command: 启动时发出的负载命令，包含要求的秒数。 / Load command issued at startup including the requested duration.
+        process_id: 启动器记录的 Demo 进程号。 / Demo process ID captured by the launcher.
 
     Returns:
-        verify 针对本次输入的结果。 / Result of verify for this input.
+        逐项判定和总结果，任一项失败即拒绝本轮。 / Individual checks and a verdict that requires every check to pass.
     """
     duration = int(command.removeprefix("communication-ui-load-"))
     reads = report.get("Reads")
@@ -98,16 +132,16 @@ def verify(report, command, process_id):
             and heartbeat["ObservedTicks"] == heartbeat["SkippedWhilePending"] + heartbeat["Posted"],
         "heartbeat tick accounting": _number(heartbeat.get("ObservedTicks"))
             and _number(heartbeat.get("MissingTicks"))
-            and heartbeat["MissingTicks"] >= 0
-            and heartbeat["ObservedTicks"] + heartbeat["MissingTicks"] >= duration * 20,
+            and heartbeat["MissingTicks"] == max(0, duration * 20 - heartbeat["ObservedTicks"]),
         "heartbeat execution": _number(heartbeat.get("Posted"))
             and heartbeat.get("Executed") == heartbeat.get("Posted")
             and heartbeat["Posted"] >= duration * 20 * 0.95,
         "heartbeat drained": heartbeat.get("CallbacksDrained") is True,
         "heartbeat p99": _number(heartbeat.get("P99DelayMilliseconds"))
-            and heartbeat["P99DelayMilliseconds"] <= 100,
+            and 0 <= heartbeat["P99DelayMilliseconds"] <= 100,
         "heartbeat maximum": _number(heartbeat.get("MaximumDelayMilliseconds"))
-            and heartbeat["MaximumDelayMilliseconds"] <= 500,
+            and _number(heartbeat.get("P99DelayMilliseconds"))
+            and heartbeat["P99DelayMilliseconds"] <= heartbeat["MaximumDelayMilliseconds"] <= 500,
         "same connection generation": _number(heartbeat.get("BeforeGeneration"))
             and heartbeat["BeforeGeneration"] > 0
             and heartbeat.get("AfterGeneration") == heartbeat.get("BeforeGeneration"),
@@ -120,6 +154,8 @@ def verify(report, command, process_id):
             and heartbeat["XamlRasterizationScale"] > 0,
     }
 
+    if "PeakTiming" in heartbeat:
+        checks["heartbeat peak timing"] = _peak_matches(heartbeat)
     if "LockObserved" in report:
         checks["no application lock"] = report["LockObserved"] is False
     if "LockObserved" in heartbeat:
@@ -158,13 +194,13 @@ def verify(report, command, process_id):
 
 
 def main():
-    """执行 Verify-Win11CommunicationUiLoad.py 入口流程，汇总本次运行的输出和失败状态。 / Drive Verify-Win11CommunicationUiLoad.py and report the outcome of this invocation.
+    """读取原始报告并将核对结果与原文件摘要一起保存。 / Save the review alongside the digest of the raw report.
 
     Returns:
-        调用方用于判断执行结果的状态。 / Status for the invoking process.
+        通过时返回 0，验收未通过时返回 2。 / Return 0 on acceptance or 2 on failure.
 
     Side effects:
-        修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        创建输出目录并写入 JSON 复核记录。 / Create the output directory and write the JSON review.
     """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", type=Path, required=True)
@@ -190,6 +226,8 @@ def main():
                     "heartbeatP99Milliseconds": heartbeat_info.get("P99DelayMilliseconds"),
                     "heartbeatMaximumMilliseconds": heartbeat_info.get("MaximumDelayMilliseconds"),
                     "stopMilliseconds": report.get("StopMilliseconds")})
+    if "PeakTiming" in heartbeat_info:
+        outcome["heartbeatPeakTiming"] = heartbeat_info["PeakTiming"]
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(outcome, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(outcome["result"])

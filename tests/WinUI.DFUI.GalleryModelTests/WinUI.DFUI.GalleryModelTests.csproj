@@ -6,6 +6,7 @@
 创建时间 / Created     : 2026-12-04
 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
                          2026-12-16 Codex 补充双语构建说明 / Added bilingual build notes
+                         2026-12-21 Codex 按既有命名空间对齐源码布局 / Aligned source layout with existing namespaces
 功能说明 / Description : 独立测试示例代码解析和窗口背景策略。
                          Tests sample code parsing and window backdrop policy independently.
 ============================================================================
@@ -48,13 +49,17 @@
     <Compile Include="../../src/WinUI.DFUI.Demo/DemoBackdropMode.cs" Link="Production/DemoBackdropMode.cs" />
     <Compile Include="../../src/WinUI.DFUI.Demo/DemoBackdropPolicy.cs" Link="Production/DemoBackdropPolicy.cs" />
     <Compile Include="../../src/WinUI.DFUI.Gallery/Code/XamlCodeFormatter.cs" Link="Production/XamlCodeFormatter.cs" />
-    <Compile Include="../../src/WinUI.DFUI.Gallery/Models/*.cs" Link="Production/%(Filename).cs" />
+    <!-- 这两个 WinUI 文件仅作为示例源码嵌入，模型测试在无界面环境中运行。
+         Embed these two WinUI files as sample text only so the model tests can run headlessly. -->
+    <Compile Include="../../src/WinUI.DFUI.Gallery/Models/*.cs"
+             Exclude="../../src/WinUI.DFUI.Gallery/Models/GalleryTablePreview.cs;../../src/WinUI.DFUI.Gallery/Models/GalleryTableItem.Bindable.cs"
+             Link="Production/%(Filename).cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Models/GalleryTableData.cs" LogicalName="Dfui.Gallery.TableData.cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Models/GalleryTableItem.cs" LogicalName="Dfui.Gallery.TableItem.cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Communication/GalleryCommunicationSimulation.cs" LogicalName="Boundaries.Gallery.CommunicationSimulation.cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Pages/GalleryCommunicationSimulationPage.xaml" LogicalName="Boundaries.Gallery.CommunicationPage.xaml" />
-    <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/GalleryTablePreview.cs" LogicalName="Dfui.Gallery.TablePreview.cs" />
-    <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/GalleryTableItem.Bindable.cs" LogicalName="Dfui.Gallery.TableItemBindable.cs" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Models/GalleryTablePreview.cs" LogicalName="Dfui.Gallery.TablePreview.cs" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Models/GalleryTableItem.Bindable.cs" LogicalName="Dfui.Gallery.TableItemBindable.cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/GalleryDiagnosticsSample.cs" LogicalName="Dfui.Gallery.DiagnosticsSample.cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/GalleryDiagnosticsOutcome.cs" LogicalName="Dfui.Gallery.DiagnosticsOutcome.cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/Parameters/DemoParameterAdapter.cs" LogicalName="Dfui.Gallery.ParameterAdapter.cs" />
@@ -64,7 +69,7 @@
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Strings/zh-CN/Resources.resw" LogicalName="Gallery.zh-CN.resw" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Core/Notifications/DfuiNotificationStatus.cs" LogicalName="Gallery.NotificationContract.cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Core/Security/DfuiReAuthStatus.cs" LogicalName="Gallery.ReviewContract.cs" />
-    <EmbeddedResource Include="../../src/WinUI.DFUI.Controls/Controls/*.cs" LogicalName="Gallery.Source.%(Filename).cs" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Controls/*.cs" LogicalName="Gallery.Source.%(Filename).cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Controls/Themes/*.xaml" LogicalName="Gallery.Theme.%(Filename).xaml" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/**/*.xaml"
                       Exclude="../../src/WinUI.DFUI.Gallery/obj/**;../../src/WinUI.DFUI.Gallery/bin/**;../../src/WinUI.DFUI.Gallery/Pages/GalleryCommunicationSimulationPage.xaml"

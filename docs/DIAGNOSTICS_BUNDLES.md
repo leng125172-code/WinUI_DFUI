@@ -62,5 +62,5 @@ SQLite 未启动时只报告 `not_started`，不为导出创建数据库。审�
 连接字符串、审计正文、环境变量或当前账号。
 
 设置页已有保存入口。单元测试见 `DiagnosticsBundleTests.cs`，真实 NuGet
-消费者见 `DiagnosticsChecks.cs`；完整阶段 A 的高对比度、多 DPI 和最终门禁
+消费者见 `App.DiagnosticsChecks.cs`；完整阶段 A 的高对比度、多 DPI 和最终门禁
 仍按商业能力目标书统一验收。

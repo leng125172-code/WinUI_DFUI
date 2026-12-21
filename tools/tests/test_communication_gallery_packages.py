@@ -6,6 +6,7 @@
 # 修改记录 / History     : 2026-12-11 Codex 首次纳入版本库 / First tracked revision
 #                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 #                          2026-12-21 Codex 核对桥接符号中的生成文件 / Validate generated bridge documents
+#                          2026-12-21 Codex 覆盖桌面启动文件缺失及架构错误 / Test missing files and launcher mismatches
 # 功能说明 / Description : 检查可选桥接包缺失或证据不全时验证器能否拒绝通过。
 #                          Fail-closed checks for the optional DFUI bridge preview package verifier.
 # ----------------------------------------------------------------------------
@@ -371,14 +372,70 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
                             and "/obj/" not in path and "/bin/" not in path
                             for path in sources))
 
-    def test_gallery_and_demo_runtime_publish_disable_dotnet_and_windows_app_sdk_self_containment(self):
-        """验证 communication gallery packages.py 场景下的 gallery and demo runtime publish disable dotnet and windows app sdk self containment，以实际断言为判据。 / Check the observable outcome for “gallery and demo runtime publish disable dotnet and windows app sdk self containment” in communication gallery packages.py."""
-        self.assertEqual(VERIFIER.PORTABLE_RUNTIME_PROPERTIES,
-                         ["-p:SelfContained=false", "-p:UseAppHost=false",
+    def test_desktop_runtime_requires_apphost(self):
+        """框架依赖的桌面应用也要生成 EXE。 / Framework-dependent desktop apps still need launchers."""
+        self.assertEqual(VERIFIER.DESKTOP_RUNTIME_PROPERTIES,
+                         ["-p:SelfContained=false", "-p:UseAppHost=true",
                           "-p:WindowsAppSDKSelfContained=false",
                           "-p:EnableRuntimePackDownload=false"])
         source = (VERIFIER.ROOT / "tools" / "Verify-CommunicationGalleryPackages.py").read_text(encoding="utf-8-sig")
-        self.assertEqual(source.count("*PORTABLE_RUNTIME_PROPERTIES"), 2)
+        self.assertEqual(source.count("*DESKTOP_RUNTIME_PROPERTIES"), 2)
+
+    def test_published_libraries_are_bound_to_packages(self):
+        """拒绝还原后替换包、修改发布 DLL 或增加同名候选。 / Reject swapped packages, changed DLLs and ambiguous targets."""
+        identity = "WinUI.DFUI.Core"
+        directory = self.root / identity.lower() / "2.2.0"
+        directory.mkdir(parents=True)
+        archive = directory / "winui.dfui.core.2.2.0.nupkg"
+        dll = self.root / (identity + ".dll")
+        dll.write_bytes(b"reviewed")
+        with zipfile.ZipFile(archive, "w") as package:
+            package.writestr("lib/net10.0/" + dll.name, dll.read_bytes())
+        record = {"version": "2.2.0", "sha256": VERIFIER.digest(archive.read_bytes())}
+        items = {identity: record, "WinUI.DFUI.Fonts.NotoSansSC": {}}
+        self.assertEqual(VERIFIER.verify_published_libraries(self.root, self.root, items),
+                         {dll.name: VERIFIER.digest(dll.read_bytes())})
+        dll.write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "Published DLL"):
+            VERIFIER.verify_published_libraries(self.root, self.root, items)
+        with zipfile.ZipFile(archive, "a") as package:
+            package.writestr("lib/net9.0/" + dll.name, b"changed")
+        with self.assertRaisesRegex(ValueError, "Changed package"):
+            VERIFIER.verify_published_libraries(self.root, self.root, items)
+        record["sha256"] = VERIFIER.digest(archive.read_bytes())
+        with self.assertRaisesRegex(ValueError, "Expected one"):
+            VERIFIER.verify_published_libraries(self.root, self.root, items)
+
+    def test_desktop_launch_files_and_architecture(self):
+        """以合成头部检查两种架构的拒绝路径。 / Exercise rejection paths with synthetic headers for both targets."""
+        app = "WinUI.DFUI.Demo"
+        exe = self.root / (app + ".exe")
+        for suffix in (".dll", ".pri", ".deps.json", ".runtimeconfig.json"):
+            (self.root / (app + suffix)).write_bytes(b"fixture")
+        for rid, other, machine in (("win-x64", "win-arm64", 0x8664), ("win-arm64", "win-x64", 0xAA64)):
+            header = bytearray(256)
+            header[:2] = b"MZ"
+            header[60] = 128
+            header[128:134] = b"PE\0\0" + machine.to_bytes(2, "little")
+            header[152:154] = b"\x0b\x02"
+            header[220] = 2
+            good = header + (app + ".dll\0").encode()
+            exe.write_bytes(good)
+            hashes = VERIFIER.verify_desktop_publish(self.root, app, rid)
+            self.assertEqual(hashes[exe.name], VERIFIER.digest(good))
+            with self.assertRaisesRegex(ValueError, "Windows GUI"):
+                VERIFIER.verify_desktop_publish(self.root, app, other)
+            for name in hashes:
+                path = self.root / name
+                saved = path.read_bytes()
+                path.unlink()
+                with self.assertRaisesRegex(ValueError, "Missing"):
+                    VERIFIER.verify_desktop_publish(self.root, app, rid)
+                path.write_bytes(saved)
+            for bad in (b"MZ", header + b"Other.dll\0", good[:220] + b"\x03" + good[221:]):
+                exe.write_bytes(bad)
+                with self.assertRaises(ValueError):
+                    VERIFIER.verify_desktop_publish(self.root, app, rid)
 
     def test_package_consumer_counts_accepted_gap_as_an_accepted_trend_point(self):
         """验证 communication gallery packages.py 场景下的 package consumer counts accepted gap as an accepted trend point，以实际断言为判据。 / Check the observable outcome for “package consumer counts accepted gap as an accepted trend point” in communication gallery packages.py."""

@@ -6,10 +6,11 @@
 创建时间 / Created     : 2026-12-01
 修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
                          2026-12-16 Codex 补充双语构建说明 / Added bilingual build notes
+                         2026-12-21 Codex 按既有命名空间对齐源码布局 / Aligned source layout with existing namespaces
 功能说明 / Description : 执行宿主生命周期和存储集成测试。
                          Runs host lifetime and storage integration tests.
 ============================================================================
-AI 修改 / AI Edit      : Codex / GPT-6，仅补充注释 / Documentation only
+AI 修改 / AI Edit      : Codex / GPT-6，调整构建输入与说明 / Updated build inputs and notes
 核心职责 / Core Duty   : 确定测试入口和可用依赖。
                          Defines the test entry point and dependencies.
 关键约束 / Constraints : 共享测试夹具与生产程序集保持分离。
@@ -38,7 +39,7 @@ AI 修改 / AI Edit      : Codex / GPT-6，仅补充注释 / Documentation only
     <Compile Include="../Shared/SqliteSoakResult.cs" Link="Soak/SqliteSoakResult.cs" />
     <Compile Include="../../src/WinUI.DFUI.Gallery/Samples/ControlLab/ControlLabExample.cs" Link="LabFixtures/ControlLabExample.cs" />
     <Compile Include="../../src/WinUI.DFUI.Gallery/Samples/ControlLab/ControlLabCatalog.cs" Link="LabFixtures/ControlLabCatalog.cs" />
-    <EmbeddedResource Include="../../src/WinUI.DFUI.Controls/Controls/*.cs" LogicalName="Dfui.LabSource.%(Filename).cs" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Controls/*.cs" LogicalName="Dfui.LabSource.%(Filename).cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/Strings/en-US/Resources.resw" LogicalName="Dfui.LabLabels.en-US.resw" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/Strings/zh-CN/Resources.resw" LogicalName="Dfui.LabLabels.zh-CN.resw" />
     <Compile Include="../../src/WinUI.DFUI.Templates/templates/dfui-app/SampleTask.cs" Link="TemplateFixtures/SampleTask.cs" />
@@ -52,32 +53,32 @@ AI 修改 / AI Edit      : Codex / GPT-6，仅补充注释 / Documentation only
     <EmbeddedResource Include="../../src/WinUI.DFUI.Templates/templates/dfui-app/Strings/zh-CN/Resources.resw" LogicalName="DFUI_APP_NAMESPACE.zh-CN.resw" />
     <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\WorkspaceGalleryPersistence.cs" Link="Fixtures\WorkspaceGalleryPersistence.cs" />
     <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\WorkspaceGalleryLifetime.cs" Link="Fixtures\WorkspaceGalleryLifetime.cs" />
-    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\IndustrialWorkspacePane.cs" Link="Fixtures\IndustrialWorkspacePane.cs" />
-    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\IndustrialWorkspaceDocument.cs" Link="Fixtures\IndustrialWorkspaceDocument.cs" />
-    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\IndustrialWorkspaceTab.cs" Link="Fixtures\IndustrialWorkspaceTab.cs" />
-    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\IndustrialWorkspaceLayout.cs" Link="Fixtures\IndustrialWorkspaceLayout.cs" />
-    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\IndustrialWorkspacePlacement.cs" Link="Fixtures\IndustrialWorkspacePlacement.cs" />
-    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\IndustrialWorkspaceModel.cs" Link="Fixtures\IndustrialWorkspaceModel.cs" />
-    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\WorkspaceLayoutRules.cs" Link="Fixtures\WorkspaceLayoutRules.cs" />
-    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\IndustrialWorkspaceLayoutStore.cs" Link="Fixtures\IndustrialWorkspaceLayoutStore.cs" />
-    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\IndustrialStepState.cs" Link="Fixtures\IndustrialStepState.cs" />
-    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\IndustrialProcessStep.cs" Link="Fixtures\IndustrialProcessStep.cs" />
-    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\StepSequence.cs" Link="Fixtures\StepSequence.cs" />
-    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\IndustrialIoState.cs" Link="Fixtures\IndustrialIoState.cs" />
-    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\IndustrialIoPoint.cs" Link="Fixtures\IndustrialIoPoint.cs" />
-    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\ControlsText.cs" Link="Fixtures\ControlsText.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\IndustrialWorkspacePane.cs" Link="Fixtures\IndustrialWorkspacePane.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\IndustrialWorkspaceDocument.cs" Link="Fixtures\IndustrialWorkspaceDocument.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\IndustrialWorkspaceTab.cs" Link="Fixtures\IndustrialWorkspaceTab.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\IndustrialWorkspaceLayout.cs" Link="Fixtures\IndustrialWorkspaceLayout.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\IndustrialWorkspacePlacement.cs" Link="Fixtures\IndustrialWorkspacePlacement.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\IndustrialWorkspaceModel.cs" Link="Fixtures\IndustrialWorkspaceModel.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\WorkspaceLayoutRules.cs" Link="Fixtures\WorkspaceLayoutRules.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\IndustrialWorkspaceLayoutStore.cs" Link="Fixtures\IndustrialWorkspaceLayoutStore.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\IndustrialStepState.cs" Link="Fixtures\IndustrialStepState.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\IndustrialProcessStep.cs" Link="Fixtures\IndustrialProcessStep.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\StepSequence.cs" Link="Fixtures\StepSequence.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\IndustrialIoState.cs" Link="Fixtures\IndustrialIoState.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\IndustrialIoPoint.cs" Link="Fixtures\IndustrialIoPoint.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\ControlsText.cs" Link="Fixtures\ControlsText.cs" />
     <EmbeddedResource Include="..\..\src\WinUI.DFUI.Controls\Strings\en-US\Resources.resw" LogicalName="Dfui.Strings.en-US.resw" />
     <EmbeddedResource Include="..\..\src\WinUI.DFUI.Controls\Strings\zh-CN\Resources.resw" LogicalName="Dfui.Strings.zh-CN.resw" />
-    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\GaugeCondition.cs" Link="Fixtures\GaugeCondition.cs" />
-    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\GaugeReading.cs" Link="Fixtures\GaugeReading.cs" />
-    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\GaugeArc.cs" Link="Fixtures\GaugeArc.cs" />
-    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\GaugeTank.cs" Link="Fixtures\GaugeTank.cs" />
-    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\GaugeScale.cs" Link="Fixtures\GaugeScale.cs" />
-    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\NumPadError.cs" Link="Fixtures\NumPadError.cs" />
-    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\NumPadDraft.cs" Link="Fixtures\NumPadDraft.cs" />
-    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\ConfirmationInput.cs" Link="Fixtures\ConfirmationInput.cs" />
-    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\ConfirmationGesture.cs" Link="Fixtures\ConfirmationGesture.cs" />
-    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\AlarmBannerSelection.cs" Link="Fixtures\AlarmBannerSelection.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\GaugeCondition.cs" Link="Fixtures\GaugeCondition.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\GaugeReading.cs" Link="Fixtures\GaugeReading.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\GaugeArc.cs" Link="Fixtures\GaugeArc.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\GaugeTank.cs" Link="Fixtures\GaugeTank.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\GaugeScale.cs" Link="Fixtures\GaugeScale.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\NumPadError.cs" Link="Fixtures\NumPadError.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\NumPadDraft.cs" Link="Fixtures\NumPadDraft.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\ConfirmationInput.cs" Link="Fixtures\ConfirmationInput.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\ConfirmationGesture.cs" Link="Fixtures\ConfirmationGesture.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\AlarmBannerSelection.cs" Link="Fixtures\AlarmBannerSelection.cs" />
     <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Parameters\DemoParameterAdapter.cs" Link="Fixtures\DemoParameterAdapter.cs" />
     <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\Trends\TrendGalleryViewModel.cs" Link="Fixtures\TrendGalleryViewModel.cs" />
     <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\Alarms\AlarmGalleryViewModel.cs" Link="Fixtures\AlarmGalleryViewModel.cs" />

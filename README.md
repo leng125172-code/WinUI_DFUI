@@ -61,7 +61,7 @@ dotnet run --project src/WinUI.DFUI.Gallery -c Release -p:Platform=x64
 
 | 目标 | 先打开哪个示例 | 在窗口里操作 | 接着看哪里 |
 | --- | --- | --- | --- |
-| 做触屏参数输入 | Gallery 搜索 `IndustrialNumPad` | 输入小数、确认，再试取消与越界 | [输入与表单](#输入与表单)和[参数编辑器](src/WinUI.DFUI.Controls/Controls/IndustrialParameterEditor.cs)；示例没有设备写入 |
+| 做触屏参数输入 | Gallery 搜索 `IndustrialNumPad` | 输入小数、确认，再试取消与越界 | [输入与表单](#输入与表单)和[参数编辑器](src/WinUI.DFUI.Controls/IndustrialParameterEditor.cs)；示例没有设备写入 |
 | 做状态与趋势看板 | Gallery 搜索 `IndustrialRadialGauge`，再运行 Demo | 拖动数值跨过阈值；在 Demo 切换总览与工位页 | [HMI 图鉴](#hmi-与监控)和[Demo 总览页](src/WinUI.DFUI.Demo/Pages/OverviewPage.xaml) |
 | 做跨页任务与反馈 | Gallery 搜索 `IndustrialTaskPanel` | 提交演示任务、离开页面、返回查看进度；再试通知与弹窗 | [反馈与任务](#反馈与任务)和[Demo 工作台](src/WinUI.DFUI.Demo/MainWindow.xaml) |
 | 起一个完整项目 | Gallery 打开“快速上手” | 选择 `dfui-app` 或 `dfui-workbench`，复制生成命令 | [本地包与模板步骤](#再从本地包生成应用)；按需加入 SQLite、HMI 与鉴权 |
@@ -296,9 +296,9 @@ Gallery 将**控件、服务演示和项目模板**放在同一个可搜索目�
 | 搜索名称 | 在 Gallery 里试什么 |
 | --- | --- |
 | `NativeInput` | 同一工业主题下的原生文本、数字、选择与开关输入。 |
-| [IndustrialFormField](src/WinUI.DFUI.Controls/Controls/IndustrialFormField.cs) | 字段标题、提示、错误和验证摘要的组合。 |
-| [IndustrialParameterEditor](src/WinUI.DFUI.Controls/Controls/IndustrialParameterEditor.cs) | 参数草稿、类型与范围校验；设备读写由应用接入。 |
-| [IndustrialNumPad](src/WinUI.DFUI.Controls/Controls/IndustrialNumPad.cs) | 触屏数字输入，试小数、符号和范围限制。 |
+| [IndustrialFormField](src/WinUI.DFUI.Controls/IndustrialFormField.cs) | 字段标题、提示、错误和验证摘要的组合。 |
+| [IndustrialParameterEditor](src/WinUI.DFUI.Controls/IndustrialParameterEditor.cs) | 参数草稿、类型与范围校验；设备读写由应用接入。 |
+| [IndustrialNumPad](src/WinUI.DFUI.Controls/IndustrialNumPad.cs) | 触屏数字输入，试小数、符号和范围限制。 |
 
 ### 导航与布局
 
@@ -308,10 +308,10 @@ Gallery 将**控件、服务演示和项目模板**放在同一个可搜索目�
 
 | 搜索名称 | 在 Gallery 里试什么 |
 | --- | --- |
-| [IndustrialNavigationRail](src/WinUI.DFUI.Controls/Controls/IndustrialNavigationRail.cs) | 标题栏按钮展开、固定侧栏与选中反馈。 |
+| [IndustrialNavigationRail](src/WinUI.DFUI.Controls/IndustrialNavigationRail.cs) | 标题栏按钮展开、固定侧栏与选中反馈。 |
 | `NativeTabNavigation` | 原生文档标签、切换和键盘操作。 |
-| [IndustrialWorkspaceTabs](src/WinUI.DFUI.Controls/Controls/IndustrialWorkspaceTabs.cs) | 固定标签、工作区切换与双栏布局。 |
-| [IndustrialPageLayout](src/WinUI.DFUI.Controls/Controls/IndustrialPageLayout.cs) | 页边距、标题区与内容区域的布局。 |
+| [IndustrialWorkspaceTabs](src/WinUI.DFUI.Controls/IndustrialWorkspaceTabs.cs) | 固定标签、工作区切换与双栏布局。 |
+| [IndustrialPageLayout](src/WinUI.DFUI.Controls/IndustrialPageLayout.cs) | 页边距、标题区与内容区域的布局。 |
 | `IndustrialSectionHeader` | 标题、技术编号和操作入口的排布。 |
 | `IDfuiNavigationService` | 通过 DI 装载页面和 ViewModel，观察导航生命周期。 |
 
@@ -325,11 +325,11 @@ Gallery 将**控件、服务演示和项目模板**放在同一个可搜索目�
 
 | 搜索名称 | 在 Gallery 里试什么 |
 | --- | --- |
-| [IndustrialDataTable](src/WinUI.DFUI.Controls/Controls/IndustrialDataTable.cs) | 排序、筛选、列宽拖动与滚动。 |
-| [IndustrialPagination](src/WinUI.DFUI.Controls/Controls/IndustrialPagination.cs) | 受控页码与异步加载状态。 |
+| [IndustrialDataTable](src/WinUI.DFUI.Controls/IndustrialDataTable.cs) | 排序、筛选、列宽拖动与滚动。 |
+| [IndustrialPagination](src/WinUI.DFUI.Controls/IndustrialPagination.cs) | 受控页码与异步加载状态。 |
 | `IndustrialDataList` | 集合更新、稳定选择与加载状态。 |
 | `IndustrialTreeDetails` | 分层选择与主从详情。 |
-| [FeatureCarousel](src/WinUI.DFUI.Controls/Controls/FeatureCarousel.cs) | 公告卡片轮播和键盘控制。 |
+| [FeatureCarousel](src/WinUI.DFUI.Controls/FeatureCarousel.cs) | 公告卡片轮播和键盘控制。 |
 
 ### HMI 与监控
 
@@ -343,10 +343,10 @@ Gallery 将**控件、服务演示和项目模板**放在同一个可搜索目�
 
 | 搜索名称 | 在 Gallery 里试什么 |
 | --- | --- |
-| [IndustrialMetricCard](src/WinUI.DFUI.Controls/Controls/IndustrialMetricCard.cs) | 数值、单位、状态和强调色。 |
-| [IndustrialStatusBadge](src/WinUI.DFUI.Controls/Controls/IndustrialStatusBadge.cs) | 运行、注意、故障与中性状态。 |
-| [IndustrialTrendView](src/WinUI.DFUI.Controls/Controls/IndustrialTrendView.cs) | 有界曲线与缺测间隔。 |
-| [IndustrialRadialGauge](src/WinUI.DFUI.Controls/Controls/IndustrialRadialGauge.cs) | 预警、故障、越界区间与仪表模式。 |
+| [IndustrialMetricCard](src/WinUI.DFUI.Controls/IndustrialMetricCard.cs) | 数值、单位、状态和强调色。 |
+| [IndustrialStatusBadge](src/WinUI.DFUI.Controls/IndustrialStatusBadge.cs) | 运行、注意、故障与中性状态。 |
+| [IndustrialTrendView](src/WinUI.DFUI.Controls/IndustrialTrendView.cs) | 有界曲线与缺测间隔。 |
+| [IndustrialRadialGauge](src/WinUI.DFUI.Controls/IndustrialRadialGauge.cs) | 预警、故障、越界区间与仪表模式。 |
 | `IndustrialLedMatrix` | 正常、告警、离线和脉冲灯态。 |
 | `IndustrialStepIndicator` | 等待、运行、完成和故障工序。 |
 
@@ -374,8 +374,8 @@ Gallery 将**控件、服务演示和项目模板**放在同一个可搜索目�
 
 | 搜索名称 | 在 Gallery 里试什么 |
 | --- | --- |
-| [IndustrialNotificationCenter](src/WinUI.DFUI.Controls/Controls/IndustrialNotificationCenter.cs) | 窗口级通知和历史。 |
-| [IndustrialTaskPanel](src/WinUI.DFUI.Controls/Controls/IndustrialTaskPanel.cs) | 进度、取消与任务详情。 |
+| [IndustrialNotificationCenter](src/WinUI.DFUI.Controls/IndustrialNotificationCenter.cs) | 窗口级通知和历史。 |
+| [IndustrialTaskPanel](src/WinUI.DFUI.Controls/IndustrialTaskPanel.cs) | 进度、取消与任务详情。 |
 | `IndustrialAlarmBanner`、`IndustrialAlarmList` | 实时未确认告警、确认与恢复。 |
 | `IndustrialStateView`、`NativeFeedback` | 内容、空、忙碌、失败、信息栏与进度。 |
 | `IDfuiDialogService` | 窗口内顺序弹窗、输入与系统选择器。 |
@@ -393,8 +393,8 @@ Gallery 将**控件、服务演示和项目模板**放在同一个可搜索目�
 
 | 搜索名称 | 在 Gallery 里试什么 |
 | --- | --- |
-| [IndustrialLoginView](src/WinUI.DFUI.Controls/Controls/IndustrialLoginView.cs) | 免登录浏览展厅，再单独体验登录视图。 |
-| [IndustrialConfirmAction](src/WinUI.DFUI.Controls/Controls/IndustrialConfirmAction.cs) | 长按或右滑确认危险操作。 |
+| [IndustrialLoginView](src/WinUI.DFUI.Controls/IndustrialLoginView.cs) | 免登录浏览展厅，再单独体验登录视图。 |
+| [IndustrialConfirmAction](src/WinUI.DFUI.Controls/IndustrialConfirmAction.cs) | 长按或右滑确认危险操作。 |
 | `Access` | 切换演示角色和所需权限，观察按钮可用性。 |
 | `IDfuiReAuthService` | 保持当前页面的二次复核流程。 |
 
@@ -409,7 +409,7 @@ Gallery 将**控件、服务演示和项目模板**放在同一个可搜索目�
 
 | 搜索名称 | 在 Gallery 里试什么 |
 | --- | --- |
-| [IndustrialLogView](src/WinUI.DFUI.Controls/Controls/IndustrialLogView.cs) | 有界日志与级别筛选。 |
+| [IndustrialLogView](src/WinUI.DFUI.Controls/IndustrialLogView.cs) | 有界日志与级别筛选。 |
 | `IDfuiDiagnosticsBundleService` | 脱敏配置、日志与系统信息的诊断导出。 |
 | `IDfuiConfigStore` | 配置快照与可写选项。 |
 | `DfuiSqlite` | WAL 写入与审计示例；数据库模块按需安装。 |

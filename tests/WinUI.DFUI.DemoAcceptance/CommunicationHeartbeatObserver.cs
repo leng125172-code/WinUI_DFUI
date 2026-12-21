@@ -5,8 +5,9 @@
 // 创建时间 / Created     : 2026-12-11
 // 修改记录 / History     : 2026-12-11 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
-// 功能说明 / Description : 验证 CommunicationHeartbeatObserver 的调用顺序和结果边界。
-//                          Exercises invocation order and outcome boundaries for CommunicationHeartbeatObserver.
+//                          2026-12-21 Codex 记录最长采样间隔与派发延迟的起点 / Locate peak sampling and dispatch delays
+// 功能说明 / Description : 在通讯页测量后台心跳投递到界面线程执行之间的延迟。
+//                          Measures the time from posting a heartbeat to its execution on the communication page.
 // ----------------------------------------------------------------------------
 // [AI-Generated]
 // 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
@@ -27,6 +28,7 @@ using WinUI.DFUI.Security;
 
 namespace WinUI.DFUI.Demo;
 
+// 仅在启用通讯功能的 Demo 验收构建中编译。
 // Compiled only into the opt-in Demo acceptance build with communication enabled.
 internal static class CommunicationHeartbeatObserver
 {
@@ -61,6 +63,11 @@ internal static class CommunicationHeartbeatObserver
         auth.LockStateChanged += OnLockStateChanged;
         var latencies = new List<double>(seconds * 20);
         var startedUtc = DateTimeOffset.UtcNow;
+        // [AI-Note] 仅保留两个峰值的位置。以启动时间对齐外部记录，耗时用单调时钟计算，避免系统校时影响结果。
+        // [AI-Note] Keep only the two peak locations. Anchor external comparisons to UTC and measure durations on the monotonic clock.
+        long origin = Stopwatch.GetTimestamp();
+        long previousTick = origin, gapStart = origin, peakGap = 0;
+        long peakPost = origin, peakDispatch = -1;
         var run = Stopwatch.StartNew();
         int pending = 0, producerFinished = 0, observedTicks = 0, skippedTicks = 0, posted = 0;
         var drained = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -73,6 +80,15 @@ internal static class CommunicationHeartbeatObserver
                 while (run.Elapsed < TimeSpan.FromSeconds(seconds) &&
                        await timer.WaitForNextTickAsync(closed.Token).ConfigureAwait(false))
                 {
+                    // [AI-Note] 即使前一条心跳还在排队，也要记录本次唤醒，避免把界面排队误算为采样线程停顿。
+                    // [AI-Note] Count wakeups even with a pending callback to separate dispatcher backlog from producer stalls.
+                    long tick = Stopwatch.GetTimestamp();
+                    if (tick - previousTick > peakGap)
+                    {
+                        peakGap = tick - previousTick;
+                        gapStart = previousTick;
+                    }
+                    previousTick = tick;
                     Interlocked.Increment(ref observedTicks);
                     if (Interlocked.CompareExchange(ref pending, 1, 0) != 0)
                     {
@@ -83,7 +99,13 @@ internal static class CommunicationHeartbeatObserver
                     long queuedAt = Stopwatch.GetTimestamp();
                     if (!window.DispatcherQueue.TryEnqueue(() =>
                     {
-                        latencies.Add(Stopwatch.GetElapsedTime(queuedAt).TotalMilliseconds);
+                        long dispatchedAt = Stopwatch.GetTimestamp();
+                        latencies.Add(Stopwatch.GetElapsedTime(queuedAt, dispatchedAt).TotalMilliseconds);
+                        if (dispatchedAt - queuedAt > peakDispatch)
+                        {
+                            peakDispatch = dispatchedAt - queuedAt;
+                            peakPost = queuedAt;
+                        }
                         Interlocked.Exchange(ref pending, 0);
                         if (Volatile.Read(ref producerFinished) != 0) drained.TrySetResult();
                     }))
@@ -154,6 +176,13 @@ internal static class CommunicationHeartbeatObserver
             LockObserved = wasLocked,
             P99DelayMilliseconds = double.IsFinite(p99) ? p99 : (double?)null,
             MaximumDelayMilliseconds = double.IsFinite(maximum) ? maximum : (double?)null,
+            PeakTiming = new
+            {
+                ProducerGapStartUtc = observedTicks == 0 ? (DateTimeOffset?)null : startedUtc + Stopwatch.GetElapsedTime(origin, gapStart),
+                ProducerGapMilliseconds = observedTicks == 0 ? (double?)null : Stopwatch.GetElapsedTime(0, peakGap).TotalMilliseconds,
+                DispatcherPostUtc = peakDispatch < 0 ? (DateTimeOffset?)null : startedUtc + Stopwatch.GetElapsedTime(origin, peakPost),
+                DispatcherRunUtc = peakDispatch < 0 ? (DateTimeOffset?)null : startedUtc + Stopwatch.GetElapsedTime(origin, peakPost + peakDispatch)
+            },
             BeforeGeneration = before.Generation,
             AfterGeneration = after.Generation,
             BeforeSamples = before.SamplesObserved,

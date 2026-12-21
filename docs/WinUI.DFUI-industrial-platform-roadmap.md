@@ -20,7 +20,7 @@
 
 主要缺口不是换一个控件名字：现有 `IndustrialDataTable` 是只读表格，单行选择、单排序键，具备列宽拖拽和表头排序请求；缺完整编辑事务、单元格导航、多选复制、复合查询、冻结列和网格无障碍模式。`IndustrialTreeDetails` 不等同于复选/多选树；双栏工作区不等同于自由停靠；单趋势不等同于多序列实时图表。
 
-盘点入口：`GalleryCatalog.cs`、`Controls/Controls/*.cs`、`Themes/Industrial.xaml`；现有表格 peer 为 UIA Group。计数规则保留主要控件/子部件/原生覆盖/框架服务四列，每次验收更新，不以 Gallery 卡片数宣传控件数量。
+盘点入口：`GalleryCatalog.cs`、`Controls/*.cs`、`Themes/Industrial.xaml`；现有表格 peer 为 UIA Group。计数规则保留主要控件/子部件/原生覆盖/框架服务四列，每次验收更新，不以 Gallery 卡片数宣传控件数量。
 
 ## 对标来源与取舍
 

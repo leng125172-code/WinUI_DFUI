@@ -53,7 +53,7 @@ dotnet run --project src/WinUI.DFUI.Gallery -c Release -p:Platform=x64
 
 | Goal | Try in the Gallery or Demo | Continue with |
 | --- | --- | --- |
-| Touch parameter entry | Search `IndustrialNumPad`; confirm a decimal, then try cancel and range limits | [Input examples in the Chinese guide](README.md#输入与表单) and the [parameter editor source](src/WinUI.DFUI.Controls/Controls/IndustrialParameterEditor.cs) |
+| Touch parameter entry | Search `IndustrialNumPad`; confirm a decimal, then try cancel and range limits | [Input examples in the Chinese guide](README.md#输入与表单) and the [parameter editor source](src/WinUI.DFUI.Controls/IndustrialParameterEditor.cs) |
 | A status dashboard | Change `IndustrialRadialGauge` thresholds, then open the Demo overview | [HMI examples](README.md#hmi-与监控) and the [Demo overview page](src/WinUI.DFUI.Demo/Pages/OverviewPage.xaml) |
 | A task that survives navigation | Submit a sample in `IndustrialTaskPanel`, leave the page, and return | [Task examples](README.md#反馈与任务) and the [Demo workbench](src/WinUI.DFUI.Demo/MainWindow.xaml) |
 | A new application | Open “Getting started,” choose `dfui-app` or `dfui-workbench`, and copy the command | [Local package and template steps](#create-an-application-from-local-packages) |

@@ -7,6 +7,7 @@
 # 修改记录 / History     : 2026-12-11 Codex 首次纳入版本库 / First tracked revision
 #                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 #                          2026-12-21 Codex 核对桥接符号中的生成文件 / Validate generated bridge documents
+#                          2026-12-21 Codex 核对桌面启动程序和资源 / Verify desktop launchers and resources
 # 功能说明 / Description : 用已核对的依赖打包可选桥接层，并在独立项目中还原验证。
 #                          Pack and consume the optional DFUI communication bridge from verified package inputs.
 # ----------------------------------------------------------------------------
@@ -54,9 +55,9 @@ CORE_VERSION = "2.2.0"
 TFM = "net10.0-windows10.0.26100"
 PROJECT_TFM = "net10.0-windows10.0.26100.0"
 WINDOWS_SDK_PACKAGE_VERSION = "10.0.26100.57"
-PORTABLE_RUNTIME_PROPERTIES = [
+DESKTOP_RUNTIME_PROPERTIES = [
     "-p:SelfContained=false",
-    "-p:UseAppHost=false",
+    "-p:UseAppHost=true",
     "-p:WindowsAppSDKSelfContained=false",
     "-p:EnableRuntimePackDownload=false",
 ]
@@ -805,6 +806,75 @@ def create_config(path: Path, bridge_feed: Path, communication_feed: Path, stabl
     write_xml(path, root)
 
 
+def verify_published_libraries(folder: Path, cache: Path, packages: dict) -> dict:
+    """逐项比对发布目录与已核验的 DFUI 包。 / Match published DFUI libraries to reviewed NuGet archives.
+
+    Args:
+        folder: 应用发布目录。 / Application publish directory.
+        cache: 该应用独立还原使用的缓存。 / Isolated restore cache for this application.
+        packages: 已核对来源的 DFUI 包清单。 / DFUI packages with verified provenance.
+    Returns:
+        实际发布的程序集摘要。 / SHA-256 per published library.
+    Raises:
+        ValueError: 包发生变化、程序集不唯一或发布字节不符。 / Changed archive, ambiguous DLL or mismatched output.
+    """
+    hashes = {}
+    for identity, package in packages.items():
+        # 字体包仅提供资源。 / The font package supplies resources only.
+        if identity == "WinUI.DFUI.Fonts.NotoSansSC":
+            continue
+        key, version = identity.lower(), package["version"].lower()
+        archive = cache / key / version / f"{key}.{version}.nupkg"
+        raw = archive.read_bytes()
+        require(digest(raw) == package["sha256"], "Changed package after restore: " + identity)
+        name = identity + ".dll"
+        with zipfile.ZipFile(io.BytesIO(raw)) as source:
+            matches = [entry for entry in source.infolist()
+                       if re.fullmatch(r"lib/[^/]+/" + re.escape(name), entry.filename)]
+            require(len(matches) == 1, "Expected one runtime assembly: " + identity)
+            expected = digest(source.read(matches[0]))
+        target = folder / name
+        require(target.is_file() and not target.is_symlink() and digest(target.read_bytes()) == expected,
+                "Published DLL differs from package: " + name)
+        hashes[name] = expected
+    return hashes
+
+
+def verify_desktop_publish(folder: Path, app: str, rid: str) -> dict:
+    """核对 WinUI 启动程序、目标架构和应用资源。 / Check the WinUI launcher, architecture and resources.
+
+    Args:
+        folder: 本次发布目录。 / Fresh publish directory.
+        app: 不含扩展名的应用程序集名。 / Application assembly name without an extension.
+        rid: 发布目标。 / Target runtime identifier.
+    Returns:
+        启动所需文件的 SHA-256。 / SHA-256 of each required startup file.
+    Raises:
+        ValueError: 文件缺失、宿主与应用或目标平台不符。 / Missing file or mismatched app or platform.
+    """
+    machines = {"win-x64": 0x8664, "win-arm64": 0xAA64}
+    require(rid in machines, "Unsupported desktop runtime: " + rid)
+    hashes = {}
+    for suffix in (".exe", ".dll", ".pri", ".deps.json", ".runtimeconfig.json"):
+        path = folder / (app + suffix)
+        require(path.is_file() and not path.is_symlink() and path.stat().st_size > 0,
+                "Missing or invalid desktop file: " + path.name)
+        data = path.read_bytes()
+        hashes[path.name] = digest(data)
+        if suffix != ".exe":
+            continue
+        # [AI-Note] 单独运行 DLL 会改变 WinUI 资源定位。检查 PE 头和宿主绑定，实际启动另行验收。
+        # [AI-Note] DLL launch changes WinUI resource resolution. Check PE headers and binding separately from launch tests.
+        pe = int.from_bytes(data[60:64], "little")
+        require(data.startswith(b"MZ") and 64 <= pe <= len(data) - 94 and data[pe:pe + 4] == b"PE\0\0",
+                "Invalid PE header: " + path.name)
+        require(int.from_bytes(data[pe + 4:pe + 6], "little") == machines[rid] and
+                data[pe + 24:pe + 26] == b"\x0b\x02" and data[pe + 92:pe + 94] == b"\x02\x00",
+                "Expected a Windows GUI launcher for " + rid)
+        require((app + ".dll\0").encode("utf-8") in data, "Launcher missing application DLL name: " + app)
+    return hashes
+
+
 def generated_bridge_documents(build: Path) -> dict:
     """按本次构建路径固定三个 SDK 生成文件。 / Pin the three SDK documents to this build.
 
@@ -1074,7 +1144,7 @@ if (!passed) Environment.ExitCode = 1;
     gallery_project = ROOT / "src" / "WinUI.DFUI.Gallery" / "WinUI.DFUI.Gallery.csproj"
     gallery_build = output / "gallery-build"; gallery_publish = output / "gallery-publish"
     gallery_properties = ["-p:Platform=" + platform, "-p:DfuiFromPackage=true",
-                          "-p:DfuiCommunicationPreviewVersion=" + version, *PORTABLE_RUNTIME_PROPERTIES]
+                          "-p:DfuiCommunicationPreviewVersion=" + version, *DESKTOP_RUNTIME_PROPERTIES]
     run(["dotnet", "restore", str(gallery_project), "--configfile", str(config), "--packages", str(cache),
          "--artifacts-path", str(gallery_build), "--runtime", runtime_identifier, "--force-evaluate",
          *gallery_properties, "-warnaserror"], logs / "gallery-restore.log", env=env)
@@ -1084,7 +1154,9 @@ if (!passed) Environment.ExitCode = 1;
     gallery_assets_paths = list((gallery_build / "obj" / "WinUI.DFUI.Gallery").rglob("project.assets.json"))
     require(len(gallery_assets_paths) == 1, "Expected exactly one fresh Gallery assets file.")
     gallery_packages = verify_gallery_assets(load_json(gallery_assets_paths[0]), cache, reviewed_packages, version)
-    required_gallery_files = ["WinUI.DFUI.Gallery.dll", "WinUI.DFUI.Communication.DfuiBridge.dll",
+    gallery_startup = verify_desktop_publish(gallery_publish, "WinUI.DFUI.Gallery", runtime_identifier)
+    gallery_libraries = verify_published_libraries(gallery_publish, cache, gallery_packages)
+    required_gallery_files = [*gallery_startup, "WinUI.DFUI.Communication.DfuiBridge.dll",
                               "WinUI.DFUI.Communication.dll", "WinUI.DFUI.Communication.Abstractions.dll",
                               "WinUI.DFUI.Communication.Simulator.dll"]
     require(all((gallery_publish / name).is_file() for name in required_gallery_files),
@@ -1098,7 +1170,7 @@ if (!passed) Environment.ExitCode = 1;
     demo_env = dict(os.environ, NUGET_PACKAGES=str(demo_cache))
     demo_properties = ["-p:Platform=" + platform, "-p:DfuiFromPackage=true", "-p:DfuiDemoCommunication=true",
                        "-p:DfuiDemoAcceptance=true",
-                       "-p:DfuiCommunicationPreviewVersion=" + version, *PORTABLE_RUNTIME_PROPERTIES]
+                       "-p:DfuiCommunicationPreviewVersion=" + version, *DESKTOP_RUNTIME_PROPERTIES]
     run(["dotnet", "restore", str(demo_project), "--configfile", str(config), "--packages", str(demo_cache),
          "--artifacts-path", str(demo_build), "--runtime", runtime_identifier, "--force-evaluate",
          *demo_properties, "-warnaserror"], logs / "demo-restore.log", env=demo_env)
@@ -1108,7 +1180,9 @@ if (!passed) Environment.ExitCode = 1;
     demo_assets_paths = list((demo_build / "obj" / "WinUI.DFUI.Demo").rglob("project.assets.json"))
     require(len(demo_assets_paths) == 1, "Expected exactly one fresh Demo assets file.")
     demo_packages = verify_gallery_assets(load_json(demo_assets_paths[0]), demo_cache, reviewed_packages, version, "Demo")
-    required_demo_files = ["WinUI.DFUI.Demo.dll", "WinUI.DFUI.Communication.DfuiBridge.dll",
+    demo_startup = verify_desktop_publish(demo_publish, "WinUI.DFUI.Demo", runtime_identifier)
+    demo_libraries = verify_published_libraries(demo_publish, demo_cache, demo_packages)
+    required_demo_files = [*demo_startup, "WinUI.DFUI.Communication.DfuiBridge.dll",
                            "WinUI.DFUI.Communication.dll", "WinUI.DFUI.Communication.Abstractions.dll",
                            "WinUI.DFUI.Communication.Simulator.dll"]
     require(all((demo_publish / name).is_file() for name in required_demo_files),
@@ -1156,11 +1230,13 @@ if (!passed) Environment.ExitCode = 1;
                           "projectReferenceCount": 0, "ownPackages": gallery_packages,
                           "verifiedPackageCount": sum(1 for item in load_json(gallery_assets_paths[0]).get("libraries", {}).values() if item.get("type") == "package"),
                           "assetsSha256": digest(gallery_assets_paths[0].read_bytes()),
+                          "startupSha256": gallery_startup, "librarySha256": gallery_libraries,
                           "publishFiles": required_gallery_files},
               "demo": {"mode": "explicit_opt_in_package_only_publish", "runtimeIdentifier": runtime_identifier,
                        **demo_safety, "projectReferenceCount": 0, "ownPackages": demo_packages,
                        "verifiedPackageCount": sum(1 for item in load_json(demo_assets_paths[0]).get("libraries", {}).values() if item.get("type") == "package"),
                        "assetsSha256": digest(demo_assets_paths[0].read_bytes()),
+                       "startupSha256": demo_startup, "librarySha256": demo_libraries,
                        "publishFiles": required_demo_files},
               "nugetConfigSha256": digest(config.read_bytes()),
               "productionPackagingUnchanged": True, "stableApiPromoted": False}
