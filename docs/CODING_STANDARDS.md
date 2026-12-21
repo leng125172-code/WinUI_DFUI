@@ -144,7 +144,7 @@ public class OrderService
 
 ## 五、检查方式
 
-在仓库根目录执行以下命令。检查工具使用当前 .NET SDK 自带的 Roslyn，仅读取指定 Git 工作区已跟踪的文件。新文件需先加入索引。
+在仓库根目录执行以下命令。检查工具使用当前 .NET SDK 自带的 Roslyn，检查 Git 工作区中现存的已跟踪文件和未被忽略的新增文件，跳过符号链接。
 
 ```sh
 dotnet build tools/DocumentationAudit -c Release -warnaserror
@@ -153,4 +153,32 @@ dotnet tools/DocumentationAudit/bin/Release/net10.0/DocumentationAudit.dll . > d
 
 返回 0 表示未发现结构缺项，1 表示仍有缺项，2 表示读取 Git 清单失败。报告中 `declarations` 是检查的 C# 声明数量，`incomplete` 是存在缺项的声明数量。一个声明可有多项问题。文件头问题单独记录。
 
-工具检查文件头字段和 C# XML 注释格式。条件编译按默认、全部启用和单个符号启用三种方式解析，不能穷举任意布尔组合。其他语言的语法、注释与业务含义是否一致、继承说明是否适用、异常与特殊分支是否遗漏，仍需对照源码和测试复核。报告不自动勾选审核状态。
+工具检查文件头、人工签名字段和 C# XML 注释格式，并检查 src 下的独立顶层类型是否分文件。条件编译按默认、全部启用和单个符号启用三种方式解析，不能穷举任意布尔组合。其他语言的语法、注释与业务含义是否一致、继承说明是否适用、异常与特殊分支是否遗漏，仍需对照源码和测试复核。报告不自动勾选审核状态。
+
+## 文件组织与人工复核 / Source layout and review
+
+生产项目按功能和命名空间组织目录。一个独立顶层类型对应一个同名 C# 文件。只服务于外部类型的私有实现可以嵌套。XAML 后置代码保留 `.xaml.cs`，同一类型按职责拆分时用 `类型名.职责.cs`。移动文件时保留现有公开类型全名。目录可以在既有命名空间下继续按功能分组。
+
+Group sources by feature and namespace. Give each independent top-level type its own C# file. Keep private helpers nested when they belong to a single owner. Preserve XAML code-behind names, use `Type.Feature.cs` for partial types and retain the fully qualified names of public types.
+
+文件拆分后逐项核对链接编译、嵌入示例、模板、条件编译和离线包清单。按原始路径和摘要重放的历史用例保留原有输入。当前源码的回归结果单独记录。
+
+After a split, check linked sources, embedded examples, templates, build symbols and offline manifests. Preserve pinned inputs for historical replay. Record current regression results separately.
+
+只有人工审核者可以确认人工复核通过。通过后在同一文件头记录审核人员和日期。单元测试有独立依据时再勾选。下例仅展示人工复核通过，替换占位符后使用。
+
+Only the reviewer may mark human review complete. Record the reviewer and date in the same header. Check unit tests separately when supported by test evidence. Replace both placeholders in this example.
+
+```csharp
+// 审核状态 / Review      : [x] 人工复核已通过 (Human Review Passed)  [ ] 单元测试已通过 (Unit Tests Passed)
+// 审核人员 / Reviewer    : <审核人>
+// 审核时间 / Reviewed    : <YYYY-MM-DD>
+```
+
+变更代码逻辑时将旧审核信息移入修改记录，恢复待复核状态，并重新核对测试结果。仅拆分文件时，保留未改动类型的原审核记录。新文件单独复核，不复制原文件的签名。
+
+When behavior changes, move prior approval to history, mark the file pending and recheck tests. Preserve existing sign-off on an unchanged type retained in place. Review extracted files separately without copying the original signature.
+
+[源码旁注索引 / Source notes](source-notes/README.md) 按源文件路径列出严格 JSON 和需要保留原始字节的输入。核对固定输入时，先比对原件摘要，再阅读对应说明。检查工具只统计源码中的注释，旁注需单独核对。
+
+The index uses repository-relative paths. Match pinned files by digest before consulting their notes. The source audit counts inline documentation only. Review external notes separately.

@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : NumPadChecks.cs
+// 项目/模块 / Module      : WinUI.DFUI.PackageSmoke
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-03
+// 修改记录 / History     : 2026-12-03 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 NumPad 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for NumPad.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-03
+// 核心职责 / Core Duty   : 通过独立用例核对数字键盘。
+//                          Checks numeric entry using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 #if SMOKE_CONTROLS
 using System.ComponentModel;
 using Microsoft.UI.Xaml;
@@ -13,6 +32,10 @@ using Windows.UI.ViewManagement;
 
 namespace WinUI.DFUI.PackageSmoke;
 
+/// <summary>
+/// 验证 NumPad 的调用顺序和结果边界。
+/// <para>Exercises invocation order and outcome boundaries for NumPad.</para>
+/// </summary>
 public partial class App
 {
     private void LaunchNumPad(string report)
@@ -130,7 +153,15 @@ public partial class App
     private sealed class NumPadSmokeModel : INotifyPropertyChanged
     {
         private double _value = 25;
+        /// <summary>
+        /// 由当前实例的 <c>_value; set { _value = value; PropertyChanged?.Invoke(this, new(nameof(Value))); } }</c> 计算，读取时以 NumPadSmokeModel 的状态为准。
+        /// <para>Derived from <c>_value; set { _value = value; PropertyChanged?.Invoke(this, new(nameof(Value))); } }</c> in the current NumPadSmokeModel context.</para>
+        /// </summary>
         public double Value { get => _value; set { _value = value; PropertyChanged?.Invoke(this, new(nameof(Value))); } }
+        /// <summary>
+        /// 在 NumPadSmokeModel 的 Property Changed 事件发生时通知订阅方，使用方退出时应解除订阅。
+        /// <para>Notifies NumPadSmokeModel subscribers of Property Changed. Detach handlers when their owner exits.</para>
+        /// </summary>
         public event PropertyChangedEventHandler? PropertyChanged;
     }
 }

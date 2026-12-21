@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : PopupChecks.cs
+// 项目/模块 / Module      : WinUI.DFUI.PackageSmoke
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-01
+// 修改记录 / History     : 2026-12-01 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 Popup 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for Popup.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-01
+// 核心职责 / Core Duty   : 将 PackageSmoke 的实际输出与场景预期比对。
+//                          Compare the observed PackageSmoke output with scenario expectations.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 #if SMOKE_CONTROLS
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -13,6 +32,10 @@ using Windows.UI.ViewManagement;
 
 namespace WinUI.DFUI.PackageSmoke;
 
+/// <summary>
+/// 在 PopupChecks 中隔离 App 的组件调用与数据传递。
+/// <para>Isolates component calls and data flow for App within PopupChecks.</para>
+/// </summary>
 public partial class App
 {
     private void LaunchPopups(string report)
@@ -188,11 +211,23 @@ public partial class App
     }
     private static IEnumerable<DependencyObject> OwnPopupElements(FrameworkElement root) => VisualTreeHelper.GetOpenPopupsForXamlRoot(root.XamlRoot)
         .Where(p => p.Child is not null).SelectMany(p => Descendants(p.Child).Prepend(p.Child));
+    /// <summary>
+    /// 在 PopupChecks 中隔离 PopupStateModel 的组件调用与数据传递。
+    /// <para>Isolates component calls and data flow for PopupStateModel within PopupChecks.</para>
+    /// </summary>
     [Microsoft.UI.Xaml.Data.Bindable]
     public sealed class PopupStateModel : ObservableObject
     {
         private string _note = "Device"; private bool _checked;
+        /// <summary>
+        /// 由当前实例的 <c>_note; set =&gt; SetProperty(ref _note, value); }</c> 计算，读取时以 PopupStateModel 的状态为准。
+        /// <para>Derived from <c>_note; set =&gt; SetProperty(ref _note, value); }</c> in the current PopupStateModel context.</para>
+        /// </summary>
         public string Note { get => _note; set => SetProperty(ref _note, value); }
+        /// <summary>
+        /// 供 PopupStateModel 在处理 Checked 条件时选择分支，状态变化后需重新判断。
+        /// <para>Branch condition for checked in PopupStateModel. Re-evaluate after a state change.</para>
+        /// </summary>
         public bool Checked { get => _checked; set => SetProperty(ref _checked, value); }
     }
 }

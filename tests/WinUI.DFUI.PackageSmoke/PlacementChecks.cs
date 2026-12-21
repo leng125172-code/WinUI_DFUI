@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : PlacementChecks.cs
+// 项目/模块 / Module      : WinUI.DFUI.PackageSmoke
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-02
+// 修改记录 / History     : 2026-12-02 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 Placement 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for Placement.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-02
+// 核心职责 / Core Duty   : 将 PackageSmoke 的实际输出与场景预期比对。
+//                          Compare the observed PackageSmoke output with scenario expectations.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Text.Json;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
@@ -9,6 +28,10 @@ using Windows.Graphics;
 
 namespace WinUI.DFUI.PackageSmoke;
 
+/// <summary>
+/// 在 PlacementChecks 中隔离 App 的组件调用与数据传递。
+/// <para>Isolates component calls and data flow for App within PlacementChecks.</para>
+/// </summary>
 public partial class App
 {
     private async Task LaunchPlacements(string report)
@@ -126,48 +149,4 @@ public partial class App
 
     private static DfuiWindowBounds Bounds(Window window) => new(window.AppWindow.Position.X, window.AppWindow.Position.Y, window.AppWindow.Size.Width, window.AppWindow.Size.Height);
     private static RectInt32 Rect(DfuiWindowBounds b) => new(b.X, b.Y, b.Width, b.Height);
-}
-
-public sealed class PlacementProbeWindow : Window
-{
-#if SMOKE_CONTROLS
-    public WinUI.DFUI.Controls.IndustrialPageLayout? SystemSurface { get; }
-#endif
-    public TextBlock Status { get; } = new() { Text = "Placement checks running", Margin = new Thickness(20) };
-    public DfuiWindowBounds? FirstActivationBounds { get; private set; }
-    public PlacementProbeWindow()
-    {
-        Title = "DFUI Placement Package Smoke";
-        Content = Status;
-        AutomationProperties.SetAutomationId(Status, "DfuiPlacementStatus");
-#if SMOKE_CONTROLS
-        if (Environment.GetEnvironmentVariable("DFUI_SMOKE_SYSTEM_ACCEPTANCE") == "true")
-        {
-            Content = null; SystemSurface = App.CreateWindowSystemSurface(Status); Content = SystemSurface;
-            App.PrepareSystemAcceptance(this);
-        }
-#endif
-        Activated += (_, _) => FirstActivationBounds ??= new(AppWindow.Position.X, AppWindow.Position.Y, AppWindow.Size.Width, AppWindow.Size.Height);
-    }
-}
-
-public sealed class PlacementChildWindow : Window
-{
-#if SMOKE_CONTROLS
-    public WinUI.DFUI.Controls.IndustrialPageLayout? SystemSurface { get; }
-#endif
-    public PlacementChildWindow()
-    {
-        Title = "DFUI owned placement child";
-        Content = new TextBlock { Text = "Keyed placement fixture", Margin = new Thickness(20) };
-#if SMOKE_CONTROLS
-        if (Environment.GetEnvironmentVariable("DFUI_SMOKE_SYSTEM_ACCEPTANCE") == "true")
-        {
-            var content = Content; Content = null;
-            SystemSurface = App.CreateWindowSystemSurface(content!); Content = SystemSurface;
-            App.PrepareSystemAcceptance(this);
-        }
-#endif
-        AppWindow.Resize(new SizeInt32(500, 350));
-    }
 }

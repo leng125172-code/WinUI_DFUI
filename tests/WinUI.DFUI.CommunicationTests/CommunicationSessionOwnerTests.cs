@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : CommunicationSessionOwnerTests.cs
+// 项目/模块 / Module      : WinUI.DFUI.CommunicationTests
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-08
+// 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 CommunicationSessionOwner 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for CommunicationSessionOwner.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-08
+// 核心职责 / Core Duty   : 通过独立用例核对会话所有权。
+//                          Checks session ownership using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -7,6 +26,10 @@ using WinUI.DFUI.Communication.TestKit;
 
 namespace WinUI.DFUI.CommunicationTests;
 
+/// <summary>
+/// 验证 CommunicationSessionOwner 的调用顺序和结果边界。
+/// <para>Exercises invocation order and outcome boundaries for CommunicationSessionOwner.</para>
+/// </summary>
 [TestClass]
 public sealed class CommunicationSessionOwnerTests
 {
@@ -26,6 +49,11 @@ public sealed class CommunicationSessionOwnerTests
         catch (CommunicationSessionLifecycleException) { /* Expected adversarial fixture failure, no real handles. */ }
     }
 
+    /// <summary>
+    /// 在 CommunicationSessionOwner 场景下核对 <c>owner.GetSnapshot().State</c>，期望结果为 <c>CommunicationSessionState.Online</c>。
+    /// <para>Checks that Construction Does Not Create ASession And Explicit Start Does Not Wait For Handshake by comparing <c>owner.GetSnapshot().State</c> with <c>CommunicationSessionState.Online</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task ConstructionDoesNotCreateASessionAndExplicitStartDoesNotWaitForHandshake()
     {
@@ -49,6 +77,11 @@ public sealed class CommunicationSessionOwnerTests
         finally { await Cleanup(owner, session); }
     }
 
+    /// <summary>
+    /// 在 CommunicationSessionOwner 场景下核对 <c>session.DisposeCalls</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Transport Already Stopped During Open Cannot Become Ready Or Dispose Before Open Returns by comparing <c>session.DisposeCalls</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task TransportAlreadyStoppedDuringOpenCannotBecomeReadyOrDisposeBeforeOpenReturns()
     {
@@ -68,6 +101,11 @@ public sealed class CommunicationSessionOwnerTests
         finally { await Cleanup(owner, session); }
     }
 
+    /// <summary>
+    /// 检查 CommunicationSessionOwner 场景结束时 <c>owner.GetSnapshot().HasOwnedSession</c> 为假。
+    /// <para>Checks that Stop Waits For The Actual Stop Method Even If Stopped Was Signalled Early. The final condition <c>owner.GetSnapshot().HasOwnedSession</c> must be false.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task StopWaitsForTheActualStopMethodEvenIfStoppedWasSignalledEarly()
     {
@@ -88,6 +126,11 @@ public sealed class CommunicationSessionOwnerTests
         finally { await Cleanup(owner, session); }
     }
 
+    /// <summary>
+    /// 在 CommunicationSessionOwner 场景下核对 <c>session.DisposeCalls</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Stop Method Returning Without Stopped Does Not Release Or Dispose by comparing <c>session.DisposeCalls</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task StopMethodReturningWithoutStoppedDoesNotReleaseOrDispose()
     {
@@ -104,6 +147,11 @@ public sealed class CommunicationSessionOwnerTests
         finally { await Cleanup(owner, session); }
     }
 
+    /// <summary>
+    /// 检查 CommunicationSessionOwner 场景结束时 <c>owner.ResourcesReleased.IsCompletedSuccessfully</c> 为真。
+    /// <para>Checks that Cancelling One Stop Wait Keeps The Same Underlying Teardown And Does Not Dispose An Open Call. The final condition <c>owner.ResourcesReleased.IsCompletedSuccessfully</c> must be true.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task CancellingOneStopWaitKeepsTheSameUnderlyingTeardownAndDoesNotDisposeAnOpenCall()
     {
@@ -130,6 +178,11 @@ public sealed class CommunicationSessionOwnerTests
         finally { await Cleanup(owner, session); }
     }
 
+    /// <summary>
+    /// 在 CommunicationSessionOwner 场景下核对 <c>owner.GetSnapshot().Failures.Count</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that ACooperative Open Unwinds On Startup Cancellation And Rolls Back Once by comparing <c>owner.GetSnapshot().Failures.Count</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task ACooperativeOpenUnwindsOnStartupCancellationAndRollsBackOnce()
     {
@@ -148,6 +201,11 @@ public sealed class CommunicationSessionOwnerTests
         finally { await Cleanup(owner, session); }
     }
 
+    /// <summary>
+    /// 在 CommunicationSessionOwner 场景下核对 <c>session.DisposeCalls</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that AStill Running Cancellation Callback Must Return Before Session Disposal by comparing <c>session.DisposeCalls</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task AStillRunningCancellationCallbackMustReturnBeforeSessionDisposal()
     {
@@ -166,6 +224,11 @@ public sealed class CommunicationSessionOwnerTests
         finally { await Cleanup(owner, session); }
     }
 
+    /// <summary>
+    /// 在 CommunicationSessionOwner 场景下核对 <c>session.ActiveCancellationCallbacks</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Cancellation Callback Failure Is Observed Without Skipping Real Resource Cleanup by comparing <c>session.ActiveCancellationCallbacks</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task CancellationCallbackFailureIsObservedWithoutSkippingRealResourceCleanup()
     {
@@ -181,6 +244,11 @@ public sealed class CommunicationSessionOwnerTests
         finally { await Cleanup(owner, session); }
     }
 
+    /// <summary>
+    /// 在 CommunicationSessionOwner 场景下核对 <c>session.StopCalls</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Cancelling The Startup Token After Ready Does Not Stop An Online Session by comparing <c>session.StopCalls</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task CancellingTheStartupTokenAfterReadyDoesNotStopAnOnlineSession()
     {
@@ -196,6 +264,11 @@ public sealed class CommunicationSessionOwnerTests
         finally { await Cleanup(owner, session); }
     }
 
+    /// <summary>
+    /// 在 CommunicationSessionOwner 场景下核对 <c>owner.GetSnapshot().Failures.Count</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Slow Cold Creation Does Not Use The Opening Deadline Before Open Was Called by comparing <c>owner.GetSnapshot().Failures.Count</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task SlowColdCreationDoesNotUseTheOpeningDeadlineBeforeOpenWasCalled()
     {
@@ -218,6 +291,11 @@ public sealed class CommunicationSessionOwnerTests
         finally { release.TrySetResult(); await Cleanup(owner, session); }
     }
 
+    /// <summary>
+    /// 检查 CommunicationSessionOwner 场景结束时 <c>owner.ResourcesReleased.IsCompletedSuccessfully</c> 为真。
+    /// <para>Checks that Cold Factory Deadline Is Separate And Cannot Fabricate Completion Of The Original Create. The final condition <c>owner.ResourcesReleased.IsCompletedSuccessfully</c> must be true.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task ColdFactoryDeadlineIsSeparateAndCannotFabricateCompletionOfTheOriginalCreate()
     {
@@ -243,6 +321,11 @@ public sealed class CommunicationSessionOwnerTests
         finally { release.TrySetResult(); await Cleanup(owner, session); }
     }
 
+    /// <summary>
+    /// 在 CommunicationSessionOwner 场景下核对 <c>session.DisposeCalls</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Delayed Timer Dispatch Cannot Turn An Expired Open Into Online Success by comparing <c>session.DisposeCalls</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task DelayedTimerDispatchCannotTurnAnExpiredOpenIntoOnlineSuccess()
     {
@@ -262,6 +345,11 @@ public sealed class CommunicationSessionOwnerTests
         finally { await Cleanup(owner, session); }
     }
 
+    /// <summary>
+    /// 在 CommunicationSessionOwner 场景下核对 <c>session.DisposeCalls</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Delayed Timer Dispatch Cannot Start Opening After Cold Creation Exceeded Its Budget by comparing <c>session.DisposeCalls</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task DelayedTimerDispatchCannotStartOpeningAfterColdCreationExceededItsBudget()
     {
@@ -283,6 +371,11 @@ public sealed class CommunicationSessionOwnerTests
         finally { release.TrySetResult(); await Cleanup(owner, session); }
     }
 
+    /// <summary>
+    /// 在 CommunicationSessionOwner 场景下核对 <c>session.AbortCalls</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Abort Grace Also Applies To Cancellation Callbacks After Stop And Stopped Have Returned by comparing <c>session.AbortCalls</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task AbortGraceAlsoAppliesToCancellationCallbacksAfterStopAndStoppedHaveReturned()
     {
@@ -303,6 +396,11 @@ public sealed class CommunicationSessionOwnerTests
         finally { await Cleanup(owner, session); }
     }
 
+    /// <summary>
+    /// 验证 CommunicationSessionOwnerTests 的场景 OpeningFailureRollsBackAndNeverCopiesTheVendorExceptionIntoDiagnostics，核对触发条件和可观察结果。
+    /// <para>Checks that opening Failure Rolls Back And Never Copies The Vendor Exception Into Diagnostics.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task OpeningFailureRollsBackAndNeverCopiesTheVendorExceptionIntoDiagnostics()
     {
@@ -324,6 +422,12 @@ public sealed class CommunicationSessionOwnerTests
         finally { await Cleanup(owner, session); }
     }
 
+    /// <summary>
+    /// 验证 CommunicationSessionOwnerTests 拒绝不符合约束的输入，预期抛出 CommunicationSessionLifecycleException。
+    /// <para>Checks that Factory Throw And Null Result Are Observable Failures Without Inventing An Owned Session by requiring CommunicationSessionLifecycleException.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
+    /// <exception cref="InvalidOperationException">当前状态无法完成 FactoryThrowAndNullResultAreObservableFailuresWithoutInventingAnOwnedSession 所要求的操作。 / The current state prevents completion of factory throw and null result are observable failures without inventing an owned session.</exception>
     [TestMethod]
     public async Task FactoryThrowAndNullResultAreObservableFailuresWithoutInventingAnOwnedSession()
     {
@@ -348,6 +452,11 @@ public sealed class CommunicationSessionOwnerTests
         }
     }
 
+    /// <summary>
+    /// 在 CommunicationSessionOwner 场景下核对 <c>clock.PendingTimers</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Virtual Open Deadline Requests Abort But Keeps The Original Call And Ownership Until It Really Ends by comparing <c>clock.PendingTimers</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task VirtualOpenDeadlineRequestsAbortButKeepsTheOriginalCallAndOwnershipUntilItReallyEnds()
     {
@@ -371,6 +480,11 @@ public sealed class CommunicationSessionOwnerTests
         finally { await Cleanup(owner, session); }
     }
 
+    /// <summary>
+    /// 在 CommunicationSessionOwner 场景下核对 <c>clock.PendingTimers</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Virtual Stop Grace Requests Abort Exactly Once Without Returning False Shutdown Success by comparing <c>clock.PendingTimers</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task VirtualStopGraceRequestsAbortExactlyOnceWithoutReturningFalseShutdownSuccess()
     {
@@ -390,6 +504,11 @@ public sealed class CommunicationSessionOwnerTests
         finally { await Cleanup(owner, session); }
     }
 
+    /// <summary>
+    /// 在 CommunicationSessionOwner 场景下核对 <c>owner.GetSnapshot().ActiveAbortCalls</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that ABroken Blocking Abort Must Also Return Before Disposal Can Begin by comparing <c>owner.GetSnapshot().ActiveAbortCalls</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task ABrokenBlockingAbortMustAlsoReturnBeforeDisposalCanBegin()
     {
@@ -409,6 +528,11 @@ public sealed class CommunicationSessionOwnerTests
         finally { await Cleanup(owner, session); }
     }
 
+    /// <summary>
+    /// 在 CommunicationSessionOwner 场景下核对 <c>session.DisposeCalls</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Stop And Abort Failures Remain Observable Even When Resources Can Finally Be Released by comparing <c>session.DisposeCalls</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task StopAndAbortFailuresRemainObservableEvenWhenResourcesCanFinallyBeReleased()
     {
@@ -430,6 +554,11 @@ public sealed class CommunicationSessionOwnerTests
         }
     }
 
+    /// <summary>
+    /// 在 CommunicationSessionOwner 场景下核对 <c>owner.GetSnapshot().State</c>，期望结果为 <c>CommunicationSessionState.Faulted</c>。
+    /// <para>Checks that Faulted Stopped Signal Is Not Permission To Dispose Unknown Background Resources by comparing <c>owner.GetSnapshot().State</c> with <c>CommunicationSessionState.Faulted</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task FaultedStoppedSignalIsNotPermissionToDisposeUnknownBackgroundResources()
     {
@@ -446,6 +575,11 @@ public sealed class CommunicationSessionOwnerTests
         finally { await Cleanup(owner, session); }
     }
 
+    /// <summary>
+    /// 在 CommunicationSessionOwner 场景下核对 <c>session.DisposeCalls</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Disposal Failure Is Not Retried And Does Not Pretend That Ownership Was Released by comparing <c>session.DisposeCalls</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task DisposalFailureIsNotRetriedAndDoesNotPretendThatOwnershipWasReleased()
     {
@@ -464,6 +598,11 @@ public sealed class CommunicationSessionOwnerTests
         finally { await Cleanup(owner, session); }
     }
 
+    /// <summary>
+    /// 验证 CommunicationSessionOwnerTests 拒绝不符合约束的输入，预期抛出 InvalidOperationException。
+    /// <para>Checks that Disposal Waits For The Actual Dispose Call And Is Idempotent Across Concurrent Callers by requiring InvalidOperationException.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task DisposalWaitsForTheActualDisposeCallAndIsIdempotentAcrossConcurrentCallers()
     {
@@ -482,6 +621,11 @@ public sealed class CommunicationSessionOwnerTests
         finally { await Cleanup(owner, session); }
     }
 
+    /// <summary>
+    /// 验证 CommunicationSessionOwnerTests 拒绝不符合约束的输入，预期抛出 InvalidOperationException。
+    /// <para>Checks that Stop Before Start And Pre Cancelled Start Never Create ASession by requiring InvalidOperationException.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task StopBeforeStartAndPreCancelledStartNeverCreateASession()
     {
@@ -495,6 +639,11 @@ public sealed class CommunicationSessionOwnerTests
         Assert.ThrowsExactly<InvalidOperationException>(() => owner.StartAsync());
     }
 
+    /// <summary>
+    /// 在 CommunicationSessionOwner 场景下核对 <c>factory.CreateCalls</c>，期望结果为 <c>2</c>。
+    /// <para>Checks that Independent Owners Have Different Connection Identities And Stopping One Does Not Affect The Other by comparing <c>factory.CreateCalls</c> with <c>2</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task IndependentOwnersHaveDifferentConnectionIdentitiesAndStoppingOneDoesNotAffectTheOther()
     {
@@ -518,6 +667,11 @@ public sealed class CommunicationSessionOwnerTests
         }
     }
 
+    /// <summary>
+    /// 在 CommunicationSessionOwner 场景下核对 <c>snapshot.ActiveLifecycleCalls</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Driver Factory Can Query State From Another Thread Without The Owners State Lock Being Held by comparing <c>snapshot.ActiveLifecycleCalls</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task DriverFactoryCanQueryStateFromAnotherThreadWithoutTheOwnersStateLockBeingHeld()
     {
@@ -533,6 +687,11 @@ public sealed class CommunicationSessionOwnerTests
         finally { await Cleanup(owner, session); }
     }
 
+    /// <summary>
+    /// 检查 CommunicationSessionOwner 场景结束时 <c>owner.GetSnapshot().DiagnosticFailures &gt;= 1</c> 为真。
+    /// <para>Checks that Diagnostic Provider Failure Does Not Skip Physical Rollback. The final condition <c>owner.GetSnapshot().DiagnosticFailures &gt;= 1</c> must be true.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task DiagnosticProviderFailureDoesNotSkipPhysicalRollback()
     {
@@ -550,10 +709,42 @@ public sealed class CommunicationSessionOwnerTests
 
     private sealed class CapturingLogger : ILogger<CommunicationSessionOwner>
     {
+        /// <summary>
+        /// 记录 CapturingLogger 场景中的 Messages，用于核对预期和实际行为。
+        /// <para>Captures messages for comparing expected and observed behavior in CapturingLogger.</para>
+        /// </summary>
         public ConcurrentQueue<string> Messages { get; } = new();
+        /// <summary>
+        /// 供 CapturingLogger 在处理 Throw 条件时选择分支，状态变化后需重新判断。
+        /// <para>Branch condition for throw in CapturingLogger. Re-evaluate after a state change.</para>
+        /// </summary>
         public bool Throw { get; init; }
+        /// <summary>
+        /// 在 CapturingLogger 中核对 Begin Scope 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the begin scope scenario in CapturingLogger within the supplied test conditions.</para>
+        /// </summary>
+        /// <typeparam name="TState">约束 BeginScope 所用的 TState 类型。 / Type used for the TState contract in BeginScope.</typeparam>
+        /// <param name="state">本次调用的 state 输入，按 TState 约定处理。 / TState input for state in this operation.</param>
+        /// <returns>可用时返回 IDisposable，否则为空。 / A IDisposable when available, otherwise null.</returns>
         public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        /// <summary>
+        /// 在 CapturingLogger 中核对 Is Enabled 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the is enabled scenario in CapturingLogger within the supplied test conditions.</para>
+        /// </summary>
+        /// <param name="logLevel">传给 IsEnabled 的 LogLevel 输入。 / LogLevel input to IsEnabled.</param>
+        /// <returns>满足 IsEnabled 判定条件时为真。 / True when the is enabled condition holds.</returns>
         public bool IsEnabled(LogLevel logLevel) => true;
+        /// <summary>
+        /// 在 CapturingLogger 中核对 Log 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the log scenario in CapturingLogger within the supplied test conditions.</para>
+        /// </summary>
+        /// <typeparam name="TState">约束 Log 所用的 TState 类型。 / Type used for the TState contract in Log.</typeparam>
+        /// <param name="logLevel">本次调用的 logLevel 输入，按 LogLevel 约定处理。 / LogLevel input for log level in this operation.</param>
+        /// <param name="eventId">用于关联诊断事件的标识，不能依赖本地化消息文本。 / Identifier for correlating diagnostic events independently of localized messages.</param>
+        /// <param name="state">本次调用的 state 输入，按 TState 约定处理。 / TState input for state in this operation.</param>
+        /// <param name="exception">保留原始故障原因，向用户展示或记录前需去除敏感内容。 / Original cause for diagnostics. Redact sensitive data before display or logging.</param>
+        /// <param name="formatter">本次调用使用的 formatter 委托，由调用方提供。 / Caller-provided delegate for formatter.</param>
+        /// <exception cref="InvalidOperationException">不满足调用要求，触发条件包括 <c>Throw</c>。 / Rejected when a guard holds, including <c>Throw</c>.</exception>
         public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
         { if (Throw) throw new InvalidOperationException("fixture-logger-failure"); Messages.Enqueue(formatter(state, exception)); }
     }

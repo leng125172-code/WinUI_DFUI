@@ -1,4 +1,24 @@
-"""Independent official-SDK Windows ABI experiment. Never builds/loads vendor bindings or connects devices."""
+# ============================================================================
+# 文件名称 / File Name   : Verify-OpenSslManagedAbi.py
+# 项目/模块 / Module      : tools
+# 创建人员 / Author      : Codex (AI Assisted)
+# 创建时间 / Created     : 2026-12-09
+# 修改记录 / History     : 2026-12-09 Codex 首次纳入版本库 / First tracked revision
+#                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+# 功能说明 / Description : 在 Windows 对照官方 SDK 检查托管声明与原生接口的调用约定。
+#                          Independent official-SDK Windows ABI experiment. Never builds/loads vendor bindings or connects devices.
+# ----------------------------------------------------------------------------
+# [AI-Generated]
+# 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+# 生成时间 / Generated   : 2026-12-09
+# 核心职责 / Core Duty   : 将接口声明与测试输入或运行结果对应。
+#                          Match interface declarations with test inputs or runtime evidence.
+# 关键约束 / Constraints : 按原生接口约定核对参数宽度、句柄归属和释放顺序。
+#                          Match native widths and handle ownership and release resources in order.
+# 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+# ============================================================================
+"""在 Windows 对照官方 SDK 检查托管声明与原生接口的调用约定。 / Independent official-SDK Windows ABI experiment. Never builds/loads vendor bindings or connects devices.
+"""
 import argparse
 import hashlib
 import importlib.util
@@ -15,15 +35,54 @@ native=importlib.util.module_from_spec(module);module.loader.exec_module(native)
 
 
 def require(ok,message):
+    """将不满足的前置条件作为核验失败报告，阻止继续使用无效输入。 / Stop validation on a failed precondition instead of consuming invalid input.
+
+    Args:
+        ok: require 调用所用的 ok。 / Ok supplied by the caller.
+        message: 失败或诊断时使用的说明。 / Context for diagnostics or failure reporting.
+    """
     if not ok:raise ValueError(message)
 
 
-def sha(raw):return hashlib.sha256(raw).hexdigest()
-def read(path):return json.loads(Path(path).read_text(encoding='utf-8-sig'))
-def write(path,value):path.write_text(json.dumps(value,indent=2)+'\n',encoding='utf-8')
+def sha(raw):
+    """按原始字节计算内容摘要，比较前不能擅自转换编码或换行。 / Hash the original bytes without normalizing encoding or line endings.
+
+    Args:
+        raw: sha 调用所用的 raw。 / Raw supplied by the caller.
+
+    Returns:
+        供内容比对的摘要。 / Content digest for comparison.
+    """
+    return hashlib.sha256(raw).hexdigest()
+def read(path):
+    """从输入读取结构化记录，后续核验仍需检查字段和来源。 / Decode the input record. Callers must still validate its fields and provenance.
+
+    Args:
+        path: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+
+    Returns:
+        反序列化后的记录。 / Decoded structured record.
+    """
+    return json.loads(Path(path).read_text(encoding='utf-8-sig'))
+def write(path,value):
+    """写入 Verify-OpenSslManagedAbi.py 的输出，调用方负责选择目标路径。 / Persist the Verify-OpenSslManagedAbi.py result at the caller-selected destination.
+
+    Args:
+        path: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+        value: write 调用所用的 value。 / Value supplied by the caller.
+
+    Side effects:
+        修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+    """
+    path.write_text(json.dumps(value,indent=2)+'\n',encoding='utf-8')
 
 
 def inputs():
+    """为 Verify-OpenSslManagedAbi.py 处理 inputs，结果仅对应当前输入。 / Handle inputs for the current Verify-OpenSslManagedAbi.py inputs.
+
+    Returns:
+        inputs 针对本次输入的结果。 / Result of inputs for this input.
+    """
     paths=[SOURCE/'shim.c',SOURCE/'Program.cs',SOURCE/'OpenSslManagedAbi.csproj',SOURCE/'packages.lock.json',
            Path(__file__).resolve(),ROOT/'tools/Verify-OpenSslNative.py',ROOT/'tools/openssl-native-smoke/probe.c',
            ROOT/'tools/openssl-native-smoke/source-lock.json']
@@ -32,6 +91,14 @@ def inputs():
 
 
 def verify_runtime(report,expected,fingerprint,manifest):
+    """核对 Verify-OpenSslManagedAbi.py 的输入约束，检查范围包括 Status, SourceFingerprint, Architecture, Version。 / Check Verify-OpenSslManagedAbi.py invariants including Status, SourceFingerprint, Architecture, Version.
+
+    Args:
+        report: 待处理的原始输入，不能预先视作已通过。 / Original input whose validity must not be assumed.
+        expected: 用于独立比对的预期值。 / Reference value used for comparison.
+        fingerprint: verify_runtime 调用所用的 fingerprint。 / Fingerprint supplied by the caller.
+        manifest: verify_runtime 调用所用的 manifest。 / Manifest supplied by the caller.
+    """
     require(report['Status']=='PASS_OPENSSL_MANAGED_ABI_LOCAL_LIMITED' and report['SourceFingerprint']==fingerprint and
             report['Architecture']==expected and report['Version']=='3.5.10' and report['NativeOsAndProcessMatched'] is True,
             'ABI architecture/source/SDK identity mismatch')
@@ -51,6 +118,13 @@ def verify_runtime(report,expected,fingerprint,manifest):
 
 
 def verify_module_files(report,manifest,expected):
+    """核对 Verify-OpenSslManagedAbi.py 的输入约束，检查范围包括 LoadedModules, Path, Kind, Sha256。 / Check Verify-OpenSslManagedAbi.py invariants including LoadedModules, Path, Kind, Sha256.
+
+    Args:
+        report: 待处理的原始输入，不能预先视作已通过。 / Original input whose validity must not be assumed.
+        manifest: verify_module_files 调用所用的 manifest。 / Manifest supplied by the caller.
+        expected: 用于独立比对的预期值。 / Reference value used for comparison.
+    """
     for item in report['LoadedModules']:
         path=Path(item['Path'])
         require(not any(p.is_symlink() for p in [path,*path.parents]) and
@@ -59,6 +133,11 @@ def verify_module_files(report,manifest,expected):
 
 
 def main():
+    """执行 Verify-OpenSslManagedAbi.py 入口流程，汇总本次运行的输出和失败状态。 / Drive Verify-OpenSslManagedAbi.py and report the outcome of this invocation.
+
+    Side effects:
+        修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+    """
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--expected',choices=['x64','arm64'],required=True)
     parser.add_argument('--output',type=Path,required=True)

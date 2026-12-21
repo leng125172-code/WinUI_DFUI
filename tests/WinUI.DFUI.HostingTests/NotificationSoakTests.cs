@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : NotificationSoakTests.cs
+// 项目/模块 / Module      : WinUI.DFUI.HostingTests
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-04
+// 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 NotificationSoak 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for NotificationSoak.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-04
+// 核心职责 / Core Duty   : 通过独立用例核对通知分发与显示。
+//                          Checks notification delivery and display using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 #pragma warning disable CA2007 // Test fixture cleanup preserves its test context.
 using System.Runtime.CompilerServices;
 using Microsoft.Extensions.DependencyInjection;
@@ -8,6 +27,10 @@ using WinUI.DFUI.Notifications;
 
 namespace WinUI.DFUI.HostingTests;
 
+/// <summary>
+/// 验证 NotificationSoak 的调用顺序和结果边界。
+/// <para>Exercises invocation order and outcome boundaries for NotificationSoak.</para>
+/// </summary>
 [TestClass]
 public sealed class NotificationSoakTests
 {
@@ -27,6 +50,11 @@ public sealed class NotificationSoakTests
         return builder.Build();
     }
 
+    /// <summary>
+    /// 在 NotificationSoak 场景下核对 <c>clock.DisposedTimers</c>，期望结果为 <c>clock.CreatedTimers</c>。
+    /// <para>Checks that Ten Thousand Notifications Expire With Bounded History And One Released Timer by comparing <c>clock.DisposedTimers</c> with <c>clock.CreatedTimers</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task TenThousandNotificationsExpireWithBoundedHistoryAndOneReleasedTimer()
     {
@@ -79,6 +107,11 @@ public sealed class NotificationSoakTests
         Console.WriteLine($"SOAK notifications accepted={accepted}; peakEntries={peakEntries}; bound={Visible + Queued + History}; createdTimers={clock.CreatedTimers}; activeAfterStop={clock.ActiveTimers}; retainedPayloads={payloads.Count(x => x.IsAlive)}");
     }
 
+    /// <summary>
+    /// 在 NotificationSoak 场景下核对 <c>clock.DisposedTimers</c>，期望结果为 <c>20</c>。
+    /// <para>Checks that Repeated Notification Hosts Release Their Timers And Pending Action Payloads by comparing <c>clock.DisposedTimers</c> with <c>20</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task RepeatedNotificationHostsReleaseTheirTimersAndPendingActionPayloads()
     {
@@ -163,11 +196,38 @@ public sealed class NotificationSoakTests
     {
         private long _ticks = new DateTimeOffset(2026, 12, 1, 0, 0, 0, TimeSpan.Zero).Ticks;
         private int _created, _disposed;
+        /// <summary>
+        /// 供 TrackedClock 核对 Created Timers 的当前观测值，并发更新后应重新读取。
+        /// <para>Observed created timers in TrackedClock. Read again after concurrent updates.</para>
+        /// </summary>
         public int CreatedTimers => Volatile.Read(ref _created);
+        /// <summary>
+        /// 供 TrackedClock 核对 Disposed Timers 的当前观测值，并发更新后应重新读取。
+        /// <para>Observed disposed timers in TrackedClock. Read again after concurrent updates.</para>
+        /// </summary>
         public int DisposedTimers => Volatile.Read(ref _disposed);
+        /// <summary>
+        /// 由当前实例的 <c>CreatedTimers - DisposedTimers</c> 计算，读取时以 TrackedClock 的状态为准。
+        /// <para>Derived from <c>CreatedTimers - DisposedTimers</c> in the current TrackedClock context.</para>
+        /// </summary>
         public int ActiveTimers => CreatedTimers - DisposedTimers;
+        /// <inheritdoc />
+        /// <remarks>
+        /// 提供当前时钟的 UTC 基准，比较时间间隔时应使用同一时钟。
+        /// <para>Supplies UTC from this clock. Use the same clock when comparing elapsed intervals.</para>
+        /// </remarks>
         public override DateTimeOffset GetUtcNow() => new(Interlocked.Read(ref _ticks), TimeSpan.Zero);
+        /// <summary>
+        /// 在 TrackedClock 中核对 Advance 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the advance scenario in TrackedClock within the supplied test conditions.</para>
+        /// </summary>
+        /// <param name="duration">本次处理的 duration 字节区间，不得超出可用长度。 / Byte range for duration, bounded by the available length.</param>
         public void Advance(TimeSpan duration) => Interlocked.Add(ref _ticks, duration.Ticks);
+        /// <inheritdoc />
+        /// <remarks>
+        /// 在 TrackedClock 中核对 Create Timer 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the create timer scenario in TrackedClock within the supplied test conditions.</para>
+        /// </remarks>
         public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
         {
             var inner = TimeProvider.System.CreateTimer(callback, state, dueTime, period);
@@ -178,12 +238,29 @@ public sealed class NotificationSoakTests
         private sealed class TrackedTimer(ITimer inner, TrackedClock owner) : ITimer
         {
             private ITimer? _inner = inner;
+            /// <summary>
+            /// 在 TrackedTimer 中核对 Change 的执行结果，断言仅覆盖本次测试条件。
+            /// <para>Checks the change scenario in TrackedTimer within the supplied test conditions.</para>
+            /// </summary>
+            /// <param name="dueTime">本次处理的 dueTime 字节区间，不得超出可用长度。 / Byte range for due time, bounded by the available length.</param>
+            /// <param name="period">本次处理的 period 字节区间，不得超出可用长度。 / Byte range for period, bounded by the available length.</param>
+            /// <returns>满足 Change 判定条件时为真。 / True when the change condition holds.</returns>
             public bool Change(TimeSpan dueTime, TimeSpan period) => Volatile.Read(ref _inner)?.Change(dueTime, period) ?? false;
+            /// <inheritdoc />
+            /// <remarks>
+            /// 结束当前实例持有的资源生命周期，释放后调用方不得继续使用该实例。
+            /// <para>Ends this instance's ownership of resources. Callers must stop using it after disposal.</para>
+            /// </remarks>
             public void Dispose()
             {
                 if (Interlocked.Exchange(ref _inner, null) is not { } timer) return;
                 try { timer.Dispose(); } finally { Interlocked.Increment(ref owner._disposed); }
             }
+            /// <inheritdoc />
+            /// <remarks>
+            /// 结束当前实例持有的资源生命周期，释放后调用方不得继续使用该实例。
+            /// <para>Ends this instance's ownership of resources. Callers must stop using it after disposal.</para>
+            /// </remarks>
             public async ValueTask DisposeAsync()
             {
                 if (Interlocked.Exchange(ref _inner, null) is not { } timer) return;

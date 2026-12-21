@@ -1,5 +1,25 @@
 #!/usr/bin/env python3
-"""Pack and consume the optional DFUI communication bridge from verified package inputs."""
+# ============================================================================
+# 文件名称 / File Name   : Verify-CommunicationGalleryPackages.py
+# 项目/模块 / Module      : tools
+# 创建人员 / Author      : Codex (AI Assisted)
+# 创建时间 / Created     : 2026-12-11
+# 修改记录 / History     : 2026-12-11 Codex 首次纳入版本库 / First tracked revision
+#                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+# 功能说明 / Description : 用已核对的依赖打包可选桥接层，并在独立项目中还原验证。
+#                          Pack and consume the optional DFUI communication bridge from verified package inputs.
+# ----------------------------------------------------------------------------
+# [AI-Generated]
+# 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+# 生成时间 / Generated   : 2026-12-11
+# 核心职责 / Core Duty   : 按指定输入核对执行结果，并向调用方报告差异。
+#                          Evaluate results against the supplied inputs and report discrepancies.
+# 关键约束 / Constraints : 仅对当前输入与运行环境作结论，错误不得被当作成功。
+#                          Scope results to the supplied inputs and environment. Propagate failures.
+# 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+# ============================================================================
+"""用已核对的依赖打包可选桥接层，并在独立项目中还原验证。 / Pack and consume the optional DFUI communication bridge from verified package inputs.
+"""
 from __future__ import annotations
 
 import argparse
@@ -42,23 +62,65 @@ PORTABLE_RUNTIME_PROPERTIES = [
 
 
 def require(condition: bool, message: str) -> None:
+    """将不满足的前置条件作为核验失败报告，阻止继续使用无效输入。 / Stop validation on a failed precondition instead of consuming invalid input.
+
+    Args:
+        condition: require 调用所用的 condition。 / Condition supplied by the caller.
+        message: 失败或诊断时使用的说明。 / Context for diagnostics or failure reporting.
+
+    Raises:
+        ValueError: 输入或执行状态违反本步骤的约束。 / An input or runtime condition prevents this step from completing.
+    """
     if not condition:
         raise ValueError(message)
 
 
 def digest(data: bytes) -> str:
+    """按原始字节计算内容摘要，比较前不能擅自转换编码或换行。 / Hash the original bytes without normalizing encoding or line endings.
+
+    Args:
+        data: 待处理的原始输入，不能预先视作已通过。 / Original input whose validity must not be assumed.
+
+    Returns:
+        供内容比对的摘要。 / Content digest for comparison.
+    """
     return hashlib.sha256(data).hexdigest()
 
 
 def sha512(data: bytes) -> str:
+    """按原始字节计算内容摘要，比较前不能擅自转换编码或换行。 / Hash the original bytes without normalizing encoding or line endings.
+
+    Args:
+        data: 待处理的原始输入，不能预先视作已通过。 / Original input whose validity must not be assumed.
+
+    Returns:
+        供内容比对的摘要。 / Content digest for comparison.
+    """
     return base64.b64encode(hashlib.sha512(data).digest()).decode("ascii")
 
 
 def load_json(path: Path) -> dict:
+    """从输入读取结构化记录，后续核验仍需检查字段和来源。 / Decode the input record. Callers must still validate its fields and provenance.
+
+    Args:
+        path: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+
+    Returns:
+        反序列化后的记录。 / Decoded structured record.
+    """
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
 def metadata(path: Path, identity: str) -> ET.Element:
+    """为 Verify-CommunicationGalleryPackages.py 处理 metadata，结果仅对应当前输入。 / Handle metadata for the current Verify-CommunicationGalleryPackages.py inputs.
+
+    Args:
+        path: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+        identity: metadata 调用所用的 identity。 / Identity supplied by the caller.
+
+    Returns:
+        metadata 针对本次输入的结果。 / Result of metadata for this input.
+    """
     with zipfile.ZipFile(path) as archive:
         node = ET.fromstring(archive.read(identity + ".nuspec")).find("{*}metadata")
     require(node is not None, "Missing package metadata: " + identity)
@@ -66,12 +128,28 @@ def metadata(path: Path, identity: str) -> ET.Element:
 
 
 def node_text(parent: ET.Element, name: str) -> str:
+    """为 Verify-CommunicationGalleryPackages.py 处理 node text，结果仅对应当前输入。 / Handle node text for the current Verify-CommunicationGalleryPackages.py inputs.
+
+    Args:
+        parent: node_text 调用所用的 parent。 / Parent supplied by the caller.
+        name: node_text 调用所用的 name。 / Name supplied by the caller.
+
+    Returns:
+        node_text 针对本次输入的结果。 / Result of node text for this input.
+    """
     node = parent.find("{*}" + name)
     require(node is not None and node.text is not None, "Missing NuGet metadata: " + name)
     return node.text  # type: ignore[union-attr,return-value]
 
 
 def verify_archive_identity(path: Path, identity: str, version: str) -> None:
+    """核对 Verify-CommunicationGalleryPackages.py 的输入约束，检查范围包括 verify archive identity。 / Check Verify-CommunicationGalleryPackages.py invariants including verify archive identity.
+
+    Args:
+        path: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+        identity: verify_archive_identity 调用所用的 identity。 / Identity supplied by the caller.
+        version: verify_archive_identity 调用所用的 version。 / Version supplied by the caller.
+    """
     require(path.is_file(), "Missing package archive: " + path.name)
     info = metadata(path, identity)
     require(node_text(info, "id") == identity and node_text(info, "version") == version,
@@ -79,6 +157,14 @@ def verify_archive_identity(path: Path, identity: str, version: str) -> None:
 
 
 def verify_archive_identity_bytes(raw: bytes, identity: str, version: str, label: str) -> None:
+    """核对 Verify-CommunicationGalleryPackages.py 的输入约束，检查范围包括 verify archive identity bytes。 / Check Verify-CommunicationGalleryPackages.py invariants including verify archive identity bytes.
+
+    Args:
+        raw: verify_archive_identity_bytes 调用所用的 raw。 / Raw supplied by the caller.
+        identity: verify_archive_identity_bytes 调用所用的 identity。 / Identity supplied by the caller.
+        version: verify_archive_identity_bytes 调用所用的 version。 / Version supplied by the caller.
+        label: 失败或诊断时使用的说明。 / Context for diagnostics or failure reporting.
+    """
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
         nuspecs = [name for name in archive.namelist() if name.count("/") == 0 and name.endswith(".nuspec")]
         require(len(nuspecs) == 1, "Package must contain one root nuspec: " + label)
@@ -88,6 +174,15 @@ def verify_archive_identity_bytes(raw: bytes, identity: str, version: str, label
 
 
 def verify_portable_evidence(evidence: Path, commit: str) -> tuple[str, list[dict], str]:
+    """核对 Verify-CommunicationGalleryPackages.py 的输入约束，检查范围包括 id。 / Check Verify-CommunicationGalleryPackages.py invariants including id.
+
+    Args:
+        evidence: verify_portable_evidence 调用所用的 evidence。 / Evidence supplied by the caller.
+        commit: verify_portable_evidence 调用所用的 commit。 / Commit supplied by the caller.
+
+    Returns:
+        verify_portable_evidence 针对本次输入的结果。 / Result of verify portable evidence for this input.
+    """
     report_path = evidence / "report.json"
     feed = evidence / "feed"
     require(report_path.is_file() and feed.is_dir(), "Communication evidence requires report.json and feed/.")
@@ -125,6 +220,15 @@ def verify_portable_evidence(evidence: Path, commit: str) -> tuple[str, list[dic
 
 
 def verify_stable_feed(stable_feed: Path, commit: str) -> tuple[dict, dict]:
+    """核对 Verify-CommunicationGalleryPackages.py 的输入约束，检查范围包括 verify stable feed。 / Check Verify-CommunicationGalleryPackages.py invariants including verify stable feed.
+
+    Args:
+        stable_feed: verify_stable_feed 调用所用的 stable_feed。 / Stable feed supplied by the caller.
+        commit: verify_stable_feed 调用所用的 commit。 / Commit supplied by the caller.
+
+    Returns:
+        verify_stable_feed 针对本次输入的结果。 / Result of verify stable feed for this input.
+    """
     report_path = stable_feed / "package-verification.json"
     sums_path = stable_feed / "SHA256SUMS.txt"
     require(report_path.is_file() and sums_path.is_file(),
@@ -183,6 +287,19 @@ def verify_stable_feed(stable_feed: Path, commit: str) -> tuple[dict, dict]:
 
 
 def snapshot_verified_archives(destination: Path, specifications: list[dict], label: str) -> list[dict]:
+    """为 Verify-CommunicationGalleryPackages.py 处理 snapshot verified archives，结果仅对应当前输入。 / Handle snapshot verified archives for the current Verify-CommunicationGalleryPackages.py inputs.
+
+    Args:
+        destination: snapshot_verified_archives 调用所用的 destination。 / Destination supplied by the caller.
+        specifications: snapshot_verified_archives 调用所用的 specifications。 / Specifications supplied by the caller.
+        label: 失败或诊断时使用的说明。 / Context for diagnostics or failure reporting.
+
+    Returns:
+        snapshot_verified_archives 针对本次输入的结果。 / Result of snapshot verified archives for this input.
+
+    Side effects:
+        修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+    """
     destination.mkdir()
     copied = []
     for specification in specifications:
@@ -205,6 +322,14 @@ def snapshot_verified_archives(destination: Path, specifications: list[dict], la
 
 
 def expected_package_index(entries: list[dict]) -> dict[tuple[str, str], dict]:
+    """为 Verify-CommunicationGalleryPackages.py 处理 expected package index，结果仅对应当前输入。 / Handle expected package index for the current Verify-CommunicationGalleryPackages.py inputs.
+
+    Args:
+        entries: expected_package_index 调用所用的 entries。 / Entries supplied by the caller.
+
+    Returns:
+        expected_package_index 针对本次输入的结果。 / Result of expected package index for this input.
+    """
     result = {}
     for entry in entries:
         if not entry["file"].endswith(".nupkg"):
@@ -216,6 +341,14 @@ def expected_package_index(entries: list[dict]) -> dict[tuple[str, str], dict]:
 
 
 def dependencies(info: ET.Element) -> tuple[str, dict[str, str]]:
+    """为 Verify-CommunicationGalleryPackages.py 处理 dependencies，结果仅对应当前输入。 / Handle dependencies for the current Verify-CommunicationGalleryPackages.py inputs.
+
+    Args:
+        info: dependencies 调用所用的 info。 / Info supplied by the caller.
+
+    Returns:
+        dependencies 针对本次输入的结果。 / Result of dependencies for this input.
+    """
     groups = info.findall("{*}dependencies/{*}group")
     require(len(groups) == 1, "Bridge package must contain one dependency group.")
     nodes = groups[0].findall("{*}dependency")
@@ -226,6 +359,20 @@ def dependencies(info: ET.Element) -> tuple[str, dict[str, str]]:
 
 def verify_bridge_package(path: Path, symbols_path: Path, version: str, commit: str, assembly: bytes,
                           symbols: bytes, source_link: str) -> dict:
+    """核对 Verify-CommunicationGalleryPackages.py 的输入约束，检查范围包括 documents。 / Check Verify-CommunicationGalleryPackages.py invariants including documents.
+
+    Args:
+        path: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+        symbols_path: verify_bridge_package 调用所用的 symbols_path。 / Symbols path supplied by the caller.
+        version: verify_bridge_package 调用所用的 version。 / Version supplied by the caller.
+        commit: verify_bridge_package 调用所用的 commit。 / Commit supplied by the caller.
+        assembly: verify_bridge_package 调用所用的 assembly。 / Assembly supplied by the caller.
+        symbols: verify_bridge_package 调用所用的 symbols。 / Symbols supplied by the caller.
+        source_link: verify_bridge_package 调用所用的 source_link。 / Source link supplied by the caller.
+
+    Returns:
+        verify_bridge_package 针对本次输入的结果。 / Result of verify bridge package for this input.
+    """
     require(json.loads(source_link) == {"documents": {"/_/*":
             "https://raw.githubusercontent.com/leng125172-code/WinUI_DFUI/" + commit + "/*"}},
             "Bridge SourceLink does not point exclusively to the public source commit.")
@@ -280,6 +427,13 @@ def verify_bridge_package(path: Path, symbols_path: Path, version: str, commit: 
 
 
 def verify_consumer_assets(assets: dict, cache: Path, expected: dict[str, tuple[str, str]]) -> None:
+    """核对 Verify-CommunicationGalleryPackages.py 的输入约束，检查范围包括 verify consumer assets。 / Check Verify-CommunicationGalleryPackages.py invariants including verify consumer assets.
+
+    Args:
+        assets: verify_consumer_assets 调用所用的 assets。 / Assets supplied by the caller.
+        cache: verify_consumer_assets 调用所用的 cache。 / Cache supplied by the caller.
+        expected: 用于独立比对的预期值。 / Reference value used for comparison.
+    """
     folders = list(assets.get("packageFolders", {}))
     require(len(folders) == 1 and Path(folders[0]).resolve() == cache.resolve(),
             "Bridge consumer did not use only the isolated package cache.")
@@ -303,6 +457,15 @@ def verify_consumer_assets(assets: dict, cache: Path, expected: dict[str, tuple[
 
 
 def feed_package_index(*feeds: Path, expected: dict[tuple[str, str], dict] | None = None) -> dict[tuple[str, str], dict]:
+    """为 Verify-CommunicationGalleryPackages.py 处理 feed package index，结果仅对应当前输入。 / Handle feed package index for the current Verify-CommunicationGalleryPackages.py inputs.
+
+    Args:
+        expected: 用于独立比对的预期值。 / Reference value used for comparison.
+        feeds: feed_package_index 调用所用的 feeds。 / Feeds supplied by the caller.
+
+    Returns:
+        feed_package_index 针对本次输入的结果。 / Result of feed package index for this input.
+    """
     result: dict[tuple[str, str], dict] = {}
     for feed in feeds:
         for path in feed.glob("*.nupkg"):
@@ -327,6 +490,17 @@ def feed_package_index(*feeds: Path, expected: dict[tuple[str, str], dict] | Non
 
 
 def verify_assets_against_feeds(assets: dict, cache: Path, packages: dict[tuple[str, str], dict], label: str) -> dict:
+    """核对 Verify-CommunicationGalleryPackages.py 的输入约束，检查范围包括 sha256, sha512, path。 / Check Verify-CommunicationGalleryPackages.py invariants including sha256, sha512, path.
+
+    Args:
+        assets: verify_assets_against_feeds 调用所用的 assets。 / Assets supplied by the caller.
+        cache: verify_assets_against_feeds 调用所用的 cache。 / Cache supplied by the caller.
+        packages: verify_assets_against_feeds 调用所用的 packages。 / Packages supplied by the caller.
+        label: 失败或诊断时使用的说明。 / Context for diagnostics or failure reporting.
+
+    Returns:
+        verify_assets_against_feeds 针对本次输入的结果。 / Result of verify assets against feeds for this input.
+    """
     folders = list(assets.get("packageFolders", {}))
     require(len(folders) == 1 and Path(folders[0]).resolve() == cache.resolve(),
             label + " did not use only the fresh package cache.")
@@ -356,6 +530,18 @@ def verify_assets_against_feeds(assets: dict, cache: Path, packages: dict[tuple[
 
 def verify_gallery_assets(assets: dict, cache: Path, packages: dict[tuple[str, str], dict], preview_version: str,
                           label: str = "Gallery") -> dict:
+    """核对 Verify-CommunicationGalleryPackages.py 的输入约束，检查范围包括 verify gallery assets。 / Check Verify-CommunicationGalleryPackages.py invariants including verify gallery assets.
+
+    Args:
+        assets: verify_gallery_assets 调用所用的 assets。 / Assets supplied by the caller.
+        cache: verify_gallery_assets 调用所用的 cache。 / Cache supplied by the caller.
+        packages: verify_gallery_assets 调用所用的 packages。 / Packages supplied by the caller.
+        preview_version: verify_gallery_assets 调用所用的 preview_version。 / Preview version supplied by the caller.
+        label: 失败或诊断时使用的说明。 / Context for diagnostics or failure reporting.
+
+    Returns:
+        verify_gallery_assets 针对本次输入的结果。 / Result of verify gallery assets for this input.
+    """
     verified = verify_assets_against_feeds(assets, cache, packages, label + " package publish")
     own = {identity: item for identity, item in verified.items() if identity.lower().startswith("winui.dfui.")}
     required = {CORE: CORE_VERSION, BRIDGE: preview_version,
@@ -368,6 +554,11 @@ def verify_gallery_assets(assets: dict, cache: Path, packages: dict[tuple[str, s
 
 
 def verify_demo_opt_in_source() -> dict:
+    """核对 Verify-CommunicationGalleryPackages.py 的输入约束，检查范围包括 verify demo opt in source。 / Check Verify-CommunicationGalleryPackages.py invariants including verify demo opt in source.
+
+    Returns:
+        verify_demo_opt_in_source 针对本次输入的结果。 / Result of verify demo opt in source for this input.
+    """
     project_path = ROOT / "src" / "WinUI.DFUI.Demo" / "WinUI.DFUI.Demo.csproj"
     project = ET.parse(project_path)
     define = project.find(".//PropertyGroup[@Condition=\"'$(DfuiDemoCommunication)' == 'true'\"]/DefineConstants")
@@ -419,17 +610,38 @@ def verify_demo_opt_in_source() -> dict:
 
 
 def isolated_directory(path: Path) -> None:
+    """为 Verify-CommunicationGalleryPackages.py 处理 isolated directory，结果仅对应当前输入。 / Handle isolated directory for the current Verify-CommunicationGalleryPackages.py inputs.
+
+    Args:
+        path: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+
+    Side effects:
+        修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+    """
     path.mkdir(parents=True, exist_ok=False)
     for name in ("Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props"):
         (path / name).write_text("<Project />\n", encoding="utf-8")
 
 
 def write_xml(path: Path, root: ET.Element) -> None:
+    """写入 Verify-CommunicationGalleryPackages.py 的输出，调用方负责选择目标路径。 / Persist the Verify-CommunicationGalleryPackages.py result at the caller-selected destination.
+
+    Args:
+        path: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+        root: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+    """
     ET.indent(root)
     ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
 
 
 def create_bridge_consumer_project(path: Path, version: str, runtime_identifier: str) -> None:
+    """为 Verify-CommunicationGalleryPackages.py 处理 create bridge consumer project，结果仅对应当前输入。 / Handle create bridge consumer project for the current Verify-CommunicationGalleryPackages.py inputs.
+
+    Args:
+        path: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+        version: create_bridge_consumer_project 调用所用的 version。 / Version supplied by the caller.
+        runtime_identifier: create_bridge_consumer_project 调用所用的 runtime_identifier。 / Runtime identifier supplied by the caller.
+    """
     project = ET.Element("Project", Sdk="Microsoft.NET.Sdk")
     props = ET.SubElement(project, "PropertyGroup")
     for name, value in (("TargetFramework", PROJECT_TFM), ("EnableWindowsTargeting", "true"),
@@ -445,6 +657,24 @@ def create_bridge_consumer_project(path: Path, version: str, runtime_identifier:
 
 
 def run(args: list[str], log: Path, *, cwd: Path = ROOT, env: dict | None = None) -> str:
+    """执行指定子进程，依据进程退出状态判定是否可使用输出。 / Run a child process and use its exit status to interpret the output.
+
+    Args:
+        args: run 调用所用的 args。 / Args supplied by the caller.
+        log: run 调用所用的 log。 / Log supplied by the caller.
+        cwd: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+        env: run 调用所用的 env。 / Env supplied by the caller.
+
+    Returns:
+        run 针对本次输入的结果。 / Result of run for this input.
+
+    Raises:
+        ValueError: 输入或执行状态违反本步骤的约束。 / An input or runtime condition prevents this step from completing.
+
+    Side effects:
+        修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        运行外部进程。 / Starts an external process.
+    """
     log.parent.mkdir(parents=True, exist_ok=True)
     with log.open("w", encoding="utf-8") as stream:
         result = subprocess.run(args, cwd=cwd, env=env, stdout=stream, stderr=subprocess.STDOUT, timeout=300, check=False)
@@ -456,6 +686,15 @@ def run(args: list[str], log: Path, *, cwd: Path = ROOT, env: dict | None = None
 
 
 def verify_committed_inputs(paths: list[Path], commit: str) -> None:
+    """核对 Verify-CommunicationGalleryPackages.py 的输入约束，检查范围包括 verify committed inputs。 / Check Verify-CommunicationGalleryPackages.py invariants including verify committed inputs.
+
+    Args:
+        paths: verify_committed_inputs 调用所用的 paths。 / Paths supplied by the caller.
+        commit: verify_committed_inputs 调用所用的 commit。 / Commit supplied by the caller.
+
+    Side effects:
+        运行外部进程。 / Starts an external process.
+    """
     for path in paths:
         relative = str(path.relative_to(ROOT)).replace("\\", "/")
         require(path.read_bytes() == subprocess.check_output(["git", "show", commit + ":" + relative], cwd=ROOT),
@@ -463,6 +702,17 @@ def verify_committed_inputs(paths: list[Path], commit: str) -> None:
 
 
 def committed_bridge_source_checksums(commit: str) -> dict[str, str]:
+    """为 Verify-CommunicationGalleryPackages.py 处理 committed bridge source checksums，结果仅对应当前输入。 / Handle committed bridge source checksums for the current Verify-CommunicationGalleryPackages.py inputs.
+
+    Args:
+        commit: committed_bridge_source_checksums 调用所用的 commit。 / Commit supplied by the caller.
+
+    Returns:
+        committed_bridge_source_checksums 针对本次输入的结果。 / Result of committed bridge source checksums for this input.
+
+    Side effects:
+        运行外部进程。 / Starts an external process.
+    """
     prefix = "src/" + BRIDGE + "/"
     raw = subprocess.check_output(
         ["git", "ls-tree", "-r", "--name-only", "-z", commit, "--", prefix], cwd=ROOT)
@@ -474,6 +724,18 @@ def committed_bridge_source_checksums(commit: str) -> dict[str, str]:
 
 
 def provision_external_feed(manifest_path: Path, feed: Path) -> dict:
+    """为 Verify-CommunicationGalleryPackages.py 处理 provision external feed，结果仅对应当前输入。 / Handle provision external feed for the current Verify-CommunicationGalleryPackages.py inputs.
+
+    Args:
+        manifest_path: provision_external_feed 调用所用的 manifest_path。 / Manifest path supplied by the caller.
+        feed: provision_external_feed 调用所用的 feed。 / Feed supplied by the caller.
+
+    Returns:
+        provision_external_feed 针对本次输入的结果。 / Result of provision external feed for this input.
+
+    Side effects:
+        修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+    """
     manifest = load_json(manifest_path)
     require(manifest.get("schema") == 1 and manifest.get("source") == "nuget-v3-flat-container" and
             manifest.get("platforms") == ["win-x64", "win-arm64"], "External package manifest identity differs.")
@@ -521,6 +783,15 @@ def provision_external_feed(manifest_path: Path, feed: Path) -> dict:
 
 
 def create_config(path: Path, bridge_feed: Path, communication_feed: Path, stable_feed: Path, external_feed: Path) -> None:
+    """为 Verify-CommunicationGalleryPackages.py 处理 create config，结果仅对应当前输入。 / Handle create config for the current Verify-CommunicationGalleryPackages.py inputs.
+
+    Args:
+        path: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+        bridge_feed: create_config 调用所用的 bridge_feed。 / Bridge feed supplied by the caller.
+        communication_feed: create_config 调用所用的 communication_feed。 / Communication feed supplied by the caller.
+        stable_feed: create_config 调用所用的 stable_feed。 / Stable feed supplied by the caller.
+        external_feed: create_config 调用所用的 external_feed。 / External feed supplied by the caller.
+    """
     root = ET.Element("configuration"); sources = ET.SubElement(root, "packageSources"); ET.SubElement(sources, "clear")
     for key, value in (("bridge", bridge_feed), ("communication", communication_feed),
                        ("stable", stable_feed), ("external", external_feed)):
@@ -565,6 +836,14 @@ internal sealed record Input(string PdbPath, Dictionary<string,string> SourceChe
 
 
 def is_reparse_point(path: Path) -> bool:
+    """为 Verify-CommunicationGalleryPackages.py 处理 is reparse point，结果仅对应当前输入。 / Handle is reparse point for the current Verify-CommunicationGalleryPackages.py inputs.
+
+    Args:
+        path: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+
+    Returns:
+        is_reparse_point 针对本次输入的结果。 / Result of is reparse point for this input.
+    """
     if path.is_symlink() or hasattr(path, "is_junction") and path.is_junction():
         return True
     if os.name == "nt" and path.exists():
@@ -573,6 +852,15 @@ def is_reparse_point(path: Path) -> bool:
 
 
 def validate_output_path(raw: Path, artifacts_root: Path | None = None) -> Path:
+    """核对 Verify-CommunicationGalleryPackages.py 的输入约束，检查范围包括 validate output path。 / Check Verify-CommunicationGalleryPackages.py invariants including validate output path.
+
+    Args:
+        raw: validate_output_path 调用所用的 raw。 / Raw supplied by the caller.
+        artifacts_root: validate_output_path 调用所用的 artifacts_root。 / Artifacts root supplied by the caller.
+
+    Returns:
+        validate_output_path 针对本次输入的结果。 / Result of validate output path for this input.
+    """
     require(".." not in raw.parts, "Output path must not contain a parent segment.")
     artifacts = (artifacts_root or ROOT / "artifacts").absolute()
     candidate = raw.absolute()
@@ -586,6 +874,21 @@ def validate_output_path(raw: Path, artifacts_root: Path | None = None) -> Path:
 
 
 def execute(output: Path, communication_evidence: Path, stable_feed: Path, platform: str) -> dict:
+    """执行指定子进程，依据进程退出状态判定是否可使用输出。 / Run a child process and use its exit status to interpret the output.
+
+    Args:
+        output: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+        communication_evidence: execute 调用所用的 communication_evidence。 / Communication evidence supplied by the caller.
+        stable_feed: execute 调用所用的 stable_feed。 / Stable feed supplied by the caller.
+        platform: 用于区分不同运行环境的标识。 / Target identity separating runtime environments.
+
+    Returns:
+        execute 针对本次输入的结果。 / Result of execute for this input.
+
+    Side effects:
+        修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        运行外部进程。 / Starts an external process.
+    """
     output = validate_output_path(output)
     communication_evidence = communication_evidence.resolve()
     stable_feed = stable_feed.resolve()
@@ -824,6 +1127,14 @@ if (!passed) Environment.ExitCode = 1;
 
 
 def main() -> None:
+    """执行 Verify-CommunicationGalleryPackages.py 入口流程，汇总本次运行的输出和失败状态。 / Drive Verify-CommunicationGalleryPackages.py and report the outcome of this invocation.
+
+    Raises:
+        SystemExit: 输入或执行状态违反本步骤的约束。 / An input or runtime condition prevents this step from completing.
+
+    Side effects:
+        运行外部进程。 / Starts an external process.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--communication-evidence", required=True, type=Path)
     parser.add_argument("--stable-feed", required=True, type=Path)

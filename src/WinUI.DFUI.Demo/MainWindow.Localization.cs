@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : MainWindow.Localization.cs
+// 项目/模块 / Module      : WinUI.DFUI.Demo
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-11
+// 修改记录 / History     : 2026-12-11 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 在 Demo 中组织 MainWindow.Localization 的多语言界面。
+//                          Coordinates localized UI text for MainWindow.Localization in Demo.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-11
+// 核心职责 / Core Duty   : 将演示数据及交互结果映射到 MainWindow.Localization。
+//                          Map view data and interaction results to MainWindow.Localization.
+// 关键约束 / Constraints : 切换语言不得改变业务标识或原始值。
+//                          Changing language must preserve identifiers and underlying values.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using WinUI.DFUI.Controls;
@@ -5,6 +24,10 @@ using WinUI.DFUI.Demo.Localization;
 
 namespace WinUI.DFUI.Demo;
 
+/// <summary>
+/// 在 Demo 中组织 MainWindow.Localization 的多语言界面。
+/// <para>Coordinates localized UI text for MainWindow.Localization in Demo.</para>
+/// </summary>
 public sealed partial class MainWindow
 {
     private void ApplyLocalizedShellText()

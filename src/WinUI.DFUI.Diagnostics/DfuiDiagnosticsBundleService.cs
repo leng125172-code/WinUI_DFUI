@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : DfuiDiagnosticsBundleService.cs
+// 项目/模块 / Module      : WinUI.DFUI.Diagnostics
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-03
+// 修改记录 / History     : 2026-12-03 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 处理 DiagnosticsBundleService 中的诊断材料与导出。
+//                          Handles diagnostic records and export in DiagnosticsBundleService.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-03
+// 核心职责 / Core Duty   : 在 Diagnostics 内协调调用方和 DiagnosticsBundleService 的数据边界。
+//                          Coordinates data exchanged with DiagnosticsBundleService in Diagnostics.
+// 关键约束 / Constraints : 诊断输出仅保留排查所需信息，避免记录凭据。
+//                          Limit output to useful diagnostics and exclude credentials.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.IO.Compression;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -23,6 +42,19 @@ internal sealed class DfuiDiagnosticsBundleService : IDfuiDiagnosticsBundleServi
     private readonly DfuiDiagnosticsBundleOptions _options;
     private readonly ILogger<DfuiDiagnosticsBundleService> _logger;
 
+    /// <summary>
+    /// 为 DfuiDiagnosticsBundleService 绑定本次使用的依赖与初始条件（config, storage, host, options）。
+    /// <para>Initializes DfuiDiagnosticsBundleService with the supplied config, storage, host, options context.</para>
+    /// </summary>
+    /// <param name="config">传给 DfuiDiagnosticsBundleService 的 IDfuiConfigStore 输入。 / IDfuiConfigStore input to DfuiDiagnosticsBundleService.</param>
+    /// <param name="storage">传给 DfuiDiagnosticsBundleService 的 IOptions&lt;DfuiStorageOptions&gt; 输入。 / IOptions&lt;DfuiStorageOptions&gt; input to DfuiDiagnosticsBundleService.</param>
+    /// <param name="host">本次调用的 host 输入，按 IOptions&lt;DfuiHostOptions&gt; 约定处理。 / IOptions&lt;DfuiHostOptions&gt; input for host in this operation.</param>
+    /// <param name="options">控制本次行为的配置选项。 / Options governing this operation.</param>
+    /// <param name="sources">本次处理使用的 sources 集合，调用期间保持内容稳定。 / Input sequence for sources. Keep it stable during the call.</param>
+    /// <param name="clock">提供时间基准，测试时可替换为受控时钟。 / Time source that tests can replace with a controlled clock.</param>
+    /// <param name="logger">接收诊断事件的日志接口，禁止记录凭据。 / Diagnostic sink that must not receive credentials.</param>
+    /// <exception cref="ArgumentOutOfRangeException">DfuiDiagnosticsBundleService 的输入不符合范围或格式要求。 / Invalid input range or format for DfuiDiagnosticsBundleService.</exception>
+    /// <exception cref="ArgumentException">DfuiDiagnosticsBundleService 的输入不符合范围或格式要求。 / Invalid input range or format for DfuiDiagnosticsBundleService.</exception>
     public DfuiDiagnosticsBundleService(IDfuiConfigStore config, IOptions<DfuiStorageOptions> storage,
         IOptions<DfuiHostOptions> host, IOptions<DfuiDiagnosticsBundleOptions> options,
         IEnumerable<IDfuiDiagnosticsSource> sources, TimeProvider clock, ILogger<DfuiDiagnosticsBundleService> logger)
@@ -42,12 +74,25 @@ internal sealed class DfuiDiagnosticsBundleService : IDfuiDiagnosticsBundleServi
             throw new ArgumentException("Diagnostics sources require unique safe names and at most 32 sections.", nameof(sources));
     }
 
+    /// <summary>
+    /// 在 DfuiDiagnosticsBundleService 中调度 Export，调用方需要观察异步结果及异常。
+    /// <para>Coordinates export in DfuiDiagnosticsBundleService. Observe completion and failures through the returned operation.</para>
+    /// </summary>
+    /// <param name="destinationPath">传给 GetFullPath 的 string 输入。不可为空。 / string input to GetFullPath. Required.</param>
+    /// <param name="context">限定本次处理范围的上下文。省略时为 <c>null</c>。 / Context delimiting this invocation. Defaults to <c>null</c>.</param>
+    /// <param name="overwrite">传给 ExportCoreAsync 的 bool 输入。省略时为 <c>false</c>。 / bool input to ExportCoreAsync. Defaults to <c>false</c>.</param>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
+    /// <returns>异步完成后提供 ExportAsync 的处理结果。 / Await for the result of export.</returns>
+    /// <exception cref="ArgumentException">ExportAsync 的输入不符合范围或格式要求。 / Invalid input range or format for ExportAsync.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">不满足调用要求，触发条件包括 <c>context?.RasterizationScale is { } scale &amp;&amp; (!double.IsFinite(scale) || scale &lt;= 0 || scale &gt; 16)</c>。 / Rejected when a guard holds, including <c>context?.RasterizationScale is { } scale &amp;&amp; (!double.IsFinite(scale) || scale &lt;= 0 || scale &gt; 16)</c>.</exception>
     public Task<DfuiDiagnosticsBundleResult> ExportAsync(string destinationPath, DfuiDiagnosticsContext? context = null,
         bool overwrite = false, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(destinationPath);
         if (!Path.IsPathFullyQualified(destinationPath) || !string.Equals(Path.GetExtension(destinationPath), ".zip", StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("Choose an absolute ZIP destination.", nameof(destinationPath));
+        // [AI-Note] 非有限数不能直接参与范围判断或坐标换算。
+        // [AI-Note] Check nonfinite values before applying range or coordinate calculations.
         if (context?.RasterizationScale is { } scale && (!double.IsFinite(scale) || scale <= 0 || scale > 16))
             throw new ArgumentOutOfRangeException(nameof(context));
         string path = Path.GetFullPath(destinationPath);
@@ -250,7 +295,17 @@ internal sealed class DfuiDiagnosticsBundleService : IDfuiDiagnosticsBundleServi
     private sealed record EntrySummary(string Name, int Bytes, string Sha256);
     private sealed class LimitedMemoryStream(int limit) : MemoryStream
     {
+        /// <inheritdoc />
+        /// <remarks>
+        /// LimitedMemoryStream 处理 Write 时使用 Check，结果受本次调用上下文约束。
+        /// <para>Uses Check in the LimitedMemoryStream path for write.</para>
+        /// </remarks>
         public override void Write(byte[] buffer, int offset, int count) { Check(count); base.Write(buffer, offset, count); }
+        /// <inheritdoc />
+        /// <remarks>
+        /// LimitedMemoryStream 处理 Write 时使用 Check，结果受本次调用上下文约束。
+        /// <para>Uses Check in the LimitedMemoryStream path for write.</para>
+        /// </remarks>
         public override void Write(ReadOnlySpan<byte> buffer) { Check(buffer.Length); base.Write(buffer); }
         private void Check(int count) { if (Length + count > limit) throw new InvalidDataException("Diagnostic section is too large."); }
     }

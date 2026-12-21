@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : DiagnosticsChecks.cs
+// 项目/模块 / Module      : WinUI.DFUI.PackageSmoke
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-03
+// 修改记录 / History     : 2026-12-03 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 Diagnostics 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for Diagnostics.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-03
+// 核心职责 / Core Duty   : 通过独立用例核对诊断材料与导出。
+//                          Checks diagnostic records and export using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 #if SMOKE_DIAGNOSTICS
 using System.IO.Compression;
 using System.Security.Cryptography;
@@ -14,6 +33,10 @@ using WinUI.DFUI.Storage;
 
 namespace WinUI.DFUI.PackageSmoke;
 
+/// <summary>
+/// 验证 Diagnostics 的调用顺序和结果边界。
+/// <para>Exercises invocation order and outcome boundaries for Diagnostics.</para>
+/// </summary>
 public partial class App
 {
     private void LaunchDiagnostics(string report)
@@ -186,13 +209,48 @@ public partial class App
     {
         private TaskCompletionSource _entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private TaskCompletionSource _release = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        /// <summary>
+        /// 建立 NativeDiagnosticsProbe 的初始状态，供诊断材料与导出使用。
+        /// <para>Prepares the initial NativeDiagnosticsProbe state for diagnostic records and export.</para>
+        /// </summary>
         public NativeDiagnosticsProbe() { }
+        /// <summary>
+        /// 记录 NativeDiagnosticsProbe 场景中的 Name，用于核对预期和实际行为。
+        /// <para>Captures name for comparing expected and observed behavior in NativeDiagnosticsProbe.</para>
+        /// </summary>
         public string Name => "probe";
+        /// <summary>
+        /// 供 NativeDiagnosticsProbe 在处理 Fail 条件时选择分支，状态变化后需重新判断。
+        /// <para>Branch condition for fail in NativeDiagnosticsProbe. Re-evaluate after a state change.</para>
+        /// </summary>
         public bool Fail { get; set; }
+        /// <summary>
+        /// 记录 NativeDiagnosticsProbe 场景中的 CaptureThread，用于核对预期和实际行为。
+        /// <para>Captures capture thread for comparing expected and observed behavior in NativeDiagnosticsProbe.</para>
+        /// </summary>
         public int CaptureThread { get; private set; }
+        /// <summary>
+        /// 标记测试调用已到达指定位置，供并发用例同步。
+        /// <para>Signals arrival at the test checkpoint for concurrency coordination.</para>
+        /// </summary>
         public Task Entered => _entered.Task;
+        /// <summary>
+        /// 为 NativeDiagnosticsProbe 约定 Arm 的调用边界，依据诊断材料与导出的当前状态处理。
+        /// <para>Defines the arm operation for diagnostic records and export within NativeDiagnosticsProbe.</para>
+        /// </summary>
         public void Arm() { _entered = new(TaskCreationOptions.RunContinuationsAsynchronously); _release = new(TaskCreationOptions.RunContinuationsAsynchronously); }
+        /// <summary>
+        /// NativeDiagnosticsProbe 处理 Release 时使用 TrySetResult，结果受本次调用上下文约束。
+        /// <para>Uses TrySetResult in the NativeDiagnosticsProbe path for release.</para>
+        /// </summary>
         public void Release() => _release.TrySetResult();
+        /// <summary>
+        /// 在 NativeDiagnosticsProbe 中执行 Capture，等待 WaitAsync 返回后再继续后续处理。
+        /// <para>Coordinates capture in NativeDiagnosticsProbe, awaiting WaitAsync before continuing.</para>
+        /// </summary>
+        /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
+        /// <returns>异步完成后提供 CaptureAsync 的处理结果。 / Await for the result of capture.</returns>
+        /// <exception cref="System.IO.IOException">不满足调用要求，触发条件包括 <c>Fail</c>。 / Rejected when a guard holds, including <c>Fail</c>.</exception>
         public async Task<JsonElement> CaptureAsync(CancellationToken cancellationToken = default)
         {
             if (Fail) throw new IOException("private-probe-error");

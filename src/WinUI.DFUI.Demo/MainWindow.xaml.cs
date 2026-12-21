@@ -1,3 +1,20 @@
+// ============================================================================
+// 文件名称 / File Name   : MainWindow.xaml.cs
+// 项目/模块 / Module      : WinUI.DFUI.Demo
+// 创建人员 / Author      : leng125172-code
+// 创建时间 / Created     : 2026-12-01
+// 修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 在 Demo 中组织 Demo MainWindow 的窗口作用域与生命周期。
+//                          Coordinates window scope and lifetime for Demo MainWindow in Demo.
+// ----------------------------------------------------------------------------
+// AI 修改 / AI Edit      : Codex / GPT-6，仅补充说明 / Documentation only
+// 核心职责 / Core Duty   : 将演示数据及交互结果映射到 Demo MainWindow。
+//                          Map view data and interaction results to Demo MainWindow.
+// 关键约束 / Constraints : 窗口关闭后停止操作其界面对象，避免继续持有订阅。
+//                          Stop using UI objects and release subscriptions when the window closes.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Runtime.InteropServices;
 using System.Text;
 using Microsoft.Extensions.Logging;
@@ -19,6 +36,10 @@ using Windows.Storage.Streams;
 
 namespace WinUI.DFUI.Demo;
 
+/// <summary>
+/// 在 Demo 中组织 Demo MainWindow 的窗口作用域与生命周期。
+/// <para>Coordinates window scope and lifetime for Demo MainWindow in Demo.</para>
+/// </summary>
 public sealed partial class MainWindow : Window
 {
     private readonly IDfuiStartupRunner _startupRunner;
@@ -40,6 +61,20 @@ public sealed partial class MainWindow : Window
     private bool _loading;
     private bool _languageSelectorReady;
 
+    /// <summary>
+    /// 载入 MainWindow 的 XAML 组件，命名控件须在初始化后访问。
+    /// <para>Loads the XAML tree for MainWindow. Access named elements only after initialization.</para>
+    /// </summary>
+    /// <param name="startupRunner">按启动任务依赖关系安排执行的服务。 / Service sequencing startup tasks according to dependencies.</param>
+    /// <param name="navigation">处理页面切换和返回路径的导航入口。 / Navigation entry point managing page changes and history.</param>
+    /// <param name="authService">读取当前登录会话并执行身份校验，权限判定以最新会话为准。 / Resolves and authenticates the current session. Recheck permissions when the session changes.</param>
+    /// <param name="configStore">负责读取与保存用户配置的存储服务。 / Persistence service for loading and saving user settings.</param>
+    /// <param name="logger">接收诊断事件的日志接口，禁止记录凭据。 / Diagnostic sink that must not receive credentials.</param>
+    /// <param name="runtimeTasks">跟踪后台任务的排队、执行与结束状态。 / Tracks queued, running and completed background work.</param>
+    /// <param name="backdrop">本次调用的 backdrop 输入，按 DemoBackdropService 约定处理。 / DemoBackdropService input for backdrop in this operation.</param>
+    /// <param name="themeService">按当前主题刷新界面资源，跟随系统时需响应系统变化。 / Resolves UI resources and tracks system changes in automatic mode.</param>
+    /// <param name="languageService">解析可用界面语言，并保留用户选择供后续启动使用。 / Resolves available UI languages and retains the user choice for startup.</param>
+    /// <param name="alarms">传给 InitializeAlarmBanner 的 WinUI.DFUI.Alarms.IDfuiAlarmService 输入。 / WinUI.DFUI.Alarms.IDfuiAlarmService input to InitializeAlarmBanner.</param>
     public MainWindow(
         IDfuiStartupRunner startupRunner,
         IDfuiNavigationServiceFactory navigation,
@@ -187,6 +222,10 @@ public sealed partial class MainWindow : Window
         WorkbenchTitleBar.Subtitle = _showWorkbenchTitle && Root.ActualWidth >= 700 ? DemoText.Get("ShellLine") : "";
     }
 
+    /// <summary>
+    /// 在 MainWindow 的 Startup Requested 事件发生时通知订阅方，使用方退出时应解除订阅。
+    /// <para>Notifies MainWindow subscribers of Startup Requested. Detach handlers when their owner exits.</para>
+    /// </summary>
     public event Func<Task>? StartupRequested;
 
     private void OnNotificationCenterLoaded(object sender, RoutedEventArgs args) =>
@@ -201,6 +240,13 @@ public sealed partial class MainWindow : Window
         finally { button.IsEnabled = true; }
     }
 
+    /// <summary>
+    /// 在 MainWindow 中执行 Load，等待 RunAsync 返回后再继续后续处理。
+    /// <para>Coordinates load in MainWindow, awaiting RunAsync before continuing.</para>
+    /// </summary>
+    /// <param name="token">传播取消请求，不代表底层工作已结束。 / Requests cancellation without certifying completion.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
+    /// <exception cref="InvalidOperationException">不满足调用要求，触发条件包括 <c>!await _navigation.NavigateAsync(WorkbenchRoutes.Overview, options: WorkbenchRoutes.TopLevel)</c>。 / Rejected when a guard holds, including <c>!await _navigation.NavigateAsync(WorkbenchRoutes.Overview, options: WorkbenchRoutes.TopLevel)</c>.</exception>
     public async Task LoadAsync(CancellationToken token)
     {
         if (_loading)
@@ -250,6 +296,10 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    /// <summary>
+    /// MainWindow 处理 Report Host Failure 时使用 ShowError，结果受本次调用上下文约束。
+    /// <para>Uses ShowError in the MainWindow path for report host failure.</para>
+    /// </summary>
     public void ReportHostFailure() => Startup.ShowError(DemoText.Get("ShellHostFailed"), retryable: false);
 
     private void OnQuickFillAccount(object sender, RoutedEventArgs args)
@@ -490,20 +540,4 @@ public sealed partial class MainWindow : Window
     }
 
     private static Visibility VisibilityOf(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
-}
-
-public sealed record StationDisplay(string Code, string Heading, string Detail, IndustrialStatus Status, string Label)
-{
-    public static StationDisplay From(Station station)
-    {
-        var (status, label) = station.State switch
-        {
-            StationState.Running => (IndustrialStatus.Ready, DemoText.Get("StationRunning")),
-            StationState.Attention => (IndustrialStatus.Attention, DemoText.Get("StationAttention")),
-            StationState.Fault => (IndustrialStatus.Fault, DemoText.Get("StationFault")),
-            StationState.Idle => (IndustrialStatus.Neutral, DemoText.Get("StationIdle")),
-            _ => (IndustrialStatus.Neutral, DemoText.Get("StationOffline"))
-        };
-        return new(station.Code, $"{station.Code}  {station.Name}", station.Detail, status, label);
-    }
 }

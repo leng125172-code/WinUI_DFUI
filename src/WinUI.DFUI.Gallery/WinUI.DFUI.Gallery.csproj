@@ -33,8 +33,11 @@
     <EmbeddedResource Include="Strings\en-US\Resources.resw" LogicalName="Dfui.Gallery.en-US.resw" />
     <EmbeddedResource Include="Strings\zh-CN\Resources.resw" LogicalName="Dfui.Gallery.zh-CN.resw" />
     <EmbeddedResource Include="Models/GalleryTableData.cs" LogicalName="Dfui.Gallery.TableData.cs" />
+    <EmbeddedResource Include="Models/GalleryTableItem.cs" LogicalName="Dfui.Gallery.TableItem.cs" />
     <EmbeddedResource Include="Samples/GalleryTablePreview.cs" LogicalName="Dfui.Gallery.TablePreview.cs" />
+    <EmbeddedResource Include="Samples/GalleryTableItem.Bindable.cs" LogicalName="Dfui.Gallery.TableItemBindable.cs" />
     <EmbeddedResource Include="Samples/GalleryDiagnosticsSample.cs" LogicalName="Dfui.Gallery.DiagnosticsSample.cs" />
+    <EmbeddedResource Include="Samples/GalleryDiagnosticsOutcome.cs" LogicalName="Dfui.Gallery.DiagnosticsOutcome.cs" />
     <EmbeddedResource Include="Samples/Parameters/DemoParameterAdapter.cs" LogicalName="Dfui.Gallery.ParameterAdapter.cs" />
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" PrivateAssets="all" />

@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : ControlLabPage.xaml.cs
+// 项目/模块 / Module      : WinUI.DFUI.Gallery.Samples.Legacy.Pages
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-04
+// 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 在 Pages 中组织 ControlLabPage 的界面状态和数据绑定。
+//                          Coordinates view state and data binding for ControlLabPage in Pages.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-04
+// 核心职责 / Core Duty   : 将演示数据及交互结果映射到 ControlLabPage。
+//                          Map view data and interaction results to ControlLabPage.
+// 关键约束 / Constraints : 界面更新遵循窗口线程归属，卸载后不再保留页面订阅。
+//                          Update through the owning UI thread and detach page subscriptions on unload.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
@@ -14,6 +33,10 @@ using Windows.UI;
 
 namespace WinUI.DFUI.Gallery.Samples.Legacy.Pages;
 
+/// <summary>
+/// 在 Pages 中组织 ControlLabPage 的界面状态和数据绑定。
+/// <para>Coordinates view state and data binding for ControlLabPage in Pages.</para>
+/// </summary>
 public sealed partial class ControlLabPage : Page, IDfuiNavigationAware
 {
     private readonly IServiceProvider _services;
@@ -30,6 +53,15 @@ public sealed partial class ControlLabPage : Page, IDfuiNavigationAware
     private static readonly Color[] Accents = [DfuiAccentPresets.SignalYellow, DfuiAccentPresets.SafetyOrange, DfuiAccentPresets.ProtocolCyan, DfuiAccentPresets.PrecisionGreen, DfuiAccentPresets.CobaltBlue];
     private static string T(string key) => LegacyText.Get(key);
     private ControlLabExample? SelectedExample => (Example.SelectedItem as ComboBoxItem)?.Tag as ControlLabExample;
+    /// <summary>
+    /// 载入 ControlLabPage 的 XAML 组件，命名控件须在初始化后访问。
+    /// <para>Loads the XAML tree for ControlLabPage. Access named elements only after initialization.</para>
+    /// </summary>
+    /// <param name="services">当前宿主的依赖注入上下文。 / Dependency injection context of the current host.</param>
+    /// <param name="themes">传给 ControlLabPage 的 IDfuiThemeService 输入。 / IDfuiThemeService input to ControlLabPage.</param>
+    /// <param name="auth">传给 ControlLabPage 的 IDfuiAuthService 输入。 / IDfuiAuthService input to ControlLabPage.</param>
+    /// <param name="authorization">决定当前身份是否获准执行操作，不能从按钮可见性推断。 / Determines whether the current identity may act independently of UI visibility.</param>
+    /// <param name="logger">接收诊断事件的日志接口，禁止记录凭据。 / Diagnostic sink that must not receive credentials.</param>
     public ControlLabPage(IServiceProvider services, IDfuiThemeService themes, IDfuiAuthService auth, IDfuiAuthorizationService authorization, ILogger<ControlLabPage> logger)
     {
         _services = services; _themes = themes; _auth = auth; _authorization = authorization; _logger = logger;
@@ -125,6 +157,8 @@ public sealed partial class ControlLabPage : Page, IDfuiNavigationAware
         if (SelectedExample is not { } example || (State.SelectedItem as ComboBoxItem)?.Tag is not string state)
         { Coverage.Text = T("LabNoResults"); return; }
         Coverage.Text = string.Join(" · ", example.ControlTypes);
+        // [AI-Note] 合并调用方与生命周期取消信号，操作结束后解除关联。
+        // [AI-Note] Link caller and lifetime cancellation only for the duration of this operation.
         var selection = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token); _selection = selection;
         try
         {
@@ -232,6 +266,16 @@ public sealed partial class ControlLabPage : Page, IDfuiNavigationAware
         for (int i = 0; i < selectors.Length; i++)
         { Grid.SetRow(selectors[i], compact ? i : i / 3); Grid.SetColumn(selectors[i], compact ? 0 : i % 3); Grid.SetColumnSpan(selectors[i], compact ? 3 : 1); }
     }
+    /// <summary>
+    /// 按本次导航上下文准备页面，缓存页面重新进入时也会触发。
+    /// <para>Prepares the page for this navigation, including re-entry into a cached page.</para>
+    /// </summary>
+    /// <param name="context">限定本次处理范围的上下文。 / Context delimiting this invocation.</param>
     public void OnNavigatedTo(DfuiNavigationContext context) => _navigation = context.Navigation;
+    /// <summary>
+    /// 在离开页面时结束本次导航作用域，不能假定页面已被销毁。
+    /// <para>Ends the navigation scope on departure without assuming the page was destroyed.</para>
+    /// </summary>
+    /// <param name="context">限定本次处理范围的上下文。 / Context delimiting this invocation.</param>
     public void OnNavigatedFrom(DfuiNavigationContext context) { _navigation = null; Deactivate(); }
 }

@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : ShortcutChecks.cs
+// 项目/模块 / Module      : WinUI.DFUI.PackageSmoke
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-02
+// 修改记录 / History     : 2026-12-02 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 Shortcut 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for Shortcut.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-02
+// 核心职责 / Core Duty   : 通过独立用例核对快捷键路由。
+//                          Checks shortcut dispatch using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 #if SMOKE_CONTROLS
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.UI.Xaml;
@@ -12,6 +31,10 @@ using Windows.UI.ViewManagement;
 
 namespace WinUI.DFUI.PackageSmoke;
 
+/// <summary>
+/// 在 ShortcutChecks 中隔离 App 的快捷键路由。
+/// <para>Isolates shortcut dispatch for App within ShortcutChecks.</para>
+/// </summary>
 public partial class App
 {
     // Deliberately passive: the external desktop probe must deliver actual keyboard input.
@@ -168,62 +191,5 @@ public partial class App
         };
         _lifecycle.LaunchWindow(main);
     }
-}
-
-internal sealed class ShortcutProbeState
-{
-    public Action? Changed;
-    public int Window, OptIn, Protected, TabStolen, A, B, ALoads, BLoads, TabIndex, TabCount = 3, TabClosed, Child;
-    public bool Enabled = true, ChildRemoved;
-    public string Modal = "none", Error = "";
-    public string Snapshot() => $"Window={Window};OptIn={OptIn};Protected={Protected};TabStolen={TabStolen};A={A};B={B};ALoads={ALoads};BLoads={BLoads};TabIndex={TabIndex};TabCount={TabCount};TabClosed={TabClosed};Child={Child};ChildRemoved={ChildRemoved};Enabled={Enabled};Modal={Modal};Error={Error}";
-}
-
-public class ShortcutProbePage : Page, IDfuiNavigationAware
-{
-    public Guid LiveIdentity { get; } = Guid.NewGuid();
-    public bool LiveCreatedHighContrast { get; } = new AccessibilitySettings().HighContrast;
-    public double? LiveCreatedScale { get; private set; }
-    public double LiveReading => 65;
-    public IndustrialRadialGauge? LiveGauge { get; }
-    public TextBox? LiveEditor { get; }
-    private ShortcutProbeState? _state;
-    private IDfuiShortcutScope? _scope;
-    public ShortcutProbePage()
-    {
-        var button = new Button { Content = "Focus cached page command" };
-        AutomationProperties.SetAutomationId(button, "S.PageFocus"); Content = button;
-        if (Environment.GetEnvironmentVariable("DFUI_SMOKE_LIVE_COMMERCIAL") == "true")
-        {
-            var model = new App.NativeInputModel { Text = "Retained route draft" };
-            LiveEditor = new() { Style = (Style)Application.Current.Resources["DfTextBox"] };
-            LiveEditor.SetBinding(TextBox.TextProperty, new Microsoft.UI.Xaml.Data.Binding { Source = model, Path = new(nameof(App.NativeInputModel.Text)), Mode = Microsoft.UI.Xaml.Data.BindingMode.TwoWay });
-            LiveGauge = new() { Label = "Live route pressure", Unit = "MPa", Maximum = 100, WarningThreshold = 60, FaultThreshold = 80,
-                Mode = this is ShortcutPageB ? IndustrialGaugeMode.Level : IndustrialGaugeMode.Radial };
-            LiveGauge.SetBinding(IndustrialRadialGauge.ValueProperty, new Microsoft.UI.Xaml.Data.Binding { Source = this, Path = new(nameof(LiveReading)) });
-            Content = null;
-            var body = new StackPanel { Spacing = 8 }; body.Children.Add(button); body.Children.Add(LiveEditor); body.Children.Add(LiveGauge); Content = body;
-        }
-        Loaded += (_, _) =>
-        {
-            LiveCreatedScale ??= XamlRoot.RasterizationScale;
-            var state = _state!;
-            _scope?.Dispose(); _scope = DfuiShortcuts.CreatePageScope(this);
-            _scope.Register(new(VirtualKey.F8, VirtualKeyModifiers.Control), _ =>
-            { if (this is ShortcutPageA) state.A++; else state.B++; state.Changed?.Invoke(); return Task.CompletedTask; });
-            if (this is ShortcutPageA) state.ALoads++; else state.BLoads++;
-            state.Changed?.Invoke();
-        };
-        Unloaded += (_, _) => { _scope?.Dispose(); _scope = null; };
-    }
-    public void OnNavigatedTo(DfuiNavigationContext context) => _state = (ShortcutProbeState)context.Parameter!;
-    public void OnNavigatedFrom(DfuiNavigationContext context) { _scope?.Dispose(); _scope = null; }
-}
-public sealed class ShortcutPageA : ShortcutProbePage { }
-public sealed class ShortcutPageB : ShortcutProbePage { }
-public sealed class ShortcutProbeViewModel : IDfuiViewModel
-{
-    public void Activate(DfuiNavigationContext context) { }
-    public void Deactivate(DfuiNavigationContext context) { }
 }
 #endif

@@ -1,3 +1,20 @@
+// ============================================================================
+// 文件名称 / File Name   : DfuiSqliteWriterService.cs
+// 项目/模块 / Module      : WinUI.DFUI.Storage
+// 创建人员 / Author      : leng125172-code
+// 创建时间 / Created     : 2026-12-01
+// 修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 处理 SqliteWriterService 中的SQLite 读写与事务。
+//                          Handles SQLite access and transactions in SqliteWriterService.
+// ----------------------------------------------------------------------------
+// AI 修改 / AI Edit      : Codex / GPT-6，仅补充说明 / Documentation only
+// 核心职责 / Core Duty   : 在 Storage 内协调调用方和 SqliteWriterService 的数据边界。
+//                          Coordinates data exchanged with SqliteWriterService in Storage.
+// 关键约束 / Constraints : 以事务提交作为持久化边界，释放连接前结束读写。
+//                          Use commit as the durability boundary and finish outstanding work before closing.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Buffers.Binary;
 using System.Diagnostics;
 using System.Globalization;
@@ -37,6 +54,11 @@ internal sealed class DfuiSqliteWriterService(
     private CancellationToken _deadlineToken;
     private Task _preHostCommands = Task.CompletedTask;
 
+    /// <inheritdoc />
+    /// <remarks>
+    /// 进入宿主启动流程，调用方应等待初始化结果后再使用服务。
+    /// <para>Starts the hosted operation. Await initialization before consuming the service.</para>
+    /// </remarks>
     public override Task StartAsync(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -47,6 +69,11 @@ internal sealed class DfuiSqliteWriterService(
         return base.StartAsync(CancellationToken.None);
     }
 
+    /// <inheritdoc />
+    /// <remarks>
+    /// 发起有序停机，取消等待不表示后台工作已经结束。
+    /// <para>Initiates orderly shutdown. Cancelling the wait does not establish that background work ended.</para>
+    /// </remarks>
     public override async Task StopAsync(CancellationToken cancellationToken)
     {
         store.CompleteQueue();
@@ -57,14 +84,26 @@ internal sealed class DfuiSqliteWriterService(
         await running.ConfigureAwait(false);
     }
 
+    /// <inheritdoc />
+    /// <remarks>
+    /// 结束当前实例持有的资源生命周期，释放后调用方不得继续使用该实例。
+    /// <para>Ends this instance's ownership of resources. Callers must stop using it after disposal.</para>
+    /// </remarks>
     public override void Dispose()
     {
         base.Dispose();
         _drainDeadline.Dispose();
     }
 
+    /// <inheritdoc />
+    /// <remarks>
+    /// 在 DfuiSqliteWriterService 中执行 Execute，等待 ConfigureAwait 返回后再继续后续处理。
+    /// <para>Coordinates execute in DfuiSqliteWriterService, awaiting ConfigureAwait before continuing.</para>
+    /// </remarks>
     protected override async Task ExecuteAsync(CancellationToken hostToken)
     {
+        // [AI-Note] 合并调用方与生命周期取消信号，操作结束后解除关联。
+        // [AI-Note] Link caller and lifetime cancellation only for the duration of this operation.
         using var drain = CancellationTokenSource.CreateLinkedTokenSource(hostToken, _deadlineToken, _startupToken);
         var stoppingToken = drain.Token;
         int maxBatch = Math.Clamp(options.Value.WriteBatchMaxSize, 16, 4_096);

@@ -1,5 +1,25 @@
 #!/usr/bin/env python3
-"""Independently audit a completed eight-hour software-only load observation."""
+# ============================================================================
+# 文件名称 / File Name   : Verify-CommunicationLongLoad.py
+# 项目/模块 / Module      : tools
+# 创建人员 / Author      : Codex (AI Assisted)
+# 创建时间 / Created     : 2026-12-12
+# 修改记录 / History     : 2026-12-12 Codex 首次纳入版本库 / First tracked revision
+#                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+# 功能说明 / Description : 独立复核八小时软件负载记录的时长与采样完整性。
+#                          Independently audit a completed eight-hour software-only load observation.
+# ----------------------------------------------------------------------------
+# [AI-Generated]
+# 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+# 生成时间 / Generated   : 2026-12-12
+# 核心职责 / Core Duty   : 按指定输入核对执行结果，并向调用方报告差异。
+#                          Evaluate results against the supplied inputs and report discrepancies.
+# 关键约束 / Constraints : 仅对当前输入与运行环境作结论，错误不得被当作成功。
+#                          Scope results to the supplied inputs and environment. Propagate failures.
+# 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+# ============================================================================
+"""独立复核八小时软件负载记录的时长与采样完整性。 / Independently audit a completed eight-hour software-only load observation.
+"""
 
 import argparse
 import hashlib
@@ -11,21 +31,47 @@ import sys
 
 
 class Rejected(ValueError):
+    """封装 Verify-CommunicationLongLoad.py 使用的 Rejected 数据和约束。 / Groups Rejected data and constraints for Verify-CommunicationLongLoad.py."""
     pass
 
 
 def require(condition: bool, reason: str) -> None:
+    """将不满足的前置条件作为核验失败报告，阻止继续使用无效输入。 / Stop validation on a failed precondition instead of consuming invalid input.
+
+    Args:
+        condition: require 调用所用的 condition。 / Condition supplied by the caller.
+        reason: 失败或诊断时使用的说明。 / Context for diagnostics or failure reporting.
+
+    Raises:
+        Rejected: 输入或执行状态违反本步骤的约束。 / An input or runtime condition prevents this step from completing.
+    """
     if not condition:
         raise Rejected(reason)
 
 
 def read_json(path: Path) -> dict:
+    """从输入读取结构化记录，后续核验仍需检查字段和来源。 / Decode the input record. Callers must still validate its fields and provenance.
+
+    Args:
+        path: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+
+    Returns:
+        read_json 针对本次输入的结果。 / Result of read json for this input.
+    """
     value = json.loads(path.read_text(encoding="utf-8-sig"))
     require(type(value) is dict, f"Expected a JSON object: {path}")
     return value
 
 
 def sha256(path: Path) -> str:
+    """按原始字节计算内容摘要，比较前不能擅自转换编码或换行。 / Hash the original bytes without normalizing encoding or line endings.
+
+    Args:
+        path: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+
+    Returns:
+        供内容比对的摘要。 / Content digest for comparison.
+    """
     digest = hashlib.sha256()
     with path.open("rb") as stream:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
@@ -34,12 +80,31 @@ def sha256(path: Path) -> str:
 
 
 def close(actual: float, expected: float, label: str) -> None:
+    """为 Verify-CommunicationLongLoad.py 处理 close，结果仅对应当前输入。 / Handle close for the current Verify-CommunicationLongLoad.py inputs.
+
+    Args:
+        actual: close 调用所用的 actual。 / Actual supplied by the caller.
+        expected: 用于独立比对的预期值。 / Reference value used for comparison.
+        label: 失败或诊断时使用的说明。 / Context for diagnostics or failure reporting.
+    """
     require(math.isfinite(actual) and math.isclose(actual, expected, rel_tol=1e-9, abs_tol=1e-4),
             f"Reported {label} differs from raw observations")
 
 
 def audit(output: Path, package_report: Path, consumer_dll: Path, source_commit: str,
           architecture: str) -> dict:
+    """核对 Verify-CommunicationLongLoad.py 的输入约束，检查范围包括 pid, StableObservationSeconds, Seconds, WorkingSet。 / Check Verify-CommunicationLongLoad.py invariants including pid, StableObservationSeconds, Seconds, WorkingSet.
+
+    Args:
+        output: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+        package_report: audit 调用所用的 package_report。 / Package report supplied by the caller.
+        consumer_dll: audit 调用所用的 consumer_dll。 / Consumer dll supplied by the caller.
+        source_commit: audit 调用所用的 source_commit。 / Source commit supplied by the caller.
+        architecture: 用于区分不同运行环境的标识。 / Target identity separating runtime environments.
+
+    Returns:
+        audit 针对本次输入的结果。 / Result of audit for this input.
+    """
     launch_path = output / "launch-receipt.json"
     if not launch_path.is_file():
         launch_path = output / "launch.json"
@@ -208,6 +273,14 @@ def audit(output: Path, package_report: Path, consumer_dll: Path, source_commit:
 
 
 def main() -> int:
+    """执行 Verify-CommunicationLongLoad.py 入口流程，汇总本次运行的输出和失败状态。 / Drive Verify-CommunicationLongLoad.py and report the outcome of this invocation.
+
+    Returns:
+        调用方用于判断执行结果的状态。 / Status for the invoking process.
+
+    Side effects:
+        修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--package-report", required=True, type=Path)

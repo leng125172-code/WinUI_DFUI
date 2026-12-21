@@ -1,3 +1,38 @@
+# ============================================================================
+# 文件名称 / File Name   : Verify-Arm64Runtime.ps1
+# 项目/模块 / Module      : tools
+# 创建人员 / Author      : leng125172-code
+# 创建时间 / Created     : 2026-12-01
+# 修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
+#                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+# 功能说明 / Description : 执行 Verify-Arm64Runtime.ps1 对应的工程核验。
+#                          Runs the project checks defined by Verify-Arm64Runtime.ps1.
+# ----------------------------------------------------------------------------
+# AI 修改 / AI Edit      : Codex / GPT-6，仅补充说明 / Documentation only
+# 核心职责 / Core Duty   : 按指定输入核对执行结果，并向调用方报告差异。
+#                          Evaluate results against the supplied inputs and report discrepancies.
+# 关键约束 / Constraints : 仅对当前输入与运行环境作结论，错误不得被当作成功。
+#                          Scope results to the supplied inputs and environment. Propagate failures.
+# 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+# ============================================================================
+
+<#
+.SYNOPSIS
+执行 Verify-Arm64Runtime.ps1 对应的工程核验。 / Runs the project checks defined by Verify-Arm64Runtime.ps1.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER ProbeDirectory
+本次核验使用的 ProbeDirectory，按声明类型传入。 / Supply ProbeDirectory using its declared parameter type.
+.PARAMETER OutputDirectory
+本次核验使用的 OutputDirectory，按声明类型传入。 / Supply OutputDirectory using its declared parameter type.
+.PARAMETER MinimumExpectedTests
+本次核验使用的 MinimumExpectedTests，按声明类型传入。 / Supply MinimumExpectedTests using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
+
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$ProbeDirectory,
@@ -7,6 +42,18 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+<#
+.SYNOPSIS
+Assert-Arm64Image  核对前置条件，失败时终止当前检查。 / Checks a precondition and stops verification on failure.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER Path
+本次核验使用的 Path，按声明类型传入。 / Supply Path using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Assert-Arm64Image([string]$Path) {
     $reader = [IO.BinaryReader]::new([IO.File]::OpenRead($Path))
     try {

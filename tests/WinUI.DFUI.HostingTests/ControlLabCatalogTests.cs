@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : ControlLabCatalogTests.cs
+// 项目/模块 / Module      : WinUI.DFUI.HostingTests
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-04
+// 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 ControlLabCatalog 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for ControlLabCatalog.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-04
+// 核心职责 / Core Duty   : 通过独立用例核对日志记录与显示。
+//                          Checks log capture and display using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
@@ -6,9 +25,17 @@ using WinUI.DFUI.Gallery.Samples.ControlLab;
 
 namespace WinUI.DFUI.HostingTests;
 
+/// <summary>
+/// 验证 ControlLabCatalog 的调用顺序和结果边界。
+/// <para>Exercises invocation order and outcome boundaries for ControlLabCatalog.</para>
+/// </summary>
 [TestClass]
 public sealed class ControlLabCatalogTests
 {
+    /// <summary>
+    /// 验证 ControlLabCatalogTests 的场景 LabCoverageMatchesEveryPublicControlAndItsTemplateParts，核对触发条件和可观察结果。
+    /// <para>Checks that lab Coverage Matches Every Public Control And Its Template Parts.</para>
+    /// </summary>
     [TestMethod]
     public void LabCoverageMatchesEveryPublicControlAndItsTemplateParts()
     {
@@ -34,6 +61,10 @@ public sealed class ControlLabCatalogTests
         CollectionAssert.AreEquivalent(controls, coverage);
     }
 
+    /// <summary>
+    /// 验证 ControlLabCatalogTests 拒绝不符合约束的输入，预期抛出 NotSupportedException。
+    /// <para>Checks that Lab Collections Cannot Be Mutated By Consumers by requiring NotSupportedException.</para>
+    /// </summary>
     [TestMethod]
     public void LabCollectionsCannotBeMutatedByConsumers()
     {
@@ -43,6 +74,10 @@ public sealed class ControlLabCatalogTests
         Assert.ThrowsExactly<NotSupportedException>(() => ((IList<string>)ControlLabCatalog.Utilities).Add("unexpected"));
     }
 
+    /// <summary>
+    /// 验证 ControlLabCatalogTests 的场景 LabSearchFindsNestedPartsIndependentlyOfCurrentCulture，核对触发条件和可观察结果。
+    /// <para>Checks that lab Search Finds Nested Parts Independently Of Current Culture.</para>
+    /// </summary>
     [TestMethod]
     public void LabSearchFindsNestedPartsIndependentlyOfCurrentCulture()
     {
@@ -58,6 +93,10 @@ public sealed class ControlLabCatalogTests
         finally { CultureInfo.CurrentCulture = original; }
     }
 
+    /// <summary>
+    /// 验证 ControlLabCatalogTests 的场景 LabSnippetMetadataHasUniqueIdentityAndParsableMarkup，核对触发条件和可观察结果。
+    /// <para>Checks that lab Snippet Metadata Has Unique Identity And Parsable Markup.</para>
+    /// </summary>
     [TestMethod]
     public void LabSnippetMetadataHasUniqueIdentityAndParsableMarkup()
     {
@@ -73,6 +112,10 @@ public sealed class ControlLabCatalogTests
         Assert.AreEqual(ControlLabCatalog.Examples.Count, ControlLabCatalog.Search("  ").Count);
     }
 
+    /// <summary>
+    /// 验证 ControlLabCatalogTests 拒绝不符合约束的输入，预期抛出 KeyNotFoundException。
+    /// <para>Checks that Lab Only Offers Declared Preview States by requiring KeyNotFoundException.</para>
+    /// </summary>
     [TestMethod]
     public void LabOnlyOffersDeclaredPreviewStates()
     {
@@ -86,6 +129,10 @@ public sealed class ControlLabCatalogTests
         Assert.ThrowsExactly<KeyNotFoundException>(() => ControlLabCatalog.Find("missing-example"));
     }
 
+    /// <summary>
+    /// 验证 ControlLabCatalogTests 的场景 LabTopicLabelsExistInBothLanguages，核对触发条件和可观察结果。
+    /// <para>Checks that lab Topic Labels Exist In Both Languages.</para>
+    /// </summary>
     [TestMethod]
     public void LabTopicLabelsExistInBothLanguages()
     {

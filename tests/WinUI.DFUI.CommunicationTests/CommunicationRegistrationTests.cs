@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : CommunicationRegistrationTests.cs
+// 项目/模块 / Module      : WinUI.DFUI.CommunicationTests
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-08
+// 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 CommunicationRegistration 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for CommunicationRegistration.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-08
+// 核心职责 / Core Duty   : 将 CommunicationTests 的实际输出与场景预期比对。
+//                          Compare the observed CommunicationTests output with scenario expectations.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -8,6 +27,10 @@ using WinUI.DFUI.Communication.Abstractions;
 
 namespace WinUI.DFUI.CommunicationTests;
 
+/// <summary>
+/// 验证 CommunicationRegistration 的调用顺序和结果边界。
+/// <para>Exercises invocation order and outcome boundaries for CommunicationRegistration.</para>
+/// </summary>
 [TestClass]
 public sealed class CommunicationRegistrationTests
 {
@@ -21,6 +44,11 @@ public sealed class CommunicationRegistrationTests
     private static CommunicationDeviceDefinition Device(string id, string capability = "sim:register", string endpoint = "memory")
         => new(id, "显示 " + id, capability, new Dictionary<string, string> { ["endpoint"] = endpoint });
 
+    /// <summary>
+    /// 在 CommunicationRegistration 场景下核对 <c>probe.Creations</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Core Registration Is Idempotent And Module Configuration Accumulates Exactly Once On Startup by comparing <c>probe.Creations</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task CoreRegistrationIsIdempotentAndModuleConfigurationAccumulatesExactlyOnceOnStartup()
     {
@@ -46,6 +74,11 @@ public sealed class CommunicationRegistrationTests
         await host.StopAsync();
     }
 
+    /// <summary>
+    /// 在 CommunicationRegistration 场景下核对 <c>probe.Creations</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Duplicate Device Across Modules Fails At Host Start Without Constructing AFactory by comparing <c>probe.Creations</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task DuplicateDeviceAcrossModulesFailsAtHostStartWithoutConstructingAFactory()
     {
@@ -59,6 +92,11 @@ public sealed class CommunicationRegistrationTests
         Assert.AreEqual(0, probe.Constructions); Assert.AreEqual(0, probe.Creations);
     }
 
+    /// <summary>
+    /// 检查 CommunicationRegistration 场景结束时 <c>error.ToString().Contains(dummyValue, StringComparison.Ordinal)</c> 为假。
+    /// <para>Checks that Unknown Capability Fails At Startup Without Echoing Parameter Values. The final condition <c>error.ToString().Contains(dummyValue, StringComparison.Ordinal)</c> must be false.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task UnknownCapabilityFailsAtStartupWithoutEchoingParameterValues()
     {
@@ -71,6 +109,11 @@ public sealed class CommunicationRegistrationTests
         Assert.IsFalse(error.ToString().Contains(dummyValue, StringComparison.Ordinal));
     }
 
+    /// <summary>
+    /// 验证 CommunicationRegistrationTests 的场景 IdenticalFactoryRegistrationIsDeduplicatedButItsDifferentCapabilitiesRemain，核对触发条件和可观察结果。
+    /// <para>Checks that identical Factory Registration Is Deduplicated But Its Different Capabilities Remain.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task IdenticalFactoryRegistrationIsDeduplicatedButItsDifferentCapabilitiesRemain()
     {
@@ -84,6 +127,11 @@ public sealed class CommunicationRegistrationTests
         await host.StopAsync();
     }
 
+    /// <summary>
+    /// 验证 CommunicationRegistrationTests 的场景 ConflictingCapabilityRegistrationCannotSilentlyUseTheLastFactoryOrTransport，核对触发条件和可观察结果。
+    /// <para>Checks that conflicting Capability Registration Cannot Silently Use The Last Factory Or Transport.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task ConflictingCapabilityRegistrationCannotSilentlyUseTheLastFactoryOrTransport()
     {
@@ -95,6 +143,11 @@ public sealed class CommunicationRegistrationTests
         StringAssert.Contains(error.Message, "sim:same");
     }
 
+    /// <summary>
+    /// 验证 CommunicationRegistrationTests 拒绝不符合约束的输入，预期抛出 NotSupportedException。
+    /// <para>Checks that Startup Catalog And Nested Parameters Are Frozen And External Mutations Cannot Alter Them by requiring NotSupportedException.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task StartupCatalogAndNestedParametersAreFrozenAndExternalMutationsCannotAlterThem()
     {
@@ -118,6 +171,11 @@ public sealed class CommunicationRegistrationTests
         await host.StopAsync();
     }
 
+    /// <summary>
+    /// 验证 CommunicationRegistrationTests 的场景 IndependentHostsCanUseTheSameDeviceIdentityWithoutSharingTheirCatalogOrOptions，核对触发条件和可观察结果。
+    /// <para>Checks that independent Hosts Can Use The Same Device Identity Without Sharing Their Catalog Or Options.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task IndependentHostsCanUseTheSameDeviceIdentityWithoutSharingTheirCatalogOrOptions()
     {
@@ -140,6 +198,11 @@ public sealed class CommunicationRegistrationTests
         await first.StopAsync(); await second.StopAsync();
     }
 
+    /// <summary>
+    /// 在 CommunicationRegistration 场景下核对 <c>probe.Creations</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Explicit Connection Activation Requires Canonical Resources Before Constructing Factories by comparing <c>probe.Creations</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task ExplicitConnectionActivationRequiresCanonicalResourcesBeforeConstructingFactories()
     {
@@ -152,6 +215,11 @@ public sealed class CommunicationRegistrationTests
         Assert.AreEqual(0, probe.Constructions); Assert.AreEqual(0, probe.Creations);
     }
 
+    /// <summary>
+    /// 验证 CommunicationRegistrationTests 的场景 EmptyConfigurationIsValidAndCustomTimeProviderAndLoggerAreAvailable，核对触发条件和可观察结果。
+    /// <para>Checks that empty Configuration Is Valid And Custom Time Provider And Logger Are Available.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task EmptyConfigurationIsValidAndCustomTimeProviderAndLoggerAreAvailable()
     {
@@ -165,6 +233,11 @@ public sealed class CommunicationRegistrationTests
         await host.StopAsync();
     }
 
+    /// <summary>
+    /// 在 CommunicationRegistration 场景下核对 <c>probe.Creations</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Strict Container Validation Checks The Registration Graph Without Constructing Factories by comparing <c>probe.Creations</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task StrictContainerValidationChecksTheRegistrationGraphWithoutConstructingFactories()
     {
@@ -181,6 +254,10 @@ public sealed class CommunicationRegistrationTests
         await host.StopAsync();
     }
 
+    /// <summary>
+    /// 在 CommunicationRegistration 场景下核对 <c>services.Count</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Non Factory Abstract And Open Generic Types Are Rejected Without Construction by comparing <c>services.Count</c> with <c>0</c>.</para>
+    /// </summary>
     [TestMethod]
     public void NonFactoryAbstractAndOpenGenericTypesAreRejectedWithoutConstruction()
     {
@@ -192,6 +269,11 @@ public sealed class CommunicationRegistrationTests
         }
     }
 
+    /// <summary>
+    /// 验证 CommunicationRegistrationTests 的场景 OrdinaryOptionsConfigureCallbacksBeforeAndAfterTheExtensionArePreservedInOrder，核对触发条件和可观察结果。
+    /// <para>Checks that ordinary Options Configure Callbacks Before And After The Extension Are Preserved In Order.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task OrdinaryOptionsConfigureCallbacksBeforeAndAfterTheExtensionArePreservedInOrder()
     {
@@ -206,6 +288,11 @@ public sealed class CommunicationRegistrationTests
         await host.StopAsync();
     }
 
+    /// <summary>
+    /// 验证 CommunicationRegistrationTests 拒绝不符合约束的输入，预期抛出 OptionsValidationException。
+    /// <para>Checks that Device Capacity And Invalid Limits Are Reported At Host Start by requiring OptionsValidationException.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task DeviceCapacityAndInvalidLimitsAreReportedAtHostStart()
     {
@@ -219,6 +306,11 @@ public sealed class CommunicationRegistrationTests
         }
     }
 
+    /// <summary>
+    /// 在 CommunicationRegistration 场景下核对 <c>observer.Starts</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Invalid Configuration Prevents Other Hosted Services From Starting by comparing <c>observer.Starts</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task InvalidConfigurationPreventsOtherHostedServicesFromStarting()
     {
@@ -231,6 +323,11 @@ public sealed class CommunicationRegistrationTests
         Assert.AreEqual(0, observer.Starts);
     }
 
+    /// <summary>
+    /// 验证 CommunicationRegistrationTests 的场景 RepeatingTheSameDeviceConfigurationIsAnExplicitDuplicateNotAHiddenSecondOwner，核对触发条件和可观察结果。
+    /// <para>Checks that repeating The Same Device Configuration Is An Explicit Duplicate Not AHidden Second Owner.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task RepeatingTheSameDeviceConfigurationIsAnExplicitDuplicateNotAHiddenSecondOwner()
     {
@@ -243,6 +340,11 @@ public sealed class CommunicationRegistrationTests
         StringAssert.Contains(error.Message, "Duplicate device identity 'A'");
     }
 
+    /// <summary>
+    /// 在 CommunicationRegistration 场景下核对 <c>catalog.Devices.Count</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Separate Standard Options Caches May Reevaluate Pure Callbacks But Cannot Replace The Fixed Catalog by comparing <c>catalog.Devices.Count</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task SeparateStandardOptionsCachesMayReevaluatePureCallbacksButCannotReplaceTheFixedCatalog()
     {
@@ -260,6 +362,11 @@ public sealed class CommunicationRegistrationTests
         await host.StopAsync();
     }
 
+    /// <summary>
+    /// 验证 CommunicationRegistrationTests 的场景 OptionsCacheEvictionBeforeFirstCatalogResolutionCannotOverwriteTheStartupSnapshot，核对触发条件和可观察结果。
+    /// <para>Checks that options Cache Eviction Before First Catalog Resolution Cannot Overwrite The Startup Snapshot.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task OptionsCacheEvictionBeforeFirstCatalogResolutionCannotOverwriteTheStartupSnapshot()
     {
@@ -276,6 +383,10 @@ public sealed class CommunicationRegistrationTests
         await host.StopAsync();
     }
 
+    /// <summary>
+    /// 验证 CommunicationRegistrationTests 拒绝不符合约束的输入，预期抛出 ArgumentException。
+    /// <para>Checks that Device Definition Rejects Ambiguous Identifiers Duplicate Parameters And Oversized Configuration by requiring ArgumentException.</para>
+    /// </summary>
     [TestMethod]
     public void DeviceDefinitionRejectsAmbiguousIdentifiersDuplicateParametersAndOversizedConfiguration()
     {
@@ -290,6 +401,10 @@ public sealed class CommunicationRegistrationTests
         Assert.ThrowsExactly<ArgumentException>(() => new CommunicationDeviceDefinition("A", "A", "sim", Enumerable.Range(0, 65).Select(i => KeyValuePair.Create("p" + i, "v"))));
     }
 
+    /// <summary>
+    /// 验证 CommunicationRegistrationTests 的场景 RuntimeAssemblyReferencesOnlyBclStandardExtensionsAndItsIndependentContracts，核对触发条件和可观察结果。
+    /// <para>Checks that runtime Assembly References Only Bcl Standard Extensions And Its Independent Contracts.</para>
+    /// </summary>
     [TestMethod]
     public void RuntimeAssemblyReferencesOnlyBclStandardExtensionsAndItsIndependentContracts()
     {
@@ -302,33 +417,123 @@ public sealed class CommunicationRegistrationTests
             string.Join(", ", references.Select(reference => reference.Name)));
     }
 
-    public sealed class FactoryProbe { public int Constructions; public int Creations; }
+    /// <summary>
+    /// 在 CommunicationRegistrationTests 中隔离 FactoryProbe 的组件调用与数据传递。
+    /// <para>Isolates component calls and data flow for FactoryProbe within CommunicationRegistrationTests.</para>
+    /// </summary>
+    public sealed class FactoryProbe {
+    /// <summary>
+    /// 记录 FactoryProbe 场景中的 Constructions，用于核对预期和实际行为。
+    /// <para>Captures constructions for comparing expected and observed behavior in FactoryProbe.</para>
+    /// </summary>
+    public int Constructions;
+    /// <summary>
+    /// 记录 FactoryProbe 场景中的 Creations，用于核对预期和实际行为。
+    /// <para>Captures creations for comparing expected and observed behavior in FactoryProbe.</para>
+    /// </summary>
+    public int Creations; }
+    /// <summary>
+    /// 在 CommunicationRegistrationTests 中隔离 ProbeFactory 的组件调用与数据传递。
+    /// <para>Isolates component calls and data flow for ProbeFactory within CommunicationRegistrationTests.</para>
+    /// </summary>
     public sealed class ProbeFactory : ICommunicationSessionFactory
     {
         private readonly FactoryProbe _probe;
+        /// <summary>
+        /// 为 ProbeFactory 绑定本次使用的依赖与初始条件（probe）。
+        /// <para>Initializes ProbeFactory with the supplied probe context.</para>
+        /// </summary>
+        /// <param name="probe">记录用例触发的调用和状态，供断言核对执行顺序。 / Test observer used to check call ordering and state transitions.</param>
         public ProbeFactory(FactoryProbe probe) { _probe = probe; Interlocked.Increment(ref probe.Constructions); }
+        /// <inheritdoc />
+        /// <remarks>
+        /// 校验配置并返回独立会话，创建时不得提前占用设备通道。
+        /// <para>Validates configuration and returns an independent session without opening the device channel.</para>
+        /// </remarks>
+        /// <exception cref="InvalidOperationException">当前状态无法完成 Create 所要求的操作。 / The current state prevents completion of create.</exception>
         public ICommunicationSessionLifetime Create(CommunicationDeviceDefinition definition, CommunicationSessionId session)
         { Interlocked.Increment(ref _probe.Creations); throw new InvalidOperationException("Configuration validation must not create a session."); }
     }
+    /// <summary>
+    /// 在 CommunicationRegistrationTests 中隔离 OtherFactory 的组件调用与数据传递。
+    /// <para>Isolates component calls and data flow for OtherFactory within CommunicationRegistrationTests.</para>
+    /// </summary>
     public sealed class OtherFactory : ICommunicationSessionFactory
     {
+        /// <inheritdoc />
+        /// <remarks>
+        /// 校验配置并返回独立会话，创建时不得提前占用设备通道。
+        /// <para>Validates configuration and returns an independent session without opening the device channel.</para>
+        /// </remarks>
+        /// <exception cref="InvalidOperationException">当前状态无法完成 Create 所要求的操作。 / The current state prevents completion of create.</exception>
         public ICommunicationSessionLifetime Create(CommunicationDeviceDefinition definition, CommunicationSessionId session)
             => throw new InvalidOperationException("Configuration validation must not create a session.");
     }
+    /// <summary>
+    /// 在 CommunicationRegistrationTests 中隔离 AbstractFactory 的组件调用与数据传递。
+    /// <para>Isolates component calls and data flow for AbstractFactory within CommunicationRegistrationTests.</para>
+    /// </summary>
     public abstract class AbstractFactory : ICommunicationSessionFactory
-    { public abstract ICommunicationSessionLifetime Create(CommunicationDeviceDefinition definition, CommunicationSessionId session); }
+    {
+    /// <inheritdoc />
+    /// <remarks>
+    /// 校验配置并返回独立会话，创建时不得提前占用设备通道。
+    /// <para>Validates configuration and returns an independent session without opening the device channel.</para>
+    /// </remarks>
+    public abstract ICommunicationSessionLifetime Create(CommunicationDeviceDefinition definition, CommunicationSessionId session); }
+    /// <summary>
+    /// 在 CommunicationRegistrationTests 中隔离 OpenFactory 的组件调用与数据传递。
+    /// <para>Isolates component calls and data flow for OpenFactory within CommunicationRegistrationTests.</para>
+    /// </summary>
+    /// <typeparam name="T">约束 OpenFactory 所用的 T 类型。 / Type used for the T contract in OpenFactory.</typeparam>
     public sealed class OpenFactory<T> : ICommunicationSessionFactory
     {
+        /// <inheritdoc />
+        /// <remarks>
+        /// 校验配置并返回独立会话，创建时不得提前占用设备通道。
+        /// <para>Validates configuration and returns an independent session without opening the device channel.</para>
+        /// </remarks>
+        /// <exception cref="InvalidOperationException">当前状态无法完成 Create 所要求的操作。 / The current state prevents completion of create.</exception>
         public ICommunicationSessionLifetime Create(CommunicationDeviceDefinition definition, CommunicationSessionId session)
             => throw new InvalidOperationException("Configuration validation must not create a session.");
     }
     private sealed class FixedClock : TimeProvider
-    { public override DateTimeOffset GetUtcNow() => new(2026, 12, 8, 0, 0, 0, TimeSpan.Zero); }
-    public sealed class StartObserver { public int Starts; }
+    {
+    /// <inheritdoc />
+    /// <remarks>
+    /// 提供当前时钟的 UTC 基准，比较时间间隔时应使用同一时钟。
+    /// <para>Supplies UTC from this clock. Use the same clock when comparing elapsed intervals.</para>
+    /// </remarks>
+    public override DateTimeOffset GetUtcNow() => new(2026, 12, 8, 0, 0, 0, TimeSpan.Zero); }
+    /// <summary>
+    /// 在 CommunicationRegistrationTests 中隔离 StartObserver 的组件调用与数据传递。
+    /// <para>Isolates component calls and data flow for StartObserver within CommunicationRegistrationTests.</para>
+    /// </summary>
+    public sealed class StartObserver {
+    /// <summary>
+    /// 记录 StartObserver 场景中的 Starts，用于核对预期和实际行为。
+    /// <para>Captures starts for comparing expected and observed behavior in StartObserver.</para>
+    /// </summary>
+    public int Starts; }
+    /// <summary>
+    /// 在 CommunicationRegistrationTests 中隔离 ObservedHostedService 的组件调用与数据传递。
+    /// <para>Isolates component calls and data flow for ObservedHostedService within CommunicationRegistrationTests.</para>
+    /// </summary>
+    /// <param name="observer">本次调用的 observer 输入，按 StartObserver 约定处理。 / StartObserver input for observer in this operation.</param>
     public sealed class ObservedHostedService(StartObserver observer) : IHostedService
     {
+        /// <inheritdoc />
+        /// <remarks>
+        /// 进入宿主启动流程，调用方应等待初始化结果后再使用服务。
+        /// <para>Starts the hosted operation. Await initialization before consuming the service.</para>
+        /// </remarks>
         public Task StartAsync(CancellationToken cancellationToken)
         { observer.Starts++; return Task.CompletedTask; }
+        /// <inheritdoc />
+        /// <remarks>
+        /// 发起有序停机，取消等待不表示后台工作已经结束。
+        /// <para>Initiates orderly shutdown. Cancelling the wait does not establish that background work ended.</para>
+        /// </remarks>
         public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
     }
 }

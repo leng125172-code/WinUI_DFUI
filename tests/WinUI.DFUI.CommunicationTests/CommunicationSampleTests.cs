@@ -1,14 +1,41 @@
+// ============================================================================
+// 文件名称 / File Name   : CommunicationSampleTests.cs
+// 项目/模块 / Module      : WinUI.DFUI.CommunicationTests
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-08
+// 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 CommunicationSample 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for CommunicationSample.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-08
+// 核心职责 / Core Duty   : 将 CommunicationTests 的实际输出与场景预期比对。
+//                          Compare the observed CommunicationTests output with scenario expectations.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using WinUI.DFUI.Communication.Abstractions;
 
 namespace WinUI.DFUI.CommunicationTests;
 
+/// <summary>
+/// 验证 CommunicationSample 的调用顺序和结果边界。
+/// <para>Exercises invocation order and outcome boundaries for CommunicationSample.</para>
+/// </summary>
 [TestClass]
 public sealed class CommunicationSampleTests
 {
     private static readonly DateTimeOffset Received = new(2026, 12, 8, 0, 0, 0, TimeSpan.Zero);
     private static CommunicationSessionId Session() => new("PLC-甲", 1, Guid.NewGuid());
 
+    /// <summary>
+    /// 验证 CommunicationSampleTests 的场景 IndependentHostsCannotAliasConnectionIdentityWithTheSameGeneration，核对触发条件和可观察结果。
+    /// <para>Checks that independent Hosts Cannot Alias Connection Identity With The Same Generation.</para>
+    /// </summary>
     [TestMethod]
     public void IndependentHostsCannotAliasConnectionIdentityWithTheSameGeneration()
     {
@@ -17,6 +44,10 @@ public sealed class CommunicationSampleTests
         Assert.AreEqual(first, new CommunicationSessionId(first.DeviceId, first.Generation, first.ConnectionId));
     }
 
+    /// <summary>
+    /// 验证 CommunicationSampleTests 拒绝不符合约束的输入，预期抛出 ArgumentException。
+    /// <para>Checks that Session Cannot Represent An Uninitialized Connection by requiring ArgumentException.</para>
+    /// </summary>
     [TestMethod]
     public void SessionCannotRepresentAnUninitializedConnection()
     {
@@ -25,6 +56,10 @@ public sealed class CommunicationSampleTests
         Assert.ThrowsExactly<ArgumentException>(() => new CommunicationSessionId(" PLC", 1, Guid.NewGuid()));
     }
 
+    /// <summary>
+    /// 验证 CommunicationSampleTests 的场景 BinarySnapshotDoesNotChangeWhenProducerOrConsumerMutatesItsArray，核对触发条件和可观察结果。
+    /// <para>Checks that binary Snapshot Does Not Change When Producer Or Consumer Mutates Its Array.</para>
+    /// </summary>
     [TestMethod]
     public void BinarySnapshotDoesNotChangeWhenProducerOrConsumerMutatesItsArray()
     {
@@ -35,6 +70,10 @@ public sealed class CommunicationSampleTests
         CollectionAssert.AreEqual(new byte[] { 1, 2, 3 }, (byte[])value.ToObject());
     }
 
+    /// <summary>
+    /// 检查 CommunicationSample 场景结束时 <c>sample.IsFreshAt(Received, TimeSpan.FromSeconds(1))</c> 为假。
+    /// <para>Checks that Unknown Reading Remains Null Instead Of Inventing Zero. The final condition <c>sample.IsFreshAt(Received, TimeSpan.FromSeconds(1))</c> must be false.</para>
+    /// </summary>
     [TestMethod]
     public void UnknownReadingRemainsNullInsteadOfInventingZero()
     {
@@ -43,10 +82,18 @@ public sealed class CommunicationSampleTests
         Assert.IsFalse(sample.IsFreshAt(Received, TimeSpan.FromSeconds(1)));
     }
 
+    /// <summary>
+    /// 验证 CommunicationSampleTests 拒绝不符合约束的输入，预期抛出 ArgumentException。
+    /// <para>Checks that Good Reading Without AValue Is Rejected by requiring ArgumentException.</para>
+    /// </summary>
     [TestMethod]
     public void GoodReadingWithoutAValueIsRejected()
         => Assert.ThrowsExactly<ArgumentException>(() => new CommunicationSample(Session(), "p", 1, CommunicationQuality.Good, null, Received));
 
+    /// <summary>
+    /// 检查 CommunicationSample 场景结束时 <c>sample.IsFreshAt(Received, TimeSpan.FromDays(1))</c> 为假。
+    /// <para>Checks that Stale Reading Can Retain Its Last Value Without Becoming Fresh. The final condition <c>sample.IsFreshAt(Received, TimeSpan.FromDays(1))</c> must be false.</para>
+    /// </summary>
     [TestMethod]
     public void StaleReadingCanRetainItsLastValueWithoutBecomingFresh()
     {
@@ -55,6 +102,10 @@ public sealed class CommunicationSampleTests
         Assert.IsFalse(sample.IsFreshAt(Received, TimeSpan.FromDays(1)));
     }
 
+    /// <summary>
+    /// 检查 CommunicationSample 场景结束时 <c>sample.IsFreshAt(Received.AddSeconds(-1), TimeSpan.FromSeconds(1))</c> 为假。
+    /// <para>Checks that Freshness Uses Reception Time Even When Source Clock Is Ahead. The final condition <c>sample.IsFreshAt(Received.AddSeconds(-1), TimeSpan.FromSeconds(1))</c> must be false.</para>
+    /// </summary>
     [TestMethod]
     public void FreshnessUsesReceptionTimeEvenWhenSourceClockIsAhead()
     {
@@ -64,6 +115,10 @@ public sealed class CommunicationSampleTests
         Assert.IsFalse(sample.IsFreshAt(Received.AddSeconds(-1), TimeSpan.FromSeconds(1)));
     }
 
+    /// <summary>
+    /// 验证 CommunicationSampleTests 拒绝不符合约束的输入，预期抛出 ArgumentOutOfRangeException。
+    /// <para>Checks that Invalid Sequence Quality And Expiry Cannot Masquerade As AReading by requiring ArgumentOutOfRangeException.</para>
+    /// </summary>
     [TestMethod]
     public void InvalidSequenceQualityAndExpiryCannotMasqueradeAsAReading()
     {
@@ -73,6 +128,10 @@ public sealed class CommunicationSampleTests
         Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => sample.IsFreshAt(Received, TimeSpan.Zero));
     }
 
+    /// <summary>
+    /// 验证 CommunicationSampleTests 拒绝不符合约束的输入，预期抛出 ArgumentOutOfRangeException。
+    /// <para>Checks that Non Finite Numbers Are Not Good Measurement Values by requiring ArgumentOutOfRangeException.</para>
+    /// </summary>
     [TestMethod]
     public void NonFiniteNumbersAreNotGoodMeasurementValues()
     {
@@ -80,6 +139,10 @@ public sealed class CommunicationSampleTests
             Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => CommunicationValue.FromFloat64(value));
     }
 
+    /// <summary>
+    /// 在 CommunicationSample 场景下核对 <c>CommunicationValue.FromFloat64(1.25).Kind</c>，期望结果为 <c>CommunicationValueKind.Float64</c>。
+    /// <para>Checks that Numeric Identity And Precision Are Preserved by comparing <c>CommunicationValue.FromFloat64(1.25).Kind</c> with <c>CommunicationValueKind.Float64</c>.</para>
+    /// </summary>
     [TestMethod]
     public void NumericIdentityAndPrecisionArePreserved()
     {
@@ -89,10 +152,18 @@ public sealed class CommunicationSampleTests
         Assert.AreEqual(CommunicationValueKind.Float64, CommunicationValue.FromFloat64(1.25).Kind);
     }
 
+    /// <summary>
+    /// 验证 CommunicationSampleTests 拒绝不符合约束的输入，预期抛出 ArgumentNullException。
+    /// <para>Checks that Null Text Does Not Become An Empty Or Numeric Value by requiring ArgumentNullException.</para>
+    /// </summary>
     [TestMethod]
     public void NullTextDoesNotBecomeAnEmptyOrNumericValue()
         => Assert.ThrowsExactly<ArgumentNullException>(() => CommunicationValue.FromText(null!));
 
+    /// <summary>
+    /// 验证 CommunicationSampleTests 的场景 ContractAssemblyDoesNotLoadVendorOrDesktopFrameworkDependencies，核对触发条件和可观察结果。
+    /// <para>Checks that contract Assembly Does Not Load Vendor Or Desktop Framework Dependencies.</para>
+    /// </summary>
     [TestMethod]
     public void ContractAssemblyDoesNotLoadVendorOrDesktopFrameworkDependencies()
     {

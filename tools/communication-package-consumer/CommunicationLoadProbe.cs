@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : CommunicationLoadProbe.cs
+// 项目/模块 / Module      : communication-package-consumer
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-08
+// 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 执行 CommunicationLoadProbe 对应的工程核验。
+//                          Runs the project checks defined by CommunicationLoadProbe.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-08
+// 核心职责 / Core Duty   : 按指定输入核对执行结果，并向调用方报告差异。
+//                          Evaluate results against the supplied inputs and report discrepancies.
+// 关键约束 / Constraints : 仅对当前输入与运行环境作结论，错误不得被当作成功。
+//                          Scope results to the supplied inputs and environment. Propagate failures.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.InteropServices;
@@ -25,6 +44,14 @@ internal static class CommunicationLoadProbe
         int ProbeTasksTotal, int ProbeTasksIncomplete, int ProbeTasksSucceeded, int ProbeTasksFaulted, int ProbeTasksCancelled,
         bool SupervisorCompleted, bool ResourcesReleased);
 
+    /// <summary>
+    /// 在 CommunicationLoadProbe 中执行 Run，等待 StartAsync 返回后再继续后续处理。
+    /// <para>Coordinates run in CommunicationLoadProbe, awaiting StartAsync before continuing.</para>
+    /// </summary>
+    /// <param name="architecture">传给 Equals 的 string 输入。 / string input to Equals.</param>
+    /// <param name="seconds">传给 Ensure 的 int 输入。 / int input to Ensure.</param>
+    /// <param name="outputDirectory">传给 GetFullPath 的 string 输入。 / string input to GetFullPath.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     public static async Task RunAsync(string architecture, int seconds, string outputDirectory)
     {
         Ensure(seconds is >= 2 and <= 100_000, "Invalid duration.");
@@ -90,6 +117,8 @@ internal static class CommunicationLoadProbe
             tailWatch.Start();
             await lifetime.CancelAsync();
             // Stop traffic generation, but join accepted commands and their receipt writes.
+            // [AI-Note] 等待所有在途任务退出，避免只观察首个完成项。
+            // [AI-Note] Observe all pending tasks rather than just the first completion.
             await Task.WhenAll(tasks).WaitAsync(TimeSpan.FromSeconds(15));
             trafficDrainMilliseconds = tailWatch.Elapsed.TotalMilliseconds;
             await Capture();

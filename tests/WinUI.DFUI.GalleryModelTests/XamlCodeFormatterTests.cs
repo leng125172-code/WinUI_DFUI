@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : XamlCodeFormatterTests.cs
+// 项目/模块 / Module      : WinUI.DFUI.GalleryModelTests
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-07
+// 修改记录 / History     : 2026-12-07 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 XamlCodeFormatter 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for XamlCodeFormatter.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-07
+// 核心职责 / Core Duty   : 通过独立用例核对表单输入与校验。
+//                          Checks form input and validation using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Xml.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using WinUI.DFUI.Gallery.Code;
@@ -5,9 +24,17 @@ using WinUI.DFUI.Gallery.Models;
 
 namespace WinUI.DFUI.GalleryModelTests;
 
+/// <summary>
+/// 验证 XamlCodeFormatter 的调用顺序和结果边界。
+/// <para>Exercises invocation order and outcome boundaries for XamlCodeFormatter.</para>
+/// </summary>
 [TestClass]
 public sealed class XamlCodeFormatterTests
 {
+    /// <summary>
+    /// 检查 XamlCodeFormatter 场景结束时 <c>XNode.DeepEquals(XElement.Parse(source), XElement.Parse(formatted))</c> 为真。
+    /// <para>Checks that Compact Markup Gets Indented Children And Separate Attributes. The final condition <c>XNode.DeepEquals(XElement.Parse(source), XElement.Parse(formatted))</c> must be true.</para>
+    /// </summary>
     [TestMethod]
     public void CompactMarkupGetsIndentedChildrenAndSeparateAttributes()
     {
@@ -19,6 +46,10 @@ public sealed class XamlCodeFormatterTests
         Assert.IsTrue(XNode.DeepEquals(XElement.Parse(source), XElement.Parse(formatted)));
     }
 
+    /// <summary>
+    /// 检查 XamlCodeFormatter 场景结束时 <c>XNode.DeepEquals(XElement.Parse(source), XElement.Parse(formatted))</c> 为真。
+    /// <para>Checks that Attribute Quotes Entities Bindings And Line Breaks Are Not Rewritten. The final condition <c>XNode.DeepEquals(XElement.Parse(source), XElement.Parse(formatted))</c> must be true.</para>
+    /// </summary>
     [TestMethod]
     public void AttributeQuotesEntitiesBindingsAndLineBreaksAreNotRewritten()
     {
@@ -29,6 +60,10 @@ public sealed class XamlCodeFormatterTests
         Assert.IsTrue(XNode.DeepEquals(XElement.Parse(source), XElement.Parse(formatted)));
     }
 
+    /// <summary>
+    /// 检查 XamlCodeFormatter 场景结束时 <c>XNode.DeepEquals(XElement.Parse(source), XElement.Parse(formatted))</c> 为真。
+    /// <para>Checks that Mixed Inline Content And Whitespace Only String Keep Their Exact Content. The final condition <c>XNode.DeepEquals(XElement.Parse(source), XElement.Parse(formatted))</c> must be true.</para>
+    /// </summary>
     [TestMethod]
     public void MixedInlineContentAndWhitespaceOnlyStringKeepTheirExactContent()
     {
@@ -40,6 +75,10 @@ public sealed class XamlCodeFormatterTests
         Assert.IsTrue(XNode.DeepEquals(XElement.Parse(source), XElement.Parse(formatted)));
     }
 
+    /// <summary>
+    /// 检查 XamlCodeFormatter 场景结束时 <c>XNode.DeepEquals(XElement.Parse(source), XElement.Parse(formatted))</c> 为真。
+    /// <para>Checks that Text Blocks As Layout Children Do Not Prevent Formatting Their Parent. The final condition <c>XNode.DeepEquals(XElement.Parse(source), XElement.Parse(formatted))</c> must be true.</para>
+    /// </summary>
     [TestMethod]
     public void TextBlocksAsLayoutChildrenDoNotPreventFormattingTheirParent()
     {
@@ -49,6 +88,10 @@ public sealed class XamlCodeFormatterTests
         Assert.IsTrue(XNode.DeepEquals(XElement.Parse(source), XElement.Parse(formatted)));
     }
 
+    /// <summary>
+    /// 验证 XamlCodeFormatterTests 的场景 XmlSpacePreserveAndCDataRemainLiteral，核对触发条件和可观察结果。
+    /// <para>Checks that xml Space Preserve And CData Remain Literal.</para>
+    /// </summary>
     [TestMethod]
     public void XmlSpacePreserveAndCDataRemainLiteral()
     {
@@ -61,6 +104,10 @@ public sealed class XamlCodeFormatterTests
         StringAssert.Contains(formatted, cdata);
     }
 
+    /// <summary>
+    /// 在 XamlCodeFormatter 场景下核对 <c>XamlCodeFormatter.Format(formatted)</c>，期望结果为 <c>formatted</c>。
+    /// <para>Checks that Whitespace Entities Between Objects Keep Their Content And Are Idempotent by comparing <c>XamlCodeFormatter.Format(formatted)</c> with <c>formatted</c>.</para>
+    /// </summary>
     [TestMethod]
     public void WhitespaceEntitiesBetweenObjectsKeepTheirContentAndAreIdempotent()
     {
@@ -74,6 +121,10 @@ public sealed class XamlCodeFormatterTests
         }
     }
 
+    /// <summary>
+    /// 在 XamlCodeFormatter 场景下核对 <c>XamlCodeFormatter.Format(source)</c>，期望结果为 <c>source</c>。
+    /// <para>Checks that Incomplete Invalid And Dtd Snippets Fall Back To Original Text by comparing <c>XamlCodeFormatter.Format(source)</c> with <c>source</c>.</para>
+    /// </summary>
     [TestMethod]
     public void IncompleteInvalidAndDtdSnippetsFallBackToOriginalText()
     {
@@ -81,6 +132,10 @@ public sealed class XamlCodeFormatterTests
             Assert.AreEqual(source, XamlCodeFormatter.Format(source));
     }
 
+    /// <summary>
+    /// 检查 XamlCodeFormatter 场景结束时 <c>XNode.DeepEquals(XElement.Parse(source), XElement.Parse(formatted))</c> 为真。
+    /// <para>Checks that Actual Gallery Examples Are Idempotent And Retain Their Xml Meaning. The final condition <c>XNode.DeepEquals(XElement.Parse(source), XElement.Parse(formatted))</c> must be true.</para>
+    /// </summary>
     [TestMethod]
     public void ActualGalleryExamplesAreIdempotentAndRetainTheirXmlMeaning()
     {
@@ -97,6 +152,10 @@ public sealed class XamlCodeFormatterTests
         }
     }
 
+    /// <summary>
+    /// 在 XamlCodeFormatter 场景下核对 <c>XamlCodeFormatter.Format(formatted)</c>，期望结果为 <c>formatted</c>。
+    /// <para>Checks that Deep Documents Are Bounded And Remain Valid by comparing <c>XamlCodeFormatter.Format(formatted)</c> with <c>formatted</c>.</para>
+    /// </summary>
     [TestMethod]
     public void DeepDocumentsAreBoundedAndRemainValid()
     {

@@ -1,3 +1,20 @@
+// ============================================================================
+// 文件名称 / File Name   : DfuiAuditIntegrity.cs
+// 项目/模块 / Module      : WinUI.DFUI.Storage
+// 创建人员 / Author      : leng125172-code
+// 创建时间 / Created     : 2026-12-01
+// 修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 处理 AuditIntegrity 中的审计记录与完整性校验。
+//                          Handles audit records and integrity checks in AuditIntegrity.
+// ----------------------------------------------------------------------------
+// AI 修改 / AI Edit      : Codex / GPT-6，仅补充说明 / Documentation only
+// 核心职责 / Core Duty   : 在 Storage 内协调调用方和 AuditIntegrity 的数据边界。
+//                          Coordinates data exchanged with AuditIntegrity in Storage.
+// 关键约束 / Constraints : 保留原始记录和时间顺序，不以缺项推断成功。
+//                          Preserve evidence and event order. Missing records cannot establish success.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Data.Sqlite;
@@ -25,6 +42,15 @@ internal static class DfuiAuditIntegrity
         BEGIN SELECT RAISE(ABORT, 'DFUI audit rows must extend the integrity chain'); END;
         """;
 
+    /// <summary>
+    /// 在 DfuiAuditIntegrity 中执行 Ensure，等待 ExecuteScalarAsync 返回后再继续后续处理。
+    /// <para>Coordinates ensure in DfuiAuditIntegrity, awaiting ExecuteScalarAsync before continuing.</para>
+    /// </summary>
+    /// <param name="connection">传给 BackfillAsync 的 SqliteConnection 输入。 / SqliteConnection input to BackfillAsync.</param>
+    /// <param name="transaction">用于初始化 Transaction 的 SqliteTransaction 值。 / SqliteTransaction value used to initialize Transaction.</param>
+    /// <param name="requested">本次调用的 requested 输入，按 bool 约定处理。 / bool input for requested in this operation.</param>
+    /// <param name="token">传播取消请求，不代表底层工作已结束。 / Requests cancellation without certifying completion.</param>
+    /// <returns>异步完成后提供 EnsureAsync 的处理结果。 / Await for the result of ensure.</returns>
     public static async Task<bool> EnsureAsync(SqliteConnection connection, SqliteTransaction transaction,
         bool requested, CancellationToken token)
     {
@@ -52,6 +78,13 @@ internal static class DfuiAuditIntegrity
         return true;
     }
 
+    /// <summary>
+    /// DfuiAuditIntegrity 处理 Read Tail 时使用 static，结果受本次调用上下文约束。
+    /// <para>Uses static in the DfuiAuditIntegrity path for read tail.</para>
+    /// </summary>
+    /// <param name="connection">传给 ReadTail 的 SqliteConnection 输入。 / SqliteConnection input to ReadTail.</param>
+    /// <param name="transaction">用于初始化 Transaction 的 SqliteTransaction 值。 / SqliteTransaction value used to initialize Transaction.</param>
+    /// <returns>供调用方继续处理的 (long LastId, string Hash) 结果。 / (long LastId, string Hash) result for the caller of read tail.</returns>
     public static (long LastId, string Hash) ReadTail(SqliteConnection connection, SqliteTransaction transaction)
     {
         using var command = connection.CreateCommand();
@@ -106,6 +139,13 @@ internal static class DfuiAuditIntegrity
         } while (batch.Count > 0);
     }
 
+    /// <summary>
+    /// DfuiAuditIntegrity 处理 Verify 时使用 BeginTransaction，结果受本次调用上下文约束。
+    /// <para>Uses BeginTransaction in the DfuiAuditIntegrity path for verify.</para>
+    /// </summary>
+    /// <param name="connection">传给 Verify 的 SqliteConnection 输入。 / SqliteConnection input to Verify.</param>
+    /// <param name="token">传播取消请求，不代表底层工作已结束。 / Requests cancellation without certifying completion.</param>
+    /// <returns>供调用方继续处理的 DfuiAuditIntegrityReport 结果。 / DfuiAuditIntegrityReport result for the caller of verify.</returns>
     public static DfuiAuditIntegrityReport Verify(SqliteConnection connection, CancellationToken token)
     {
         using var transaction = connection.BeginTransaction(deferred: true);
@@ -141,6 +181,14 @@ internal static class DfuiAuditIntegrity
         new(Guid.Empty, reader.GetInt64(1), reader.GetString(2), reader.GetString(3),
             reader.GetString(4), reader.GetString(5), reader.GetString(6));
 
+    /// <summary>
+    /// DfuiAuditIntegrity 处理 Hash 时使用 MemoryStream，结果受本次调用上下文约束。
+    /// <para>Uses MemoryStream in the DfuiAuditIntegrity path for hash.</para>
+    /// </summary>
+    /// <param name="id">传给 Write 的 long 输入。 / long input to Write.</param>
+    /// <param name="previous">传给 Write 的 string 输入。 / string input to Write.</param>
+    /// <param name="payload">本次处理的数据，按调用约定解释。 / Data interpreted in the context of this operation.</param>
+    /// <returns>供调用方继续处理的 string 结果。 / string result for the caller of hash.</returns>
     public static string Hash(long id, string previous, DfuiSqliteStore.AuditPayload payload)
     {
         using var buffer = new MemoryStream();

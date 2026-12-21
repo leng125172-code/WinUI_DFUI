@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : CommunicationHostPublishingTests.cs
+// 项目/模块 / Module      : WinUI.DFUI.CommunicationTests
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-12
+// 修改记录 / History     : 2026-12-12 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 CommunicationHostPublishing 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for CommunicationHostPublishing.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-12
+// 核心职责 / Core Duty   : 通过独立用例核对消息发布与应答。
+//                          Checks publication and acknowledgement using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Runtime.CompilerServices;
 using System.Threading.Channels;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,6 +30,10 @@ using WinUI.DFUI.Communication.TestKit;
 
 namespace WinUI.DFUI.CommunicationTests;
 
+/// <summary>
+/// 验证 CommunicationHostPublishing 的调用顺序和结果边界。
+/// <para>Exercises invocation order and outcome boundaries for CommunicationHostPublishing.</para>
+/// </summary>
 [TestClass]
 public sealed class CommunicationHostPublishingTests
 {
@@ -18,6 +41,11 @@ public sealed class CommunicationHostPublishingTests
     private static CommunicationPublishRequest Request(CommunicationSessionId session, Guid? operation = null)
         => new(session, operation ?? Guid.NewGuid(), "fixture-actor", "events", [42]);
 
+    /// <summary>
+    /// 在 CommunicationHostPublishing 场景下核对 <c>h.Driver.Calls</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Publisher Configuration Remains Cold Until Explicitly Enabled by comparing <c>h.Driver.Calls</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task PublisherConfigurationRemainsColdUntilExplicitlyEnabled()
     {
@@ -40,6 +68,11 @@ public sealed class CommunicationHostPublishingTests
         }
     }
 
+    /// <summary>
+    /// 在 CommunicationHostPublishing 场景下核对 <c>h.Probe.Constructions</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Invalid Publisher Catalogue And Aggregate Capacity Fail Before Factory Construction by comparing <c>h.Probe.Constructions</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task InvalidPublisherCatalogueAndAggregateCapacityFailBeforeFactoryConstruction()
     {
@@ -57,6 +90,10 @@ public sealed class CommunicationHostPublishingTests
         }
     }
 
+    /// <summary>
+    /// 验证 CommunicationHostPublishingTests 拒绝不符合约束的输入，预期抛出 ArgumentOutOfRangeException。
+    /// <para>Checks that Publisher Configuration Enforces Finite Count Identity And Io Kind by requiring ArgumentOutOfRangeException.</para>
+    /// </summary>
     [TestMethod]
     public void PublisherConfigurationEnforcesFiniteCountIdentityAndIoKind()
     {
@@ -69,6 +106,11 @@ public sealed class CommunicationHostPublishingTests
         Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new CommunicationPublishDefinition("D0", ioKind: (CommunicationIoKind)99));
     }
 
+    /// <summary>
+    /// 验证 CommunicationHostPublishingTests 拒绝不符合约束的输入，预期抛出 NotSupportedException。
+    /// <para>Checks that Supervisor Publishes Only Current Ready Session And Remembers Accepted Operation by requiring NotSupportedException.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task SupervisorPublishesOnlyCurrentReadySessionAndRemembersAcceptedOperation()
     {
@@ -98,6 +140,11 @@ public sealed class CommunicationHostPublishingTests
         Assert.ThrowsExactly<NotSupportedException>(() => ((IDictionary<string, CommunicationPublishDefinition>)configuration.Publishers).Clear());
     }
 
+    /// <summary>
+    /// 检查 CommunicationHostPublishing 场景结束时 <c>h.Probe.FactoryDisposedSafely</c> 为真。
+    /// <para>Checks that Host Stop Keeps Scope Lease And Io Permit Until Original Publish Returns. The final condition <c>h.Probe.FactoryDisposedSafely</c> must be true.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task HostStopKeepsScopeLeaseAndIoPermitUntilOriginalPublishReturns()
     {
@@ -125,6 +172,11 @@ public sealed class CommunicationHostPublishingTests
         Assert.IsTrue(h.Probe.FactoryDisposedSafely);
     }
 
+    /// <summary>
+    /// 在 CommunicationHostPublishing 场景下核对 <c>h.Probe.ScopeDisposals</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Explicit Publisher Opt In Rejects Session Without Publisher And Releases Its Scope by comparing <c>h.Probe.ScopeDisposals</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task ExplicitPublisherOptInRejectsSessionWithoutPublisherAndReleasesItsScope()
     {
@@ -138,6 +190,11 @@ public sealed class CommunicationHostPublishingTests
         Assert.IsTrue(h.Runtime.GetSnapshot().Devices[0].LastFaults.Any(f => f.Failure == CommunicationSessionFailure.PublisherNotSupported));
     }
 
+    /// <summary>
+    /// 在 CommunicationHostPublishing 场景下核对 <c>h.Budget.GetSnapshot().Active</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Register Write And Publish Share One Device Serial Io Gate by comparing <c>h.Budget.GetSnapshot().Active</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task RegisterWriteAndPublishShareOneDeviceSerialIoGate()
     {
@@ -165,6 +222,11 @@ public sealed class CommunicationHostPublishingTests
         Assert.AreEqual(0, h.Budget.GetSnapshot().Active);
     }
 
+    /// <summary>
+    /// 在 CommunicationHostPublishing 场景下核对 <c>snapshot.Publishing.Completed</c>，期望结果为 <c>1L</c>。
+    /// <para>Checks that One Opened Session Can Receive And Publish With Independent Bounded Roles by comparing <c>snapshot.Publishing.Completed</c> with <c>1L</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task OneOpenedSessionCanReceiveAndPublishWithIndependentBoundedRoles()
     {
@@ -193,6 +255,16 @@ public sealed class CommunicationHostPublishingTests
     private sealed class Harness : IAsyncDisposable
     {
         private bool _started;
+        /// <summary>
+        /// 为 Harness 绑定本次使用的依赖与初始条件（driver, publishing, connections, addDefinition）。
+        /// <para>Initializes Harness with the supplied driver, publishing, connections, addDefinition context.</para>
+        /// </summary>
+        /// <param name="driver">用于初始化 Driver 的 PublisherDriver 值。 / PublisherDriver value used to initialize Driver.</param>
+        /// <param name="publishing">用于初始化 EnablePublishing 的 bool 值。省略时为 <c>true</c>。 / bool value used to initialize EnablePublishing. Defaults to <c>true</c>.</param>
+        /// <param name="connections">用于初始化 EnableConnections 的 bool 值。省略时为 <c>true</c>。 / bool value used to initialize EnableConnections. Defaults to <c>true</c>.</param>
+        /// <param name="addDefinition">本次调用的 addDefinition 输入，按 bool 约定处理。省略时为 <c>true</c>。 / bool input for add definition in this operation. Defaults to <c>true</c>.</param>
+        /// <param name="supportsPublisher">本次调用的 supportsPublisher 输入，按 bool 约定处理。省略时为 <c>true</c>。 / bool input for supports publisher in this operation. Defaults to <c>true</c>.</param>
+        /// <param name="extra">本次调用使用的 extra 委托，由调用方提供。省略时为 <c>null</c>。 / Caller-provided delegate for extra. Defaults to <c>null</c>.</param>
         public Harness(PublisherDriver driver, bool publishing = true, bool connections = true,
             bool addDefinition = true, bool supportsPublisher = true, Action<CommunicationOptions>? extra = null)
         {
@@ -215,15 +287,58 @@ public sealed class CommunicationHostPublishingTests
             });
             Host = builder.Build();
         }
+        /// <summary>
+        /// 记录 Harness 场景中的 Host，用于核对预期和实际行为。
+        /// <para>Captures host for comparing expected and observed behavior in Harness.</para>
+        /// </summary>
         public IHost Host { get; }
+        /// <summary>
+        /// 记录 Harness 场景中的 Probe，用于核对预期和实际行为。
+        /// <para>Captures probe for comparing expected and observed behavior in Harness.</para>
+        /// </summary>
         public Probe Probe { get; }
+        /// <summary>
+        /// 记录 Harness 场景中的 Driver，用于核对预期和实际行为。
+        /// <para>Captures driver for comparing expected and observed behavior in Harness.</para>
+        /// </summary>
         public PublisherDriver Driver { get; }
+        /// <summary>
+        /// 由当前实例的 <c>Host.Services.GetRequiredService&lt;CommunicationSupervisor&gt;()</c> 计算，读取时以 Harness 的状态为准。
+        /// <para>Derived from <c>Host.Services.GetRequiredService&lt;CommunicationSupervisor&gt;()</c> in the current Harness context.</para>
+        /// </summary>
         public CommunicationSupervisor Runtime => Host.Services.GetRequiredService<CommunicationSupervisor>();
+        /// <summary>
+        /// 由当前实例的 <c>Host.Services.GetRequiredService&lt;CommunicationResourceLeases&gt;()</c> 计算，读取时以 Harness 的状态为准。
+        /// <para>Derived from <c>Host.Services.GetRequiredService&lt;CommunicationResourceLeases&gt;()</c> in the current Harness context.</para>
+        /// </summary>
         public CommunicationResourceLeases Leases => Host.Services.GetRequiredService<CommunicationResourceLeases>();
+        /// <summary>
+        /// 由当前实例的 <c>Host.Services.GetRequiredService&lt;CommunicationIoBudget&gt;()</c> 计算，读取时以 Harness 的状态为准。
+        /// <para>Derived from <c>Host.Services.GetRequiredService&lt;CommunicationIoBudget&gt;()</c> in the current Harness context.</para>
+        /// </summary>
         public CommunicationIoBudget Budget => Host.Services.GetRequiredService<CommunicationIoBudget>();
+        /// <summary>
+        /// 由当前实例的 <c>Runtime.GetSnapshot().Devices[0].Session</c> 计算，读取时以 Harness 的状态为准。
+        /// <para>Derived from <c>Runtime.GetSnapshot().Devices[0].Session</c> in the current Harness context.</para>
+        /// </summary>
         public CommunicationSessionId Session => Runtime.GetSnapshot().Devices[0].Session;
+        /// <summary>
+        /// 在 Harness 中核对 Start Host 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the start host scenario in Harness within the supplied test conditions.</para>
+        /// </summary>
+        /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
         public async Task StartHost() { await Host.StartAsync(); _started = true; }
+        /// <summary>
+        /// 在 Harness 中核对 Start 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the start scenario in Harness within the supplied test conditions.</para>
+        /// </summary>
+        /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
         public async Task Start() { await StartHost(); await Runtime.Ready.WaitAsync(Deadline); }
+        /// <inheritdoc />
+        /// <remarks>
+        /// 结束当前实例持有的资源生命周期，释放后调用方不得继续使用该实例。
+        /// <para>Ends this instance's ownership of resources. Callers must stop using it after disposal.</para>
+        /// </remarks>
         public async ValueTask DisposeAsync()
         {
             Driver.Release();
@@ -234,27 +349,84 @@ public sealed class CommunicationHostPublishingTests
         }
     }
 
+    /// <summary>
+    /// 在 CommunicationHostPublishingTests 中隔离 Probe 的消息发布与应答。
+    /// <para>Isolates publication and acknowledgement for Probe within CommunicationHostPublishingTests.</para>
+    /// </summary>
+    /// <param name="driver">本次调用的 driver 输入，按 PublisherDriver 约定处理。 / PublisherDriver input for driver in this operation.</param>
+    /// <param name="supportsPublisher">本次调用的 supportsPublisher 输入，按 bool 约定处理。 / bool input for supports publisher in this operation.</param>
     public sealed class Probe(PublisherDriver driver, bool supportsPublisher)
     {
+        /// <summary>
+        /// 记录 Probe 场景中的 Driver，用于核对预期和实际行为。
+        /// <para>Captures driver for comparing expected and observed behavior in Probe.</para>
+        /// </summary>
         public PublisherDriver Driver { get; } = driver;
+        /// <summary>
+        /// 供 Probe 在处理 Supports Publisher 条件时选择分支，状态变化后需重新判断。
+        /// <para>Branch condition for supports publisher in Probe. Re-evaluate after a state change.</para>
+        /// </summary>
         public bool SupportsPublisher { get; } = supportsPublisher;
+        /// <summary>
+        /// 记录 Probe 场景中的 Constructions，用于核对预期和实际行为。
+        /// <para>Captures constructions for comparing expected and observed behavior in Probe.</para>
+        /// </summary>
         public int Constructions, ScopeDisposals;
+        /// <summary>
+        /// 供 Probe 在处理 Factory Disposed Safely 条件时选择分支，状态变化后需重新判断。
+        /// <para>Branch condition for factory disposed safely in Probe. Re-evaluate after a state change.</para>
+        /// </summary>
         public bool FactoryDisposedSafely = true;
     }
+    /// <summary>
+    /// 在 CommunicationHostPublishingTests 中隔离 Sentinel 的消息发布与应答。
+    /// <para>Isolates publication and acknowledgement for Sentinel within CommunicationHostPublishingTests.</para>
+    /// </summary>
+    /// <param name="probe">记录用例触发的调用和状态，供断言核对执行顺序。 / Test observer used to check call ordering and state transitions.</param>
     public sealed class Sentinel(Probe probe) : IDisposable
-    { public void Dispose() => Interlocked.Increment(ref probe.ScopeDisposals); }
+    {
+    /// <inheritdoc />
+    /// <remarks>
+    /// 结束当前实例持有的资源生命周期，释放后调用方不得继续使用该实例。
+    /// <para>Ends this instance's ownership of resources. Callers must stop using it after disposal.</para>
+    /// </remarks>
+    public void Dispose() => Interlocked.Increment(ref probe.ScopeDisposals); }
+    /// <summary>
+    /// 在 CommunicationHostPublishingTests 中隔离 Factory 的消息发布与应答。
+    /// <para>Isolates publication and acknowledgement for Factory within CommunicationHostPublishingTests.</para>
+    /// </summary>
     public sealed class Factory : ICommunicationSessionFactory, IDisposable
     {
         private readonly Probe _probe;
+        /// <summary>
+        /// 为 Factory 绑定本次使用的依赖与初始条件（probe, sentinel）。
+        /// <para>Initializes Factory with the supplied probe, sentinel context.</para>
+        /// </summary>
+        /// <param name="probe">记录用例触发的调用和状态，供断言核对执行顺序。 / Test observer used to check call ordering and state transitions.</param>
+        /// <param name="sentinel">传给 Factory 的 Sentinel 输入。 / Sentinel input to Factory.</param>
         public Factory(Probe probe, Sentinel sentinel)
         { _probe = probe; _ = sentinel; Interlocked.Increment(ref probe.Constructions); }
+        /// <inheritdoc />
+        /// <remarks>
+        /// 校验配置并返回独立会话，创建时不得提前占用设备通道。
+        /// <para>Validates configuration and returns an independent session without opening the device channel.</para>
+        /// </remarks>
         public ICommunicationSessionLifetime Create(CommunicationDeviceDefinition definition, CommunicationSessionId session)
             => _probe.SupportsPublisher ? _probe.Driver : _probe.Driver.Lifetime;
+        /// <inheritdoc />
+        /// <remarks>
+        /// 结束当前实例持有的资源生命周期，释放后调用方不得继续使用该实例。
+        /// <para>Ends this instance's ownership of resources. Callers must stop using it after disposal.</para>
+        /// </remarks>
         public void Dispose()
         {
             if (_probe.Driver.Lifetime.DisposeCalls != 1) _probe.FactoryDisposedSafely = false;
         }
     }
+    /// <summary>
+    /// 在 CommunicationHostPublishingTests 中隔离 PublisherDriver 的消息发布与应答。
+    /// <para>Isolates publication and acknowledgement for PublisherDriver within CommunicationHostPublishingTests.</para>
+    /// </summary>
     public sealed class PublisherDriver : ICommunicationSessionLifetime, ICommunicationMessagePublisher,
         ICommunicationWriteExecutor, ICommunicationMessageReceiver
     {
@@ -265,19 +437,83 @@ public sealed class CommunicationHostPublishingTests
         private readonly Channel<CommunicationMessageEnvelope> _incoming = Channel.CreateBounded<CommunicationMessageEnvelope>(8);
         private int _calls;
         private int _activePublishes, _activeWrites;
+        /// <summary>
+        /// 记录 PublisherDriver 场景中的 Lifetime，用于核对预期和实际行为。
+        /// <para>Captures lifetime for comparing expected and observed behavior in PublisherDriver.</para>
+        /// </summary>
         public ControlledSessionLifetime Lifetime { get; } = new();
+        /// <summary>
+        /// 供 PublisherDriver 核对 Calls 的当前观测值，并发更新后应重新读取。
+        /// <para>Observed calls in PublisherDriver. Read again after concurrent updates.</para>
+        /// </summary>
         public int Calls => Volatile.Read(ref _calls);
+        /// <summary>
+        /// 标记测试调用已到达指定位置，供并发用例同步。
+        /// <para>Signals arrival at the test checkpoint for concurrency coordination.</para>
+        /// </summary>
         public Task Entered => _entered.Task;
+        /// <summary>
+        /// 供等待方观察 PublisherDriver 的 Write Entered 时点，避免依赖固定延时。
+        /// <para>Lets callers observe the Write Entered milestone in PublisherDriver without relying on fixed delays.</para>
+        /// </summary>
         public Task WriteEntered => _writeEntered.Task;
+        /// <summary>
+        /// 供 PublisherDriver 在处理 Read Write Overlap 条件时选择分支，状态变化后需重新判断。
+        /// <para>Branch condition for read write overlap in PublisherDriver. Re-evaluate after a state change.</para>
+        /// </summary>
         public bool ReadWriteOverlap { get; private set; }
+        /// <summary>
+        /// 仅当所属工作真正退出后才可将此信号作为完成依据。
+        /// <para>Use this signal as a shutdown barrier only once owned work has actually drained.</para>
+        /// </summary>
         public Task Stopped => Lifetime.Stopped;
+        /// <summary>
+        /// 在 PublisherDriver 中核对 Release 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the release scenario in PublisherDriver within the supplied test conditions.</para>
+        /// </summary>
         public void Release() => _gate.TrySetResult();
+        /// <summary>
+        /// 在 PublisherDriver 中核对 Release Write 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the release write scenario in PublisherDriver within the supplied test conditions.</para>
+        /// </summary>
         public void ReleaseWrite() => _writeGate.TrySetResult();
+        /// <summary>
+        /// 在 PublisherDriver 中核对 Send 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the send scenario in PublisherDriver within the supplied test conditions.</para>
+        /// </summary>
+        /// <param name="message">本次投递或记录的消息。 / Message to deliver or record.</param>
         public void Send(CommunicationMessageEnvelope message) => Assert.IsTrue(_incoming.Writer.TryWrite(message));
+        /// <inheritdoc />
+        /// <remarks>
+        /// 按当前配置建立会话，打开任务完成前不能假定通道已就绪。
+        /// <para>Opens the configured session. Wait for the open result before assuming readiness.</para>
+        /// </remarks>
         public Task OpenAsync(CancellationToken token) => Lifetime.OpenAsync(token);
+        /// <inheritdoc />
+        /// <remarks>
+        /// 请求中断在途调用，完成状态仍以原始操作的退出为准。
+        /// <para>Requests interruption without treating the request itself as completion of the underlying operation.</para>
+        /// </remarks>
         public void RequestAbort() => Lifetime.RequestAbort();
+        /// <inheritdoc />
+        /// <remarks>
+        /// 发起有序停机，取消等待不表示后台工作已经结束。
+        /// <para>Initiates orderly shutdown. Cancelling the wait does not establish that background work ended.</para>
+        /// </remarks>
         public Task StopAsync(CancellationToken token) => Lifetime.StopAsync(token);
+        /// <inheritdoc />
+        /// <remarks>
+        /// 结束当前实例持有的资源生命周期，释放后调用方不得继续使用该实例。
+        /// <para>Ends this instance's ownership of resources. Callers must stop using it after disposal.</para>
+        /// </remarks>
         public ValueTask DisposeAsync() => Lifetime.DisposeAsync();
+        /// <summary>
+        /// 异步提交消息，按协议区分本地接纳和对端应答。
+        /// <para>Submits a message asynchronously while distinguishing local admission from remote acknowledgement.</para>
+        /// </summary>
+        /// <param name="attempt">用于登记本次发送进度的对象。 / Tracks progress for this submission.</param>
+        /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。 / Requests cancellation without certifying completion.</param>
+        /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
         public async Task PublishAsync(CommunicationPublishAttempt attempt, CancellationToken cancellationToken)
         {
             Interlocked.Increment(ref _activePublishes);
@@ -290,6 +526,11 @@ public sealed class CommunicationHostPublishingTests
             }
             finally { Interlocked.Decrement(ref _activePublishes); }
         }
+        /// <inheritdoc />
+        /// <remarks>
+        /// 在 PublisherDriver 中核对 Execute 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the execute scenario in PublisherDriver within the supplied test conditions.</para>
+        /// </remarks>
         public async Task ExecuteAsync(CommunicationWriteAttempt attempt, CancellationToken cancellationToken)
         {
             if (!attempt.TryBeginSend(attempt.Request.Session, attempt.Request.Changes.Keys)) return;
@@ -304,6 +545,13 @@ public sealed class CommunicationHostPublishingTests
             }
             finally { Interlocked.Decrement(ref _activeWrites); }
         }
+        /// <summary>
+        /// 在 PublisherDriver 中核对 Receive 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the receive scenario in PublisherDriver within the supplied test conditions.</para>
+        /// </summary>
+        /// <param name="session">限定本次操作所属的连接或会话。 / Session or connection owning the operation.</param>
+        /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。 / Requests cancellation without certifying completion.</param>
+        /// <returns>供调用方继续处理的 IAsyncEnumerable&lt;CommunicationMessageEnvelope&gt; 结果。 / IAsyncEnumerable&lt;CommunicationMessageEnvelope&gt; result for the caller of receive.</returns>
         public async IAsyncEnumerable<CommunicationMessageEnvelope> ReceiveAsync(CommunicationSessionId session,
             [EnumeratorCancellation] CancellationToken cancellationToken)
         {

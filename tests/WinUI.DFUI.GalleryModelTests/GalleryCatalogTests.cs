@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : GalleryCatalogTests.cs
+// 项目/模块 / Module      : WinUI.DFUI.GalleryModelTests
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-04
+// 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 GalleryCatalog 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for GalleryCatalog.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-04
+// 核心职责 / Core Duty   : 通过独立用例核对日志记录与显示。
+//                          Checks log capture and display using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
@@ -6,6 +25,10 @@ using WinUI.DFUI.Gallery.Models;
 
 namespace WinUI.DFUI.GalleryModelTests;
 
+/// <summary>
+/// 验证 GalleryCatalog 的调用顺序和结果边界。
+/// <para>Exercises invocation order and outcome boundaries for GalleryCatalog.</para>
+/// </summary>
 [TestClass]
 public sealed class GalleryCatalogTests
 {
@@ -16,6 +39,10 @@ public sealed class GalleryCatalogTests
     }
     private static string SearchText(string key) => Labels("zh-CN")[key] + " " + Labels("en-US")[key];
 
+    /// <summary>
+    /// 检查 GalleryCatalog 场景结束时 <c>string.IsNullOrWhiteSpace(labels[e.DescriptionKey])</c> 为假。
+    /// <para>Checks that Exactly Eight Categories And Every Entry Has Bilingual Content. The final condition <c>string.IsNullOrWhiteSpace(labels[e.DescriptionKey])</c> must be false.</para>
+    /// </summary>
     [TestMethod]
     public void ExactlyEightCategoriesAndEveryEntryHasBilingualContent()
     {
@@ -35,6 +62,10 @@ public sealed class GalleryCatalogTests
         }
     }
 
+    /// <summary>
+    /// 检查 GalleryCatalog 场景结束时 <c>GalleryCatalog.Search(type, null, SearchText).Count &gt; 0, type</c> 为真。
+    /// <para>Checks that All Shipped Public Controls Have An Entry Or An Owning Sample. The final condition <c>GalleryCatalog.Search(type, null, SearchText).Count &gt; 0, type</c> must be true.</para>
+    /// </summary>
     [TestMethod]
     public void AllShippedPublicControlsHaveAnEntryOrAnOwningSample()
     {
@@ -57,6 +88,10 @@ public sealed class GalleryCatalogTests
         foreach (string type in types) Assert.IsTrue(GalleryCatalog.Search(type, null, SearchText).Count > 0, type);
     }
 
+    /// <summary>
+    /// 验证 GalleryCatalogTests 的场景 SearchFindsChineseEnglishAliasesAndServices，核对触发条件和可观察结果。
+    /// <para>Checks that search Finds Chinese English Aliases And Services.</para>
+    /// </summary>
     [TestMethod]
     public void SearchFindsChineseEnglishAliasesAndServices()
     {
@@ -66,6 +101,10 @@ public sealed class GalleryCatalogTests
         Assert.AreEqual(0, GalleryCatalog.Search("no-such-control", null, SearchText).Count);
     }
 
+    /// <summary>
+    /// 验证 GalleryCatalogTests 拒绝不符合约束的输入，预期抛出 KeyNotFoundException。
+    /// <para>Checks that Search Is Culture Independent And Does Not Mutate Catalog by requiring KeyNotFoundException.</para>
+    /// </summary>
     [TestMethod]
     public void SearchIsCultureIndependentAndDoesNotMutateCatalog()
     {
@@ -82,6 +121,10 @@ public sealed class GalleryCatalogTests
         }
         finally { CultureInfo.CurrentCulture = previous; }
     }
+    /// <summary>
+    /// 验证 GalleryCatalogTests 的场景 EveryServiceActionAndDialogOutcomeIsLocalized，核对触发条件和可观察结果。
+    /// <para>Checks that every Service Action And Dialog Outcome Is Localized.</para>
+    /// </summary>
     [TestMethod]
     public void EveryServiceActionAndDialogOutcomeIsLocalized()
     {

@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : CommunicationSupervisor.cs
+// 项目/模块 / Module      : WinUI.DFUI.Communication
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-08
+// 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 按设备限制并发启动数，协调会话重连和停机，必需设备掉线时暂停接纳新操作。
+//                          Bounds concurrent starts and coordinates reconnects and shutdown. Required devices must be online for new work.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-08
+// 核心职责 / Core Duty   : 区分首次就绪、后台退出和资源释放三个完成条件。
+//                          Track initial readiness, worker termination and resource release separately.
+// 关键约束 / Constraints : 按设备和连接代次处理事件，防止旧连接覆盖新状态。
+//                          Fence events by device and generation to reject stale updates.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -6,40 +25,9 @@ using WinUI.DFUI.Communication.Abstractions;
 
 namespace WinUI.DFUI.Communication;
 
-public enum CommunicationSupervisorState { Created, Disabled, Starting, Running, Stopping, Stopped, Faulted, Reconnecting, Degraded }
-public enum CommunicationSupervisorFailure { LeaseConflict, FactoryResolutionFailed, StartupFailed, SessionFailed, ScopeDisposeFailed, ControlFailed, ReconnectExhausted }
-public enum CommunicationManagedSessionState { Created, Starting, Online, Draining, Backoff, Stopped, Faulted }
-public sealed class CommunicationSupervisorException(CommunicationSupervisorFailure failure)
-    : Exception($"Communication supervisor failed ({failure}).")
-{ public CommunicationSupervisorFailure Failure { get; } = failure; }
-public sealed record CommunicationManagedSessionSnapshot(string DeviceId, CommunicationSessionId Session,
-    bool HasScope, bool HasLease, bool ScopeDisposalAttempted, CommunicationSessionSnapshot? Owner)
-{
-    public CommunicationCommandQueueSnapshot? Commands { get; init; }
-    public CommunicationPollingSnapshot? Polling { get; init; }
-    public CommunicationMessageInboxSnapshot? Messages { get; init; }
-    public CommunicationPublishQueueSnapshot? Publishing { get; init; }
-    public CommunicationManagedSessionState State { get; init; }
-    public int RetriesUsed { get; init; }
-    public CommunicationReconnectPlan? LastReconnectPlan { get; init; }
-    public IReadOnlyList<CommunicationSessionFault> LastFaults { get; init; } = Array.Empty<CommunicationSessionFault>();
-    public int RememberedOperations { get; init; }
-    public int RememberedPublishedOperations { get; init; }
-    public CommunicationDeviceRequirement Requirement { get; init; }
-}
-public sealed record CommunicationSupervisorSnapshot(CommunicationSupervisorState State, int ActiveStarts,
-    int PeakConcurrentStarts, IReadOnlyList<CommunicationManagedSessionSnapshot> Devices,
-    IReadOnlyList<CommunicationSupervisorFailure> Failures)
-{
-    public CommunicationCommandCapacitySnapshot? CommandCapacity { get; init; }
-    public CommunicationSampleHubSnapshot? Samples { get; init; }
-}
-
 /// <summary>
-/// Host-local required/optional-device supervision, configured polling, commands and message roles.
-/// Startup has a separate bound; active read/write/publish IO participates in the borrowed shared IO budget.
-/// Device IO dependencies must be scoped or session-owned; a child scope cannot retain arbitrary
-/// root singleton SDK handles. Unknown resource release retains the scope and lease, never retries.
+/// 按设备限制并发启动数，协调会话重连和停机，必需设备掉线时暂停接纳新操作。
+/// <para>Bounds concurrent starts and coordinates reconnects and shutdown. Required devices must be online for new work.</para>
 /// </summary>
 public sealed class CommunicationSupervisor : IAsyncDisposable
 {
@@ -92,10 +80,32 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
         Observe(_ready.Task); Observe(_completion.Task); Observe(_released.Task);
     }
 
+    /// <summary>
+    /// 首次达到启动条件时完成，禁用连接时也会完成。后续是否在线需查当前快照。
+    /// <para>Completes at initial readiness or when connections are disabled. Check a fresh snapshot for subsequent connectivity.</para>
+    /// </summary>
     public Task Ready => _ready.Task;
+    /// <summary>
+    /// 等待后台协调任务结束，资源是否全部释放需另查 ResourcesReleased。
+    /// <para>Tracks worker termination. Consult ResourcesReleased separately for cleanup.</para>
+    /// </summary>
     public Task Completion { get { lock (_gate) return _worker ?? _completion.Task; } }
+    /// <summary>
+    /// 等待资源清理结果，释放失败时任务会报告异常。
+    /// <para>Reports cleanup completion and faults if resources could not be released.</para>
+    /// </summary>
     public Task ResourcesReleased => _released.Task;
 
+    // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+    // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+    /// <summary>
+    /// 只为当前在线会话登记轮询订阅，重连后旧会话标识会被拒绝。
+    /// <para>Registers polling subscriptions for the live generation only. Stale session identifiers are rejected after reconnect.</para>
+    /// </summary>
+    /// <param name="session">限定本次操作所属的连接或会话。不可为空。 / Session or connection owning the operation. Required.</param>
+    /// <param name="options">控制本次行为的配置选项。省略时为 <c>null</c>。 / Options governing this operation. Defaults to <c>null</c>.</param>
+    /// <returns>订阅结果，成功时由调用方负责释放订阅。 / Registration outcome. The caller disposes an accepted subscription.</returns>
+    /// <exception cref="ArgumentNullException">必需参数为空引用。 / A required argument is null.</exception>
     public CommunicationSampleSubscriptionRegistration TrySubscribe(CommunicationSessionId session, CommunicationSampleSubscriptionOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(session);
@@ -111,6 +121,18 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
         }
     }
 
+    // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+    // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+    /// <summary>
+    /// 按批读取指定会话的收件箱，禁止从新连接取回旧会话的消息。
+    /// <para>Reads a bounded batch from the requested inbox without redirecting stale callers to a new connection.</para>
+    /// </summary>
+    /// <param name="session">限定本次操作所属的连接或会话。不可为空。 / Session or connection owning the operation. Required.</param>
+    /// <param name="maximumMessages">传给 ReadMessagesAsync 的 int 输入。省略时为 <c>128</c>。 / int input to ReadMessagesAsync. Defaults to <c>128</c>.</param>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
+    /// <returns>异步完成后提供 ReadMessagesAsync 的处理结果。 / Await for the result of read messages.</returns>
+    /// <exception cref="InvalidOperationException">当前状态无法完成 ReadMessagesAsync 所要求的操作。 / The current state prevents completion of read messages async.</exception>
+    /// <exception cref="ArgumentNullException">必需参数为空引用。 / A required argument is null.</exception>
     public Task<CommunicationMessageReadResult> ReadMessagesAsync(CommunicationSessionId session,
         int maximumMessages = 128, CancellationToken cancellationToken = default)
     {
@@ -126,6 +148,16 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
         }
     }
 
+    // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+    // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+    /// <summary>
+    /// 核对设备、连接代次与就绪状态后再提交写入，入队成功仍需等待执行结果。
+    /// <para>Checks device, session generation and readiness before submitting a write. Admission does not confirm execution.</para>
+    /// </summary>
+    /// <param name="request">本次调用的请求数据及上下文。不可为空。 / Request data and context for this invocation. Required.</param>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
+    /// <returns>写入接纳状态和可用于观察执行结果的票据。 / Write admission outcome and a ticket for tracking admitted work.</returns>
+    /// <exception cref="ArgumentNullException">必需参数为空引用。 / A required argument is null.</exception>
     public CommunicationCommandSubmission TryEnqueue(CommunicationWriteRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -147,6 +179,16 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
         }
     }
 
+    // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+    // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+    /// <summary>
+    /// 向当前会话的发布队列提交消息，接纳结果不能代替发送确认。
+    /// <para>Offers a message to the current session queue. Admission alone does not confirm delivery.</para>
+    /// </summary>
+    /// <param name="request">本次调用的请求数据及上下文。不可为空。 / Request data and context for this invocation. Required.</param>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
+    /// <returns>发布接纳状态和可用于跟踪发送进度的票据。 / Publish admission outcome and a ticket for tracking admitted messages.</returns>
+    /// <exception cref="ArgumentNullException">必需参数为空引用。 / A required argument is null.</exception>
     public CommunicationPublishSubmission TryPublish(CommunicationPublishRequest request,
         CancellationToken cancellationToken = default)
     {
@@ -175,6 +217,13 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
         }
     }
 
+    // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+    // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+    /// <summary>
+    /// 分别读取宿主和各设备的状态，快照适合诊断，不能用作下一次提交的许可。
+    /// <para>Samples host and device state separately for diagnostics. A snapshot cannot authorize a later submission.</para>
+    /// </summary>
+    /// <returns>本次采集的诊断值，后续操作不会刷新这份结果。 / Diagnostic values captured for this read without subsequent refresh.</returns>
     public CommunicationSupervisorSnapshot GetSnapshot()
     {
         Entry[] entries; CommunicationSupervisorState state; int active, peak;
@@ -198,6 +247,16 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
         { CommandCapacity = _commandCapacity.GetSnapshot(), Samples = _sampleHub.GetSnapshot() };
     }
 
+    // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+    // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+    /// <summary>
+    /// 安排后台启动并立即返回。重复启动不创建新任务，停止后不能重新启动。
+    /// <para>Schedules startup and returns immediately. Repeated starts are idempotent until shutdown, after which restart is forbidden.</para>
+    /// </summary>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
+    /// <returns>表示启动请求已处理的任务，等待 Ready 才能判断初次就绪。 / Task acknowledging the start request. Await Ready to observe initial readiness.</returns>
+    /// <exception cref="InvalidOperationException">不满足调用要求，触发条件包括 <c>_disposing || _stop.Task.IsCompleted</c>。 / Rejected when a guard holds, including <c>_disposing || _stop.Task.IsCompleted</c>.</exception>
+    /// <exception cref="OperationCanceledException">启动前已请求取消。 / Cancellation was requested before startup.</exception>
     public Task StartAsync(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -214,8 +273,19 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
         return Task.CompletedTask;
     }
 
+    /// <summary>
+    /// 请求有序停止并等待后台任务退出，取消等待不会撤销停机请求。
+    /// <para>Requests orderly shutdown and waits for worker termination. Cancelling the wait leaves the stop request in effect.</para>
+    /// </summary>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
+    /// <returns>等待后台任务结束或本次等待被取消的任务。 / Task that waits for worker termination or cancellation of this wait.</returns>
     public Task StopAsync(CancellationToken cancellationToken = default)
     { RequestStop(); return Completion.WaitAsync(cancellationToken); }
+    /// <inheritdoc />
+    /// <remarks>
+    /// 结束当前实例持有的资源生命周期，释放后调用方不得继续使用该实例。
+    /// <para>Ends this instance's ownership of resources. Callers must stop using it after disposal.</para>
+    /// </remarks>
     public ValueTask DisposeAsync() => new(_dispose.Value);
 
     private void RequestStop(bool startupOnly = false)
@@ -505,24 +575,70 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
         TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
     private sealed class Entry(CommunicationDeviceDefinition definition, CommunicationSessionId identity, CommunicationDeviceRequirement requirement)
     {
+        /// <summary>
+        /// 供 Entry 处理设备会话协调时使用的 Definition，按 CommunicationDeviceDefinition 契约传递。
+        /// <para>Carries definition as CommunicationDeviceDefinition for device supervision in Entry.</para>
+        /// </summary>
         public CommunicationDeviceDefinition Definition { get; } = definition;
+        /// <summary>
+        /// 决定该设备离线是否阻止宿主进入就绪状态。
+        /// <para>Determines whether an offline device blocks host readiness.</para>
+        /// </summary>
         public CommunicationDeviceRequirement Requirement { get; } = requirement;
+        /// <summary>
+        /// 供 Entry 处理设备会话协调时使用的 Identity，按 CommunicationSessionId 契约传递。
+        /// <para>Carries identity as CommunicationSessionId for device supervision in Entry.</para>
+        /// </summary>
         public CommunicationSessionId Identity = identity;
+        /// <summary>
+        /// 供 Entry 处理设备会话协调时使用的 Scope，按 AsyncServiceScope? 契约传递。
+        /// <para>Carries scope as AsyncServiceScope? for device supervision in Entry.</para>
+        /// </summary>
         public AsyncServiceScope? Scope;
+        /// <summary>
+        /// 供 Entry 处理设备会话协调时使用的 Leases，按 IReadOnlyList&lt;CommunicationResourceLease&gt; 契约传递。
+        /// <para>Carries leases as IReadOnlyList&lt;CommunicationResourceLease&gt; for device supervision in Entry.</para>
+        /// </summary>
         public IReadOnlyList<CommunicationResourceLease> Leases = [];
+        /// <summary>
+        /// 供 Entry 处理设备会话协调时使用的 Owner，按 CommunicationSessionOwner? 契约传递。
+        /// <para>Carries owner as CommunicationSessionOwner? for device supervision in Entry.</para>
+        /// </summary>
         public CommunicationSessionOwner? Owner;
+        /// <summary>
+        /// 供 Entry 处理设备会话协调时使用的 State，按 CommunicationManagedSessionState 契约传递。
+        /// <para>Carries state as CommunicationManagedSessionState for device supervision in Entry.</para>
+        /// </summary>
         public CommunicationManagedSessionState State;
+        /// <summary>
+        /// 供 Entry 处理设备会话协调时使用的 RetriesUsed，按 int 契约传递。
+        /// <para>Carries retries used as int for device supervision in Entry.</para>
+        /// </summary>
         public int RetriesUsed;
+        /// <summary>
+        /// 供 Entry 处理设备会话协调时使用的 LastReconnectPlan，按 CommunicationReconnectPlan? 契约传递。
+        /// <para>Carries last reconnect plan as CommunicationReconnectPlan? for device supervision in Entry.</para>
+        /// </summary>
         public CommunicationReconnectPlan? LastReconnectPlan;
+        /// <summary>
+        /// 供 Entry 处理设备会话协调时使用的 LastFaults，按 IReadOnlyList&lt;CommunicationSessionFault&gt; 契约传递。
+        /// <para>Carries last faults as IReadOnlyList&lt;CommunicationSessionFault&gt; for device supervision in Entry.</para>
+        /// </summary>
         public IReadOnlyList<CommunicationSessionFault> LastFaults = Array.Empty<CommunicationSessionFault>();
+        /// <summary>
+        /// 供 Entry 处理设备会话协调时使用的 Operations，按 HashSet&lt;Guid&gt; 契约传递。
+        /// <para>Carries operations as HashSet&lt;Guid&gt; for device supervision in Entry.</para>
+        /// </summary>
         public readonly HashSet<Guid> Operations = [];
+        /// <summary>
+        /// 供 Entry 处理设备会话协调时使用的 PublishOperations，按 HashSet&lt;Guid&gt; 契约传递。
+        /// <para>Carries publish operations as HashSet&lt;Guid&gt; for device supervision in Entry.</para>
+        /// </summary>
         public readonly HashSet<Guid> PublishOperations = [];
+        /// <summary>
+        /// 供 Entry 在处理 Scope Disposal Attempted 条件时选择分支，状态变化后需重新判断。
+        /// <para>Branch condition for scope disposal attempted in Entry. Re-evaluate after a state change.</para>
+        /// </summary>
         public bool ScopeDisposalAttempted;
     }
-}
-
-internal sealed class CommunicationHostedService(CommunicationSupervisor supervisor) : IHostedService
-{
-    public Task StartAsync(CancellationToken cancellationToken) => supervisor.StartAsync(cancellationToken);
-    public Task StopAsync(CancellationToken cancellationToken) => supervisor.StopAsync(cancellationToken);
 }

@@ -1,5 +1,25 @@
 #!/usr/bin/env python3
-"""Verify the exact vendor-independent P1 software baseline without promoting release or protocol claims."""
+# ============================================================================
+# 文件名称 / File Name   : Verify-CommunicationP1.py
+# 项目/模块 / Module      : tools
+# 创建人员 / Author      : Codex (AI Assisted)
+# 创建时间 / Created     : 2026-12-10
+# 修改记录 / History     : 2026-12-10 Codex 首次纳入版本库 / First tracked revision
+#                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+# 功能说明 / Description : 复核不依赖厂商实现的 P1 软件基线，结论不延伸到发布。
+#                          Verify the exact vendor-independent P1 software baseline without promoting release or protocol claims.
+# ----------------------------------------------------------------------------
+# [AI-Generated]
+# 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+# 生成时间 / Generated   : 2026-12-10
+# 核心职责 / Core Duty   : 按指定输入核对执行结果，并向调用方报告差异。
+#                          Evaluate results against the supplied inputs and report discrepancies.
+# 关键约束 / Constraints : 仅对当前输入与运行环境作结论，错误不得被当作成功。
+#                          Scope results to the supplied inputs and environment. Propagate failures.
+# 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+# ============================================================================
+"""复核不依赖厂商实现的 P1 软件基线，结论不延伸到发布。 / Verify the exact vendor-independent P1 software baseline without promoting release or protocol claims.
+"""
 from __future__ import annotations
 
 import argparse
@@ -70,21 +90,51 @@ EXPECTED_REQUIRED_TESTS = (
 
 
 def require(condition: bool, message: str) -> None:
+    """将不满足的前置条件作为核验失败报告，阻止继续使用无效输入。 / Stop validation on a failed precondition instead of consuming invalid input.
+
+    Args:
+        condition: require 调用所用的 condition。 / Condition supplied by the caller.
+        message: 失败或诊断时使用的说明。 / Context for diagnostics or failure reporting.
+
+    Raises:
+        ValueError: 输入或执行状态违反本步骤的约束。 / An input or runtime condition prevents this step from completing.
+    """
     if not condition:
         raise ValueError(message)
 
 
 def digest(data: bytes) -> str:
+    """按原始字节计算内容摘要，比较前不能擅自转换编码或换行。 / Hash the original bytes without normalizing encoding or line endings.
+
+    Args:
+        data: 待处理的原始输入，不能预先视作已通过。 / Original input whose validity must not be assumed.
+
+    Returns:
+        供内容比对的摘要。 / Content digest for comparison.
+    """
     return hashlib.sha256(data).hexdigest()
 
 
 def load_json(path: Path) -> dict:
+    """从输入读取结构化记录，后续核验仍需检查字段和来源。 / Decode the input record. Callers must still validate its fields and provenance.
+
+    Args:
+        path: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+
+    Returns:
+        load_json 针对本次输入的结果。 / Result of load json for this input.
+    """
     value = json.loads(path.read_text(encoding="utf-8-sig"))
     require(isinstance(value, dict), "P1 profile must be a JSON object.")
     return value
 
 
 def input_paths() -> list[Path]:
+    """为 Verify-CommunicationP1.py 处理 input paths，结果仅对应当前输入。 / Handle input paths for the current Verify-CommunicationP1.py inputs.
+
+    Returns:
+        input_paths 针对本次输入的结果。 / Result of input paths for this input.
+    """
     paths = [ROOT / name for name in (
         ".gitattributes", ".gitignore", "Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props", "global.json",
         "tools/CommunicationApi.targets", "tools/CommunicationPreview.props", "tools/LibraryAnalyzers.globalconfig",
@@ -114,6 +164,14 @@ def input_paths() -> list[Path]:
 
 
 def fingerprint_records(values: list[tuple[str, bytes]]) -> str:
+    """为 Verify-CommunicationP1.py 处理 fingerprint records，结果仅对应当前输入。 / Handle fingerprint records for the current Verify-CommunicationP1.py inputs.
+
+    Args:
+        values: fingerprint_records 调用所用的 values。 / Values supplied by the caller.
+
+    Returns:
+        fingerprint_records 针对本次输入的结果。 / Result of fingerprint records for this input.
+    """
     aggregate = bytearray()
     for relative, raw in values:
         aggregate.extend(relative.encode("utf-8")); aggregate.extend(b"\0"); aggregate.extend(raw)
@@ -121,12 +179,23 @@ def fingerprint_records(values: list[tuple[str, bytes]]) -> str:
 
 
 def source_fingerprint() -> tuple[str, list[dict]]:
+    """为 Verify-CommunicationP1.py 处理 source fingerprint，结果仅对应当前输入。 / Handle source fingerprint for the current Verify-CommunicationP1.py inputs.
+
+    Returns:
+        source_fingerprint 针对本次输入的结果。 / Result of source fingerprint for this input.
+    """
     values = [(str(path.relative_to(ROOT)).replace("\\", "/"), path.read_bytes()) for path in input_paths()]
     records = [{"path": relative, "sha256": digest(raw)} for relative, raw in values]
     return fingerprint_records(values), records
 
 
 def validate_profile(profile: dict, actual_fingerprint: str) -> None:
+    """核对 Verify-CommunicationP1.py 的输入约束，检查范围包括 validate profile。 / Check Verify-CommunicationP1.py invariants including validate profile.
+
+    Args:
+        profile: 待处理的原始输入，不能预先视作已通过。 / Original input whose validity must not be assumed.
+        actual_fingerprint: validate_profile 调用所用的 actual_fingerprint。 / Actual fingerprint supplied by the caller.
+    """
     require(set(profile) == {"schemaVersion", "scope", "sourceFingerprintSha256", "minimumDiscoveredTests",
                              "requiredTestCases", "packageMode", "apiMode", "claims"},
             "P1 profile contains a missing or additional top-level field.")
@@ -148,6 +217,11 @@ def validate_profile(profile: dict, actual_fingerprint: str) -> None:
 
 
 def validate_projects() -> dict:
+    """核对 Verify-CommunicationP1.py 的输入约束，检查范围包括 validate projects。 / Check Verify-CommunicationP1.py invariants including validate projects.
+
+    Returns:
+        validate_projects 针对本次输入的结果。 / Result of validate projects for this input.
+    """
     result = {}
     for identity in PROJECT_IDS:
         path = ROOT / "src" / identity / (identity + ".csproj")
@@ -174,6 +248,21 @@ def validate_projects() -> dict:
 
 
 def run(command: list[str], log: Path, timeout: int = 900, env: dict[str, str] | None = None) -> str:
+    """执行指定子进程，依据进程退出状态判定是否可使用输出。 / Run a child process and use its exit status to interpret the output.
+
+    Args:
+        command: run 调用所用的 command。 / Command supplied by the caller.
+        log: run 调用所用的 log。 / Log supplied by the caller.
+        timeout: run 调用所用的 timeout。 / Timeout supplied by the caller.
+        env: run 调用所用的 env。 / Env supplied by the caller.
+
+    Returns:
+        run 针对本次输入的结果。 / Result of run for this input.
+
+    Side effects:
+        修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        运行外部进程。 / Starts an external process.
+    """
     log.parent.mkdir(parents=True, exist_ok=True)
     with log.open("w", encoding="utf-8") as stream:
         result = subprocess.run(command, cwd=ROOT, stdout=stream, stderr=subprocess.STDOUT, timeout=timeout, env=env)
@@ -183,6 +272,14 @@ def run(command: list[str], log: Path, timeout: int = 900, env: dict[str, str] |
 
 
 def native_architecture() -> str:
+    """为 Verify-CommunicationP1.py 处理 native architecture，结果仅对应当前输入。 / Handle native architecture for the current Verify-CommunicationP1.py inputs.
+
+    Returns:
+        native_architecture 针对本次输入的结果。 / Result of native architecture for this input.
+
+    Raises:
+        ValueError: 输入或执行状态违反本步骤的约束。 / An input or runtime condition prevents this step from completing.
+    """
     value = platform.machine().lower()
     if value in ("x86_64", "amd64"):
         return "x64"
@@ -192,6 +289,14 @@ def native_architecture() -> str:
 
 
 def parse_test_summary(text: str) -> dict[str, int]:
+    """为 Verify-CommunicationP1.py 处理 parse test summary，结果仅对应当前输入。 / Handle parse test summary for the current Verify-CommunicationP1.py inputs.
+
+    Args:
+        text: parse_test_summary 调用所用的 text。 / Text supplied by the caller.
+
+    Returns:
+        parse_test_summary 针对本次输入的结果。 / Result of parse test summary for this input.
+    """
     values = {}
     for name in ("total", "failed", "succeeded", "skipped"):
         match = re.search(r"^\s*" + name + r":\s*(\d+)\s*$", text, re.MULTILINE | re.IGNORECASE)
@@ -203,6 +308,14 @@ def parse_test_summary(text: str) -> dict[str, int]:
 
 
 def parse_discovered_tests(text: str) -> list[str]:
+    """为 Verify-CommunicationP1.py 处理 parse discovered tests，结果仅对应当前输入。 / Handle parse discovered tests for the current Verify-CommunicationP1.py inputs.
+
+    Args:
+        text: parse_discovered_tests 调用所用的 text。 / Text supplied by the caller.
+
+    Returns:
+        parse_discovered_tests 针对本次输入的结果。 / Result of parse discovered tests for this input.
+    """
     tests = []
     for line in text.splitlines():
         if line.startswith("  "):
@@ -215,6 +328,12 @@ def parse_discovered_tests(text: str) -> list[str]:
 
 
 def validate_discovered_tests(discovered: list[str], profile: dict) -> None:
+    """核对 Verify-CommunicationP1.py 的输入约束，检查范围包括 minimumDiscoveredTests, requiredTestCases。 / Check Verify-CommunicationP1.py invariants including minimumDiscoveredTests, requiredTestCases.
+
+    Args:
+        discovered: validate_discovered_tests 调用所用的 discovered。 / Discovered supplied by the caller.
+        profile: 待处理的原始输入，不能预先视作已通过。 / Original input whose validity must not be assumed.
+    """
     require(len(discovered) == profile["minimumDiscoveredTests"],
             "P1 discovered test count differs from the exact accepted baseline.")
     missing = [required for required in profile["requiredTestCases"] if not any(
@@ -223,6 +342,21 @@ def validate_discovered_tests(discovered: list[str], profile: dict) -> None:
 
 
 def execute(profile_path: Path, output: Path, architecture: str, validate_only: bool) -> dict:
+    """执行指定子进程，依据进程退出状态判定是否可使用输出。 / Run a child process and use its exit status to interpret the output.
+
+    Args:
+        profile_path: execute 调用所用的 profile_path。 / Profile path supplied by the caller.
+        output: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+        architecture: 用于区分不同运行环境的标识。 / Target identity separating runtime environments.
+        validate_only: execute 调用所用的 validate_only。 / Validate only supplied by the caller.
+
+    Returns:
+        execute 针对本次输入的结果。 / Result of execute for this input.
+
+    Side effects:
+        修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        运行外部进程。 / Starts an external process.
+    """
     actual_architecture = native_architecture()
     require(actual_architecture.lower() == architecture.lower(),
             "P1 acceptance must execute natively on the requested architecture.")
@@ -301,6 +435,11 @@ def execute(profile_path: Path, output: Path, architecture: str, validate_only: 
 
 
 def main() -> None:
+    """执行 Verify-CommunicationP1.py 入口流程，汇总本次运行的输出和失败状态。 / Drive Verify-CommunicationP1.py and report the outcome of this invocation.
+
+    Side effects:
+        运行外部进程。 / Starts an external process.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--profile", type=Path, default=DEFAULT_PROFILE)
     parser.add_argument("--platform", choices=("x64", "ARM64"), default="x64")

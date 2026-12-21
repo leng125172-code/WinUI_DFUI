@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : CommunicationOwnedCommandTests.cs
+// 项目/模块 / Module      : WinUI.DFUI.CommunicationTests
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-08
+// 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 CommunicationOwnedCommand 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for CommunicationOwnedCommand.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-08
+// 核心职责 / Core Duty   : 通过独立用例核对命令执行与状态回报。
+//                          Checks command execution and status using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -9,6 +28,10 @@ using WinUI.DFUI.Communication.TestKit;
 
 namespace WinUI.DFUI.CommunicationTests;
 
+/// <summary>
+/// 验证 CommunicationOwnedCommand 的调用顺序和结果边界。
+/// <para>Exercises invocation order and outcome boundaries for CommunicationOwnedCommand.</para>
+/// </summary>
 [TestClass]
 public sealed partial class CommunicationOwnedCommandTests
 {
@@ -59,6 +82,11 @@ public sealed partial class CommunicationOwnedCommandTests
         try { await ((IAsyncDisposable)host).DisposeAsync().AsTask().WaitAsync(Deadline); } catch (CommunicationSupervisorException) { }
     }
 
+    /// <summary>
+    /// 在 CommunicationOwnedCommand 场景下核对 <c>session.Writes</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Write Capable Session Stays Read Only Without Explicit Host Opt In by comparing <c>session.Writes</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task WriteCapableSessionStaysReadOnlyWithoutExplicitHostOptIn()
     {
@@ -74,6 +102,11 @@ public sealed partial class CommunicationOwnedCommandTests
         finally { await Cleanup(host, probe); }
     }
 
+    /// <summary>
+    /// 在 CommunicationOwnedCommand 场景下核对 <c>session.Writes</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Write Opt In Without Connection Opt In Fails Before Factory Or Open by comparing <c>session.Writes</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task WriteOptInWithoutConnectionOptInFailsBeforeFactoryOrOpen()
     {
@@ -86,6 +119,11 @@ public sealed partial class CommunicationOwnedCommandTests
         finally { await ((IAsyncDisposable)host).DisposeAsync(); }
     }
 
+    /// <summary>
+    /// 在 CommunicationOwnedCommand 场景下核对 <c>session.Writes</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Queue Appears Only After Handshake And Host Ready Then Acknowledges Without Claiming Applied by comparing <c>session.Writes</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task QueueAppearsOnlyAfterHandshakeAndHostReadyThenAcknowledgesWithoutClaimingApplied()
     {
@@ -105,6 +143,11 @@ public sealed partial class CommunicationOwnedCommandTests
         finally { await Cleanup(host, probe); }
     }
 
+    /// <summary>
+    /// 在 CommunicationOwnedCommand 场景下核对 <c>session.OpenCalls</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Read Only Lifetime Does Not Need To Implement Write Contract by comparing <c>session.OpenCalls</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task ReadOnlyLifetimeDoesNotNeedToImplementWriteContract()
     {
@@ -118,6 +161,11 @@ public sealed partial class CommunicationOwnedCommandTests
         finally { await Cleanup(host, probe); }
     }
 
+    /// <summary>
+    /// 在 CommunicationOwnedCommand 场景下核对 <c>runtime.GetSnapshot().Devices[0].Commands!.RememberedOperations</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that New Generation Or Unconfigured Device Cannot Reach The Owned Queue by comparing <c>runtime.GetSnapshot().Devices[0].Commands!.RememberedOperations</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task NewGenerationOrUnconfiguredDeviceCannotReachTheOwnedQueue()
     {
@@ -133,6 +181,11 @@ public sealed partial class CommunicationOwnedCommandTests
         finally { await Cleanup(host, probe); }
     }
 
+    /// <summary>
+    /// 验证 CommunicationOwnedCommandTests 的场景 CancelledHostStopWaitCannotStopOrDisposeSessionBeforeActualWriteReturns，核对触发条件和可观察结果。
+    /// <para>Checks that cancelled Host Stop Wait Cannot Stop Or Dispose Session Before Actual Write Returns.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task CancelledHostStopWaitCannotStopOrDisposeSessionBeforeActualWriteReturns()
     {
@@ -158,6 +211,11 @@ public sealed partial class CommunicationOwnedCommandTests
         finally { await Cleanup(host, probe); }
     }
 
+    /// <summary>
+    /// 验证 CommunicationOwnedCommandTests 的场景 ReturnedWriteStillRetainsScopeAndPermitUntilSdkCancellationCallbackEnds，核对触发条件和可观察结果。
+    /// <para>Checks that returned Write Still Retains Scope And Permit Until Sdk Cancellation Callback Ends.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task ReturnedWriteStillRetainsScopeAndPermitUntilSdkCancellationCallbackEnds()
     {
@@ -177,6 +235,12 @@ public sealed partial class CommunicationOwnedCommandTests
         finally { await Cleanup(host, probe); }
     }
 
+    /// <summary>
+    /// 验证 CommunicationOwnedCommandTests 的场景 StopGraceCanAbortWhileCommandDrainIsBlockedAndAbortIsNotFakeCompletion，核对触发条件和可观察结果。
+    /// <para>Checks that stop Grace Can Abort While Command Drain Is Blocked And Abort Is Not Fake Completion.</para>
+    /// </summary>
+    /// <param name="abortUnblocksWrite">用于初始化 ReleaseWriteOnAbort 的 bool 值。 / bool value used to initialize ReleaseWriteOnAbort.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
@@ -203,6 +267,11 @@ public sealed partial class CommunicationOwnedCommandTests
         finally { await Cleanup(host, probe); }
     }
 
+    /// <summary>
+    /// 验证 CommunicationOwnedCommandTests 的场景 SiblingRuntimeFailureRetainsTheWritingDevicesScopeUntilItsCallEnds，核对触发条件和可观察结果。
+    /// <para>Checks that sibling Runtime Failure Retains The Writing Devices Scope Until Its Call Ends.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task SiblingRuntimeFailureRetainsTheWritingDevicesScopeUntilItsCallEnds()
     {
@@ -221,6 +290,11 @@ public sealed partial class CommunicationOwnedCommandTests
         finally { await Cleanup(host, probe); }
     }
 
+    /// <summary>
+    /// 检查 CommunicationOwnedCommand 场景结束时 <c>budget.GetSnapshot().Stopping</c> 为真。
+    /// <para>Checks that Root Host Async Dispose Retains Scope And Budget Until The Owned Write Actually Finishes. The final condition <c>budget.GetSnapshot().Stopping</c> must be true.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task RootHostAsyncDisposeRetainsScopeAndBudgetUntilTheOwnedWriteActuallyFinishes()
     {
@@ -239,6 +313,11 @@ public sealed partial class CommunicationOwnedCommandTests
         finally { Release(probe); await (disposal ?? ((IAsyncDisposable)host).DisposeAsync().AsTask()).WaitAsync(Deadline); }
     }
 
+    /// <summary>
+    /// 检查 CommunicationOwnedCommand 场景结束时 <c>one.Ticket.Completion.IsCompletedSuccessfully</c> 为真。
+    /// <para>Checks that Shared Budget Waiting Command Is Cancelled Unsent When Host Stops. The final condition <c>one.Ticket.Completion.IsCompletedSuccessfully</c> must be true.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task SharedBudgetWaitingCommandIsCancelledUnsentWhenHostStops()
     {
@@ -258,6 +337,11 @@ public sealed partial class CommunicationOwnedCommandTests
         finally { await Cleanup(host, probe); }
     }
 
+    /// <summary>
+    /// 在 CommunicationOwnedCommand 场景下核对 <c>budget.GetSnapshot().PeakSynchronousActive</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Factory Io Classification Uses Shared Total And Synchronous Sub Budget by comparing <c>budget.GetSnapshot().PeakSynchronousActive</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task FactoryIoClassificationUsesSharedTotalAndSynchronousSubBudget()
     {
@@ -276,6 +360,11 @@ public sealed partial class CommunicationOwnedCommandTests
         finally { await Cleanup(host, probe); }
     }
 
+    /// <summary>
+    /// 检查 CommunicationOwnedCommand 场景结束时 <c>probe.FactoryDisposedAfterSession</c> 为真。
+    /// <para>Checks that Command Failure Keeps Its Evidence And Duplicate Id Cannot Replay Before Clean Shutdown. The final condition <c>probe.FactoryDisposedAfterSession</c> must be true.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task CommandFailureKeepsItsEvidenceAndDuplicateIdCannotReplayBeforeCleanShutdown()
     {
@@ -291,6 +380,11 @@ public sealed partial class CommunicationOwnedCommandTests
         finally { await Cleanup(host, probe); }
     }
 
+    /// <summary>
+    /// 在 CommunicationOwnedCommand 场景下核对 <c>probe.ScopeDisposals</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Stop During Open Cannot Publish AQueue Or Send After Handshake Returns by comparing <c>probe.ScopeDisposals</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task StopDuringOpenCannotPublishAQueueOrSendAfterHandshakeReturns()
     {
@@ -306,6 +400,11 @@ public sealed partial class CommunicationOwnedCommandTests
         finally { await Cleanup(host, probe); }
     }
 
+    /// <summary>
+    /// 在 CommunicationOwnedCommand 场景下核对 <c>first.Writes</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Host Does Not Admit Writes Until Every Required Session Is Ready by comparing <c>first.Writes</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task HostDoesNotAdmitWritesUntilEveryRequiredSessionIsReady()
     {
@@ -324,6 +423,11 @@ public sealed partial class CommunicationOwnedCommandTests
         finally { await Cleanup(host, probe); }
     }
 
+    /// <summary>
+    /// 检查 CommunicationOwnedCommand 场景结束时 <c>session.DisposeOverlappedWrite</c> 为假。
+    /// <para>Checks that Write Callback Still In Flight Gets Grace Abort Even After The Executor Returned. The final condition <c>session.DisposeOverlappedWrite</c> must be false.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task WriteCallbackStillInFlightGetsGraceAbortEvenAfterTheExecutorReturned()
     {
@@ -344,6 +448,11 @@ public sealed partial class CommunicationOwnedCommandTests
         finally { await Cleanup(host, probe); }
     }
 
+    /// <summary>
+    /// 检查 CommunicationOwnedCommand 场景结束时 <c>first.DisposeOverlappedWrite</c> 为假。
+    /// <para>Checks that Failure On Writing Device Stops Its Sibling Before The Failed Devices Blocked Write Drains. The final condition <c>first.DisposeOverlappedWrite</c> must be false.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task FailureOnWritingDeviceStopsItsSiblingBeforeTheFailedDevicesBlockedWriteDrains()
     {
@@ -364,6 +473,11 @@ public sealed partial class CommunicationOwnedCommandTests
         finally { await Cleanup(host, probe); }
     }
 
+    /// <summary>
+    /// 验证 CommunicationOwnedCommandTests 的场景 UnexpectedDriverGetterFailureClosesAndDrainsPublishedQueueWithoutReportingSuccessfulCompletion，核对触发条件和可观察结果。
+    /// <para>Checks that unexpected Driver Getter Failure Closes And Drains Published Queue Without Reporting Successful Completion.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task UnexpectedDriverGetterFailureClosesAndDrainsPublishedQueueWithoutReportingSuccessfulCompletion()
     {
@@ -388,6 +502,11 @@ public sealed partial class CommunicationOwnedCommandTests
         finally { broken.ReleaseRead(); broken.Inner.WriteGate.Release(); await Cleanup(host, probe); broken.DisposeGate(); }
     }
 
+    /// <summary>
+    /// 在 CommunicationOwnedCommand 场景下核对 <c>runtime.GetSnapshot().Devices[0].Commands!.Outstanding</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Host Queue Options Bound In Flight Commands And Stop Submission Race Has No Extra Io by comparing <c>runtime.GetSnapshot().Devices[0].Commands!.Outstanding</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task HostQueueOptionsBoundInFlightCommandsAndStopSubmissionRaceHasNoExtraIo()
     {
@@ -406,12 +525,29 @@ public sealed partial class CommunicationOwnedCommandTests
         finally { await Cleanup(host, probe); }
     }
 
+    /// <summary>
+    /// 在 CommunicationOwnedCommandTests 中隔离 ThrowingStoppedWriter 的命令执行与状态回报。
+    /// <para>Isolates command execution and status for ThrowingStoppedWriter within CommunicationOwnedCommandTests.</para>
+    /// </summary>
     public sealed class ThrowingStoppedWriter : ICommunicationSessionLifetime, ICommunicationWriteExecutor
     {
         private readonly ManualResetEventSlim _release = new();
         private int _reads;
+        /// <summary>
+        /// 记录 ThrowingStoppedWriter 场景中的 Inner，用于核对预期和实际行为。
+        /// <para>Captures inner for comparing expected and observed behavior in ThrowingStoppedWriter.</para>
+        /// </summary>
         public ControlledWriteSession Inner { get; } = new(new() { HoldWrite = true });
+        /// <summary>
+        /// 供等待方观察 ThrowingStoppedWriter 的 Watch Read Entered 时点，避免依赖固定延时。
+        /// <para>Lets callers observe the Watch Read Entered milestone in ThrowingStoppedWriter without relying on fixed delays.</para>
+        /// </summary>
         public TaskCompletionSource WatchReadEntered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        /// <summary>
+        /// 仅当所属工作真正退出后才可将此信号作为完成依据。
+        /// <para>Use this signal as a shutdown barrier only once owned work has actually drained.</para>
+        /// </summary>
+        /// <exception cref="InvalidOperationException">不满足调用要求，触发条件包括 <c>Interlocked.Increment(ref _reads) == 2</c>。 / Rejected when a guard holds, including <c>Interlocked.Increment(ref _reads) == 2</c>.</exception>
         public Task Stopped
         {
             get
@@ -421,31 +557,108 @@ public sealed partial class CommunicationOwnedCommandTests
                 return Inner.Stopped;
             }
         }
+        /// <summary>
+        /// 在 ThrowingStoppedWriter 中核对 Release Read 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the release read scenario in ThrowingStoppedWriter within the supplied test conditions.</para>
+        /// </summary>
         public void ReleaseRead() => _release.Set();
+        /// <summary>
+        /// 在 ThrowingStoppedWriter 中核对 Dispose Gate 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the dispose gate scenario in ThrowingStoppedWriter within the supplied test conditions.</para>
+        /// </summary>
         public void DisposeGate() => _release.Dispose();
+        /// <inheritdoc />
+        /// <remarks>
+        /// 按当前配置建立会话，打开任务完成前不能假定通道已就绪。
+        /// <para>Opens the configured session. Wait for the open result before assuming readiness.</para>
+        /// </remarks>
         public Task OpenAsync(CancellationToken token) => Inner.OpenAsync(token);
+        /// <inheritdoc />
+        /// <remarks>
+        /// 在 ThrowingStoppedWriter 中核对 Execute 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the execute scenario in ThrowingStoppedWriter within the supplied test conditions.</para>
+        /// </remarks>
         public Task ExecuteAsync(CommunicationWriteAttempt attempt, CancellationToken token) => Inner.ExecuteAsync(attempt, token);
+        /// <inheritdoc />
+        /// <remarks>
+        /// 请求中断在途调用，完成状态仍以原始操作的退出为准。
+        /// <para>Requests interruption without treating the request itself as completion of the underlying operation.</para>
+        /// </remarks>
         public void RequestAbort() => Inner.RequestAbort();
+        /// <inheritdoc />
+        /// <remarks>
+        /// 发起有序停机，取消等待不表示后台工作已经结束。
+        /// <para>Initiates orderly shutdown. Cancelling the wait does not establish that background work ended.</para>
+        /// </remarks>
         public Task StopAsync(CancellationToken token) => Inner.StopAsync(token);
+        /// <inheritdoc />
+        /// <remarks>
+        /// 结束当前实例持有的资源生命周期，释放后调用方不得继续使用该实例。
+        /// <para>Ends this instance's ownership of resources. Callers must stop using it after disposal.</para>
+        /// </remarks>
         public ValueTask DisposeAsync() => Inner.DisposeAsync();
     }
 
+    /// <summary>
+    /// 在 CommunicationOwnedCommandTests 中隔离 Probe 的命令执行与状态回报。
+    /// <para>Isolates command execution and status for Probe within CommunicationOwnedCommandTests.</para>
+    /// </summary>
+    /// <param name="sessions">本次调用的 sessions 输入，按 ICommunicationSessionLifetime[] 约定处理。 / ICommunicationSessionLifetime[] input for sessions in this operation.</param>
     public sealed class Probe(ICommunicationSessionLifetime[] sessions)
     {
+        /// <summary>
+        /// 记录 Probe 场景中的 Sessions，用于核对预期和实际行为。
+        /// <para>Captures sessions for comparing expected and observed behavior in Probe.</para>
+        /// </summary>
         public ICommunicationSessionLifetime[] Sessions { get; } = sessions;
+        /// <summary>
+        /// 记录 Probe 场景中的 FactoryConstructions，用于核对预期和实际行为。
+        /// <para>Captures factory constructions for comparing expected and observed behavior in Probe.</para>
+        /// </summary>
         public int FactoryConstructions, FactoryDisposals, ScopeDisposals;
+        /// <summary>
+        /// 供 Probe 在处理 Factory Disposed After Session 条件时选择分支，状态变化后需重新判断。
+        /// <para>Branch condition for factory disposed after session in Probe. Re-evaluate after a state change.</para>
+        /// </summary>
         public bool FactoryDisposedAfterSession = true;
     }
+    /// <summary>
+    /// 在 CommunicationOwnedCommandTests 中隔离 Sentinel 的命令执行与状态回报。
+    /// <para>Isolates command execution and status for Sentinel within CommunicationOwnedCommandTests.</para>
+    /// </summary>
+    /// <param name="probe">记录用例触发的调用和状态，供断言核对执行顺序。 / Test observer used to check call ordering and state transitions.</param>
     public sealed class Sentinel(Probe probe) : IDisposable
-    { public void Dispose() => Interlocked.Increment(ref probe.ScopeDisposals); }
+    {
+    /// <inheritdoc />
+    /// <remarks>
+    /// 结束当前实例持有的资源生命周期，释放后调用方不得继续使用该实例。
+    /// <para>Ends this instance's ownership of resources. Callers must stop using it after disposal.</para>
+    /// </remarks>
+    public void Dispose() => Interlocked.Increment(ref probe.ScopeDisposals); }
+    /// <summary>
+    /// 在 CommunicationOwnedCommandTests 中隔离 Factory 的命令执行与状态回报。
+    /// <para>Isolates command execution and status for Factory within CommunicationOwnedCommandTests.</para>
+    /// </summary>
+    /// <param name="probe">记录用例触发的调用和状态，供断言核对执行顺序。 / Test observer used to check call ordering and state transitions.</param>
+    /// <param name="sentinel">本次调用的 sentinel 输入，按 Sentinel 约定处理。 / Sentinel input for sentinel in this operation.</param>
     public sealed class Factory(Probe probe, Sentinel sentinel) : ICommunicationSessionFactory, IDisposable
     {
         private readonly Sentinel _sentinel = sentinel;
         private readonly Probe _probe = Construct(probe);
         private ICommunicationSessionLifetime? _session;
         private static Probe Construct(Probe probe) { Interlocked.Increment(ref probe.FactoryConstructions); return probe; }
+        /// <inheritdoc />
+        /// <remarks>
+        /// 校验配置并返回独立会话，创建时不得提前占用设备通道。
+        /// <para>Validates configuration and returns an independent session without opening the device channel.</para>
+        /// </remarks>
         public ICommunicationSessionLifetime Create(CommunicationDeviceDefinition definition, CommunicationSessionId session)
             => _session = _probe.Sessions[int.Parse(definition.DeviceId.AsSpan(1), System.Globalization.CultureInfo.InvariantCulture)];
+        /// <inheritdoc />
+        /// <remarks>
+        /// 结束当前实例持有的资源生命周期，释放后调用方不得继续使用该实例。
+        /// <para>Ends this instance's ownership of resources. Callers must stop using it after disposal.</para>
+        /// </remarks>
         public void Dispose()
         {
             _ = _sentinel;

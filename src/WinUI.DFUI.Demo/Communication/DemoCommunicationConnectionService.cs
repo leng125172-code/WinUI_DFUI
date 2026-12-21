@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : DemoCommunicationConnectionService.cs
+// 项目/模块 / Module      : WinUI.DFUI.Demo.Communication
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-11
+// 修改记录 / History     : 2026-12-11 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 在 Communication 中组织 DemoCommunicationConnectionService 的界面状态和数据绑定。
+//                          Coordinates view state and data binding for DemoCommunicationConnectionService in Communication.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-11
+// 核心职责 / Core Duty   : 将演示数据及交互结果映射到 DemoCommunicationConnectionService。
+//                          Map view data and interaction results to DemoCommunicationConnectionService.
+// 关键约束 / Constraints : 界面更新遵循窗口线程归属，卸载后不再保留页面订阅。
+//                          Update through the owning UI thread and detach page subscriptions on unload.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -10,81 +29,10 @@ using WinUI.DFUI.Trends;
 
 namespace WinUI.DFUI.Demo.Communication;
 
-internal sealed record DemoCommunicationSnapshot(
-    int Generation,
-    bool Connected,
-    bool Transitioning,
-    string SupervisorState,
-    string DeviceState,
-    double? Temperature,
-    ulong? CycleCount,
-    long SamplesObserved,
-    int TrendPoints,
-    int ActiveAlarms,
-    string Status,
-    DateTimeOffset UpdatedAt);
-
-internal sealed class DemoCommunicationState
-{
-    private DemoCommunicationSnapshot _current = new(0, false, false, "Disabled", "Not created", null, null,
-        0, 0, 0, "CommunicationStatusIdle", DateTimeOffset.UtcNow);
-
-    internal DemoCommunicationSnapshot Current => Volatile.Read(ref _current);
-
-    internal void BeginTransition(int generation, string status) => Set(Current with
-    {
-        Generation = generation,
-        Transitioning = true,
-        Status = status,
-        UpdatedAt = DateTimeOffset.UtcNow
-    });
-
-    internal void SetObservation(int generation, CommunicationSupervisorSnapshot supervisor,
-        DfuiCommunicationObservabilitySnapshot observation, double? temperature, ulong? cycles,
-        int trendPoints, int activeAlarms)
-    {
-        var device = supervisor.Devices.SingleOrDefault(item => item.DeviceId == DemoCommunicationConnectionService.DeviceId);
-        Set(new(generation, true, false, supervisor.State.ToString(), device?.State.ToString() ?? "Unavailable",
-            temperature, cycles, observation.SamplesObserved, trendPoints, activeAlarms,
-            "CommunicationStatusReading", DateTimeOffset.UtcNow));
-    }
-
-    internal void SetDisconnected(int generation, string status) => Set(Current with
-    {
-        Generation = generation,
-        Connected = false,
-        Transitioning = false,
-        SupervisorState = "Stopped",
-        DeviceState = "Stopped",
-        Status = status,
-        UpdatedAt = DateTimeOffset.UtcNow
-    });
-
-    internal void SetStartFailed(int generation) => Set(Current with
-    {
-        Generation = generation,
-        Connected = false,
-        Transitioning = false,
-        SupervisorState = "Faulted",
-        DeviceState = "Faulted",
-        Status = "CommunicationStatusStartFailed",
-        UpdatedAt = DateTimeOffset.UtcNow
-    });
-
-    internal void SetRuntimeFailed(int generation) => Set(Current with
-    {
-        Generation = generation,
-        Connected = true,
-        Transitioning = false,
-        SupervisorState = "Faulted",
-        DeviceState = "Faulted",
-        Status = "CommunicationStatusReadFailed",
-        UpdatedAt = DateTimeOffset.UtcNow
-    });
-
-    private void Set(DemoCommunicationSnapshot value) => Volatile.Write(ref _current, value);
-}
-
+/// <summary>
+/// 在 Communication 中组织 DemoCommunicationConnectionService 的界面状态和数据绑定。
+/// <para>Coordinates view state and data binding for DemoCommunicationConnectionService in Communication.</para>
+/// </summary>
 public sealed class DemoCommunicationConnectionService : IAsyncDisposable
 {
     internal const string DeviceId = "demo-optional-simulated-line";
@@ -98,6 +46,11 @@ public sealed class DemoCommunicationConnectionService : IAsyncDisposable
     private IHost? _host;
     private int _generation;
 
+    /// <summary>
+    /// 为 DemoCommunicationConnectionService 绑定本次使用的依赖与初始条件（logger）。
+    /// <para>Initializes DemoCommunicationConnectionService with the supplied logger context.</para>
+    /// </summary>
+    /// <param name="logger">接收诊断事件的日志接口，禁止记录凭据。 / Diagnostic sink that must not receive credentials.</param>
     public DemoCommunicationConnectionService(ILogger<DemoCommunicationConnectionService> logger) => _logger = logger;
 
     internal DemoCommunicationSnapshot Snapshot => _state.Current;
@@ -245,6 +198,11 @@ public sealed class DemoCommunicationConnectionService : IAsyncDisposable
         return builder.Build();
     }
 
+    /// <inheritdoc />
+    /// <remarks>
+    /// 结束当前实例持有的资源生命周期，释放后调用方不得继续使用该实例。
+    /// <para>Ends this instance's ownership of resources. Callers must stop using it after disposal.</para>
+    /// </remarks>
     public async ValueTask DisposeAsync()
     {
         await _transition.WaitAsync().ConfigureAwait(false);
@@ -254,110 +212,5 @@ public sealed class DemoCommunicationConnectionService : IAsyncDisposable
             catch (Exception error) { _logger.LogWarning(error, "Application shutdown retained the optional communication cleanup failure"); }
         }
         finally { _transition.Release(); _transition.Dispose(); }
-    }
-}
-
-internal sealed class DemoCommunicationPump(
-    CommunicationSupervisor supervisor,
-    IDfuiCommunicationObservabilityBridge bridge,
-    IDfuiTrendStore trends,
-    IDfuiAlarmService alarms,
-    DemoCommunicationState state,
-    ILogger<DemoCommunicationPump> logger) : IHostedService
-{
-    private readonly CancellationTokenSource _stop = new();
-    private Task _run = Task.CompletedTask;
-    private long _observationRevision;
-    private double? _temperature;
-    private ulong? _cycles;
-
-    public Task StartAsync(CancellationToken cancellationToken)
-    {
-        _run = RunAsync(_stop.Token);
-        return Task.CompletedTask;
-    }
-
-    public async Task StopAsync(CancellationToken cancellationToken)
-    {
-        _stop.Cancel();
-        try { await _run.WaitAsync(cancellationToken).ConfigureAwait(false); }
-        catch (OperationCanceledException) when (_stop.IsCancellationRequested || cancellationToken.IsCancellationRequested) { }
-    }
-
-    private async Task RunAsync(CancellationToken token)
-    {
-        try
-        {
-            await supervisor.Ready.WaitAsync(token).ConfigureAwait(false);
-            using var supervisorStop = CancellationTokenSource.CreateLinkedTokenSource(token);
-            var supervisorPump = PumpSupervisorAsync(supervisorStop.Token);
-            try
-            {
-                while (!token.IsCancellationRequested)
-                {
-                    await using var subscription = await SubscribeAsync(token).ConfigureAwait(false);
-                    while (!token.IsCancellationRequested)
-                    {
-                        var read = await subscription.ReadAsync(16, token).ConfigureAwait(false);
-                        if (read.Completed) break;
-                        if (read.Samples.Count == 0) continue;
-                        foreach (var sample in read.Samples)
-                        {
-                            if (sample.Quality != CommunicationQuality.Good || sample.Value is null) continue;
-                            if (sample.PointId == DemoCommunicationConnectionService.TemperaturePoint &&
-                                sample.Value.Kind == CommunicationValueKind.Float64)
-                                _temperature = (double)sample.Value.ToObject();
-                            else if (sample.PointId == DemoCommunicationConnectionService.CyclePoint &&
-                                sample.Value.Kind == CommunicationValueKind.UInt64)
-                                _cycles = (ulong)sample.Value.ToObject();
-                        }
-                        bridge.ApplySamples(new CommunicationSampleBatch(read.Session, read.Samples));
-                    }
-                }
-            }
-            finally
-            {
-                supervisorStop.Cancel();
-                try { await supervisorPump.ConfigureAwait(false); }
-                catch (OperationCanceledException) when (supervisorStop.IsCancellationRequested) { }
-            }
-        }
-        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-        catch (Exception error)
-        {
-            logger.LogError(error, "The optional Demo communication pump stopped unexpectedly");
-            state.SetRuntimeFailed(state.Current.Generation);
-        }
-    }
-
-    private async Task<CommunicationSampleSubscription> SubscribeAsync(CancellationToken token)
-    {
-        while (true)
-        {
-            token.ThrowIfCancellationRequested();
-            var device = supervisor.GetSnapshot().Devices.Single(item => item.DeviceId == DemoCommunicationConnectionService.DeviceId);
-            var registration = supervisor.TrySubscribe(device.Session,
-                new CommunicationSampleSubscriptionOptions(maximumSamples: 32, maximumPayloadBytes: 16_384,
-                    overflow: CommunicationSampleOverflow.LatestPerPoint));
-            if (registration.Admission == CommunicationSampleSubscriptionAdmission.Created && registration.Subscription is not null)
-                return registration.Subscription;
-            await Task.Delay(100, token).ConfigureAwait(false);
-        }
-    }
-
-    private async Task PumpSupervisorAsync(CancellationToken token)
-    {
-        using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(250));
-        do
-        {
-            var supervisorSnapshot = supervisor.GetSnapshot();
-            bridge.ApplySupervisorSnapshot(Interlocked.Increment(ref _observationRevision), supervisorSnapshot);
-            var observation = bridge.GetSnapshot();
-            var trend = trends.ReadRecent(DemoCommunicationConnectionService.TemperatureTrend, TimeSpan.FromMinutes(10));
-            int activeAlarms = alarms.Read().Entries.Count(item => item.IsActive);
-            state.SetObservation(state.Current.Generation, supervisorSnapshot, observation, _temperature, _cycles,
-                trend.Points.Count, activeAlarms);
-        }
-        while (await timer.WaitForNextTickAsync(token).ConfigureAwait(false));
     }
 }

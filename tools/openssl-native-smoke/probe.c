@@ -1,3 +1,24 @@
+/*
+============================================================================
+文件名称 / File Name   : probe.c
+项目/模块 / Module      : openssl-native-smoke
+创建人员 / Author      : Codex (AI Assisted)
+创建时间 / Created     : 2026-12-09
+修改记录 / History     : 2026-12-09 Codex 首次纳入版本库 / First tracked revision
+                         2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+功能说明 / Description : 执行 probe.c 对应的工程核验。
+                         Runs the project checks defined by probe.c.
+============================================================================
+[AI-Generated]
+生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+生成时间 / Generated   : 2026-12-09
+核心职责 / Core Duty   : 按指定输入核对执行结果，并向调用方报告差异。
+                         Evaluate results against the supplied inputs and report discrepancies.
+关键约束 / Constraints : 仅对当前输入与运行环境作结论，错误不得被当作成功。
+                         Scope results to the supplied inputs and environment. Propagate failures.
+审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+============================================================================
+*/
 /* Original standalone SDK probe. No vendor bindings, network or device I/O. */
 #define WIN32_LEAN_AND_MEAN
 #define _WIN32_WINNT 0x0A00
@@ -12,12 +33,24 @@
 _Static_assert(sizeof(void *) == 8 && sizeof(size_t) == 8 && sizeof(long) == 4,
                "unexpected Windows C type widths");
 
+/**
+ * @brief fail  核对导出符号的调用约定与返回结果。 / Check the calling convention and result at the native boundary.
+ * @param message 按调用约定传递的地址，使用期间必须有效。 / Pointer must remain valid while accessed.
+ * @return 保留本次原生调用的结果，按声明的类型解释。 / Interpret the native result at its declared type.
+ */
 static int fail(const char *message)
 {
     fprintf(stderr, "FAIL_OPENSSL_NATIVE_LOCAL: %s\n", message);
     return 1;
 }
 
+/**
+ * @brief module_path  核对导出符号的调用约定与返回结果。 / Check the calling convention and result at the native boundary.
+ * @param name 按调用约定传递的地址，使用期间必须有效。 / Pointer must remain valid while accessed.
+ * @param utf8 按调用约定传递的地址，使用期间必须有效。 / Pointer must remain valid while accessed.
+ * @param capacity 可用字节数，不得超过缓冲区容量。 / Byte count bounded by the allocated buffer.
+ * @return 保留本次原生调用的结果，按声明的类型解释。 / Interpret the native result at its declared type.
+ */
 static int module_path(const char *name, char *utf8, int capacity)
 {
     wchar_t path[4096];
@@ -27,6 +60,10 @@ static int module_path(const char *name, char *utf8, int capacity)
         path, -1, utf8, capacity, NULL, NULL) > 0;
 }
 
+/**
+ * @brief json_string  核对导出符号的调用约定与返回结果。 / Check the calling convention and result at the native boundary.
+ * @param text 按调用约定传递的地址，使用期间必须有效。 / Pointer must remain valid while accessed.
+ */
 static void json_string(const char *text)
 {
     const unsigned char *cursor = (const unsigned char *)text;
@@ -40,6 +77,12 @@ static void json_string(const char *text)
     putchar('"');
 }
 
+/**
+ * @brief main  运行本地接口检查，退出码交给调用脚本判定。 / Run the local interface check and report status through the process exit code.
+ * @param argc 本次调用使用的标量，遵循声明宽度。 / Scalar passed at its declared width.
+ * @param argv 按调用约定传递的地址，使用期间必须有效。 / Pointer must remain valid while accessed.
+ * @return 正常结束返回零，非零表示检查失败。 / Zero on success, nonzero on failure.
+ */
 int main(int argc, char **argv)
 {
     USHORT process_machine = 0, native_machine = 0;

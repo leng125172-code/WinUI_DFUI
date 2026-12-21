@@ -1,5 +1,25 @@
 #!/usr/bin/env python3
-"""Local validation packages of real, strictly built own assemblies; never a release/push entry."""
+# ============================================================================
+# 文件名称 / File Name   : Verify-CommunicationPackages.py
+# 项目/模块 / Module      : tools
+# 创建人员 / Author      : Codex (AI Assisted)
+# 创建时间 / Created     : 2026-12-08
+# 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
+#                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+# 功能说明 / Description : 从本地编译结果生成验证包，供独立消费者还原，不上传包源。
+#                          Local validation packages of real, strictly built own assemblies; never a release/push entry.
+# ----------------------------------------------------------------------------
+# [AI-Generated]
+# 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+# 生成时间 / Generated   : 2026-12-08
+# 核心职责 / Core Duty   : 按指定输入核对执行结果，并向调用方报告差异。
+#                          Evaluate results against the supplied inputs and report discrepancies.
+# 关键约束 / Constraints : 仅对当前输入与运行环境作结论，错误不得被当作成功。
+#                          Scope results to the supplied inputs and environment. Propagate failures.
+# 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+# ============================================================================
+"""从本地编译结果生成验证包，供独立消费者还原，不上传包源。 / Local validation packages of real, strictly built own assemblies; never a release/push entry.
+"""
 from __future__ import annotations
 
 import argparse
@@ -25,23 +45,65 @@ FORBIDDEN = ("microsoft.ui.xaml", "windowsdesktop", "windowsappsdk", "winforms",
 
 
 def require(condition: bool, message: str) -> None:
+    """将不满足的前置条件作为核验失败报告，阻止继续使用无效输入。 / Stop validation on a failed precondition instead of consuming invalid input.
+
+    Args:
+        condition: require 调用所用的 condition。 / Condition supplied by the caller.
+        message: 失败或诊断时使用的说明。 / Context for diagnostics or failure reporting.
+
+    Raises:
+        ValueError: 输入或执行状态违反本步骤的约束。 / An input or runtime condition prevents this step from completing.
+    """
     if not condition:
         raise ValueError(message)
 
 
 def digest(data: bytes) -> str:
+    """按原始字节计算内容摘要，比较前不能擅自转换编码或换行。 / Hash the original bytes without normalizing encoding or line endings.
+
+    Args:
+        data: 待处理的原始输入，不能预先视作已通过。 / Original input whose validity must not be assumed.
+
+    Returns:
+        供内容比对的摘要。 / Content digest for comparison.
+    """
     return hashlib.sha256(data).hexdigest()
 
 
 def sha512(data: bytes) -> str:
+    """按原始字节计算内容摘要，比较前不能擅自转换编码或换行。 / Hash the original bytes without normalizing encoding or line endings.
+
+    Args:
+        data: 待处理的原始输入，不能预先视作已通过。 / Original input whose validity must not be assumed.
+
+    Returns:
+        供内容比对的摘要。 / Content digest for comparison.
+    """
     return base64.b64encode(hashlib.sha512(data).digest()).decode("ascii")
 
 
 def load_json(path: Path) -> dict:
+    """从输入读取结构化记录，后续核验仍需检查字段和来源。 / Decode the input record. Callers must still validate its fields and provenance.
+
+    Args:
+        path: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+
+    Returns:
+        反序列化后的记录。 / Decoded structured record.
+    """
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
 def text(parent: ET.Element, name: str) -> str:
+    """为 Verify-CommunicationPackages.py 处理 text，结果仅对应当前输入。 / Handle text for the current Verify-CommunicationPackages.py inputs.
+
+    Args:
+        parent: text 调用所用的 parent。 / Parent supplied by the caller.
+        name: text 调用所用的 name。 / Name supplied by the caller.
+
+    Returns:
+        text 针对本次输入的结果。 / Result of text for this input.
+    """
     node = parent.find("{*}" + name)
     require(node is not None and node.text is not None, "Missing NuGet metadata: " + name)
     return node.text  # type: ignore[union-attr,return-value]
@@ -49,6 +111,20 @@ def text(parent: ET.Element, name: str) -> str:
 
 def verify_package(path: Path, identity: str, version: str, commit: str, assembly: bytes,
                    dependencies: dict[str, str], symbols: bytes) -> dict:
+    """核对 Verify-CommunicationPackages.py 的输入约束，检查范围包括 verify package。 / Check Verify-CommunicationPackages.py invariants including verify package.
+
+    Args:
+        path: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+        identity: verify_package 调用所用的 identity。 / Identity supplied by the caller.
+        version: verify_package 调用所用的 version。 / Version supplied by the caller.
+        commit: verify_package 调用所用的 commit。 / Commit supplied by the caller.
+        assembly: verify_package 调用所用的 assembly。 / Assembly supplied by the caller.
+        dependencies: verify_package 调用所用的 dependencies。 / Dependencies supplied by the caller.
+        symbols: verify_package 调用所用的 symbols。 / Symbols supplied by the caller.
+
+    Returns:
+        verify_package 针对本次输入的结果。 / Result of verify package for this input.
+    """
     raw = path.read_bytes()
     with zipfile.ZipFile(path) as archive:
         names = archive.namelist()
@@ -80,6 +156,13 @@ def verify_package(path: Path, identity: str, version: str, commit: str, assembl
 
 
 def verify_assets(assets: dict, packages: list[dict], cache: Path) -> None:
+    """核对 Verify-CommunicationPackages.py 的输入约束，检查范围包括 project, frameworks, id, version。 / Check Verify-CommunicationPackages.py invariants including project, frameworks, id, version.
+
+    Args:
+        assets: verify_assets 调用所用的 assets。 / Assets supplied by the caller.
+        packages: verify_assets 调用所用的 packages。 / Packages supplied by the caller.
+        cache: verify_assets 调用所用的 cache。 / Cache supplied by the caller.
+    """
     folders = list(assets.get("packageFolders", {}))
     require(len(folders) == 1 and Path(folders[0]).resolve() == cache.resolve(), "Consumer did not use only the isolated cache.")
     libraries = assets.get("libraries", {})
@@ -107,7 +190,24 @@ def verify_assets(assets: dict, packages: list[dict], cache: Path) -> None:
 
 def verify_sdk_package(path: Path, symbols_path: Path, identity: str, version: str, commit: str,
                        assembly: bytes, symbols: bytes, dependencies: dict[str, str], source_link: str) -> dict:
-    """Check actual SDK nupkg/snupkg bytes, without rewriting their manifests."""
+    """核对 Verify-CommunicationPackages.py 的输入约束，检查范围包括 verify sdk package。 / Check Verify-CommunicationPackages.py invariants including verify sdk package.
+
+    Check actual SDK nupkg/snupkg bytes, without rewriting their manifests.
+
+    Args:
+        path: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+        symbols_path: verify_sdk_package 调用所用的 symbols_path。 / Symbols path supplied by the caller.
+        identity: verify_sdk_package 调用所用的 identity。 / Identity supplied by the caller.
+        version: verify_sdk_package 调用所用的 version。 / Version supplied by the caller.
+        commit: verify_sdk_package 调用所用的 commit。 / Commit supplied by the caller.
+        assembly: verify_sdk_package 调用所用的 assembly。 / Assembly supplied by the caller.
+        symbols: verify_sdk_package 调用所用的 symbols。 / Symbols supplied by the caller.
+        dependencies: verify_sdk_package 调用所用的 dependencies。 / Dependencies supplied by the caller.
+        source_link: verify_sdk_package 调用所用的 source_link。 / Source link supplied by the caller.
+
+    Returns:
+        verify_sdk_package 针对本次输入的结果。 / Result of verify sdk package for this input.
+    """
     require(re.fullmatch(r"0\.0\.0-sdkpreview\.g[0-9a-f]{12}\.n[0-9a-f]{8}", version) is not None,
             "SDK preview version is not isolated from stable packages.")
     expected_link = {"/_/*": "https://raw.githubusercontent.com/leng125172-code/WinUI_DFUI/" + commit + "/*"}
@@ -151,6 +251,19 @@ def verify_sdk_package(path: Path, symbols_path: Path, identity: str, version: s
 
 
 def pack_sdk_previews(output: Path, architecture: str, version: str, commit: str, binaries: dict, properties: list[str]) -> list[dict]:
+    """为 Verify-CommunicationPackages.py 处理 pack sdk previews，结果仅对应当前输入。 / Handle pack sdk previews for the current Verify-CommunicationPackages.py inputs.
+
+    Args:
+        output: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+        architecture: 用于区分不同运行环境的标识。 / Target identity separating runtime environments.
+        version: pack_sdk_previews 调用所用的 version。 / Version supplied by the caller.
+        commit: pack_sdk_previews 调用所用的 commit。 / Commit supplied by the caller.
+        binaries: pack_sdk_previews 调用所用的 binaries。 / Binaries supplied by the caller.
+        properties: pack_sdk_previews 调用所用的 properties。 / Properties supplied by the caller.
+
+    Returns:
+        pack_sdk_previews 针对本次输入的结果。 / Result of pack sdk previews for this input.
+    """
     feed = output / "feed"; build = output / "build"; logs = output / "logs"
     central = ET.parse(ROOT / "Directory.Packages.props")
     hosting = next(n.get("Version") for n in central.findall(".//PackageVersion") if n.get("Include") == "Microsoft.Extensions.Hosting")
@@ -171,6 +284,15 @@ def pack_sdk_previews(output: Path, architecture: str, version: str, commit: str
 
 
 def verify_runtime(report: dict, packages: list[dict], publish: Path, architecture: str, commit: str) -> None:
+    """核对 Verify-CommunicationPackages.py 的输入约束，检查范围包括 Name, runtimeOptions, id, version。 / Check Verify-CommunicationPackages.py invariants including Name, runtimeOptions, id, version.
+
+    Args:
+        report: 待处理的原始输入，不能预先视作已通过。 / Original input whose validity must not be assumed.
+        packages: verify_runtime 调用所用的 packages。 / Packages supplied by the caller.
+        publish: verify_runtime 调用所用的 publish。 / Publish supplied by the caller.
+        architecture: 用于区分不同运行环境的标识。 / Target identity separating runtime environments.
+        commit: verify_runtime 调用所用的 commit。 / Commit supplied by the caller.
+    """
     require(report.get("Result") == "PASS" and report.get("Mode") == "software_simulation_only", "Consumer did not pass software smoke.")
     require(report.get("ProcessArchitecture", "").lower() == architecture.lower(), "Wrong native runtime process architecture.")
     for name in ("ResourcesReleased", "ColdRegistration", "OptionalFailureIsolated", "OldOperationNotReplayed"):
@@ -198,6 +320,12 @@ def verify_runtime(report: dict, packages: list[dict], publish: Path, architectu
 
 
 def verify_thread_observations(report: dict, rows: list[dict]) -> None:
+    """核对 Verify-CommunicationPackages.py 的输入约束，检查范围包括 ProbeTasksTotal, Devices, Owner, Polling。 / Check Verify-CommunicationPackages.py invariants including ProbeTasksTotal, Devices, Owner, Polling.
+
+    Args:
+        report: 待处理的原始输入，不能预先视作已通过。 / Original input whose validity must not be assumed.
+        rows: verify_thread_observations 调用所用的 rows。 / Rows supplied by the caller.
+    """
     require(report.get("ThreadObservationSchemaVersion") == 1 and
             report.get("ThreadObservationScope") == "NON_ATOMIC_CONTEXT_NOT_OS_THREAD_ATTRIBUTION",
             "Thread observation scope/schema is missing or expanded.")
@@ -207,6 +335,11 @@ def verify_thread_observations(report: dict, rows: list[dict]) -> None:
               "PollingReadsActive", "CommandLoopsStarted", "ProbeTasksTotal", "ProbeTasksIncomplete", "ProbeTasksSucceeded",
               "ProbeTasksFaulted", "ProbeTasksCancelled")
     def valid(observation):
+        """为 Verify-CommunicationPackages.py 处理 valid，结果仅对应当前输入。 / Handle valid for the current Verify-CommunicationPackages.py inputs.
+
+        Args:
+            observation: valid 调用所用的 observation。 / Observation supplied by the caller.
+        """
         require(isinstance(observation, dict) and all(type(observation.get(k)) is int and observation[k] >= 0 for k in fields),
                 "Thread observation counters are missing/invalid.")
         require(all(type(observation.get(k)) is bool for k in ("SupervisorCompleted", "ResourcesReleased")),
@@ -252,6 +385,14 @@ def verify_thread_observations(report: dict, rows: list[dict]) -> None:
 
 
 def verify_short_load(report: dict, output: Path, architecture: str, seconds: int) -> None:
+    """核对 Verify-CommunicationPackages.py 的输入约束，检查范围包括 OperationId。 / Check Verify-CommunicationPackages.py invariants including OperationId.
+
+    Args:
+        report: 待处理的原始输入，不能预先视作已通过。 / Original input whose validity must not be assumed.
+        output: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+        architecture: 用于区分不同运行环境的标识。 / Target identity separating runtime environments.
+        seconds: verify_short_load 调用所用的 seconds。 / Seconds supplied by the caller.
+    """
     require(2 <= seconds <= 120 and report.get("RequestedSeconds") == seconds and
             report.get("ActualSeconds", 0) >= seconds and report.get("stoppedEarly") is False,
             "Short load duration is incomplete or differs from the request.")
@@ -287,6 +428,14 @@ def verify_short_load(report: dict, output: Path, architecture: str, seconds: in
 
 
 def verify_lifecycle(report: dict, output: Path, architecture: str, cycles: int) -> None:
+    """核对 Verify-CommunicationPackages.py 的输入约束，检查范围包括 Cycle。 / Check Verify-CommunicationPackages.py invariants including Cycle.
+
+    Args:
+        report: 待处理的原始输入，不能预先视作已通过。 / Original input whose validity must not be assumed.
+        output: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+        architecture: 用于区分不同运行环境的标识。 / Target identity separating runtime environments.
+        cycles: verify_lifecycle 调用所用的 cycles。 / Cycles supplied by the caller.
+    """
     require(2 <= cycles <= 500 and report.get("RequestedCycles") == cycles and report.get("CompletedCycles") == cycles and
             report.get("RecordedCycles") == cycles and report.get("stoppedEarly") is False and report.get("Failure") is None,
             "Lifecycle run is incomplete or failed.")
@@ -335,17 +484,39 @@ def verify_lifecycle(report: dict, output: Path, architecture: str, cycles: int)
 
 
 def isolated_directory(path: Path) -> None:
+    """为 Verify-CommunicationPackages.py 处理 isolated directory，结果仅对应当前输入。 / Handle isolated directory for the current Verify-CommunicationPackages.py inputs.
+
+    Args:
+        path: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+
+    Side effects:
+        修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+    """
     path.mkdir(parents=True, exist_ok=False)
     for name in ("Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props"):
         (path / name).write_text("<Project />\n", encoding="utf-8")
 
 
 def write_xml(path: Path, root: ET.Element) -> None:
+    """写入 Verify-CommunicationPackages.py 的输出，调用方负责选择目标路径。 / Persist the Verify-CommunicationPackages.py result at the caller-selected destination.
+
+    Args:
+        path: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+        root: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+    """
     ET.indent(root)
     ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
 
 
 def parse_test_summary(text_value: str) -> dict[str, int]:
+    """为 Verify-CommunicationPackages.py 处理 parse test summary，结果仅对应当前输入。 / Handle parse test summary for the current Verify-CommunicationPackages.py inputs.
+
+    Args:
+        text_value: parse_test_summary 调用所用的 text_value。 / Text value supplied by the caller.
+
+    Returns:
+        parse_test_summary 针对本次输入的结果。 / Result of parse test summary for this input.
+    """
     values = {}
     for name in ("total", "failed", "succeeded", "skipped"):
         match = re.search(r"^\s*" + name + r":\s*(\d+)\s*$", text_value, re.MULTILINE | re.IGNORECASE)
@@ -357,6 +528,21 @@ def parse_test_summary(text_value: str) -> dict[str, int]:
 
 
 def run(args: list[str], log: Path, *, cwd: Path = ROOT, env: dict | None = None) -> str:
+    """执行指定子进程，依据进程退出状态判定是否可使用输出。 / Run a child process and use its exit status to interpret the output.
+
+    Args:
+        args: run 调用所用的 args。 / Args supplied by the caller.
+        log: run 调用所用的 log。 / Log supplied by the caller.
+        cwd: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+        env: run 调用所用的 env。 / Env supplied by the caller.
+
+    Returns:
+        run 针对本次输入的结果。 / Result of run for this input.
+
+    Side effects:
+        修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        运行外部进程。 / Starts an external process.
+    """
     log.parent.mkdir(parents=True, exist_ok=True)
     with log.open("w", encoding="utf-8") as stream:
         result = subprocess.run(args, cwd=cwd, env=env, stdout=stream, stderr=subprocess.STDOUT, timeout=300, check=False)
@@ -366,6 +552,15 @@ def run(args: list[str], log: Path, *, cwd: Path = ROOT, env: dict | None = None
 
 
 def verify_committed_inputs(inputs: list[Path], commit: str) -> None:
+    """核对 Verify-CommunicationPackages.py 的输入约束，检查范围包括 verify committed inputs。 / Check Verify-CommunicationPackages.py invariants including verify committed inputs.
+
+    Args:
+        inputs: verify_committed_inputs 调用所用的 inputs。 / Inputs supplied by the caller.
+        commit: verify_committed_inputs 调用所用的 commit。 / Commit supplied by the caller.
+
+    Side effects:
+        运行外部进程。 / Starts an external process.
+    """
     for path in inputs:
         relative = str(path.relative_to(ROOT)).replace("\\", "/")
         blob = subprocess.check_output(["git", "show", commit + ":" + relative], cwd=ROOT)
@@ -373,6 +568,22 @@ def verify_committed_inputs(inputs: list[Path], commit: str) -> None:
 
 
 def execute(output: Path, architecture: str, load_seconds: int = 0, sdk_preview: bool = False, lifecycle_cycles: int = 0) -> dict:
+    """执行指定子进程，依据进程退出状态判定是否可使用输出。 / Run a child process and use its exit status to interpret the output.
+
+    Args:
+        output: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+        architecture: 用于区分不同运行环境的标识。 / Target identity separating runtime environments.
+        load_seconds: execute 调用所用的 load_seconds。 / Load seconds supplied by the caller.
+        sdk_preview: execute 调用所用的 sdk_preview。 / Sdk preview supplied by the caller.
+        lifecycle_cycles: execute 调用所用的 lifecycle_cycles。 / Lifecycle cycles supplied by the caller.
+
+    Returns:
+        execute 针对本次输入的结果。 / Result of execute for this input.
+
+    Side effects:
+        修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        运行外部进程。 / Starts an external process.
+    """
     require(load_seconds == 0 or 2 <= load_seconds <= 120, "Inline load verification must be 2..120 seconds.")
     require(lifecycle_cycles == 0 or 2 <= lifecycle_cycles <= 100, "Inline lifecycle verification must be 2..100 cycles.")
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, encoding="utf-8").strip()
@@ -546,6 +757,14 @@ def execute(output: Path, architecture: str, load_seconds: int = 0, sdk_preview:
 
 
 def main() -> None:
+    """执行 Verify-CommunicationPackages.py 入口流程，汇总本次运行的输出和失败状态。 / Drive Verify-CommunicationPackages.py and report the outcome of this invocation.
+
+    Raises:
+        SystemExit: 输入或执行状态违反本步骤的约束。 / An input or runtime condition prevents this step from completing.
+
+    Side effects:
+        运行外部进程。 / Starts an external process.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--platform", choices=("x64", "ARM64"), default="x64")
     parser.add_argument("--output", type=Path)

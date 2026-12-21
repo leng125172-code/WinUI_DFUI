@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : Program.cs
+// 项目/模块 / Module      : communication-sdk-smoke
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-08
+// 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 执行 communication-sdk-smoke 对应的工程核验。
+//                          Runs the project checks defined by communication-sdk-smoke.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-08
+// 核心职责 / Core Duty   : 按指定输入核对执行结果，并向调用方报告差异。
+//                          Evaluate results against the supplied inputs and report discrepancies.
+// 关键约束 / Constraints : 仅对当前输入与运行环境作结论，错误不得被当作成功。
+//                          Scope results to the supplied inputs and environment. Propagate failures.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Globalization;
 using System.IO.Ports;
 using System.Reflection;
@@ -148,7 +167,18 @@ internal static class SdkSmoke
     private sealed record SyntheticSample(int Sequence, decimal Value, string Label);
     private sealed class ProbeLifetime : IHostLifetime
     {
+        /// <summary>
+        /// 在 ProbeLifetime 中调度 Wait For Start，调用方需要观察异步结果及异常。
+        /// <para>Coordinates wait for start in ProbeLifetime. Observe completion and failures through the returned operation.</para>
+        /// </summary>
+        /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。 / Requests cancellation without certifying completion.</param>
+        /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
         public Task WaitForStartAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+        /// <inheritdoc />
+        /// <remarks>
+        /// 发起有序停机，取消等待不表示后台工作已经结束。
+        /// <para>Initiates orderly shutdown. Cancelling the wait does not establish that background work ended.</para>
+        /// </remarks>
         public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
     }
 }

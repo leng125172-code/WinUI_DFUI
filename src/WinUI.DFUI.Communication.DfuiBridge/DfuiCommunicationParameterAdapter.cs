@@ -1,12 +1,30 @@
+// ============================================================================
+// 文件名称 / File Name   : DfuiCommunicationParameterAdapter.cs
+// 项目/模块 / Module      : WinUI.DFUI.Communication.DfuiBridge
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-10
+// 修改记录 / History     : 2026-12-10 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 处理 CommunicationParameterAdapter 中的参数编辑、校验与提交。
+//                          Handles parameter editing, validation and submission in CommunicationParameterAdapter.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-10
+// 核心职责 / Core Duty   : 在 DfuiBridge 内协调调用方和 CommunicationParameterAdapter 的数据边界。
+//                          Coordinates data exchanged with CommunicationParameterAdapter in DfuiBridge.
+// 关键约束 / Constraints : 将编辑草稿与已提交值分开，提交前重新核对约束。
+//                          Keep drafts separate from committed values and validate before applying changes.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using WinUI.DFUI.Communication.Abstractions;
 using WinUI.DFUI.Parameters;
 
 namespace WinUI.DFUI.Communication.DfuiBridge;
 
 /// <summary>
-/// Bridges DFUI parameter editing to the owned communication command queue. Acknowledgement is only
-/// transport evidence: Applied is returned solely after a newer authoritative fenced readback matches
-/// every submitted value. Partial or otherwise uncertain point evidence remains Indeterminate.
+/// 处理 CommunicationParameterAdapter 中的参数编辑、校验与提交。
+/// <para>Bridges DFUI parameter editing to the owned communication command queue. Acknowledgement is only transport evidence: Applied is returned solely after a newer authoritative fenced readback matches every submitted value. Partial or otherwise uncertain point evidence remains Indeterminate.</para>
 /// </summary>
 public sealed class DfuiCommunicationParameterAdapter : IDfuiParameterAdapter, IDisposable
 {
@@ -18,6 +36,16 @@ public sealed class DfuiCommunicationParameterAdapter : IDfuiParameterAdapter, I
     private readonly SemaphoreSlim _ordering = new(1, 1);
     private bool _disposed;
 
+    /// <summary>
+    /// 为 DfuiCommunicationParameterAdapter 绑定本次使用的依赖与初始条件（commands, source, authorization, audit）。
+    /// <para>Initializes DfuiCommunicationParameterAdapter with the supplied commands, source, authorization, audit context.</para>
+    /// </summary>
+    /// <param name="commands">提交操作请求并跟踪执行结果的入口。不可为空。 / Submission interface used to track command outcomes. Required.</param>
+    /// <param name="source">本次调用的 source 输入，按 IDfuiCommunicationParameterReadbackSource 约定处理。不可为空。 / IDfuiCommunicationParameterReadbackSource input for source in this operation. Required.</param>
+    /// <param name="authorization">决定当前身份是否获准执行操作，不能从按钮可见性推断。不可为空。 / Determines whether the current identity may act independently of UI visibility. Required.</param>
+    /// <param name="audit">保存可追溯的操作记录，敏感输入不得随记录落盘。不可为空。 / Persists operation history without including sensitive input. Required.</param>
+    /// <param name="clock">提供时间基准，测试时可替换为受控时钟。省略时为 <c>null</c>。 / Time source that tests can replace with a controlled clock. Defaults to <c>null</c>.</param>
+    /// <exception cref="ArgumentNullException">必需参数为空引用。 / A required argument is null.</exception>
     public DfuiCommunicationParameterAdapter(IDfuiCommunicationParameterCommandGateway commands,
         IDfuiCommunicationParameterReadbackSource source,
         IDfuiCommunicationParameterWriteAuthorization authorization,
@@ -35,6 +63,11 @@ public sealed class DfuiCommunicationParameterAdapter : IDfuiParameterAdapter, I
         _clock = clock ?? TimeProvider.System;
     }
 
+    /// <inheritdoc />
+    /// <remarks>
+    /// 在 DfuiCommunicationParameterAdapter 中执行 Read，等待 WaitAsync 返回后再继续后续处理。
+    /// <para>Coordinates read in DfuiCommunicationParameterAdapter, awaiting WaitAsync before continuing.</para>
+    /// </remarks>
     public async Task<DfuiParameterSnapshot> ReadAsync(string deviceId, CancellationToken cancellationToken)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
@@ -47,6 +80,12 @@ public sealed class DfuiCommunicationParameterAdapter : IDfuiParameterAdapter, I
         finally { _ordering.Release(); }
     }
 
+    /// <inheritdoc />
+    /// <remarks>
+    /// 在 DfuiCommunicationParameterAdapter 中执行 Write，等待 WaitAsync 返回后再继续后续处理。
+    /// <para>Coordinates write in DfuiCommunicationParameterAdapter, awaiting WaitAsync before continuing.</para>
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">必需参数为空引用。 / A required argument is null.</exception>
     public async Task<DfuiParameterWriteResult> WriteAsync(DfuiParameterWriteRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -266,6 +305,11 @@ public sealed class DfuiCommunicationParameterAdapter : IDfuiParameterAdapter, I
         _ => DfuiCommunicationParameterAuditOutcome.Indeterminate
     };
 
+    /// <inheritdoc />
+    /// <remarks>
+    /// 结束当前实例持有的资源生命周期，释放后调用方不得继续使用该实例。
+    /// <para>Ends this instance's ownership of resources. Callers must stop using it after disposal.</para>
+    /// </remarks>
     public void Dispose()
     {
         if (_disposed) return;

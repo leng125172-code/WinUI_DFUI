@@ -1,28 +1,30 @@
+// ============================================================================
+// 文件名称 / File Name   : SimulatorSession.cs
+// 项目/模块 / Module      : WinUI.DFUI.Communication.Simulator
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-08
+// 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 处理 SimulatorSession 中的模拟设备与采样。
+//                          Handles simulated devices and samples in SimulatorSession.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-08
+// 核心职责 / Core Duty   : 在 Simulator 内协调调用方和 SimulatorSession 的数据边界。
+//                          Coordinates data exchanged with SimulatorSession in Simulator.
+// 关键约束 / Constraints : 模拟点位和现场数据分开标识。
+//                          Keep simulated points distinct from field measurements.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using WinUI.DFUI.Communication.Abstractions;
 
 namespace WinUI.DFUI.Communication.Simulator;
 
-/// <summary>Cold factory for explicitly simulated point clients; no ports, vendor SDK or UI.</summary>
-public sealed class SimulatorSessionFactory : ICommunicationSessionFactory
-{
-    private readonly SimulatorCatalog _catalog;
-    private readonly TimeProvider _clock;
-    public SimulatorSessionFactory(SimulatorCatalog catalog, TimeProvider? timeProvider = null)
-    { ArgumentNullException.ThrowIfNull(catalog); _catalog = catalog; _clock = timeProvider ?? TimeProvider.System; }
-    public const string CapabilityId = "simulator:points";
-    public ICommunicationSessionLifetime Create(CommunicationDeviceDefinition definition, CommunicationSessionId session)
-    {
-        ArgumentNullException.ThrowIfNull(definition); ArgumentNullException.ThrowIfNull(session);
-        if (definition.DeviceId != session.DeviceId || definition.CapabilityId != CapabilityId || definition.Parameters.Count != 0)
-            throw new CommunicationTransportException(CommunicationFailureKind.InvalidConfiguration);
-        return new SimulatorSession(_catalog.State(definition.DeviceId), session, _clock);
-    }
-}
-
-public sealed record SimulatorSessionSnapshot(bool Online, bool Stopping, bool Disposed, bool ActiveOperation, int AbortRequests)
-{ public bool IsSimulation => true; }
-
-/// <summary>Single active operation, with owned delay/cancellation and actual stopping. Not a wire protocol.</summary>
+/// <summary>
+/// 处理 SimulatorSession 中的模拟设备与采样。
+/// <para>Single active operation, with owned delay/cancellation and actual stopping. Not a wire protocol.</para>
+/// </summary>
 public sealed class SimulatorSession : ICommunicationSessionLifetime, ICommunicationSessionFaultSource, ICommunicationReadExecutor, ICommunicationWriteExecutor
 {
     private readonly object _gate = new();
@@ -43,11 +45,38 @@ public sealed class SimulatorSession : ICommunicationSessionLifetime, ICommunica
         _cancelAbort = new(() => _abortCancellation.CancelAsync(), LazyThreadSafetyMode.ExecutionAndPublication);
         _stop = new(StopCoreAsync, LazyThreadSafetyMode.ExecutionAndPublication); _dispose = new(DisposeCoreAsync, LazyThreadSafetyMode.ExecutionAndPublication);
     }
+    /// <summary>
+    /// 限定事件和操作所属的连接代次，重连后需重新匹配。
+    /// <para>Connection generation used to correlate events and operations across reconnects.</para>
+    /// </summary>
     public CommunicationSessionId Session { get; }
+    /// <summary>
+    /// 仅当所属工作真正退出后才可将此信号作为完成依据。
+    /// <para>Use this signal as a shutdown barrier only once owned work has actually drained.</para>
+    /// </summary>
     public Task Stopped => _stopped.Task;
+    /// <summary>
+    /// 由当前实例的 <c>_failure.Task</c> 计算，读取时以 SimulatorSession 的状态为准。
+    /// <para>Derived from <c>_failure.Task</c> in the current SimulatorSession context.</para>
+    /// </summary>
     public Task<CommunicationFailureKind> Failure => _failure.Task;
+    // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+    // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+    /// <summary>
+    /// 在调用时取得状态视图，后续状态变化需重新读取。
+    /// <para>Captures the state visible at the call. Read again to observe later transitions.</para>
+    /// </summary>
+    /// <returns>供调用方继续处理的 SimulatorSessionSnapshot 结果。 / SimulatorSessionSnapshot result for the caller of get snapshot.</returns>
     public SimulatorSessionSnapshot GetSnapshot() { lock (_gate) return new(_online, _stopping, _disposed, _active, _aborts); }
 
+    // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+    // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+    /// <inheritdoc />
+    /// <remarks>
+    /// 按当前配置建立会话，打开任务完成前不能假定通道已就绪。
+    /// <para>Opens the configured session. Wait for the open result before assuming readiness.</para>
+    /// </remarks>
+    /// <exception cref="CommunicationTransportException">不满足调用要求，触发条件包括 <c>_stopping || _faulted</c>。 / Rejected when a guard holds, including <c>_stopping || _faulted</c>.</exception>
     public async Task OpenAsync(CancellationToken cancellationToken)
     {
         Enter(opening: true);
@@ -60,6 +89,13 @@ public sealed class SimulatorSession : ICommunicationSessionLifetime, ICommunica
         finally { Exit(); }
     }
 
+    /// <inheritdoc />
+    /// <remarks>
+    /// 在 SimulatorSession 中执行 Read，等待 DelayAsync 返回后再继续后续处理。
+    /// <para>Coordinates read in SimulatorSession, awaiting DelayAsync before continuing.</para>
+    /// </remarks>
+    /// <exception cref="CommunicationTransportException">不满足调用要求，触发条件包括 <c>session != Session</c>, <c>_sequence == long.MaxValue</c>。 / Rejected when a guard holds, including <c>session != Session</c>, <c>_sequence == long.MaxValue</c>.</exception>
+    /// <exception cref="ArgumentNullException">必需参数为空引用。 / A required argument is null.</exception>
     public async Task<CommunicationSampleBatch> ReadAsync(CommunicationSessionId session, CommunicationReadPlan plan, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(plan); if (session != Session) throw new CommunicationTransportException(CommunicationFailureKind.InvalidConfiguration);
@@ -74,6 +110,13 @@ public sealed class SimulatorSession : ICommunicationSessionLifetime, ICommunica
         finally { Exit(); }
     }
 
+    /// <inheritdoc />
+    /// <remarks>
+    /// 在 SimulatorSession 中执行 Execute，等待 DelayAsync 返回后再继续后续处理。
+    /// <para>Coordinates execute in SimulatorSession, awaiting DelayAsync before continuing.</para>
+    /// </remarks>
+    /// <exception cref="CommunicationTransportException">不满足调用要求，触发条件包括 <c>step?.DisconnectAfterWrite is { } kind</c>。 / Rejected when a guard holds, including <c>step?.DisconnectAfterWrite is { } kind</c>.</exception>
+    /// <exception cref="ArgumentNullException">必需参数为空引用。 / A required argument is null.</exception>
     public async Task ExecuteAsync(CommunicationWriteAttempt attempt, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(attempt);
@@ -105,6 +148,13 @@ public sealed class SimulatorSession : ICommunicationSessionLifetime, ICommunica
             _faulted = true; _online = false; _failure.TrySetResult(kind);
         }
     }
+    // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+    // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+    /// <inheritdoc />
+    /// <remarks>
+    /// 请求中断在途调用，完成状态仍以原始操作的退出为准。
+    /// <para>Requests interruption without treating the request itself as completion of the underlying operation.</para>
+    /// </remarks>
     public void RequestAbort()
     {
         lock (_gate)
@@ -115,7 +165,17 @@ public sealed class SimulatorSession : ICommunicationSessionLifetime, ICommunica
             _ = _cancelAbort.Value; // Publish under the same fence used by Stop/Dispose.
         }
     }
+    /// <inheritdoc />
+    /// <remarks>
+    /// 发起有序停机，取消等待不表示后台工作已经结束。
+    /// <para>Initiates orderly shutdown. Cancelling the wait does not establish that background work ended.</para>
+    /// </remarks>
     public Task StopAsync(CancellationToken cancellationToken) => _stop.Value.WaitAsync(cancellationToken);
+    /// <inheritdoc />
+    /// <remarks>
+    /// 结束当前实例持有的资源生命周期，释放后调用方不得继续使用该实例。
+    /// <para>Ends this instance's ownership of resources. Callers must stop using it after disposal.</para>
+    /// </remarks>
     public ValueTask DisposeAsync() => new(_dispose.Value);
     private async Task StopCoreAsync()
     {

@@ -1,5 +1,25 @@
 #!/usr/bin/env python3
-"""Prove API tracking rejects source drift in disposable copies of own communication code."""
+# ============================================================================
+# 文件名称 / File Name   : Verify-CommunicationApi.py
+# 项目/模块 / Module      : tools
+# 创建人员 / Author      : Codex (AI Assisted)
+# 创建时间 / Created     : 2026-12-08
+# 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
+#                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+# 功能说明 / Description : 在临时副本中修改接口，验证 API 基线能否识别签名变化。
+#                          Prove API tracking rejects source drift in disposable copies of own communication code.
+# ----------------------------------------------------------------------------
+# [AI-Generated]
+# 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+# 生成时间 / Generated   : 2026-12-08
+# 核心职责 / Core Duty   : 按指定输入核对执行结果，并向调用方报告差异。
+#                          Evaluate results against the supplied inputs and report discrepancies.
+# 关键约束 / Constraints : 仅对当前输入与运行环境作结论，错误不得被当作成功。
+#                          Scope results to the supplied inputs and environment. Propagate failures.
+# 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+# ============================================================================
+"""在临时副本中修改接口，验证 API 基线能否识别签名变化。 / Prove API tracking rejects source drift in disposable copies of own communication code.
+"""
 from __future__ import annotations
 
 import argparse
@@ -17,11 +37,33 @@ IDS = tuple("WinUI.DFUI." + name for name in (
 
 
 def require(condition: bool, message: str) -> None:
+    """将不满足的前置条件作为核验失败报告，阻止继续使用无效输入。 / Stop validation on a failed precondition instead of consuming invalid input.
+
+    Args:
+        condition: require 调用所用的 condition。 / Condition supplied by the caller.
+        message: 失败或诊断时使用的说明。 / Context for diagnostics or failure reporting.
+
+    Raises:
+        ValueError: 输入或执行状态违反本步骤的约束。 / An input or runtime condition prevents this step from completing.
+    """
     if not condition:
         raise ValueError(message)
 
 
 def verify(output: Path, architecture: str) -> dict:
+    """核对 Verify-CommunicationApi.py 的输入约束，检查范围包括 Shipped, Unshipped。 / Check Verify-CommunicationApi.py invariants including Shipped, Unshipped.
+
+    Args:
+        output: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+        architecture: 用于区分不同运行环境的标识。 / Target identity separating runtime environments.
+
+    Returns:
+        verify 针对本次输入的结果。 / Result of verify for this input.
+
+    Side effects:
+        修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        运行外部进程。 / Starts an external process.
+    """
     output.mkdir(parents=True, exist_ok=False)
     clone = output / "source"; clone.mkdir()
     declarations = {}
@@ -38,9 +80,16 @@ def verify(output: Path, architecture: str) -> dict:
         require(project.findtext(".//IsPackable") == "false", "Prototype API gate must not silently enable production packaging.")
         require(any(n.get("Project", "").replace("\\", "/") == "../../tools/CommunicationApi.targets" for n in project.findall("Import")),
                 "Communication project must import its API gate: " + identity)
-        for file in source.iterdir():
+        # [AI-Note] 保留模块子目录，避免同名文件互相覆盖或把构建生成物当作源码。
+        # [AI-Note] Preserve relative paths and exclude build outputs from the independent API check.
+        for file in source.rglob("*"):
+            relative = file.relative_to(source)
+            if any(part in ("bin", "obj") for part in relative.parts) or not file.is_file():
+                continue
             if file.suffix in (".cs", ".csproj") or file.name in ("PublicAPI.Shipped.txt", "PublicAPI.Unshipped.txt"):
-                shutil.copyfile(file, destination / file.name)
+                target = destination / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(file, target)
         counts = {}
         for kind in ("Shipped", "Unshipped"):
             lines = (destination / ("PublicAPI." + kind + ".txt")).read_text(encoding="utf-8-sig").splitlines()
@@ -50,6 +99,19 @@ def verify(output: Path, architecture: str) -> dict:
         declarations[identity] = counts
     project = clone / "src" / IDS[0] / (IDS[0] + ".csproj")
     def build(case: str, expected: str | None = None, properties: tuple[str, ...] = ()) -> dict:
+        """为 Verify-CommunicationApi.py 处理 build，结果仅对应当前输入。 / Handle build for the current Verify-CommunicationApi.py inputs.
+
+        Args:
+            case: build 调用所用的 case。 / Case supplied by the caller.
+            expected: 用于独立比对的预期值。 / Reference value used for comparison.
+            properties: build 调用所用的 properties。 / Properties supplied by the caller.
+
+        Returns:
+            build 针对本次输入的结果。 / Result of build for this input.
+
+        Side effects:
+            运行外部进程。 / Starts an external process.
+        """
         log = output / (case + ".log")
         with log.open("w", encoding="utf-8") as stream:
             result = subprocess.run(["dotnet", "build", str(project), "-c", "Release", "-p:Platform=" + architecture,
@@ -89,6 +151,11 @@ def verify(output: Path, architecture: str) -> dict:
 
 
 def main() -> None:
+    """执行 Verify-CommunicationApi.py 入口流程，汇总本次运行的输出和失败状态。 / Drive Verify-CommunicationApi.py and report the outcome of this invocation.
+
+    Side effects:
+        运行外部进程。 / Starts an external process.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--platform", choices=("x64", "ARM64"), default="x64")
     parser.add_argument("--output", type=Path)

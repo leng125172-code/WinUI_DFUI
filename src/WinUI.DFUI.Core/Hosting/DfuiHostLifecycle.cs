@@ -1,3 +1,20 @@
+// ============================================================================
+// 文件名称 / File Name   : DfuiHostLifecycle.cs
+// 项目/模块 / Module      : WinUI.DFUI.Hosting
+// 创建人员 / Author      : leng125172-code
+// 创建时间 / Created     : 2026-12-01
+// 修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 处理 HostLifecycle 中的宿主服务与生命周期。
+//                          Handles host service lifetime in HostLifecycle.
+// ----------------------------------------------------------------------------
+// AI 修改 / AI Edit      : Codex / GPT-6，仅补充说明 / Documentation only
+// 核心职责 / Core Duty   : 在 Hosting 内协调调用方和 HostLifecycle 的数据边界。
+//                          Coordinates data exchanged with HostLifecycle in Hosting.
+// 关键约束 / Constraints : 按作用域持有依赖，退出时等待所属任务结束。
+//                          Keep dependencies within their scope and drain owned work on shutdown.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -15,9 +32,8 @@ using WinUI.DFUI.Shortcuts;
 namespace WinUI.DFUI.Hosting;
 
 /// <summary>
-/// Manages the Microsoft Generic Host (<see cref="IHost"/>) lifecycle bound to a WinUI 3 main <see cref="Window"/>.
-/// Automatically initializes DFUI theme resources, attaches <see cref="IDfuiThemeService"/> and <see cref="IDfuiDispatcher"/>,
-/// starts the host, and performs graceful shutdown on window close.
+/// 处理 HostLifecycle 中的宿主服务与生命周期。
+/// <para>Manages the Microsoft Generic Host (<see cref="IHost"/>) lifecycle bound to a WinUI 3 main <see cref="Window"/>. Automatically initializes DFUI theme resources, attaches <see cref="IDfuiThemeService"/> and <see cref="IDfuiDispatcher"/>, starts the host, and performs graceful shutdown on window close.</para>
 /// </summary>
 public sealed class DfuiHostLifecycle : IAsyncDisposable
 {
@@ -43,6 +59,13 @@ public sealed class DfuiHostLifecycle : IAsyncDisposable
     private DfuiWindowManager? _windows;
     private Task? _shutdownRoutine;
 
+    /// <summary>
+    /// 为 DfuiHostLifecycle 绑定本次使用的依赖与初始条件（host, application）。
+    /// <para>Initializes DfuiHostLifecycle with the supplied host, application context.</para>
+    /// </summary>
+    /// <param name="host">用于初始化 Host 的 IHost 值。不可为空。 / IHost value used to initialize Host. Required.</param>
+    /// <param name="application">传给 DfuiExceptionMonitor 的 Application? 输入。省略时为 <c>null</c>。 / Application? input to DfuiExceptionMonitor. Defaults to <c>null</c>.</param>
+    /// <exception cref="ArgumentNullException">必需参数为空引用。 / A required argument is null.</exception>
     public DfuiHostLifecycle(IHost host, Application? application = null)
     {
         ArgumentNullException.ThrowIfNull(host);
@@ -54,7 +77,13 @@ public sealed class DfuiHostLifecycle : IAsyncDisposable
         _exceptions = new DfuiExceptionMonitor(application, _logger, ShowFatalError);
     }
 
-    /// <summary>Optionally shows a terminal error surface for an unhandled WinUI exception.</summary>
+    /// <summary>
+    /// 为 DfuiHostLifecycle 约定 Use Fatal Error Page 的调用边界，依据宿主服务与生命周期的当前状态处理。
+    /// <para>Optionally shows a terminal error surface for an unhandled WinUI exception.</para>
+    /// </summary>
+    /// <param name="showPage">本次调用使用的 showPage 委托，由调用方提供。不可为空。 / Caller-provided delegate for show page. Required.</param>
+    /// <returns>供调用方继续处理的 DfuiHostLifecycle 结果。 / DfuiHostLifecycle result for the caller of use fatal error page.</returns>
+    /// <exception cref="ArgumentNullException">必需参数为空引用。 / A required argument is null.</exception>
     public DfuiHostLifecycle UseFatalErrorPage(Func<Exception, UIElement> showPage)
     {
         ArgumentNullException.ThrowIfNull(showPage);
@@ -74,9 +103,12 @@ public sealed class DfuiHostLifecycle : IAsyncDisposable
     }
 
     /// <summary>
-    /// Claims the application's Windows App SDK activation key before creating the main window.
-    /// A false result means activation was redirected and the caller should exit.
+    /// 在 DfuiHostLifecycle 中调度 Use Single Instance，调用方需要观察异步结果及异常。
+    /// <para>Claims the application's Windows App SDK activation key before creating the main window. A false result means activation was redirected and the caller should exit.</para>
     /// </summary>
+    /// <param name="key">传给 DfuiSingleInstance 的 string? 输入。不可为空。省略时为 <c>null</c>。 / string? input to DfuiSingleInstance. Required. Defaults to <c>null</c>.</param>
+    /// <returns>异步完成后提供 UseSingleInstance 的处理结果。 / Await for the result of use single instance.</returns>
+    /// <exception cref="InvalidOperationException">不满足调用要求，触发条件包括 <c>_initializedResources || _window is not null</c>。 / Rejected when a guard holds, including <c>_initializedResources || _window is not null</c>.</exception>
     public Task<bool> UseSingleInstance(string? key = null)
     {
         ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
@@ -96,7 +128,10 @@ public sealed class DfuiHostLifecycle : IAsyncDisposable
         return _instanceClaim = _instance.ClaimAsync();
     }
 
-    /// <summary>A redirected launch, protocol or file activation, delivered on the main window UI thread.</summary>
+    /// <summary>
+    /// 在 DfuiHostLifecycle 的 Activation Redirected 事件发生时通知订阅方，使用方退出时应解除订阅。
+    /// <para>A redirected launch, protocol or file activation, delivered on the main window UI thread.</para>
+    /// </summary>
     public event EventHandler<AppActivationArguments>? ActivationRedirected;
 
     private void DeliverActivation(AppActivationArguments arguments)
@@ -112,9 +147,12 @@ public sealed class DfuiHostLifecycle : IAsyncDisposable
     }
 
     /// <summary>
-    /// Ensures registered theme resources and the initial global accent color are loaded.
-    /// Must be called on the WinUI UI thread (e.g., inside <c>OnLaunched</c>) before creating windows.
+    /// DfuiHostLifecycle 处理 Initialize Resources 时使用 ThrowIf，结果受本次调用上下文约束。
+    /// <para>Ensures registered theme resources and the initial global accent color are loaded. Must be called on the WinUI UI thread (e.g., inside <c>OnLaunched</c>) before creating windows.</para>
     /// </summary>
+    /// <param name="application">传给 EnsureResourcesLoaded 的 Application? 输入。省略时为 <c>null</c>。 / Application? input to EnsureResourcesLoaded. Defaults to <c>null</c>.</param>
+    /// <returns>供调用方继续处理的 DfuiHostLifecycle 结果。 / DfuiHostLifecycle result for the caller of initialize resources.</returns>
+    /// <exception cref="InvalidOperationException">不满足调用要求，触发条件包括 <c>_instanceClaim is { } claim &amp;&amp; (!claim.IsCompletedSuccessfully || !claim.Result)</c>。 / Rejected when a guard holds, including <c>_instanceClaim is { } claim &amp;&amp; (!claim.IsCompletedSuccessfully || !claim.Result)</c>.</exception>
     public DfuiHostLifecycle InitializeResources(Application? application = null)
     {
         ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
@@ -154,20 +192,59 @@ public sealed class DfuiHostLifecycle : IAsyncDisposable
         }
     }
 
+    /// <summary>
+    /// 供 DfuiHostLifecycle 处理宿主服务与生命周期时使用的 Host，按 IHost 契约传递。
+    /// <para>Carries host as IHost for host service lifetime in DfuiHostLifecycle.</para>
+    /// </summary>
     public IHost Host { get; }
+    /// <summary>
+    /// 由当前实例的 <c>_window</c> 计算，读取时以 DfuiHostLifecycle 的状态为准。
+    /// <para>Derived from <c>_window</c> in the current DfuiHostLifecycle context.</para>
+    /// </summary>
     public Window? MainWindow => _window;
+    /// <summary>
+    /// 由当前实例的 <c>_shutdownToken</c> 计算，读取时以 DfuiHostLifecycle 的状态为准。
+    /// <para>Derived from <c>_shutdownToken</c> in the current DfuiHostLifecycle context.</para>
+    /// </summary>
     public CancellationToken ShutdownToken => _shutdownToken;
+    /// <summary>
+    /// 供 DfuiHostLifecycle 在处理 Is Host Started 条件时选择分支，状态变化后需重新判断。
+    /// <para>Branch condition for is host started in DfuiHostLifecycle. Re-evaluate after a state change.</para>
+    /// </summary>
     public bool IsHostStarted => _hostStart is { IsCompletedSuccessfully: true };
+    /// <summary>
+    /// 由当前实例的 <c>Host.Services.GetRequiredService&lt;IDfuiThemeService&gt;()</c> 计算，读取时以 DfuiHostLifecycle 的状态为准。
+    /// <para>Derived from <c>Host.Services.GetRequiredService&lt;IDfuiThemeService&gt;()</c> in the current DfuiHostLifecycle context.</para>
+    /// </summary>
     public IDfuiThemeService ThemeService => Host.Services.GetRequiredService<IDfuiThemeService>();
+    /// <summary>
+    /// 由当前实例的 <c>Host.Services.GetRequiredService&lt;IDfuiWindowManager&gt;()</c> 计算，读取时以 DfuiHostLifecycle 的状态为准。
+    /// <para>Derived from <c>Host.Services.GetRequiredService&lt;IDfuiWindowManager&gt;()</c> in the current DfuiHostLifecycle context.</para>
+    /// </summary>
     public IDfuiWindowManager WindowManager => Host.Services.GetRequiredService<IDfuiWindowManager>();
 
+    /// <summary>
+    /// 为 DfuiHostLifecycle 约定 Get Required Service 的调用边界，依据宿主服务与生命周期的当前状态处理。
+    /// <para>Defines the get required service operation for host service lifetime within DfuiHostLifecycle.</para>
+    /// </summary>
+    /// <typeparam name="T">约束 GetRequiredService 所用的 T 类型。 / Type used for the T contract in GetRequiredService.</typeparam>
+    /// <returns>供调用方继续处理的 T 结果。 / T result for the caller of get required service.</returns>
     public T GetRequiredService<T>() where T : notnull => Host.Services.GetRequiredService<T>();
 
+    /// <summary>
+    /// 为 DfuiHostLifecycle 约定 Get Service 的调用边界，依据宿主服务与生命周期的当前状态处理。
+    /// <para>Defines the get service operation for host service lifetime within DfuiHostLifecycle.</para>
+    /// </summary>
+    /// <typeparam name="T">约束 GetService 所用的 T 类型。 / Type used for the T contract in GetService.</typeparam>
+    /// <returns>可用时返回 T，否则为空。 / A T when available, otherwise null.</returns>
     public T? GetService<T>() where T : class => Host.Services.GetService<T>();
 
     /// <summary>
-    /// Updates global theme mode across all attached windows and DI-created pages.
+    /// DfuiHostLifecycle 处理 Use Theme 时使用 SetTheme，结果受本次调用上下文约束。
+    /// <para>Updates global theme mode across all attached windows and DI-created pages.</para>
     /// </summary>
+    /// <param name="mode">传给 SetTheme 的 DfuiThemeMode 输入。 / DfuiThemeMode input to SetTheme.</param>
+    /// <returns>供调用方继续处理的 DfuiHostLifecycle 结果。 / DfuiHostLifecycle result for the caller of use theme.</returns>
     public DfuiHostLifecycle UseTheme(DfuiThemeMode mode)
     {
         ThemeService.SetTheme(mode);
@@ -175,8 +252,11 @@ public sealed class DfuiHostLifecycle : IAsyncDisposable
     }
 
     /// <summary>
-    /// Updates global accent color across all DFUI controls and theme dictionaries.
+    /// DfuiHostLifecycle 处理 Use Accent Color 时使用 SetAccentColor，结果受本次调用上下文约束。
+    /// <para>Updates global accent color across all DFUI controls and theme dictionaries.</para>
     /// </summary>
+    /// <param name="accentColor">传给 SetAccentColor 的 Color 输入。 / Color input to SetAccentColor.</param>
+    /// <returns>供调用方继续处理的 DfuiHostLifecycle 结果。 / DfuiHostLifecycle result for the caller of use accent color.</returns>
     public DfuiHostLifecycle UseAccentColor(Color accentColor)
     {
         ThemeService.SetAccentColor(accentColor);
@@ -184,9 +264,13 @@ public sealed class DfuiHostLifecycle : IAsyncDisposable
     }
 
     /// <summary>
-    /// Resolves <typeparamref name="TWindow"/> from <see cref="Host"/>, automatically initializes DFUI resources &amp; theme,
-    /// activates the window, starts <see cref="IHost"/>, and wires graceful shutdown.
+    /// DfuiHostLifecycle 处理 Launch Window 时使用 ThrowIf，结果受本次调用上下文约束。
+    /// <para>Resolves <typeparamref name="TWindow"/> from <see cref="Host"/>, automatically initializes DFUI resources &amp; theme, activates the window, starts <see cref="IHost"/>, and wires graceful shutdown.</para>
     /// </summary>
+    /// <typeparam name="TWindow">约束 LaunchWindow 所用的 TWindow 类型。 / Type used for the TWindow contract in LaunchWindow.</typeparam>
+    /// <param name="onWindowStarted">传播取消请求，不代表底层工作已结束。省略时为 <c>null</c>。 / Requests cancellation without certifying completion. Defaults to <c>null</c>.</param>
+    /// <param name="onHostStartFailed">本次调用使用的 onHostStartFailed 委托，由调用方提供。省略时为 <c>null</c>。 / Caller-provided delegate for on host start failed. Defaults to <c>null</c>.</param>
+    /// <returns>供调用方继续处理的 TWindow 结果。 / TWindow result for the caller of launch window.</returns>
     public TWindow LaunchWindow<TWindow>(
         Func<TWindow, CancellationToken, Task>? onWindowStarted = null,
         Action<TWindow, Exception>? onHostStartFailed = null)
@@ -204,7 +288,16 @@ public sealed class DfuiHostLifecycle : IAsyncDisposable
         return LaunchWindow(window, onWindowStarted, onHostStartFailed);
     }
 
-    /// <summary>Loads placement preferences in the background before creating and activating the primary window.</summary>
+    /// <summary>
+    /// 在 DfuiHostLifecycle 中执行 Launch Window，等待 LoadPlacementsAsync 返回后再继续后续处理。
+    /// <para>Loads placement preferences in the background before creating and activating the primary window.</para>
+    /// </summary>
+    /// <typeparam name="TWindow">约束 LaunchWindowAsync 所用的 TWindow 类型。 / Type used for the TWindow contract in LaunchWindowAsync.</typeparam>
+    /// <param name="onWindowStarted">传播取消请求，不代表底层工作已结束。省略时为 <c>null</c>。 / Requests cancellation without certifying completion. Defaults to <c>null</c>.</param>
+    /// <param name="onHostStartFailed">本次调用使用的 onHostStartFailed 委托，由调用方提供。省略时为 <c>null</c>。 / Caller-provided delegate for on host start failed. Defaults to <c>null</c>.</param>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
+    /// <returns>异步完成后提供 LaunchWindowAsync 的处理结果。 / Await for the result of launch window.</returns>
+    /// <exception cref="InvalidOperationException">当前状态无法完成 LaunchWindowAsync 所要求的操作。 / The current state prevents completion of launch window async.</exception>
     public async Task<TWindow> LaunchWindowAsync<TWindow>(
         Func<TWindow, CancellationToken, Task>? onWindowStarted = null,
         Action<TWindow, Exception>? onHostStartFailed = null,
@@ -234,6 +327,8 @@ public sealed class DfuiHostLifecycle : IAsyncDisposable
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { completion.TrySetCanceled(cancellationToken); }
             catch (Exception error) { completion.TrySetException(error); }
         }
+        // [AI-Note] 先核对线程归属，避免从后台线程直接更新界面。
+        // [AI-Note] Check thread affinity before touching UI state from background work.
         if (queue.HasThreadAccess)
             Launch();
         else if (!queue.TryEnqueue(Launch))
@@ -242,9 +337,15 @@ public sealed class DfuiHostLifecycle : IAsyncDisposable
     }
 
     /// <summary>
-    /// Attaches an existing/passed-in <paramref name="window"/> instance, automatically initializes DFUI resources &amp; theme,
-    /// activates the window, starts <see cref="IHost"/>, and wires graceful shutdown.
+    /// DfuiHostLifecycle 处理 Launch Window 时使用 ThrowIf，结果受本次调用上下文约束。
+    /// <para>Attaches an existing/passed-in <paramref name="window"/> instance, automatically initializes DFUI resources &amp; theme, activates the window, starts <see cref="IHost"/>, and wires graceful shutdown.</para>
     /// </summary>
+    /// <typeparam name="TWindow">约束 LaunchWindow 所用的 TWindow 类型。 / Type used for the TWindow contract in LaunchWindow.</typeparam>
+    /// <param name="window">持有本次界面上下文的窗口。不可为空。 / Window owning the current UI context. Required.</param>
+    /// <param name="onWindowStarted">传播取消请求，不代表底层工作已结束。省略时为 <c>null</c>。 / Requests cancellation without certifying completion. Defaults to <c>null</c>.</param>
+    /// <param name="onHostStartFailed">本次调用使用的 onHostStartFailed 委托，由调用方提供。省略时为 <c>null</c>。 / Caller-provided delegate for on host start failed. Defaults to <c>null</c>.</param>
+    /// <returns>供调用方继续处理的 TWindow 结果。 / TWindow result for the caller of launch window.</returns>
+    /// <exception cref="ArgumentNullException">必需参数为空引用。 / A required argument is null.</exception>
     public TWindow LaunchWindow<TWindow>(
         TWindow window,
         Func<TWindow, CancellationToken, Task>? onWindowStarted = null,
@@ -292,8 +393,10 @@ public sealed class DfuiHostLifecycle : IAsyncDisposable
     }
 
     /// <summary>
-    /// Ensures <see cref="IHost"/> is started and invokes the configured window startup routine.
+    /// 在 DfuiHostLifecycle 中调度 Run Startup，调用方需要观察异步结果及异常。
+    /// <para>Ensures <see cref="IHost"/> is started and invokes the configured window startup routine.</para>
     /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     public Task RunStartupAsync()
     {
         if (_shutdownToken.IsCancellationRequested || _hostStoppingToken.IsCancellationRequested || Volatile.Read(ref _disposed) != 0)
@@ -344,7 +447,11 @@ public sealed class DfuiHostLifecycle : IAsyncDisposable
         _ = CloseAsync();
     }
 
-    /// <summary>Closes the hosted windows after draining preferences, audit and background services.</summary>
+    /// <summary>
+    /// 结束当前通道的使用，保留关闭结果供所有者核对。
+    /// <para>Closes the hosted windows after draining preferences, audit and background services.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     public Task CloseAsync()
     {
         if (Volatile.Read(ref _shutdownRoutine) is { } shutdown)
@@ -467,6 +574,11 @@ public sealed class DfuiHostLifecycle : IAsyncDisposable
         _exceptions.BeginFinalShutdown(fileLog);
     }
 
+    /// <inheritdoc />
+    /// <remarks>
+    /// 结束当前实例持有的资源生命周期，释放后调用方不得继续使用该实例。
+    /// <para>Ends this instance's ownership of resources. Callers must stop using it after disposal.</para>
+    /// </remarks>
     public ValueTask DisposeAsync()
     {
         if (Volatile.Read(ref _shutdownRoutine) is { } shutdown)
@@ -476,6 +588,8 @@ public sealed class DfuiHostLifecycle : IAsyncDisposable
 
     private async ValueTask DisposeHostAsync(bool keepExceptionMonitor = false)
     {
+        // [AI-Note] 并发退出只允许一个调用方执行清理。
+        // [AI-Note] Allow only one caller to perform cleanup during concurrent shutdown.
         if (Interlocked.Exchange(ref _disposed, 1) != 0)
             return;
 

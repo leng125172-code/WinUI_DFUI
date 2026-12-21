@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : TrendChecks.cs
+// 项目/模块 / Module      : WinUI.DFUI.PackageSmoke
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-02
+// 修改记录 / History     : 2026-12-02 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 Trend 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for Trend.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-02
+// 核心职责 / Core Duty   : 通过独立用例核对时间序列与趋势曲线。
+//                          Checks time series and trend plots using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 #if SMOKE_CONTROLS
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -14,6 +33,10 @@ using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Trends;
 using Windows.UI.ViewManagement;
 namespace WinUI.DFUI.PackageSmoke;
+/// <summary>
+/// 在 TrendChecks 中隔离 App 的时间序列与趋势曲线。
+/// <para>Isolates time series and trend plots for App within TrendChecks.</para>
+/// </summary>
 public partial class App
 {
     private void LaunchTrends(string report)
@@ -98,13 +121,33 @@ public partial class App
         trend.IsEnabled=false;Require(!Samples().IsEnabled,"Disabled trend retained enabled data interaction");trend.IsEnabled=true;Mark("disabled trends retain disabled native sample semantics");
         return(checks.ToArray(),realized);
     }
+    /// <summary>
+    /// 在 TrendChecks 中隔离 TrendSmokeModel 的时间序列与趋势曲线。
+    /// <para>Isolates time series and trend plots for TrendSmokeModel within TrendChecks.</para>
+    /// </summary>
     [Bindable]
     public sealed class TrendSmokeModel:ObservableObject
     {
         private DfuiTrendSnapshot? _snapshot;private DfuiTrendPoint? _selected;private int _budget=64;private IndustrialViewState _state=IndustrialViewState.Content;
+        /// <summary>
+        /// 供使用方核对当前观测结果，不能用于推断后续变化。
+        /// <para>Exposes the observed state without predicting later transitions.</para>
+        /// </summary>
         public DfuiTrendSnapshot? Snapshot{get=>_snapshot;set=>SetProperty(ref _snapshot,value);}
+        /// <summary>
+        /// 由当前实例的 <c>_selected;set=&gt;SetProperty(ref _selected,value);}</c> 计算，读取时以 TrendSmokeModel 的状态为准。
+        /// <para>Derived from <c>_selected;set=&gt;SetProperty(ref _selected,value);}</c> in the current TrendSmokeModel context.</para>
+        /// </summary>
         public DfuiTrendPoint? Selected{get=>_selected;set=>SetProperty(ref _selected,value);}
+        /// <summary>
+        /// 由当前实例的 <c>_budget;set=&gt;SetProperty(ref _budget,value);}</c> 计算，读取时以 TrendSmokeModel 的状态为准。
+        /// <para>Derived from <c>_budget;set=&gt;SetProperty(ref _budget,value);}</c> in the current TrendSmokeModel context.</para>
+        /// </summary>
         public int Budget{get=>_budget;set=>SetProperty(ref _budget,value);}
+        /// <summary>
+        /// 当前生命周期或显示阶段，使用前核对是否发生转换。
+        /// <para>Current lifecycle or display phase. Recheck after transitions.</para>
+        /// </summary>
         public IndustrialViewState State{get=>_state;set=>SetProperty(ref _state,value);}
     }
 }

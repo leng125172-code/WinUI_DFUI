@@ -1,4 +1,24 @@
-"""Negative evidence checks, not simulated replacements for the real NuGet consumer."""
+# ============================================================================
+# 文件名称 / File Name   : test_communication_packages.py
+# 项目/模块 / Module      : tests
+# 创建人员 / Author      : Codex (AI Assisted)
+# 创建时间 / Created     : 2026-12-08
+# 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
+#                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+# 功能说明 / Description : 用不合格的包记录检验拒绝条件，实际还原由独立消费者完成。
+#                          Negative evidence checks, not simulated replacements for the real NuGet consumer.
+# ----------------------------------------------------------------------------
+# [AI-Generated]
+# 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+# 生成时间 / Generated   : 2026-12-08
+# 核心职责 / Core Duty   : 用独立用例检查期望结果和失败路径。
+#                          Check expected results and failure paths in isolated cases.
+# 关键约束 / Constraints : 失败样本必须触发对应拒绝条件，不能通过跳过断言获得成功。
+#                          Negative cases must reach the intended rejection without skipping assertions.
+# 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+# ============================================================================
+"""用不合格的包记录检验拒绝条件，实际还原由独立消费者完成。 / Negative evidence checks, not simulated replacements for the real NuGet consumer.
+"""
 import copy
 import importlib.util
 import json
@@ -16,7 +36,9 @@ SPEC.loader.exec_module(VERIFIER)
 
 
 class CommunicationPackageEvidenceTests(unittest.TestCase):
+    """汇集 communication packages.py 的成功条件和回归用例。 / Groups regression cases for communication packages.py."""
     def setUp(self):
+        """在执行断言前准备测试上下文，避免沿用上一个场景的结果。 / Prepare the test context before evaluating assertions against the fixture."""
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
@@ -24,6 +46,14 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
         self.version = "0.0.0-local.fixture"
 
     def package(self, extra=None):
+        """为 test communication packages.py 处理 package，结果仅对应当前输入。 / Handle package for the current test communication packages.py inputs.
+
+        Args:
+            extra: package 调用所用的 extra。 / Extra supplied by the caller.
+
+        Returns:
+            package 针对本次输入的结果。 / Result of package for this input.
+        """
         identity = VERIFIER.IDS[0]
         root = ET.Element("package"); meta = ET.SubElement(root, "metadata")
         ET.SubElement(meta, "id").text = identity
@@ -41,24 +71,36 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
         return path
 
     def test_package_requires_exact_strict_build_bytes(self):
+        """验证 communication packages.py 场景下的 package requires exact strict build bytes，以实际断言为判据。 / Check the observable outcome for “package requires exact strict build bytes” in communication packages.py."""
         with self.assertRaisesRegex(ValueError, "differs from strict build"):
             VERIFIER.verify_package(self.package(), VERIFIER.IDS[0], self.version, self.commit, b"different-build", {}, b"BSJBunit-fixture")
 
     def test_package_rejects_extra_files_even_when_dll_matches(self):
+        """核对拒绝条件（package rejects extra files even when dll matches），避免无效输入被计为成功。 / Exercise the negative case “package rejects extra files even when dll matches” and check rejection."""
         with self.assertRaisesRegex(ValueError, "unexpected file"):
             VERIFIER.verify_package(self.package("src/hidden.cs"), VERIFIER.IDS[0], self.version, self.commit, b"own-unit-fixture-not-a-runtime-assembly", {}, b"BSJBunit-fixture")
 
     def test_package_rejects_wrong_repository_or_dependency_provenance(self):
+        """核对拒绝条件（package rejects wrong repository or dependency provenance），避免无效输入被计为成功。 / Exercise the negative case “package rejects wrong repository or dependency provenance” and check rejection."""
         for commit, dependencies in (("b" * 40, {}), (self.commit, {"Unexpected": "[1.0.0]"})):
             with self.subTest(commit=commit, dependencies=dependencies), self.assertRaises(ValueError):
                 VERIFIER.verify_package(self.package(), VERIFIER.IDS[0], self.version, commit, b"own-unit-fixture-not-a-runtime-assembly", dependencies, b"BSJBunit-fixture")
 
     def test_pdb_must_match_build_not_only_portable_format_header(self):
+        """核对拒绝条件（pdb must match build not only portable format header），避免无效输入被计为成功。 / Exercise the negative case “pdb must match build not only portable format header” and check rejection."""
         with self.assertRaisesRegex(ValueError, "PDB differs from strict build"):
             VERIFIER.verify_package(self.package(), VERIFIER.IDS[0], self.version, self.commit,
                                     b"own-unit-fixture-not-a-runtime-assembly", {}, b"BSJBanother-build")
 
     def assets(self):
+        """为 test communication packages.py 处理 assets，结果仅对应当前输入。 / Handle assets for the current test communication packages.py inputs.
+
+        Returns:
+            assets 针对本次输入的结果。 / Result of assets for this input.
+
+        Side effects:
+            修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        """
         path = self.package(); raw = path.read_bytes(); identity = VERIFIER.IDS[0]
         package = {"id": identity, "version": self.version, "sha512": VERIFIER.sha512(raw)}
         cache = self.root / "cache"; directory = cache / identity.lower() / self.version
@@ -70,6 +112,7 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
         return assets, package, cache, directory / filename
 
     def test_assets_reject_project_reference_or_wrong_cache(self):
+        """核对拒绝条件（assets reject project reference or wrong cache），避免无效输入被计为成功。 / Exercise the negative case “assets reject project reference or wrong cache” and check rejection."""
         assets, package, cache, _ = self.assets()
         VERIFIER.verify_assets(assets, [package], cache)
         wrong = copy.deepcopy(assets); next(iter(wrong["libraries"].values()))["type"] = "project"
@@ -82,18 +125,32 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
             VERIFIER.verify_assets(desktop, [package], cache)
 
     def test_cache_archive_is_checked_independently_of_sidecar_hash(self):
+        """验证 communication packages.py 场景下的 cache archive is checked independently of sidecar hash，以实际断言为判据。 / Check the observable outcome for “cache archive is checked independently of sidecar hash” in communication packages.py.
+
+        Side effects:
+            修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        """
         assets, package, cache, archive = self.assets()
         archive.write_bytes(b"tampered-after-sidecar")
         with self.assertRaisesRegex(ValueError, "Cached archive differs"):
             VERIFIER.verify_assets(assets, [package], cache)
 
     def test_consumer_must_not_inherit_private_api_analyzers(self):
+        """核对拒绝条件（consumer must not inherit private api analyzers），避免无效输入被计为成功。 / Exercise the negative case “consumer must not inherit private api analyzers” and check rejection."""
         assets, package, cache, _ = self.assets()
         assets["libraries"]["Microsoft.CodeAnalysis.PublicApiAnalyzers/5.6.0"] = {"type": "package"}
         with self.assertRaisesRegex(ValueError, "private API analyzer"):
             VERIFIER.verify_assets(assets, [package], cache)
 
     def runtime(self):
+        """为 test communication packages.py 处理 runtime，结果仅对应当前输入。 / Handle runtime for the current test communication packages.py inputs.
+
+        Returns:
+            runtime 针对本次输入的结果。 / Result of runtime for this input.
+
+        Side effects:
+            修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        """
         publish = self.root / "publish"; publish.mkdir()
         packages = []; loaded = []; libraries = {}
         for identity in VERIFIER.IDS:
@@ -110,11 +167,17 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
         return report, packages, publish
 
     def test_runtime_requires_the_actual_process_architecture(self):
+        """验证 communication packages.py 场景下的 runtime requires the actual process architecture，以实际断言为判据。 / Check the observable outcome for “runtime requires the actual process architecture” in communication packages.py."""
         report, packages, publish = self.runtime()
         with self.assertRaisesRegex(ValueError, "native runtime process architecture"):
             VERIFIER.verify_runtime(report, packages, publish, "ARM64", self.commit)
 
     def test_published_and_loaded_dlls_must_both_match_package(self):
+        """验证 communication packages.py 场景下的 published and loaded dlls must both match package，以实际断言为判据。 / Check the observable outcome for “published and loaded dlls must both match package” in communication packages.py.
+
+        Side effects:
+            修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        """
         report, packages, publish = self.runtime()
         VERIFIER.verify_runtime(report, packages, publish, "x64", self.commit)
         changed = copy.deepcopy(report); changed["Assemblies"][0]["Sha256"] = "wrong"
@@ -125,11 +188,13 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
             VERIFIER.verify_runtime(report, packages, publish, "x64", self.commit)
 
     def test_runtime_report_cannot_claim_another_source_revision(self):
+        """核对拒绝条件（runtime report cannot claim another source revision），避免无效输入被计为成功。 / Exercise the negative case “runtime report cannot claim another source revision” and check rejection."""
         report, packages, publish = self.runtime()
         with self.assertRaisesRegex(ValueError, "source revision differs"):
             VERIFIER.verify_runtime(report, packages, publish, "x64", "b" * 40)
 
     def test_runtime_cannot_hide_outside_assembly_loading_or_resource_leaks(self):
+        """核对拒绝条件（runtime cannot hide outside assembly loading or resource leaks），避免无效输入被计为成功。 / Exercise the negative case “runtime cannot hide outside assembly loading or resource leaks” and check rejection."""
         report, packages, publish = self.runtime()
         outside = copy.deepcopy(report); outside["Assemblies"][0]["LoadedFromApplicationDirectory"] = False
         with self.assertRaisesRegex(ValueError, "outside the published application"):
@@ -139,6 +204,11 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
             VERIFIER.verify_runtime(report, packages, publish, "x64", self.commit)
 
     def test_portable_probe_does_not_hide_platform_runtime_downloads_or_bundles(self):
+        """核对拒绝条件（portable probe does not hide platform runtime downloads or bundles），避免无效输入被计为成功。 / Exercise the negative case “portable probe does not hide platform runtime downloads or bundles” and check rejection.
+
+        Side effects:
+            修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        """
         assets, package, cache, _ = self.assets()
         assets["project"]["frameworks"]["net10.0"]["downloadDependencies"] = [{"name": "Microsoft.NETCore.App.Runtime.win-x64"}]
         with self.assertRaisesRegex(ValueError, "platform runtime packs"):
@@ -149,6 +219,14 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
             VERIFIER.verify_runtime(report, packages, publish, "x64", self.commit)
 
     def load_evidence(self):
+        """从输入读取结构化记录，后续核验仍需检查字段和来源。 / Decode the input record. Callers must still validate its fields and provenance.
+
+        Returns:
+            load_evidence 针对本次输入的结果。 / Result of load evidence for this input.
+
+        Side effects:
+            修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        """
         receipt = {"OperationId": "fixture-operation-1", "Stage": "Acknowledged"}
         (self.root / "command-receipts.jsonl").write_text(json.dumps(receipt) + "\n", encoding="utf-8")
         observation = {"ProcessThreads": 12, "PoolThreads": 2, "PoolPending": 0, "PoolCompleted": 100,
@@ -177,22 +255,30 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
                 "InitialThreadObservation": observation, "LastThreadObservation": observation, "AfterTeardownThreadObservation": final}
 
     def test_thread_context_cannot_be_omitted_or_claim_exact_attribution(self):
+        """核对拒绝条件（thread context cannot be omitted or claim exact attribution），避免无效输入被计为成功。 / Exercise the negative case “thread context cannot be omitted or claim exact attribution” and check rejection."""
         report = self.load_evidence()
         for changed in ({"ThreadObservationSchemaVersion": None}, {"ThreadObservationScope": "EXACT_THREAD_ATTRIBUTION"}):
             with self.assertRaisesRegex(ValueError, "scope/schema"):
                 VERIFIER.verify_short_load(dict(report, **changed), self.root, "x64", 5)
 
     def test_thread_summary_must_match_actual_observation_rows(self):
+        """验证 communication packages.py 场景下的 thread summary must match actual observation rows，以实际断言为判据。 / Check the observable outcome for “thread summary must match actual observation rows” in communication packages.py."""
         report = self.load_evidence(); report["InitialThreadObservation"]["PoolThreads"] = 3
         with self.assertRaisesRegex(ValueError, "summary differs"):
             VERIFIER.verify_short_load(report, self.root, "x64", 5)
 
     def test_thread_task_and_session_release_cannot_be_hidden(self):
+        """核对拒绝条件（thread task and session release cannot be hidden），避免无效输入被计为成功。 / Exercise the negative case “thread task and session release cannot be hidden” and check rejection."""
         for field, value in (("ProbeTasksIncomplete", 1), ("OwnedSessions", 1), ("SupervisorCompleted", False)):
             report = self.load_evidence(); report["AfterTeardownThreadObservation"][field] = value
             with self.assertRaises(ValueError):VERIFIER.verify_short_load(report, self.root, "x64", 5)
 
     def test_raw_thread_context_requires_real_counter_types_and_owner_consistency(self):
+        """验证 communication packages.py 场景下的 raw thread context requires real counter types and owner consistency，以实际断言为判据。 / Check the observable outcome for “raw thread context requires real counter types and owner consistency” in communication packages.py.
+
+        Side effects:
+            修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        """
         for field, value in (("PoolThreads", True), ("PoolPending", -1), ("OwnedSessions", 19), ("AvailableWorkerCapacity", 9)):
             report = self.load_evidence(); path = self.root / "resources.jsonl"
             rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
@@ -201,6 +287,11 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
             with self.assertRaises(ValueError):VERIFIER.verify_short_load(report, self.root, "x64", 5)
 
     def test_thread_pool_counter_cannot_go_backwards(self):
+        """核对拒绝条件（thread pool counter cannot go backwards），避免无效输入被计为成功。 / Exercise the negative case “thread pool counter cannot go backwards” and check rejection.
+
+        Side effects:
+            修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        """
         report = self.load_evidence(); path = self.root / "resources.jsonl"
         rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
         rows[1]["ThreadObservation"]["PoolCompleted"] = 99
@@ -210,6 +301,7 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
             VERIFIER.verify_short_load(report, self.root, "x64", 5)
 
     def test_short_load_cannot_claim_long_duration_or_native_architecture(self):
+        """核对拒绝条件（short load cannot claim long duration or native architecture），避免无效输入被计为成功。 / Exercise the negative case “short load cannot claim long duration or native architecture” and check rejection."""
         report = self.load_evidence()
         VERIFIER.verify_short_load(report, self.root, "x64", 5)
         for changed, pattern in (({"ActualSeconds": 4}, "duration"), ({"stoppedEarly": True}, "duration"),
@@ -219,6 +311,7 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
                 VERIFIER.verify_short_load(dict(report, **changed), self.root, "x64", 5)
 
     def test_short_load_cannot_hide_resources_or_subscription_losses(self):
+        """核对拒绝条件（short load cannot hide resources or subscription losses），避免无效输入被计为成功。 / Exercise the negative case “short load cannot hide resources or subscription losses” and check rejection."""
         report = self.load_evidence()
         report["FinalIo"]["Active"] = 1
         with self.assertRaisesRegex(ValueError, "resources"):
@@ -229,12 +322,22 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
             VERIFIER.verify_short_load(report, self.root, "x64", 5)
 
     def test_short_load_requires_actual_receipts_not_only_summary(self):
+        """核对拒绝条件（short load requires actual receipts not only summary），避免无效输入被计为成功。 / Exercise the negative case “short load requires actual receipts not only summary” and check rejection.
+
+        Side effects:
+            修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        """
         report = self.load_evidence()
         (self.root / "command-receipts.jsonl").write_text("", encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "receipt file"):
             VERIFIER.verify_short_load(report, self.root, "x64", 5)
 
     def test_short_load_rejects_duplicate_operation_receipts(self):
+        """核对拒绝条件（short load rejects duplicate operation receipts），避免无效输入被计为成功。 / Exercise the negative case “short load rejects duplicate operation receipts” and check rejection.
+
+        Side effects:
+            修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        """
         report = self.load_evidence()
         path = self.root / "command-receipts.jsonl"
         path.write_text(path.read_text(encoding="utf-8") * 2, encoding="utf-8")
@@ -244,12 +347,22 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
             VERIFIER.verify_short_load(report, self.root, "x64", 5)
 
     def test_short_load_requires_resource_rows_not_only_summary(self):
+        """核对拒绝条件（short load requires resource rows not only summary），避免无效输入被计为成功。 / Exercise the negative case “short load requires resource rows not only summary” and check rejection.
+
+        Side effects:
+            修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        """
         report = self.load_evidence()
         (self.root / "resources.jsonl").write_text("", encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "Resource observation file"):
             VERIFIER.verify_short_load(report, self.root, "x64", 5)
 
     def sdk_package(self):
+        """为 test communication packages.py 处理 sdk package，结果仅对应当前输入。 / Handle sdk package for the current test communication packages.py inputs.
+
+        Returns:
+            sdk_package 针对本次输入的结果。 / Result of sdk package for this input.
+        """
         identity = VERIFIER.IDS[0]; version = "0.0.0-sdkpreview.gaaaaaaaaaaaa.n00000001"
         source_link = json.dumps({"documents": {"/_/*": "https://raw.githubusercontent.com/leng125172-code/WinUI_DFUI/" + self.commit + "/*"}})
         assembly = b"own-sdk-unit-assembly-not-a-runtime-dll"; symbols = b"BSJBunit-fixture" + source_link.encode("utf-8")
@@ -272,6 +385,7 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
                     assembly=assembly, symbols=symbols, dependencies={}, source_link=source_link)
 
     def test_sdk_preview_rejects_dirty_source_before_creating_any_package_output(self):
+        """核对拒绝条件（sdk preview rejects dirty source before creating any package output），避免无效输入被计为成功。 / Exercise the negative case “sdk preview rejects dirty source before creating any package output” and check rejection."""
         output = self.root / "not-created"
         with mock.patch.object(VERIFIER.subprocess, "check_output", side_effect=[self.commit + "\n", b" M changed.cs\n"]):
             with self.assertRaisesRegex(ValueError, "clean committed worktree"):
@@ -279,6 +393,7 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
         self.assertFalse(output.exists())
 
     def test_sdk_preview_rejects_stable_or_foreign_source_identity(self):
+        """核对拒绝条件（sdk preview rejects stable or foreign source identity），避免无效输入被计为成功。 / Exercise the negative case “sdk preview rejects stable or foreign source identity” and check rejection."""
         args = self.sdk_package(); VERIFIER.verify_sdk_package(**args)
         with self.assertRaisesRegex(ValueError, "isolated from stable"):
             VERIFIER.verify_sdk_package(**dict(args, version="2.2.0"))
@@ -288,12 +403,14 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
             VERIFIER.verify_sdk_package(**dict(args, version="0.0.0-sdkpreview.gbbbbbbbbbbbb.n00000001"))
 
     def test_sdk_preview_source_link_cannot_point_to_private_or_unrelated_source(self):
+        """核对拒绝条件（sdk preview source link cannot point to private or unrelated source），避免无效输入被计为成功。 / Exercise the negative case “sdk preview source link cannot point to private or unrelated source” and check rejection."""
         args = self.sdk_package()
         for link in ("file:///private/source/*", "https://example.com/source/*"):
             with self.subTest(link=link), self.assertRaisesRegex(ValueError, "public source commit"):
                 VERIFIER.verify_sdk_package(**dict(args, source_link=json.dumps({"documents": {"/_/*": link}})))
 
     def test_sdk_preview_rejects_source_files_in_regular_or_symbol_package(self):
+        """核对拒绝条件（sdk preview rejects source files in regular or symbol package），避免无效输入被计为成功。 / Exercise the negative case “sdk preview rejects source files in regular or symbol package” and check rejection."""
         for key in ("path", "symbols_path"):
             args = self.sdk_package()
             with zipfile.ZipFile(args[key], "a") as archive: archive.writestr("src/unexpected.cs", b"not allowed")
@@ -301,11 +418,13 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
                 VERIFIER.verify_sdk_package(**args)
 
     def test_sdk_preview_symbols_must_match_strict_build(self):
+        """验证 communication packages.py 场景下的 sdk preview symbols must match strict build，以实际断言为判据。 / Check the observable outcome for “sdk preview symbols must match strict build” in communication packages.py."""
         args = self.sdk_package()
         with self.assertRaisesRegex(ValueError, "symbol PDB differs"):
             VERIFIER.verify_sdk_package(**dict(args, symbols=args["symbols"] + b"changed-build"))
 
     def test_sdk_preview_rejects_dll_or_dependency_mismatch(self):
+        """核对拒绝条件（sdk preview rejects dll or dependency mismatch），避免无效输入被计为成功。 / Exercise the negative case “sdk preview rejects dll or dependency mismatch” and check rejection."""
         args = self.sdk_package()
         with self.assertRaisesRegex(ValueError, "SDK DLL differs"):
             VERIFIER.verify_sdk_package(**dict(args, assembly=b"another-build"))
@@ -313,11 +432,17 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
             VERIFIER.verify_sdk_package(**dict(args, dependencies={"Unexpected.Driver": "1.0.0"}))
 
     def test_sdk_preview_requires_checked_source_link_payload_in_the_pdb(self):
+        """验证 communication packages.py 场景下的 sdk preview requires checked source link payload in the pdb，以实际断言为判据。 / Check the observable outcome for “sdk preview requires checked source link payload in the pdb” in communication packages.py."""
         args = self.sdk_package()
         with self.assertRaisesRegex(ValueError, "PDB does not contain"):
             VERIFIER.verify_sdk_package(**dict(args, symbols=b"BSJBwithout-the-checked-map"))
 
     def lifecycle_evidence(self):
+        """为 test communication packages.py 处理 lifecycle evidence，结果仅对应当前输入。 / Handle lifecycle evidence for the current test communication packages.py inputs.
+
+        Returns:
+            lifecycle_evidence 针对本次输入的结果。 / Result of lifecycle evidence for this input.
+        """
         resource = dict(WorkingSet=100, PrivateBytes=100, ManagedBytes=100, Threads=2, Handles=3)
         rows = []
         for cycle in (1, 2):
@@ -341,9 +466,18 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
         return report, rows
 
     def write_cycles(self, rows):
+        """写入 test communication packages.py 的输出，调用方负责选择目标路径。 / Persist the test communication packages.py result at the caller-selected destination.
+
+        Args:
+            rows: write_cycles 调用所用的 rows。 / Rows supplied by the caller.
+
+        Side effects:
+            修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        """
         (self.root / "cycles.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
 
     def test_lifecycle_cannot_claim_incomplete_or_long_qualification(self):
+        """核对拒绝条件（lifecycle cannot claim incomplete or long qualification），避免无效输入被计为成功。 / Exercise the negative case “lifecycle cannot claim incomplete or long qualification” and check rejection."""
         report, _ = self.lifecycle_evidence(); VERIFIER.verify_lifecycle(report, self.root, "x64", 2)
         for change, message in (({"CompletedCycles": 1}, "incomplete"), ({"stoppedEarly": True}, "incomplete"),
                                 ({"ProcessMemoryQualification": "EIGHT_HOUR_PASS"}, "qualification")):
@@ -351,50 +485,87 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
                 VERIFIER.verify_lifecycle(dict(report, **change), self.root, "x64", 2)
 
     def test_lifecycle_requires_all_actual_cycles_in_order(self):
+        """验证 communication packages.py 场景下的 lifecycle requires all actual cycles in order，以实际断言为判据。 / Check the observable outcome for “lifecycle requires all actual cycles in order” in communication packages.py."""
         report, rows = self.lifecycle_evidence(); self.write_cycles([rows[0], rows[0]])
         with self.assertRaisesRegex(ValueError, "missing, duplicated or out of order"):
             VERIFIER.verify_lifecycle(report, self.root, "x64", 2)
 
     def test_lifecycle_false_released_flag_cannot_hide_numeric_resources(self):
+        """核对拒绝条件（lifecycle false released flag cannot hide numeric resources），避免无效输入被计为成功。 / Exercise the negative case “lifecycle false released flag cannot hide numeric resources” and check rejection."""
         report, rows = self.lifecycle_evidence(); rows[0]["A"]["Counts"]["Leases"] = 1; self.write_cycles(rows)
         with self.assertRaisesRegex(ValueError, "resource counts are not zero"):
             VERIFIER.verify_lifecycle(report, self.root, "x64", 2)
 
     def test_lifecycle_empty_session_set_is_not_successful_disposal(self):
+        """核对拒绝条件（lifecycle empty session set is not successful disposal），避免无效输入被计为成功。 / Exercise the negative case “lifecycle empty session set is not successful disposal” and check rejection."""
         report, rows = self.lifecycle_evidence(); rows[0]["A"]["CreatedSessions"] = rows[0]["A"]["DisposedSessions"] = 0; self.write_cycles(rows)
         with self.assertRaisesRegex(ValueError, "exact created sessions"):
             VERIFIER.verify_lifecycle(report, self.root, "x64", 2)
 
     def test_lifecycle_sent_held_write_must_remain_indeterminate(self):
+        """验证 communication packages.py 场景下的 lifecycle sent held write must remain indeterminate，以实际断言为判据。 / Check the observable outcome for “lifecycle sent held write must remain indeterminate” in communication packages.py."""
         report, rows = self.lifecycle_evidence(); rows[1]["A"]["Acknowledged"] += 1; rows[1]["A"]["Indeterminate"] = 0; self.write_cycles(rows)
         with self.assertRaisesRegex(ValueError, "command outcomes"):
             VERIFIER.verify_lifecycle(report, self.root, "x64", 2)
 
     def test_lifecycle_peak_requires_matching_observed_samples(self):
+        """验证 communication packages.py 场景下的 lifecycle peak requires matching observed samples，以实际断言为判据。 / Check the observable outcome for “lifecycle peak requires matching observed samples” in communication packages.py."""
         report, _ = self.lifecycle_evidence(); report["ObservedPeakWorkingSet"] = 1
         with self.assertRaisesRegex(ValueError, "peak differs"):
             VERIFIER.verify_lifecycle(report, self.root, "x64", 2)
 
     def test_lifecycle_requires_actual_native_architecture(self):
+        """验证 communication packages.py 场景下的 lifecycle requires actual native architecture，以实际断言为判据。 / Check the observable outcome for “lifecycle requires actual native architecture” in communication packages.py."""
         report, _ = self.lifecycle_evidence()
         with self.assertRaisesRegex(ValueError, "native architecture"):
             VERIFIER.verify_lifecycle(report, self.root, "ARM64", 2)
 
     def test_sdk_input_must_match_git_blob_not_only_clean_status(self):
+        """核对拒绝条件（sdk input must match git blob not only clean status），避免无效输入被计为成功。 / Exercise the negative case “sdk input must match git blob not only clean status” and check rejection.
+
+        Side effects:
+            修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        """
         path = self.root / "Example.cs"; path.write_bytes(b"first\r\nsecond\r\n")
         with mock.patch.object(VERIFIER, "ROOT", self.root), mock.patch.object(VERIFIER.subprocess, "check_output", return_value=b"first\nsecond\n"):
             with self.assertRaisesRegex(ValueError, "differs from committed bytes"):
                 VERIFIER.verify_committed_inputs([path], self.commit)
 
     def test_sdk_input_accepts_exact_committed_bytes(self):
+        """验证 communication packages.py 场景下的 sdk input accepts exact committed bytes，以实际断言为判据。 / Check the observable outcome for “sdk input accepts exact committed bytes” in communication packages.py.
+
+        Side effects:
+            修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        """
         path = self.root / "Example.cs"; path.write_bytes(b"first\nsecond\n")
         with mock.patch.object(VERIFIER, "ROOT", self.root), mock.patch.object(VERIFIER.subprocess, "check_output", return_value=path.read_bytes()):
             VERIFIER.verify_committed_inputs([path], self.commit)
 
     def test_real_autocrlf_checkout_preserves_all_bound_consumer_sources(self):
+        """验证 communication packages.py 场景下的 real autocrlf checkout preserves all bound consumer sources，以实际断言为判据。 / Check the observable outcome for “real autocrlf checkout preserves all bound consumer sources” in communication packages.py.
+
+        Returns:
+            test_real_autocrlf_checkout_preserves_all_bound_consumer_sources 针对本次输入的结果。 / Result of test real autocrlf checkout preserves all bound consumer sources for this input.
+
+        Side effects:
+            修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+            运行外部进程。 / Starts an external process.
+        """
         origin = self.root / "origin"; origin.mkdir()
         empty_attributes = self.root / "empty-attributes"; empty_attributes.write_bytes(b"")
         def git(directory, *args):
+            """按指定版本读取仓库信息，将历史输入与当前工作区分开。 / Read revision-specific data separately from working tree content.
+
+            Args:
+                directory: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+                args: git 调用所用的 args。 / Args supplied by the caller.
+
+            Returns:
+                git 针对本次输入的结果。 / Result of git for this input.
+
+            Side effects:
+                运行外部进程。 / Starts an external process.
+            """
             return subprocess.run(["git", "-C", str(directory), "-c", "core.attributesFile=" + str(empty_attributes),
                                    "-c", "commit.gpgsign=false", *args], check=True, capture_output=True, text=True, encoding="utf-8")
         git(origin, "init", "--quiet")
@@ -421,6 +592,7 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
                 VERIFIER.verify_committed_inputs([checkout / "uncovered.cs"], commit)
 
     def test_sdk_preview_contract_summary_requires_exact_zero_skip_execution(self):
+        """验证 communication packages.py 场景下的 sdk preview contract summary requires exact zero skip execution，以实际断言为判据。 / Check the observable outcome for “sdk preview contract summary requires exact zero skip execution” in communication packages.py."""
         summary = VERIFIER.parse_test_summary("total: 408\nfailed: 0\nsucceeded: 408\nskipped: 0\n")
         self.assertEqual(summary, {"total": 408, "failed": 0, "succeeded": 408, "skipped": 0})
         for invalid in (

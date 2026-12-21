@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : MessagingTests.cs
+// 项目/模块 / Module      : WinUI.DFUI.HostingTests
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-01
+// 修改记录 / History     : 2026-12-01 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 Messaging 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for Messaging.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-01
+// 核心职责 / Core Duty   : 将 HostingTests 的实际输出与场景预期比对。
+//                          Compare the observed HostingTests output with scenario expectations.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -9,6 +28,10 @@ using WinUI.DFUI.Storage;
 
 namespace WinUI.DFUI.HostingTests;
 
+/// <summary>
+/// 验证 Messaging 的调用顺序和结果边界。
+/// <para>Exercises invocation order and outcome boundaries for Messaging.</para>
+/// </summary>
 [TestClass]
 public sealed class MessagingTests
 {
@@ -22,12 +45,21 @@ public sealed class MessagingTests
         return builder;
     }
 
+    /// <summary>
+    /// 在 MessagingTests 中核对 Clean Up 的执行结果，断言仅覆盖本次测试条件。
+    /// <para>Checks the clean up scenario in MessagingTests within the supplied test conditions.</para>
+    /// </summary>
     [TestCleanup]
     public void CleanUp()
     {
         if (Directory.Exists(_directory)) Directory.Delete(_directory, recursive: true);
     }
 
+    /// <summary>
+    /// 在 Messaging 场景下核对 <c>foreign</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Host Messaging Is Idempotent And Scopes Stop Receiving by comparing <c>foreign</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task HostMessagingIsIdempotentAndScopesStopReceiving()
     {
@@ -59,6 +91,12 @@ public sealed class MessagingTests
         Assert.AreEqual(0, foreign);
     }
 
+    /// <summary>
+    /// 验证 MessagingTests 拒绝不符合约束的输入，预期抛出 ObjectDisposedException。
+    /// <para>Checks that Message Failures Reach Publisher And Other Listeners Still Run by requiring ObjectDisposedException.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
+    /// <exception cref="InvalidOperationException">当前状态无法完成 MessageFailuresReachPublisherAndOtherListenersStillRun 所要求的操作。 / The current state prevents completion of message failures reach publisher and other listeners still run.</exception>
     [TestMethod]
     public async Task MessageFailuresReachPublisherAndOtherListenersStillRun()
     {
@@ -78,6 +116,12 @@ public sealed class MessagingTests
         await Assert.ThrowsExactlyAsync<ObjectDisposedException>(() => bus.PublishAsync(new Reading(3)));
     }
 
+    /// <summary>
+    /// 在 Messaging 场景下核对 <c>stale</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Ui Messages Use Dispatcher And Disposed Pages Skip Queued Callbacks by comparing <c>stale</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
+    /// <exception cref="TimeoutException">不满足调用要求，触发条件包括 <c>!release.Wait(TimeSpan.FromSeconds(5))</c>。 / Rejected when a guard holds, including <c>!release.Wait(TimeSpan.FromSeconds(5))</c>.</exception>
     [TestMethod]
     public async Task UiMessagesUseDispatcherAndDisposedPagesSkipQueuedCallbacks()
     {

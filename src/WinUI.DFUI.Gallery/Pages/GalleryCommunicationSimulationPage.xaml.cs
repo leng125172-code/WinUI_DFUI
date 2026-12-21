@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : GalleryCommunicationSimulationPage.xaml.cs
+// 项目/模块 / Module      : WinUI.DFUI.Gallery.Pages
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-11
+// 修改记录 / History     : 2026-12-11 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 在 Pages 中组织 GalleryCommunicationSimulationPage 的界面状态和数据绑定。
+//                          Coordinates view state and data binding for GalleryCommunicationSimulationPage in Pages.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-11
+// 核心职责 / Core Duty   : 将演示数据及交互结果映射到 GalleryCommunicationSimulationPage。
+//                          Map view data and interaction results to GalleryCommunicationSimulationPage.
+// 关键约束 / Constraints : 界面更新遵循窗口线程归属，卸载后不再保留页面订阅。
+//                          Update through the owning UI thread and detach page subscriptions on unload.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Globalization;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -12,6 +31,10 @@ using WinUI.DFUI.Trends;
 
 namespace WinUI.DFUI.Gallery.Pages;
 
+/// <summary>
+/// 在 Pages 中组织 GalleryCommunicationSimulationPage 的界面状态和数据绑定。
+/// <para>Coordinates view state and data binding for GalleryCommunicationSimulationPage in Pages.</para>
+/// </summary>
 public sealed partial class GalleryCommunicationSimulationPage : Page, IDfuiNavigationAware
 {
     private readonly GallerySession _session;
@@ -22,6 +45,16 @@ public sealed partial class GalleryCommunicationSimulationPage : Page, IDfuiNavi
     private readonly IDfuiAlarmService _alarms;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(500) };
 
+    /// <summary>
+    /// 载入 GalleryCommunicationSimulationPage 的 XAML 组件，命名控件须在初始化后访问。
+    /// <para>Loads the XAML tree for GalleryCommunicationSimulationPage. Access named elements only after initialization.</para>
+    /// </summary>
+    /// <param name="session">限定本次操作所属的连接或会话。 / Session or connection owning the operation.</param>
+    /// <param name="supervisor">传给 GalleryCommunicationSimulationPage 的 CommunicationSupervisor 输入。 / CommunicationSupervisor input to GalleryCommunicationSimulationPage.</param>
+    /// <param name="catalog">解析标识时使用的定义集合，引用项须在该集合中登记。 / Definitions against which referenced identifiers are resolved.</param>
+    /// <param name="observability">本次调用的 observability 输入，按 IDfuiCommunicationObservabilityBridge 约定处理。 / IDfuiCommunicationObservabilityBridge input for observability in this operation.</param>
+    /// <param name="trends">接收按点位和时间组织的趋势数据。 / Trend store receiving samples indexed by point and time.</param>
+    /// <param name="alarms">接收报警状态变化的服务，用报警标识关联同一事件。 / Alarm service that correlates changes by alarm identity.</param>
     public GalleryCommunicationSimulationPage(GallerySession session, CommunicationSupervisor supervisor,
         SimulatorCatalog catalog, IDfuiCommunicationObservabilityBridge observability,
         IDfuiTrendStore trends, IDfuiAlarmService alarms)
@@ -112,6 +145,16 @@ public sealed partial class GalleryCommunicationSimulationPage : Page, IDfuiNavi
         Refresh();
     }
 
+    /// <summary>
+    /// 按本次导航上下文准备页面，缓存页面重新进入时也会触发。
+    /// <para>Prepares the page for this navigation, including re-entry into a cached page.</para>
+    /// </summary>
+    /// <param name="context">限定本次处理范围的上下文。 / Context delimiting this invocation.</param>
     public void OnNavigatedTo(DfuiNavigationContext context) => Refresh();
+    /// <summary>
+    /// 在离开页面时结束本次导航作用域，不能假定页面已被销毁。
+    /// <para>Ends the navigation scope on departure without assuming the page was destroyed.</para>
+    /// </summary>
+    /// <param name="context">限定本次处理范围的上下文。 / Context delimiting this invocation.</param>
     public void OnNavigatedFrom(DfuiNavigationContext context) { }
 }

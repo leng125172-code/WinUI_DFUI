@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : XamlCodeFormatter.cs
+// 项目/模块 / Module      : WinUI.DFUI.Gallery.Code
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-07
+// 修改记录 / History     : 2026-12-07 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 在 Code 中组织 XamlCodeFormatter 的表单输入与校验。
+//                          Coordinates form input and validation for XamlCodeFormatter in Code.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-07
+// 核心职责 / Core Duty   : 将演示数据及交互结果映射到 XamlCodeFormatter。
+//                          Map view data and interaction results to XamlCodeFormatter.
+// 关键约束 / Constraints : 草稿不能覆盖尚未确认的业务值。
+//                          Keep draft input distinct from accepted values.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml;

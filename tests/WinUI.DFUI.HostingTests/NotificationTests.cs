@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : NotificationTests.cs
+// 项目/模块 / Module      : WinUI.DFUI.HostingTests
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-01
+// 修改记录 / History     : 2026-12-01 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 Notification 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for Notification.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-01
+// 核心职责 / Core Duty   : 通过独立用例核对通知分发与显示。
+//                          Checks notification delivery and display using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 #pragma warning disable CA2007 // Regression fixtures preserve their test context.
 using System.Collections.Concurrent;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,6 +30,10 @@ using WinUI.DFUI.Notifications;
 
 namespace WinUI.DFUI.HostingTests;
 
+/// <summary>
+/// 验证 Notification 的调用顺序和结果边界。
+/// <para>Exercises invocation order and outcome boundaries for Notification.</para>
+/// </summary>
 [TestClass]
 public sealed class NotificationTests
 {
@@ -31,6 +54,11 @@ public sealed class NotificationTests
         while (!condition()) await Task.Delay(10, deadline.Token);
     }
 
+    /// <summary>
+    /// 在 Notification 场景下核对 <c>service.Show(Persistent()).Status</c>，期望结果为 <c>DfuiNotificationStatus.Stopped</c>。
+    /// <para>Checks that Notifications Reject Missing Windows And Remain Host Local by comparing <c>service.Show(Persistent()).Status</c> with <c>DfuiNotificationStatus.Stopped</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task NotificationsRejectMissingWindowsAndRemainHostLocal()
     {
@@ -60,6 +88,11 @@ public sealed class NotificationTests
         Assert.AreEqual(DfuiNotificationStatus.Stopped, service.Show(Persistent()).Status);
     }
 
+    /// <summary>
+    /// 验证 NotificationTests 的场景 NotificationQueueRejectsOverflowAndExpiresOnlyAfterDisplay，核对触发条件和可观察结果。
+    /// <para>Checks that notification Queue Rejects Overflow And Expires Only After Display.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task NotificationQueueRejectsOverflowAndExpiresOnlyAfterDisplay()
     {
@@ -88,6 +121,11 @@ public sealed class NotificationTests
         finally { await host.StopAsync(); }
     }
 
+    /// <summary>
+    /// 在 Notification 场景下核对 <c>service.GetSnapshots().Count</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Notification History Is Bounded And Closed Window Does Not Forward by comparing <c>service.GetSnapshots().Count</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task NotificationHistoryIsBoundedAndClosedWindowDoesNotForward()
     {
@@ -116,6 +154,12 @@ public sealed class NotificationTests
         finally { await host.StopAsync(); }
     }
 
+    /// <summary>
+    /// 检查 Notification 场景结束时 <c>window.GetSnapshots().Single(item =&gt; item.Id == failed).ActionAvailable</c> 为假。
+    /// <para>Checks that Notification Actions Are Single Flight And Failures Are Observable. The final condition <c>window.GetSnapshots().Single(item =&gt; item.Id == failed).ActionAvailable</c> must be false.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
+    /// <exception cref="InvalidOperationException">当前状态无法完成 NotificationActionsAreSingleFlightAndFailuresAreObservable 所要求的操作。 / The current state prevents completion of notification actions are single flight and failures are observable.</exception>
     [TestMethod]
     public async Task NotificationActionsAreSingleFlightAndFailuresAreObservable()
     {
@@ -143,6 +187,11 @@ public sealed class NotificationTests
         finally { await host.StopAsync(); }
     }
 
+    /// <summary>
+    /// 在 Notification 场景下核对 <c>window.GetSnapshots().Single().State</c>，期望结果为 <c>DfuiNotificationState.WindowClosed</c>。
+    /// <para>Checks that Queued Window Callbacks Are Suppressed After Detach by comparing <c>window.GetSnapshots().Single().State</c> with <c>DfuiNotificationState.WindowClosed</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task QueuedWindowCallbacksAreSuppressedAfterDetach()
     {
@@ -168,6 +217,11 @@ public sealed class NotificationTests
         finally { dispatcher.Drain(); await host.StopAsync(); }
     }
 
+    /// <summary>
+    /// 在 Notification 场景下核对 <c>window.GetSnapshots().Single().State</c>，期望结果为 <c>DfuiNotificationState.ActionCanceled</c>。
+    /// <para>Checks that Notification Caller Cancellation Skips Undispatched Action by comparing <c>window.GetSnapshots().Single().State</c> with <c>DfuiNotificationState.ActionCanceled</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task NotificationCallerCancellationSkipsUndispatchedAction()
     {
@@ -191,6 +245,11 @@ public sealed class NotificationTests
         finally { await host.StopAsync(); dispatcher.Drain(); }
     }
 
+    /// <summary>
+    /// 在 Notification 场景下核对 <c>first.GetSnapshots().Count</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Notification History Eviction Refreshes Other Open Window by comparing <c>first.GetSnapshots().Count</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task NotificationHistoryEvictionRefreshesOtherOpenWindow()
     {
@@ -218,6 +277,11 @@ public sealed class NotificationTests
         finally { await host.StopAsync(); }
     }
 
+    /// <summary>
+    /// 在 Notification 场景下核对 <c>await action</c>，期望结果为 <c>DfuiNotificationActionResult.Canceled</c>。
+    /// <para>Checks that Notification Stop Deadline Still Tracks Started Action by comparing <c>await action</c> with <c>DfuiNotificationActionResult.Canceled</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task NotificationStopDeadlineStillTracksStartedAction()
     {
@@ -244,6 +308,11 @@ public sealed class NotificationTests
         Assert.AreEqual(DfuiNotificationActionResult.Canceled, await action);
     }
 
+    /// <summary>
+    /// 在 Notification 场景下核对 <c>service.Show(Persistent()).Status</c>，期望结果为 <c>DfuiNotificationStatus.Stopped</c>。
+    /// <para>Checks that Notification Host Stop Cancels Actions And Preserves Host Stopped State by comparing <c>service.Show(Persistent()).Status</c> with <c>DfuiNotificationStatus.Stopped</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task NotificationHostStopCancelsActionsAndPreservesHostStoppedState()
     {
@@ -261,6 +330,12 @@ public sealed class NotificationTests
         Assert.AreEqual(DfuiNotificationStatus.Stopped, service.Show(Persistent()).Status);
     }
 
+    /// <summary>
+    /// 在 Notification 场景下核对 <c>window.GetSnapshots().Count</c>，期望结果为 <c>100</c>。
+    /// <para>Checks that Notification Observers Are Coalesced And Isolate Exceptions by comparing <c>window.GetSnapshots().Count</c> with <c>100</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
+    /// <exception cref="InvalidOperationException">当前状态无法完成 NotificationObserversAreCoalescedAndIsolateExceptions 所要求的操作。 / The current state prevents completion of notification observers are coalesced and isolate exceptions.</exception>
     [TestMethod]
     public async Task NotificationObserversAreCoalescedAndIsolateExceptions()
     {
@@ -274,6 +349,8 @@ public sealed class NotificationTests
         await host.StartAsync();
         try
         {
+            // [AI-Note] 等待所有在途任务退出，避免只观察首个完成项。
+            // [AI-Note] Observe all pending tasks rather than just the first completion.
             await Task.WhenAll(Enumerable.Range(0, 100).Select(i => Task.Run(() => service.Show(Persistent(i.ToString()), "main"))));
             await Until(() => dispatcher.Count > 0);
             Assert.AreEqual(1, dispatcher.Count);
@@ -284,6 +361,10 @@ public sealed class NotificationTests
         finally { await host.StopAsync(); }
     }
 
+    /// <summary>
+    /// 验证 NotificationTests 拒绝不符合约束的输入，预期抛出 ArgumentOutOfRangeException。
+    /// <para>Checks that Notification Validation Rejects Invalid Contracts by requiring ArgumentOutOfRangeException.</para>
+    /// </summary>
     [TestMethod]
     public void NotificationValidationRejectsInvalidContracts()
     {
@@ -300,6 +381,11 @@ public sealed class NotificationTests
     }
 
 #if WINDOWS
+    /// <summary>
+    /// 在 Notification 场景下核对 <c>actionThread</c>，期望结果为 <c>uiThread</c>。
+    /// <para>Checks that Native Notification Callbacks Use Attached Dispatcher by comparing <c>actionThread</c> with <c>uiThread</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task NativeNotificationCallbacksUseAttachedDispatcher()
     {
@@ -326,37 +412,112 @@ public sealed class NotificationTests
     }
 #endif
 
+    /// <summary>
+    /// 在 NotificationTests 中隔离 Clock 的通知分发与显示。
+    /// <para>Isolates notification delivery and display for Clock within NotificationTests.</para>
+    /// </summary>
     public sealed class Clock : TimeProvider
     {
         private long _ticks = new DateTimeOffset(2026, 12, 1, 0, 0, 0, TimeSpan.Zero).Ticks;
+        /// <inheritdoc />
+        /// <remarks>
+        /// 提供当前时钟的 UTC 基准，比较时间间隔时应使用同一时钟。
+        /// <para>Supplies UTC from this clock. Use the same clock when comparing elapsed intervals.</para>
+        /// </remarks>
         public override DateTimeOffset GetUtcNow() => new(Interlocked.Read(ref _ticks), TimeSpan.Zero);
+        /// <summary>
+        /// 在 Clock 中核对 Advance 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the advance scenario in Clock within the supplied test conditions.</para>
+        /// </summary>
+        /// <param name="duration">本次处理的 duration 字节区间，不得超出可用长度。 / Byte range for duration, bounded by the available length.</param>
         public void Advance(TimeSpan duration) => Interlocked.Add(ref _ticks, duration.Ticks);
     }
+    /// <summary>
+    /// 在 NotificationTests 中隔离 InlineDispatcher 的通知分发与显示。
+    /// <para>Isolates notification delivery and display for InlineDispatcher within NotificationTests.</para>
+    /// </summary>
     public class InlineDispatcher : IDfuiDispatcher
     {
+        /// <summary>
+        /// 当前是否已建立绑定，用于避免重复挂接。
+        /// <para>Whether an attachment exists, used to prevent duplicate registration.</para>
+        /// </summary>
         public bool IsAttached => true;
+        /// <summary>
+        /// 判断能否直接更新所属线程的对象，否则应交给调度器。
+        /// <para>Checks whether work can run inline or must return to the owning dispatcher.</para>
+        /// </summary>
         public bool HasThreadAccess => true;
+        /// <summary>
+        /// 将行为绑定到指定实例的生命周期，解绑时须使用相同的目标。
+        /// <para>Binds behavior to one target lifetime. Detach from that same target.</para>
+        /// </summary>
+        /// <param name="dispatcherQueue">传给 Attach 的 DispatcherQueue 输入。 / DispatcherQueue input to Attach.</param>
         public void Attach(DispatcherQueue dispatcherQueue) { }
+        /// <summary>
+        /// 将工作交给队列所有者，接纳结果不能证明后续处理已经完成。
+        /// <para>Hands work to the queue owner. Admission alone does not establish execution.</para>
+        /// </summary>
+        /// <param name="action">本次调用使用的 action 委托，由调用方提供。 / Caller-provided delegate for action.</param>
+        /// <param name="priority">决定回调在调度队列中的相对顺序，不保证执行时刻。省略时为 <c>DispatcherQueuePriority.Normal</c>。 / Relative queue priority without a guaranteed execution time. Defaults to <c>DispatcherQueuePriority.Normal</c>.</param>
+        /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
         public virtual Task EnqueueAsync(Action action, DispatcherQueuePriority priority = DispatcherQueuePriority.Normal) { action(); return Task.CompletedTask; }
+        /// <summary>
+        /// 将工作交给队列所有者，接纳结果不能证明后续处理已经完成。
+        /// <para>Hands work to the queue owner. Admission alone does not establish execution.</para>
+        /// </summary>
+        /// <typeparam name="T">约束 EnqueueAsync 所用的 T 类型。 / Type used for the T contract in EnqueueAsync.</typeparam>
+        /// <param name="action">本次调用使用的 action 委托，由调用方提供。 / Caller-provided delegate for action.</param>
+        /// <param name="priority">决定回调在调度队列中的相对顺序，不保证执行时刻。省略时为 <c>DispatcherQueuePriority.Normal</c>。 / Relative queue priority without a guaranteed execution time. Defaults to <c>DispatcherQueuePriority.Normal</c>.</param>
+        /// <returns>异步完成后提供 EnqueueAsync 的处理结果。 / Await for the result of enqueue.</returns>
         public Task<T> EnqueueAsync<T>(Func<T> action, DispatcherQueuePriority priority = DispatcherQueuePriority.Normal) => Task.FromResult(action());
+        /// <summary>
+        /// 将工作交给队列所有者，接纳结果不能证明后续处理已经完成。
+        /// <para>Hands work to the queue owner. Admission alone does not establish execution.</para>
+        /// </summary>
+        /// <param name="action">本次调用使用的 action 委托，由调用方提供。 / Caller-provided delegate for action.</param>
+        /// <param name="priority">决定回调在调度队列中的相对顺序，不保证执行时刻。省略时为 <c>DispatcherQueuePriority.Normal</c>。 / Relative queue priority without a guaranteed execution time. Defaults to <c>DispatcherQueuePriority.Normal</c>.</param>
+        /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
         public virtual Task EnqueueAsync(Func<Task> action, DispatcherQueuePriority priority = DispatcherQueuePriority.Normal) => action();
     }
+    /// <summary>
+    /// 在 NotificationTests 中隔离 QueuedDispatcher 的通知分发与显示。
+    /// <para>Isolates notification delivery and display for QueuedDispatcher within NotificationTests.</para>
+    /// </summary>
     public sealed class QueuedDispatcher : InlineDispatcher
     {
         private readonly ConcurrentQueue<Action> _queue = new();
+        /// <summary>
+        /// 供 QueuedDispatcher 核对 Count 的当前观测值，并发更新后应重新读取。
+        /// <para>Observed count in QueuedDispatcher. Read again after concurrent updates.</para>
+        /// </summary>
         public int Count => _queue.Count;
+        /// <inheritdoc />
+        /// <remarks>
+        /// 将工作交给队列所有者，接纳结果不能证明后续处理已经完成。
+        /// <para>Hands work to the queue owner. Admission alone does not establish execution.</para>
+        /// </remarks>
         public override Task EnqueueAsync(Action action, DispatcherQueuePriority priority = DispatcherQueuePriority.Normal)
         {
             var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             _queue.Enqueue(() => { try { action(); done.TrySetResult(); } catch (Exception error) { done.TrySetException(error); } });
             return done.Task;
         }
+        /// <inheritdoc />
+        /// <remarks>
+        /// 将工作交给队列所有者，接纳结果不能证明后续处理已经完成。
+        /// <para>Hands work to the queue owner. Admission alone does not establish execution.</para>
+        /// </remarks>
         public override Task EnqueueAsync(Func<Task> action, DispatcherQueuePriority priority = DispatcherQueuePriority.Normal)
         {
             var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             _queue.Enqueue(async () => { try { await action(); done.TrySetResult(); } catch (Exception error) { done.TrySetException(error); } });
             return done.Task;
         }
+        /// <summary>
+        /// 在 QueuedDispatcher 中核对 Drain 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the drain scenario in QueuedDispatcher within the supplied test conditions.</para>
+        /// </summary>
         public void Drain() { while (_queue.TryDequeue(out var action)) action(); }
     }
 }

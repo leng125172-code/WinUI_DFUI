@@ -1,8 +1,25 @@
+// ============================================================================
+// 文件名称 / File Name   : NumPadDraft.cs
+// 项目/模块 / Module      : WinUI.DFUI.Controls
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-03
+// 修改记录 / History     : 2026-12-03 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 在 Controls 中组织 NumPadDraft 的数字键盘。
+//                          Coordinates numeric entry for NumPadDraft in Controls.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-03
+// 核心职责 / Core Duty   : 将界面数据及交互结果映射到 NumPadDraft。
+//                          Map view data and interaction results to NumPadDraft.
+// 关键约束 / Constraints : 输入确认前不写回原值。
+//                          Commit only on confirmation.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Globalization;
 
 namespace WinUI.DFUI.Controls;
-
-internal enum NumPadError { None, Incomplete, Range, Integer, Negative, Overflow, Policy }
 
 // Canonical tokens keep multi-character localized signs/separators atomic for editing.
 internal sealed class NumPadDraft
@@ -45,6 +62,8 @@ internal sealed class NumPadDraft
         value = double.NaN;
         if (double.IsNaN(minimum) || double.IsNaN(maximum) || minimum > maximum || minimum == double.PositiveInfinity || maximum == double.NegativeInfinity) return NumPadError.Policy;
         if (Text is "" or "-" || Text.EndsWith('.')) return NumPadError.Incomplete;
+        // [AI-Note] 非有限数不能直接参与范围判断或坐标换算。
+        // [AI-Note] Check nonfinite values before applying range or coordinate calculations.
         if (!double.TryParse(Text, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out value) || !double.IsFinite(value)
             || (value == 0 && Text.Any(c => c is >= '1' and <= '9'))) return NumPadError.Overflow;
         if (!allowNegative && Text.StartsWith('-')) return NumPadError.Negative;

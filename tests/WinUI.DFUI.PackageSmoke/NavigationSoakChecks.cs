@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : NavigationSoakChecks.cs
+// 项目/模块 / Module      : WinUI.DFUI.PackageSmoke
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-04
+// 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 NavigationSoak 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for NavigationSoak.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-04
+// 核心职责 / Core Duty   : 通过独立用例核对页面导航与选中状态。
+//                          Checks page navigation and selection using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Runtime.CompilerServices;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
@@ -7,6 +26,10 @@ using WinUI.DFUI.Hosting;
 
 namespace WinUI.DFUI.PackageSmoke;
 
+/// <summary>
+/// 验证 NavigationSoak 的调用顺序和结果边界。
+/// <para>Exercises invocation order and outcome boundaries for NavigationSoak.</para>
+/// </summary>
 public partial class App
 {
     private static string? ModeResultsDirectory(string option)
@@ -39,6 +62,8 @@ public partial class App
             {
                 if (!run.IsEnabled) return;
                 run.IsEnabled = false;
+                // [AI-Note] 合并调用方与生命周期取消信号，操作结束后解除关联。
+                // [AI-Note] Link caller and lifetime cancellation only for the duration of this operation.
                 using var deadline = CancellationTokenSource.CreateLinkedTokenSource(windowToken);
                 deadline.CancelAfter(TimeSpan.FromMinutes(5));
                 try

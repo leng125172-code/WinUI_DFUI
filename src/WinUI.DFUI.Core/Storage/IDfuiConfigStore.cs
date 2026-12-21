@@ -1,3 +1,20 @@
+// ============================================================================
+// 文件名称 / File Name   : IDfuiConfigStore.cs
+// 项目/模块 / Module      : WinUI.DFUI.Storage
+// 创建人员 / Author      : leng125172-code
+// 创建时间 / Created     : 2026-12-01
+// 修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 处理 ConfigStore 中的配置载入和保存。
+//                          Handles configuration handling in ConfigStore.
+// ----------------------------------------------------------------------------
+// AI 修改 / AI Edit      : Codex / GPT-6，仅补充说明 / Documentation only
+// 核心职责 / Core Duty   : 在 Storage 内协调调用方和 ConfigStore 的数据边界。
+//                          Coordinates data exchanged with ConfigStore in Storage.
+// 关键约束 / Constraints : 验证配置后再交给使用方，避免暴露半更新的值。
+//                          Validate before publication so consumers never see partial updates.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Collections.Immutable;
 using System.Globalization;
 using System.Text.Json;
@@ -12,483 +29,77 @@ using Windows.UI;
 namespace WinUI.DFUI.Storage;
 
 /// <summary>
-/// Persisted framework &amp; application preferences stored atomically in JSON.
-/// </summary>
-public sealed class DfuiAppSettings
-{
-    public int SchemaVersion { get; set; } = 1;
-    public DfuiThemeMode ThemeMode { get; set; } = DfuiThemeMode.Light;
-    public string AccentColorHex { get; set; } = "#FFFFF044";
-    public bool IsNavigationRailPinned { get; set; }
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? LastSignedInAccount { get; set; }
-    public Dictionary<string, JsonElement> CustomSections { get; set; } = new(StringComparer.OrdinalIgnoreCase);
-    [JsonExtensionData]
-    public Dictionary<string, JsonElement> AdditionalProperties { get; set; } = new(StringComparer.OrdinalIgnoreCase);
-
-    internal DfuiAppSettingsSnapshot ToSnapshot() => new(
-        SchemaVersion, ThemeMode, AccentColorHex, IsNavigationRailPinned, LastSignedInAccount,
-        Freeze(CustomSections), Freeze(AdditionalProperties));
-
-    private static ImmutableDictionary<string, JsonElement> Freeze(Dictionary<string, JsonElement>? source)
-    {
-        var target = ImmutableDictionary.CreateBuilder<string, JsonElement>(StringComparer.OrdinalIgnoreCase);
-        if (source is not null)
-            foreach (var entry in source)
-                target[entry.Key] = entry.Value.Clone();
-        return target.ToImmutable();
-    }
-
-    public Color ParseAccentColor(Color fallback) => TryParseHex(AccentColorHex, out var color) ? color : fallback;
-
-    public static string ToHex(Color color) => $"#{color.A:X2}{color.R:X2}{color.G:X2}{color.B:X2}";
-
-    public static bool TryParseHex(string? hex, out Color color)
-    {
-        color = default;
-        if (string.IsNullOrWhiteSpace(hex))
-            return false;
-        string raw = hex.Trim().TrimStart('#');
-        if (raw.Length == 6)
-            raw = "FF" + raw;
-        if (raw.Length != 8 || !uint.TryParse(raw, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out uint argb))
-            return false;
-        color = Color.FromArgb(
-            (byte)((argb >> 24) & 0xFF),
-            (byte)((argb >> 16) & 0xFF),
-            (byte)((argb >> 8) & 0xFF),
-            (byte)(argb & 0xFF));
-        return true;
-    }
-}
-
-/// <summary>Immutable, thread-safe view of one committed preferences revision.</summary>
-public sealed record DfuiAppSettingsSnapshot(
-    int SchemaVersion,
-    DfuiThemeMode ThemeMode,
-    string AccentColorHex,
-    bool IsNavigationRailPinned,
-    string? LastSignedInAccount,
-    ImmutableDictionary<string, JsonElement> CustomSections,
-    ImmutableDictionary<string, JsonElement> AdditionalProperties)
-{
-    internal DfuiAppSettings ToEditable() => new()
-    {
-        SchemaVersion = SchemaVersion,
-        ThemeMode = ThemeMode,
-        AccentColorHex = AccentColorHex,
-        IsNavigationRailPinned = IsNavigationRailPinned,
-        LastSignedInAccount = LastSignedInAccount,
-        CustomSections = new Dictionary<string, JsonElement>(CustomSections, StringComparer.OrdinalIgnoreCase),
-        AdditionalProperties = new Dictionary<string, JsonElement>(AdditionalProperties, StringComparer.OrdinalIgnoreCase)
-    };
-}
-
-/// <summary>Upgrades a persisted JSON document by one schema version before binding typed settings.</summary>
-public interface IDfuiConfigMigration
-{
-    int FromVersion { get; }
-    void Apply(JsonObject settings);
-}
-
-/// <summary>
-/// Crash-safe, atomic local JSON configuration store for DFUI framework settings and consumer app sections.
+/// 处理 ConfigStore 中的配置载入和保存。
+/// <para>Crash-safe, atomic local JSON configuration store for DFUI framework settings and consumer app sections.</para>
 /// </summary>
 public interface IDfuiConfigStore
 {
+    /// <summary>
+    /// 供 IDfuiConfigStore 处理配置载入和保存时使用的 FilePath，按 string 契约传递。
+    /// <para>Carries file path as string for configuration handling in IDfuiConfigStore.</para>
+    /// </summary>
     string FilePath { get; }
-    /// <summary>Returns a detached copy for consumers of the existing mutable API.</summary>
+    /// <summary>
+    /// 供 IDfuiConfigStore 处理配置载入和保存时使用的 Current，按 DfuiAppSettings 契约传递。
+    /// <para>Returns a detached copy for consumers of the existing mutable API.</para>
+    /// </summary>
     DfuiAppSettings Current { get; }
+    /// <summary>
+    /// 供使用方核对当前观测结果，不能用于推断后续变化。
+    /// <para>Exposes the observed state without predicting later transitions.</para>
+    /// </summary>
     DfuiAppSettingsSnapshot Snapshot => Current.ToSnapshot();
     /// <summary>
-    /// Returns committed preferences before the first window and theme resources are created.
-    /// The default uses <see cref="Snapshot"/> for existing custom stores. Persistent custom
-    /// stores may synchronously load and commit their startup snapshot here; do not wait on
-    /// work that requires the calling UI thread or raise UI notifications before attachment.
-    /// Called once by each host lifecycle when automatic preferences are enabled.
+    /// 为 IDfuiConfigStore 约定 Read Startup Snapshot 的调用边界，依据配置载入和保存的当前状态处理。
+    /// <para>Returns committed preferences before the first window and theme resources are created. The default uses <see cref="Snapshot"/> for existing custom stores. Persistent custom stores may synchronously load and commit their startup snapshot here; do not wait on work that requires the calling UI thread or raise UI notifications before attachment. Called once by each host lifecycle when automatic preferences are enabled.</para>
     /// </summary>
+    /// <returns>供调用方继续处理的 DfuiAppSettingsSnapshot 结果。 / DfuiAppSettingsSnapshot result for the caller of read startup snapshot.</returns>
     DfuiAppSettingsSnapshot ReadStartupSnapshot() => Snapshot;
+    /// <summary>
+    /// 在 IDfuiConfigStore 的 Settings Changed 事件发生时通知订阅方，使用方退出时应解除订阅。
+    /// <para>Notifies IDfuiConfigStore subscribers of Settings Changed. Detach handlers when their owner exits.</para>
+    /// </summary>
     event EventHandler<DfuiAppSettings>? SettingsChanged;
 
+    /// <summary>
+    /// 在 IDfuiConfigStore 中调度 Load，调用方需要观察异步结果及异常。
+    /// <para>Coordinates load in IDfuiConfigStore. Observe completion and failures through the returned operation.</para>
+    /// </summary>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
+    /// <returns>异步完成后提供 LoadAsync 的处理结果。 / Await for the result of load.</returns>
     Task<DfuiAppSettings> LoadAsync(CancellationToken cancellationToken = default);
+    /// <summary>
+    /// 在 IDfuiConfigStore 中调度 Save，调用方需要观察异步结果及异常。
+    /// <para>Coordinates save in IDfuiConfigStore. Observe completion and failures through the returned operation.</para>
+    /// </summary>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     Task SaveAsync(CancellationToken cancellationToken = default);
+    /// <summary>
+    /// 在 IDfuiConfigStore 中调度 Update，调用方需要观察异步结果及异常。
+    /// <para>Coordinates update in IDfuiConfigStore. Observe completion and failures through the returned operation.</para>
+    /// </summary>
+    /// <param name="mutate">本次调用使用的 mutate 委托，由调用方提供。 / Caller-provided delegate for mutate.</param>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     Task UpdateAsync(Action<DfuiAppSettings> mutate, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// 为 IDfuiConfigStore 约定 Get Section 的调用边界，依据配置载入和保存的当前状态处理。
+    /// <para>Defines the get section operation for configuration handling within IDfuiConfigStore.</para>
+    /// </summary>
+    /// <typeparam name="T">约束 GetSection 所用的 T 类型。 / Type used for the T contract in GetSection.</typeparam>
+    /// <param name="key">用于关联同一条目的稳定标识，不能用本地化标题替代。 / Stable lookup identifier independent of translated captions.</param>
+    /// <param name="defaultValue">找不到有效配置项时由调用方指定的回退值。 / Caller-provided fallback when no usable setting is found.</param>
+    /// <returns>供调用方继续处理的 T 结果。 / T result for the caller of get section.</returns>
     T GetSection<T>(string key, T defaultValue);
+    /// <summary>
+    /// 在 IDfuiConfigStore 中调度 Set Section，调用方需要观察异步结果及异常。
+    /// <para>Coordinates set section in IDfuiConfigStore. Observe completion and failures through the returned operation.</para>
+    /// </summary>
+    /// <typeparam name="T">约束 SetSectionAsync 所用的 T 类型。 / Type used for the T contract in SetSectionAsync.</typeparam>
+    /// <param name="key">用于关联同一条目的稳定标识，不能用本地化标题替代。 / Stable lookup identifier independent of translated captions.</param>
+    /// <param name="value">本次调用的 value 输入，按 T 约定处理。 / T input for value in this operation.</param>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     Task SetSectionAsync<T>(string key, T value, CancellationToken cancellationToken = default);
-}
-
-internal sealed class DfuiJsonConfigStore : IDfuiConfigStore, IDisposable
-{
-    private const int FrameworkSchemaVersion = 1;
-    private static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerDefaults.Web)
-    {
-        WriteIndented = true,
-        TypeInfoResolver = new DefaultJsonTypeInfoResolver(),
-        Converters = { new JsonStringEnumConverter<DfuiThemeMode>() }
-    };
-    private static readonly HashSet<string> ReservedPropertyNames = SerializerOptions
-        .GetTypeInfo(typeof(DfuiAppSettings)).Properties
-        .Where(property => !property.IsExtensionData)
-        .Select(property => property.Name)
-        .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-    private readonly SemaphoreSlim _gate = new(1, 1);
-    private readonly ILogger<DfuiJsonConfigStore> _logger;
-    private readonly IDfuiDispatcher _dispatcher;
-    private readonly string _directory;
-    private readonly string _filePath;
-    private readonly string _backupPath;
-    private readonly DfuiStorageOptions _storage;
-    private readonly DfuiPreferencesConfiguration? _configuration;
-    private readonly IDfuiConfigMigration[] _migrations;
-    private readonly int _schemaVersion;
-    private DfuiAppSettingsSnapshot _current;
-    private bool _loaded;
-
-    public DfuiJsonConfigStore(
-        IOptions<DfuiStorageOptions> storageOptions,
-        IOptions<DfuiHostOptions> hostOptions,
-        IEnumerable<IDfuiConfigMigration> migrations,
-        IDfuiDispatcher dispatcher,
-        ILogger<DfuiJsonConfigStore> logger,
-        DfuiPreferencesConfiguration? configuration = null)
-    {
-        _logger = logger;
-        _dispatcher = dispatcher;
-        _storage = storageOptions.Value;
-        _configuration = configuration;
-        _directory = _storage.ResolveApplicationDataDirectory(hostOptions.Value);
-        _filePath = Path.Combine(_directory, _storage.ConfigFileName);
-        _backupPath = _filePath + ".bak";
-        _migrations = migrations.OrderBy(migration => migration.FromVersion).ToArray();
-        for (int index = 0; index < _migrations.Length; index++)
-        {
-            if (_migrations[index].FromVersion != FrameworkSchemaVersion + index)
-                throw new InvalidOperationException("DFUI config migrations must be unique and contiguous from version 1.");
-        }
-        _schemaVersion = FrameworkSchemaVersion + _migrations.Length;
-        _current = new DfuiAppSettings
-        {
-            SchemaVersion = _schemaVersion,
-            ThemeMode = hostOptions.Value.DefaultTheme,
-            AccentColorHex = DfuiAppSettings.ToHex(hostOptions.Value.AccentColor ?? DfuiAccentPresets.SignalYellow)
-        }.ToSnapshot();
-    }
-
-    public string FilePath => _filePath;
-    public DfuiAppSettings Current => Snapshot.ToEditable();
-    public DfuiAppSettingsSnapshot Snapshot => Volatile.Read(ref _current);
-    public event EventHandler<DfuiAppSettings>? SettingsChanged;
-
-    internal bool StartupSnapshotRead { get; private set; }
-
-    public DfuiAppSettingsSnapshot ReadStartupSnapshot()
-    {
-        // Async window launch already loaded preferences away from the UI thread.
-        // Do not synchronously reopen the same files when initializing theme resources.
-        if (StartupSnapshotRead || Volatile.Read(ref _loaded))
-        {
-            StartupSnapshotRead = true;
-            return Snapshot;
-        }
-        var source = TryReadAsync(_filePath, CancellationToken.None).GetAwaiter().GetResult()
-            ?? TryReadAsync(_backupPath, CancellationToken.None).GetAwaiter().GetResult();
-        if (source is not null)
-            Volatile.Write(ref _current, source.Snapshot);
-        StartupSnapshotRead = true;
-        if (_configuration?.SetSnapshot(Snapshot) == true)
-            NotifyConfigurationChanged();
-        return Snapshot;
-    }
-
-    internal async Task WaitForPendingWritesAsync()
-    {
-        await _gate.WaitAsync().ConfigureAwait(false);
-        _gate.Release();
-    }
-
-    public async Task<DfuiAppSettings> LoadAsync(CancellationToken cancellationToken = default)
-    {
-        DfuiAppSettingsSnapshot snapshot;
-        bool reload;
-        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
-        try
-        {
-            _loaded = false;
-            await EnsureLoadedAsync(cancellationToken).ConfigureAwait(false);
-            snapshot = Snapshot;
-            reload = _configuration?.SetSnapshot(snapshot) == true;
-        }
-        finally
-        {
-            _gate.Release();
-        }
-        if (reload)
-            NotifyConfigurationChanged();
-        return snapshot.ToEditable();
-    }
-
-    public async Task SaveAsync(CancellationToken cancellationToken = default)
-    {
-        bool reload;
-        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
-        try
-        {
-            await EnsureLoadedAsync(cancellationToken).ConfigureAwait(false);
-            await WriteAtomicAsync(_filePath, _backupPath, Snapshot, cancellationToken).ConfigureAwait(false);
-            reload = _configuration?.SetSnapshot(Snapshot) == true;
-        }
-        finally
-        {
-            _gate.Release();
-        }
-        if (reload)
-            NotifyConfigurationChanged();
-    }
-
-    public async Task UpdateAsync(Action<DfuiAppSettings> mutate, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(mutate);
-        DfuiAppSettingsSnapshot snapshot;
-        bool reload;
-        bool changed;
-        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
-        try
-        {
-            await EnsureLoadedAsync(cancellationToken).ConfigureAwait(false);
-            var before = Snapshot;
-            // Writable options bind against this revision while the store serializes competing edits.
-            reload = _configuration?.SetSnapshot(before) == true;
-            var editable = before.ToEditable();
-            mutate(editable);
-            if (editable.AdditionalProperties?.Keys.FirstOrDefault(ReservedPropertyNames.Contains) is { } reserved)
-                throw new ArgumentException($"'{reserved}' is a DFUI preference. Set the corresponding property instead of AdditionalProperties.", nameof(mutate));
-            snapshot = Normalize(editable);
-            changed = !Equivalent(before, snapshot);
-            if (changed)
-            {
-                await WriteAtomicAsync(_filePath, _backupPath, snapshot, cancellationToken).ConfigureAwait(false);
-                Volatile.Write(ref _current, snapshot);
-            }
-            reload |= _configuration?.SetSnapshot(Snapshot) == true;
-        }
-        finally
-        {
-            _gate.Release();
-        }
-
-        if (reload)
-            NotifyConfigurationChanged();
-        if (!changed)
-            return;
-        if (_dispatcher.IsAttached && !_dispatcher.HasThreadAccess)
-            await _dispatcher.EnqueueAsync(() => NotifySettingsChanged(snapshot)).ConfigureAwait(false);
-        else
-            NotifySettingsChanged(snapshot);
-    }
-
-    private void NotifyConfigurationChanged()
-    {
-        try { _configuration?.NotifyChanged(); }
-        catch (Exception error) { _logger.LogError(error, "DFUI options reload subscriber failed"); }
-    }
-
-    public T GetSection<T>(string key, T defaultValue)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(key);
-        if (Snapshot.CustomSections.TryGetValue(key, out var element))
-        {
-            try
-            {
-                var value = element.Deserialize<T>(SerializerOptions);
-                if (value is not null)
-                    return value;
-            }
-            catch (JsonException ex)
-            {
-                _logger.LogWarning(ex, "Failed to deserialize DFUI config section {Key}", key);
-            }
-        }
-        return defaultValue;
-    }
-
-    public Task SetSectionAsync<T>(string key, T value, CancellationToken cancellationToken = default)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(key);
-        var element = JsonSerializer.SerializeToElement(value, SerializerOptions);
-        return UpdateAsync(settings => settings.CustomSections[key] = element, cancellationToken);
-    }
-
-    private async Task EnsureLoadedAsync(CancellationToken token)
-    {
-        if (_loaded)
-            return;
-
-        var primary = await TryReadAsync(_filePath, token).ConfigureAwait(false);
-        bool rewritePrimary = primary is null || primary.NeedsRewrite;
-        bool rotateBackup = primary is { NeedsRewrite: true, ScrubbedAccount: false };
-        ConfigRead? backup = null;
-        // Validate a backup that will survive the load before replacing the primary.
-        if (primary is null || (!_storage.RememberLastSignedInAccount && !rotateBackup))
-            backup = await TryReadAsync(_backupPath, token).ConfigureAwait(false);
-        if (primary is null && backup is not null)
-            _logger.LogWarning("Recovered DFUI configuration from backup file {BackupPath}", _backupPath);
-
-        var snapshot = (primary ?? backup)?.Snapshot ?? Snapshot;
-        if (backup is { ScrubbedAccount: true })
-            await WriteAtomicAsync(_backupPath, null, backup.Snapshot, token).ConfigureAwait(false);
-        if (rewritePrimary)
-            await WriteAtomicAsync(_filePath, rotateBackup ? _backupPath : null, snapshot, token).ConfigureAwait(false);
-
-        Volatile.Write(ref _current, snapshot);
-        _loaded = true;
-    }
-
-    private sealed record ConfigRead(DfuiAppSettingsSnapshot Snapshot, bool NeedsRewrite, bool ScrubbedAccount);
-
-    private async Task<ConfigRead?> TryReadAsync(string path, CancellationToken token)
-    {
-        if (!File.Exists(path))
-            return null;
-
-        JsonDocument document;
-        try
-        {
-            var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, useAsync: true);
-            await using var file = stream.ConfigureAwait(false);
-            document = await JsonDocument.ParseAsync(stream, cancellationToken: token).ConfigureAwait(false);
-        }
-        catch (Exception error) when (error is IOException or JsonException)
-        {
-            _logger.LogWarning(error, "Unable to read DFUI configuration from {Path}", path);
-            return null;
-        }
-
-        using (document)
-            return ReadDocument(document.RootElement, path, token);
-    }
-
-    private ConfigRead? ReadDocument(JsonElement root, string path, CancellationToken token)
-    {
-        if (root.ValueKind != JsonValueKind.Object)
-        {
-            _logger.LogWarning("DFUI configuration in {Path} must be a JSON object", path);
-            return null;
-        }
-        JsonProperty? version = null;
-        bool hasStoredAccount = false;
-        foreach (var property in root.EnumerateObject())
-        {
-            hasStoredAccount |= property.Name.Equals("lastSignedInAccount", StringComparison.OrdinalIgnoreCase);
-            if (!property.Name.Equals("schemaVersion", StringComparison.OrdinalIgnoreCase))
-                continue;
-            if (version is not null)
-                throw new InvalidDataException($"DFUI configuration at {path} contains multiple schemaVersion properties.");
-            version = property;
-        }
-
-        int originalVersion = 0;
-        if (version is { } marker && (marker.Value.ValueKind != JsonValueKind.Number
-            || !marker.Value.TryGetInt32(out originalVersion) || originalVersion < 0))
-        {
-            _logger.LogWarning("Invalid DFUI schemaVersion in {Path}", path);
-            return null;
-        }
-
-        if (originalVersion > _schemaVersion)
-            throw new InvalidDataException($"DFUI configuration schema {originalVersion} at {path} exceeds supported version {_schemaVersion}.");
-
-        var settings = JsonObject.Create(root)!;
-        if (version is { } original)
-            settings.Remove(original.Name);
-        // Schema 0 is the original file format. Its fields already have the version 1 names.
-        int firstVersion = Math.Max(originalVersion, FrameworkSchemaVersion);
-        for (int current = firstVersion; current < _schemaVersion; current++)
-        {
-            token.ThrowIfCancellationRequested();
-            _migrations[current - FrameworkSchemaVersion].Apply(settings);
-            settings["schemaVersion"] = current + 1;
-        }
-        settings["schemaVersion"] = _schemaVersion;
-        DfuiAppSettings? config;
-        try
-        {
-            config = settings.Deserialize<DfuiAppSettings>(SerializerOptions);
-        }
-        catch (JsonException error)
-        {
-            if (firstVersion < _schemaVersion)
-                throw new InvalidDataException(
-                    $"DFUI configuration migration at {path} from schema {originalVersion} to {_schemaVersion} produced invalid settings.", error);
-            _logger.LogWarning(error, "DFUI configuration values in {Path} are invalid", path);
-            return null;
-        }
-        if (config is null)
-            return null;
-
-        bool scrubbed = !_storage.RememberLastSignedInAccount && (hasStoredAccount || config.LastSignedInAccount is not null);
-        return new ConfigRead(Normalize(config), scrubbed || originalVersion != _schemaVersion, scrubbed);
-    }
-
-    private DfuiAppSettingsSnapshot Normalize(DfuiAppSettings settings)
-    {
-        settings.SchemaVersion = _schemaVersion;
-        if (!_storage.RememberLastSignedInAccount)
-            settings.LastSignedInAccount = null;
-        return settings.ToSnapshot();
-    }
-
-    private static bool Equivalent(DfuiAppSettingsSnapshot first, DfuiAppSettingsSnapshot second) =>
-        first.ThemeMode == second.ThemeMode && first.AccentColorHex == second.AccentColorHex
-        && first.IsNavigationRailPinned == second.IsNavigationRailPinned
-        && first.LastSignedInAccount == second.LastSignedInAccount
-        && SameSections(first.CustomSections, second.CustomSections)
-        && SameSections(first.AdditionalProperties, second.AdditionalProperties);
-
-    private static bool SameSections(ImmutableDictionary<string, JsonElement> first, ImmutableDictionary<string, JsonElement> second) =>
-        first.Count == second.Count && first.All(entry => second.TryGetValue(entry.Key, out var other)
-            && JsonElement.DeepEquals(entry.Value, other));
-
-    private void NotifySettingsChanged(DfuiAppSettingsSnapshot snapshot)
-    {
-        if (SettingsChanged is not { } handlers)
-            return;
-        foreach (EventHandler<DfuiAppSettings> handler in handlers.GetInvocationList())
-        {
-            try { handler(this, snapshot.ToEditable()); }
-            catch (Exception error) { _logger.LogError(error, "DFUI settings subscriber failed"); }
-        }
-    }
-
-    private async Task WriteAtomicAsync(string filePath, string? backupPath, DfuiAppSettingsSnapshot settings, CancellationToken token)
-    {
-        Directory.CreateDirectory(_directory);
-        string tempPath = $"{filePath}.{Guid.NewGuid():N}.tmp";
-        try
-        {
-            var stream = new FileStream(tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096,
-                FileOptions.Asynchronous | FileOptions.WriteThrough);
-            await using (stream.ConfigureAwait(false))
-            {
-                await JsonSerializer.SerializeAsync(stream, settings.ToEditable(), SerializerOptions, token).ConfigureAwait(false);
-                await stream.FlushAsync(token).ConfigureAwait(false);
-            }
-
-            token.ThrowIfCancellationRequested();
-            if (File.Exists(filePath))
-                File.Replace(tempPath, filePath, backupPath, ignoreMetadataErrors: false);
-            else
-                File.Move(tempPath, filePath);
-        }
-        finally
-        {
-            try { File.Delete(tempPath); }
-            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-            {
-                _logger.LogWarning(error, "Could not remove temporary DFUI configuration file {Path}", tempPath);
-            }
-        }
-    }
-
-    public void Dispose() => _gate.Dispose();
 }

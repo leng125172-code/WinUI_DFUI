@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : DfuiCommunicationObservabilityBridge.cs
+// 项目/模块 / Module      : WinUI.DFUI.Communication.DfuiBridge
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-10
+// 修改记录 / History     : 2026-12-10 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 处理 CommunicationObservabilityBridge 中的通讯健康状态与告警。
+//                          Handles communication health and alarms in CommunicationObservabilityBridge.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-10
+// 核心职责 / Core Duty   : 在 DfuiBridge 内协调调用方和 CommunicationObservabilityBridge 的数据边界。
+//                          Coordinates data exchanged with CommunicationObservabilityBridge in DfuiBridge.
+// 关键约束 / Constraints : 超时和坏质量分开处理，不能补造有效读数。
+//                          Distinguish timeouts from bad quality without fabricating readings.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -14,8 +33,20 @@ internal sealed class DfuiCommunicationObservabilityBridge : IDfuiCommunicationO
 {
     private sealed class AlarmState
     {
+        /// <summary>
+        /// 供 AlarmState 在处理 Candidate 条件时选择分支，状态变化后需重新判断。
+        /// <para>Branch condition for candidate in AlarmState. Re-evaluate after a state change.</para>
+        /// </summary>
         public bool Candidate;
+        /// <summary>
+        /// 供 AlarmState 处理通讯健康状态与告警时使用的 Consecutive，按 int 契约传递。
+        /// <para>Carries consecutive as int for communication health and alarms in AlarmState.</para>
+        /// </summary>
         public int Consecutive;
+        /// <summary>
+        /// 供 AlarmState 处理通讯健康状态与告警时使用的 Applied，按 bool? 契约传递。
+        /// <para>Carries applied as bool? for communication health and alarms in AlarmState.</para>
+        /// </summary>
         public bool? Applied;
     }
 
@@ -45,6 +76,15 @@ internal sealed class DfuiCommunicationObservabilityBridge : IDfuiCommunicationO
     private int _onlineDevices, _offlineDevices, _timedOutDevices;
     private bool _notificationDraining;
 
+    /// <summary>
+    /// 为 DfuiCommunicationObservabilityBridge 绑定本次使用的依赖与初始条件（options, alarms, trends, notifications）。
+    /// <para>Initializes DfuiCommunicationObservabilityBridge with the supplied options, alarms, trends, notifications context.</para>
+    /// </summary>
+    /// <param name="options">控制本次行为的配置选项。不可为空。 / Options governing this operation. Required.</param>
+    /// <param name="alarms">接收报警状态变化的服务，用报警标识关联同一事件。不可为空。 / Alarm service that correlates changes by alarm identity. Required.</param>
+    /// <param name="trends">接收按点位和时间组织的趋势数据。不可为空。 / Trend store receiving samples indexed by point and time. Required.</param>
+    /// <param name="notifications">接收面向操作员的通知，送达状态与报警确认分开记录。不可为空。 / Notification destination for operators, separate from alarm acknowledgement. Required.</param>
+    /// <exception cref="ArgumentNullException">必需参数为空引用。 / A required argument is null.</exception>
     public DfuiCommunicationObservabilityBridge(IOptions<DfuiCommunicationObservabilityOptions> options,
         IDfuiAlarmService alarms, IDfuiTrendStore trends, IDfuiNotificationService notifications)
     {
@@ -67,8 +107,20 @@ internal sealed class DfuiCommunicationObservabilityBridge : IDfuiCommunicationO
             .ToDictionary(item => item.Key, StringComparer.Ordinal);
     }
 
+    /// <summary>
+    /// 供 DfuiCommunicationObservabilityBridge 处理通讯健康状态与告警时使用的 Name，按 string 契约传递。
+    /// <para>Carries name as string for communication health and alarms in DfuiCommunicationObservabilityBridge.</para>
+    /// </summary>
     public string Name => "communication-bridge";
 
+    // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+    // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+    /// <summary>
+    /// DfuiCommunicationObservabilityBridge 处理 Apply Samples 时使用 foreach，结果受本次调用上下文约束。
+    /// <para>Uses foreach in the DfuiCommunicationObservabilityBridge path for apply samples.</para>
+    /// </summary>
+    /// <param name="batch">本次调用的 batch 输入，按 CommunicationSampleBatch 约定处理。不可为空。 / CommunicationSampleBatch input for batch in this operation. Required.</param>
+    /// <exception cref="ArgumentNullException">必需参数为空引用。 / A required argument is null.</exception>
     public void ApplySamples(CommunicationSampleBatch batch)
     {
         ArgumentNullException.ThrowIfNull(batch);
@@ -123,6 +175,16 @@ internal sealed class DfuiCommunicationObservabilityBridge : IDfuiCommunicationO
         }
     }
 
+    // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+    // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+    /// <summary>
+    /// DfuiCommunicationObservabilityBridge 处理 Apply Supervisor Snapshot 时使用 TryPrepareSupervisorEvidence，结果受本次调用上下文约束。
+    /// <para>Uses TryPrepareSupervisorEvidence in the DfuiCommunicationObservabilityBridge path for apply supervisor snapshot.</para>
+    /// </summary>
+    /// <param name="observationRevision">传给 ApplySupervisorSnapshot 的 long 输入。 / long input to ApplySupervisorSnapshot.</param>
+    /// <param name="snapshot">传给 TryPrepareSupervisorEvidence 的 CommunicationSupervisorSnapshot 输入。不可为空。 / CommunicationSupervisorSnapshot input to TryPrepareSupervisorEvidence. Required.</param>
+    /// <exception cref="ArgumentOutOfRangeException">不满足调用要求，触发条件包括 <c>observationRevision &lt;= 0</c>。 / Rejected when a guard holds, including <c>observationRevision &lt;= 0</c>.</exception>
+    /// <exception cref="ArgumentNullException">必需参数为空引用。 / A required argument is null.</exception>
     public void ApplySupervisorSnapshot(long observationRevision, CommunicationSupervisorSnapshot snapshot)
     {
         if (observationRevision <= 0) throw new ArgumentOutOfRangeException(nameof(observationRevision));
@@ -158,6 +220,13 @@ internal sealed class DfuiCommunicationObservabilityBridge : IDfuiCommunicationO
         }
     }
 
+    // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+    // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+    /// <summary>
+    /// 在调用时取得状态视图，后续状态变化需重新读取。
+    /// <para>Captures the state visible at the call. Read again to observe later transitions.</para>
+    /// </summary>
+    /// <returns>供调用方继续处理的 DfuiCommunicationObservabilitySnapshot 结果。 / DfuiCommunicationObservabilitySnapshot result for the caller of get snapshot.</returns>
     public DfuiCommunicationObservabilitySnapshot GetSnapshot()
     {
         lock (_gate) return new(_sampleBatches, _samplesObserved, _samplesIgnored, _invalidSamples,
@@ -166,6 +235,12 @@ internal sealed class DfuiCommunicationObservabilityBridge : IDfuiCommunicationO
             _supervisorSnapshotsRejected, _supervisorState, _onlineDevices, _offlineDevices, _timedOutDevices);
     }
 
+    /// <summary>
+    /// 在 DfuiCommunicationObservabilityBridge 中调度 Capture，调用方需要观察异步结果及异常。
+    /// <para>Coordinates capture in DfuiCommunicationObservabilityBridge. Observe completion and failures through the returned operation.</para>
+    /// </summary>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
+    /// <returns>异步完成后提供 CaptureAsync 的处理结果。 / Await for the result of capture.</returns>
     public Task<JsonElement> CaptureAsync(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -372,95 +447,5 @@ internal sealed class DfuiCommunicationObservabilityBridge : IDfuiCommunicationO
             _ => null
         };
         return number is { } result && double.IsFinite(result);
-    }
-}
-
-internal sealed class DfuiCommunicationObservabilityDiagnosticsSource(DfuiCommunicationObservabilityBridge bridge)
-    : IDfuiDiagnosticsSource
-{
-    public string Name => bridge.Name;
-
-    public Task<JsonElement> CaptureAsync(CancellationToken cancellationToken = default) =>
-        bridge.CaptureAsync(cancellationToken);
-}
-
-internal static class DfuiCommunicationObservabilityValidation
-{
-    public static void Validate(DfuiCommunicationObservabilityOptions options)
-    {
-        ArgumentNullException.ThrowIfNull(options);
-        if (options.QualityDebounceObservations is < 1 or > 100 ||
-            options.AvailabilityDebounceSnapshots is < 1 or > 100 ||
-            options.NotificationQueueCapacity is < 1 or > 1024 ||
-            options.Points.Count > 4096 || options.Devices.Count > 1024)
-            throw new ArgumentOutOfRangeException(nameof(options));
-        if (options.Points.Any(item => item is null) || options.Devices.Any(item => item is null) ||
-            options.Points.Select(item => (item.DeviceId, item.PointId)).Distinct().Count() != options.Points.Count ||
-            options.Devices.Select(item => item.DeviceId).Distinct(StringComparer.Ordinal).Count() != options.Devices.Count)
-            throw new InvalidOperationException("Communication observation bindings must be unique and bounded.");
-        var alarmKeys = options.Points.SelectMany(item => item.QualityAlarms.Select(alarm => alarm.Definition.Key))
-            .Concat(options.Devices.SelectMany(item => new[] { item.OfflineAlarm.Key, item.TimeoutAlarm.Key })).ToArray();
-        if (alarmKeys.Distinct(StringComparer.Ordinal).Count() != alarmKeys.Length)
-            throw new InvalidOperationException("Communication observation alarm keys must be globally unique.");
-        var trendKeys = options.Points.Where(item => item.Trend is not null).Select(item => item.Trend!.Key).ToArray();
-        if (trendKeys.Distinct(StringComparer.Ordinal).Count() != trendKeys.Length)
-            throw new InvalidOperationException("Communication observation trend keys must be globally unique.");
-    }
-}
-
-internal sealed class DfuiCommunicationAlarmOptionsConfiguration(IOptions<DfuiCommunicationObservabilityOptions> bridge)
-    : IPostConfigureOptions<DfuiAlarmOptions>
-{
-    public void PostConfigure(string? name, DfuiAlarmOptions options)
-    {
-        var value = bridge.Value;
-        DfuiCommunicationObservabilityValidation.Validate(value);
-        var keys = options.Definitions.Select(item => item.Key).ToHashSet(StringComparer.Ordinal);
-        foreach (var definition in value.Points.SelectMany(item => item.QualityAlarms.Select(alarm => alarm.Definition))
-            .Concat(value.Devices.SelectMany(item => new[] { item.OfflineAlarm, item.TimeoutAlarm })))
-        {
-            if (!keys.Add(definition.Key))
-                throw new InvalidOperationException("Communication observation alarm keys must be exclusive.");
-            options.Definitions.Add(definition);
-        }
-    }
-}
-
-internal sealed class DfuiCommunicationTrendOptionsConfiguration(IOptions<DfuiCommunicationObservabilityOptions> bridge)
-    : IPostConfigureOptions<DfuiTrendOptions>
-{
-    public void PostConfigure(string? name, DfuiTrendOptions options)
-    {
-        var value = bridge.Value;
-        DfuiCommunicationObservabilityValidation.Validate(value);
-        var keys = options.Definitions.Select(item => item.Key).ToHashSet(StringComparer.Ordinal);
-        foreach (var definition in value.Points.Where(item => item.Trend is not null).Select(item => item.Trend!))
-        {
-            if (!keys.Add(definition.Key))
-                throw new InvalidOperationException("Communication observation trend keys must be exclusive.");
-            options.Definitions.Add(definition);
-        }
-    }
-}
-
-public static class DfuiCommunicationObservabilityRegistration
-{
-    public static IServiceCollection AddDfuiCommunicationObservability(this IServiceCollection services,
-        Action<DfuiCommunicationObservabilityOptions> configure)
-    {
-        ArgumentNullException.ThrowIfNull(services);
-        ArgumentNullException.ThrowIfNull(configure);
-        services.AddOptions<DfuiCommunicationObservabilityOptions>().Configure(configure);
-        services.AddDfuiAlarms();
-        services.AddDfuiTrends();
-        services.AddDfuiNotifications();
-        services.TryAddEnumerable(ServiceDescriptor.Singleton<IPostConfigureOptions<DfuiAlarmOptions>, DfuiCommunicationAlarmOptionsConfiguration>());
-        services.TryAddEnumerable(ServiceDescriptor.Singleton<IPostConfigureOptions<DfuiTrendOptions>, DfuiCommunicationTrendOptionsConfiguration>());
-        services.TryAddSingleton<DfuiCommunicationObservabilityBridge>();
-        services.TryAddSingleton<IDfuiCommunicationObservabilityBridge>(provider =>
-            provider.GetRequiredService<DfuiCommunicationObservabilityBridge>());
-        services.TryAddEnumerable(ServiceDescriptor.Singleton<IDfuiDiagnosticsSource,
-            DfuiCommunicationObservabilityDiagnosticsSource>());
-        return services;
     }
 }

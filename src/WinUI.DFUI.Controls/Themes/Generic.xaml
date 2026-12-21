@@ -1,3 +1,22 @@
+<!--
+============================================================================
+文件名称 / File Name   : Generic.xaml
+项目/模块 / Module      : Themes
+创建人员 / Author      : leng125172-code
+创建时间 / Created     : 2026-12-01
+修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
+                         2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+功能说明 / Description : 定义控件模板、画刷和可复用样式。
+                         Defines reusable control templates, brushes and styles.
+============================================================================
+AI 修改 / AI Edit      : Codex / GPT-6，仅补充说明 / Documentation only
+核心职责 / Core Duty   : 通过资源键向引用页面提供主题相关值。
+                         Supplies theme values to consuming views by resource key.
+关键约束 / Constraints : 资源键与默认样式的目标类型须保持兼容。
+                         Keep resource keys compatible with target types of the default styles.
+审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+============================================================================
+-->
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -8,6 +27,7 @@
     <DataTemplate x:Key="DfParameterBooleanEditor"><ToggleSwitch IsOn="{Binding BooleanValue,Mode=TwoWay}" IsEnabled="{Binding CanEdit}" Style="{StaticResource DfToggleSwitch}" AutomationProperties.AutomationId="{Binding Definition.Key}" AutomationProperties.Name="{Binding Definition.Label}"/></DataTemplate>
     <DataTemplate x:Key="DfParameterChoiceEditor"><ComboBox ItemsSource="{Binding Definition.Options}" DisplayMemberPath="Label" SelectedValuePath="Key" SelectedValue="{Binding ChoiceKey,Mode=TwoWay}" IsEnabled="{Binding CanEdit}" Style="{StaticResource DfComboBox}" AutomationProperties.AutomationId="{Binding Definition.Key}" AutomationProperties.Name="{Binding Definition.Label}"/></DataTemplate>
     <controls:ParameterEditorTemplateSelector x:Key="DfParameterEditorSelector" TextTemplate="{StaticResource DfParameterTextEditor}" BooleanTemplate="{StaticResource DfParameterBooleanEditor}" ChoiceTemplate="{StaticResource DfParameterChoiceEditor}"/>
+    <!-- 为 controls:IndustrialParameterEditor 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialParameterEditor yield to local property values. -->
     <Style TargetType="controls:IndustrialParameterEditor">
         <Setter Property="Background" Value="{ThemeResource DfSurface}"/><Setter Property="Foreground" Value="{ThemeResource DfInk}"/><Setter Property="BorderBrush" Value="{ThemeResource DfLine}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="FontFamily" Value="{ThemeResource DfUiFont}"/><Setter Property="IsTabStop" Value="False"/>
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="controls:IndustrialParameterEditor"><Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="10"><Grid RowSpacing="8"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -20,6 +40,7 @@
         </Grid></Border></ControlTemplate></Setter.Value></Setter>
     </Style>
 
+    <!-- 为 controls:IndustrialTrendView 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialTrendView yield to local property values. -->
     <Style TargetType="controls:IndustrialTrendView">
         <Setter Property="Background" Value="{ThemeResource DfSurface}"/><Setter Property="Foreground" Value="{ThemeResource DfInk}"/><Setter Property="BorderBrush" Value="{ThemeResource DfLine}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="PlotBrush" Value="{ThemeResource DfInk}"/><Setter Property="FontFamily" Value="{ThemeResource DfUiFont}"/><Setter Property="IsTabStop" Value="False"/>
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="controls:IndustrialTrendView"><Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"><Grid RowSpacing="6"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -46,6 +67,7 @@
         <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="{Binding Definition.Key}" FontFamily="{ThemeResource DfMetadataFont}"/><TextBlock Grid.Column="1" Text="{Binding Definition.Source}" TextTrimming="CharacterEllipsis"/></Grid>
         <TextBlock Text="{Binding StateText}" TextTrimming="CharacterEllipsis"/>
     </StackPanel></DataTemplate>
+    <!-- 为 controls:IndustrialAlarmList 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialAlarmList yield to local property values. -->
     <Style TargetType="controls:IndustrialAlarmList">
         <Setter Property="Background" Value="{ThemeResource DfSurface}"/><Setter Property="Foreground" Value="{ThemeResource DfInk}"/><Setter Property="BorderBrush" Value="{ThemeResource DfLine}"/><Setter Property="BorderThickness" Value="1"/>
         <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}"/><Setter Property="IsTabStop" Value="False"/><Setter Property="ItemTemplate" Value="{StaticResource DfAlarmEntryTemplate}"/>
@@ -64,6 +86,7 @@
         </Border></ControlTemplate></Setter.Value></Setter>
     </Style>
 
+    <!-- 为 controls:IndustrialLogView 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialLogView yield to local property values. -->
     <Style TargetType="controls:IndustrialLogView">
         <Setter Property="Background" Value="{ThemeResource DfSurface}"/><Setter Property="Foreground" Value="{ThemeResource DfInk}"/><Setter Property="BorderBrush" Value="{ThemeResource DfLine}"/><Setter Property="BorderThickness" Value="1"/>
         <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}"/><Setter Property="IsTabStop" Value="False"/><Setter Property="ItemTemplate" Value="{StaticResource DfLogEntryTemplate}"/>
@@ -82,17 +105,20 @@
         </Border></ControlTemplate></Setter.Value></Setter>
     </Style>
 
+    <!-- 为 controls:IndustrialColumnResizeGrip 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialColumnResizeGrip yield to local property values. -->
     <Style TargetType="controls:IndustrialColumnResizeGrip">
         <Setter Property="IsTabStop" Value="True"/><Setter Property="UseSystemFocusVisuals" Value="True"/><Setter Property="MinWidth" Value="12"/>
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="controls:IndustrialColumnResizeGrip">
             <Grid><Thumb x:Name="PART_Thumb" IsTabStop="False" AutomationProperties.AccessibilityView="Raw"><Thumb.Template><ControlTemplate TargetType="Thumb"><Grid Background="Transparent"><Border Width="1" Background="{ThemeResource DfLineStrong}" HorizontalAlignment="Right"/></Grid></ControlTemplate></Thumb.Template></Thumb></Grid>
         </ControlTemplate></Setter.Value></Setter>
     </Style>
+    <!-- 为 controls:IndustrialTableRow 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialTableRow yield to local property values. -->
     <Style TargetType="controls:IndustrialTableRow">
         <Setter Property="IsTabStop" Value="False"/><Setter Property="FontFamily" Value="{ThemeResource DfUiFont}"/>
         <Setter Property="MinHeight" Value="44"/><Setter Property="FontSize" Value="13"/><Setter Property="BorderBrush" Value="{ThemeResource DfLine}"/><Setter Property="BorderThickness" Value="0,0,0,1"/>
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="controls:IndustrialTableRow"><Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"><StackPanel x:Name="PART_Cells" Orientation="Horizontal"/></Border></ControlTemplate></Setter.Value></Setter>
     </Style>
+    <!-- 为 DfTableRowContainer 提供样式默认值，本地属性优先。 / Style defaults for DfTableRowContainer yield to local property values. -->
     <Style x:Key="DfTableRowContainer" TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
         <Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="0"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         <Setter Property="MinHeight" Value="44"/><Setter Property="CornerRadius" Value="0"/>
@@ -106,6 +132,7 @@
                 SelectionCheckMarkVisualEnabled="False" SelectionIndicatorVisualEnabled="True" SelectionIndicatorCornerRadius="0" SelectionIndicatorBrush="{ThemeResource DfRailSelectionMark}" SelectionIndicatorPointerOverBrush="{ThemeResource DfRailSelectionMark}" SelectionIndicatorPressedBrush="{ThemeResource DfRailSelectionMark}" SelectionIndicatorDisabledBrush="{ThemeResource DfMuted}" DisabledOpacity="{ThemeResource ListViewItemDisabledThemeOpacity}"/>
         </ControlTemplate></Setter.Value></Setter>
     </Style>
+    <!-- 为 controls:IndustrialDataTable 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialDataTable yield to local property values. -->
     <Style TargetType="controls:IndustrialDataTable">
         <Setter Property="Background" Value="{ThemeResource DfSurface}"/><Setter Property="Foreground" Value="{ThemeResource DfInk}"/><Setter Property="BorderBrush" Value="{ThemeResource DfLine}"/><Setter Property="BorderThickness" Value="1"/>
         <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}"/><Setter Property="IsTabStop" Value="False"/>
@@ -132,6 +159,7 @@
         </ControlTemplate></Setter.Value></Setter>
     </Style>
 
+    <!-- 为 controls:IndustrialFormField 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialFormField yield to local property values. -->
     <Style TargetType="controls:IndustrialFormField">
         <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}"/><Setter Property="Foreground" Value="{ThemeResource DfInk}"/>
         <Setter Property="IsTabStop" Value="False"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="AutomationProperties.LiveSetting" Value="Polite"/>
@@ -149,6 +177,7 @@
             </StackPanel>
         </ControlTemplate></Setter.Value></Setter>
     </Style>
+    <!-- 为 controls:IndustrialValidationSummary 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialValidationSummary yield to local property values. -->
     <Style TargetType="controls:IndustrialValidationSummary">
         <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}"/><Setter Property="Foreground" Value="{ThemeResource DfInk}"/>
         <Setter Property="Background" Value="{ThemeResource DfSurface}"/><Setter Property="BorderBrush" Value="{ThemeResource DfFault}"/><Setter Property="BorderThickness" Value="1"/>
@@ -163,6 +192,7 @@
         </ControlTemplate></Setter.Value></Setter>
     </Style>
 
+    <!-- 为 controls:IndustrialTreeDetails 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialTreeDetails yield to local property values. -->
     <Style TargetType="controls:IndustrialTreeDetails">
         <Setter Property="Background" Value="{ThemeResource DfSurface}" />
         <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
@@ -199,6 +229,7 @@
         </Setter.Value></Setter>
     </Style>
 
+    <!-- 为 controls:IndustrialPageLayout 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialPageLayout yield to local property values. -->
     <Style TargetType="controls:IndustrialPageLayout">
         <Setter Property="AutomationProperties.LandmarkType" Value="Main" />
         <Setter Property="Padding" Value="{ThemeResource DfPagePadding}" />
@@ -240,6 +271,7 @@
         </Setter.Value></Setter>
     </Style>
 
+    <!-- 为 controls:IndustrialDataList 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialDataList yield to local property values. -->
     <Style TargetType="controls:IndustrialDataList">
         <Setter Property="Background" Value="{ThemeResource DfSurface}" />
         <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
@@ -267,6 +299,7 @@
         </Setter.Value></Setter>
     </Style>
 
+    <!-- 为 controls:IndustrialPagination 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialPagination yield to local property values. -->
     <Style TargetType="controls:IndustrialPagination">
         <Setter Property="Background" Value="{ThemeResource DfSurface}" />
         <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
@@ -290,6 +323,7 @@
         </Setter.Value></Setter>
     </Style>
 
+    <!-- 为 controls:IndustrialStateView 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialStateView yield to local property values. -->
     <Style TargetType="controls:IndustrialStateView">
         <Setter Property="Background" Value="{ThemeResource DfSurface}" />
         <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
@@ -334,6 +368,7 @@
         </Setter>
     </Style>
 
+    <!-- 为 controls:IndustrialTaskPanel 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialTaskPanel yield to local property values. -->
     <Style TargetType="controls:IndustrialTaskPanel">
         <Setter Property="Background" Value="{ThemeResource DfSurface}" />
         <Setter Property="BorderBrush" Value="{ThemeResource DfLine}" />
@@ -352,6 +387,7 @@
             </Setter.Value>
         </Setter>
     </Style>
+    <!-- 为 controls:IndustrialTaskCard 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialTaskCard yield to local property values. -->
     <Style TargetType="controls:IndustrialTaskCard">
         <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
         <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
@@ -383,6 +419,7 @@
         </Setter>
     </Style>
 
+    <!-- 为 controls:IndustrialNotificationCenter 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialNotificationCenter yield to local property values. -->
     <Style TargetType="controls:IndustrialNotificationCenter">
         <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
         <Setter Property="Background" Value="{ThemeResource DfSurface}" />
@@ -404,6 +441,7 @@
             </Setter.Value>
         </Setter>
     </Style>
+    <!-- 为 controls:IndustrialNotificationCard 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialNotificationCard yield to local property values. -->
     <Style TargetType="controls:IndustrialNotificationCard">
         <Setter Property="FontFamily" Value="{ThemeResource DfUiFont}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -431,6 +469,7 @@
         </Setter>
     </Style>
 
+    <!-- 为 controls:IndustrialSectionHeader 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialSectionHeader yield to local property values. -->
     <Style TargetType="controls:IndustrialSectionHeader">
         <Setter Property="Foreground" Value="{ThemeResource DfInk}" />
         <Setter Property="Template">
@@ -491,6 +530,7 @@
         </Setter>
     </Style>
 
+    <!-- 为 controls:IndustrialMetricCard 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialMetricCard yield to local property values. -->
     <Style TargetType="controls:IndustrialMetricCard">
         <Setter Property="Background" Value="{ThemeResource DfSurface}" />
         <Setter Property="BorderBrush" Value="{ThemeResource DfLine}" />
@@ -554,6 +594,7 @@
         </Setter>
     </Style>
 
+    <!-- 为 controls:IndustrialStatusBadge 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialStatusBadge yield to local property values. -->
     <Style TargetType="controls:IndustrialStatusBadge">
         <Setter Property="Padding" Value="10,4" />
         <Setter Property="CornerRadius" Value="2" />
@@ -599,6 +640,7 @@
         </Setter>
     </Style>
 
+    <!-- 为 controls:IndustrialNavigationRailItem 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialNavigationRailItem yield to local property values. -->
     <Style TargetType="controls:IndustrialNavigationRailItem">
         <Setter Property="Height" Value="52" />
         <Setter Property="Padding" Value="19,0,10,0" />
@@ -700,6 +742,7 @@
         </Setter>
     </Style>
 
+    <!-- 为 controls:IndustrialNavigationRail 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialNavigationRail yield to local property values. -->
     <Style TargetType="controls:IndustrialNavigationRail">
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="Background" Value="{ThemeResource DfRailSurface}" />
@@ -807,6 +850,7 @@
         </Setter>
     </Style>
 
+    <!-- 为 controls:StartupOverlay 提供样式默认值，本地属性优先。 / Style defaults for controls:StartupOverlay yield to local property values. -->
     <Style TargetType="controls:StartupOverlay">
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="Background" Value="{ThemeResource DfLoader}" />
@@ -918,6 +962,7 @@
         </Setter>
     </Style>
 
+    <!-- 为 controls:FeatureCarousel 提供样式默认值，本地属性优先。 / Style defaults for controls:FeatureCarousel yield to local property values. -->
     <Style TargetType="controls:FeatureCarousel">
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="Background" Value="{ThemeResource DfSurface}" />
@@ -1064,6 +1109,7 @@
         </Setter>
     </Style>
 
+    <!-- 为 controls:IndustrialLoginView 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialLoginView yield to local property values. -->
     <Style TargetType="controls:IndustrialLoginView">
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="AutomationProperties.AutomationId" Value="IndustrialLoginView" />
@@ -1541,6 +1587,7 @@
         </Setter>
     </Style>
 
+    <!-- 为 controls:IndustrialAlarmBanner 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialAlarmBanner yield to local property values. -->
     <Style TargetType="controls:IndustrialAlarmBanner">
         <Setter Property="Background" Value="{ThemeResource DfSurface}"/>
         <Setter Property="Foreground" Value="{ThemeResource DfInk}"/>
@@ -1591,6 +1638,7 @@
         </Setter.Value></Setter>
     </Style>
 
+    <!-- 为 controls:IndustrialConfirmAction 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialConfirmAction yield to local property values. -->
     <Style TargetType="controls:IndustrialConfirmAction">
         <Setter Property="Background" Value="{ThemeResource DfSurface}"/>
         <Setter Property="Foreground" Value="{ThemeResource DfInk}"/>
@@ -1637,6 +1685,7 @@
             </ControlTemplate>
         </Setter.Value></Setter>
     </Style>
+    <!-- 为 controls:IndustrialNumPad 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialNumPad yield to local property values. -->
     <Style TargetType="controls:IndustrialNumPad">
         <Setter Property="Background" Value="{ThemeResource DfSurface}"/>
         <Setter Property="Foreground" Value="{ThemeResource DfInk}"/>
@@ -1687,6 +1736,7 @@
             </Border>
         </ControlTemplate></Setter.Value></Setter>
     </Style>
+    <!-- 为 controls:IndustrialRadialGauge 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialRadialGauge yield to local property values. -->
     <Style TargetType="controls:IndustrialRadialGauge">
         <Setter Property="Background" Value="{ThemeResource DfSurface}"/><Setter Property="Foreground" Value="{ThemeResource DfInk}"/>
         <Setter Property="BorderBrush" Value="{ThemeResource DfLineStrong}"/><Setter Property="BorderThickness" Value="1"/>
@@ -1740,12 +1790,14 @@
             </Border>
         </ControlTemplate></Setter.Value></Setter>
     </Style>
+    <!-- 为 DfLedGridItem 提供样式默认值，本地属性优先。 / Style defaults for DfLedGridItem yield to local property values. -->
     <Style x:Key="DfLedGridItem" TargetType="GridViewItem" BasedOn="{StaticResource DefaultGridViewItemStyle}">
         <Setter Property="Margin" Value="4"/><Setter Property="Padding" Value="0"/>
         <Setter Property="MinWidth" Value="0"/><Setter Property="MinHeight" Value="0"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="VerticalContentAlignment" Value="Stretch"/>
         <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleText}"/>
     </Style>
+    <!-- 为 controls:IndustrialLedMatrix 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialLedMatrix yield to local property values. -->
     <Style TargetType="controls:IndustrialLedMatrix">
         <Setter Property="Background" Value="{ThemeResource DfSurface}"/><Setter Property="Foreground" Value="{ThemeResource DfInk}"/>
         <Setter Property="BorderBrush" Value="{ThemeResource DfLine}"/><Setter Property="BorderThickness" Value="1"/>
@@ -1765,6 +1817,7 @@
             </Border>
         </ControlTemplate></Setter.Value></Setter>
     </Style>
+    <!-- 为 controls:IndustrialLedCell 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialLedCell yield to local property values. -->
     <Style TargetType="controls:IndustrialLedCell">
         <Setter Property="Background" Value="{ThemeResource DfSubtleSurface}"/><Setter Property="Foreground" Value="{ThemeResource DfInk}"/>
         <Setter Property="BorderBrush" Value="{ThemeResource DfLineStrong}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="10"/>
@@ -1798,6 +1851,7 @@
             </Border>
         </ControlTemplate></Setter.Value></Setter>
     </Style>
+    <!-- 为 controls:IndustrialStepIndicator 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialStepIndicator yield to local property values. -->
     <Style TargetType="controls:IndustrialStepIndicator">
         <Setter Property="Background" Value="{ThemeResource DfSurface}"/><Setter Property="Foreground" Value="{ThemeResource DfInk}"/>
         <Setter Property="BorderBrush" Value="{ThemeResource DfLine}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="{ThemeResource DfPanelPadding}"/>
@@ -1817,6 +1871,7 @@
             </Border>
         </ControlTemplate></Setter.Value></Setter>
     </Style>
+    <!-- 为 controls:IndustrialStepItem 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialStepItem yield to local property values. -->
     <Style TargetType="controls:IndustrialStepItem">
         <Setter Property="Background" Value="{ThemeResource DfSubtleSurface}"/><Setter Property="Foreground" Value="{ThemeResource DfInk}"/>
         <Setter Property="BorderBrush" Value="{ThemeResource DfLineStrong}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="12"/>
@@ -1857,6 +1912,7 @@
         </ControlTemplate></Setter.Value></Setter>
     </Style>
 
+    <!-- 为 controls:IndustrialWorkspaceTabs 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialWorkspaceTabs yield to local property values. -->
     <Style TargetType="controls:IndustrialWorkspaceTabs">
         <Setter Property="Background" Value="{ThemeResource DfSurface}"/><Setter Property="Foreground" Value="{ThemeResource DfInk}"/><Setter Property="BorderBrush" Value="{ThemeResource DfLine}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="FontFamily" Value="{ThemeResource DfUiFont}"/><Setter Property="IsTabStop" Value="False"/>
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="controls:IndustrialWorkspaceTabs">

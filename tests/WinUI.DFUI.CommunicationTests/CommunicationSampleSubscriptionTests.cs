@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : CommunicationSampleSubscriptionTests.cs
+// 项目/模块 / Module      : WinUI.DFUI.CommunicationTests
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-08
+// 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 CommunicationSampleSubscription 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for CommunicationSampleSubscription.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-08
+// 核心职责 / Core Duty   : 通过独立用例核对订阅与数据分发。
+//                          Checks subscriptions and delivery using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
@@ -7,6 +26,10 @@ using WinUI.DFUI.Communication.Abstractions;
 
 namespace WinUI.DFUI.CommunicationTests;
 
+/// <summary>
+/// 验证 CommunicationSampleSubscription 的调用顺序和结果边界。
+/// <para>Exercises invocation order and outcome boundaries for CommunicationSampleSubscription.</para>
+/// </summary>
 [TestClass]
 public sealed class CommunicationSampleSubscriptionTests
 {
@@ -22,6 +45,10 @@ public sealed class CommunicationSampleSubscriptionTests
         var s = subscription.GetSnapshot(); Assert.AreEqual(s.Offered, s.Delivered + s.Coalesced + s.Dropped + s.BufferedSamples);
     }
 
+    /// <summary>
+    /// 验证 CommunicationSampleSubscriptionTests 拒绝不符合约束的输入，预期抛出 ArgumentException。
+    /// <para>Checks that Sample Batch Budgets Strict Utf8 Identities And Typed Values At Inclusive Boundary by requiring ArgumentException.</para>
+    /// </summary>
     [TestMethod]
     public void SampleBatchBudgetsStrictUtf8IdentitiesAndTypedValuesAtInclusiveBoundary()
     {
@@ -34,6 +61,10 @@ public sealed class CommunicationSampleSubscriptionTests
         Assert.ThrowsExactly<ArgumentException>(() => Sample(Session("\udc00")));
     }
 
+    /// <summary>
+    /// 验证 CommunicationSampleSubscriptionTests 拒绝不符合约束的输入，预期抛出 ArgumentException。
+    /// <para>Checks that Sample Batch Rejects Mixed Connections Duplicates Empty And Unbounded Inputs by requiring ArgumentException.</para>
+    /// </summary>
     [TestMethod]
     public void SampleBatchRejectsMixedConnectionsDuplicatesEmptyAndUnboundedInputs()
     {
@@ -46,6 +77,11 @@ public sealed class CommunicationSampleSubscriptionTests
         Assert.ThrowsExactly<ArgumentException>(() => new CommunicationSampleBatch(session, Infinite(session), new(3, 1000)));
     }
 
+    /// <summary>
+    /// 验证 CommunicationSampleSubscriptionTests 的场景 PointAndStreamRegistrationQuotaIsReleasedAndDisposedHandlesCannotDeleteNewStreams，核对触发条件和可观察结果。
+    /// <para>Checks that point And Stream Registration Quota Is Released And Disposed Handles Cannot Delete New Streams.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task PointAndStreamRegistrationQuotaIsReleasedAndDisposedHandlesCannotDeleteNewStreams()
     {
@@ -60,6 +96,11 @@ public sealed class CommunicationSampleSubscriptionTests
         Assert.AreEqual(CommunicationSamplePublishAdmission.Closed, old.Publish(Batch(session, Sample(session))).Admission);
     }
 
+    /// <summary>
+    /// 在 CommunicationSampleSubscription 场景下核对 <c>hub.GetSnapshot().ReservedBufferBytes</c>，期望结果为 <c>0L</c>。
+    /// <para>Checks that Point Identity Bytes And Reserved Subscriber Bytes Have Independent Exact Limits by comparing <c>hub.GetSnapshot().ReservedBufferBytes</c> with <c>0L</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task PointIdentityBytesAndReservedSubscriberBytesHaveIndependentExactLimits()
     {
@@ -74,6 +115,11 @@ public sealed class CommunicationSampleSubscriptionTests
         Assert.AreEqual(0L, hub.GetSnapshot().ReservedBufferBytes);
     }
 
+    /// <summary>
+    /// 在 CommunicationSampleSubscription 场景下核对 <c>hub.GetSnapshot().ReservedBufferBytes</c>，期望结果为 <c>0L</c>。
+    /// <para>Checks that Subscriber Count And Per Stream Quota Include Reservations Until Async Disposal Ends by comparing <c>hub.GetSnapshot().ReservedBufferBytes</c> with <c>0L</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task SubscriberCountAndPerStreamQuotaIncludeReservationsUntilAsyncDisposalEnds()
     {
@@ -89,6 +135,11 @@ public sealed class CommunicationSampleSubscriptionTests
         await two.DisposeAsync(); await three.DisposeAsync(); Assert.AreEqual(0, hub.GetSnapshot().Subscriptions); Assert.AreEqual(0L, hub.GetSnapshot().ReservedBufferBytes);
     }
 
+    /// <summary>
+    /// 在 CommunicationSampleSubscription 场景下核对 <c>read.Samples.Single().Sequence</c>，期望结果为 <c>0L</c>。
+    /// <para>Checks that Session Replacement Clears Queued Old Data Rejects Old Callbacks And Resets Sequences by comparing <c>read.Samples.Single().Sequence</c> with <c>0L</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task SessionReplacementClearsQueuedOldDataRejectsOldCallbacksAndResetsSequences()
     {
@@ -105,6 +156,11 @@ public sealed class CommunicationSampleSubscriptionTests
         Assert.AreEqual(next, read.Session); Assert.AreEqual(0L, read.Samples.Single().Sequence); Conserved(sub);
     }
 
+    /// <summary>
+    /// 在 CommunicationSampleSubscription 场景下核对 <c>hub.GetSnapshot().RejectedSequenceSamples</c>，期望结果为 <c>3L</c>。
+    /// <para>Checks that Mixed Fresh And Old Sequences Are Filtered Per Registered Point Without Overflow by comparing <c>hub.GetSnapshot().RejectedSequenceSamples</c> with <c>3L</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task MixedFreshAndOldSequencesAreFilteredPerRegisteredPointWithoutOverflow()
     {
@@ -120,6 +176,11 @@ public sealed class CommunicationSampleSubscriptionTests
         Assert.AreEqual(1L, read.Samples.Single(s => s.PointId == "B").Sequence); Assert.AreEqual(3L, hub.GetSnapshot().RejectedSequenceSamples); Conserved(sub);
     }
 
+    /// <summary>
+    /// 在 CommunicationSampleSubscription 场景下核对 <c>(await sub.ReadAsync()).Samples.Single().Sequence</c>，期望结果为 <c>5L</c>。
+    /// <para>Checks that Unknown Point Rejects Whole Input Batch Without Advancing Known Point Or Growing Ledger by comparing <c>(await sub.ReadAsync()).Samples.Single().Sequence</c> with <c>5L</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task UnknownPointRejectsWholeInputBatchWithoutAdvancingKnownPointOrGrowingLedger()
     {
@@ -131,6 +192,11 @@ public sealed class CommunicationSampleSubscriptionTests
         Assert.AreEqual(1, stream.GetSnapshot().Points); Assert.AreEqual(5L, (await sub.ReadAsync()).Samples.Single().Sequence);
     }
 
+    /// <summary>
+    /// 在 CommunicationSampleSubscription 场景下核对 <c>hub.GetSnapshot().UnobservedSamples</c>，期望结果为 <c>1L</c>。
+    /// <para>Checks that Data Published Without Subscribers Is Counted But Not Replayed On Later Subscription by comparing <c>hub.GetSnapshot().UnobservedSamples</c> with <c>1L</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task DataPublishedWithoutSubscribersIsCountedButNotReplayedOnLaterSubscription()
     {
@@ -142,6 +208,11 @@ public sealed class CommunicationSampleSubscriptionTests
         Assert.AreEqual(1L, (await waiting.WaitAsync(Deadline)).Samples.Single().Sequence); Assert.AreEqual(1L, hub.GetSnapshot().UnobservedSamples);
     }
 
+    /// <summary>
+    /// 在 CommunicationSampleSubscription 场景下核对 <c>sample.Sequence</c>，期望结果为 <c>1000L</c>。
+    /// <para>Checks that Latest Point Burst Remains Bounded And Bad Quality Replaces Good Without Inventing Zero by comparing <c>sample.Sequence</c> with <c>1000L</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task LatestPointBurstRemainsBoundedAndBadQualityReplacesGoodWithoutInventingZero()
     {
@@ -154,6 +225,11 @@ public sealed class CommunicationSampleSubscriptionTests
         Assert.AreEqual(CommunicationQuality.Bad, sample.Quality); Assert.IsNull(sample.Value); Assert.AreEqual(1000L, sample.Sequence); Conserved(sub);
     }
 
+    /// <summary>
+    /// 在 CommunicationSampleSubscription 场景下核对 <c>sub.GetSnapshot().Coalesced</c>，期望结果为 <c>0L</c>。
+    /// <para>Checks that Drop Oldest Retains Bounded Recent History Instead Of Coalescing Same Point by comparing <c>sub.GetSnapshot().Coalesced</c> with <c>0L</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task DropOldestRetainsBoundedRecentHistoryInsteadOfCoalescingSamePoint()
     {
@@ -164,6 +240,11 @@ public sealed class CommunicationSampleSubscriptionTests
         Assert.AreEqual(2L, sub.GetSnapshot().Dropped); Assert.AreEqual(0L, sub.GetSnapshot().Coalesced); Conserved(sub);
     }
 
+    /// <summary>
+    /// 在 CommunicationSampleSubscription 场景下核对 <c>sub.GetSnapshot().Coalesced</c>，期望结果为 <c>1L</c>。
+    /// <para>Checks that Latest Per Point Replacement Moves To Tail And Count Eviction Is Observable by comparing <c>sub.GetSnapshot().Coalesced</c> with <c>1L</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task LatestPerPointReplacementMovesToTailAndCountEvictionIsObservable()
     {
@@ -175,6 +256,11 @@ public sealed class CommunicationSampleSubscriptionTests
         Assert.AreEqual(1L, sub.GetSnapshot().Dropped); Assert.AreEqual(1L, sub.GetSnapshot().Coalesced); Conserved(sub);
     }
 
+    /// <summary>
+    /// 在 CommunicationSampleSubscription 场景下核对 <c>sub.GetSnapshot().Dropped</c>，期望结果为 <c>1L</c>。
+    /// <para>Checks that Byte Eviction And Larger Smaller Replacement Keep Exact Accounting Through Partial Reads by comparing <c>sub.GetSnapshot().Dropped</c> with <c>1L</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task ByteEvictionAndLargerSmallerReplacementKeepExactAccountingThroughPartialReads()
     {
@@ -188,6 +274,11 @@ public sealed class CommunicationSampleSubscriptionTests
         await sub.ReadAsync(); Assert.AreEqual(12L, sub.GetSnapshot().PeakBufferedBytes); Assert.AreEqual(1L, sub.GetSnapshot().Dropped); Conserved(sub);
     }
 
+    /// <summary>
+    /// 验证 CommunicationSampleSubscriptionTests 的场景 OversizedIncomingSampleDropsNewValueWithoutFlushingExistingBufferOrPretendingFreshness，核对触发条件和可观察结果。
+    /// <para>Checks that oversized Incoming Sample Drops New Value Without Flushing Existing Buffer Or Pretending Freshness.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task OversizedIncomingSampleDropsNewValueWithoutFlushingExistingBufferOrPretendingFreshness()
     {
@@ -200,6 +291,11 @@ public sealed class CommunicationSampleSubscriptionTests
         stream.Publish(Batch(session, Sample(session, sequence: 2))); await sub.ReadAsync(); Conserved(sub);
     }
 
+    /// <summary>
+    /// 在 CommunicationSampleSubscription 场景下核对 <c>(await fast.ReadAsync()).Samples.Single().Sequence</c>，期望结果为 <c>10L</c>。
+    /// <para>Checks that Fast And Slow Consumers Are Independent And Unsubscribe Does Not Stop Publishing by comparing <c>(await fast.ReadAsync()).Samples.Single().Sequence</c> with <c>10L</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task FastAndSlowConsumersAreIndependentAndUnsubscribeDoesNotStopPublishing()
     {
@@ -212,6 +308,11 @@ public sealed class CommunicationSampleSubscriptionTests
         Conserved(fast); Conserved(slow);
     }
 
+    /// <summary>
+    /// 在 CommunicationSampleSubscription 场景下核对 <c>(await sub.ReadAsync()).Samples.Count</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Reader Cancellation Leaves Subscription Usable And Concurrent Reader Is Rejected by comparing <c>(await sub.ReadAsync()).Samples.Count</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task ReaderCancellationLeavesSubscriptionUsableAndConcurrentReaderIsRejected()
     {
@@ -225,6 +326,11 @@ public sealed class CommunicationSampleSubscriptionTests
         stream.Publish(Batch(session, Sample(session))); Assert.AreEqual(1, (await sub.ReadAsync()).Samples.Count); Conserved(sub);
     }
 
+    /// <summary>
+    /// 检查 CommunicationSampleSubscription 场景结束时 <c>waiting.GetSnapshot().Reading</c> 为假。
+    /// <para>Checks that Stream Completion Drains Buffered Data Before End While Disposal Discards And Wakes Reader. The final condition <c>waiting.GetSnapshot().Reading</c> must be false.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task StreamCompletionDrainsBufferedDataBeforeEndWhileDisposalDiscardsAndWakesReader()
     {
@@ -241,6 +347,11 @@ public sealed class CommunicationSampleSubscriptionTests
         Assert.IsTrue((await reader.WaitAsync(Deadline)).Completed); Assert.IsFalse(waiting.GetSnapshot().Reading);
     }
 
+    /// <summary>
+    /// 在 CommunicationSampleSubscription 场景下核对 <c>result.Samples.Single().Session</c>，期望结果为 <c>next</c>。
+    /// <para>Checks that Pending Reader Survives Session Reset And Receives Only New Connection Data by comparing <c>result.Samples.Single().Session</c> with <c>next</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task PendingReaderSurvivesSessionResetAndReceivesOnlyNewConnectionData()
     {
@@ -250,6 +361,11 @@ public sealed class CommunicationSampleSubscriptionTests
         var result = await reader.WaitAsync(Deadline); Assert.AreEqual(next, result.Session); Assert.AreEqual(next, result.Samples.Single().Session);
     }
 
+    /// <summary>
+    /// 在 CommunicationSampleSubscription 场景下核对 <c>sub.GetSnapshot().BufferedAgeAt(Received.AddDays(1))</c>，期望结果为 <c>TimeSpan.Zero</c>。
+    /// <para>Checks that Buffer Lag Uses Receive Time Instead Of Unsynchronized Source Timestamp by comparing <c>sub.GetSnapshot().BufferedAgeAt(Received.AddDays(1))</c> with <c>TimeSpan.Zero</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task BufferLagUsesReceiveTimeInsteadOfUnsynchronizedSourceTimestamp()
     {
@@ -260,6 +376,11 @@ public sealed class CommunicationSampleSubscriptionTests
         await sub.ReadAsync(); Assert.AreEqual(TimeSpan.Zero, sub.GetSnapshot().BufferedAgeAt(Received.AddDays(1)));
     }
 
+    /// <summary>
+    /// 验证 CommunicationSampleSubscriptionTests 的场景 HubDisposalRacingPublishEndsAllActualReadersAndReleasesEveryReservation，核对触发条件和可观察结果。
+    /// <para>Checks that hub Disposal Racing Publish Ends All Actual Readers And Releases Every Reservation.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task HubDisposalRacingPublishEndsAllActualReadersAndReleasesEveryReservation()
     {
@@ -273,6 +394,11 @@ public sealed class CommunicationSampleSubscriptionTests
         Assert.AreEqual(CommunicationSampleStreamAdmission.Closed, hub.TryCreateStream(Session(), ["A"]).Admission); await hub.DisposeAsync();
     }
 
+    /// <summary>
+    /// 在 CommunicationSampleSubscription 场景下核对 <c>sub.GetSnapshot().Offered</c>，期望结果为 <c>hub.GetSnapshot().AcceptedSamples</c>。
+    /// <para>Checks that Concurrent Publishers Cannot Regress The Per Point Fence Or Grow The Latest Buffer by comparing <c>sub.GetSnapshot().Offered</c> with <c>hub.GetSnapshot().AcceptedSamples</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task ConcurrentPublishersCannotRegressThePerPointFenceOrGrowTheLatestBuffer()
     {
@@ -284,6 +410,11 @@ public sealed class CommunicationSampleSubscriptionTests
         Assert.AreEqual(hub.GetSnapshot().AcceptedSamples, sub.GetSnapshot().Offered); Conserved(sub);
     }
 
+    /// <summary>
+    /// 检查 CommunicationSampleSubscription 场景结束时 <c>(await read).Completed</c> 为真。
+    /// <para>Checks that Hub Disposal Also Awaits Subscriptions Already Retiring Outside The Active Stream Set. The final condition <c>(await read).Completed</c> must be true.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task HubDisposalAlsoAwaitsSubscriptionsAlreadyRetiringOutsideTheActiveStreamSet()
     {
@@ -298,6 +429,11 @@ public sealed class CommunicationSampleSubscriptionTests
         }
     }
 
+    /// <summary>
+    /// 在 CommunicationSampleSubscription 场景下核对 <c>(await readerB.WaitAsync(Deadline)).Session</c>，期望结果为 <c>sessionB</c>。
+    /// <para>Checks that Different Hosts Keep Identical Device Names And Disposal Independent by comparing <c>(await readerB.WaitAsync(Deadline)).Session</c> with <c>sessionB</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task DifferentHostsKeepIdenticalDeviceNamesAndDisposalIndependent()
     {
@@ -316,6 +452,11 @@ public sealed class CommunicationSampleSubscriptionTests
         finally { await (disposalA ?? ((IAsyncDisposable)a).DisposeAsync().AsTask()).WaitAsync(Deadline); await ((IAsyncDisposable)b).DisposeAsync().AsTask().WaitAsync(Deadline); }
     }
 
+    /// <summary>
+    /// 在 CommunicationSampleSubscription 场景下核对 <c>hub.GetSnapshot().ReservedBufferBytes</c>，期望结果为 <c>0L</c>。
+    /// <para>Checks that Host Hub Uses Fixed Validated Options And Root Disposal Ends Its Reader Without ADevice Connection by comparing <c>hub.GetSnapshot().ReservedBufferBytes</c> with <c>0L</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task HostHubUsesFixedValidatedOptionsAndRootDisposalEndsItsReaderWithoutADeviceConnection()
     {

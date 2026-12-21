@@ -21,37 +21,6 @@
 namespace WinUI.DFUI.Communication.Abstractions;
 
 /// <summary>
-/// 限制每批点数和载荷，避免单次采样耗尽缓存。
-/// <para>Bounds each acquisition by both sample count and payload size.</para>
-/// </summary>
-public sealed class CommunicationSampleBatchLimits
-{
-    /// <summary>
-    /// 在构造批次前确定两项独立上限。
-    /// <para>Sets independent count and payload limits before batch construction.</para>
-    /// </summary>
-    /// <param name="maximumSamples">每批 1～4096 个样本，默认 256。 / From 1 to 4096 samples per batch, default 256.</param>
-    /// <param name="maximumPayloadBytes">每批 1～16777216 字节，默认 65536。 / From 1 to 16777216 bytes per batch, default 65536.</param>
-    /// <exception cref="ArgumentOutOfRangeException">任一上限超出支持范围。 / Either limit is outside its supported range.</exception>
-    public CommunicationSampleBatchLimits(int maximumSamples = 256, int maximumPayloadBytes = 65_536)
-    {
-        if (maximumSamples is < 1 or > 4096) throw new ArgumentOutOfRangeException(nameof(maximumSamples));
-        if (maximumPayloadBytes is < 1 or > 16_777_216) throw new ArgumentOutOfRangeException(nameof(maximumPayloadBytes));
-        MaximumSamples = maximumSamples; MaximumPayloadBytes = maximumPayloadBytes;
-    }
-    /// <summary>
-    /// 每个点位只占一个名额，坏质量样本同样计数。
-    /// <para>Each point occupies one slot, including samples with bad quality.</para>
-    /// </summary>
-    public int MaximumSamples { get; }
-    /// <summary>
-    /// 按样本载荷累计的字节上限，不含容器开销。
-    /// <para>Caps the sum of sample payload bytes, excluding collection overhead.</para>
-    /// </summary>
-    public int MaximumPayloadBytes { get; }
-}
-
-/// <summary>
 /// 保存一次会话内的采样快照，构造过程不访问设备。
 /// <para>Captures samples from one session without performing device I/O.</para>
 /// </summary>

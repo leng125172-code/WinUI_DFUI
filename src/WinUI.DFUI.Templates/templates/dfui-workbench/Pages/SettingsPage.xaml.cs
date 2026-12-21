@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : SettingsPage.xaml.cs
+// 项目/模块 / Module      : DFUI_APP_NAMESPACE.Pages
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-07
+// 修改记录 / History     : 2026-12-07 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 在 Pages 中组织 SettingsPage 的界面状态和数据绑定。
+//                          Coordinates view state and data binding for SettingsPage in Pages.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-07
+// 核心职责 / Core Duty   : 将界面数据及交互结果映射到 SettingsPage。
+//                          Map view data and interaction results to SettingsPage.
+// 关键约束 / Constraints : 界面更新遵循窗口线程归属，卸载后不再保留页面订阅。
+//                          Update through the owning UI thread and detach page subscriptions on unload.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
@@ -8,6 +27,10 @@ using WinUI.DFUI.Storage;
 
 namespace DFUI_APP_NAMESPACE.Pages;
 
+/// <summary>
+/// 在 Pages 中组织 SettingsPage 的界面状态和数据绑定。
+/// <para>Coordinates view state and data binding for SettingsPage in Pages.</para>
+/// </summary>
 public sealed partial class SettingsPage : Page
 {
     private static readonly Windows.UI.Color[] Accents = [DfuiAccentPresets.SignalYellow, DfuiAccentPresets.SafetyOrange,
@@ -18,6 +41,13 @@ public sealed partial class SettingsPage : Page
     private bool _syncing;
     private CancellationTokenSource? _viewLifetime;
 
+    /// <summary>
+    /// 载入 SettingsPage 的 XAML 组件，命名控件须在初始化后访问。
+    /// <para>Loads the XAML tree for SettingsPage. Access named elements only after initialization.</para>
+    /// </summary>
+    /// <param name="theme">传给 SettingsPage 的 IDfuiThemeService 输入。 / IDfuiThemeService input to SettingsPage.</param>
+    /// <param name="config">传给 SettingsPage 的 IDfuiConfigStore 输入。 / IDfuiConfigStore input to SettingsPage.</param>
+    /// <param name="logger">接收诊断事件的日志接口，禁止记录凭据。 / Diagnostic sink that must not receive credentials.</param>
     public SettingsPage(IDfuiThemeService theme, IDfuiConfigStore config, ILogger<SettingsPage> logger)
     {
         _theme = theme; _config = config; _logger = logger;

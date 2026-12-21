@@ -1,21 +1,30 @@
+// ============================================================================
+// 文件名称 / File Name   : CommunicationSampleSubscription.cs
+// 项目/模块 / Module      : WinUI.DFUI.Communication
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-08
+// 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 处理 CommunicationSampleSubscription 中的订阅与数据分发。
+//                          Handles subscriptions and delivery in CommunicationSampleSubscription.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-08
+// 核心职责 / Core Duty   : 在 Communication 内协调调用方和 CommunicationSampleSubscription 的数据边界。
+//                          Coordinates data exchanged with CommunicationSampleSubscription in Communication.
+// 关键约束 / Constraints : 订阅释放后不得继续将回调派发给原使用者。
+//                          Stop delivery to a subscriber after it is released.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Threading.Channels;
 using WinUI.DFUI.Communication.Abstractions;
 
 namespace WinUI.DFUI.Communication;
 
-public sealed record CommunicationSampleSubscriptionSnapshot(CommunicationSessionId Session, bool Completed, bool Disposed,
-    bool Reading, int BufferedSamples, long BufferedBytes, int PeakBufferedSamples, long PeakBufferedBytes,
-    long Offered, long Delivered, long Coalesced, long Dropped, DateTimeOffset? OldestBufferedReceivedAt)
-{
-    public TimeSpan BufferedAgeAt(DateTimeOffset observedAt) => OldestBufferedReceivedAt is { } oldest && observedAt >= oldest ? observedAt - oldest : TimeSpan.Zero;
-}
-public sealed record CommunicationSampleReadResult(CommunicationSessionId Session, IReadOnlyList<CommunicationSample> Samples,
-    bool Completed, CommunicationSampleSubscriptionSnapshot Statistics);
-
 /// <summary>
-/// Single-reader bounded telemetry buffer. Latest-per-point merging and drop-oldest are explicit;
-/// this is not suitable for command, alarm or audit delivery. Async disposal waits the real reader
-/// task before returning the Hub's subscription/buffer reservation. No producer callbacks exist.
+/// 处理 CommunicationSampleSubscription 中的订阅与数据分发。
+/// <para>Single-reader bounded telemetry buffer. Latest-per-point merging and drop-oldest are explicit; this is not suitable for command, alarm or audit delivery. Async disposal waits the real reader task before returning the Hub's subscription/buffer reservation. No producer callbacks exist.</para>
 /// </summary>
 public sealed class CommunicationSampleSubscription : IAsyncDisposable
 {
@@ -36,6 +45,13 @@ public sealed class CommunicationSampleSubscription : IAsyncDisposable
     internal CommunicationSampleSubscriptionOptions Options { get; }
     internal Task? Retirement;
 
+    // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+    // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+    /// <summary>
+    /// 在调用时取得状态视图，后续状态变化需重新读取。
+    /// <para>Captures the state visible at the call. Read again to observe later transitions.</para>
+    /// </summary>
+    /// <returns>供调用方继续处理的 CommunicationSampleSubscriptionSnapshot 结果。 / CommunicationSampleSubscriptionSnapshot result for the caller of get snapshot.</returns>
     public CommunicationSampleSubscriptionSnapshot GetSnapshot()
     { lock (_gate) return Snapshot(); }
     private CommunicationSampleSubscriptionSnapshot Snapshot() => new(_session, _completed, _disposed, _reading || !_read.IsCompleted,
@@ -67,6 +83,17 @@ public sealed class CommunicationSampleSubscription : IAsyncDisposable
         if (Options.Overflow == CommunicationSampleOverflow.LatestPerPoint) _latest.Remove(node.Value.Sample.PointId);
     }
 
+    // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+    // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+    /// <summary>
+    /// 在 CommunicationSampleSubscription 中调度 Read，调用方需要观察异步结果及异常。
+    /// <para>Coordinates read in CommunicationSampleSubscription. Observe completion and failures through the returned operation.</para>
+    /// </summary>
+    /// <param name="maximumSamples">传给 ReadCoreAsync 的 int 输入。省略时为 <c>128</c>。 / int input to ReadCoreAsync. Defaults to <c>128</c>.</param>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
+    /// <returns>异步完成后提供 ReadAsync 的处理结果。 / Await for the result of read.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">不满足调用要求，触发条件包括 <c>maximumSamples is &lt; 1 or &gt; 4096</c>。 / Rejected when a guard holds, including <c>maximumSamples is &lt; 1 or &gt; 4096</c>.</exception>
+    /// <exception cref="InvalidOperationException">不满足调用要求，触发条件包括 <c>_reading || !_read.IsCompleted</c>。 / Rejected when a guard holds, including <c>_reading || !_read.IsCompleted</c>.</exception>
     public Task<CommunicationSampleReadResult> ReadAsync(int maximumSamples = 128, CancellationToken cancellationToken = default)
     {
         if (maximumSamples is < 1 or > 4096) throw new ArgumentOutOfRangeException(nameof(maximumSamples));
@@ -130,6 +157,11 @@ public sealed class CommunicationSampleSubscription : IAsyncDisposable
     }
     internal void ReleaseReaderReference()
     { lock (_gate) _read = Task.CompletedTask; }
+    /// <inheritdoc />
+    /// <remarks>
+    /// 结束当前实例持有的资源生命周期，释放后调用方不得继续使用该实例。
+    /// <para>Ends this instance's ownership of resources. Callers must stop using it after disposal.</para>
+    /// </remarks>
     public ValueTask DisposeAsync() => new(_hub.Remove(this));
     private sealed record Buffered(CommunicationSample Sample, long Bytes);
 }

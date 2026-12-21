@@ -1,4 +1,24 @@
+<!--
+============================================================================
+文件名称 / File Name   : WinUI.DFUI.Storage.Sqlite.SqlCipher.targets
+项目/模块 / Module      : buildTransitive
+创建人员 / Author      : leng125172-code
+创建时间 / Created     : 2026-12-01
+修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
+                         2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+功能说明 / Description : 配置 Storage.Sqlite.SqlCipher.targets 的构建与依赖解析。
+                         Configures build and dependency resolution for Storage.Sqlite.SqlCipher.targets.
+============================================================================
+AI 修改 / AI Edit      : Codex / GPT-6，仅补充说明 / Documentation only
+核心职责 / Core Duty   : 核对构建输入及引用关系，涉及 buildTransitive。
+                         Coordinates build inputs and references including buildTransitive.
+关键约束 / Constraints : 保持条件属性及导入顺序，依赖版本由相应构建配置决定。
+                         Preserve conditional properties and import order when resolving dependency versions.
+审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+============================================================================
+-->
 <Project>
+  <!-- ValidateDfuiSqlCipherProvider 先于 ResolvePackageAssets 执行，保留目标条件。 / Run ValidateDfuiSqlCipherProvider before ResolvePackageAssets under its declared conditions. -->
   <Target Name="ValidateDfuiSqlCipherProvider" BeforeTargets="ResolvePackageAssets" Condition="Exists('$(ProjectAssetsFile)')">
     <PropertyGroup>
       <_DfuiCompetingSqliteBundles>$([System.Text.RegularExpressions.Regex]::IsMatch($([System.IO.File]::ReadAllText('$(ProjectAssetsFile)')), '(?i)&quot;(WinUI\.DFUI\.Storage\.Sqlite|SQLitePCLRaw\.bundle_(?!e_sqlcipher/)[^/&quot;]+|Microsoft\.Data\.Sqlite)/'))</_DfuiCompetingSqliteBundles>

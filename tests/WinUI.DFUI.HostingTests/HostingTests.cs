@@ -1,3 +1,20 @@
+// ============================================================================
+// 文件名称 / File Name   : HostingTests.cs
+// 项目/模块 / Module      : WinUI.DFUI.HostingTests
+// 创建人员 / Author      : leng125172-code
+// 创建时间 / Created     : 2026-12-01
+// 修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 Hosting 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for Hosting.
+// ----------------------------------------------------------------------------
+// AI 修改 / AI Edit      : Codex / GPT-6，仅补充说明 / Documentation only
+// 核心职责 / Core Duty   : 通过独立用例核对宿主服务与生命周期。
+//                          Checks host service lifetime using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Buffers.Binary;
 using System.Diagnostics;
 using System.Net;
@@ -23,15 +40,27 @@ using WinUI.DFUI.Storage;
 
 namespace WinUI.DFUI.HostingTests;
 
+/// <summary>
+/// 验证 Hosting 的调用顺序和结果边界。
+/// <para>Exercises invocation order and outcome boundaries for Hosting.</para>
+/// </summary>
 [TestClass]
 public sealed class HostingTests
 {
     private string testDirectory = null!;
 
+    /// <summary>
+    /// 在 HostingTests 中核对 Choose Test Directory 的执行结果，断言仅覆盖本次测试条件。
+    /// <para>Checks the choose test directory scenario in HostingTests within the supplied test conditions.</para>
+    /// </summary>
     [TestInitialize]
     public void ChooseTestDirectory() =>
         testDirectory = Path.Combine(Path.GetTempPath(), $"dfui-test-{Guid.NewGuid():N}");
 
+    /// <summary>
+    /// 在 HostingTests 中核对 Remove Test Directory 的执行结果，断言仅覆盖本次测试条件。
+    /// <para>Checks the remove test directory scenario in HostingTests within the supplied test conditions.</para>
+    /// </summary>
     [TestCleanup]
     public void RemoveTestDirectory()
     {
@@ -52,6 +81,11 @@ public sealed class HostingTests
         return builder;
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 CoreServicesBindAndUseExecutableContentRoot，核对触发条件和可观察结果。
+    /// <para>Checks that core Services Bind And Use Executable Content Root.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "DfuiHost registers core hosting services and ContentRootPath")]
     public Task CoreServicesBindAndUseExecutableContentRoot()
     {
@@ -93,6 +127,11 @@ public sealed class HostingTests
         return Task.CompletedTask;
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 StartupTaskIsSharedAndReportsMonotonicProgress，核对触发条件和可观察结果。
+    /// <para>Checks that startup Task Is Shared And Reports Monotonic Progress.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "AddDfuiStartupTask shares singleton instance and executes in Order with monotonic progress")]
     public async Task StartupTaskIsSharedAndReportsMonotonicProgress()
     {
@@ -128,6 +167,11 @@ public sealed class HostingTests
         Assert.IsTrue(statuses.Contains("stage-1") && statuses.Contains("stage-2"), "Missing expected status messages.");
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 FailedStartupCanBeRetried，核对触发条件和可观察结果。
+    /// <para>Checks that failed Startup Can Be Retried.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "DfuiStartupRunner propagates failure and supports retry")]
     public async Task FailedStartupCanBeRetried()
     {
@@ -151,6 +195,11 @@ public sealed class HostingTests
         Assert.IsTrue(host.Services.GetRequiredService<FlakyStageTask>().Attempts == 2, "Expected 2 attempts after retry.");
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 HostStopsBackgroundService，核对触发条件和可观察结果。
+    /// <para>Checks that host Stops Background Service.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "IHost starts and gracefully stops BackgroundService")]
     public async Task HostStopsBackgroundService()
     {
@@ -168,6 +217,11 @@ public sealed class HostingTests
         Assert.IsTrue(!probe.IsRunning, "Hosted service should be stopped after StopAsync.");
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 UnattachedDispatcherRejectsQueuedWork，核对触发条件和可观察结果。
+    /// <para>Checks that unattached Dispatcher Rejects Queued Work.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "Unattached IDfuiDispatcher rejects EnqueueAsync cleanly")]
     public async Task UnattachedDispatcherRejectsQueuedWork()
     {
@@ -186,6 +240,11 @@ public sealed class HostingTests
         Assert.IsTrue(threw, "Expected InvalidOperationException when unattached.");
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 AuthenticationEnforcesRolesLockAndSignOut，核对触发条件和可观察结果。
+    /// <para>Checks that authentication Enforces Roles Lock And Sign Out.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "IDfuiAuthService enforces custom authenticator, role hierarchy, lock and sign out")]
     public async Task AuthenticationEnforcesRolesLockAndSignOut()
     {
@@ -215,6 +274,11 @@ public sealed class HostingTests
         Assert.IsTrue(!auth.IsAuthenticated && auth.IsLocked && !auth.HasRole(DfuiRole.Operator), "SignOut must clear session and lock.");
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 AuthorizationGrantsAreHostLocalAndCaseSensitive，核对触发条件和可观察结果。
+    /// <para>Checks that authorization Grants Are Host Local And Case Sensitive.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "Named operation grants are host-local, case-sensitive, and composed with roles and lock state")]
     public async Task AuthorizationGrantsAreHostLocalAndCaseSensitive()
     {
@@ -255,6 +319,11 @@ public sealed class HostingTests
             "A named grant leaked into another host.");
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 OperationPolicyDeniesOnFailure，核对触发条件和可观察结果。
+    /// <para>Checks that operation Policy Denies On Failure.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "A custom operation policy can deny accounts and fails closed if evaluation fails")]
     public async Task OperationPolicyDeniesOnFailure()
     {
@@ -271,6 +340,11 @@ public sealed class HostingTests
             "The custom policy did not grant the matching account or deny a failed check.");
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 ConfigPersistsAndRecoversFromBackup，核对触发条件和可观察结果。
+    /// <para>Checks that config Persists And Recovers From Backup.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "IDfuiConfigStore persists atomically, supports custom sections and recovers from backup")]
     public async Task ConfigPersistsAndRecoversFromBackup()
     {
@@ -316,6 +390,11 @@ public sealed class HostingTests
         }
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 SqliteInitializesWalMigratesAndBatches，核对触发条件和可观察结果。
+    /// <para>Checks that sqlite Initializes Wal Migrates And Batches.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "IDfuiSqliteStore initializes WAL mode, runs custom migration, batches writes and passes 5k benchmark")]
     public async Task SqliteInitializesWalMigratesAndBatches()
     {
@@ -379,6 +458,11 @@ public sealed class HostingTests
         }
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 RepeatedRegistrationInvokesComponentsOnce，核对触发条件和可观察结果。
+    /// <para>Checks that repeated Registration Invokes Components Once.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "Repeated module registration executes one writer, migration and startup task")]
     public async Task RepeatedRegistrationInvokesComponentsOnce()
     {
@@ -409,6 +493,12 @@ public sealed class HostingTests
         await host.StopAsync();
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 DuplicateMigrationVersionsFailBeforeExecution，核对触发条件和可观察结果。
+    /// <para>Checks that duplicate Migration Versions Fail Before Execution.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
+    /// <exception cref="Exception">当前状态无法完成 DuplicateMigrationVersionsFailBeforeExecution 所要求的操作。 / The current state prevents completion of duplicate migration versions fail before execution.</exception>
     [TestMethod(DisplayName = "Duplicate schema versions identify conflicting modules before invoking them")]
     public async Task DuplicateMigrationVersionsFailBeforeExecution()
     {
@@ -429,6 +519,12 @@ public sealed class HostingTests
         }
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 MigrationRollsBackAndCanBeRetried，核对触发条件和可观察结果。
+    /// <para>Checks that migration Rolls Back And Can Be Retried.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
+    /// <exception cref="Exception">当前状态无法完成 MigrationRollsBackAndCanBeRetried 所要求的操作。 / The current state prevents completion of migration rolls back and can be retried.</exception>
     [TestMethod(DisplayName = "Failed migration rolls back its DDL and version record and can be retried")]
     public async Task MigrationRollsBackAndCanBeRetried()
     {
@@ -458,6 +554,11 @@ public sealed class HostingTests
         Assert.IsTrue(sqlite.IsInitialized, "Migration could not be retried.");
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 SqliteInitializationDoesNotBlockDispatcher，核对触发条件和可观察结果。
+    /// <para>Checks that sqlite Initialization Does Not Block Dispatcher.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "SQLite public initialize yields the UI dispatcher during synchronous provider work")]
     public async Task SqliteInitializationDoesNotBlockDispatcher()
     {
@@ -492,6 +593,11 @@ public sealed class HostingTests
         }
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 NetworkLoginAndSettingsEventsMarshalToDispatcher，核对触发条件和可观察结果。
+    /// <para>Checks that network Login And Settings Events Marshal To Dispatcher.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "Real HTTP sign-in, session events and settings events marshal to the attached Windows dispatcher")]
     public async Task NetworkLoginAndSettingsEventsMarshalToDispatcher()
     {
@@ -565,6 +671,11 @@ public sealed class HostingTests
         }
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 DefaultAuthDeniesAndStaleLoginCannotRestoreSession，核对触发条件和可观察结果。
+    /// <para>Checks that default Auth Denies And Stale Login Cannot Restore Session.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "Default authentication fails closed and delayed credentials cannot reverse SignOut")]
     public async Task DefaultAuthDeniesAndStaleLoginCannotRestoreSession()
     {
@@ -591,6 +702,12 @@ public sealed class HostingTests
         }
     }
 
+    /// <summary>
+    /// 检查 Hosting 场景结束时 <c>await audit.VerifyIntegrityAsync() is { IsValid: true, VerifiedRows: 2 }</c> 为真。
+    /// <para>Checks that Authentication Publishes Reentrant Revocation In Order. The final condition <c>await audit.VerifyIntegrityAsync() is { IsValid: true, VerifiedRows: 2 }</c> must be true.</para>
+    /// </summary>
+    /// <param name="useDispatcher">传给 AuthenticationPublishesReentrantRevocationInOrder 的 bool 输入。 / bool input to AuthenticationPublishesReentrantRevocationInOrder.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "Reentrant sign-out immediately revokes access and preserves audit order")]
     [DataRow(false)]
     [DataRow(true)]
@@ -656,6 +773,11 @@ public sealed class HostingTests
         }
     }
 
+    /// <summary>
+    /// 检查 Hosting 场景结束时 <c>observed.SequenceEqual([DfuiSessionChangeReason.Expired])</c> 为真。
+    /// <para>Checks that Authentication Honors Revocation During Expiry. The final condition <c>observed.SequenceEqual([DfuiSessionChangeReason.Expired])</c> must be true.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "An expiry observer can cancel the pending replacement sign-in")]
     public async Task AuthenticationHonorsRevocationDuringExpiry()
     {
@@ -682,6 +804,11 @@ public sealed class HostingTests
         Assert.IsTrue(observed.SequenceEqual([DfuiSessionChangeReason.Expired]));
     }
 
+    /// <summary>
+    /// 检查 Hosting 场景结束时 <c>await audit.VerifyIntegrityAsync() is { IsValid: true, VerifiedRows: 2 }</c> 为真。
+    /// <para>Checks that Reentrant Host Shutdown Drains Authentication Audit. The final condition <c>await audit.VerifyIntegrityAsync() is { IsValid: true, VerifiedRows: 2 }</c> must be true.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "Closing from a session observer drains the deferred audit notifications")]
     public async Task ReentrantHostShutdownDrainsAuthenticationAudit()
     {
@@ -712,6 +839,12 @@ public sealed class HostingTests
         Assert.IsTrue(await audit.VerifyIntegrityAsync() is { IsValid: true, VerifiedRows: 2 });
     }
 
+    /// <summary>
+    /// 检查 Hosting 场景结束时 <c>await audit.VerifyIntegrityAsync() is { IsValid: true, VerifiedRows: 2 }</c> 为真。
+    /// <para>Checks that Shutdown Continues After Cancellation Callback Failure. The final condition <c>await audit.VerifyIntegrityAsync() is { IsValid: true, VerifiedRows: 2 }</c> must be true.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
+    /// <exception cref="InvalidOperationException">当前状态无法完成 ShutdownContinuesAfterCancellationCallbackFailure 所要求的操作。 / The current state prevents completion of shutdown continues after cancellation callback failure.</exception>
     [TestMethod(DisplayName = "A fault in a shutdown cancellation callback is logged without skipping host stop or audit drain")]
     public async Task ShutdownContinuesAfterCancellationCallbackFailure()
     {
@@ -743,6 +876,11 @@ public sealed class HostingTests
             line.Contains("DFUI cancellation regression fixture", StringComparison.Ordinal)));
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 AuthThrottlesAndExpiresAcrossSignInModes，核对触发条件和可观察结果。
+    /// <para>Checks that auth Throttles And Expires Across Sign In Modes.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "Auth limits throttle across methods, lock on idle, and expire the prior account")]
     public async Task AuthThrottlesAndExpiresAcrossSignInModes()
     {
@@ -783,6 +921,11 @@ public sealed class HostingTests
         Assert.IsTrue(revisions.Revision > lockedRevision, "Session expiry did not invalidate outstanding reviews.");
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 TelemetryPressurePreservesAuditAndFlushControls，核对触发条件和可观察结果。
+    /// <para>Checks that telemetry Pressure Preserves Audit And Flush Controls.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "Telemetry pressure drops only telemetry; flush controls and shutdown audits survive")]
     public async Task TelemetryPressurePreservesAuditAndFlushControls()
     {
@@ -824,6 +967,11 @@ public sealed class HostingTests
         Assert.IsTrue(!host.Services.GetRequiredService<IDfuiAuditStore>().EnqueueAudit("OPS", "Operator", "TooLate", "Shutdown"), "Closed queue did not report rejection.");
     }
 
+    /// <summary>
+    /// 检查 Hosting 场景结束时 <c>File.Exists(recovery)</c> 为假。
+    /// <para>Checks that Durable Audit Sync Does Not Change Telemetry Sync. The final condition <c>File.Exists(recovery)</c> must be false.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "SQLite uses FULL for queued and replayed audits and NORMAL for telemetry")]
     public async Task DurableAuditSyncDoesNotChangeTelemetrySync()
     {
@@ -860,6 +1008,12 @@ public sealed class HostingTests
         finally { await host.StopAsync(); }
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 FailedAuditFlushRecoversWithoutDuplicateRecords，核对触发条件和可观察结果。
+    /// <para>Checks that failed Audit Flush Recovers Without Duplicate Records.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
+    /// <exception cref="Exception">当前状态无法完成 FailedAuditFlushRecoversWithoutDuplicateRecords 所要求的操作。 / The current state prevents completion of failed audit flush recovers without duplicate records.</exception>
     [TestMethod(DisplayName = "Permanent audit write failure faults flush and durable replay inserts each record once")]
     public async Task FailedAuditFlushRecoversWithoutDuplicateRecords()
     {
@@ -904,6 +1058,11 @@ public sealed class HostingTests
         }
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 AuditReplayRecoversValidRowsAroundMalformedLines，核对触发条件和可观察结果。
+    /// <para>Checks that audit Replay Recovers Valid Rows Around Malformed Lines.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "Malformed audit recovery lines preserve evidence while valid records replay once")]
     public async Task AuditReplayRecoversValidRowsAroundMalformedLines()
     {
@@ -936,6 +1095,14 @@ public sealed class HostingTests
         }
     }
 
+    /// <summary>
+    /// 在 Hosting 场景下核对 <c>await File.ReadAllBytesAsync(recovery)</c>，期望结果为 <c>original</c>。
+    /// <para>Checks that Audit Replay Rejects Invalid Encoded Rows by comparing <c>await File.ReadAllBytesAsync(recovery)</c> with <c>original</c>.</para>
+    /// </summary>
+    /// <param name="codePage">传给 GetEncoding 的 int 输入。 / int input to GetEncoding.</param>
+    /// <param name="emitPreamble">传给 AuditReplayRejectsInvalidEncodedRows 的 bool 输入。 / bool input to AuditReplayRejectsInvalidEncodedRows.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">AuditReplayRejectsInvalidEncodedRows 的输入不符合范围或格式要求。 / Invalid input range or format for AuditReplayRejectsInvalidEncodedRows.</exception>
     [TestMethod(DisplayName = "Audit recovery preserves original bytes and never seals silently repaired text")]
     [DataRow(65001, false)]
     [DataRow(65001, true)]
@@ -992,6 +1159,11 @@ public sealed class HostingTests
         finally { await host.StopAsync(); }
     }
 
+    /// <summary>
+    /// 在 Hosting 场景下核对 <c>integrity.TailHash</c>，期望结果为 <c>previousTail</c>。
+    /// <para>Checks that Audit Replay Isolates Rejected And Skipped Inserts by comparing <c>integrity.TailHash</c> with <c>previousTail</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "Audit recovery isolates SQLite rejections, preserves its evidence, and resumes without duplicates")]
     public async Task AuditReplayIsolatesRejectedAndSkippedInserts()
     {
@@ -1059,6 +1231,11 @@ public sealed class HostingTests
         Account = "auditor", Role = "Operator", Action = "Replay", Target = target, Detail = "现场交接记录"
     });
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 AuditRecoveryAppendSeparatesIncompleteTail，核对触发条件和可观察结果。
+    /// <para>Checks that audit Recovery Append Separates Incomplete Tail.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "An incomplete audit recovery tail never absorbs a later failed record")]
     public async Task AuditRecoveryAppendSeparatesIncompleteTail()
     {
@@ -1085,6 +1262,15 @@ public sealed class HostingTests
         finally { await host.StopAsync(); }
     }
 
+    /// <summary>
+    /// 检查 Hosting 场景结束时 <c>await recoveredAudit.VerifyIntegrityAsync() is { IsValid: true, VerifiedRows: 2 }</c> 为真。
+    /// <para>Checks that Audit Recovery Append Preserves Encoding And Alignment. The final condition <c>await recoveredAudit.VerifyIntegrityAsync() is { IsValid: true, VerifiedRows: 2 }</c> must be true.</para>
+    /// </summary>
+    /// <param name="codePage">传给 GetEncoding 的 int 输入。 / int input to GetEncoding.</param>
+    /// <param name="emitPreamble">传给 AuditRecoveryAppendPreservesEncodingAndAlignment 的 bool 输入。 / bool input to AuditRecoveryAppendPreservesEncodingAndAlignment.</param>
+    /// <param name="delimiter">传给 AuditRecoveryAppendPreservesEncodingAndAlignment 的 string 输入。 / string input to AuditRecoveryAppendPreservesEncodingAndAlignment.</param>
+    /// <param name="partialUnit">传给 AuditRecoveryAppendPreservesEncodingAndAlignment 的 bool 输入。 / bool input to AuditRecoveryAppendPreservesEncodingAndAlignment.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "Audit append retains the source encoding and isolates incomplete code units")]
     [DataRow(65001, false, "\r\n", false)]
     [DataRow(65001, true, "\r", false)]
@@ -1164,6 +1350,12 @@ public sealed class HostingTests
         }
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 AuditRecoveryResumesPendingAppend，核对触发条件和可观察结果。
+    /// <para>Checks that audit Recovery Resumes Pending Append.</para>
+    /// </summary>
+    /// <param name="halvesWritten">传给 AuditRecoveryResumesPendingAppend 的 int 输入。 / int input to AuditRecoveryResumesPendingAppend.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "Audit recovery resumes a staged append at any matching write boundary")]
     [DataRow(0)]
     [DataRow(1)]
@@ -1197,6 +1389,11 @@ public sealed class HostingTests
         finally { await host.StopAsync(); }
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 AuditRecoveryPreservesConflictingAppend，核对触发条件和可观察结果。
+    /// <para>Checks that audit Recovery Preserves Conflicting Append.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "Conflicting audit append bytes preserve both recovery files and fault flush")]
     public async Task AuditRecoveryPreservesConflictingAppend()
     {
@@ -1230,6 +1427,11 @@ public sealed class HostingTests
         return [.. header, .. payload];
     }
 
+    /// <summary>
+    /// 检查 Hosting 场景结束时 <c>File.Exists(batches[0])</c> 为假。
+    /// <para>Checks that Audit Recovery Isolates New Batches From Append Conflict. The final condition <c>File.Exists(batches[0])</c> must be false.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "Conflicting recovery files leave later failed audit batches independently recoverable")]
     public async Task AuditRecoveryIsolatesNewBatchesFromAppendConflict()
     {
@@ -1316,6 +1518,11 @@ public sealed class HostingTests
         }
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 ShutdownPersistsAuditRetriesAtDeadline，核对触发条件和可观察结果。
+    /// <para>Checks that shutdown Persists Audit Retries At Deadline.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "Shutdown deadline spills pending audit retries before the host returns")]
     public async Task ShutdownPersistsAuditRetriesAtDeadline()
     {
@@ -1334,6 +1541,12 @@ public sealed class HostingTests
         Assert.IsTrue((await sqlite.GetStatsAsync()).AuditRowCount == 0, "Rejected shutdown batch partially committed.");
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 LocalizedDisplayNamesUseAStableAppFolder，核对触发条件和可观察结果。
+    /// <para>Checks that localized Display Names Use AStable App Folder.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
+    /// <exception cref="InvalidOperationException">当前状态无法完成 LocalizedDisplayNamesUseAStableAppFolder 所要求的操作。 / The current state prevents completion of localized display names use astable app folder.</exception>
     [TestMethod(DisplayName = "Localized display names keep a stable app folder and explicit data directories retain precedence")]
     public Task LocalizedDisplayNamesUseAStableAppFolder()
     {
@@ -1352,6 +1565,11 @@ public sealed class HostingTests
         return Task.CompletedTask;
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 ConfigMigratesAndPreservesAnImmutableSnapshot，核对触发条件和可观察结果。
+    /// <para>Checks that config Migrates And Preserves An Immutable Snapshot.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "Config migrates legacy JSON, protects snapshots, and preserves its backup across repeated recovery")]
     public async Task ConfigMigratesAndPreservesAnImmutableSnapshot()
     {
@@ -1397,6 +1615,12 @@ public sealed class HostingTests
         }
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 FutureConfigSchemaIsPreserved，核对触发条件和可观察结果。
+    /// <para>Checks that future Config Schema Is Preserved.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
+    /// <exception cref="Exception">当前状态无法完成 FutureConfigSchemaIsPreserved 所要求的操作。 / The current state prevents completion of future config schema is preserved.</exception>
     [TestMethod(DisplayName = "Unrecognized future config schemas are preserved")]
     public async Task FutureConfigSchemaIsPreserved()
     {
@@ -1416,6 +1640,12 @@ public sealed class HostingTests
         }
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 InvalidMigrationOutputPreservesFiles，核对触发条件和可观察结果。
+    /// <para>Checks that invalid Migration Output Preserves Files.</para>
+    /// </summary>
+    /// <param name="recoverFromBackup">传给 InvalidMigrationOutputPreservesFiles 的 bool 输入。 / bool input to InvalidMigrationOutputPreservesFiles.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "Invalid migration output preserves configuration files and a corrected retry retains preferences")]
     [DataRow(false)]
     [DataRow(true)]
@@ -1451,6 +1681,12 @@ public sealed class HostingTests
         Assert.AreEqual(valid, await File.ReadAllTextAsync(store.FilePath + ".bak"));
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 DuplicateConfigVersionFailsClosed，核对触发条件和可观察结果。
+    /// <para>Checks that duplicate Config Version Fails Closed.</para>
+    /// </summary>
+    /// <param name="duplicateProperty">传给 DuplicateConfigVersionFailsClosed 的 string 输入。 / string input to DuplicateConfigVersionFailsClosed.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "Duplicate schema versions cannot downgrade or overwrite the preferences file")]
     [DataRow("schemaVersion")]
     [DataRow("SchemaVersion")]
@@ -1471,6 +1707,12 @@ public sealed class HostingTests
         Assert.AreEqual(backup, await File.ReadAllTextAsync(store.FilePath + ".bak"));
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 AccountCleanupPreservesFilesWhenRetainedBackupIsRejected，核对触发条件和可观察结果。
+    /// <para>Checks that account Cleanup Preserves Files When Retained Backup Is Rejected.</para>
+    /// </summary>
+    /// <param name="invalidBackup">传给 AreEqual 的 string 输入。 / string input to AreEqual.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "Account cleanup validates the retained backup before replacing the primary")]
     [DataRow("""{"schemaVersion":999,"themeMode":"Light"}""")]
     [DataRow("""{"schemaVersion":1,"SchemaVersion":999,"themeMode":"Light"}""")]
@@ -1505,6 +1747,12 @@ public sealed class HostingTests
         Assert.AreEqual(26, recoveredBackup.RootElement.GetProperty("customSections").GetProperty("Counter").GetInt32());
     }
 
+    /// <summary>
+    /// 在 Hosting 场景下核对 <c>backup</c>，期望结果为 <c>cleanBackup</c>。
+    /// <para>Checks that Account Cleanup Sees Original Json Even When Migration Removes Account by comparing <c>backup</c> with <c>cleanBackup</c>.</para>
+    /// </summary>
+    /// <param name="recoverFromBackup">传给 WriteAllTextAsync 的 bool 输入。 / bool input to WriteAllTextAsync.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "Migration cannot hide a stored account from backup cleanup")]
     [DataRow(false)]
     [DataRow(true)]
@@ -1543,6 +1791,12 @@ public sealed class HostingTests
         }
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 ConfigExtensionDataRejectsReservedNames，核对触发条件和可观察结果。
+    /// <para>Checks that config Extension Data Rejects Reserved Names.</para>
+    /// </summary>
+    /// <param name="name">传给 GetSection 的 string 输入。 / string input to GetSection.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "Extension data cannot overwrite framework settings or bypass account privacy")]
     [DataRow("schemaVersion")]
     [DataRow("SCHEMAVERSION")]
@@ -1583,6 +1837,11 @@ public sealed class HostingTests
         Assert.AreEqual(26, store.GetSection(name, -1));
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 RapidThemeUpdatesCommitOnce，核对触发条件和可观察结果。
+    /// <para>Checks that rapid Theme Updates Commit Once.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "Rapid theme and accent changes commit one final preferences revision")]
     public async Task RapidThemeUpdatesCommitOnce()
     {
@@ -1608,6 +1867,11 @@ public sealed class HostingTests
             "Debounce did not persist the final theme and accent together.");
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 FileLoggingCapturesUnobservedTaskFailures，核对触发条件和可观察结果。
+    /// <para>Checks that file Logging Captures Unobserved Task Failures.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "Rolling file logger keeps bounded JSON records and records TaskScheduler faults")]
     public async Task FileLoggingCapturesUnobservedTaskFailures()
     {
@@ -1637,6 +1901,12 @@ public sealed class HostingTests
         Assert.IsTrue(!task.IsAlive, "Faulted Task was not released.");
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 FileLoggingRecordsFinalHostDisposalFaults，核对触发条件和可观察结果。
+    /// <para>Checks that file Logging Records Final Host Disposal Faults.</para>
+    /// </summary>
+    /// <param name="fileLogsEnabled">用于初始化 Enabled 的 bool 值。 / bool value used to initialize Enabled.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "A shutdown disposal failure uses the configured rolling file diagnostics")]
     [DataRow(true)]
     [DataRow(false)]
@@ -1670,6 +1940,12 @@ public sealed class HostingTests
         }
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 FatalAppDomainErrorReachesDisk，核对触发条件和可观察结果。
+    /// <para>Checks that fatal App Domain Error Reaches Disk.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
+    /// <exception cref="InvalidOperationException">当前状态无法完成 FatalAppDomainErrorReachesDisk 所要求的操作。 / The current state prevents completion of fatal app domain error reaches disk.</exception>
     [TestMethod(DisplayName = "A terminating AppDomain exception is written to disk before process exit")]
     public async Task FatalAppDomainErrorReachesDisk()
     {
@@ -1694,6 +1970,11 @@ public sealed class HostingTests
             $"Fatal exception did not reach disk. Child stderr: {await errorOutput}");
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 RetentionPrunesOnlyTelemetryAndIsolatesBenchmarks，核对触发条件和可观察结果。
+    /// <para>Checks that retention Prunes Only Telemetry And Isolates Benchmarks.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "Telemetry retention prunes only expired telemetry and leaves the diagnostic sandbox isolated")]
     public async Task RetentionPrunesOnlyTelemetryAndIsolatesBenchmarks()
     {
@@ -1751,6 +2032,11 @@ public sealed class HostingTests
         return new WeakReference(completion.Task);
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 WritableOptionsUpdateConfiguration，核对触发条件和可观察结果。
+    /// <para>Checks that writable Options Update Configuration.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "Writable options overlay application defaults and publish committed edits to IOptionsMonitor")]
     public async Task WritableOptionsUpdateConfiguration()
     {
@@ -1795,6 +2081,11 @@ public sealed class HostingTests
             "Writable options were not persisted across a restarted host.");
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 StartupHonorsDispatcherAffinityWeightsAndPrerequisites，核对触发条件和可观察结果。
+    /// <para>Checks that startup Honors Dispatcher Affinity Weights And Prerequisites.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "Startup runs synchronous work off the dispatcher and honors weights and prerequisites")]
     public async Task StartupHonorsDispatcherAffinityWeightsAndPrerequisites()
     {
@@ -1844,6 +2135,12 @@ public sealed class HostingTests
         }
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 MissingStartupDependenciesPreventExecution，核对触发条件和可观察结果。
+    /// <para>Checks that missing Startup Dependencies Prevent Execution.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
+    /// <exception cref="Exception">当前状态无法完成 MissingStartupDependenciesPreventExecution 所要求的操作。 / The current state prevents completion of missing startup dependencies prevent execution.</exception>
     [TestMethod(DisplayName = "Missing startup dependencies fail before any stage executes")]
     public Task MissingStartupDependenciesPreventExecution()
     {
@@ -1861,6 +2158,11 @@ public sealed class HostingTests
         return Task.CompletedTask;
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 CoreHostStartsWithoutSqlite，核对触发条件和可观察结果。
+    /// <para>Checks that core Host Starts Without Sqlite.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "Host preferences and authentication start without a SQLite service or data file")]
     public async Task CoreHostStartsWithoutSqlite()
     {
@@ -1880,6 +2182,11 @@ public sealed class HostingTests
             "Generic Host stopped before flushing the remembered account.");
     }
 
+    /// <summary>
+    /// 检查 Hosting 场景结束时 <c>store.IsInitialized</c> 为假。
+    /// <para>Checks that Default Sqlite Rejects Encryption Before Creating AFile. The final condition <c>store.IsInitialized</c> must be false.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "Default SQLite fails closed when configured to require encryption")]
     public async Task DefaultSqliteRejectsEncryptionBeforeCreatingAFile()
     {
@@ -1893,6 +2200,11 @@ public sealed class HostingTests
         Assert.IsFalse(store.IsInitialized);
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 SqliteBatchingSupportsCustomData，核对触发条件和可观察结果。
+    /// <para>Checks that sqlite Batching Supports Custom Data.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "SQLite core batches custom records without installing telemetry or audit tables")]
     public async Task SqliteBatchingSupportsCustomData()
     {
@@ -1926,6 +2238,11 @@ public sealed class HostingTests
         await host.StopAsync();
     }
 
+    /// <summary>
+    /// 验证 HostingTests 拒绝不符合约束的输入，预期抛出 InvalidOperationException。
+    /// <para>Checks that Sqlite Commands Transfer To Hosted Writer And Drain In Order by requiring InvalidOperationException.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "SQLite cache and checkpoint preserve the order and drain of earlier queued writes")]
     public async Task SqliteCommandsTransferToHostedWriterAndDrainInOrder()
     {
@@ -1973,6 +2290,11 @@ public sealed class HostingTests
         await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => store.CheckpointAsync());
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 ExistingSqliteCanEnableModulesIndependently，核对触发条件和可观察结果。
+    /// <para>Checks that existing Sqlite Can Enable Modules Independently.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod(DisplayName = "An existing SQLite database can enable audit and telemetry in independent later starts")]
     public async Task ExistingSqliteCanEnableModulesIndependently()
     {
@@ -2009,6 +2331,12 @@ public sealed class HostingTests
         await upgraded.StopAsync();
     }
 
+    /// <summary>
+    /// 验证 HostingTests 的场景 AuditIntegrityDetectsChangedRows，核对触发条件和可观察结果。
+    /// <para>Checks that audit Integrity Detects Changed Rows.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
+    /// <exception cref="InvalidOperationException">当前状态无法完成 AuditIntegrityDetectsChangedRows 所要求的操作。 / The current state prevents completion of audit integrity detects changed rows.</exception>
     [TestMethod(DisplayName = "Opt-in audit hash chain backfills legacy records, prevents SQL updates, and detects changed content")]
     public async Task AuditIntegrityDetectsChangedRows()
     {
@@ -2085,358 +2413,5 @@ public sealed class HostingTests
         arrived.TrySetResult();
         await release.WaitAsync(token);
         await stream.WriteAsync("HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"u8.ToArray(), token);
-    }
-}
-
-sealed record PlcTestConfig(string Host, int Port);
-
-sealed class CustomRecipeMigration : IDfuiSqliteMigration
-{
-    public int Version => 2;
-    public string Name => "CustomRecipes";
-    public async Task ApplyAsync(SqliteConnection connection, SqliteTransaction transaction, CancellationToken cancellationToken)
-    {
-        await using var cmd = connection.CreateCommand();
-        cmd.Transaction = transaction;
-        cmd.CommandText = "CREATE TABLE IF NOT EXISTS custom_recipes (id TEXT PRIMARY KEY, payload TEXT NOT NULL);";
-        await cmd.ExecuteNonQueryAsync(cancellationToken);
-    }
-}
-
-sealed class TestOperationPolicy : IDfuiAuthorizationPolicy
-{
-    public bool Allows(DfuiUserSession session, string permission) => permission switch
-    {
-        "Fixture.Allow" => session.Account == "ENG-02",
-        "Fixture.Throw" => throw new InvalidOperationException("Fixture policy unavailable."),
-        _ => false
-    };
-}
-
-sealed class ShutdownLoggingDisposer : IDisposable
-{
-    public const string ErrorMessage = "DFUI shutdown logging disposer fixture";
-    public int DisposeCalls { get; private set; }
-
-    public void Dispose()
-    {
-        DisposeCalls++;
-        throw new InvalidOperationException(ErrorMessage);
-    }
-}
-
-sealed class TestRoleAuthenticator : IDfuiAuthenticator
-{
-    public Task<DfuiLoginResult> AuthenticateAsync(DfuiLoginRequest request, CancellationToken cancellationToken = default)
-    {
-        if (request.SecretOrCode != "ok")
-            return Task.FromResult(DfuiLoginResult.Failure("invalid"));
-        var role = request.Identifier == "ENG-02" ? DfuiRole.Engineer : DfuiRole.Operator;
-        return Task.FromResult(DfuiLoginResult.Success(new DfuiUserSession(request.Identifier, request.Identifier, role, "Test", DateTimeOffset.Now)));
-    }
-}
-
-sealed class FirstStageTask(List<string> log) : IDfuiStartupTask
-{
-    public string Name => "First";
-    public int Order => 1;
-    public Task ExecuteAsync(IProgress<DfuiStartupProgress> progress, CancellationToken cancellationToken)
-    {
-        log.Add("first");
-        progress.Report(new(0.4, "stage-1"));
-        progress.Report(new(0.1, "stage-1-clamped")); // regression must be clamped monotonically
-        progress.Report(new(double.NaN, "ignored"));
-        progress.Report(new(1.0, "stage-1-done"));
-        return Task.CompletedTask;
-    }
-}
-
-sealed class SecondStageTask(List<string> log) : IDfuiStartupTask
-{
-    public string Name => "Second";
-    public int Order => 2;
-    public Task ExecuteAsync(IProgress<DfuiStartupProgress> progress, CancellationToken cancellationToken)
-    {
-        log.Add("second");
-        progress.Report(new(0.5, "stage-2"));
-        progress.Report(new(1.4, "stage-2-clamped")); // >1.0 must clamp to 1.0
-        return Task.CompletedTask;
-    }
-}
-
-sealed class FlakyStageTask : IDfuiStartupTask
-{
-    public string Name => "Flaky";
-    public int Attempts { get; private set; }
-    public Task ExecuteAsync(IProgress<DfuiStartupProgress> progress, CancellationToken cancellationToken)
-    {
-        Attempts++;
-        progress.Report(new(0.3, "attempt"));
-        if (Attempts == 1)
-            throw new IOException("simulated first-load failure");
-        progress.Report(new(1.0, "recovered"));
-        return Task.CompletedTask;
-    }
-}
-
-sealed class ProbeHostedService : BackgroundService
-{
-    private readonly TaskCompletionSource _started = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    public Task Started => _started.Task;
-    public bool IsRunning { get; private set; }
-
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-    {
-        IsRunning = true;
-        _started.TrySetResult();
-        try { await Task.Delay(Timeout.Infinite, stoppingToken); }
-        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }
-        finally { IsRunning = false; }
-    }
-}
-
-sealed class ConflictingRecipeMigration : IDfuiSqliteMigration
-{
-    public int Version => 2;
-    public string Name => "Conflict";
-    public Task ApplyAsync(SqliteConnection connection, SqliteTransaction transaction, CancellationToken cancellationToken)
-        => throw new InvalidOperationException("Conflicting migration must never run.");
-}
-
-sealed class RecoverableMigration : IDfuiSqliteMigration
-{
-    private bool _hasFailed;
-    public int Version => 3;
-    public string Name => "Recoverable";
-    public Task ApplyAsync(SqliteConnection connection, SqliteTransaction transaction, CancellationToken cancellationToken)
-    {
-        using var command = connection.CreateCommand();
-        command.Transaction = transaction;
-        command.CommandText = "CREATE TABLE recoverable_table (id INTEGER NOT NULL);";
-        command.ExecuteNonQuery();
-        if (!_hasFailed)
-        {
-            _hasFailed = true;
-            throw new IOException("simulated migration failure");
-        }
-        return Task.CompletedTask;
-    }
-}
-
-sealed class SynchronousProbeMigration : IDfuiSqliteMigration, IDisposable
-{
-    public int Version => 4;
-    public string Name => "UI thread probe";
-    public TaskCompletionSource<int> Entered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    public ManualResetEventSlim Release { get; } = new();
-    public Task ApplyAsync(SqliteConnection connection, SqliteTransaction transaction, CancellationToken cancellationToken)
-    {
-        Entered.TrySetResult(Environment.CurrentManagedThreadId);
-        if (!Release.Wait(TimeSpan.FromSeconds(6), cancellationToken))
-            throw new TimeoutException("SQLite probe was not released.");
-        return Task.CompletedTask;
-    }
-
-    public void Dispose() => Release.Dispose();
-}
-
-sealed class NetworkAuthenticator(HttpClient client, Uri endpoint) : IDfuiAuthenticator
-{
-    public async Task<DfuiLoginResult> AuthenticateAsync(DfuiLoginRequest request, CancellationToken cancellationToken = default)
-    {
-        using var response = await client.GetAsync(endpoint, cancellationToken).ConfigureAwait(false);
-        return response.IsSuccessStatusCode
-            ? DfuiLoginResult.Success(new(request.Identifier, request.Identifier, DfuiRole.Operator, "Test", DateTimeOffset.UtcNow))
-            : DfuiLoginResult.Failure("rejected");
-    }
-}
-
-sealed class DelayedAuthenticator : IDfuiAuthenticator
-{
-    public TaskCompletionSource Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    public async Task<DfuiLoginResult> AuthenticateAsync(DfuiLoginRequest request, CancellationToken cancellationToken = default)
-    {
-        await Release.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
-        return DfuiLoginResult.Success(new(request.Identifier, request.Identifier, DfuiRole.Operator, "Test", DateTimeOffset.UtcNow));
-    }
-}
-
-sealed class TestSessionClock : TimeProvider
-{
-    private long _timestamp;
-    private ManualTimer? _timer;
-    public override long TimestampFrequency => TimeSpan.TicksPerSecond;
-    public override long GetTimestamp() => _timestamp;
-
-    public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
-    {
-        _timer = new ManualTimer(this, callback, state);
-        _timer.Change(dueTime, period);
-        return _timer;
-    }
-
-    public void Advance(TimeSpan elapsed, bool fireTimers = true)
-    {
-        _timestamp += elapsed.Ticks;
-        if (fireTimers)
-            _timer?.FireIfDue();
-    }
-
-    private sealed class ManualTimer(TestSessionClock clock, TimerCallback callback, object? state) : ITimer
-    {
-        private long? _deadline;
-
-        public bool Change(TimeSpan dueTime, TimeSpan period)
-        {
-            _deadline = dueTime == Timeout.InfiniteTimeSpan ? null : clock.GetTimestamp() + dueTime.Ticks;
-            return true;
-        }
-
-        public void FireIfDue()
-        {
-            if (_deadline is not { } deadline || clock.GetTimestamp() < deadline)
-                return;
-            _deadline = null;
-            callback(state);
-        }
-
-        public void Dispose() => _deadline = null;
-
-        public ValueTask DisposeAsync()
-        {
-            Dispose();
-            return ValueTask.CompletedTask;
-        }
-    }
-}
-
-sealed record RecipePreferences(int Counter);
-
-sealed class RecipePreferencesMigration : IDfuiConfigMigration
-{
-    public int FromVersion => 1;
-
-    public void Apply(JsonObject settings)
-    {
-        if (settings["customSections"]?["ControlLine"] is JsonObject line && line["LegacyCounter"] is { } old)
-        {
-            line["Counter"] = old.DeepClone();
-            line.Remove("LegacyCounter");
-        }
-    }
-}
-
-sealed class RemoveLegacyAccountMigration : IDfuiConfigMigration
-{
-    public int FromVersion => 1;
-    public int Calls { get; private set; }
-
-    public void Apply(JsonObject settings)
-    {
-        Calls++;
-        settings.Remove("LastSignedInAccount");
-    }
-}
-
-sealed class ConfigOutputProbeMigration : IDfuiConfigMigration
-{
-    public int FromVersion => 1;
-    public bool Broken { get; set; } = true;
-
-    public void Apply(JsonObject settings)
-    {
-        if (Broken)
-        {
-            settings["themeMode"] = new JsonArray(JsonValue.Create("invalid"));
-            return;
-        }
-        if (settings["customSections"] is JsonObject sections && sections["FieldCounter"] is { } counter)
-            sections["Counter"] = counter.DeepClone();
-    }
-}
-
-sealed class WritableGateway
-{
-    public string Host { get; set; } = "";
-    public int Port { get; set; }
-    public int Counter { get; set; }
-}
-
-sealed class BlockingStartupStage : IDfuiStartupTask
-{
-    public string Name => "BootProbe";
-    public int Order => 10;
-    public double Weight => 3;
-    public TaskCompletionSource<int> Entered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    public ManualResetEventSlim Release { get; } = new();
-
-    public Task ExecuteAsync(IProgress<DfuiStartupProgress> progress, CancellationToken cancellationToken)
-    {
-        progress.Report(new(.5, "blocking-half"));
-        Entered.TrySetResult(Environment.CurrentManagedThreadId);
-        if (!Release.Wait(TimeSpan.FromSeconds(8), cancellationToken))
-            throw new TimeoutException("Startup probe was never released.");
-        return Task.CompletedTask;
-    }
-}
-
-sealed class UiStartupStage : IDfuiStartupTask
-{
-    public string Name => "UiProbe";
-    public int Order => -1;
-    public bool RequiresUiThread => true;
-    public IReadOnlyList<string> DependsOn => ["BootProbe"];
-    public TaskCompletionSource<int> Entered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-
-    public Task ExecuteAsync(IProgress<DfuiStartupProgress> progress, CancellationToken cancellationToken)
-    {
-        Entered.TrySetResult(Environment.CurrentManagedThreadId);
-        progress.Report(new(1, "ui-finished"));
-        return Task.CompletedTask;
-    }
-}
-
-
-
-sealed record StructuredValue(int Id, int[] Values, string Label);
-
-sealed class StructuredValueMigration : IDfuiSqliteMigration
-{
-    public int Version => 2;
-    public string Name => "Structured values";
-    public Task ApplyAsync(SqliteConnection connection, SqliteTransaction transaction, CancellationToken cancellationToken)
-    {
-        using var command = connection.CreateCommand();
-        command.Transaction = transaction;
-        command.CommandText = "CREATE TABLE structured_values(id INTEGER PRIMARY KEY, payload TEXT NOT NULL, label TEXT NOT NULL);";
-        command.ExecuteNonQuery();
-        return Task.CompletedTask;
-    }
-}
-
-sealed class StructuredValueWriter : IDfuiBatchWriter<StructuredValue>
-{
-    public int LargestBatch { get; private set; }
-
-    public Task WriteAsync(SqliteConnection connection, SqliteTransaction transaction, IReadOnlyList<StructuredValue> records,
-        CancellationToken cancellationToken)
-    {
-        LargestBatch = Math.Max(LargestBatch, records.Count);
-        using var command = connection.CreateCommand();
-        command.Transaction = transaction;
-        command.CommandText = "INSERT INTO structured_values VALUES ($id, $payload, $label);";
-        var id = command.Parameters.Add("$id", SqliteType.Integer);
-        var payload = command.Parameters.Add("$payload", SqliteType.Text);
-        var label = command.Parameters.Add("$label", SqliteType.Text);
-        command.Prepare();
-        foreach (var record in records)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            id.Value = record.Id;
-            payload.Value = JsonSerializer.Serialize(record.Values);
-            label.Value = record.Label;
-            command.ExecuteNonQuery();
-        }
-        return Task.CompletedTask;
     }
 }

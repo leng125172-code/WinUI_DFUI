@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : MainWindow.xaml.cs
+// 项目/模块 / Module      : WinUI.DFUI.Gallery
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-04
+// 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 在 Gallery 中组织 Gallery MainWindow 的窗口作用域与生命周期。
+//                          Coordinates window scope and lifetime for Gallery MainWindow in Gallery.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-04
+// 核心职责 / Core Duty   : 将演示数据及交互结果映射到 Gallery MainWindow。
+//                          Map view data and interaction results to Gallery MainWindow.
+// 关键约束 / Constraints : 窗口关闭后停止操作其界面对象，避免继续持有订阅。
+//                          Stop using UI objects and release subscriptions when the window closes.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Text;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.System;
@@ -14,6 +33,10 @@ using Windows.Storage.Streams;
 
 namespace WinUI.DFUI.Gallery;
 
+/// <summary>
+/// 在 Gallery MainWindow 中隔离 MainWindow 的窗口作用域与生命周期。
+/// <para>Isolates window scope and lifetime for MainWindow within Gallery MainWindow.</para>
+/// </summary>
 public sealed partial class MainWindow : Window
 {
     private readonly GallerySession _session;
@@ -28,6 +51,14 @@ public sealed partial class MainWindow : Window
     private bool _closed, _dragUpdateQueued, _searchUpdateQueued;
     private GalleryHeaderLayout? _headerLayout;
     private TextBox? _searchInput;
+    /// <summary>
+    /// 载入 MainWindow 的 XAML 组件，命名控件须在初始化后访问。
+    /// <para>Loads the XAML tree for MainWindow. Access named elements only after initialization.</para>
+    /// </summary>
+    /// <param name="navigation">传给 MainWindow 的 IDfuiNavigationServiceFactory 输入。 / IDfuiNavigationServiceFactory input to MainWindow.</param>
+    /// <param name="session">限定本次操作所属的连接或会话。 / Session or connection owning the operation.</param>
+    /// <param name="themes">本次调用的 themes 输入，按 IDfuiThemeService 约定处理。 / IDfuiThemeService input for themes in this operation.</param>
+    /// <param name="logger">接收诊断事件的日志接口，禁止记录凭据。 / Diagnostic sink that must not receive credentials.</param>
     public MainWindow(IDfuiNavigationServiceFactory navigation, GallerySession session, IDfuiThemeService themes, ILogger<MainWindow> logger)
     {
         _session = session; _themes = themes; _logger = logger;
@@ -59,6 +90,12 @@ public sealed partial class MainWindow : Window
         Root.Loaded += OnSearchLoaded;
         _headerReady = true; Localize(); Closed += OnClosed;
     }
+    /// <summary>
+    /// 进入宿主启动流程，调用方应等待初始化结果后再使用服务。
+    /// <para>Starts the hosted operation. Await initialization before consuming the service.</para>
+    /// </summary>
+    /// <param name="token">传播取消请求，不代表底层工作已结束。 / Requests cancellation without certifying completion.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     public async Task StartAsync(CancellationToken token)
     { token.ThrowIfCancellationRequested(); await Go("home"); }
     private void OnSettings(ThemeSettings sender, object args) => Root.DispatcherQueue.TryEnqueue(() => _session.RefreshAppearance());
@@ -239,18 +276,4 @@ public sealed partial class MainWindow : Window
         Search.RemoveHandler(UIElement.PointerPressedEvent, new PointerEventHandler(OnSearchPointerPressed));
         Root.Loaded -= OnSearchLoaded;
     }
-}
-
-[Microsoft.UI.Xaml.Data.Bindable]
-public sealed class GalleryTile
-{
-    internal GalleryTile(GalleryEntry entry, GallerySession session)
-    { Id = entry.Id; Title = session.Get(entry.TitleKey); Description = session.Get(entry.DescriptionKey); TypeName = entry.TypeName; Package = "WinUI.DFUI." + entry.Package; Glyph = entry.Glyph; }
-    public string Glyph { get; }
-    public string Id { get; }
-    public string Title { get; }
-    public string TypeName { get; }
-    public string Description { get; }
-    public string Package { get; }
-    public override string ToString() => Title;
 }

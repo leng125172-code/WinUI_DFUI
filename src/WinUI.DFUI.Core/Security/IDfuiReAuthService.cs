@@ -1,95 +1,41 @@
+// ============================================================================
+// 文件名称 / File Name   : IDfuiReAuthService.cs
+// 项目/模块 / Module      : WinUI.DFUI.Security
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-02
+// 修改记录 / History     : 2026-12-02 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 处理 ReAuthService 中的身份验证和会话权限。
+//                          Handles identity and session permissions in ReAuthService.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-02
+// 核心职责 / Core Duty   : 在 Security 内协调调用方和 ReAuthService 的数据边界。
+//                          Coordinates data exchanged with ReAuthService in Security.
+// 关键约束 / Constraints : 身份验证与操作授权分开判定，界面可见性不能替代权限检查。
+//                          Check authorization separately from sign-in and control visibility.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using WinUI.DFUI.Dialogs;
 
 namespace WinUI.DFUI.Security;
 
-public enum DfuiReAuthStatus { Approved, Denied, Dismissed, QueueFull, WindowClosed, SessionChanged, Unavailable, AuditFailed, LockedOut }
-
-/// <summary>Host-wide protection for the separate reviewer credential endpoint.</summary>
-public sealed class DfuiReAuthOptions
-{
-    public int MaxFailedAttempts { get; set; } = 5;
-    public TimeSpan LockoutDuration { get; set; } = TimeSpan.FromMinutes(1);
-    /// <summary>Independent audit deadline; page cancellation must not erase a decision already made.</summary>
-    public TimeSpan AuditTimeout { get; set; } = TimeSpan.FromSeconds(30);
-}
-
-/// <summary>Captions and policy for one action. Credentials are collected only when the queued surface opens.</summary>
-public sealed class DfuiReAuthRequest
-{
-    public string Title { get; init; } = "";
-    public string Message { get; init; } = "";
-    public string Action { get; init; } = "";
-    public string Target { get; init; } = "";
-    public DfuiRole RequiredRole { get; init; } = DfuiRole.Engineer;
-    public string? RequiredPermission { get; init; }
-
-    internal void Validate()
-    {
-        if (string.IsNullOrWhiteSpace(Title) || Title.Length > 256 || Message is null || Message.Length > 4096 ||
-            !ValidName(Action) || !ValidName(Target) || !Enum.IsDefined(RequiredRole) ||
-            RequiredPermission is not null && !ValidName(RequiredPermission) ||
-            RequiredRole == DfuiRole.None && RequiredPermission is null)
-            throw new ArgumentException("The reauthentication request is invalid.");
-    }
-
-    private static bool ValidName(string? value) => !string.IsNullOrWhiteSpace(value) && value.Length <= 256
-        && value.AsSpan().Trim().Length == value.Length && !value.Any(char.IsControl);
-}
-
-/// <summary>A verification outcome, never a replacement operator session or a reusable authorization token.</summary>
-public sealed record DfuiReAuthResult(DfuiReAuthStatus Status, DfuiUserSession? Operator = null, DfuiUserSession? Reviewer = null);
-
-/// <summary>Credential-free decision audit. ClaimedReviewer is unverified input unless Reviewer is present.</summary>
-public sealed record DfuiReAuthAuditRecord(Guid AttemptId, DateTimeOffset TimestampUtc, DfuiUserSession? Operator,
-    DfuiUserSession? Reviewer, string ClaimedReviewer, string Action, string Target, DfuiReAuthStatus Status);
-
-/// <summary>Every registered sink must confirm the decision before approval is returned. Do not retain credentials.</summary>
-public interface IDfuiReAuthAuditSink
-{
-    Task RecordAsync(DfuiReAuthAuditRecord record, CancellationToken cancellationToken = default);
-}
-
-/// <summary>Optional capability for custom auth services. Increment on every session or lock invalidation,
-/// including transitions whose UI events have not yet been dispatched.</summary>
-public interface IDfuiSessionRevision
-{
-    long Revision { get; }
-}
-
-/// <summary>Verifies a different reviewer without signing out, navigating, or changing the active operator.</summary>
+/// <summary>
+/// 处理 ReAuthService 中的身份验证和会话权限。
+/// <para>Verifies a different reviewer without signing out, navigating, or changing the active operator.</para>
+/// </summary>
 public interface IDfuiReAuthService
 {
+    /// <summary>
+    /// 在 IDfuiReAuthService 中调度 Verify，调用方需要观察异步结果及异常。
+    /// <para>Coordinates verify in IDfuiReAuthService. Observe completion and failures through the returned operation.</para>
+    /// </summary>
+    /// <param name="windowId">限定操作范围的窗口标识。 / Window identity delimiting the operation.</param>
+    /// <param name="request">本次调用的请求数据及上下文。 / Request data and context for this invocation.</param>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
+    /// <returns>异步完成后提供 VerifyAsync 的处理结果。 / Await for the result of verify.</returns>
     Task<DfuiReAuthResult> VerifyAsync(string windowId, DfuiReAuthRequest request, CancellationToken cancellationToken = default);
 }
-
-/// <summary>Optional window presenter capability. Invoke verify at most once, while the modal is open,
-/// and await both verification and native closure. Cancellation must not abandon an active validator.</summary>
-public interface IDfuiReAuthPresenter : IDfuiDialogPresenter
-{
-    Task<DfuiReAuthResult> ShowReAuthAsync(DfuiReAuthRequest request,
-        Func<DfuiLoginRequest, CancellationToken, Task<DfuiReAuthResult>> verify, CancellationToken cancellationToken);
-}
-
-public static class DfuiReAuthRegistration
-{
-    public static IServiceCollection AddDfuiReAuth(this IServiceCollection services)
-    {
-        ArgumentNullException.ThrowIfNull(services);
-        services.AddDfuiDialogs();
-        services.AddOptions<DfuiReAuthOptions>().Validate(options => options.MaxFailedAttempts > 0 && options.LockoutDuration > TimeSpan.Zero
-            && options.AuditTimeout > TimeSpan.Zero && options.AuditTimeout.TotalMilliseconds < uint.MaxValue,
-            "Reviewer authentication requires positive limits and a supported positive audit deadline.");
-        services.TryAddSingleton(TimeProvider.System);
-        services.TryAddSingleton<IDfuiReAuthService, DfuiReAuthService>();
-        return services;
-    }
-}
-
-internal interface IDfuiReAuthQueue
-{
-    Task<DfuiReAuthResult> EnqueueReAuthAsync(DfuiReAuthRequest request,
-        Func<DfuiLoginRequest, CancellationToken, Task<DfuiReAuthResult>> verify, CancellationToken cancellationToken);
-}
-

@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : IndustrialDataTable.cs
+// 项目/模块 / Module      : WinUI.DFUI.Controls
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-02
+// 修改记录 / History     : 2026-12-02 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 在 Controls 中组织 DataTable 的表格列与行数据。
+//                          Coordinates table columns and rows for DataTable in Controls.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-02
+// 核心职责 / Core Duty   : 将界面数据及交互结果映射到 DataTable。
+//                          Map view data and interaction results to DataTable.
+// 关键约束 / Constraints : 显示顺序可能变化，定位数据时使用行或列标识。
+//                          Use stable row or column identities across presentation order changes.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
@@ -11,19 +30,66 @@ using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Media;
 namespace WinUI.DFUI.Controls;
 
-/// <summary>Read-only table presentation over a native virtualizing list. Applications own queries, selection policy and column state.</summary>
+/// <summary>
+/// 在 Controls 中组织 DataTable 的表格列与行数据。
+/// <para>Read-only table presentation over a native virtualizing list. Applications own queries, selection policy and column state.</para>
+/// </summary>
 public class IndustrialDataTable : Control
 {
+    /// <summary>
+    /// Columns 的元数据默认值为 <c>null</c>，有效值变化时调用 OnColumnsChanged。
+    /// <para>Columns defaults to <c>null</c> in metadata. Effective changes invoke OnColumnsChanged.</para>
+    /// </summary>
     public static readonly DependencyProperty ColumnsProperty = DependencyProperty.Register(nameof(Columns), typeof(object), typeof(IndustrialDataTable), new PropertyMetadata(null, OnColumnsChanged));
+    /// <summary>
+    /// ItemsSource 未由样式、绑定或本地赋值覆盖时，采用元数据默认值 <c>null</c>。
+    /// <para>ItemsSource uses the metadata default <c>null</c> when no higher-priority source supplies a value.</para>
+    /// </summary>
     public static readonly DependencyProperty ItemsSourceProperty = DependencyProperty.Register(nameof(ItemsSource), typeof(object), typeof(IndustrialDataTable), new PropertyMetadata(null));
+    /// <summary>
+    /// SelectedItem 未由样式、绑定或本地赋值覆盖时，采用元数据默认值 <c>null</c>。
+    /// <para>SelectedItem uses the metadata default <c>null</c> when no higher-priority source supplies a value.</para>
+    /// </summary>
     public static readonly DependencyProperty SelectedItemProperty = DependencyProperty.Register(nameof(SelectedItem), typeof(object), typeof(IndustrialDataTable), new PropertyMetadata(null));
+    /// <summary>
+    /// State 未由样式、绑定或本地赋值覆盖时，采用元数据默认值 <c>IndustrialViewState.Empty</c>。
+    /// <para>State uses the metadata default <c>IndustrialViewState.Empty</c> when no higher-priority source supplies a value.</para>
+    /// </summary>
     public static readonly DependencyProperty StateProperty = DependencyProperty.Register(nameof(State), typeof(IndustrialViewState), typeof(IndustrialDataTable), new PropertyMetadata(IndustrialViewState.Empty));
+    /// <summary>
+    /// 供 IndustrialDataTable 的绑定和样式定位 Description 的依赖属性标识，值按实例保存。
+    /// <para>Binding and style key for IndustrialDataTable.Description. The effective value belongs to each control instance.</para>
+    /// </summary>
     public static readonly DependencyProperty DescriptionProperty = DependencyProperty.Register(nameof(Description), typeof(string), typeof(IndustrialDataTable), new PropertyMetadata(""));
+    /// <summary>
+    /// RetryCommand 未由样式、绑定或本地赋值覆盖时，采用元数据默认值 <c>null</c>。
+    /// <para>RetryCommand uses the metadata default <c>null</c> when no higher-priority source supplies a value.</para>
+    /// </summary>
     public static readonly DependencyProperty RetryCommandProperty = DependencyProperty.Register(nameof(RetryCommand), typeof(object), typeof(IndustrialDataTable), new PropertyMetadata(null));
+    /// <summary>
+    /// Header 未由样式、绑定或本地赋值覆盖时，采用元数据默认值 <c>null</c>。
+    /// <para>Header uses the metadata default <c>null</c> when no higher-priority source supplies a value.</para>
+    /// </summary>
     public static readonly DependencyProperty HeaderProperty = DependencyProperty.Register(nameof(Header), typeof(object), typeof(IndustrialDataTable), new PropertyMetadata(null));
+    /// <summary>
+    /// Footer 未由样式、绑定或本地赋值覆盖时，采用元数据默认值 <c>null</c>。
+    /// <para>Footer uses the metadata default <c>null</c> when no higher-priority source supplies a value.</para>
+    /// </summary>
     public static readonly DependencyProperty FooterProperty = DependencyProperty.Register(nameof(Footer), typeof(object), typeof(IndustrialDataTable), new PropertyMetadata(null));
+    /// <summary>
+    /// 供 IndustrialDataTable 的绑定和样式定位 SortKey 的依赖属性标识，值按实例保存。
+    /// <para>Binding and style key for IndustrialDataTable.SortKey. The effective value belongs to each control instance.</para>
+    /// </summary>
     public static readonly DependencyProperty SortKeyProperty = DependencyProperty.Register(nameof(SortKey), typeof(string), typeof(IndustrialDataTable), new PropertyMetadata("", OnSortChanged));
+    /// <summary>
+    /// IsSortDescending 的元数据默认值为 <c>false</c>，有效值变化时调用 OnSortChanged。
+    /// <para>IsSortDescending defaults to <c>false</c> in metadata. Effective changes invoke OnSortChanged.</para>
+    /// </summary>
     public static readonly DependencyProperty IsSortDescendingProperty = DependencyProperty.Register(nameof(IsSortDescending), typeof(bool), typeof(IndustrialDataTable), new PropertyMetadata(false, OnSortChanged));
+    /// <summary>
+    /// TotalColumnWidth 未由样式、绑定或本地赋值覆盖时，采用元数据默认值 <c>16d</c>。
+    /// <para>TotalColumnWidth uses the metadata default <c>16d</c> when no higher-priority source supplies a value.</para>
+    /// </summary>
     public static readonly DependencyProperty TotalColumnWidthProperty = DependencyProperty.Register(nameof(TotalColumnWidth), typeof(double), typeof(IndustrialDataTable), new PropertyMetadata(16d));
     private sealed record HeaderPart(IndustrialTableColumn Column, Grid Grid, Button Button, TextBlock Label, TextBlock Glyph, IndustrialColumnResizeGrip Grip, RoutedEventHandler Click);
     private readonly List<HeaderPart> _headers = [];
@@ -40,25 +106,86 @@ public class IndustrialDataTable : Control
     private FrameworkElement? _headerSurface;
     private bool _syncingVertical;
     private bool _attached;
+    /// <summary>
+    /// 建立 IndustrialDataTable 的初始状态，供表格列与行数据使用。
+    /// <para>Prepares the initial IndustrialDataTable state for table columns and rows.</para>
+    /// </summary>
     public IndustrialDataTable()
     {
         DefaultStyleKey = typeof(IndustrialDataTable); Columns = [];
         Loaded += (_, _) => { _attached = true; AttachColumns(); AttachList(); AttachGeometry(); RebuildHeaders(); };
         Unloaded += (_, _) => { _attached = false; DetachColumns(); DetachVerticalScroll(); DetachGeometry(); if (_list is not null) { _list.ItemClick -= OnItemClick; _list.Loaded -= OnListLoaded; } foreach (var h in _headers) h.Button.Click -= h.Click; };
     }
+    /// <summary>
+    /// 由 IndustrialDataTable 的绑定或样式提供 Columns，本地赋值时注意依赖属性优先级。
+    /// <para>Controls columns on IndustrialDataTable. Local values take precedence over styles.</para>
+    /// </summary>
     public ObservableCollection<IndustrialTableColumn>? Columns { get => (ObservableCollection<IndustrialTableColumn>?)GetValue(ColumnsProperty); set => SetValue(ColumnsProperty, value); }
+    /// <summary>
+    /// 允许页面通过 ItemsSource 提供自定义内容，具体呈现由控件模板决定。
+    /// <para>Supplies custom items source content for the control template.</para>
+    /// </summary>
     public object? ItemsSource { get => GetValue(ItemsSourceProperty); set => SetValue(ItemsSourceProperty, value); }
+    /// <summary>
+    /// 允许页面通过 SelectedItem 提供自定义内容，具体呈现由控件模板决定。
+    /// <para>Supplies custom selected item content for the control template.</para>
+    /// </summary>
     public object? SelectedItem { get => GetValue(SelectedItemProperty); set => SetValue(SelectedItemProperty, value); }
+    /// <summary>
+    /// 当前生命周期或显示阶段，使用前核对是否发生转换。
+    /// <para>Current lifecycle or display phase. Recheck after transitions.</para>
+    /// </summary>
     public IndustrialViewState State { get => (IndustrialViewState)GetValue(StateProperty); set => SetValue(StateProperty, value); }
+    /// <summary>
+    /// 补充当前项目的上下文，供界面展示。
+    /// <para>Additional context for the displayed item.</para>
+    /// </summary>
     public string Description { get => (string)GetValue(DescriptionProperty); set => SetValue(DescriptionProperty, value); }
+    /// <summary>
+    /// 将 Retry 交给绑定命令，触发前应检查能否执行。
+    /// <para>Delegates retry to a bound command subject to execution availability.</para>
+    /// </summary>
     public ICommand? RetryCommand { get => (ICommand?)GetValue(RetryCommandProperty); set => SetValue(RetryCommandProperty, value); }
+    /// <summary>
+    /// 允许页面通过 Header 提供自定义内容，具体呈现由控件模板决定。
+    /// <para>Supplies custom header content for the control template.</para>
+    /// </summary>
     public object? Header { get => GetValue(HeaderProperty); set => SetValue(HeaderProperty, value); }
+    /// <summary>
+    /// 允许页面通过 Footer 提供自定义内容，具体呈现由控件模板决定。
+    /// <para>Supplies custom footer content for the control template.</para>
+    /// </summary>
     public object? Footer { get => GetValue(FooterProperty); set => SetValue(FooterProperty, value); }
+    /// <summary>
+    /// 由 IndustrialDataTable 的绑定或样式提供 SortKey，本地赋值时注意依赖属性优先级。
+    /// <para>Controls sort key on IndustrialDataTable. Local values take precedence over styles.</para>
+    /// </summary>
     public string SortKey { get => (string)GetValue(SortKeyProperty); set => SetValue(SortKeyProperty, value); }
+    /// <summary>
+    /// 控制 Is Sort Descending 对应的交互分支，模板使用当前有效值。
+    /// <para>Selects the is sort descending behavior using the effective template value.</para>
+    /// </summary>
     public bool IsSortDescending { get => (bool)GetValue(IsSortDescendingProperty); set => SetValue(IsSortDescendingProperty, value); }
+    /// <summary>
+    /// 由 IndustrialDataTable 的绑定或样式提供 TotalColumnWidth，本地赋值时注意依赖属性优先级。
+    /// <para>Controls total column width on IndustrialDataTable. Local values take precedence over styles.</para>
+    /// </summary>
     public double TotalColumnWidth => (double)GetValue(TotalColumnWidthProperty);
+    /// <summary>
+    /// 在 IndustrialDataTable 的 Sort Requested 事件发生时通知订阅方，使用方退出时应解除订阅。
+    /// <para>Notifies IndustrialDataTable subscribers of Sort Requested. Detach handlers when their owner exits.</para>
+    /// </summary>
     public event EventHandler<IndustrialTableSortRequest>? SortRequested;
+    /// <summary>
+    /// 在 IndustrialDataTable 的 Item Invoked 事件发生时通知订阅方，使用方退出时应解除订阅。
+    /// <para>Notifies IndustrialDataTable subscribers of Item Invoked. Detach handlers when their owner exits.</para>
+    /// </summary>
     public event EventHandler<object>? ItemInvoked;
+    /// <inheritdoc />
+    /// <remarks>
+    /// 重新解析控件模板部件，模板替换后不能继续使用旧部件。
+    /// <para>Resolves parts for the active control template. Discard references to replaced parts.</para>
+    /// </remarks>
     protected override void OnApplyTemplate()
     {
         var previous = _list; var state = _state;
@@ -219,11 +346,31 @@ public class IndustrialDataTable : Control
             AutomationProperties.SetAutomationId(h.Grip, "TableResize." + identity);
         }
     }
+    /// <inheritdoc />
+    /// <remarks>
+    /// 为辅助技术提供当前控件的语义入口，避免依赖模板的视觉层级。
+    /// <para>Exposes the control to assistive technology independently of its visual template.</para>
+    /// </remarks>
     protected override AutomationPeer OnCreateAutomationPeer() => new TablePeer(this);
     private sealed class TablePeer(IndustrialDataTable owner) : FrameworkElementAutomationPeer(owner)
     {
+        /// <inheritdoc />
+        /// <remarks>
+        /// 提供供自动化客户端识别控件类型的稳定名称。
+        /// <para>Identifies the control class to automation clients independently of the displayed label.</para>
+        /// </remarks>
         protected override string GetClassNameCore() => nameof(IndustrialDataTable);
+        /// <inheritdoc />
+        /// <remarks>
+        /// 向自动化客户端声明交互角色，影响屏幕阅读器的操作提示。
+        /// <para>Identifies the interaction role used by screen readers and automation clients.</para>
+        /// </remarks>
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
+        /// <inheritdoc />
+        /// <remarks>
+        /// 提供屏幕阅读器用于区分当前控件的名称。
+        /// <para>Supplies the name used by screen readers to distinguish this control.</para>
+        /// </remarks>
         protected override string GetNameCore() => string.IsNullOrEmpty(AutomationProperties.GetName(owner)) ? ControlsText.Get("DataTableName") : base.GetNameCore();
     }
 }

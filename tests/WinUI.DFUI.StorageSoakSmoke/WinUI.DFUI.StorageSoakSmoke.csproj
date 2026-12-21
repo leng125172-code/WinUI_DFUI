@@ -31,6 +31,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Shared/SqliteRetentionSoak.cs" Link="Soak/SqliteRetentionSoak.cs" />
+    <Compile Include="../Shared/SqliteSoakSample.cs" Link="Soak/SqliteSoakSample.cs" />
+    <Compile Include="../Shared/SqliteSoakResult.cs" Link="Soak/SqliteSoakResult.cs" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" PrivateAssets="all" />
     <PackageReference Include="WinUI.DFUI.Storage.Sqlite" />
   </ItemGroup>

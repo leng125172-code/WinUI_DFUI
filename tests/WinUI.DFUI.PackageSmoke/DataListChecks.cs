@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : DataListChecks.cs
+// 项目/模块 / Module      : WinUI.DFUI.PackageSmoke
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-01
+// 修改记录 / History     : 2026-12-01 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 DataList 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for DataList.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-01
+// 核心职责 / Core Duty   : 通过独立用例核对列表数据与选择。
+//                          Checks list data and selection using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 #if SMOKE_CONTROLS
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -12,6 +31,10 @@ using WinUI.DFUI.Hosting;
 using Windows.UI.ViewManagement;
 
 namespace WinUI.DFUI.PackageSmoke;
+/// <summary>
+/// 在 DataListChecks 中隔离 App 的列表数据与选择。
+/// <para>Isolates list data and selection for App within DataListChecks.</para>
+/// </summary>
 public partial class App
 {
     private void LaunchDataList(string report)
@@ -169,12 +192,28 @@ public partial class App
                 $"{phase} feedback touches the state viewport: left={position.X}, top={position.Y}, right={state.ActualWidth - position.X - title.ActualWidth}");
         }
     }
+    /// <summary>
+    /// 在 DataListChecks 中隔离 DataListModel 的列表数据与选择。
+    /// <para>Isolates list data and selection for DataListModel within DataListChecks.</para>
+    /// </summary>
     [Microsoft.UI.Xaml.Data.Bindable]
     public sealed class DataListModel : ObservableObject
     {
         private object? _selected; private IndustrialViewState _state = IndustrialViewState.Empty;
+        /// <summary>
+        /// 记录 DataListModel 场景中的 Rows，用于核对预期和实际行为。
+        /// <para>Captures rows for comparing expected and observed behavior in DataListModel.</para>
+        /// </summary>
         public string[] Rows { get; } = Enumerable.Range(1, 10000).Select(i => $"Device {i:00000}").ToArray();
+        /// <summary>
+        /// 由当前实例的 <c>_selected; set =&gt; SetProperty(ref _selected, value); }</c> 计算，读取时以 DataListModel 的状态为准。
+        /// <para>Derived from <c>_selected; set =&gt; SetProperty(ref _selected, value); }</c> in the current DataListModel context.</para>
+        /// </summary>
         public object? Selected { get => _selected; set => SetProperty(ref _selected, value); }
+        /// <summary>
+        /// 当前生命周期或显示阶段，使用前核对是否发生转换。
+        /// <para>Current lifecycle or display phase. Recheck after transitions.</para>
+        /// </summary>
         public IndustrialViewState State { get => _state; set => SetProperty(ref _state, value); }
     }
 }

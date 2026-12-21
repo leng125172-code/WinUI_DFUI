@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : NumPadGalleryPage.xaml.cs
+// 项目/模块 / Module      : WinUI.DFUI.Gallery.Samples.Legacy.Pages
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-03
+// 修改记录 / History     : 2026-12-03 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 在 Pages 中组织 NumPadGalleryPage 的数字键盘。
+//                          Coordinates numeric entry for NumPadGalleryPage in Pages.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-03
+// 核心职责 / Core Duty   : 将演示数据及交互结果映射到 NumPadGalleryPage。
+//                          Map view data and interaction results to NumPadGalleryPage.
+// 关键约束 / Constraints : 输入确认前不写回原值。
+//                          Commit only on confirmation.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Xaml;
@@ -8,11 +27,19 @@ using WinUI.DFUI.Hosting;
 
 namespace WinUI.DFUI.Gallery.Samples.Legacy.Pages;
 
+/// <summary>
+/// 在 Pages 中组织 NumPadGalleryPage 的数字键盘。
+/// <para>Coordinates numeric entry for NumPadGalleryPage in Pages.</para>
+/// </summary>
 public sealed partial class NumPadGalleryPage : Page, IDfuiNavigationAware
 {
     private IDfuiNavigationService? _navigation;
     private Flyout? _flyout;
     private int _commits;
+    /// <summary>
+    /// 载入 NumPadGalleryPage 的 XAML 组件，命名控件须在初始化后访问。
+    /// <para>Loads the XAML tree for NumPadGalleryPage. Access named elements only after initialization.</para>
+    /// </summary>
     public NumPadGalleryPage()
     {
         InitializeComponent(); DataContext = new NumPadGalleryModel(); ShowStatus();
@@ -23,12 +50,16 @@ public sealed partial class NumPadGalleryPage : Page, IDfuiNavigationAware
     private void OnIntegerOnly(object sender, RoutedEventArgs args) => EmbeddedPad.AllowDecimal = ((CheckBox)sender).IsChecked != true;
     private void OnPopup(object sender, RoutedEventArgs args) { _flyout?.Hide(); _flyout = DfuiNumPad.ShowFor(TargetNumber); }
     private void OnBack(object sender, RoutedEventArgs args) => _navigation?.GoBack();
+    /// <summary>
+    /// 按本次导航上下文准备页面，缓存页面重新进入时也会触发。
+    /// <para>Prepares the page for this navigation, including re-entry into a cached page.</para>
+    /// </summary>
+    /// <param name="context">限定本次处理范围的上下文。 / Context delimiting this invocation.</param>
     public void OnNavigatedTo(DfuiNavigationContext context) => _navigation = context.Navigation;
+    /// <summary>
+    /// 在离开页面时结束本次导航作用域，不能假定页面已被销毁。
+    /// <para>Ends the navigation scope on departure without assuming the page was destroyed.</para>
+    /// </summary>
+    /// <param name="context">限定本次处理范围的上下文。 / Context delimiting this invocation.</param>
     public void OnNavigatedFrom(DfuiNavigationContext context) { _flyout?.Hide(); _flyout = null; EmbeddedPad.Reset(); _navigation = null; }
-}
-
-public sealed class NumPadGalleryModel : ObservableObject
-{
-    private double _targetValue = 25;
-    public double TargetValue { get => _targetValue; set => SetProperty(ref _targetValue, value); }
 }

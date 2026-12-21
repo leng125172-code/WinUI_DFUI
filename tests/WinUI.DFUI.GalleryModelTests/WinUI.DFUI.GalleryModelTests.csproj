@@ -41,22 +41,29 @@
     <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/Communication/DemoCommunicationConnectionService.cs" LogicalName="Boundaries.Demo.CommunicationService.cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/Pages/CommunicationPage.xaml" LogicalName="Boundaries.Demo.CommunicationPage.xaml" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Demo/Pages/CommunicationPage.xaml.cs" LogicalName="Boundaries.Demo.CommunicationPage.xaml.cs" />
+    <Compile Include="../../src/WinUI.DFUI.Gallery/Code/CodeLanguage.cs" Link="Production/CodeLanguage.cs" />
+    <Compile Include="../../src/WinUI.DFUI.Gallery/Code/CodeTokenKind.cs" Link="Production/CodeTokenKind.cs" />
+    <Compile Include="../../src/WinUI.DFUI.Gallery/Code/CodeToken.cs" Link="Production/CodeToken.cs" />
     <Compile Include="../../src/WinUI.DFUI.Gallery/Code/CodeTokenizer.cs" Link="Production/CodeTokenizer.cs" />
+    <Compile Include="../../src/WinUI.DFUI.Demo/DemoBackdropMode.cs" Link="Production/DemoBackdropMode.cs" />
     <Compile Include="../../src/WinUI.DFUI.Demo/DemoBackdropPolicy.cs" Link="Production/DemoBackdropPolicy.cs" />
     <Compile Include="../../src/WinUI.DFUI.Gallery/Code/XamlCodeFormatter.cs" Link="Production/XamlCodeFormatter.cs" />
     <Compile Include="../../src/WinUI.DFUI.Gallery/Models/*.cs" Link="Production/%(Filename).cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Models/GalleryTableData.cs" LogicalName="Dfui.Gallery.TableData.cs" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Models/GalleryTableItem.cs" LogicalName="Dfui.Gallery.TableItem.cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Communication/GalleryCommunicationSimulation.cs" LogicalName="Boundaries.Gallery.CommunicationSimulation.cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Pages/GalleryCommunicationSimulationPage.xaml" LogicalName="Boundaries.Gallery.CommunicationPage.xaml" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/GalleryTablePreview.cs" LogicalName="Dfui.Gallery.TablePreview.cs" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/GalleryTableItem.Bindable.cs" LogicalName="Dfui.Gallery.TableItemBindable.cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/GalleryDiagnosticsSample.cs" LogicalName="Dfui.Gallery.DiagnosticsSample.cs" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/GalleryDiagnosticsOutcome.cs" LogicalName="Dfui.Gallery.DiagnosticsOutcome.cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/Parameters/DemoParameterAdapter.cs" LogicalName="Dfui.Gallery.ParameterAdapter.cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/Strings/en-US/Resources.resw" LogicalName="Gallery.Samples.en-US.resw" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/Strings/zh-CN/Resources.resw" LogicalName="Gallery.Samples.zh-CN.resw" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Strings/en-US/Resources.resw" LogicalName="Gallery.en-US.resw" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Strings/zh-CN/Resources.resw" LogicalName="Gallery.zh-CN.resw" />
-    <EmbeddedResource Include="../../src/WinUI.DFUI.Core/Notifications/IDfuiNotificationService.cs" LogicalName="Gallery.NotificationContract.cs" />
-    <EmbeddedResource Include="../../src/WinUI.DFUI.Core/Security/IDfuiReAuthService.cs" LogicalName="Gallery.ReviewContract.cs" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Core/Notifications/DfuiNotificationStatus.cs" LogicalName="Gallery.NotificationContract.cs" />
+    <EmbeddedResource Include="../../src/WinUI.DFUI.Core/Security/DfuiReAuthStatus.cs" LogicalName="Gallery.ReviewContract.cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Controls/Controls/*.cs" LogicalName="Gallery.Source.%(Filename).cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Controls/Themes/*.xaml" LogicalName="Gallery.Theme.%(Filename).xaml" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/**/*.xaml"

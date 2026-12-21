@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : ControlLabPreview.cs
+// 项目/模块 / Module      : WinUI.DFUI.Gallery.Samples.ControlLab
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-04
+// 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 在 ControlLab 中组织 ControlLabPreview 的界面状态和数据绑定。
+//                          Coordinates view state and data binding for ControlLabPreview in ControlLab.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-04
+// 核心职责 / Core Duty   : 将演示数据及交互结果映射到 ControlLabPreview。
+//                          Map view data and interaction results to ControlLabPreview.
+// 关键约束 / Constraints : 界面更新遵循窗口线程归属，卸载后不再保留页面订阅。
+//                          Update through the owning UI thread and detach page subscriptions on unload.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Security;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
@@ -31,9 +50,27 @@ internal sealed class ControlLabPreview : IDisposable
         // The XAML shown to the user is the same markup that constructs this preview.
         CSharp = "using System;\nusing System.Linq;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.UI.Xaml.Markup;\nusing WinUI.DFUI.Controls;\n\nvar sample = (" + view.GetType().Name + ")XamlReader.Load(\n    \"\"\"\n" + xaml + "\n\"\"\");\n" + setup;
     }
+    /// <summary>
+    /// 供 ControlLabPreview 处理组件调用与数据传递时使用的 View，按 FrameworkElement 契约传递。
+    /// <para>Carries view as FrameworkElement for component calls and data flow in ControlLabPreview.</para>
+    /// </summary>
     public FrameworkElement View { get; }
+    /// <summary>
+    /// 供 ControlLabPreview 处理组件调用与数据传递时使用的 Xaml，按 string 契约传递。
+    /// <para>Carries xaml as string for component calls and data flow in ControlLabPreview.</para>
+    /// </summary>
     public string Xaml { get; }
+    /// <summary>
+    /// 供 ControlLabPreview 处理组件调用与数据传递时使用的 CSharp，按 string 契约传递。
+    /// <para>Carries csharp as string for component calls and data flow in ControlLabPreview.</para>
+    /// </summary>
     public string CSharp { get; }
+    /// <summary>
+    /// 在 ControlLabPreview 中执行 Initialize，等待 ReadAsync 返回后再继续后续处理。
+    /// <para>Coordinates initialize in ControlLabPreview, awaiting ReadAsync before continuing.</para>
+    /// </summary>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。 / Requests cancellation without certifying completion.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     public async Task InitializeAsync(CancellationToken cancellationToken)
     {
         if (_parameters is not null)
@@ -42,7 +79,16 @@ internal sealed class ControlLabPreview : IDisposable
             await _parameters.ReadAsync().WaitAsync(cancellationToken);
         }
     }
+    /// <summary>
+    /// 为 ControlLabPreview 约定 Refresh Access 的调用边界，依据组件调用与数据传递的当前状态处理。
+    /// <para>Defines the refresh access operation for component calls and data flow within ControlLabPreview.</para>
+    /// </summary>
     public void RefreshAccess() => _parameters?.RefreshAccess();
+    /// <inheritdoc />
+    /// <remarks>
+    /// 结束当前实例持有的资源生命周期，释放后调用方不得继续使用该实例。
+    /// <para>Ends this instance's ownership of resources. Callers must stop using it after disposal.</para>
+    /// </remarks>
     public void Dispose()
     {
         if (_disposed) return;
@@ -58,6 +104,16 @@ internal sealed class ControlLabPreview : IDisposable
         return new((FrameworkElement)XamlReader.Load(xaml), xaml, setup);
     }
     private static string Q(string value) => System.Text.Json.JsonSerializer.Serialize(value);
+    /// <summary>
+    /// ControlLabPreview 处理 Create 时使用 Supports，结果受本次调用上下文约束。
+    /// <para>Uses Supports in the ControlLabPreview path for create.</para>
+    /// </summary>
+    /// <param name="example">传给 Load 的 ControlLabExample 输入。 / ControlLabExample input to Load.</param>
+    /// <param name="state">传给 Supports 的 string 输入。 / string input to Supports.</param>
+    /// <param name="services">当前宿主的依赖注入上下文。 / Dependency injection context of the current host.</param>
+    /// <param name="confirmed">本次调用使用的 confirmed 委托，由调用方提供。 / Caller-provided delegate for confirmed.</param>
+    /// <returns>供调用方继续处理的 ControlLabPreview 结果。 / ControlLabPreview result for the caller of create.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">不满足调用要求，触发条件包括 <c>!example.Supports(state)</c>。 / Rejected when a guard holds, including <c>!example.Supports(state)</c>.</exception>
     public static ControlLabPreview Create(ControlLabExample example, string state, IServiceProvider services, Action confirmed)
     {
         if (!example.Supports(state)) throw new ArgumentOutOfRangeException(nameof(state));

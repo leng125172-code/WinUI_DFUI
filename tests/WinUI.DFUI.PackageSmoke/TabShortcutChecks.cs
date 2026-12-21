@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : TabShortcutChecks.cs
+// 项目/模块 / Module      : WinUI.DFUI.PackageSmoke
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-02
+// 修改记录 / History     : 2026-12-02 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 TabShortcut 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for TabShortcut.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-02
+// 核心职责 / Core Duty   : 通过独立用例核对快捷键路由。
+//                          Checks shortcut dispatch using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 #if SMOKE_CONTROLS
 using System.Collections;
 using System.Text.Json;
@@ -13,6 +32,10 @@ using WinUI.DFUI.Controls;
 
 namespace WinUI.DFUI.PackageSmoke;
 
+/// <summary>
+/// 在 TabShortcutChecks 中隔离 App 的快捷键路由。
+/// <para>Isolates shortcut dispatch for App within TabShortcutChecks.</para>
+/// </summary>
 public partial class App
 {
     private StackPanel _boundaryGroups = null!;
@@ -142,25 +165,76 @@ public partial class App
             viewport = _boundaryOuter?.ActualWidth ?? 0
         });
     }
+    /// <summary>
+    /// 在 TabShortcutChecks 中隔离 BoundaryDocument 的快捷键路由。
+    /// <para>Isolates shortcut dispatch for BoundaryDocument within TabShortcutChecks.</para>
+    /// </summary>
+    /// <param name="id">用于关联同一条目的稳定标识，不能用本地化标题替代。 / Stable lookup identifier independent of translated captions.</param>
+    /// <param name="body">本次调用的 body 输入，按 FrameworkElement 约定处理。 / FrameworkElement input for body in this operation.</param>
     [Bindable] public sealed class BoundaryDocument(string id, FrameworkElement body) : ObservableObject
     {
         private string _note = "note-" + id;
+        /// <summary>
+        /// 在所属集合内关联记录的标识，避免用界面文本匹配。
+        /// <para>Identity for correlating records within the owning collection.</para>
+        /// </summary>
         public string Id { get; } = id;
+        /// <summary>
+        /// 记录 BoundaryDocument 场景中的 Body，用于核对预期和实际行为。
+        /// <para>Captures body for comparing expected and observed behavior in BoundaryDocument.</para>
+        /// </summary>
         public FrameworkElement Body { get; } = body;
+        /// <summary>
+        /// 供 BoundaryDocument 在处理 Enabled 条件时选择分支，状态变化后需重新判断。
+        /// <para>Branch condition for enabled in BoundaryDocument. Re-evaluate after a state change.</para>
+        /// </summary>
         public bool Enabled { get; init; } = true;
+        /// <summary>
+        /// 供 BoundaryDocument 在处理 Closable 条件时选择分支，状态变化后需重新判断。
+        /// <para>Branch condition for closable in BoundaryDocument. Re-evaluate after a state change.</para>
+        /// </summary>
         public bool Closable { get; init; } = true;
+        /// <summary>
+        /// 供 BoundaryDocument 在处理 Allowed 条件时选择分支，状态变化后需重新判断。
+        /// <para>Branch condition for allowed in BoundaryDocument. Re-evaluate after a state change.</para>
+        /// </summary>
         public bool Allowed { get; init; } = true;
+        /// <summary>
+        /// 记录 BoundaryDocument 场景中的 Visibility，用于核对预期和实际行为。
+        /// <para>Captures visibility for comparing expected and observed behavior in BoundaryDocument.</para>
+        /// </summary>
         public Visibility Visibility { get; init; } = Visibility.Visible;
+        /// <summary>
+        /// 由当前实例的 <c>_note; set =&gt; SetProperty(ref _note, value); }</c> 计算，读取时以 BoundaryDocument 的状态为准。
+        /// <para>Derived from <c>_note; set =&gt; SetProperty(ref _note, value); }</c> in the current BoundaryDocument context.</para>
+        /// </summary>
         public string Note { get => _note; set => SetProperty(ref _note, value); }
     }
+    /// <summary>
+    /// 在 TabShortcutChecks 中隔离 BoundaryIndex 的快捷键路由。
+    /// <para>Isolates shortcut dispatch for BoundaryIndex within TabShortcutChecks.</para>
+    /// </summary>
     [Bindable] public sealed class BoundaryIndex : ObservableObject
     {
         private int _index;
+        /// <summary>
+        /// 由当前实例的 <c>_index; set =&gt; SetProperty(ref _index, value); }</c> 计算，读取时以 BoundaryIndex 的状态为准。
+        /// <para>Derived from <c>_index; set =&gt; SetProperty(ref _index, value); }</c> in the current BoundaryIndex context.</para>
+        /// </summary>
         public int Index { get => _index; set => SetProperty(ref _index, value); }
     }
     private sealed class BoundaryEnumerable(BoundaryDocument[] items) : IEnumerable
     {
+        /// <summary>
+        /// 记录 BoundaryEnumerable 场景中的 Enumerations，用于核对预期和实际行为。
+        /// <para>Captures enumerations for comparing expected and observed behavior in BoundaryEnumerable.</para>
+        /// </summary>
         public int Enumerations { get; private set; }
+        /// <summary>
+        /// 为 BoundaryEnumerable 约定 Get Enumerator 的调用边界，依据快捷键路由的当前状态处理。
+        /// <para>Defines the get enumerator operation for shortcut dispatch within BoundaryEnumerable.</para>
+        /// </summary>
+        /// <returns>供调用方继续处理的 IEnumerator 结果。 / IEnumerator result for the caller of get enumerator.</returns>
         public IEnumerator GetEnumerator() { Enumerations++; return items.GetEnumerator(); }
     }
 }

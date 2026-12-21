@@ -1,68 +1,31 @@
+// ============================================================================
+// 文件名称 / File Name   : CommunicationSessionOwner.cs
+// 项目/模块 / Module      : WinUI.DFUI.Communication
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-08
+// 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 处理 CommunicationSessionOwner 中的会话所有权。
+//                          Handles session ownership in CommunicationSessionOwner.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-08
+// 核心职责 / Core Duty   : 在 Communication 内协调调用方和 CommunicationSessionOwner 的数据边界。
+//                          Coordinates data exchanged with CommunicationSessionOwner in Communication.
+// 关键约束 / Constraints : 连接代次变化后不得沿用旧会话的在途结果。
+//                          Discard stale completions after a connection generation changes.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using WinUI.DFUI.Communication.Abstractions;
 
 namespace WinUI.DFUI.Communication;
 
-public enum CommunicationSessionState { Created, Creating, Opening, Online, Stopping, Aborting, Stopped, Faulted }
-public enum CommunicationSessionFailure
-{
-    FactoryFailed, FactoryTimedOut, OpenFailed, OpenTimedOut, StopFailed, StoppedSignalFailed,
-    AbortFailed, DisposeFailed, CancellationCallbackFailed, ControlFailed, TransportStoppedUnexpectedly, CommandDrainFailed,
-    ReadNotSupported, ReadStreamUnavailable, ReadFailed, ReadTimedOut, ReadEvidenceInvalid, ReadBudgetUnavailable,
-    ReadCancellationCallbackFailed, ReadDrainFailed, TransportReportedFailure,
-    MessageNotSupported, MessageReceiveFailed, MessageBufferRejected, MessageStreamEndedUnexpectedly,
-    MessageCancellationCallbackFailed, MessageDrainFailed, PublisherNotSupported, PublishDrainFailed
-}
-
-public sealed class CommunicationSessionOwnerOptions
-{
-    public CommunicationSessionOwnerOptions(TimeSpan? openTimeout = null, TimeSpan? stopGracePeriod = null, TimeSpan? factoryTimeout = null)
-    {
-        FactoryTimeout = factoryTimeout ?? TimeSpan.FromSeconds(10);
-        if (FactoryTimeout <= TimeSpan.Zero || FactoryTimeout > TimeSpan.FromMinutes(10))
-            throw new ArgumentOutOfRangeException(nameof(factoryTimeout));
-        OpenTimeout = openTimeout ?? TimeSpan.FromSeconds(10);
-        StopGracePeriod = stopGracePeriod ?? TimeSpan.FromSeconds(2);
-        if (OpenTimeout <= TimeSpan.Zero || OpenTimeout > TimeSpan.FromMinutes(10))
-            throw new ArgumentOutOfRangeException(nameof(openTimeout));
-        if (StopGracePeriod < TimeSpan.Zero || StopGracePeriod > TimeSpan.FromMinutes(1))
-            throw new ArgumentOutOfRangeException(nameof(stopGracePeriod));
-    }
-    public TimeSpan FactoryTimeout { get; }
-    public TimeSpan OpenTimeout { get; }
-    public TimeSpan StopGracePeriod { get; }
-}
-
-/// <summary>A sanitized lifecycle error. Vendor exception messages/inner exceptions are not copied.</summary>
-public sealed class CommunicationSessionLifecycleException : Exception
-{
-    public CommunicationSessionLifecycleException(CommunicationSessionFailure failure) : this(failure, CommunicationSessionFault.DefaultKind(failure)) { }
-    public CommunicationSessionLifecycleException(CommunicationSessionFailure failure, CommunicationFailureKind kind)
-        : base($"Communication session lifecycle failed ({failure}).")
-    {
-        if (!Enum.IsDefined(failure)) throw new ArgumentOutOfRangeException(nameof(failure));
-        if (!Enum.IsDefined(kind)) throw new ArgumentOutOfRangeException(nameof(kind));
-        Failure = failure; Kind = kind;
-    }
-    public CommunicationSessionFailure Failure { get; }
-    public CommunicationFailureKind Kind { get; }
-}
-
-public sealed record CommunicationSessionSnapshot(CommunicationSessionId Session, CommunicationSessionState State,
-    bool StopRequested, bool HasOwnedSession, int ActiveLifecycleCalls, int ActiveAbortCalls,
-    int CreateCalls, int OpenCalls, int StopCalls, int AbortCalls, int DisposeAttempts,
-    IReadOnlyList<CommunicationSessionFailure> Failures, int DiagnosticFailures)
-{ public IReadOnlyList<CommunicationSessionFault> Faults { get; init; } = Array.Empty<CommunicationSessionFault>(); }
-
 /// <summary>
-/// Single-use, explicit per-device lifetime owner. Not a Host supervisor, endpoint lease registry,
-/// Host polling configuration or global concurrency limiter. The caller retains factory dependencies until
-/// Completion settles AND ResourcesReleased succeeds. Two fixed background tasks per started
-/// owner keep driver lifecycle and interrupt control off the caller thread. Explicit write opt-in
-/// adds one fixed command worker; explicit polling adds one fixed acquisition worker. Explicit
-/// message receive and publishing add their own bounded workers. Managed read/write/publish IO
-/// shares a serial gate and drains original IO/callbacks before session Stop/Dispose.
+/// 处理 CommunicationSessionOwner 中的会话所有权。
+/// <para>Single-use, explicit per-device lifetime owner. Not a Host supervisor, endpoint lease registry, Host polling configuration or global concurrency limiter. The caller retains factory dependencies until Completion settles AND ResourcesReleased succeeds. Two fixed background tasks per started owner keep driver lifecycle and interrupt control off the caller thread. Explicit write opt-in adds one fixed command worker; explicit polling adds one fixed acquisition worker. Explicit message receive and publishing add their own bounded workers. Managed read/write/publish IO shares a serial gate and drains original IO/callbacks before session Stop/Dispose.</para>
 /// </summary>
 public sealed class CommunicationSessionOwner : IAsyncDisposable
 {
@@ -109,22 +72,70 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
     private bool _factoryTimedOut, _openTimedOut;
     private int _activeCalls, _activeAbort, _creates, _opens, _stops, _aborts, _disposes, _diagnosticFailures;
 
+    /// <summary>
+    /// 为 CommunicationSessionOwner 绑定本次使用的依赖与初始条件（factory, definition, session, options）。
+    /// <para>Initializes CommunicationSessionOwner with the supplied factory, definition, session, options context.</para>
+    /// </summary>
+    /// <param name="factory">按当前上下文创建依赖实例的工厂。 / Factory creating instances in the current context.</param>
+    /// <param name="definition">设备或服务初始化使用的配置快照。 / Configuration used to initialize the device or service.</param>
+    /// <param name="session">限定本次操作所属的连接或会话。 / Session or connection owning the operation.</param>
+    /// <param name="options">控制本次行为的配置选项。 / Options governing this operation.</param>
+    /// <param name="timeProvider">提供时间基准，测试时可替换为受控时钟。 / Time source that tests can replace with a controlled clock.</param>
+    /// <param name="logger">接收诊断事件的日志接口，禁止记录凭据。 / Diagnostic sink that must not receive credentials.</param>
     public CommunicationSessionOwner(ICommunicationSessionFactory factory, CommunicationDeviceDefinition definition,
         CommunicationSessionId session, CommunicationSessionOwnerOptions? options,
         TimeProvider? timeProvider, ILogger<CommunicationSessionOwner>? logger)
         : this(factory, definition, session, options, timeProvider, logger, null) { }
 
+    /// <summary>
+    /// 为 CommunicationSessionOwner 绑定本次使用的依赖与初始条件（factory, definition, session, options）。
+    /// <para>Initializes CommunicationSessionOwner with the supplied factory, definition, session, options context.</para>
+    /// </summary>
+    /// <param name="factory">按当前上下文创建依赖实例的工厂。 / Factory creating instances in the current context.</param>
+    /// <param name="definition">设备或服务初始化使用的配置快照。 / Configuration used to initialize the device or service.</param>
+    /// <param name="session">限定本次操作所属的连接或会话。 / Session or connection owning the operation.</param>
+    /// <param name="options">控制本次行为的配置选项。 / Options governing this operation.</param>
+    /// <param name="timeProvider">提供时间基准，测试时可替换为受控时钟。 / Time source that tests can replace with a controlled clock.</param>
+    /// <param name="logger">接收诊断事件的日志接口，禁止记录凭据。 / Diagnostic sink that must not receive credentials.</param>
+    /// <param name="commandExecution">用于执行队列中已接纳写入的上下文。 / Execution context for writes accepted by the queue.</param>
     public CommunicationSessionOwner(ICommunicationSessionFactory factory, CommunicationDeviceDefinition definition,
         CommunicationSessionId session, CommunicationSessionOwnerOptions? options,
         TimeProvider? timeProvider, ILogger<CommunicationSessionOwner>? logger, CommunicationCommandExecution? commandExecution)
         : this(factory, definition, session, options, timeProvider, logger, commandExecution, null) { }
 
+    /// <summary>
+    /// 为 CommunicationSessionOwner 绑定本次使用的依赖与初始条件（factory, definition, session, options）。
+    /// <para>Initializes CommunicationSessionOwner with the supplied factory, definition, session, options context.</para>
+    /// </summary>
+    /// <param name="factory">按当前上下文创建依赖实例的工厂。 / Factory creating instances in the current context.</param>
+    /// <param name="definition">设备或服务初始化使用的配置快照。 / Configuration used to initialize the device or service.</param>
+    /// <param name="session">限定本次操作所属的连接或会话。 / Session or connection owning the operation.</param>
+    /// <param name="options">控制本次行为的配置选项。省略时为 <c>null</c>。 / Options governing this operation. Defaults to <c>null</c>.</param>
+    /// <param name="timeProvider">提供时间基准，测试时可替换为受控时钟。省略时为 <c>null</c>。 / Time source that tests can replace with a controlled clock. Defaults to <c>null</c>.</param>
+    /// <param name="logger">接收诊断事件的日志接口，禁止记录凭据。省略时为 <c>null</c>。 / Diagnostic sink that must not receive credentials. Defaults to <c>null</c>.</param>
+    /// <param name="commandExecution">用于执行队列中已接纳写入的上下文。省略时为 <c>null</c>。 / Execution context for writes accepted by the queue. Defaults to <c>null</c>.</param>
+    /// <param name="pollingExecution">用于安排周期读取的执行上下文。省略时为 <c>null</c>。 / Execution context for scheduled polling reads. Defaults to <c>null</c>.</param>
     public CommunicationSessionOwner(ICommunicationSessionFactory factory, CommunicationDeviceDefinition definition,
         CommunicationSessionId session, CommunicationSessionOwnerOptions? options = null,
         TimeProvider? timeProvider = null, ILogger<CommunicationSessionOwner>? logger = null, CommunicationCommandExecution? commandExecution = null,
         CommunicationPollingExecution? pollingExecution = null)
         : this(factory, definition, session, options, timeProvider, logger, commandExecution, pollingExecution, null, null) { }
 
+    /// <summary>
+    /// 为 CommunicationSessionOwner 约定 Create With Messages 的调用边界，依据会话所有权的当前状态处理。
+    /// <para>Defines the create with messages operation for session ownership within CommunicationSessionOwner.</para>
+    /// </summary>
+    /// <param name="factory">按当前上下文创建依赖实例的工厂。 / Factory creating instances in the current context.</param>
+    /// <param name="definition">设备或服务初始化使用的配置快照。 / Configuration used to initialize the device or service.</param>
+    /// <param name="session">限定本次操作所属的连接或会话。 / Session or connection owning the operation.</param>
+    /// <param name="options">控制本次行为的配置选项。 / Options governing this operation.</param>
+    /// <param name="timeProvider">提供时间基准，测试时可替换为受控时钟。 / Time source that tests can replace with a controlled clock.</param>
+    /// <param name="logger">接收诊断事件的日志接口，禁止记录凭据。 / Diagnostic sink that must not receive credentials.</param>
+    /// <param name="commandExecution">用于执行队列中已接纳写入的上下文。 / Execution context for writes accepted by the queue.</param>
+    /// <param name="pollingExecution">用于安排周期读取的执行上下文。 / Execution context for scheduled polling reads.</param>
+    /// <param name="messageExecution">接收消息时使用的执行上下文，受会话生命周期约束。不可为空。 / Message receive context tied to the session lifetime. Required.</param>
+    /// <returns>供调用方继续处理的 CommunicationSessionOwner 结果。 / CommunicationSessionOwner result for the caller of create with messages.</returns>
+    /// <exception cref="ArgumentNullException">必需参数为空引用。 / A required argument is null.</exception>
     public static CommunicationSessionOwner CreateWithMessages(ICommunicationSessionFactory factory,
         CommunicationDeviceDefinition definition, CommunicationSessionId session,
         CommunicationSessionOwnerOptions? options, TimeProvider? timeProvider,
@@ -136,6 +147,22 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
             pollingExecution, messageExecution, null);
     }
 
+    /// <summary>
+    /// 为 CommunicationSessionOwner 约定 Create With Roles 的调用边界，依据会话所有权的当前状态处理。
+    /// <para>Defines the create with roles operation for session ownership within CommunicationSessionOwner.</para>
+    /// </summary>
+    /// <param name="factory">按当前上下文创建依赖实例的工厂。 / Factory creating instances in the current context.</param>
+    /// <param name="definition">设备或服务初始化使用的配置快照。 / Configuration used to initialize the device or service.</param>
+    /// <param name="session">限定本次操作所属的连接或会话。 / Session or connection owning the operation.</param>
+    /// <param name="options">控制本次行为的配置选项。 / Options governing this operation.</param>
+    /// <param name="timeProvider">提供时间基准，测试时可替换为受控时钟。 / Time source that tests can replace with a controlled clock.</param>
+    /// <param name="logger">接收诊断事件的日志接口，禁止记录凭据。 / Diagnostic sink that must not receive credentials.</param>
+    /// <param name="commandExecution">用于执行队列中已接纳写入的上下文。 / Execution context for writes accepted by the queue.</param>
+    /// <param name="pollingExecution">用于安排周期读取的执行上下文。 / Execution context for scheduled polling reads.</param>
+    /// <param name="messageExecution">接收消息时使用的执行上下文，受会话生命周期约束。 / Message receive context tied to the session lifetime.</param>
+    /// <param name="publishExecution">处理出站消息的会话执行上下文。 / Session context for outbound message delivery.</param>
+    /// <returns>供调用方继续处理的 CommunicationSessionOwner 结果。 / CommunicationSessionOwner result for the caller of create with roles.</returns>
+    /// <exception cref="ArgumentException">不满足调用要求，触发条件包括 <c>messageExecution is null &amp;&amp; publishExecution is null</c>。 / Rejected when a guard holds, including <c>messageExecution is null &amp;&amp; publishExecution is null</c>.</exception>
     public static CommunicationSessionOwner CreateWithRoles(ICommunicationSessionFactory factory,
         CommunicationDeviceDefinition definition, CommunicationSessionId session,
         CommunicationSessionOwnerOptions? options, TimeProvider? timeProvider,
@@ -177,24 +204,72 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
         ObserveFault(_ready.Task); ObserveFault(_completion.Task); ObserveFault(_released.Task);
     }
 
+    /// <summary>
+    /// 限定事件和操作所属的连接代次，重连后需重新匹配。
+    /// <para>Connection generation used to correlate events and operations across reconnects.</para>
+    /// </summary>
     public CommunicationSessionId Session { get; }
+    /// <summary>
+    /// 供等待方观察 CommunicationSessionOwner 的 Ready 时点，避免依赖固定延时。
+    /// <para>Lets callers observe the Ready milestone in CommunicationSessionOwner without relying on fixed delays.</para>
+    /// </summary>
     public Task Ready => _ready.Task;
-    /// <summary>All owned tasks have actually ended. Lifecycle errors fault this task.</summary>
+    /// <summary>
+    /// 供所有者观察最终结果，不能用任务已创建来推断成功。
+    /// <para>All owned tasks have actually ended. Lifecycle errors fault this task.</para>
+    /// </summary>
     public Task Completion { get { lock (_gate) return _worker ?? _completion.Task; } }
-    /// <summary>Successful only when owned IO is ended and session disposal succeeded.</summary>
+    /// <summary>
+    /// 供等待方观察 CommunicationSessionOwner 的 Resources Released 时点，避免依赖固定延时。
+    /// <para>Successful only when owned IO is ended and session disposal succeeded.</para>
+    /// </summary>
     public Task ResourcesReleased => _released.Task;
-    /// <summary>First observed lifecycle failure; completion of this signal is NOT physical release.</summary>
+    /// <summary>
+    /// 由当前实例的 <c>_failureObserved.Task</c> 计算，读取时以 CommunicationSessionOwner 的状态为准。
+    /// <para>First observed lifecycle failure; completion of this signal is NOT physical release.</para>
+    /// </summary>
     public Task<CommunicationSessionFailure> FailureObserved => _failureObserved.Task;
 
+    // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+    // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+    /// <summary>
+    /// CommunicationSessionOwner 处理 Get Polling Snapshot 时使用 Snapshot，结果受本次调用上下文约束。
+    /// <para>Uses Snapshot in the CommunicationSessionOwner path for get polling snapshot.</para>
+    /// </summary>
+    /// <returns>可用时返回 CommunicationPollingSnapshot，否则为空。 / A CommunicationPollingSnapshot when available, otherwise null.</returns>
     public CommunicationPollingSnapshot? GetPollingSnapshot()
     { CommunicationPollingLoop? polling; lock (_gate) polling = _polling; return polling?.Snapshot(); }
 
+    // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+    // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+    /// <summary>
+    /// CommunicationSessionOwner 处理 Get Message Snapshot 时使用 GetSnapshot，结果受本次调用上下文约束。
+    /// <para>Uses GetSnapshot in the CommunicationSessionOwner path for get message snapshot.</para>
+    /// </summary>
+    /// <returns>可用时返回 CommunicationMessageInboxSnapshot，否则为空。 / A CommunicationMessageInboxSnapshot when available, otherwise null.</returns>
     public CommunicationMessageInboxSnapshot? GetMessageSnapshot()
     { CommunicationMessageInbox? inbox; lock (_gate) inbox = _messageInbox; return inbox?.GetSnapshot(); }
 
+    // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+    // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+    /// <summary>
+    /// CommunicationSessionOwner 处理 Get Publish Snapshot 时使用 GetSnapshot，结果受本次调用上下文约束。
+    /// <para>Uses GetSnapshot in the CommunicationSessionOwner path for get publish snapshot.</para>
+    /// </summary>
+    /// <returns>可用时返回 CommunicationPublishQueueSnapshot，否则为空。 / A CommunicationPublishQueueSnapshot when available, otherwise null.</returns>
     public CommunicationPublishQueueSnapshot? GetPublishSnapshot()
     { CommunicationPublishQueue? queue; lock (_gate) queue = _publishQueue; return queue?.GetSnapshot(); }
 
+    // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+    // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+    /// <summary>
+    /// 尝试在 CommunicationSessionOwner 中执行 Publish，调用方须检查返回结果再推进状态。
+    /// <para>Attempts to publish in CommunicationSessionOwner. Check the outcome before advancing state.</para>
+    /// </summary>
+    /// <param name="request">本次调用的请求数据及上下文。不可为空。 / Request data and context for this invocation. Required.</param>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
+    /// <returns>供调用方继续处理的 CommunicationPublishSubmission 结果。 / CommunicationPublishSubmission result for the caller of try publish.</returns>
+    /// <exception cref="ArgumentNullException">必需参数为空引用。 / A required argument is null.</exception>
     public CommunicationPublishSubmission TryPublish(CommunicationPublishRequest request,
         CancellationToken cancellationToken = default)
     {
@@ -213,6 +288,16 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
         }
     }
 
+    // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+    // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+    /// <summary>
+    /// 在 CommunicationSessionOwner 中调度 Read Messages，调用方需要观察异步结果及异常。
+    /// <para>Coordinates read messages in CommunicationSessionOwner. Observe completion and failures through the returned operation.</para>
+    /// </summary>
+    /// <param name="maximumMessages">传给 ReadAsync 的 int 输入。省略时为 <c>128</c>。 / int input to ReadAsync. Defaults to <c>128</c>.</param>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
+    /// <returns>异步完成后提供 ReadMessagesAsync 的处理结果。 / Await for the result of read messages.</returns>
+    /// <exception cref="InvalidOperationException">不满足调用要求，触发条件包括 <c>!_ready.Task.IsCompletedSuccessfully || _messageInbox is null</c>。 / Rejected when a guard holds, including <c>!_ready.Task.IsCompletedSuccessfully || _messageInbox is null</c>.</exception>
     public Task<CommunicationMessageReadResult> ReadMessagesAsync(int maximumMessages = 128,
         CancellationToken cancellationToken = default)
     {
@@ -226,6 +311,14 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
         return inbox.ReadAsync(maximumMessages, cancellationToken);
     }
 
+    // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+    // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+    /// <summary>
+    /// 尝试在 CommunicationSessionOwner 中执行 Subscribe，调用方须检查返回结果再推进状态。
+    /// <para>Attempts to subscribe in CommunicationSessionOwner. Check the outcome before advancing state.</para>
+    /// </summary>
+    /// <param name="options">控制本次行为的配置选项。省略时为 <c>null</c>。 / Options governing this operation. Defaults to <c>null</c>.</param>
+    /// <returns>供调用方继续处理的 CommunicationSampleSubscriptionRegistration 结果。 / CommunicationSampleSubscriptionRegistration result for the caller of try subscribe.</returns>
     public CommunicationSampleSubscriptionRegistration TrySubscribe(CommunicationSampleSubscriptionOptions? options = null)
     {
         lock (_gate)
@@ -236,6 +329,13 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
         }
     }
 
+    // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+    // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+    /// <summary>
+    /// CommunicationSessionOwner 处理 Get Command Snapshot 时使用 GetSnapshot，结果受本次调用上下文约束。
+    /// <para>Uses GetSnapshot in the CommunicationSessionOwner path for get command snapshot.</para>
+    /// </summary>
+    /// <returns>可用时返回 CommunicationCommandQueueSnapshot，否则为空。 / A CommunicationCommandQueueSnapshot when available, otherwise null.</returns>
     public CommunicationCommandQueueSnapshot? GetCommandSnapshot()
     {
         CommunicationCommandQueue? commands;
@@ -243,6 +343,16 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
         return commands?.GetSnapshot();
     }
 
+    // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+    // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+    /// <summary>
+    /// 将工作交给队列所有者，接纳结果不能证明后续处理已经完成。
+    /// <para>Hands work to the queue owner. Admission alone does not establish execution.</para>
+    /// </summary>
+    /// <param name="request">本次调用的请求数据及上下文。不可为空。 / Request data and context for this invocation. Required.</param>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
+    /// <returns>供调用方继续处理的 CommunicationCommandSubmission 结果。 / CommunicationCommandSubmission result for the caller of try enqueue.</returns>
+    /// <exception cref="ArgumentNullException">必需参数为空引用。 / A required argument is null.</exception>
     public CommunicationCommandSubmission TryEnqueue(CommunicationWriteRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -256,6 +366,13 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
         }
     }
 
+    // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+    // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+    /// <summary>
+    /// 在调用时取得状态视图，后续状态变化需重新读取。
+    /// <para>Captures the state visible at the call. Read again to observe later transitions.</para>
+    /// </summary>
+    /// <returns>供调用方继续处理的 CommunicationSessionSnapshot 结果。 / CommunicationSessionSnapshot result for the caller of get snapshot.</returns>
     public CommunicationSessionSnapshot GetSnapshot()
     {
         lock (_gate) return new(Session, _state, _stop.Task.IsCompleted, _ownsSession, _activeCalls, _activeAbort,
@@ -263,8 +380,15 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
             { Faults = Array.AsReadOnly(_faults.ToArray()) };
     }
 
-    /// <summary>Queues startup without waiting for Ready. This token cancels pending startup only;
-    /// after Ready it cannot stop the online lifetime. Use StopAsync for that.</summary>
+    // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+    // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+    /// <summary>
+    /// 进入宿主启动流程，调用方应等待初始化结果后再使用服务。
+    /// <para>Queues startup without waiting for Ready. This token cancels pending startup only; after Ready it cannot stop the online lifetime. Use StopAsync for that.</para>
+    /// </summary>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
+    /// <exception cref="InvalidOperationException">不满足调用要求，触发条件包括 <c>_disposeRequested || _stop.Task.IsCompleted</c>。 / Rejected when a guard holds, including <c>_disposeRequested || _stop.Task.IsCompleted</c>.</exception>
     public Task StartAsync(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -281,12 +405,23 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
         return Task.CompletedTask;
     }
 
+    /// <summary>
+    /// 发起有序停机，取消等待不表示后台工作已经结束。
+    /// <para>Initiates orderly shutdown. Cancelling the wait does not establish that background work ended.</para>
+    /// </summary>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     public Task StopAsync(CancellationToken cancellationToken = default)
     {
         RequestStop(); // Request persists even when the caller cancels only its own wait.
         return Completion.WaitAsync(cancellationToken);
     }
 
+    /// <inheritdoc />
+    /// <remarks>
+    /// 结束当前实例持有的资源生命周期，释放后调用方不得继续使用该实例。
+    /// <para>Ends this instance's ownership of resources. Callers must stop using it after disposal.</para>
+    /// </remarks>
     public ValueTask DisposeAsync() => new(_dispose.Value);
 
     private void RequestStop(bool onlyWhileStarting = false)

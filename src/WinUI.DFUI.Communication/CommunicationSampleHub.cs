@@ -1,61 +1,30 @@
+// ============================================================================
+// 文件名称 / File Name   : CommunicationSampleHub.cs
+// 项目/模块 / Module      : WinUI.DFUI.Communication
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-08
+// 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 处理 CommunicationSampleHub 中的采样结果扇出。
+//                          Handles sample distribution in CommunicationSampleHub.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-08
+// 核心职责 / Core Duty   : 在 Communication 内协调调用方和 CommunicationSampleHub 的数据边界。
+//                          Coordinates data exchanged with CommunicationSampleHub in Communication.
+// 关键约束 / Constraints : 订阅方的消费速度不能决定采集循环的进度。
+//                          Keep acquisition independent of subscriber processing speed.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Text;
 using WinUI.DFUI.Communication.Abstractions;
 
 namespace WinUI.DFUI.Communication;
 
-public enum CommunicationSampleOverflow { LatestPerPoint, DropOldest }
-public enum CommunicationSampleStreamAdmission { Created, DuplicateDevice, CapacityFull, Closed }
-public enum CommunicationSampleSubscriptionAdmission { Created, CapacityFull, Closed, NotReady, WrongSession, PollingDisabled, NotSupported }
-public enum CommunicationSamplePublishAdmission { Accepted, WrongSession, UnknownPoint, Closed }
-public enum CommunicationSampleSessionChange { Replaced, AlreadyCurrent, Rejected, Closed }
-public sealed record CommunicationSampleStreamRegistration(CommunicationSampleStreamAdmission Admission, CommunicationSampleStream? Stream);
-public sealed record CommunicationSampleSubscriptionRegistration(CommunicationSampleSubscriptionAdmission Admission, CommunicationSampleSubscription? Subscription);
-public sealed record CommunicationSamplePublishResult(CommunicationSamplePublishAdmission Admission, int AcceptedSamples, int RejectedSequenceSamples, int Subscribers);
-public sealed record CommunicationSampleHubSnapshot(bool Closed, int Streams, int Points, long PointIdentityBytes, int Subscriptions, long ReservedBufferBytes,
-    long AcceptedSamples, long RejectedSessionBatches, long RejectedSequenceSamples, long RejectedPointBatches, long UnobservedSamples, long RejectedRegistrations);
-public sealed record CommunicationSampleStreamSnapshot(CommunicationSessionId Session, bool Completed, int Points, int Subscriptions);
-
-public sealed class CommunicationSampleHubOptions
-{
-    public CommunicationSampleHubOptions(int maximumStreams = 256, int maximumPoints = 65_536, long maximumPointIdentityBytes = 4_194_304,
-        int maximumSubscriptions = 256, long maximumReservedBufferBytes = 16_777_216, int maximumSubscriptionsPerStream = 16)
-    {
-        if (maximumStreams is < 1 or > 4096) throw new ArgumentOutOfRangeException(nameof(maximumStreams));
-        if (maximumPoints is < 1 or > 1_048_576) throw new ArgumentOutOfRangeException(nameof(maximumPoints));
-        if (maximumPointIdentityBytes is < 1 or > 67_108_864) throw new ArgumentOutOfRangeException(nameof(maximumPointIdentityBytes));
-        if (maximumSubscriptions is < 1 or > 4096) throw new ArgumentOutOfRangeException(nameof(maximumSubscriptions));
-        if (maximumReservedBufferBytes is < 1 or > 1_073_741_824) throw new ArgumentOutOfRangeException(nameof(maximumReservedBufferBytes));
-        if (maximumSubscriptionsPerStream is < 1 or > 256) throw new ArgumentOutOfRangeException(nameof(maximumSubscriptionsPerStream));
-        MaximumStreams = maximumStreams; MaximumPoints = maximumPoints; MaximumPointIdentityBytes = maximumPointIdentityBytes;
-        MaximumSubscriptions = maximumSubscriptions; MaximumReservedBufferBytes = maximumReservedBufferBytes; MaximumSubscriptionsPerStream = maximumSubscriptionsPerStream;
-    }
-    public int MaximumStreams { get; }
-    public int MaximumPoints { get; }
-    public long MaximumPointIdentityBytes { get; }
-    public int MaximumSubscriptions { get; }
-    public long MaximumReservedBufferBytes { get; }
-    public int MaximumSubscriptionsPerStream { get; }
-}
-
-public sealed class CommunicationSampleSubscriptionOptions
-{
-    public CommunicationSampleSubscriptionOptions(int maximumSamples = 128, int maximumPayloadBytes = 65_536, CommunicationSampleOverflow overflow = CommunicationSampleOverflow.LatestPerPoint)
-    {
-        if (maximumSamples is < 1 or > 4096) throw new ArgumentOutOfRangeException(nameof(maximumSamples));
-        if (maximumPayloadBytes is < 1 or > 16_777_216) throw new ArgumentOutOfRangeException(nameof(maximumPayloadBytes));
-        if (!Enum.IsDefined(overflow)) throw new ArgumentOutOfRangeException(nameof(overflow));
-        MaximumSamples = maximumSamples; MaximumPayloadBytes = maximumPayloadBytes; Overflow = overflow;
-    }
-    public int MaximumSamples { get; }
-    public int MaximumPayloadBytes { get; }
-    public CommunicationSampleOverflow Overflow { get; }
-}
-
 /// <summary>
-/// Bounded explicit telemetry primitive, not a poller/driver or a command/alarm/audit channel.
-/// Registered point identities fence sequence memory. No publisher callbacks or background tasks.
-/// Construction/registration is cold. Supervisor may explicitly configure owner-scoped polling;
-/// the Hub itself does not own SDK calls or producers.
+/// 处理 CommunicationSampleHub 中的采样结果扇出。
+/// <para>Bounded explicit telemetry primitive, not a poller/driver or a command/alarm/audit channel. Registered point identities fence sequence memory. No publisher callbacks or background tasks. Construction/registration is cold. Supervisor may explicitly configure owner-scoped polling; the Hub itself does not own SDK calls or producers.</para>
 /// </summary>
 public sealed class CommunicationSampleHub : IAsyncDisposable
 {
@@ -69,11 +38,34 @@ public sealed class CommunicationSampleHub : IAsyncDisposable
     private bool _closed;
     private Task? _disposal;
 
+    /// <summary>
+    /// 为 CommunicationSampleHub 绑定本次使用的依赖与初始条件（options）。
+    /// <para>Initializes CommunicationSampleHub with the supplied options context.</para>
+    /// </summary>
+    /// <param name="options">控制本次行为的配置选项。省略时为 <c>null</c>。 / Options governing this operation. Defaults to <c>null</c>.</param>
     public CommunicationSampleHub(CommunicationSampleHubOptions? options = null) => _options = options ?? new();
+    // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+    // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+    /// <summary>
+    /// 在调用时取得状态视图，后续状态变化需重新读取。
+    /// <para>Captures the state visible at the call. Read again to observe later transitions.</para>
+    /// </summary>
+    /// <returns>供调用方继续处理的 CommunicationSampleHubSnapshot 结果。 / CommunicationSampleHubSnapshot result for the caller of get snapshot.</returns>
     public CommunicationSampleHubSnapshot GetSnapshot()
     { lock (_gate) return new(_closed, _streams.Count, _points, _identityBytes, _subscriptions.Count, _reservedBytes,
         _accepted, _wrongSession, _oldSequence, _wrongPoint, _unobserved, _rejectedRegistrations); }
 
+    // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+    // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+    /// <summary>
+    /// 尝试在 CommunicationSampleHub 中执行 Create Stream，调用方须检查返回结果再推进状态。
+    /// <para>Attempts to create stream in CommunicationSampleHub. Check the outcome before advancing state.</para>
+    /// </summary>
+    /// <param name="session">限定本次操作所属的连接或会话。不可为空。 / Session or connection owning the operation. Required.</param>
+    /// <param name="pointIds">本次处理使用的 pointIds 集合，调用期间保持内容稳定。不可为空。 / Input sequence for point ids. Keep it stable during the call. Required.</param>
+    /// <returns>供调用方继续处理的 CommunicationSampleStreamRegistration 结果。 / CommunicationSampleStreamRegistration result for the caller of try create stream.</returns>
+    /// <exception cref="ArgumentException">不满足调用要求，触发条件包括 <c>points.Count == 4096</c>, <c>bytes &gt; 65_536</c>, <c>!points.TryAdd(point, -1)</c>, <c>points.Count == 0</c>。 / Rejected when a guard holds, including <c>points.Count == 4096</c>, <c>bytes &gt; 65_536</c>, <c>!points.TryAdd(point, -1)</c>, <c>points.Count == 0</c>.</exception>
+    /// <exception cref="ArgumentNullException">必需参数为空引用。 / A required argument is null.</exception>
     public CommunicationSampleStreamRegistration TryCreateStream(CommunicationSessionId session, IEnumerable<string> pointIds)
     {
         ArgumentNullException.ThrowIfNull(session); ArgumentNullException.ThrowIfNull(pointIds);
@@ -83,6 +75,8 @@ public sealed class CommunicationSampleHub : IAsyncDisposable
             if (points.Count == 4096) throw new ArgumentException("Stream point budget exceeded.", nameof(pointIds));
             bytes += IdentityBytes(point);
             if (bytes > 65_536) throw new ArgumentException("Stream identity byte budget exceeded.", nameof(pointIds));
+            // [AI-Note] 重复标识会使后续查找产生歧义，不能静默覆盖。
+            // [AI-Note] Reject duplicate identities instead of silently replacing an existing entry.
             if (!points.TryAdd(point, -1)) throw new ArgumentException("Stream points must be unique.", nameof(pointIds));
         }
         if (points.Count == 0) throw new ArgumentException("A stream needs registered points.", nameof(pointIds));
@@ -192,6 +186,8 @@ public sealed class CommunicationSampleHub : IAsyncDisposable
     }
     private async Task RetireStreamAsync(CommunicationSampleStream stream, Task[] retirements)
     {
+        // [AI-Note] 等待所有在途任务退出，避免只观察首个完成项。
+        // [AI-Note] Observe all pending tasks rather than just the first completion.
         await Task.WhenAll(retirements).ConfigureAwait(false);
         lock (_gate)
         {
@@ -200,6 +196,13 @@ public sealed class CommunicationSampleHub : IAsyncDisposable
             stream.Sequences = new(StringComparer.Ordinal);
         }
     }
+    // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+    // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+    /// <inheritdoc />
+    /// <remarks>
+    /// 结束当前实例持有的资源生命周期，释放后调用方不得继续使用该实例。
+    /// <para>Ends this instance's ownership of resources. Callers must stop using it after disposal.</para>
+    /// </remarks>
     public ValueTask DisposeAsync()
     {
         lock (_gate)
@@ -215,24 +218,4 @@ public sealed class CommunicationSampleHub : IAsyncDisposable
         try { return StrictUtf8.GetByteCount(identity); }
         catch (EncoderFallbackException) { throw new ArgumentException("Sample identities must contain valid Unicode.", nameof(identity)); }
     }
-}
-
-public sealed class CommunicationSampleStream : IAsyncDisposable
-{
-    private readonly CommunicationSampleHub _hub;
-    internal CommunicationSampleStream(CommunicationSampleHub hub, CommunicationSessionId session, Dictionary<string, long> points, long identityBytes)
-    { _hub = hub; Current = session; Sequences = points; IdentityBytes = identityBytes; }
-    internal CommunicationSessionId Current;
-    internal Dictionary<string, long> Sequences;
-    internal readonly long IdentityBytes;
-    internal readonly HashSet<CommunicationSampleSubscription> Subscribers = [];
-    internal bool Completed;
-    internal int Reservations;
-    internal Task? Retirement;
-    public CommunicationSampleStreamSnapshot GetSnapshot() => _hub.Snapshot(this);
-    public CommunicationSampleSubscriptionRegistration TrySubscribe(CommunicationSampleSubscriptionOptions? options = null) => _hub.Subscribe(this, options ?? new());
-    public CommunicationSamplePublishResult Publish(CommunicationSampleBatch batch) { ArgumentNullException.ThrowIfNull(batch); return _hub.Publish(this, batch); }
-    public CommunicationSampleSessionChange TryReplaceSession(CommunicationSessionId session) { ArgumentNullException.ThrowIfNull(session); return _hub.Replace(this, session); }
-    public void Complete() => _hub.Complete(this);
-    public ValueTask DisposeAsync() => new(_hub.Remove(this));
 }

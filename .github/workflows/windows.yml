@@ -1,3 +1,20 @@
+# ============================================================================
+# 文件名称 / File Name   : windows.yml
+# 项目/模块 / Module      : workflows
+# 创建人员 / Author      : leng125172-code
+# 创建时间 / Created     : 2026-12-01
+# 修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
+#                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+# 功能说明 / Description : 编排 windows.yml 的持续集成作业。
+#                          Orchestrates CI jobs for windows.yml.
+# ----------------------------------------------------------------------------
+# AI 修改 / AI Edit      : Codex / GPT-6，仅补充说明 / Documentation only
+# 核心职责 / Core Duty   : 按触发条件调度作业并收集执行结果。
+#                          Schedule jobs under the declared triggers and collect their results.
+# 关键约束 / Constraints : 遵守各作业声明的权限，失败记录不能作为发布依据。
+#                          Honor job permissions and do not promote a failed run to release evidence.
+# 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+# ============================================================================
 name: Windows
 
 on:
@@ -27,6 +44,8 @@ env:
   DFUI_MINIMUM_COMMUNICATION_TESTS: '462'
 
 jobs:
+  # build-test-pack  上游输入 / Inputs: 触发事件 / trigger event
+  # 权限遵循作业和工作流声明，失败时检查步骤日志。 / Respect declared permissions and inspect step logs on failure.
   build-test-pack:
     if: github.event_name != 'release' || !github.event.release.prerelease
     runs-on: windows-latest
@@ -262,6 +281,8 @@ jobs:
             artifacts/arm64-template/
           if-no-files-found: error
 
+  # test-native-arm64  上游输入 / Inputs: build-test-pack
+  # 权限遵循作业和工作流声明，失败时检查步骤日志。 / Respect declared permissions and inspect step logs on failure.
   test-native-arm64:
     if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.verify_native_arm64)
     needs: build-test-pack
@@ -356,6 +377,8 @@ jobs:
           name: windows-arm64-runtime-results
           path: artifacts/arm64-runtime-results/*
 
+  # publish-nuget  上游输入 / Inputs: build-test-pack, test-native-arm64
+  # 权限遵循作业和工作流声明，失败时检查步骤日志。 / Respect declared permissions and inspect step logs on failure.
   publish-nuget:
     if: github.event_name == 'release' && !github.event.release.prerelease && github.repository == 'leng125172-code/WinUI_DFUI'
     needs: [build-test-pack, test-native-arm64]

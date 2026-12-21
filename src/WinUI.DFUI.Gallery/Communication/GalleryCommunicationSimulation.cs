@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : GalleryCommunicationSimulation.cs
+// 项目/模块 / Module      : WinUI.DFUI.Gallery.Communication
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-11
+// 修改记录 / History     : 2026-12-11 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 在 Communication 中组织 GalleryCommunicationSimulation 的界面状态和数据绑定。
+//                          Coordinates view state and data binding for GalleryCommunicationSimulation in Communication.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-11
+// 核心职责 / Core Duty   : 将演示数据及交互结果映射到 GalleryCommunicationSimulation。
+//                          Map view data and interaction results to GalleryCommunicationSimulation.
+// 关键约束 / Constraints : 界面更新遵循窗口线程归属，卸载后不再保留页面订阅。
+//                          Update through the owning UI thread and detach page subscriptions on unload.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -65,88 +84,5 @@ internal static class GalleryCommunicationSimulation
         });
         services.AddHostedService<GalleryCommunicationSimulationPump>();
         return services;
-    }
-}
-
-internal sealed class GalleryCommunicationSimulationPump(
-    CommunicationSupervisor supervisor,
-    IDfuiCommunicationObservabilityBridge bridge,
-    ILogger<GalleryCommunicationSimulationPump> logger) : IHostedService
-{
-    private readonly CancellationTokenSource _stop = new();
-    private Task _run = Task.CompletedTask;
-    private long _observationRevision;
-
-    public Task StartAsync(CancellationToken cancellationToken)
-    {
-        _run = RunAsync(_stop.Token);
-        return Task.CompletedTask;
-    }
-
-    public async Task StopAsync(CancellationToken cancellationToken)
-    {
-        _stop.Cancel();
-        try { await _run.WaitAsync(cancellationToken).ConfigureAwait(false); }
-        catch (OperationCanceledException) when (_stop.IsCancellationRequested || cancellationToken.IsCancellationRequested) { }
-    }
-
-    private async Task RunAsync(CancellationToken token)
-    {
-        try
-        {
-            await supervisor.Ready.WaitAsync(token).ConfigureAwait(false);
-            using var supervisorStop = CancellationTokenSource.CreateLinkedTokenSource(token);
-            var supervisorPump = PumpSupervisorAsync(supervisorStop.Token);
-            try
-            {
-                while (!token.IsCancellationRequested)
-                {
-                    await using var subscription = await SubscribeAsync(token).ConfigureAwait(false);
-                    while (!token.IsCancellationRequested)
-                    {
-                        var read = await subscription.ReadAsync(16, token).ConfigureAwait(false);
-                        if (read.Completed) break;
-                        if (read.Samples.Count != 0)
-                            bridge.ApplySamples(new CommunicationSampleBatch(read.Session, read.Samples));
-                    }
-                }
-            }
-            finally
-            {
-                supervisorStop.Cancel();
-                try { await supervisorPump.ConfigureAwait(false); }
-                catch (OperationCanceledException) when (supervisorStop.IsCancellationRequested) { }
-            }
-        }
-        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-        catch (Exception error)
-        {
-            logger.LogError(error, "Gallery communication simulation pump stopped unexpectedly");
-        }
-    }
-
-    private async Task<CommunicationSampleSubscription> SubscribeAsync(CancellationToken token)
-    {
-        while (true)
-        {
-            token.ThrowIfCancellationRequested();
-            var device = supervisor.GetSnapshot().Devices.Single(item => item.DeviceId == GalleryCommunicationSimulation.DeviceId);
-            var registration = supervisor.TrySubscribe(device.Session,
-                new CommunicationSampleSubscriptionOptions(maximumSamples: 32, maximumPayloadBytes: 16_384,
-                    overflow: CommunicationSampleOverflow.LatestPerPoint));
-            if (registration.Admission == CommunicationSampleSubscriptionAdmission.Created && registration.Subscription is not null)
-                return registration.Subscription;
-            await Task.Delay(100, token).ConfigureAwait(false);
-        }
-    }
-
-    private async Task PumpSupervisorAsync(CancellationToken token)
-    {
-        using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(250));
-        do
-        {
-            bridge.ApplySupervisorSnapshot(Interlocked.Increment(ref _observationRevision), supervisor.GetSnapshot());
-        }
-        while (await timer.WaitForNextTickAsync(token).ConfigureAwait(false));
     }
 }

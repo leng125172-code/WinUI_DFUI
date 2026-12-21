@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : TreeChecks.cs
+// 项目/模块 / Module      : WinUI.DFUI.PackageSmoke
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-02
+// 修改记录 / History     : 2026-12-02 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 Tree 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for Tree.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-02
+// 核心职责 / Core Duty   : 通过独立用例核对层级数据与节点选择。
+//                          Checks hierarchies and node selection using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 #if SMOKE_CONTROLS
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -12,6 +31,10 @@ using WinUI.DFUI.Controls;
 using WinUI.DFUI.Hosting;
 using Windows.UI.ViewManagement;
 namespace WinUI.DFUI.PackageSmoke;
+/// <summary>
+/// 在 TreeChecks 中隔离 App 的层级数据与节点选择。
+/// <para>Isolates hierarchies and node selection for App within TreeChecks.</para>
+/// </summary>
 public partial class App
 {
     private void LaunchTree(string report)
@@ -118,21 +141,57 @@ public partial class App
         Mark("unload and reload restore a single expansion subscription");
         return checks.ToArray();
     }
+    /// <summary>
+    /// 在 TreeChecks 中隔离 TreeItemModel 的层级数据与节点选择。
+    /// <para>Isolates hierarchies and node selection for TreeItemModel within TreeChecks.</para>
+    /// </summary>
     [Microsoft.UI.Xaml.Data.Bindable]
     public sealed class TreeItemModel : ObservableObject
     {
         private bool _unrealized = true, _expanded;
+        /// <summary>
+        /// 记录 TreeItemModel 场景中的 Name，用于核对预期和实际行为。
+        /// <para>Captures name for comparing expected and observed behavior in TreeItemModel.</para>
+        /// </summary>
         public string Name { get; set; } = "Root";
+        /// <summary>
+        /// 记录 TreeItemModel 场景中的 Children，用于核对预期和实际行为。
+        /// <para>Captures children for comparing expected and observed behavior in TreeItemModel.</para>
+        /// </summary>
         public ObservableCollection<TreeItemModel> Children { get; } = [];
+        /// <summary>
+        /// 供 TreeItemModel 在处理 Unrealized 条件时选择分支，状态变化后需重新判断。
+        /// <para>Branch condition for unrealized in TreeItemModel. Re-evaluate after a state change.</para>
+        /// </summary>
         public bool Unrealized { get => _unrealized; set => SetProperty(ref _unrealized, value); }
+        /// <summary>
+        /// 供 TreeItemModel 在处理 Expanded 条件时选择分支，状态变化后需重新判断。
+        /// <para>Branch condition for expanded in TreeItemModel. Re-evaluate after a state change.</para>
+        /// </summary>
         public bool Expanded { get => _expanded; set => SetProperty(ref _expanded, value); }
     }
+    /// <summary>
+    /// 在 TreeChecks 中隔离 TreeModel 的层级数据与节点选择。
+    /// <para>Isolates hierarchies and node selection for TreeModel within TreeChecks.</para>
+    /// </summary>
     [Microsoft.UI.Xaml.Data.Bindable]
     public sealed class TreeModel : ObservableObject
     {
         private object? _selected; private IndustrialViewState _state = IndustrialViewState.Content;
+        /// <summary>
+        /// 记录 TreeModel 场景中的 Roots，用于核对预期和实际行为。
+        /// <para>Captures roots for comparing expected and observed behavior in TreeModel.</para>
+        /// </summary>
         public ObservableCollection<TreeItemModel> Roots { get; } = [new()];
+        /// <summary>
+        /// 由当前实例的 <c>_selected; set =&gt; SetProperty(ref _selected, value); }</c> 计算，读取时以 TreeModel 的状态为准。
+        /// <para>Derived from <c>_selected; set =&gt; SetProperty(ref _selected, value); }</c> in the current TreeModel context.</para>
+        /// </summary>
         public object? Selected { get => _selected; set => SetProperty(ref _selected, value); }
+        /// <summary>
+        /// 当前生命周期或显示阶段，使用前核对是否发生转换。
+        /// <para>Current lifecycle or display phase. Recheck after transitions.</para>
+        /// </summary>
         public IndustrialViewState State { get => _state; set => SetProperty(ref _state, value); }
     }
 }

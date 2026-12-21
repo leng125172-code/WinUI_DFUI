@@ -1,3 +1,20 @@
+// ============================================================================
+// 文件名称 / File Name   : DfuiControlsRegistration.cs
+// 项目/模块 / Module      : WinUI.DFUI.Controls
+// 创建人员 / Author      : leng125172-code
+// 创建时间 / Created     : 2026-12-01
+// 修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 在 Controls 中组织 ControlsRegistration 的界面状态和数据绑定。
+//                          Coordinates view state and data binding for ControlsRegistration in Controls.
+// ----------------------------------------------------------------------------
+// AI 修改 / AI Edit      : Codex / GPT-6，仅补充说明 / Documentation only
+// 核心职责 / Core Duty   : 将界面数据及交互结果映射到 ControlsRegistration。
+//                          Map view data and interaction results to ControlsRegistration.
+// 关键约束 / Constraints : 界面更新遵循窗口线程归属，卸载后不再保留页面订阅。
+//                          Update through the owning UI thread and detach page subscriptions on unload.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.UI;
@@ -9,9 +26,19 @@ using Windows.UI;
 
 namespace WinUI.DFUI.Controls;
 
+/// <summary>
+/// 在 Controls 中组织 ControlsRegistration 的界面状态和数据绑定。
+/// <para>Coordinates view state and data binding for ControlsRegistration in Controls.</para>
+/// </summary>
 public static class DfuiControlsRegistration
 {
-    /// <summary>Registers the industrial theme and the window-scoped access behavior.</summary>
+    /// <summary>
+    /// 将 Dfui Controls 注册到当前宿主的依赖容器，保留指定的服务作用域。
+    /// <para>Registers the industrial theme and the window-scoped access behavior.</para>
+    /// </summary>
+    /// <param name="services">当前宿主的依赖注入上下文。不可为空。 / Dependency injection context of the current host. Required.</param>
+    /// <returns>已追加服务注册的原集合。 / The same collection with service registrations added.</returns>
+    /// <exception cref="ArgumentNullException">必需参数为空引用。 / A required argument is null.</exception>
     public static IServiceCollection AddDfuiControls(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
@@ -24,84 +51,5 @@ public static class DfuiControlsRegistration
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IDfuiWindowContribution, ShortcutWindowContribution>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IDfuiWindowContribution, TaskPanelWindowContribution>());
         return services;
-    }
-}
-
-internal sealed class IndustrialThemeContribution : IDfuiThemeContribution
-{
-    private static readonly Uri ThemeUri = new("ms-appx:///WinUI.DFUI.Controls/Themes/Industrial.xaml");
-    private const string NotoFontPath = "Assets/Dfui/Fonts/NotoSansSC.ttf";
-    private const string NotoFontFamily = "ms-appx:///" + NotoFontPath + "#Noto Sans SC";
-    private const string ManropeFontFamily = "ms-appx:///WinUI.DFUI.Controls/Assets/Fonts/Manrope.ttf#Manrope";
-    private const string SystemChineseFont = "Microsoft YaHei UI";
-    private ResourceDictionary? _initializedDictionary;
-
-    public void ApplyResources(ResourceDictionary resources, Color accent)
-    {
-        var dictionary = resources.MergedDictionaries.FirstOrDefault(candidate =>
-            string.Equals(candidate.Source?.AbsoluteUri, ThemeUri.AbsoluteUri, StringComparison.OrdinalIgnoreCase));
-        if (dictionary is null)
-        {
-            dictionary = new ResourceDictionary { Source = ThemeUri };
-            resources.MergedDictionaries.Add(dictionary);
-        }
-
-        if (!ReferenceEquals(dictionary, _initializedDictionary))
-        {
-            if (File.Exists(Path.Combine(AppContext.BaseDirectory, NotoFontPath)))
-            {
-                var font = NotoFontFamily + ", " + SystemChineseFont;
-                var typography = dictionary.MergedDictionaries.Single(merged => merged.ContainsKey("DfUiFont"));
-                typography["DfUiFont"] = new FontFamily(font);
-                typography["DfMetadataFont"] = new FontFamily(ManropeFontFamily + ", " + font);
-            }
-            _initializedDictionary = dictionary;
-        }
-        ApplyAccentToDictionary(dictionary, accent);
-    }
-
-    private static void ApplyAccentToDictionary(ResourceDictionary dict, Color accent)
-    {
-        Color hoverLight = AdjustBrightness(accent, -0.08);
-        Color hoverDark = AdjustBrightness(accent, +0.14);
-        Color pressed = AdjustBrightness(accent, -0.16);
-        Color onAccent = ComputeContrastForeground(accent);
-
-        if (dict.ThemeDictionaries.TryGetValue("Default", out var defObj) && defObj is ResourceDictionary defDict)
-        {
-            SetBrushColor(defDict, "DfAccent", accent);
-            SetBrushColor(defDict, "DfAccentHover", hoverLight);
-            SetBrushColor(defDict, "DfAccentPressed", pressed);
-            SetBrushColor(defDict, "DfOnAccent", onAccent);
-        }
-        if (dict.ThemeDictionaries.TryGetValue("Dark", out var darkObj) && darkObj is ResourceDictionary darkDict)
-        {
-            SetBrushColor(darkDict, "DfAccent", accent);
-            SetBrushColor(darkDict, "DfAccentHover", hoverDark);
-            SetBrushColor(darkDict, "DfAccentPressed", pressed);
-            SetBrushColor(darkDict, "DfOnAccent", onAccent);
-            SetBrushColor(darkDict, "DfRailSelectedIcon", accent);
-            SetBrushColor(darkDict, "DfRailSelectionMark", accent);
-        }
-    }
-
-    private static void SetBrushColor(ResourceDictionary dict, string key, Color color)
-    {
-        if (dict.TryGetValue(key, out var obj) && obj is SolidColorBrush brush)
-            brush.Color = color;
-    }
-
-    private static Color AdjustBrightness(Color c, double delta)
-    {
-        byte Scale(byte channel) => (byte)Math.Clamp(Math.Round(delta >= 0
-            ? channel + (255 - channel) * delta
-            : channel * (1 + delta)), 0, 255);
-        return Color.FromArgb(c.A, Scale(c.R), Scale(c.G), Scale(c.B));
-    }
-
-    private static Color ComputeContrastForeground(Color bg)
-    {
-        double luminance = (0.2126 * bg.R + 0.7152 * bg.G + 0.0722 * bg.B) / 255.0;
-        return luminance > 0.56 ? Color.FromArgb(255, 20, 21, 23) : Colors.White;
     }
 }

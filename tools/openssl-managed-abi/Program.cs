@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : Program.cs
+// 项目/模块 / Module      : openssl-managed-abi
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-09
+// 修改记录 / History     : 2026-12-09 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 核对 openssl-managed-abi 对应的原生互操作边界。
+//                          Checks native interop boundaries for openssl-managed-abi.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-09
+// 核心职责 / Core Duty   : 将接口声明与测试输入或运行结果对应。
+//                          Match interface declarations with test inputs or runtime evidence.
+// 关键约束 / Constraints : 按原生接口约定核对参数宽度、句柄归属和释放顺序。
+//                          Match native widths and handle ownership and release resources in order.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -32,6 +51,11 @@ internal static class Probe
     private static string Hash(string path) => Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(path)));
     private static void Require(bool ok, string message) { if (!ok) throw new InvalidDataException(message); }
 
+    /// <summary>
+    /// Probe 处理 Run 时使用 Require，结果受本次调用上下文约束。
+    /// <para>Uses Require in the Probe path for run.</para>
+    /// </summary>
+    /// <param name="args">当前调用提供的输入参数。 / Arguments supplied for the current invocation.</param>
     public static void Run(string[] args)
     {
         Require(args.Length == 2 && !File.Exists(args[1]), "Manifest and fresh report required");

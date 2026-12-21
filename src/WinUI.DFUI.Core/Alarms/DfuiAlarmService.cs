@@ -1,79 +1,47 @@
+// ============================================================================
+// 文件名称 / File Name   : DfuiAlarmService.cs
+// 项目/模块 / Module      : WinUI.DFUI.Alarms
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-02
+// 修改记录 / History     : 2026-12-02 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 处理 AlarmService 中的报警列表和确认状态。
+//                          Handles alarm display and acknowledgement in AlarmService.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-02
+// 核心职责 / Core Duty   : 在 Alarms 内协调调用方和 AlarmService 的数据边界。
+//                          Coordinates data exchanged with AlarmService in Alarms.
+// 关键约束 / Constraints : 报警切换时按报警标识关联操作，避免将确认发给另一条记录。
+//                          Match actions by alarm identity so a selection change cannot redirect an acknowledgement.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Microsoft.UI.Xaml.Data;
 namespace WinUI.DFUI.Alarms;
 
-public enum DfuiAlarmSeverity { Warning, Error, Critical }
-public enum DfuiAlarmUpdateStatus { Applied, Unchanged, Stale, UnknownKey, CapacityExceeded }
-public enum DfuiAlarmAcknowledgeStatus { Acknowledged, AlreadyAcknowledged, NotFound }
-
-[Bindable]
-public sealed class DfuiAlarmDefinition
-{
-    public DfuiAlarmDefinition(string key, string title, string source, DfuiAlarmSeverity severity = DfuiAlarmSeverity.Error)
-    {
-        ValidateText(key, 128, nameof(key)); ValidateText(title, 256, nameof(title)); ValidateText(source, 128, nameof(source));
-        if (severity is < DfuiAlarmSeverity.Warning or > DfuiAlarmSeverity.Critical) throw new ArgumentOutOfRangeException(nameof(severity));
-        Key = key; Title = title; Source = source; Severity = severity;
-    }
-    internal static void ValidateText(string value, int maximum, string parameter)
-    { ArgumentException.ThrowIfNullOrWhiteSpace(value, parameter); if (value.Length > maximum) throw new ArgumentOutOfRangeException(parameter); }
-    public string Key { get; }
-    public string Title { get; }
-    public string Source { get; }
-    public DfuiAlarmSeverity Severity { get; }
-}
-
-[Bindable]
-public sealed class DfuiAlarmOccurrence
-{
-    internal DfuiAlarmOccurrence(Guid id, long sequence, DfuiAlarmDefinition definition, DateTimeOffset raisedAt, bool active, DateTimeOffset? recoveredAt, DateTimeOffset? acknowledgedAt, string? acknowledgedBy)
-    { Id = id; Sequence = sequence; Definition = definition; RaisedAt = raisedAt; IsActive = active; RecoveredAt = recoveredAt; AcknowledgedAt = acknowledgedAt; AcknowledgedBy = acknowledgedBy; }
-    public Guid Id { get; }
-    public long Sequence { get; }
-    public DfuiAlarmDefinition Definition { get; }
-    public DateTimeOffset RaisedAt { get; }
-    public bool IsActive { get; }
-    public DateTimeOffset? RecoveredAt { get; }
-    public DateTimeOffset? AcknowledgedAt { get; }
-    public string? AcknowledgedBy { get; }
-    public bool IsAcknowledged => AcknowledgedAt.HasValue;
-    public bool IsClosed => !IsActive && IsAcknowledged;
-    public string StateText => (IsActive ? "Active" : "Recovered") + " / " + (IsAcknowledged ? "Acknowledged" : "Unacknowledged");
-    public string Detail => $"{Definition.Key} · {Definition.Title}\nOccurrence: {Id:D} · #{Sequence}\n{Definition.Source} [{Definition.Severity}]\n{StateText}\nRaised: {RaisedAt:O}\nRecovered: {RecoveredAt:O}\nAcknowledged: {AcknowledgedAt:O} {AcknowledgedBy}";
-    public override string ToString() => $"#{Sequence} [{Definition.Severity}] {Definition.Source}/{Definition.Key}: {Definition.Title} · {StateText}";
-}
-
-public sealed class DfuiAlarmSnapshot
-{
-    internal DfuiAlarmSnapshot(long revision, long evicted, long rejected, IReadOnlyList<DfuiAlarmOccurrence> entries)
-    { Revision = revision; EvictedCount = evicted; RejectedCount = rejected; Entries = entries; }
-    public long Revision { get; }
-    public long EvictedCount { get; }
-    public long RejectedCount { get; }
-    public IReadOnlyList<DfuiAlarmOccurrence> Entries { get; }
-}
-
-public sealed class DfuiAlarmOptions
-{
-    public int Capacity { get; set; } = 1000;
-    public IList<DfuiAlarmDefinition> Definitions { get; } = new List<DfuiAlarmDefinition>();
-}
-
-public interface IDfuiAlarmService
-{
-    int Capacity { get; }
-    /// <summary>Source revisions must increase per registered key for the host lifetime. A rejected raise can retry the same revision.</summary>
-    DfuiAlarmUpdateStatus SetActive(string key, bool active, long sourceRevision);
-    DfuiAlarmAcknowledgeStatus Acknowledge(Guid occurrenceId, string actor);
-    DfuiAlarmSnapshot Read();
-}
-
 internal sealed class DfuiAlarmService : IDfuiAlarmService
 {
     private sealed class Signal(DfuiAlarmDefinition definition)
-    { public DfuiAlarmDefinition Definition { get; } = definition; public long Revision = -1; public Guid? ActiveId; }
+    {
+    /// <summary>
+    /// 供 Signal 处理报警列表和确认状态时使用的 Definition，按 DfuiAlarmDefinition 契约传递。
+    /// <para>Carries definition as DfuiAlarmDefinition for alarm display and acknowledgement in Signal.</para>
+    /// </summary>
+    public DfuiAlarmDefinition Definition { get; } = definition;
+    /// <summary>
+    /// 供提交方检测并发修改，使用前应与当前版本核对。
+    /// <para>Lets a submitter detect concurrent changes by comparing revisions.</para>
+    /// </summary>
+    public long Revision = -1;
+    /// <summary>
+    /// 用于在 Signal 范围内关联 Active Id 对应的记录，不能以显示文本替代。
+    /// <para>Correlates active id records within Signal independently of display text.</para>
+    /// </summary>
+    public Guid? ActiveId; }
     private readonly object _gate = new();
     private readonly Dictionary<string, Signal> _signals = new(StringComparer.Ordinal);
     private readonly LinkedList<DfuiAlarmOccurrence> _entries = new();
@@ -81,6 +49,15 @@ internal sealed class DfuiAlarmService : IDfuiAlarmService
     private readonly TimeProvider _clock;
     private long _sequence, _revision, _evicted, _rejected;
     private DfuiAlarmSnapshot? _snapshot;
+    /// <summary>
+    /// 为 DfuiAlarmService 绑定本次使用的依赖与初始条件（options, clock）。
+    /// <para>Initializes DfuiAlarmService with the supplied options, clock context.</para>
+    /// </summary>
+    /// <param name="options">控制本次行为的配置选项。 / Options governing this operation.</param>
+    /// <param name="clock">提供时间基准，测试时可替换为受控时钟。 / Time source that tests can replace with a controlled clock.</param>
+    /// <exception cref="ArgumentOutOfRangeException">不满足调用要求，触发条件包括 <c>value.Capacity is &lt; 1 or &gt; 10000 || value.Definitions.Count &gt; 10000</c>。 / Rejected when a guard holds, including <c>value.Capacity is &lt; 1 or &gt; 10000 || value.Definitions.Count &gt; 10000</c>.</exception>
+    /// <exception cref="InvalidOperationException">当前状态无法完成 DfuiAlarmService 所要求的操作。 / The current state prevents completion of dfui alarm service.</exception>
+    /// <exception cref="ArgumentNullException">必需参数为空引用。 / A required argument is null.</exception>
     public DfuiAlarmService(IOptions<DfuiAlarmOptions> options, TimeProvider clock)
     {
         var value = options.Value;
@@ -97,7 +74,22 @@ internal sealed class DfuiAlarmService : IDfuiAlarmService
             else _signals.Add(definition.Key, new(definition));
         }
     }
+    /// <summary>
+    /// 可同时容纳的最大数量，达到此值时应按容量策略处理。
+    /// <para>Upper bound used by the capacity policy.</para>
+    /// </summary>
     public int Capacity { get; }
+    // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+    // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+    /// <summary>
+    /// DfuiAlarmService 处理 Set Active 时使用 ThrowIfNullOrWhiteSpace，结果受本次调用上下文约束。
+    /// <para>Uses ThrowIfNullOrWhiteSpace in the DfuiAlarmService path for set active.</para>
+    /// </summary>
+    /// <param name="key">传给 TryGetValue 的 string 输入。不可为空。 / string input to TryGetValue. Required.</param>
+    /// <param name="active">传给 SetActive 的 bool 输入。 / bool input to SetActive.</param>
+    /// <param name="sourceRevision">用于初始化 Revision 的 long 值。 / long value used to initialize Revision.</param>
+    /// <returns>供调用方继续处理的 DfuiAlarmUpdateStatus 结果。 / DfuiAlarmUpdateStatus result for the caller of set active.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">不满足调用要求，触发条件包括 <c>sourceRevision &lt; 0</c>。 / Rejected when a guard holds, including <c>sourceRevision &lt; 0</c>.</exception>
     public DfuiAlarmUpdateStatus SetActive(string key, bool active, long sourceRevision)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
@@ -130,6 +122,15 @@ internal sealed class DfuiAlarmService : IDfuiAlarmService
             return DfuiAlarmUpdateStatus.Unchanged;
         }
     }
+    // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+    // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+    /// <summary>
+    /// DfuiAlarmService 处理 Acknowledge 时使用 ValidateText，结果受本次调用上下文约束。
+    /// <para>Uses ValidateText in the DfuiAlarmService path for acknowledge.</para>
+    /// </summary>
+    /// <param name="occurrenceId">传给 TryGetValue 的 Guid 输入。 / Guid input to TryGetValue.</param>
+    /// <param name="actor">传给 ValidateText 的 string 输入。 / string input to ValidateText.</param>
+    /// <returns>供调用方继续处理的 DfuiAlarmAcknowledgeStatus 结果。 / DfuiAlarmAcknowledgeStatus result for the caller of acknowledge.</returns>
     public DfuiAlarmAcknowledgeStatus Acknowledge(Guid occurrenceId, string actor)
     {
         DfuiAlarmDefinition.ValidateText(actor, 128, nameof(actor)); var now = _clock.GetUtcNow();
@@ -145,6 +146,13 @@ internal sealed class DfuiAlarmService : IDfuiAlarmService
     { var last = row.RaisedAt; if (row.RecoveredAt is { } recovered && recovered > last) last = recovered; if (row.AcknowledgedAt is { } ack && ack > last) last = ack; return now < last ? last : now; }
     // Occurrences are immutable; reuse the snapshot until a visible transition commits.
     // Window-local banners can poll without allocating an array on every idle tick.
+    // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+    // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+    /// <summary>
+    /// DfuiAlarmService 处理 Read 时使用 AsReadOnly，结果受本次调用上下文约束。
+    /// <para>Uses AsReadOnly in the DfuiAlarmService path for read.</para>
+    /// </summary>
+    /// <returns>供调用方继续处理的 DfuiAlarmSnapshot 结果。 / DfuiAlarmSnapshot result for the caller of read.</returns>
     public DfuiAlarmSnapshot Read()
     {
         lock (_gate)
@@ -153,15 +161,5 @@ internal sealed class DfuiAlarmService : IDfuiAlarmService
                 _snapshot = new(_revision, _evicted, _rejected, Array.AsReadOnly(_entries.ToArray()));
             return _snapshot;
         }
-    }
-}
-
-public static class DfuiAlarmRegistration
-{
-    public static IServiceCollection AddDfuiAlarms(this IServiceCollection services, Action<DfuiAlarmOptions>? configure = null)
-    {
-        ArgumentNullException.ThrowIfNull(services); services.AddOptions<DfuiAlarmOptions>();
-        if (configure is not null) services.Configure(configure);
-        services.TryAddSingleton(TimeProvider.System); services.TryAddSingleton<IDfuiAlarmService, DfuiAlarmService>(); return services;
     }
 }

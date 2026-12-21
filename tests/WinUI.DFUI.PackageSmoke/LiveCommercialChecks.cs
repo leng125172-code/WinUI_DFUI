@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : LiveCommercialChecks.cs
+// 项目/模块 / Module      : WinUI.DFUI.PackageSmoke
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-04
+// 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 LiveCommercial 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for LiveCommercial.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-04
+// 核心职责 / Core Duty   : 将 PackageSmoke 的实际输出与场景预期比对。
+//                          Compare the observed PackageSmoke output with scenario expectations.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 #if SMOKE_CONTROLS
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -8,6 +27,10 @@ using Windows.UI.ViewManagement;
 
 namespace WinUI.DFUI.PackageSmoke;
 
+/// <summary>
+/// 验证 LiveCommercial 的调用顺序和结果边界。
+/// <para>Exercises invocation order and outcome boundaries for LiveCommercial.</para>
+/// </summary>
 public partial class App
 {
     private sealed class LiveCommercialScene(App app, Window main)
@@ -23,6 +46,12 @@ public partial class App
         private ShortcutProbePage? _cached, _born;
         private object? _cachedGaugeBinding;
 
+        /// <summary>
+        /// 在 LiveCommercialScene 中执行 Start，等待 WaitForCondition 返回后再继续后续处理。
+        /// <para>Coordinates start in LiveCommercialScene, awaiting WaitForCondition before continuing.</para>
+        /// </summary>
+        /// <param name="token">传播取消请求，不代表底层工作已结束。 / Requests cancellation without certifying completion.</param>
+        /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
         public async Task Start(CancellationToken token)
         {
             _body.Children.Add(new TextBlock { Text = "Retained window and real route cache" }); _body.Children.Add(_frame);
@@ -41,6 +70,11 @@ public partial class App
             _bindings[_cached.LiveIdentity] = _cached.LiveEditor!.GetBindingExpression(TextBox.TextProperty)!;
         }
 
+        /// <summary>
+        /// 结束当前目标的绑定，避免旧订阅继续影响新实例。
+        /// <para>Ends the target association so stale subscriptions cannot affect another instance.</para>
+        /// </summary>
+        /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
         public async Task Detach()
         {
             Require(_navigation?.CurrentView == _cached, "Live cached route was replaced before detach");
@@ -48,6 +82,13 @@ public partial class App
             await WaitForCondition(() => !_cached!.IsLoaded, CancellationToken.None);
         }
 
+        /// <summary>
+        /// 在 LiveCommercialScene 中执行 Observe，等待 WaitForCondition 返回后再继续后续处理。
+        /// <para>Coordinates observe in LiveCommercialScene, awaiting WaitForCondition before continuing.</para>
+        /// </summary>
+        /// <param name="phase">传给 Observe 的 string 输入。 / string input to Observe.</param>
+        /// <returns>异步完成后提供 Observe 的处理结果。 / Await for the result of observe.</returns>
+        /// <exception cref="InvalidOperationException">当前状态无法完成 Observe 所要求的操作。 / The current state prevents completion of observe.</exception>
         public async Task<object> Observe(string phase)
         {
             var cached = _cached ?? throw new InvalidOperationException("Live scene was not started.");
@@ -110,6 +151,10 @@ public partial class App
             Scale = root.XamlRoot.RasterizationScale, SystemHighContrast = new AccessibilitySettings().HighContrast, ActualTheme = root.ActualTheme.ToString(),
             Width = root.ActualWidth, Height = root.ActualHeight };
 
+        /// <summary>
+        /// LiveCommercialScene 处理 Close 时使用 Dispose，结果受本次调用上下文约束。
+        /// <para>Uses Dispose in the LiveCommercialScene path for close.</para>
+        /// </summary>
         public void Close()
         {
             _navigation?.Dispose(); _secondary?.Close();

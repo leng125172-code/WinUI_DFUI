@@ -29,6 +29,11 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 var root = Path.GetFullPath(args.FirstOrDefault() ?? ".");
 var git = new ProcessStartInfo("git") { WorkingDirectory = root, RedirectStandardOutput = true };
 git.ArgumentList.Add("ls-files");
+// [AI-Note] 拆分时新增文件可能尚未暂存。只检查当前工作区，排除 Git 忽略的构建产物。
+// [AI-Note] Include unstaged split files while excluding ignored build products.
+git.ArgumentList.Add("--cached");
+git.ArgumentList.Add("--others");
+git.ArgumentList.Add("--exclude-standard");
 git.ArgumentList.Add("-z");
 using var process = Process.Start(git) ?? throw new InvalidOperationException("Git unavailable.");
 var paths = process.StandardOutput.ReadToEnd().Split('\0', StringSplitOptions.RemoveEmptyEntries);
@@ -41,7 +46,7 @@ var targets = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
 };
 var files = new List<object>();
 int errors = 0;
-foreach (string path in paths.Order(StringComparer.Ordinal))
+foreach (string path in paths.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal))
 {
     // [AI-Note] 对生成模板检查其目标语言，避免漏掉双扩展名的代码输入。
     // [AI-Note] Use the target language for templates so compound source extensions are covered.
@@ -49,7 +54,9 @@ foreach (string path in paths.Order(StringComparer.Ordinal))
     string extension = Path.GetExtension(target).ToLowerInvariant();
     if (!targets.Contains(extension)) continue;
     var issues = new List<string>();
-    string text = File.ReadAllText(Path.Combine(root, path));
+    var sourceFile = new FileInfo(Path.Combine(root, path));
+    if (!sourceFile.Exists || sourceFile.LinkTarget is not null) continue;
+    string text = File.ReadAllText(sourceFile.FullName);
     var header = string.Join('\n', text.Split('\n', 30).Take(28));
     foreach (string key in new[] { "文件名称 / File Name", "项目/模块 / Module", "创建人员 / Author",
         "创建时间 / Created", "修改记录 / History", "功能说明 / Description" })
@@ -77,6 +84,17 @@ foreach (string path in paths.Order(StringComparer.Ordinal))
             || prefix == "#" && extension is ".ps1" or ".psm1" && start.StartsWith("<#", StringComparison.Ordinal);
         if (!block && !start.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) issues.Add("comment-syntax");
     }
+    // [AI-Note] 人工签名与单测结果分开核对，避免把测试勾选误作人工批准。
+    // [AI-Note] Inspect the review field independently of the test checkbox.
+    if (Regex.IsMatch(header, @"审核状态 / Review\s*:\s*\[[xX]\]"))
+    {
+        if (!Regex.IsMatch(header, @"审核人员 / Reviewer[ \t]*:[ \t]*[^\s\[<]"))
+            issues.Add("missing-reviewer");
+        var reviewed = Regex.Match(header, @"审核时间 / Reviewed\s*:[ \t]*(\d{4}-\d{2}-\d{2})\b");
+        if (!DateOnly.TryParseExact(reviewed.Groups[1].Value, "yyyy-MM-dd",
+                System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out _))
+            issues.Add("invalid-review-date");
+    }
     int declarations = 0, incomplete = 0;
     if (extension == ".cs")
     {
@@ -86,6 +104,7 @@ foreach (string path in paths.Order(StringComparer.Ordinal))
             .SelectMany(m => Regex.Matches(m.Groups[1].Value, @"[A-Za-z_]\w*").Select(v => v.Value))
             .Where(name => name is not ("true" or "false")).Distinct().ToArray();
         var seen = new HashSet<int>();
+        var topLevelNames = new HashSet<string>(StringComparer.Ordinal);
         IEnumerable<string[]> profiles = new[] { Array.Empty<string>(), symbols }
             .Concat(symbols.Length > 1 ? symbols.Select(s => new[]{s}) : []);
         foreach (var profile in profiles.Take(symbols.Length == 0 ? 1 : int.MaxValue))
@@ -96,6 +115,16 @@ foreach (string path in paths.Order(StringComparer.Ordinal))
             foreach (var node in tree.GetRoot().DescendantNodes().OfType<MemberDeclarationSyntax>())
             {
                 if (node is BaseNamespaceDeclarationSyntax or GlobalStatementSyntax) continue;
+                // [AI-Note] 按文件汇总各编译条件下的顶层类型，保留嵌套实现和同名分部定义。
+                // [AI-Note] Count distinct top-level names across build profiles, excluding nested helpers.
+                if (path.StartsWith("src/", StringComparison.Ordinal) &&
+                    node.Parent is CompilationUnitSyntax or BaseNamespaceDeclarationSyntax)
+                {
+                    if (node is BaseTypeDeclarationSyntax type) topLevelNames.Add(type.Identifier.ValueText);
+                    if (node is DelegateDeclarationSyntax callback) topLevelNames.Add(callback.Identifier.ValueText);
+                    if (topLevelNames.Count > 1 && !issues.Contains("multiple-top-level-types"))
+                        issues.Add("multiple-top-level-types");
+                }
                 var modifiers = node.Modifiers;
                 bool exported = modifiers.Any(SyntaxKind.PublicKeyword) || modifiers.Any(SyntaxKind.ProtectedKeyword)
                     || node is EnumMemberDeclarationSyntax || node.Parent is InterfaceDeclarationSyntax &&

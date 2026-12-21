@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : FormChecks.cs
+// 项目/模块 / Module      : WinUI.DFUI.PackageSmoke
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-02
+// 修改记录 / History     : 2026-12-02 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 Form 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for Form.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-02
+// 核心职责 / Core Duty   : 通过独立用例核对表单输入与校验。
+//                          Checks form input and validation using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 #if SMOKE_CONTROLS
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,6 +32,10 @@ using WinUI.DFUI.Controls;
 using WinUI.DFUI.Hosting;
 using Windows.UI.ViewManagement;
 namespace WinUI.DFUI.PackageSmoke;
+/// <summary>
+/// 在 FormChecks 中隔离 App 的表单输入与校验。
+/// <para>Isolates form input and validation for App within FormChecks.</para>
+/// </summary>
 public partial class App
 {
     private void LaunchForm(string report)
@@ -138,15 +161,43 @@ public partial class App
         Mark("disabled summaries expose disabled native interaction semantics");
         return checks.ToArray();
     }
+    /// <summary>
+    /// 在 FormChecks 中隔离 FormModel 的表单输入与校验。
+    /// <para>Isolates form input and validation for FormModel within FormChecks.</para>
+    /// </summary>
     [Microsoft.UI.Xaml.Data.Bindable]
     public sealed class FormModel : ObservableObject
     {
         private string _value = "Initial", _label = "Device name", _error = "", _summary = ""; private bool _required = true;
+        /// <summary>
+        /// 由当前实例的 <c>_value; set =&gt; SetProperty(ref _value, value); }</c> 计算，读取时以 FormModel 的状态为准。
+        /// <para>Derived from <c>_value; set =&gt; SetProperty(ref _value, value); }</c> in the current FormModel context.</para>
+        /// </summary>
         public string Value { get => _value; set => SetProperty(ref _value, value); }
+        /// <summary>
+        /// 由当前实例的 <c>_label; set =&gt; SetProperty(ref _label, value); }</c> 计算，读取时以 FormModel 的状态为准。
+        /// <para>Derived from <c>_label; set =&gt; SetProperty(ref _label, value); }</c> in the current FormModel context.</para>
+        /// </summary>
         public string Label { get => _label; set => SetProperty(ref _label, value); }
+        /// <summary>
+        /// 由当前实例的 <c>_error; set =&gt; SetProperty(ref _error, value); }</c> 计算，读取时以 FormModel 的状态为准。
+        /// <para>Derived from <c>_error; set =&gt; SetProperty(ref _error, value); }</c> in the current FormModel context.</para>
+        /// </summary>
         public string Error { get => _error; set => SetProperty(ref _error, value); }
+        /// <summary>
+        /// 由当前实例的 <c>_summary; set =&gt; SetProperty(ref _summary, value); }</c> 计算，读取时以 FormModel 的状态为准。
+        /// <para>Derived from <c>_summary; set =&gt; SetProperty(ref _summary, value); }</c> in the current FormModel context.</para>
+        /// </summary>
         public string SummaryTitle { get => _summary; set => SetProperty(ref _summary, value); }
+        /// <summary>
+        /// 供 FormModel 在处理 Required 条件时选择分支，状态变化后需重新判断。
+        /// <para>Branch condition for required in FormModel. Re-evaluate after a state change.</para>
+        /// </summary>
         public bool Required { get => _required; set => SetProperty(ref _required, value); }
+        /// <summary>
+        /// 记录 FormModel 场景中的 Errors，用于核对预期和实际行为。
+        /// <para>Captures errors for comparing expected and observed behavior in FormModel.</para>
+        /// </summary>
         public ObservableCollection<string> Errors { get; } = ["Name is required", "Code is already used"];
     }
 }

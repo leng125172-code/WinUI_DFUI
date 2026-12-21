@@ -1,3 +1,52 @@
+# ============================================================================
+# 文件名称 / File Name   : Verify-ControlLabSamples.ps1
+# 项目/模块 / Module      : tools
+# 创建人员 / Author      : Codex (AI Assisted)
+# 创建时间 / Created     : 2026-12-04
+# 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
+#                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+# 功能说明 / Description : 执行 Verify-ControlLabSamples.ps1 对应的工程核验。
+#                          Runs the project checks defined by Verify-ControlLabSamples.ps1.
+# ----------------------------------------------------------------------------
+# [AI-Generated]
+# 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+# 生成时间 / Generated   : 2026-12-04
+# 核心职责 / Core Duty   : 按指定输入核对执行结果，并向调用方报告差异。
+#                          Evaluate results against the supplied inputs and report discrepancies.
+# 关键约束 / Constraints : 仅对当前输入与运行环境作结论，错误不得被当作成功。
+#                          Scope results to the supplied inputs and environment. Propagate failures.
+# 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+# ============================================================================
+
+<#
+.SYNOPSIS
+执行 Verify-ControlLabSamples.ps1 对应的工程核验。 / Runs the project checks defined by Verify-ControlLabSamples.ps1.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER SnippetsFile
+本次核验使用的 SnippetsFile，按声明类型传入。 / Supply SnippetsFile using its declared parameter type.
+.PARAMETER ConsumerProject
+本次核验使用的 ConsumerProject，按声明类型传入。 / Supply ConsumerProject using its declared parameter type.
+.PARAMETER OutputDirectory
+本次核验使用的 OutputDirectory，按声明类型传入。 / Supply OutputDirectory using its declared parameter type.
+.PARAMETER FeedDirectory
+本次核验使用的 FeedDirectory，按声明类型传入。 / Supply FeedDirectory using its declared parameter type.
+.PARAMETER DotnetPath
+本次核验使用的 DotnetPath，按声明类型传入。 / Supply DotnetPath using its declared parameter type.
+.PARAMETER Platform
+本次核验使用的 Platform，按声明类型传入。 / Supply Platform using its declared parameter type.
+.PARAMETER DependencySource
+本次核验使用的 DependencySource，按声明类型传入。 / Supply DependencySource using its declared parameter type.
+.PARAMETER FallbackDirectory
+本次核验使用的 FallbackDirectory，按声明类型传入。 / Supply FallbackDirectory using its declared parameter type.
+.PARAMETER WindowsSdkPackageVersionOverride
+本次核验使用的 WindowsSdkPackageVersionOverride，按声明类型传入。 / Supply WindowsSdkPackageVersionOverride using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
+
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string] $SnippetsFile,

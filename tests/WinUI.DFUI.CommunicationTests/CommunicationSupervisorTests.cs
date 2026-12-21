@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : CommunicationSupervisorTests.cs
+// 项目/模块 / Module      : WinUI.DFUI.CommunicationTests
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-08
+// 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 CommunicationSupervisor 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for CommunicationSupervisor.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-08
+// 核心职责 / Core Duty   : 通过独立用例核对设备会话协调。
+//                          Checks device supervision using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Collections.Concurrent;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -10,6 +29,10 @@ using WinUI.DFUI.Communication.TestKit;
 
 namespace WinUI.DFUI.CommunicationTests;
 
+/// <summary>
+/// 验证 CommunicationSupervisor 的调用顺序和结果边界。
+/// <para>Exercises invocation order and outcome boundaries for CommunicationSupervisor.</para>
+/// </summary>
 [TestClass]
 public sealed class CommunicationSupervisorTests
 {
@@ -54,6 +77,11 @@ public sealed class CommunicationSupervisorTests
         catch (CommunicationSupervisorException) { /* Quarantined in-memory failure fixture has no OS resources. */ }
     }
 
+    /// <summary>
+    /// 检查 CommunicationSupervisor 场景结束时 <c>runtime.ResourcesReleased.IsCompletedSuccessfully</c> 为真。
+    /// <para>Checks that Disabled Host Does Not Create Factories Scopes Sessions Or Background Startup Workers. The final condition <c>runtime.ResourcesReleased.IsCompletedSuccessfully</c> must be true.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task DisabledHostDoesNotCreateFactoriesScopesSessionsOrBackgroundStartupWorkers()
     {
@@ -71,6 +99,11 @@ public sealed class CommunicationSupervisorTests
         finally { await Cleanup(host, probe); }
     }
 
+    /// <summary>
+    /// 检查 CommunicationSupervisor 场景结束时 <c>probe.DisposedFactorySawOnlyReleasedSessions</c> 为真。
+    /// <para>Checks that Host Start Returns While Handshake Is Blocked And Scope Remains Until Actual Shutdown. The final condition <c>probe.DisposedFactorySawOnlyReleasedSessions</c> must be true.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task HostStartReturnsWhileHandshakeIsBlockedAndScopeRemainsUntilActualShutdown()
     {
@@ -92,6 +125,11 @@ public sealed class CommunicationSupervisorTests
         finally { await Cleanup(host, probe); }
     }
 
+    /// <summary>
+    /// 在 CommunicationSupervisor 场景下核对 <c>probe.ScopeDisposals</c>，期望结果为 <c>probe.FactoryConstructions</c>。
+    /// <para>Checks that Fixed Startup Workers Bound Actual Opening And Each Device Gets An Independent Scope by comparing <c>probe.ScopeDisposals</c> with <c>probe.FactoryConstructions</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task FixedStartupWorkersBoundActualOpeningAndEachDeviceGetsAnIndependentScope()
     {
@@ -99,6 +137,8 @@ public sealed class CommunicationSupervisorTests
         try
         {
             await host.StartAsync(); await probe.WaitForCreations(2).WaitAsync(Budget);
+            // [AI-Note] 等待所有在途任务退出，避免只观察首个完成项。
+            // [AI-Note] Observe all pending tasks rather than just the first completion.
             await Task.WhenAll(probe.Sessions.Values.Select(s => s.OpenGate.Reached)).WaitAsync(Budget);
             Assert.AreEqual(2, probe.Sessions.Count);
             Assert.AreEqual(2, probe.Sessions.Values.Sum(s => s.ActiveOpenCalls));
@@ -114,6 +154,11 @@ public sealed class CommunicationSupervisorTests
         Assert.AreEqual(probe.FactoryConstructions, probe.ScopeDisposals);
     }
 
+    /// <summary>
+    /// 检查 CommunicationSupervisor 场景结束时 <c>runtime.ResourcesReleased.IsCompletedSuccessfully</c> 为真。
+    /// <para>Checks that Timed Out Ready Does Not Release AStartup Slot Or Its Scope While Original Open Is Still In Flight. The final condition <c>runtime.ResourcesReleased.IsCompletedSuccessfully</c> must be true.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task TimedOutReadyDoesNotReleaseAStartupSlotOrItsScopeWhileOriginalOpenIsStillInFlight()
     {
@@ -138,6 +183,11 @@ public sealed class CommunicationSupervisorTests
         finally { await Cleanup(host, probe); }
     }
 
+    /// <summary>
+    /// 在 CommunicationSupervisor 场景下核对 <c>runtime.GetSnapshot().State</c>，期望结果为 <c>CommunicationSupervisorState.Faulted</c>。
+    /// <para>Checks that One Startup Failure Rolls Back The Other Required Devices And Retains The Failure by comparing <c>runtime.GetSnapshot().State</c> with <c>CommunicationSupervisorState.Faulted</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task OneStartupFailureRollsBackTheOtherRequiredDevicesAndRetainsTheFailure()
     {
@@ -156,6 +206,11 @@ public sealed class CommunicationSupervisorTests
         finally { await Cleanup(host, probe); }
     }
 
+    /// <summary>
+    /// 在 CommunicationSupervisor 场景下核对 <c>session.DisposeCalls</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Cancelling Host Stop Wait Does Not Dispose The Device Scope Or Return False Release Success by comparing <c>session.DisposeCalls</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task CancellingHostStopWaitDoesNotDisposeTheDeviceScopeOrReturnFalseReleaseSuccess()
     {
@@ -174,6 +229,11 @@ public sealed class CommunicationSupervisorTests
         finally { await Cleanup(host, probe); }
     }
 
+    /// <summary>
+    /// 在 CommunicationSupervisor 场景下核对 <c>probe.ScopeDisposals</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Root Host Async Disposal Drains Scoped Device Dependencies After ACancelled Stop Wait by comparing <c>probe.ScopeDisposals</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task RootHostAsyncDisposalDrainsScopedDeviceDependenciesAfterACancelledStopWait()
     {
@@ -192,6 +252,11 @@ public sealed class CommunicationSupervisorTests
         finally { session.StopGate.Release(); }
     }
 
+    /// <summary>
+    /// 在 CommunicationSupervisor 场景下核对 <c>probe.ScopeDisposals</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Unknown Session Release Retains Its Scope And Lease And Is Not Retried by comparing <c>probe.ScopeDisposals</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task UnknownSessionReleaseRetainsItsScopeAndLeaseAndIsNotRetried()
     {
@@ -210,6 +275,11 @@ public sealed class CommunicationSupervisorTests
         finally { await Cleanup(host, probe); }
     }
 
+    /// <summary>
+    /// 在 CommunicationSupervisor 场景下核对 <c>probe.FactoryDisposals</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Scope Disposal Failure Keeps The Lease And Does Not Repeat Partial Scope Disposal by comparing <c>probe.FactoryDisposals</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task ScopeDisposalFailureKeepsTheLeaseAndDoesNotRepeatPartialScopeDisposal()
     {
@@ -227,6 +297,12 @@ public sealed class CommunicationSupervisorTests
         finally { await Cleanup(host, probe); }
     }
 
+    /// <summary>
+    /// 检查 CommunicationSupervisor 场景结束时 <c>runtime.ResourcesReleased.IsCompletedSuccessfully</c> 为真。
+    /// <para>Checks that AForeign Lease Conflict Does Not Release The Other Owners Lease Or Construct AFactory. The final condition <c>runtime.ResourcesReleased.IsCompletedSuccessfully</c> must be true.</para>
+    /// </summary>
+    /// <param name="optional">传给 AForeignLeaseConflictDoesNotReleaseTheOtherOwnersLeaseOrConstructAFactory 的 bool 输入。 / bool input to AForeignLeaseConflictDoesNotReleaseTheOtherOwnersLeaseOrConstructAFactory.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
@@ -246,6 +322,11 @@ public sealed class CommunicationSupervisorTests
         finally { lease!.Dispose(); await Cleanup(host, probe); }
     }
 
+    /// <summary>
+    /// 验证 CommunicationSupervisorTests 的场景 DistinctHostsHaveIndependentScopesLeasesAndConnectionIdentities，核对触发条件和可观察结果。
+    /// <para>Checks that distinct Hosts Have Independent Scopes Leases And Connection Identities.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task DistinctHostsHaveIndependentScopesLeasesAndConnectionIdentities()
     {
@@ -262,6 +343,11 @@ public sealed class CommunicationSupervisorTests
         finally { await Cleanup(first, firstProbe); await Cleanup(second, secondProbe); }
     }
 
+    /// <summary>
+    /// 在 CommunicationSupervisor 场景下核对 <c>probe.Sessions.Count</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Normalized Duplicate Resources Fail Before Any Factory Or Session Is Created by comparing <c>probe.Sessions.Count</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task NormalizedDuplicateResourcesFailBeforeAnyFactoryOrSessionIsCreated()
     {
@@ -279,6 +365,11 @@ public sealed class CommunicationSupervisorTests
         finally { await ((IAsyncDisposable)host).DisposeAsync(); }
     }
 
+    /// <summary>
+    /// 检查 CommunicationSupervisor 场景结束时 <c>runtime.ResourcesReleased.IsCompletedSuccessfully</c> 为真。
+    /// <para>Checks that Zero Device Activation And Repeated Core Registration Are Valid And Have One Supervisor. The final condition <c>runtime.ResourcesReleased.IsCompletedSuccessfully</c> must be true.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task ZeroDeviceActivationAndRepeatedCoreRegistrationAreValidAndHaveOneSupervisor()
     {
@@ -293,6 +384,10 @@ public sealed class CommunicationSupervisorTests
         finally { await Cleanup(host, probe); }
     }
 
+    /// <summary>
+    /// 验证 CommunicationSupervisorTests 拒绝不符合约束的输入，预期抛出 ArgumentException。
+    /// <para>Checks that Root Singleton Factories Are Rejected Instead Of Pretending Child Scopes Can Keep Them Alive by requiring ArgumentException.</para>
+    /// </summary>
     [TestMethod]
     public void RootSingletonFactoriesAreRejectedInsteadOfPretendingChildScopesCanKeepThemAlive()
     {
@@ -300,6 +395,11 @@ public sealed class CommunicationSupervisorTests
         Assert.ThrowsExactly<ArgumentException>(() => services.AddDfuiCommunicationSessionFactory<ScopedFactory>("sim", "Client", "Memory"));
     }
 
+    /// <summary>
+    /// 在 CommunicationSupervisor 场景下核对 <c>probe.Sessions.Count</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Later Module Cannot Replace AScoped Factory With ARoot Singleton And Bypass Startup Validation by comparing <c>probe.Sessions.Count</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task LaterModuleCannotReplaceAScopedFactoryWithARootSingletonAndBypassStartupValidation()
     {
@@ -314,6 +414,12 @@ public sealed class CommunicationSupervisorTests
         finally { await ((IAsyncDisposable)host).DisposeAsync(); }
     }
 
+    /// <summary>
+    /// 检查 CommunicationSupervisor 场景结束时 <c>runtime.ResourcesReleased.IsCompletedSuccessfully</c> 为真。
+    /// <para>Checks that Factory Resolution Failure Releases Partially Constructed Scope And Does Not Copy Its Exception. The final condition <c>runtime.ResourcesReleased.IsCompletedSuccessfully</c> must be true.</para>
+    /// </summary>
+    /// <param name="optional">传给 FactoryResolutionFailureReleasesPartiallyConstructedScopeAndDoesNotCopyItsException 的 bool 输入。 / bool input to FactoryResolutionFailureReleasesPartiallyConstructedScopeAndDoesNotCopyItsException.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
@@ -334,6 +440,12 @@ public sealed class CommunicationSupervisorTests
         finally { await Cleanup(host, probe); }
     }
 
+    /// <summary>
+    /// 在 CommunicationSupervisor 场景下核对 <c>probe.ScopeDisposals</c>，期望结果为 <c>faultedSignal ? 1 : 2</c>。
+    /// <para>Checks that Unexpected Transport Termination After Ready Stops Siblings And Drains Their Actual Calls by comparing <c>probe.ScopeDisposals</c> with <c>faultedSignal ? 1 : 2</c>.</para>
+    /// </summary>
+    /// <param name="faultedSignal">传给 AreEqual 的 bool 输入。 / bool input to AreEqual.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
@@ -358,6 +470,10 @@ public sealed class CommunicationSupervisorTests
         finally { await Cleanup(host, probe); }
     }
 
+    /// <summary>
+    /// 验证 CommunicationSupervisorTests 拒绝不符合约束的输入，预期抛出 ArgumentOutOfRangeException。
+    /// <para>Checks that Canonical Resource Identity Normalizes Known Aliases Without Resolving Dns Or Opening Ports by requiring ArgumentOutOfRangeException.</para>
+    /// </summary>
     [TestMethod]
     public void CanonicalResourceIdentityNormalizesKnownAliasesWithoutResolvingDnsOrOpeningPorts()
     {
@@ -371,6 +487,10 @@ public sealed class CommunicationSupervisorTests
         Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => CommunicationResourceIdentity.TcpClient("example.com", 0));
     }
 
+    /// <summary>
+    /// 在 CommunicationSupervisor 场景下核对 <c>definition.Resources.Count</c>，期望结果为 <c>2</c>。
+    /// <para>Checks that Resource Groups Are Acquired Atomically And Old Release Cannot Remove ANew Owners Lease by comparing <c>definition.Resources.Count</c> with <c>2</c>.</para>
+    /// </summary>
     [TestMethod]
     public void ResourceGroupsAreAcquiredAtomicallyAndOldReleaseCannotRemoveANewOwnersLease()
     {
@@ -387,41 +507,123 @@ public sealed class CommunicationSupervisorTests
         Assert.AreEqual(2, definition.Resources.Count);
     }
 
+    /// <summary>
+    /// 在 CommunicationSupervisorTests 中隔离 Probe 的设备会话协调。
+    /// <para>Isolates device supervision for Probe within CommunicationSupervisorTests.</para>
+    /// </summary>
     public sealed class Probe
     {
+        /// <summary>
+        /// 由当前实例的 <c>new()</c> 计算，读取时以 Probe 的状态为准。
+        /// <para>Derived from <c>new()</c> in the current Probe context.</para>
+        /// </summary>
         public Func<string, ControlledSessionLifetime> Create { get; init; } = _ => new();
+        /// <summary>
+        /// 记录 Probe 场景中的 Sessions，用于核对预期和实际行为。
+        /// <para>Captures sessions for comparing expected and observed behavior in Probe.</para>
+        /// </summary>
         public ConcurrentDictionary<string, ControlledSessionLifetime> Sessions { get; } = new(StringComparer.Ordinal);
+        /// <summary>
+        /// 记录 Probe 场景中的 ScopeIdentities，用于核对预期和实际行为。
+        /// <para>Captures scope identities for comparing expected and observed behavior in Probe.</para>
+        /// </summary>
         public ConcurrentBag<Guid> ScopeIdentities { get; } = [];
+        /// <summary>
+        /// 记录 Probe 场景中的 FactoryConstructions，用于核对预期和实际行为。
+        /// <para>Captures factory constructions for comparing expected and observed behavior in Probe.</para>
+        /// </summary>
         public int FactoryConstructions, FactoryDisposals, ScopeDisposals;
+        /// <summary>
+        /// 供 Probe 在处理 Fail Factory Dispose 条件时选择分支，状态变化后需重新判断。
+        /// <para>Branch condition for fail factory dispose in Probe. Re-evaluate after a state change.</para>
+        /// </summary>
         public bool FailFactoryDispose { get; init; }
+        /// <summary>
+        /// 供 Probe 在处理 Fail Factory Construction 条件时选择分支，状态变化后需重新判断。
+        /// <para>Branch condition for fail factory construction in Probe. Re-evaluate after a state change.</para>
+        /// </summary>
         public bool FailFactoryConstruction { get; init; }
+        /// <summary>
+        /// 供 Probe 在处理 Disposed Factory Saw Only Released Sessions 条件时选择分支，状态变化后需重新判断。
+        /// <para>Branch condition for disposed factory saw only released sessions in Probe. Re-evaluate after a state change.</para>
+        /// </summary>
         public bool DisposedFactorySawOnlyReleasedSessions = true;
         private readonly object _gate = new();
         private readonly List<(int Count, TaskCompletionSource Signal)> _waiters = [];
+        // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+        // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+        /// <summary>
+        /// 在 Probe 中核对 Wait For Creations 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the wait for creations scenario in Probe within the supplied test conditions.</para>
+        /// </summary>
+        /// <param name="count">本次操作涉及的元素数量。 / Number of elements included in the operation.</param>
+        /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
         public Task WaitForCreations(int count)
         {
             lock (_gate) { if (Sessions.Count >= count) return Task.CompletedTask; var signal = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); _waiters.Add((count, signal)); return signal.Task; }
         }
+        // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+        // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+        /// <summary>
+        /// 在 Probe 中核对 Created 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the created scenario in Probe within the supplied test conditions.</para>
+        /// </summary>
         public void Created()
         {
             lock (_gate) foreach (var waiter in _waiters.Where(w => Sessions.Count >= w.Count).ToArray()) { _waiters.Remove(waiter); waiter.Signal.TrySetResult(); }
         }
     }
+    /// <summary>
+    /// 在 CommunicationSupervisorTests 中隔离 ScopeSentinel 的设备会话协调。
+    /// <para>Isolates device supervision for ScopeSentinel within CommunicationSupervisorTests.</para>
+    /// </summary>
+    /// <param name="probe">记录用例触发的调用和状态，供断言核对执行顺序。 / Test observer used to check call ordering and state transitions.</param>
     public sealed class ScopeSentinel(Probe probe) : IDisposable
     {
+        /// <summary>
+        /// 在所属集合内关联记录的标识，避免用界面文本匹配。
+        /// <para>Identity for correlating records within the owning collection.</para>
+        /// </summary>
         public Guid Id { get; } = Guid.NewGuid();
+        /// <inheritdoc />
+        /// <remarks>
+        /// 结束当前实例持有的资源生命周期，释放后调用方不得继续使用该实例。
+        /// <para>Ends this instance's ownership of resources. Callers must stop using it after disposal.</para>
+        /// </remarks>
         public void Dispose() => Interlocked.Increment(ref probe.ScopeDisposals);
     }
+    /// <summary>
+    /// 在 CommunicationSupervisorTests 中隔离 ScopedFactory 的设备会话协调。
+    /// <para>Isolates device supervision for ScopedFactory within CommunicationSupervisorTests.</para>
+    /// </summary>
     public sealed class ScopedFactory : ICommunicationSessionFactory, IDisposable
     {
         private readonly Probe _probe; private ControlledSessionLifetime? _session;
+        /// <summary>
+        /// 为 ScopedFactory 绑定本次使用的依赖与初始条件（probe, sentinel）。
+        /// <para>Initializes ScopedFactory with the supplied probe, sentinel context.</para>
+        /// </summary>
+        /// <param name="probe">记录用例触发的调用和状态，供断言核对执行顺序。 / Test observer used to check call ordering and state transitions.</param>
+        /// <param name="sentinel">传给 Add 的 ScopeSentinel 输入。 / ScopeSentinel input to Add.</param>
+        /// <exception cref="InvalidOperationException">不满足调用要求，触发条件包括 <c>probe.FailFactoryConstruction</c>。 / Rejected when a guard holds, including <c>probe.FailFactoryConstruction</c>.</exception>
         public ScopedFactory(Probe probe, ScopeSentinel sentinel)
         {
             _probe = probe; Interlocked.Increment(ref probe.FactoryConstructions); probe.ScopeIdentities.Add(sentinel.Id);
             if (probe.FailFactoryConstruction) throw new InvalidOperationException("fixture-sensitive-factory-construction");
         }
+        /// <inheritdoc />
+        /// <remarks>
+        /// 校验配置并返回独立会话，创建时不得提前占用设备通道。
+        /// <para>Validates configuration and returns an independent session without opening the device channel.</para>
+        /// </remarks>
         public ICommunicationSessionLifetime Create(CommunicationDeviceDefinition definition, CommunicationSessionId session)
         { _session = _probe.Create(definition.DeviceId); _probe.Sessions[definition.DeviceId] = _session; _probe.Created(); return _session; }
+        /// <inheritdoc />
+        /// <remarks>
+        /// 结束当前实例持有的资源生命周期，释放后调用方不得继续使用该实例。
+        /// <para>Ends this instance's ownership of resources. Callers must stop using it after disposal.</para>
+        /// </remarks>
+        /// <exception cref="InvalidOperationException">不满足调用要求，触发条件包括 <c>_probe.FailFactoryDispose</c>。 / Rejected when a guard holds, including <c>_probe.FailFactoryDispose</c>.</exception>
         public void Dispose()
         {
             if (_session is not null && (_session.DisposeCalls != 1 || _session.ActiveOpenCalls != 0 || _session.ActiveStopCalls != 0)) _probe.DisposedFactorySawOnlyReleasedSessions = false;

@@ -1,3 +1,24 @@
+<!--
+============================================================================
+文件名称 / File Name   : app-icon.svg
+项目/模块 / Module      : Assets
+创建人员 / Author      : Codex (AI Assisted)
+创建时间 / Created     : 2026-12-14
+修改记录 / History     : 2026-12-14 Codex 首次纳入版本库 / First tracked revision
+                         2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+功能说明 / Description : 为 Assets 提供 app-icon.svg 资源。
+                         Supplies app-icon.svg resources for Assets.
+============================================================================
+[AI-Generated]
+生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+生成时间 / Generated   : 2026-12-14
+核心职责 / Core Duty   : 保留资源标识与使用方的映射。
+                         Preserve the mapping between resource identifiers and consumers.
+关键约束 / Constraints : 资源标识和文件路径参与构建，不能随显示文本变化。
+                         Keep lookup identifiers and build paths stable across display changes.
+审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+============================================================================
+-->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="DFUI">
   <rect width="48" height="48" rx="5" fill="#191919"/>
   <path fill="#FFFFFF" d="M4 4h16v5H9v11H4V4zm24 0h16v16h-5V9H28V4zM4 28h5v11h11v5H4V28zm35 0h5v16H28v-5h11V28z"/>

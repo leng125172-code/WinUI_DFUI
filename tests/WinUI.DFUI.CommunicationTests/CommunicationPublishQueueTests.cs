@@ -1,9 +1,32 @@
+// ============================================================================
+// 文件名称 / File Name   : CommunicationPublishQueueTests.cs
+// 项目/模块 / Module      : WinUI.DFUI.CommunicationTests
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-12
+// 修改记录 / History     : 2026-12-12 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 CommunicationPublishQueue 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for CommunicationPublishQueue.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-12
+// 核心职责 / Core Duty   : 通过独立用例核对消息发布与应答。
+//                          Checks publication and acknowledgement using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using WinUI.DFUI.Communication;
 using WinUI.DFUI.Communication.Abstractions;
 
 namespace WinUI.DFUI.CommunicationTests;
 
+/// <summary>
+/// 验证 CommunicationPublishQueue 的调用顺序和结果边界。
+/// <para>Exercises invocation order and outcome boundaries for CommunicationPublishQueue.</para>
+/// </summary>
 [TestClass]
 public sealed class CommunicationPublishQueueTests
 {
@@ -12,6 +35,11 @@ public sealed class CommunicationPublishQueueTests
     private static CommunicationPublishRequest Request(CommunicationSessionId session, Guid? operation = null)
         => new(session, operation ?? Guid.NewGuid(), "fixture-actor", "events", [42]);
 
+    /// <summary>
+    /// 在 CommunicationPublishQueue 场景下核对 <c>budget.GetSnapshot().Active</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Constructing And Enqueueing Publish Queue Does Not Contact Publisher Until Start by comparing <c>budget.GetSnapshot().Active</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task ConstructingAndEnqueueingPublishQueueDoesNotContactPublisherUntilStart()
     {
@@ -30,6 +58,11 @@ public sealed class CommunicationPublishQueueTests
         Assert.AreEqual(0, budget.GetSnapshot().Active);
     }
 
+    /// <summary>
+    /// 在 CommunicationPublishQueue 场景下核对 <c>publisher.Calls</c>，期望结果为 <c>2</c>。
+    /// <para>Checks that Wrong Session Duplicate And Full Queue Are Explicit Rejections Without Sending by comparing <c>publisher.Calls</c> with <c>2</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task WrongSessionDuplicateAndFullQueueAreExplicitRejectionsWithoutSending()
     {
@@ -55,6 +88,11 @@ public sealed class CommunicationPublishQueueTests
         Assert.AreEqual(2, publisher.Calls);
     }
 
+    /// <summary>
+    /// 在 CommunicationPublishQueue 场景下核对 <c>progress.Failure</c>，期望结果为 <c>CommunicationPublishFailure.IncompleteEvidence</c>。
+    /// <para>Checks that Publisher Return Without Protocol Evidence Is Indeterminate by comparing <c>progress.Failure</c> with <c>CommunicationPublishFailure.IncompleteEvidence</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task PublisherReturnWithoutProtocolEvidenceIsIndeterminate()
     {
@@ -67,6 +105,11 @@ public sealed class CommunicationPublishQueueTests
         Assert.AreEqual(CommunicationPublishFailure.IncompleteEvidence, progress.Failure);
     }
 
+    /// <summary>
+    /// 检查 CommunicationPublishQueue 场景结束时 <c>ticket.Attempt.TryAcknowledgeProtocol(session)</c> 为假。
+    /// <para>Checks that Confirmed Local Send Without Publish Ack Keeps Transport Accepted Stage. The final condition <c>ticket.Attempt.TryAcknowledgeProtocol(session)</c> must be false.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task ConfirmedLocalSendWithoutPublishAckKeepsTransportAcceptedStage()
     {
@@ -80,6 +123,11 @@ public sealed class CommunicationPublishQueueTests
         Assert.IsFalse(ticket.Attempt.TryAcknowledgeProtocol(session));
     }
 
+    /// <summary>
+    /// 在 CommunicationPublishQueue 场景下核对 <c>(await ticket.Completion).Stage</c>，期望结果为 <c>CommunicationPublishStage.Indeterminate</c>。
+    /// <para>Checks that Stop Waits For Original Publisher And Keeps Io Lease After Sent Is Indeterminate by comparing <c>(await ticket.Completion).Stage</c> with <c>CommunicationPublishStage.Indeterminate</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task StopWaitsForOriginalPublisherAndKeepsIoLeaseAfterSentIsIndeterminate()
     {
@@ -97,6 +145,11 @@ public sealed class CommunicationPublishQueueTests
         Assert.AreEqual(CommunicationPublishStage.Indeterminate, (await ticket.Completion).Stage);
     }
 
+    /// <summary>
+    /// 在 CommunicationPublishQueue 场景下核对 <c>publisher.Calls</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Pending Cancellation Rejects Before Send And Does Not Invoke Publisher by comparing <c>publisher.Calls</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task PendingCancellationRejectsBeforeSendAndDoesNotInvokePublisher()
     {
@@ -114,6 +167,11 @@ public sealed class CommunicationPublishQueueTests
         Assert.AreEqual(1, publisher.Calls);
     }
 
+    /// <summary>
+    /// 在 CommunicationPublishQueue 场景下核对 <c>budget.GetSnapshot().Active</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Stop Waits For Cancellation Callback Even After Publisher Returns by comparing <c>budget.GetSnapshot().Active</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task StopWaitsForCancellationCallbackEvenAfterPublisherReturns()
     {
@@ -132,6 +190,11 @@ public sealed class CommunicationPublishQueueTests
         Assert.AreEqual(0, budget.GetSnapshot().Active);
     }
 
+    /// <summary>
+    /// 在 CommunicationPublishQueue 场景下核对 <c>budget.GetSnapshot().Active</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Cancelled Stop Wait Does Not Release Underlying Publisher Or Its Permit by comparing <c>budget.GetSnapshot().Active</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task CancelledStopWaitDoesNotReleaseUnderlyingPublisherOrItsPermit()
     {
@@ -147,6 +210,11 @@ public sealed class CommunicationPublishQueueTests
         Assert.AreEqual(0, budget.GetSnapshot().Active);
     }
 
+    /// <summary>
+    /// 在 CommunicationPublishQueue 场景下核对 <c>(await ticket.Completion).Stage</c>，期望结果为 <c>CommunicationPublishStage.Indeterminate</c>。
+    /// <para>Checks that Throwing Cancellation Callback Is Counted After The Original Send Drains by comparing <c>(await ticket.Completion).Stage</c> with <c>CommunicationPublishStage.Indeterminate</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task ThrowingCancellationCallbackIsCountedAfterTheOriginalSendDrains()
     {
@@ -174,12 +242,44 @@ public sealed class CommunicationPublishQueueTests
         private readonly TaskCompletionSource _callbackEntered = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private readonly TaskCompletionSource _callbackGate = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private int _calls;
+        /// <summary>
+        /// 供 Publisher 核对 Calls 的当前观测值，并发更新后应重新读取。
+        /// <para>Observed calls in Publisher. Read again after concurrent updates.</para>
+        /// </summary>
         public int Calls => Volatile.Read(ref _calls);
+        /// <summary>
+        /// 标记测试调用已到达指定位置，供并发用例同步。
+        /// <para>Signals arrival at the test checkpoint for concurrency coordination.</para>
+        /// </summary>
         public Task Entered => _entered.Task;
+        /// <summary>
+        /// 供等待方观察 Publisher 的 Returned 时点，避免依赖固定延时。
+        /// <para>Lets callers observe the Returned milestone in Publisher without relying on fixed delays.</para>
+        /// </summary>
         public Task Returned => _returned.Task;
+        /// <summary>
+        /// 供等待方观察 Publisher 的 Callback Entered 时点，避免依赖固定延时。
+        /// <para>Lets callers observe the Callback Entered milestone in Publisher without relying on fixed delays.</para>
+        /// </summary>
         public Task CallbackEntered => _callbackEntered.Task;
+        /// <summary>
+        /// 在 Publisher 中核对 Release 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the release scenario in Publisher within the supplied test conditions.</para>
+        /// </summary>
         public void Release() => _gate.TrySetResult();
+        /// <summary>
+        /// 在 Publisher 中核对 Release Callback 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the release callback scenario in Publisher within the supplied test conditions.</para>
+        /// </summary>
         public void ReleaseCallback() => _callbackGate.TrySetResult();
+        /// <summary>
+        /// 异步提交消息，按协议区分本地接纳和对端应答。
+        /// <para>Submits a message asynchronously while distinguishing local admission from remote acknowledgement.</para>
+        /// </summary>
+        /// <param name="attempt">用于登记本次发送进度的对象。 / Tracks progress for this submission.</param>
+        /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。 / Requests cancellation without certifying completion.</param>
+        /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
+        /// <exception cref="InvalidOperationException">不满足调用要求，触发条件包括 <c>throwCancellationCallback</c>。 / Rejected when a guard holds, including <c>throwCancellationCallback</c>.</exception>
         public async Task PublishAsync(CommunicationPublishAttempt attempt, CancellationToken cancellationToken)
         {
             using var registration = holdCancellationCallback || throwCancellationCallback ? cancellationToken.UnsafeRegister(_ =>

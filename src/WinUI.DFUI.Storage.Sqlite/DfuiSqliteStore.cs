@@ -1,3 +1,20 @@
+// ============================================================================
+// 文件名称 / File Name   : DfuiSqliteStore.cs
+// 项目/模块 / Module      : WinUI.DFUI.Storage
+// 创建人员 / Author      : leng125172-code
+// 创建时间 / Created     : 2026-12-01
+// 修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 处理 SqliteStore 中的SQLite 读写与事务。
+//                          Handles SQLite access and transactions in SqliteStore.
+// ----------------------------------------------------------------------------
+// AI 修改 / AI Edit      : Codex / GPT-6，仅补充说明 / Documentation only
+// 核心职责 / Core Duty   : 在 Storage 内协调调用方和 SqliteStore 的数据边界。
+//                          Coordinates data exchanged with SqliteStore in Storage.
+// 关键约束 / Constraints : 以事务提交作为持久化边界，释放连接前结束读写。
+//                          Use commit as the durability boundary and finish outstanding work before closing.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Threading.Channels;
@@ -8,28 +25,6 @@ using Microsoft.Extensions.Options;
 using WinUI.DFUI.Hosting;
 
 namespace WinUI.DFUI.Storage;
-
-internal sealed class CoreDfuiSqliteMigration : IDfuiSqliteMigration
-{
-    public int Version => 1;
-    public string Name => "CoreIndustrialTables";
-
-    public async Task ApplyAsync(SqliteConnection connection, SqliteTransaction transaction, CancellationToken cancellationToken)
-    {
-        const string sql = """
-            CREATE TABLE IF NOT EXISTS dfui_kv_cache (
-                key TEXT PRIMARY KEY,
-                value_json TEXT NOT NULL,
-                updated_utc_ms INTEGER NOT NULL,
-                expires_utc_ms INTEGER NULL
-            );
-            """;
-        using var cmd = connection.CreateCommand();
-        cmd.Transaction = transaction;
-        cmd.CommandText = sql;
-        await cmd.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
-    }
-}
 
 internal sealed class DfuiSqliteStore : IDfuiSqliteStore, IDfuiTelemetryStore, IDfuiAuditStore
 {
@@ -73,6 +68,19 @@ internal sealed class DfuiSqliteStore : IDfuiSqliteStore, IDfuiTelemetryStore, I
     private long _totalQueuedRows;
     private double _lastFlushMs;
 
+    /// <summary>
+    /// 为 DfuiSqliteStore 绑定本次使用的依赖与初始条件（storageOptions, sqliteOptions, hostOptions, migrations）。
+    /// <para>Initializes DfuiSqliteStore with the supplied storageOptions, sqliteOptions, hostOptions, migrations context.</para>
+    /// </summary>
+    /// <param name="storageOptions">本次调用的 storageOptions 输入，按 IOptions&lt;DfuiStorageOptions&gt; 约定处理。 / IOptions&lt;DfuiStorageOptions&gt; input for storage options in this operation.</param>
+    /// <param name="sqliteOptions">本次调用的 sqliteOptions 输入，按 IOptions&lt;DfuiSqliteOptions&gt; 约定处理。 / IOptions&lt;DfuiSqliteOptions&gt; input for sqlite options in this operation.</param>
+    /// <param name="hostOptions">传给 ResolveApplicationDataDirectory 的 IOptions&lt;DfuiHostOptions&gt; 输入。 / IOptions&lt;DfuiHostOptions&gt; input to ResolveApplicationDataDirectory.</param>
+    /// <param name="migrations">本次处理使用的 migrations 集合，调用期间保持内容稳定。 / Input sequence for migrations. Keep it stable during the call.</param>
+    /// <param name="services">当前宿主的依赖注入上下文。 / Dependency injection context of the current host.</param>
+    /// <param name="logger">接收诊断事件的日志接口，禁止记录凭据。 / Diagnostic sink that must not receive credentials.</param>
+    /// <param name="telemetry">用于初始化 TelemetryEnabled 的 SqliteTelemetryModule? 值。省略时为 <c>null</c>。 / SqliteTelemetryModule? value used to initialize TelemetryEnabled. Defaults to <c>null</c>.</param>
+    /// <param name="audit">用于初始化 AuditEnabled 的 SqliteAuditModule? 值。省略时为 <c>null</c>。 / SqliteAuditModule? value used to initialize AuditEnabled. Defaults to <c>null</c>.</param>
+    /// <param name="encryption">用于初始化 Pooling 的 SqliteEncryptionRegistration? 值。省略时为 <c>null</c>。 / SqliteEncryptionRegistration? value used to initialize Pooling. Defaults to <c>null</c>.</param>
     public DfuiSqliteStore(
         IOptions<DfuiStorageOptions> storageOptions,
         IOptions<DfuiSqliteOptions> sqliteOptions,
@@ -110,12 +118,30 @@ internal sealed class DfuiSqliteStore : IDfuiSqliteStore, IDfuiTelemetryStore, I
         _externalConnectionString = connection.ToString();
     }
 
+    /// <summary>
+    /// 由当前实例的 <c>_dbPath</c> 计算，读取时以 DfuiSqliteStore 的状态为准。
+    /// <para>Derived from <c>_dbPath</c> in the current DfuiSqliteStore context.</para>
+    /// </summary>
     public string DatabasePath => _dbPath;
+    /// <summary>
+    /// 供 DfuiSqliteStore 核对 Is Initialized 的当前观测值，并发更新后应重新读取。
+    /// <para>Observed is initialized in DfuiSqliteStore. Read again after concurrent updates.</para>
+    /// </summary>
     public bool IsInitialized => Volatile.Read(ref _initialized);
+    /// <summary>
+    /// 供 DfuiSqliteStore 核对 Dropped Telemetry Count 的当前观测值，并发更新后应重新读取。
+    /// <para>Observed dropped telemetry count in DfuiSqliteStore. Read again after concurrent updates.</para>
+    /// </summary>
     public long DroppedTelemetryCount => Interlocked.Read(ref _droppedTelemetry);
     internal string DeadLetterPath => Path.Combine(_directory, "dfui-deadletter.jsonl");
     internal bool ProtectAuditRecovery => _encryption is not null;
 
+    /// <summary>
+    /// 在 DfuiSqliteStore 中调度 Initialize，调用方需要观察异步结果及异常。
+    /// <para>Coordinates initialize in DfuiSqliteStore. Observe completion and failures through the returned operation.</para>
+    /// </summary>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     public Task InitializeAsync(CancellationToken cancellationToken = default)
     {
         if (cancellationToken.IsCancellationRequested)
@@ -271,6 +297,12 @@ internal sealed class DfuiSqliteStore : IDfuiSqliteStore, IDfuiTelemetryStore, I
         await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// 在 DfuiSqliteStore 中执行 Open Connection，等待 InitializeCoreAsync 返回后再继续后续处理。
+    /// <para>Coordinates open connection in DfuiSqliteStore, awaiting InitializeCoreAsync before continuing.</para>
+    /// </summary>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
+    /// <returns>异步完成后提供 OpenConnectionAsync 的处理结果。 / Await for the result of open connection.</returns>
     public Task<SqliteConnection> OpenConnectionAsync(CancellationToken cancellationToken = default) =>
         Task.Run(async () =>
         {
@@ -369,6 +401,14 @@ internal sealed class DfuiSqliteStore : IDfuiSqliteStore, IDfuiTelemetryStore, I
         command.ExecuteScalar();
     }
 
+    /// <summary>
+    /// 将工作交给队列所有者，接纳结果不能证明后续处理已经完成。
+    /// <para>Hands work to the queue owner. Admission alone does not establish execution.</para>
+    /// </summary>
+    /// <typeparam name="T">约束 EnqueueAsync 所用的 T 类型。 / Type used for the T contract in EnqueueAsync.</typeparam>
+    /// <param name="record">本次调用的 record 输入，按 T 约定处理。 / T input for record in this operation.</param>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
+    /// <returns>异步完成后提供 EnqueueAsync 的处理结果。 / Await for the result of enqueue.</returns>
     public ValueTask<bool> EnqueueAsync<T>(T record, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -376,11 +416,34 @@ internal sealed class DfuiSqliteStore : IDfuiSqliteStore, IDfuiTelemetryStore, I
         return ValueTask.FromResult(Enqueue(QueuedWrite.ForRegistered(new QueuedBatch<T>(writer, record))));
     }
 
+    /// <summary>
+    /// DfuiSqliteStore 处理 Enqueue Telemetry 时使用 Enqueue，结果受本次调用上下文约束。
+    /// <para>Uses Enqueue in the DfuiSqliteStore path for enqueue telemetry.</para>
+    /// </summary>
+    /// <param name="stationCode">传给 EnqueueTelemetry 的 string 输入。 / string input to EnqueueTelemetry.</param>
+    /// <param name="metricName">传给 EnqueueTelemetry 的 string 输入。 / string input to EnqueueTelemetry.</param>
+    /// <param name="metricValue">传给 EnqueueTelemetry 的 double 输入。 / double input to EnqueueTelemetry.</param>
+    /// <param name="unit">传给 EnqueueTelemetry 的 string 输入。省略时为 <c>""</c>。 / string input to EnqueueTelemetry. Defaults to <c>""</c>.</param>
+    /// <param name="status">本次调用的 status 输入，按 string 约定处理。省略时为 <c>"OK"</c>。 / string input for status in this operation. Defaults to <c>"OK"</c>.</param>
+    /// <param name="timestampUtc">用于跨时区比较事件先后的 UTC 时间。省略时为 <c>null</c>。 / UTC event time for ordering records across time zones. Defaults to <c>null</c>.</param>
+    /// <returns>满足 EnqueueTelemetry 判定条件时为真。 / True when the enqueue telemetry condition holds.</returns>
     public bool EnqueueTelemetry(string stationCode, string metricName, double metricValue, string unit = "", string status = "OK", DateTimeOffset? timestampUtc = null) =>
         Enqueue(QueuedWrite.ForTelemetry(new TelemetryPayload(
             (timestampUtc ?? DateTimeOffset.UtcNow).ToUnixTimeMilliseconds(),
             stationCode, metricName, metricValue, unit, status)));
 
+    /// <summary>
+    /// DfuiSqliteStore 处理 Enqueue Audit 时使用 Enqueue，结果受本次调用上下文约束。
+    /// <para>Uses Enqueue in the DfuiSqliteStore path for enqueue audit.</para>
+    /// </summary>
+    /// <param name="account">用于身份匹配的账号标识，显示名称不能替代该值。不可为空。 / Account identity used for matching independently of the display name. Required.</param>
+    /// <param name="role">本次调用的 role 输入，按 string 约定处理。不可为空。 / string input for role in this operation. Required.</param>
+    /// <param name="action">传给 LogError 的 string 输入。不可为空。 / string input to LogError. Required.</param>
+    /// <param name="target">本次调用的 target 输入，按 string 约定处理。不可为空。 / string input for target in this operation. Required.</param>
+    /// <param name="detail">本次调用的 detail 输入，按 string 约定处理。不可为空。省略时为 <c>""</c>。 / string input for detail in this operation. Required. Defaults to <c>""</c>.</param>
+    /// <param name="timestampUtc">用于跨时区比较事件先后的 UTC 时间。省略时为 <c>null</c>。 / UTC event time for ordering records across time zones. Defaults to <c>null</c>.</param>
+    /// <returns>满足 EnqueueAudit 判定条件时为真。 / True when the enqueue audit condition holds.</returns>
+    /// <exception cref="ArgumentNullException">必需参数为空引用。 / A required argument is null.</exception>
     public bool EnqueueAudit(string account, string role, string action, string target, string detail = "", DateTimeOffset? timestampUtc = null)
     {
         ArgumentNullException.ThrowIfNull(account);
@@ -396,6 +459,13 @@ internal sealed class DfuiSqliteStore : IDfuiSqliteStore, IDfuiTelemetryStore, I
         return false;
     }
 
+    /// <summary>
+    /// 在 DfuiSqliteStore 中执行 Flush，等待 InitializeAsync 返回后再继续后续处理。
+    /// <para>Coordinates flush in DfuiSqliteStore, awaiting InitializeAsync before continuing.</para>
+    /// </summary>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
+    /// <exception cref="InvalidOperationException">不满足调用要求，触发条件包括 <c>!Enqueue(QueuedWrite.ForFlush(barrier))</c>。 / Rejected when a guard holds, including <c>!Enqueue(QueuedWrite.ForFlush(barrier))</c>.</exception>
     public async Task FlushAsync(CancellationToken cancellationToken = default)
     {
         await InitializeAsync(cancellationToken).ConfigureAwait(false);
@@ -505,6 +575,15 @@ internal sealed class DfuiSqliteStore : IDfuiSqliteStore, IDfuiTelemetryStore, I
         SignalPendingWrites();
     }
 
+    /// <summary>
+    /// 在 DfuiSqliteStore 中调度 Set Cache，调用方需要观察异步结果及异常。
+    /// <para>Coordinates set cache in DfuiSqliteStore. Observe completion and failures through the returned operation.</para>
+    /// </summary>
+    /// <param name="key">传给 SetCacheCoreAsync 的 string 输入。 / string input to SetCacheCoreAsync.</param>
+    /// <param name="valueJson">传给 SetCacheCoreAsync 的 string 输入。 / string input to SetCacheCoreAsync.</param>
+    /// <param name="timeToLive">本次处理的 timeToLive 字节区间，不得超出可用长度。省略时为 <c>null</c>。 / Byte range for time to live, bounded by the available length. Defaults to <c>null</c>.</param>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     public Task SetCacheAsync(string key, string valueJson, TimeSpan? timeToLive = null, CancellationToken cancellationToken = default) =>
         QueueCommandAsync(token => SetCacheCoreAsync(key, valueJson, timeToLive, token), cancellationToken);
 
@@ -546,6 +625,13 @@ internal sealed class DfuiSqliteStore : IDfuiSqliteStore, IDfuiTelemetryStore, I
         }
     }
 
+    /// <summary>
+    /// 在 DfuiSqliteStore 中调度 Get Cache，调用方需要观察异步结果及异常。
+    /// <para>Coordinates get cache in DfuiSqliteStore. Observe completion and failures through the returned operation.</para>
+    /// </summary>
+    /// <param name="key">传给 GetCacheCoreAsync 的 string 输入。 / string input to GetCacheCoreAsync.</param>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
+    /// <returns>异步完成后提供 GetCacheAsync 的处理结果。 / Await for the result of get cache.</returns>
     public Task<string?> GetCacheAsync(string key, CancellationToken cancellationToken = default) =>
         Task.Run(() => GetCacheCoreAsync(key, cancellationToken), cancellationToken);
 
@@ -565,6 +651,14 @@ internal sealed class DfuiSqliteStore : IDfuiSqliteStore, IDfuiTelemetryStore, I
         return reader.GetString(0);
     }
 
+    /// <summary>
+    /// 在 DfuiSqliteStore 中调度 Query Recent Telemetry，调用方需要观察异步结果及异常。
+    /// <para>Coordinates query recent telemetry in DfuiSqliteStore. Observe completion and failures through the returned operation.</para>
+    /// </summary>
+    /// <param name="stationCode">传给 QueryRecentTelemetryCoreAsync 的 string? 输入。省略时为 <c>null</c>。 / string? input to QueryRecentTelemetryCoreAsync. Defaults to <c>null</c>.</param>
+    /// <param name="limit">传给 QueryRecentTelemetryCoreAsync 的 int 输入。省略时为 <c>50</c>。 / int input to QueryRecentTelemetryCoreAsync. Defaults to <c>50</c>.</param>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
+    /// <returns>异步完成后提供 QueryRecentTelemetryAsync 的处理结果。 / Await for the result of query recent telemetry.</returns>
     public Task<IReadOnlyList<DfuiTelemetryRecord>> QueryRecentTelemetryAsync(string? stationCode = null, int limit = 50, CancellationToken cancellationToken = default) =>
         Task.Run(() => QueryRecentTelemetryCoreAsync(stationCode, limit, cancellationToken), cancellationToken);
 
@@ -600,6 +694,13 @@ internal sealed class DfuiSqliteStore : IDfuiSqliteStore, IDfuiTelemetryStore, I
         return rows;
     }
 
+    /// <summary>
+    /// 在 DfuiSqliteStore 中调度 Query Recent Audit，调用方需要观察异步结果及异常。
+    /// <para>Coordinates query recent audit in DfuiSqliteStore. Observe completion and failures through the returned operation.</para>
+    /// </summary>
+    /// <param name="limit">传给 QueryRecentAuditCoreAsync 的 int 输入。省略时为 <c>50</c>。 / int input to QueryRecentAuditCoreAsync. Defaults to <c>50</c>.</param>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
+    /// <returns>异步完成后提供 QueryRecentAuditAsync 的处理结果。 / Await for the result of query recent audit.</returns>
     public Task<IReadOnlyList<DfuiAuditRecord>> QueryRecentAuditAsync(int limit = 50, CancellationToken cancellationToken = default) =>
         Task.Run(() => QueryRecentAuditCoreAsync(limit, cancellationToken), cancellationToken);
 
@@ -627,6 +728,12 @@ internal sealed class DfuiSqliteStore : IDfuiSqliteStore, IDfuiTelemetryStore, I
         return rows;
     }
 
+    /// <summary>
+    /// 在 DfuiSqliteStore 中执行 Verify Integrity，等待 OpenConnectionCoreAsync 返回后再继续后续处理。
+    /// <para>Coordinates verify integrity in DfuiSqliteStore, awaiting OpenConnectionCoreAsync before continuing.</para>
+    /// </summary>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
+    /// <returns>异步完成后提供 VerifyIntegrityAsync 的处理结果。 / Await for the result of verify integrity.</returns>
     public Task<DfuiAuditIntegrityReport> VerifyIntegrityAsync(CancellationToken cancellationToken = default) =>
         Task.Run(async () =>
         {
@@ -636,6 +743,12 @@ internal sealed class DfuiSqliteStore : IDfuiSqliteStore, IDfuiTelemetryStore, I
                 : new DfuiAuditIntegrityReport(false, null, 0, null, null, false);
         }, cancellationToken);
 
+    /// <summary>
+    /// 在 DfuiSqliteStore 中调度 Get Stats，调用方需要观察异步结果及异常。
+    /// <para>Coordinates get stats in DfuiSqliteStore. Observe completion and failures through the returned operation.</para>
+    /// </summary>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
+    /// <returns>异步完成后提供 GetStatsAsync 的处理结果。 / Await for the result of get stats.</returns>
     public Task<DfuiSqliteStats> GetStatsAsync(CancellationToken cancellationToken = default) =>
         Task.Run(() => GetStatsCoreAsync(cancellationToken), cancellationToken);
 
@@ -715,6 +828,12 @@ internal sealed class DfuiSqliteStore : IDfuiSqliteStore, IDfuiTelemetryStore, I
         }
     }
 
+    /// <summary>
+    /// 在 DfuiSqliteStore 中调度 Checkpoint，调用方需要观察异步结果及异常。
+    /// <para>Coordinates checkpoint in DfuiSqliteStore. Observe completion and failures through the returned operation.</para>
+    /// </summary>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     public Task CheckpointAsync(CancellationToken cancellationToken = default) =>
         QueueCommandAsync(CheckpointCoreAsync, cancellationToken);
 
@@ -902,16 +1021,40 @@ internal sealed class DfuiSqliteStore : IDfuiSqliteStore, IDfuiTelemetryStore, I
 
     internal interface IQueuedBatch
     {
+        /// <summary>
+        /// 供 IQueuedBatch 处理SQLite 读写与事务时使用的 WriterIdentity，按 object 契约传递。
+        /// <para>Carries writer identity as object for SQLite access and transactions in IQueuedBatch.</para>
+        /// </summary>
         object WriterIdentity { get; }
+        /// <summary>
+        /// 在 IQueuedBatch 中调度 Write，调用方需要观察异步结果及异常。
+        /// <para>Coordinates write in IQueuedBatch. Observe completion and failures through the returned operation.</para>
+        /// </summary>
+        /// <param name="connection">传给 WriteAsync 的 SqliteConnection 输入。 / SqliteConnection input to WriteAsync.</param>
+        /// <param name="transaction">传给 WriteAsync 的 SqliteTransaction 输入。 / SqliteTransaction input to WriteAsync.</param>
+        /// <param name="batch">本次处理使用的 batch 集合，调用期间保持内容稳定。 / Input sequence for batch. Keep it stable during the call.</param>
+        /// <param name="offset">本次调用的 offset 输入，按 int 约定处理。 / int input for offset in this operation.</param>
+        /// <param name="count">本次操作涉及的元素数量。 / Number of elements included in the operation.</param>
+        /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。 / Requests cancellation without certifying completion.</param>
+        /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
         Task WriteAsync(SqliteConnection connection, SqliteTransaction transaction,
             IReadOnlyList<QueuedWrite> batch, int offset, int count, CancellationToken cancellationToken);
     }
 
     private sealed class QueuedBatch<T>(IDfuiBatchWriter<T> writer, T item) : IQueuedBatch
     {
+        /// <summary>
+        /// 由当前实例的 <c>writer</c> 计算，读取时以 QueuedBatch 的状态为准。
+        /// <para>Derived from <c>writer</c> in the current QueuedBatch context.</para>
+        /// </summary>
         public object WriterIdentity => writer;
         private T Item => item;
 
+        /// <inheritdoc />
+        /// <remarks>
+        /// 在 QueuedBatch 中调度 Write，调用方需要观察异步结果及异常。
+        /// <para>Coordinates write in QueuedBatch. Observe completion and failures through the returned operation.</para>
+        /// </remarks>
         public Task WriteAsync(SqliteConnection connection, SqliteTransaction transaction,
             IReadOnlyList<QueuedWrite> batch, int offset, int count, CancellationToken cancellationToken)
         {
@@ -932,16 +1075,35 @@ internal sealed class DfuiSqliteStore : IDfuiSqliteStore, IDfuiTelemetryStore, I
         private readonly TaskCompletionSource _completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private int _claimed;
 
+        /// <summary>
+        /// 供所有者观察最终结果，不能用任务已创建来推断成功。
+        /// <para>Lets the owner observe the final outcome independently of task creation.</para>
+        /// </summary>
         public Task Completion => _completion.Task;
 
+        /// <summary>
+        /// WriteCommand 处理 Cancel Pending 时使用 Exchange，结果受本次调用上下文约束。
+        /// <para>Uses Exchange in the WriteCommand path for cancel pending.</para>
+        /// </summary>
         public void CancelPending()
         {
             if (Interlocked.Exchange(ref _claimed, 1) == 0)
                 _completion.TrySetCanceled(callerToken);
         }
 
+        /// <summary>
+        /// 为 WriteCommand 约定 Fail 的调用边界，依据SQLite 读写与事务的当前状态处理。
+        /// <para>Defines the fail operation for SQLite access and transactions within WriteCommand.</para>
+        /// </summary>
+        /// <param name="error">传给 TrySetException 的 Exception 输入。 / Exception input to TrySetException.</param>
         public void Fail(Exception error) => _completion.TrySetException(error);
 
+        /// <summary>
+        /// 在 WriteCommand 中执行 Run，等待 execute 返回后再继续后续处理。
+        /// <para>Coordinates run in WriteCommand, awaiting execute before continuing.</para>
+        /// </summary>
+        /// <param name="writerToken">传播取消请求，不代表底层工作已结束。 / Requests cancellation without certifying completion.</param>
+        /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
         public async Task RunAsync(CancellationToken writerToken)
         {
             if (Interlocked.Exchange(ref _claimed, 1) != 0)
@@ -967,18 +1129,71 @@ internal sealed class DfuiSqliteStore : IDfuiSqliteStore, IDfuiTelemetryStore, I
 
     internal readonly record struct QueuedWrite
     {
+        /// <summary>
+        /// 供同一来源的记录排序使用，不能跨独立会话推定先后关系。
+        /// <para>Orders records within one source without imposing order across unrelated sessions.</para>
+        /// </summary>
         public long Sequence { get; init; }
+        /// <summary>
+        /// 供 QueuedWrite 处理SQLite 读写与事务时使用的 Telemetry，按 TelemetryPayload? 契约传递。
+        /// <para>Carries telemetry as TelemetryPayload? for SQLite access and transactions in QueuedWrite.</para>
+        /// </summary>
         public TelemetryPayload? Telemetry { get; init; }
+        /// <summary>
+        /// 供 QueuedWrite 处理SQLite 读写与事务时使用的 Audit，按 AuditPayload? 契约传递。
+        /// <para>Carries audit as AuditPayload? for SQLite access and transactions in QueuedWrite.</para>
+        /// </summary>
         public AuditPayload? Audit { get; init; }
+        /// <summary>
+        /// 供 QueuedWrite 处理SQLite 读写与事务时使用的 Registered，按 IQueuedBatch? 契约传递。
+        /// <para>Carries registered as IQueuedBatch? for SQLite access and transactions in QueuedWrite.</para>
+        /// </summary>
         public IQueuedBatch? Registered { get; init; }
+        /// <summary>
+        /// 供等待方观察 QueuedWrite 的 Flush Barrier 时点，避免依赖固定延时。
+        /// <para>Lets callers observe the Flush Barrier milestone in QueuedWrite without relying on fixed delays.</para>
+        /// </summary>
         public TaskCompletionSource? FlushBarrier { get; init; }
+        /// <summary>
+        /// 将 QueuedWrite 的 Command 操作交给命令处理，执行前核对可用状态。
+        /// <para>Routes Command through the command bound to QueuedWrite. Check availability before invocation.</para>
+        /// </summary>
         public WriteCommand? Command { get; init; }
 
+        /// <summary>
+        /// 为 QueuedWrite 约定 For Telemetry 的调用边界，依据SQLite 读写与事务的当前状态处理。
+        /// <para>Defines the for telemetry operation for SQLite access and transactions within QueuedWrite.</para>
+        /// </summary>
+        /// <param name="payload">本次处理的数据，按调用约定解释。 / Data interpreted in the context of this operation.</param>
+        /// <returns>供调用方继续处理的 QueuedWrite 结果。 / QueuedWrite result for the caller of for telemetry.</returns>
         public static QueuedWrite ForTelemetry(TelemetryPayload payload) => new() { Telemetry = payload };
+        /// <summary>
+        /// 为 QueuedWrite 约定 For Audit 的调用边界，依据SQLite 读写与事务的当前状态处理。
+        /// <para>Defines the for audit operation for SQLite access and transactions within QueuedWrite.</para>
+        /// </summary>
+        /// <param name="payload">本次处理的数据，按调用约定解释。 / Data interpreted in the context of this operation.</param>
+        /// <returns>供调用方继续处理的 QueuedWrite 结果。 / QueuedWrite result for the caller of for audit.</returns>
         public static QueuedWrite ForAudit(AuditPayload payload) => new() { Audit = payload };
+        /// <summary>
+        /// 为 QueuedWrite 约定 For Registered 的调用边界，依据SQLite 读写与事务的当前状态处理。
+        /// <para>Defines the for registered operation for SQLite access and transactions within QueuedWrite.</para>
+        /// </summary>
+        /// <param name="record">用于初始化 Registered 的 IQueuedBatch 值。 / IQueuedBatch value used to initialize Registered.</param>
+        /// <returns>供调用方继续处理的 QueuedWrite 结果。 / QueuedWrite result for the caller of for registered.</returns>
         public static QueuedWrite ForRegistered(IQueuedBatch record) => new() { Registered = record };
+        /// <summary>
+        /// 为 QueuedWrite 约定 For Flush 的调用边界，依据SQLite 读写与事务的当前状态处理。
+        /// <para>Defines the for flush operation for SQLite access and transactions within QueuedWrite.</para>
+        /// </summary>
+        /// <param name="barrier">用于初始化 FlushBarrier 的 TaskCompletionSource 值。 / TaskCompletionSource value used to initialize FlushBarrier.</param>
+        /// <returns>供调用方继续处理的 QueuedWrite 结果。 / QueuedWrite result for the caller of for flush.</returns>
         public static QueuedWrite ForFlush(TaskCompletionSource barrier) => new() { FlushBarrier = barrier };
+        /// <summary>
+        /// 为 QueuedWrite 约定 For Command 的调用边界，依据SQLite 读写与事务的当前状态处理。
+        /// <para>Defines the for command operation for SQLite access and transactions within QueuedWrite.</para>
+        /// </summary>
+        /// <param name="command">用于初始化 Command 的 WriteCommand 值。 / WriteCommand value used to initialize Command.</param>
+        /// <returns>供调用方继续处理的 QueuedWrite 结果。 / QueuedWrite result for the caller of for command.</returns>
         public static QueuedWrite ForCommand(WriteCommand command) => new() { Command = command };
     }
 }
-

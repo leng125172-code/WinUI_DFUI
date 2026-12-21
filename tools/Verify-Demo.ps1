@@ -1,4 +1,49 @@
-﻿[CmdletBinding()]
+﻿# ============================================================================
+# 文件名称 / File Name   : Verify-Demo.ps1
+# 项目/模块 / Module      : tools
+# 创建人员 / Author      : leng125172-code
+# 创建时间 / Created     : 2026-12-01
+# 修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
+#                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+# 功能说明 / Description : 执行 Verify-Demo.ps1 对应的工程核验。
+#                          Runs the project checks defined by Verify-Demo.ps1.
+# ----------------------------------------------------------------------------
+# AI 修改 / AI Edit      : Codex / GPT-6，仅补充说明 / Documentation only
+# 核心职责 / Core Duty   : 按指定输入核对执行结果，并向调用方报告差异。
+#                          Evaluate results against the supplied inputs and report discrepancies.
+# 关键约束 / Constraints : 仅对当前输入与运行环境作结论，错误不得被当作成功。
+#                          Scope results to the supplied inputs and environment. Propagate failures.
+# 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+# ============================================================================
+
+<#
+.SYNOPSIS
+执行 Verify-Demo.ps1 对应的工程核验。 / Runs the project checks defined by Verify-Demo.ps1.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER DemoPath
+本次核验使用的 DemoPath，按声明类型传入。 / Supply DemoPath using its declared parameter type.
+.PARAMETER OutputDirectory
+本次核验使用的 OutputDirectory，按声明类型传入。 / Supply OutputDirectory using its declared parameter type.
+.PARAMETER RequireAnimatedSweep
+本次核验使用的 RequireAnimatedSweep，按声明类型传入。 / Supply RequireAnimatedSweep using its declared parameter type.
+.PARAMETER VerifyPersistedStartup
+本次核验使用的 VerifyPersistedStartup，按声明类型传入。 / Supply VerifyPersistedStartup using its declared parameter type.
+.PARAMETER VerifySingleInstance
+本次核验使用的 VerifySingleInstance，按声明类型传入。 / Supply VerifySingleInstance using its declared parameter type.
+.PARAMETER VerifySecondaryWindow
+本次核验使用的 VerifySecondaryWindow，按声明类型传入。 / Supply VerifySecondaryWindow using its declared parameter type.
+.PARAMETER VerifySettingsAccessibility
+本次核验使用的 VerifySettingsAccessibility，按声明类型传入。 / Supply VerifySettingsAccessibility using its declared parameter type.
+.PARAMETER VerifyFrameNavigation
+本次核验使用的 VerifyFrameNavigation，按声明类型传入。 / Supply VerifyFrameNavigation using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
+
+[CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$DemoPath,
     [Parameter(Mandatory)][string]$OutputDirectory,
@@ -56,10 +101,40 @@ $automation = [Windows.Automation.AutomationElement]
 $descendants = [Windows.Automation.TreeScope]::Descendants
 $deadlineSeconds = 22
 
+<#
+.SYNOPSIS
+Record-Check  处理当前脚本的中间结果。 / Processes intermediate results within this script.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER Name
+本次核验使用的 Name，按声明类型传入。 / Supply Name using its declared parameter type.
+.PARAMETER Value
+本次核验使用的 Value，按声明类型传入。 / Supply Value using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Record-Check([string]$Name, [object]$Value = $true) {
     $results.checks.Add([ordered]@{ name = $Name; value = $Value })
 }
 
+<#
+.SYNOPSIS
+Wait-Until  在等待期限内观察目标状态。 / Observes the target state within the wait interval.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER Probe
+本次核验使用的 Probe，按声明类型传入。 / Supply Probe using its declared parameter type.
+.PARAMETER Description
+本次核验使用的 Description，按声明类型传入。 / Supply Description using its declared parameter type.
+.PARAMETER Seconds
+本次核验使用的 Seconds，按声明类型传入。 / Supply Seconds using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Wait-Until([scriptblock]$Probe, [string]$Description, [int]$Seconds = $deadlineSeconds) {
     $watch = [Diagnostics.Stopwatch]::StartNew()
     do {
@@ -71,27 +146,101 @@ function Wait-Until([scriptblock]$Probe, [string]$Description, [int]$Seconds = $
     throw "Timed out waiting for $Description"
 }
 
+<#
+.SYNOPSIS
+ById  处理当前脚本的中间结果。 / Processes intermediate results within this script.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER Id
+本次核验使用的 Id，按声明类型传入。 / Supply Id using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function ById([string]$Id) {
     $root.FindFirst($descendants, [Windows.Automation.PropertyCondition]::new($automation::AutomationIdProperty, $Id))
 }
 
+<#
+.SYNOPSIS
+In-AppName  处理当前脚本的中间结果。 / Processes intermediate results within this script.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER Parent
+本次核验使用的 Parent，按声明类型传入。 / Supply Parent using its declared parameter type.
+.PARAMETER Name
+本次核验使用的 Name，按声明类型传入。 / Supply Name using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function In-AppName($Parent, [string]$Name) {
     $Parent.FindFirst($descendants, [Windows.Automation.PropertyCondition]::new($automation::NameProperty, $Name))
 }
 
+<#
+.SYNOPSIS
+On-Screen  处理当前脚本的中间结果。 / Processes intermediate results within this script.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER Element
+本次核验使用的 Element，按声明类型传入。 / Supply Element using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function On-Screen($Element) {
     $Element -and -not $Element.Current.IsOffscreen -and -not $Element.Current.BoundingRectangle.IsEmpty
 }
 
+<#
+.SYNOPSIS
+Button  处理当前脚本的中间结果。 / Processes intermediate results within this script.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER Id
+本次核验使用的 Id，按声明类型传入。 / Supply Id using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Button([string]$Id) {
     $item = Wait-Until { $candidate = ById $Id; if ($candidate -and $candidate.Current.IsEnabled) { $candidate } } $Id
     ($item.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern)).Invoke()
 }
 
+<#
+.SYNOPSIS
+Wait-ForText  在等待期限内观察目标状态。 / Observes the target state within the wait interval.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER Id
+本次核验使用的 Id，按声明类型传入。 / Supply Id using its declared parameter type.
+.PARAMETER Name
+本次核验使用的 Name，按声明类型传入。 / Supply Name using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Wait-ForText([string]$Id, [string]$Name) {
     Wait-Until { $candidate = ById $Id; if ((On-Screen $candidate) -and $candidate.Current.Name -eq $Name) { $candidate } } "$Id = $Name" | Out-Null
 }
 
+<#
+.SYNOPSIS
+Wait-ForHostOnline  在等待期限内观察目标状态。 / Observes the target state within the wait interval.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Wait-ForHostOnline {
     Wait-Until {
         $candidate = ById 'HostStatusBadge'
@@ -99,6 +248,20 @@ function Wait-ForHostOnline {
     } 'IHost ready or reporting a live heartbeat' | Out-Null
 }
 
+<#
+.SYNOPSIS
+Assert-VisibleThroughRailDebounce  核对前置条件，失败时终止当前检查。 / Checks a precondition and stops verification on failure.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER Id
+本次核验使用的 Id，按声明类型传入。 / Supply Id using its declared parameter type.
+.PARAMETER Description
+本次核验使用的 Description，按声明类型传入。 / Supply Description using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Assert-VisibleThroughRailDebounce([string]$Id, [string]$Description) {
     # The rail schedules a collapse 150 ms after pointer exit.
     $watch = [Diagnostics.Stopwatch]::StartNew()
@@ -108,6 +271,18 @@ function Assert-VisibleThroughRailDebounce([string]$Id, [string]$Description) {
     } $Description 2 | Out-Null
 }
 
+<#
+.SYNOPSIS
+Click-At  处理当前脚本的中间结果。 / Processes intermediate results within this script.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER Item
+本次核验使用的 Item，按声明类型传入。 / Supply Item using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Click-At($Item) {
     $rect = $Item.Current.BoundingRectangle
     if ($rect.IsEmpty -or $rect.Width -lt 1) { throw 'The requested UI element has no clickable bounds.' }
@@ -115,6 +290,20 @@ function Click-At($Item) {
     Click-Desktop ([int]($rect.Left + $rect.Width / 2)) ([int]($rect.Top + $rect.Height / 2))
 }
 
+<#
+.SYNOPSIS
+Move-Cursor  处理当前脚本的中间结果。 / Processes intermediate results within this script.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER X
+本次核验使用的 X，按声明类型传入。 / Supply X using its declared parameter type.
+.PARAMETER Y
+本次核验使用的 Y，按声明类型传入。 / Supply Y using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Move-Cursor([int]$X, [int]$Y) {
     $screen = [Windows.Forms.Screen]::PrimaryScreen.Bounds
     $absX = [uint32][math]::Min(65535, [math]::Max(0, [math]::Round($X * 65535.0 / [math]::Max(1, $screen.Width - 1))))
@@ -123,18 +312,52 @@ function Move-Cursor([int]$X, [int]$Y) {
     [void][DemoDesktop]::SetCursorPos($X, $Y)
 }
 
+<#
+.SYNOPSIS
+Click-Desktop  处理当前脚本的中间结果。 / Processes intermediate results within this script.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER X
+本次核验使用的 X，按声明类型传入。 / Supply X using its declared parameter type.
+.PARAMETER Y
+本次核验使用的 Y，按声明类型传入。 / Supply Y using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Click-Desktop([int]$X, [int]$Y) {
     Move-Cursor $X $Y
     [DemoDesktop]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero)
     [DemoDesktop]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
 }
 
+<#
+.SYNOPSIS
+Get-WindowRect  读取当前环境的核验输入。 / Reads verification inputs from the current environment.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Get-WindowRect {
     $rect = [DemoDesktop+Rect]::new()
     [void][DemoDesktop]::GetWindowRect($window, [ref]$rect)
     return $rect
 }
 
+<#
+.SYNOPSIS
+Test-TitleBar  判断当前输入是否满足验证条件。 / Tests whether the current input meets the validation criteria.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Test-TitleBar {
     $title = ById 'WorkbenchTitleBar'
     if (!(On-Screen $title)) { throw 'Native WinUI TitleBar is missing from the automation tree.' }
@@ -178,6 +401,16 @@ function Test-TitleBar {
     Record-Check 'native maximize, restore and minimize buttons'
 }
 
+<#
+.SYNOPSIS
+Test-SingleInstance  判断当前输入是否满足验证条件。 / Tests whether the current input meets the validation criteria.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Test-SingleInstance {
     $primaryData = $env:DfuiStorage__DataDirectory
     if (!$primaryData) { throw 'The single-instance check requires an isolated primary data directory.' }
@@ -220,6 +453,16 @@ function Test-SingleInstance {
     }
 }
 
+<#
+.SYNOPSIS
+Find-TelemetryWindow  处理当前脚本的中间结果。 / Processes intermediate results within this script.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Find-TelemetryWindow {
     $byProcess = [Windows.Automation.PropertyCondition]::new($automation::ProcessIdProperty, [int]$demo.Id)
     $windows = $automation::RootElement.FindAll([Windows.Automation.TreeScope]::Children, $byProcess)
@@ -228,6 +471,18 @@ function Find-TelemetryWindow {
     }
 }
 
+<#
+.SYNOPSIS
+Open-TelemetryWindow  处理当前脚本的中间结果。 / Processes intermediate results within this script.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER Key
+本次核验使用的 Key，按声明类型传入。 / Supply Key using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Open-TelemetryWindow([string]$Key) {
     Button 'SettingsNav'
     Wait-ForText 'SettingsTitle' '应用设置'
@@ -244,6 +499,16 @@ function Open-TelemetryWindow([string]$Key) {
     [Windows.Forms.SendKeys]::SendWait($Key)
 }
 
+<#
+.SYNOPSIS
+Test-SecondaryWindow  判断当前输入是否满足验证条件。 / Tests whether the current input meets the validation criteria.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Test-SecondaryWindow {
     $openingKey = if ($VerifySettingsAccessibility) { '{ENTER}' }
     Open-TelemetryWindow $openingKey
@@ -276,6 +541,16 @@ function Test-SecondaryWindow {
     }
 }
 
+<#
+.SYNOPSIS
+Test-SettingsExpander  判断当前输入是否满足验证条件。 / Tests whether the current input meets the validation criteria.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Test-SettingsExpander {
     $settings = Wait-Until { ById 'AuditLogExpander' } 'Toolkit SettingsExpander group'
     if ($settings.Current.ClassName -ne 'SettingsExpander') { throw 'The audit group is not a Toolkit SettingsExpander.' }
@@ -335,6 +610,16 @@ function Test-SettingsExpander {
     Record-Check 'Toolkit SettingsExpander exposes ExpandCollapse and opens on Space'
 }
 
+<#
+.SYNOPSIS
+Test-ArchiveScrollRestored  判断当前输入是否满足验证条件。 / Tests whether the current input meets the validation criteria.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Test-ArchiveScrollRestored {
     $original = Get-WindowRect
     [void][DemoDesktop]::SetWindowPos($window,[IntPtr]::Zero,$original.Left,$original.Top,($original.Right-$original.Left),360,0x14)
@@ -378,6 +663,16 @@ function Test-ArchiveScrollRestored {
     Wait-ForText 'NoticeCount' '2 条'
 }
 
+<#
+.SYNOPSIS
+Test-NavigationRail  判断当前输入是否满足验证条件。 / Tests whether the current input meets the validation criteria.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Test-NavigationRail {
     $nav = ById 'OverviewNav'
     $bounds = $nav.Current.BoundingRectangle
@@ -526,6 +821,16 @@ function Test-NavigationRail {
     }
 }
 
+<#
+.SYNOPSIS
+Get-AppFrameBounds  读取当前环境的核验输入。 / Reads verification inputs from the current environment.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Get-AppFrameBounds {
     $rect = [DemoDesktop+Rect]::new()
     if ([DemoDesktop]::DwmGetWindowAttribute($window, 9, [ref]$rect, 16) -ne 0) {
@@ -535,6 +840,16 @@ function Get-AppFrameBounds {
     [Drawing.Rectangle]::Intersect($bounds, [Windows.Forms.SystemInformation]::VirtualScreen)
 }
 
+<#
+.SYNOPSIS
+Get-AppBitmap  读取当前环境的核验输入。 / Reads verification inputs from the current environment.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Get-AppBitmap {
     $bounds = Get-AppFrameBounds
     if ($bounds.Width -lt 300 -or $bounds.Height -lt 250) { throw 'Demo window is outside the interactive display.' }
@@ -545,6 +860,18 @@ function Get-AppBitmap {
     return $bitmap
 }
 
+<#
+.SYNOPSIS
+Save-AppFrame  处理当前脚本的中间结果。 / Processes intermediate results within this script.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER Name
+本次核验使用的 Name，按声明类型传入。 / Supply Name using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Save-AppFrame([string]$Name) {
     [void][DemoDesktop]::DwmFlush()
     $bitmap = Get-AppBitmap
@@ -552,6 +879,18 @@ function Save-AppFrame([string]$Name) {
     finally { $bitmap.Dispose() }
 }
 
+<#
+.SYNOPSIS
+Show-OverviewElement  处理当前脚本的中间结果。 / Processes intermediate results within this script.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER Id
+本次核验使用的 Id，按声明类型传入。 / Supply Id using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Show-OverviewElement([string]$Id) {
     $viewer = Wait-Until { ById 'OverviewScroll' } 'overview scroll viewer'
     $scroll = $viewer.GetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern)
@@ -567,6 +906,16 @@ function Show-OverviewElement([string]$Id) {
     Wait-Until $inViewport "$Id visible in the overview" | Out-Null
 }
 
+<#
+.SYNOPSIS
+Reset-OverviewScroll  处理当前脚本的中间结果。 / Processes intermediate results within this script.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Reset-OverviewScroll {
     $viewer = Wait-Until { ById 'OverviewScroll' } 'overview scroll viewer'
     $scroll = $viewer.GetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern)
@@ -576,6 +925,18 @@ function Reset-OverviewScroll {
     }
 }
 
+<#
+.SYNOPSIS
+Test-CarouselMediaControls  判断当前输入是否满足验证条件。 / Tests whether the current input meets the validation criteria.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER Layout
+本次核验使用的 Layout，按声明类型传入。 / Supply Layout using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Test-CarouselMediaControls([string]$Layout) {
     Show-OverviewElement 'FeatureDetails'
     $frame = Get-AppFrameBounds
@@ -614,6 +975,24 @@ function Test-CarouselMediaControls([string]$Layout) {
     })
 }
 
+<#
+.SYNOPSIS
+Wait-ForTitleBarSurface  在等待期限内观察目标状态。 / Observes the target state within the wait interval.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER Red
+本次核验使用的 Red，按声明类型传入。 / Supply Red using its declared parameter type.
+.PARAMETER Green
+本次核验使用的 Green，按声明类型传入。 / Supply Green using its declared parameter type.
+.PARAMETER Blue
+本次核验使用的 Blue，按声明类型传入。 / Supply Blue using its declared parameter type.
+.PARAMETER Description
+本次核验使用的 Description，按声明类型传入。 / Supply Description using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Wait-ForTitleBarSurface([int]$Red, [int]$Green, [int]$Blue, [string]$Description) {
     Wait-Until {
         $bitmap = Get-AppBitmap
@@ -625,6 +1004,22 @@ function Wait-ForTitleBarSurface([int]$Red, [int]$Green, [int]$Blue, [string]$De
     } $Description | Out-Null
 }
 
+<#
+.SYNOPSIS
+Wait-ForSelectedRailAccent  在等待期限内观察目标状态。 / Observes the target state within the wait interval.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER Red
+本次核验使用的 Red，按声明类型传入。 / Supply Red using its declared parameter type.
+.PARAMETER Green
+本次核验使用的 Green，按声明类型传入。 / Supply Green using its declared parameter type.
+.PARAMETER Blue
+本次核验使用的 Blue，按声明类型传入。 / Supply Blue using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Wait-ForSelectedRailAccent([int]$Red, [int]$Green, [int]$Blue) {
     Wait-Until {
         $nav = ById 'OverviewNav'
@@ -649,10 +1044,32 @@ function Wait-ForSelectedRailAccent([int]$Red, [int]$Green, [int]$Blue) {
     } 'rendered rail accent' | Out-Null
 }
 
+<#
+.SYNOPSIS
+Is-Accent  处理当前脚本的中间结果。 / Processes intermediate results within this script.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER Color
+本次核验使用的 Color，按声明类型传入。 / Supply Color using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Is-Accent($Color) {
     [math]::Abs($Color.R - 255) -lt 9 -and [math]::Abs($Color.G - 240) -lt 9 -and [math]::Abs($Color.B - 68) -lt 9
 }
 
+<#
+.SYNOPSIS
+Wait-ForSweep  在等待期限内观察目标状态。 / Observes the target state within the wait interval.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Wait-ForSweep {
     $watch = [Diagnostics.Stopwatch]::StartNew()
     do {

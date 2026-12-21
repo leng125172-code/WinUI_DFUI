@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : DfuiParameterEditSession.cs
+// 项目/模块 / Module      : WinUI.DFUI.Parameters
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-02
+// 修改记录 / History     : 2026-12-02 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 处理 ParameterEditSession 中的参数编辑、校验与提交。
+//                          Handles parameter editing, validation and submission in ParameterEditSession.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-02
+// 核心职责 / Core Duty   : 在 Parameters 内协调调用方和 ParameterEditSession 的数据边界。
+//                          Coordinates data exchanged with ParameterEditSession in Parameters.
+// 关键约束 / Constraints : 将编辑草稿与已提交值分开，提交前重新核对约束。
+//                          Keep drafts separate from committed values and validate before applying changes.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
@@ -7,62 +26,9 @@ using XamlBindable = Microsoft.UI.Xaml.Data.BindableAttribute;
 
 namespace WinUI.DFUI.Parameters;
 
-public enum DfuiParameterEditState { Idle, Reading, Saving, Applied, Error, Conflict, Unconfirmed }
-
-[XamlBindable]
-public sealed class DfuiParameterIssue
-{
-    public DfuiParameterIssue(string key, string message) { Key = ParameterGuard.Text(key, 128, true); Message = ParameterGuard.Text(message, 1024); }
-    public string Key { get; }
-    public string Message { get; }
-    public override string ToString() => Message;
-}
-
-/// <summary>Text is a draft editor representation; transport values remain typed and validated.</summary>
-[XamlBindable]
-public sealed class DfuiParameterDraft : ObservableObject
-{
-    private string _text, _choice, _error = "";
-    private bool _flag, _canEdit;
-    public DfuiParameterDraft(DfuiParameterDefinition definition, DfuiParameterValue value)
-    {
-        ArgumentNullException.ThrowIfNull(definition); ArgumentNullException.ThrowIfNull(value);
-        if (definition.Validate(value).Length != 0) throw new ArgumentException("Invalid initial parameter value.", nameof(value));
-        Definition = definition; _text = value.ToString(); _choice = value.TextValue ?? ""; _flag = value.BooleanValue ?? false; _canEdit = !definition.IsReadOnly;
-    }
-    public DfuiParameterDefinition Definition { get; }
-    public string Text { get => _text; set { CheckWritable(); ArgumentNullException.ThrowIfNull(value); if (value.Length > 4096) throw new ArgumentOutOfRangeException(nameof(value)); SetProperty(ref _text, value); } }
-    public bool BooleanValue { get => _flag; set { CheckWritable(); SetProperty(ref _flag, value); } }
-    public string ChoiceKey { get => _choice; set { CheckWritable(); ArgumentNullException.ThrowIfNull(value); if (value.Length > 128) throw new ArgumentOutOfRangeException(nameof(value)); SetProperty(ref _choice, value); } }
-    public string Error { get => _error; internal set => SetProperty(ref _error, value); }
-    public bool CanEdit { get => _canEdit; internal set { if (SetProperty(ref _canEdit, value)) OnPropertyChanged(nameof(IsTextReadOnly)); } }
-    public bool IsTextReadOnly => !CanEdit;
-    public bool UsesText => Definition.Kind is DfuiParameterKind.Integer or DfuiParameterKind.Decimal or DfuiParameterKind.Text;
-    public bool UsesBoolean => Definition.Kind == DfuiParameterKind.Boolean;
-    public bool UsesChoice => Definition.Kind == DfuiParameterKind.Choice;
-    public string Description => string.Join(" · ", new[] { Definition.Unit, Definition.Minimum is {} min ? ParameterText.Format("DescriptionRange", min, Definition.Maximum, Definition.Step) : "", Definition.IsReadOnly ? ParameterText.Format("DescriptionReadOnly", Definition.ReadOnlyReason) : "" }.Where(x => x.Length != 0));
-    private void CheckWritable() { if (Definition.IsReadOnly) throw new InvalidOperationException(ParameterText.Get("ReadOnlyError")); }
-    public bool TryGetValue(out DfuiParameterValue? value, out string error)
-    {
-        value = null;
-        switch (Definition.Kind)
-        {
-            case DfuiParameterKind.Integer:
-            case DfuiParameterKind.Decimal:
-                if (!decimal.TryParse(Text, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var n)) { error = ParameterText.Get("InvalidNumber"); return false; }
-                value = DfuiParameterValue.Number(n); break;
-            case DfuiParameterKind.Boolean: value = DfuiParameterValue.Boolean(BooleanValue); break;
-            case DfuiParameterKind.Choice: value = DfuiParameterValue.Choice(ChoiceKey); break;
-            case DfuiParameterKind.Text: value = DfuiParameterValue.Text(Text); break;
-        }
-        error = value is null ? ParameterText.Get("UnsupportedKind") : Definition.Validate(value);
-        return error.Length == 0;
-    }
-}
-
 /// <summary>
-/// Owning-UI-context projection. Adapters must not invoke UI callbacks. Call RefreshAccess on the UI dispatcher when authorization changes.
-/// At most one device request is in flight; an ignored cancellation never permits a concurrent readback or second write.
+/// 处理 ParameterEditSession 中的参数编辑、校验与提交。
+/// <para>Owning-UI-context projection. Adapters must not invoke UI callbacks. Call RefreshAccess on the UI dispatcher when authorization changes. At most one device request is in flight; an ignored cancellation never permits a concurrent readback or second write.</para>
 /// </summary>
 [XamlBindable]
 public sealed class DfuiParameterEditSession : ObservableObject, IDisposable
@@ -78,6 +44,15 @@ public sealed class DfuiParameterEditSession : ObservableObject, IDisposable
     private bool _active = true, _busy, _writing, _dispatched, _needsReadback, _disposed;
     private DfuiParameterEditState _state;
     private string _status = ParameterText.Get("Prompt");
+    /// <summary>
+    /// 为 DfuiParameterEditSession 绑定本次使用的依赖与初始条件（adapter, deviceId, canWrite, actor）。
+    /// <para>Initializes DfuiParameterEditSession with the supplied adapter, deviceId, canWrite, actor context.</para>
+    /// </summary>
+    /// <param name="adapter">负责将参数编辑请求转换为后端读写操作。不可为空。 / Maps parameter editing requests to backend reads and writes. Required.</param>
+    /// <param name="deviceId">用于关联配置和会话的设备标识。 / Device key linking configuration and session.</param>
+    /// <param name="canWrite">本次调用使用的 canWrite 委托，由调用方提供。不可为空。 / Caller-provided delegate for can write. Required.</param>
+    /// <param name="actor">本次调用使用的 actor 委托，由调用方提供。不可为空。 / Caller-provided delegate for actor. Required.</param>
+    /// <exception cref="ArgumentNullException">必需参数为空引用。 / A required argument is null.</exception>
     public DfuiParameterEditSession(IDfuiParameterAdapter adapter, string deviceId, Func<bool> canWrite, Func<string> actor)
     {
         ArgumentNullException.ThrowIfNull(adapter); ArgumentNullException.ThrowIfNull(canWrite); ArgumentNullException.ThrowIfNull(actor);
@@ -89,24 +64,100 @@ public sealed class DfuiParameterEditSession : ObservableObject, IDisposable
         ResetCommand = new RelayCommand(ResetDraft, () => !_disposed && _active && !_busy && IsDirty);
         CancelCommand = new RelayCommand(CancelPending, () => !_disposed && _busy);
     }
+    /// <summary>
+    /// 关联同一设备的配置和运行状态，显示名称变化不应改变该键。
+    /// <para>Joins configuration and runtime state for one device independently of display labels.</para>
+    /// </summary>
     public string DeviceId { get; }
+    /// <summary>
+    /// 由当前实例的 <c>_baseline</c> 计算，读取时以 DfuiParameterEditSession 的状态为准。
+    /// <para>Derived from <c>_baseline</c> in the current DfuiParameterEditSession context.</para>
+    /// </summary>
     public DfuiParameterSnapshot? Baseline => _baseline;
+    /// <summary>
+    /// 供 DfuiParameterEditSession 处理参数编辑、校验与提交时使用的 Rows，按 ReadOnlyObservableCollection&lt;DfuiParameterDraft&gt; 契约传递。
+    /// <para>Carries rows as ReadOnlyObservableCollection&lt;DfuiParameterDraft&gt; for parameter editing, validation and submission in DfuiParameterEditSession.</para>
+    /// </summary>
     public ReadOnlyObservableCollection<DfuiParameterDraft> Rows { get; }
+    /// <summary>
+    /// 供 DfuiParameterEditSession 处理参数编辑、校验与提交时使用的 Errors，按 ReadOnlyObservableCollection&lt;DfuiParameterIssue&gt; 契约传递。
+    /// <para>Carries errors as ReadOnlyObservableCollection&lt;DfuiParameterIssue&gt; for parameter editing, validation and submission in DfuiParameterEditSession.</para>
+    /// </summary>
     public ReadOnlyObservableCollection<DfuiParameterIssue> Errors { get; }
+    /// <summary>
+    /// 当前生命周期或显示阶段，使用前核对是否发生转换。
+    /// <para>Current lifecycle or display phase. Recheck after transitions.</para>
+    /// </summary>
     public DfuiParameterEditState State => _state;
+    /// <summary>
+    /// 最近一次观测到的状态，后续操作仍需检查结果。
+    /// <para>Most recently observed status, independent of later outcomes.</para>
+    /// </summary>
     public string Status => _status;
+    /// <summary>
+    /// 标示工作尚在进行，供界面抑制重复操作。
+    /// <para>Indicates pending work so the UI can suppress duplicate actions.</para>
+    /// </summary>
     public bool IsBusy => _busy;
+    /// <summary>
+    /// 供 DfuiParameterEditSession 在处理 Has Errors 条件时选择分支，状态变化后需重新判断。
+    /// <para>Branch condition for has errors in DfuiParameterEditSession. Re-evaluate after a state change.</para>
+    /// </summary>
     public bool HasErrors => _errors.Count != 0;
+    /// <summary>
+    /// 供 DfuiParameterEditSession 在处理 Needs Readback 条件时选择分支，状态变化后需重新判断。
+    /// <para>Branch condition for needs readback in DfuiParameterEditSession. Re-evaluate after a state change.</para>
+    /// </summary>
     public bool NeedsReadback => _needsReadback;
+    /// <summary>
+    /// 供 DfuiParameterEditSession 在处理 Has Write Access 条件时选择分支，状态变化后需重新判断。
+    /// <para>Branch condition for has write access in DfuiParameterEditSession. Re-evaluate after a state change.</para>
+    /// </summary>
     public bool HasWriteAccess { get { try { return !_disposed && _canWrite(); } catch { return false; } } }
+    /// <summary>
+    /// 供 DfuiParameterEditSession 在处理 Can Read 条件时选择分支，状态变化后需重新判断。
+    /// <para>Branch condition for can read in DfuiParameterEditSession. Re-evaluate after a state change.</para>
+    /// </summary>
     public bool CanRead => !_disposed && _active && !_busy;
+    /// <summary>
+    /// 供 DfuiParameterEditSession 在处理 Can Save 条件时选择分支，状态变化后需重新判断。
+    /// <para>Branch condition for can save in DfuiParameterEditSession. Re-evaluate after a state change.</para>
+    /// </summary>
     public bool CanSave => CanRead && !_needsReadback && _baseline is not null && HasWriteAccess && IsDirty;
+    /// <summary>
+    /// 控制 Is Dirty 对应的交互分支，模板使用当前有效值。
+    /// <para>Selects the is dirty behavior using the effective template value.</para>
+    /// </summary>
     public bool IsDirty => _baseline is not null && _rows.Any(row => !row.TryGetValue(out var value, out _) || !value!.Equals(_baseline.Values[row.Definition.Key]));
+    /// <summary>
+    /// 将 DfuiParameterEditSession 的 Read 操作交给命令处理，执行前核对可用状态。
+    /// <para>Routes Read through the command bound to DfuiParameterEditSession. Check availability before invocation.</para>
+    /// </summary>
     public IAsyncRelayCommand ReadCommand { get; }
+    /// <summary>
+    /// 将 DfuiParameterEditSession 的 Discard And Read 操作交给命令处理，执行前核对可用状态。
+    /// <para>Routes Discard And Read through the command bound to DfuiParameterEditSession. Check availability before invocation.</para>
+    /// </summary>
     public IAsyncRelayCommand DiscardAndReadCommand { get; }
+    /// <summary>
+    /// 将 DfuiParameterEditSession 的 Save 操作交给命令处理，执行前核对可用状态。
+    /// <para>Routes Save through the command bound to DfuiParameterEditSession. Check availability before invocation.</para>
+    /// </summary>
     public IAsyncRelayCommand SaveCommand { get; }
+    /// <summary>
+    /// 将 DfuiParameterEditSession 的 Reset 操作交给命令处理，执行前核对可用状态。
+    /// <para>Routes Reset through the command bound to DfuiParameterEditSession. Check availability before invocation.</para>
+    /// </summary>
     public IRelayCommand ResetCommand { get; }
+    /// <summary>
+    /// 将 DfuiParameterEditSession 的 Cancel 操作交给命令处理，执行前核对可用状态。
+    /// <para>Routes Cancel through the command bound to DfuiParameterEditSession. Check availability before invocation.</para>
+    /// </summary>
     public IRelayCommand CancelCommand { get; }
+    /// <summary>
+    /// DfuiParameterEditSession 处理 Refresh Access 时使用 Notify，结果受本次调用上下文约束。
+    /// <para>Uses Notify in the DfuiParameterEditSession path for refresh access.</para>
+    /// </summary>
     public void RefreshAccess() => Notify();
     private void Notify()
     {
@@ -154,6 +205,12 @@ public sealed class DfuiParameterEditSession : ObservableObject, IDisposable
             }
         }
     }
+    /// <summary>
+    /// 在 DfuiParameterEditSession 中执行 Read，等待 ReadAsync 返回后再继续后续处理。
+    /// <para>Coordinates read in DfuiParameterEditSession, awaiting ReadAsync before continuing.</para>
+    /// </summary>
+    /// <param name="discardDraft">传给 ReadAsync 的 bool 输入。省略时为 <c>false</c>。 / bool input to ReadAsync. Defaults to <c>false</c>.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     public async Task ReadAsync(bool discardDraft = false)
     {
         if (!CanRead) return;
@@ -170,6 +227,12 @@ public sealed class DfuiParameterEditSession : ObservableObject, IDisposable
         catch (Exception error) { if (Current(generation, request)) Set(DfuiParameterEditState.Error, ParameterText.Format("ReadFailed", error.Message)); }
         finally { Finish(request); }
     }
+    /// <summary>
+    /// 在 DfuiParameterEditSession 中执行 Save，等待 WriteAsync 返回后再继续后续处理。
+    /// <para>Coordinates save in DfuiParameterEditSession, awaiting WriteAsync before continuing.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
+    /// <exception cref="System.IO.InvalidDataException">不满足调用要求，触发条件包括 <c>snapshot.Revision &lt;= payload.ExpectedRevision</c>, <c>after is null || before.Kind != after.Kind || before.Unit != after.Unit</c>。 / Rejected when a guard holds, including <c>snapshot.Revision &lt;= payload.ExpectedRevision</c>, <c>after is null || before.Kind != after.Kind || before.Unit != after.Unit</c>.</exception>
     public async Task SaveAsync()
     {
         if (!CanSave) { RefreshAccess(); return; }
@@ -225,12 +288,20 @@ public sealed class DfuiParameterEditSession : ObservableObject, IDisposable
         { if (Current(generation, request)) { _needsReadback = true; Set(DfuiParameterEditState.Unconfirmed, ParameterText.Format("OutcomeUnknown", error.Message)); } }
         finally { Finish(request); }
     }
+    /// <summary>
+    /// DfuiParameterEditSession 处理 Reset Draft 时使用 Replace，结果受本次调用上下文约束。
+    /// <para>Uses Replace in the DfuiParameterEditSession path for reset draft.</para>
+    /// </summary>
     public void ResetDraft()
     {
         if (_disposed || !_active || _busy || _baseline is null) return;
         Replace(_baseline); Set(_needsReadback ? DfuiParameterEditState.Unconfirmed : DfuiParameterEditState.Idle,
             _needsReadback ? ParameterText.Get("RestoreNeedsRead") : ParameterText.Get("Restored"));
     }
+    /// <summary>
+    /// DfuiParameterEditSession 处理 Cancel Pending 时使用 Set，结果受本次调用上下文约束。
+    /// <para>Uses Set in the DfuiParameterEditSession path for cancel pending.</para>
+    /// </summary>
     public void CancelPending()
     {
         if (_disposed || !_busy) return;
@@ -239,8 +310,18 @@ public sealed class DfuiParameterEditSession : ObservableObject, IDisposable
         else Set(DfuiParameterEditState.Idle, _writing ? ParameterText.Get("CancelBeforeDispatch") : ParameterText.Get("CancelRead"));
         _request?.Cancel();
     }
+    /// <summary>
+    /// DfuiParameterEditSession 处理 Set Active 时使用 CancelPending，结果受本次调用上下文约束。
+    /// <para>Uses CancelPending in the DfuiParameterEditSession path for set active.</para>
+    /// </summary>
+    /// <param name="active">传给 SetActive 的 bool 输入。 / bool input to SetActive.</param>
     public void SetActive(bool active)
     { if (_disposed) return; if (!active) CancelPending(); _active = active; Notify(); }
+    /// <inheritdoc />
+    /// <remarks>
+    /// 结束当前实例持有的资源生命周期，释放后调用方不得继续使用该实例。
+    /// <para>Ends this instance's ownership of resources. Callers must stop using it after disposal.</para>
+    /// </remarks>
     public void Dispose()
     {
         if (_disposed) return; CancelPending(); _disposed = true; _active = false;

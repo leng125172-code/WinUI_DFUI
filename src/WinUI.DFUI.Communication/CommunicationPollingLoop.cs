@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : CommunicationPollingLoop.cs
+// 项目/模块 / Module      : WinUI.DFUI.Communication
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-08
+// 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 处理 CommunicationPollingLoop 中的点位轮询。
+//                          Handles point polling in CommunicationPollingLoop.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-08
+// 核心职责 / Core Duty   : 在 Communication 内协调调用方和 CommunicationPollingLoop 的数据边界。
+//                          Coordinates data exchanged with CommunicationPollingLoop in Communication.
+// 关键约束 / Constraints : 同一连接的在途读取结束前，不能复用其传输资源。
+//                          Do not reuse transport resources while a read is in flight.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using WinUI.DFUI.Communication.Abstractions;
 
 namespace WinUI.DFUI.Communication;
@@ -157,15 +176,51 @@ internal sealed class CommunicationPollingLoop
         private readonly CancellationTokenSource _cancellation = new();
         private readonly Lazy<Task> _cancel;
         private bool _finished, _closed, _timedOut, _callbackFailed;
+        /// <summary>
+        /// 建立 ReadCall 的初始状态，供点位轮询使用。
+        /// <para>Prepares the initial ReadCall state for point polling.</para>
+        /// </summary>
         public ReadCall() => _cancel = new(CancelAsync, LazyThreadSafetyMode.ExecutionAndPublication);
+        /// <summary>
+        /// 向本次操作传播取消请求，不能替代资源释放确认。
+        /// <para>Propagates cancellation for the operation without certifying resource release.</para>
+        /// </summary>
         public CancellationToken Token => _cancellation.Token;
+        // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+        // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+        /// <summary>
+        /// 为 ReadCall 约定 Cancel 的调用边界，依据点位轮询的当前状态处理。
+        /// <para>Defines the cancel operation for point polling within ReadCall.</para>
+        /// </summary>
         public void Cancel() { lock (_gate) { if (!_closed) _ = _cancel.Value; } }
         private async Task CancelAsync()
         { try { await _cancellation.CancelAsync().ConfigureAwait(false); } catch { _callbackFailed = true; } }
+        // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+        // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+        /// <summary>
+        /// 约束调用的等待时间，超时不证明底层操作已经结束。
+        /// <para>Bounds waiting time without proving that underlying work has ended.</para>
+        /// </summary>
+        /// <returns>满足 Timeout 判定条件时为真。 / True when the timeout condition holds.</returns>
         public bool Timeout()
         { lock (_gate) { if (_finished || _timedOut) return false; _timedOut = true; return true; } }
+        // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+        // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+        /// <summary>
+        /// 为 ReadCall 约定 Finish 的调用边界，依据点位轮询的当前状态处理。
+        /// <para>Defines the finish operation for point polling within ReadCall.</para>
+        /// </summary>
+        /// <param name="expired">传给 Finish 的 bool 输入。 / bool input to Finish.</param>
+        /// <returns>满足 Finish 判定条件时为真。 / True when the finish condition holds.</returns>
         public bool Finish(bool expired)
         { lock (_gate) { _finished = true; if (!expired || _timedOut) return false; _timedOut = true; return true; } }
+        // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+        // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+        /// <summary>
+        /// 结束当前通道的使用，保留关闭结果供所有者核对。
+        /// <para>Closes the active channel and leaves completion observable by its owner.</para>
+        /// </summary>
+        /// <returns>异步完成后提供 CloseAsync 的处理结果。 / Await for the result of close.</returns>
         public async Task<bool> CloseAsync()
         {
             Task? cancel;

@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : GalleryTableTests.cs
+// 项目/模块 / Module      : WinUI.DFUI.GalleryModelTests
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-04
+// 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 GalleryTable 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for GalleryTable.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-04
+// 核心职责 / Core Duty   : 通过独立用例核对表格列与行数据。
+//                          Checks table columns and rows using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Globalization;
 using System.Text.Json;
 using System.Xml.Linq;
@@ -6,9 +25,17 @@ using WinUI.DFUI.Gallery.Models;
 
 namespace WinUI.DFUI.GalleryModelTests;
 
+/// <summary>
+/// 验证 GalleryTable 的调用顺序和结果边界。
+/// <para>Exercises invocation order and outcome boundaries for GalleryTable.</para>
+/// </summary>
 [TestClass]
 public sealed class GalleryTableTests
 {
+    /// <summary>
+    /// 验证 GalleryTableTests 的场景 PressureUsesNumericOrderAndStableIdsForTies，核对触发条件和可观察结果。
+    /// <para>Checks that pressure Uses Numeric Order And Stable Ids For Ties.</para>
+    /// </summary>
     [TestMethod]
     public void PressureUsesNumericOrderAndStableIdsForTies()
     {
@@ -18,6 +45,10 @@ public sealed class GalleryTableTests
         foreach (bool descending in new[] { false, true })
             CollectionAssert.AreEqual(new[] { "A", "B" }, GalleryTableData.Query("", "Pressure", descending, same).Select(r => r.Id).ToArray());
     }
+    /// <summary>
+    /// 验证 GalleryTableTests 拒绝不符合约束的输入，预期抛出 NotSupportedException。
+    /// <para>Checks that Filtering Is Culture Independent And Does Not Mutate Samples by requiring NotSupportedException.</para>
+    /// </summary>
     [TestMethod]
     public void FilteringIsCultureIndependentAndDoesNotMutateSamples()
     {
@@ -34,6 +65,10 @@ public sealed class GalleryTableTests
         }
         finally { CultureInfo.CurrentCulture = previous; }
     }
+    /// <summary>
+    /// 验证 GalleryTableTests 的场景 FourColumnsCarryCurrentWidthsPermissionsAndBindingPaths，核对触发条件和可观察结果。
+    /// <para>Checks that four Columns Carry Current Widths Permissions And Binding Paths.</para>
+    /// </summary>
     [TestMethod]
     public void FourColumnsCarryCurrentWidthsPermissionsAndBindingPaths()
     {
@@ -48,6 +83,10 @@ public sealed class GalleryTableTests
         Assert.AreEqual("Pressure", (string?)root.Attribute("SortKey"));
         Assert.AreEqual("True", (string?)root.Attribute("IsSortDescending"));
     }
+    /// <summary>
+    /// 验证 GalleryTableTests 的场景 BothLanguagesProvideAllActualTableLabels，核对触发条件和可观察结果。
+    /// <para>Checks that both Languages Provide All Actual Table Labels.</para>
+    /// </summary>
     [TestMethod]
     public void BothLanguagesProvideAllActualTableLabels()
     {
@@ -62,6 +101,10 @@ public sealed class GalleryTableTests
             Assert.AreEqual(4, markup.Descendants().Count(e => e.Name.LocalName == "IndustrialTableColumn"));
         }
     }
+    /// <summary>
+    /// 验证 GalleryTableTests 的场景 InvalidWidthsCannotCreateAnUnrunnableExample，核对触发条件和可观察结果。
+    /// <para>Checks that invalid Widths Cannot Create An Unrunnable Example.</para>
+    /// </summary>
     [TestMethod]
     public void InvalidWidthsCannotCreateAnUnrunnableExample()
     {
@@ -69,6 +112,10 @@ public sealed class GalleryTableTests
             Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => GalleryTableCode.Xaml(new(IdWidth: width), "Default", x => x));
         Assert.AreEqual("False", (string?)XElement.Parse(GalleryTableCode.Xaml(new(), "Disabled", x => x)).Attribute("IsEnabled"));
     }
+    /// <summary>
+    /// 验证 GalleryTableTests 的场景 CopyContainsTheActualQueryAndLifetimeCodeAndEscapesFilter，核对触发条件和可观察结果。
+    /// <para>Checks that copy Contains The Actual Query And Lifetime Code And Escapes Filter.</para>
+    /// </summary>
     [TestMethod]
     public void CopyContainsTheActualQueryAndLifetimeCodeAndEscapesFilter()
     {

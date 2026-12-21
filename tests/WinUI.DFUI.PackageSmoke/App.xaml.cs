@@ -1,3 +1,20 @@
+// ============================================================================
+// 文件名称 / File Name   : App.xaml.cs
+// 项目/模块 / Module      : WinUI.DFUI.PackageSmoke
+// 创建人员 / Author      : leng125172-code
+// 创建时间 / Created     : 2026-12-01
+// 修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 PackageSmoke App 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for PackageSmoke App.
+// ----------------------------------------------------------------------------
+// AI 修改 / AI Edit      : Codex / GPT-6，仅补充说明 / Documentation only
+// 核心职责 / Core Duty   : 将 PackageSmoke 的实际输出与场景预期比对。
+//                          Compare the observed PackageSmoke output with scenario expectations.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -32,6 +49,10 @@ using WinUI.DFUI.Controls;
 
 namespace WinUI.DFUI.PackageSmoke;
 
+/// <summary>
+/// 在 PackageSmoke App 中隔离 App 的组件调用与数据传递。
+/// <para>Isolates component calls and data flow for App within PackageSmoke App.</para>
+/// </summary>
 public partial class App : Application
 {
     private readonly DfuiHostLifecycle _lifecycle;
@@ -42,6 +63,10 @@ public partial class App : Application
     private readonly string? _controlLabResults = ModeResultsDirectory("--control-lab");
     private readonly string? _activityLocalizationResults = ModeResultsDirectory("--activity-localization");
 
+    /// <summary>
+    /// 载入 App 的 XAML 组件，命名控件须在初始化后访问。
+    /// <para>Loads the XAML tree for App. Access named elements only after initialization.</para>
+    /// </summary>
     public App()
     {
         ApplicationLanguages.PrimaryLanguageOverride = Environment.GetEnvironmentVariable("DFUI_SMOKE_LANGUAGE") ?? "en-US";
@@ -121,6 +146,11 @@ public partial class App : Application
         return new DfuiHostLifecycle(builder.Build(), this);
     }
 
+    /// <inheritdoc />
+    /// <remarks>
+    /// 处理框架启动回调，按应用生命周期初始化窗口和所需服务。
+    /// <para>Handles application activation and prepares the window and its services.</para>
+    /// </remarks>
     protected override async void OnLaunched(LaunchActivatedEventArgs args)
     {
         string report = Path.Combine(_activityLocalizationResults ?? _controlLabResults ?? _packageSmokeResults ?? _startupThemeResults ?? _navigationSoakResults ?? Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, "result.json");
@@ -1407,139 +1437,4 @@ public partial class App : Application
         if (!condition)
             throw new InvalidOperationException(message);
     }
-}
-
-internal sealed class ShutdownWindowContribution : IDfuiWindowContribution, IDisposable
-{
-    private bool _disposed;
-    public List<string> Events { get; } = [];
-    public bool DetachOnUi { get; private set; } = true;
-
-    public void Attach(Window window, FrameworkElement root) => Events.Add($"attach:{root.Tag}");
-
-    public void Detach(Window window, FrameworkElement root)
-    {
-        DetachOnUi &= window.DispatcherQueue.HasThreadAccess;
-        Events.Add($"detach:{root.Tag}");
-        ObjectDisposedException.ThrowIf(_disposed, this);
-        root.IsHitTestVisible = false;
-    }
-
-    public void Dispose()
-    {
-        _disposed = true;
-        Events.Add("dispose");
-    }
-}
-
-internal sealed class ShutdownProbeService(IHostApplicationLifetime lifetime
-#if SMOKE_SQLITE
-    , IDfuiAuditStore audit
-#endif
-    ) : BackgroundService
-{
-    private readonly string? _mode = Environment.GetEnvironmentVariable("DFUI_SMOKE_SHUTDOWN");
-    private readonly TaskCompletionSource _ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    private int _stopCalls;
-
-    public int StopCalls => Volatile.Read(ref _stopCalls);
-    public bool StopCompleted { get; private set; }
-    public bool SignOutPersisted { get; private set; }
-
-    public void AllowShutdown() => _ready.TrySetResult();
-
-    public override Task StartAsync(CancellationToken cancellationToken)
-    {
-        if (_mode == "startup")
-        {
-            lifetime.StopApplication();
-            MarkSignal("startup");
-        }
-        return base.StartAsync(cancellationToken);
-    }
-
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-    {
-        await _ready.Task.WaitAsync(stoppingToken).ConfigureAwait(false);
-        if (_mode == "fault")
-        {
-            MarkSignal("fault");
-            throw new InvalidOperationException("Fixture background service failure.");
-        }
-        lifetime.StopApplication();
-        MarkSignal(_mode ?? "requested");
-    }
-
-    public override async Task StopAsync(CancellationToken cancellationToken)
-    {
-        Interlocked.Increment(ref _stopCalls);
-        await base.StopAsync(cancellationToken).ConfigureAwait(false);
-#if SMOKE_SQLITE
-        var records = await audit.QueryRecentAuditAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
-        SignOutPersisted = records.Any(row => row.Action == "SignOut" && row.Account == "ShutdownFixture");
-#endif
-        StopCompleted = true;
-        if (_mode == "dispose")
-            MarkSignal("dispose");
-    }
-
-    private static void MarkSignal(string mode) => File.WriteAllText(
-        Path.Combine(Environment.GetEnvironmentVariable("DFUI_SMOKE_RESULTS")!, "stopping-signal"), mode);
-}
-
-public sealed class SmokeAuthenticator : IDfuiAuthenticator
-{
-    public async Task<DfuiLoginResult> AuthenticateAsync(DfuiLoginRequest request, CancellationToken cancellationToken = default)
-    {
-        if (request.Identifier == "ReviewWait") await Task.Delay(Timeout.Infinite, cancellationToken);
-        cancellationToken.ThrowIfCancellationRequested();
-        return request.SecretOrCode == "fixture"
-            ? DfuiLoginResult.Success(new(request.Identifier, request.Identifier, DfuiRole.Engineer, "Fixture", DateTimeOffset.UtcNow))
-            : DfuiLoginResult.Failure("Fixture credentials rejected");
-    }
-}
-
-
-public sealed class NavigationProbeLog
-{
-    public List<string> Events { get; } = [];
-    public Action<DfuiNavigationContext>? Leaving { get; set; }
-}
-
-public sealed class NavigationProbePage : Page, IDfuiNavigationAware
-{
-    private readonly NavigationProbeLog _log;
-
-    public NavigationProbePage(NavigationProbeLog log)
-    {
-        _log = log;
-        Content = Input;
-    }
-
-    public TextBox Input { get; } = new();
-
-    public void OnNavigatedTo(DfuiNavigationContext context) => _log.Events.Add($"enter:{context.Parameter}");
-    public void OnNavigatedFrom(DfuiNavigationContext context)
-    {
-        _log.Events.Add($"leave:{context.Parameter}");
-        _log.Leaving?.Invoke(context);
-    }
-}
-
-public sealed class NavigationProbeViewModel(NavigationProbeLog log) : IDfuiViewModel
-{
-    public void Activate(DfuiNavigationContext context) => log.Events.Add($"activate:{context.Parameter}");
-    public void Deactivate(DfuiNavigationContext context) => log.Events.Add($"deactivate:{context.Parameter}");
-}
-
-public sealed class NavigationProbeDetailPage : Page
-{
-    public NavigationProbeDetailPage() => RequestedTheme = ElementTheme.Dark;
-}
-
-public sealed class NavigationProbeDetailViewModel : IDfuiViewModel
-{
-    public object? Parameter { get; private set; }
-    public void Activate(DfuiNavigationContext context) => Parameter = context.Parameter;
-    public void Deactivate(DfuiNavigationContext context) { }
 }

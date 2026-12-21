@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : ObservabilityBridgeTests.cs
+// 项目/模块 / Module      : WinUI.DFUI.Communication.DfuiBridgeTests
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-10
+// 修改记录 / History     : 2026-12-10 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 ObservabilityBridge 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for ObservabilityBridge.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-10
+// 核心职责 / Core Duty   : 通过独立用例核对通讯健康状态与告警。
+//                          Checks communication health and alarms using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -13,9 +32,17 @@ using WinUI.DFUI.Trends;
 
 namespace WinUI.DFUI.Communication.DfuiBridgeTests;
 
+/// <summary>
+/// 验证 ObservabilityBridge 的调用顺序和结果边界。
+/// <para>Exercises invocation order and outcome boundaries for ObservabilityBridge.</para>
+/// </summary>
 [TestClass]
 public sealed class ObservabilityBridgeTests
 {
+    /// <summary>
+    /// 在 ObservabilityBridge 场景下核对 <c>snapshot.AlarmApplied</c>，期望结果为 <c>2L</c>。
+    /// <para>Checks that Quality Debounce Writes Trend Gaps And Recovers Alarm by comparing <c>snapshot.AlarmApplied</c> with <c>2L</c>.</para>
+    /// </summary>
     [TestMethod]
     public void QualityDebounceWritesTrendGapsAndRecoversAlarm()
     {
@@ -49,6 +76,10 @@ public sealed class ObservabilityBridgeTests
         Assert.AreEqual(2L, snapshot.AlarmApplied);
     }
 
+    /// <summary>
+    /// 在 ObservabilityBridge 场景下核对 <c>bridge.GetSnapshot().InvalidSamples</c>，期望结果为 <c>1L</c>。
+    /// <para>Checks that Wrong Good Type Becomes Gap Without Fabricating Bad Quality Evidence by comparing <c>bridge.GetSnapshot().InvalidSamples</c> with <c>1L</c>.</para>
+    /// </summary>
     [TestMethod]
     public void WrongGoodTypeBecomesGapWithoutFabricatingBadQualityEvidence()
     {
@@ -66,6 +97,10 @@ public sealed class ObservabilityBridgeTests
         Assert.AreEqual(1L, bridge.GetSnapshot().InvalidSamples);
     }
 
+    /// <summary>
+    /// 在 ObservabilityBridge 场景下核对 <c>bridge.GetSnapshot().SamplesIgnored</c>，期望结果为 <c>3L</c>。
+    /// <para>Checks that Stale And Ambiguous Session Samples Cannot Change Alarm State by comparing <c>bridge.GetSnapshot().SamplesIgnored</c> with <c>3L</c>.</para>
+    /// </summary>
     [TestMethod]
     public void StaleAndAmbiguousSessionSamplesCannotChangeAlarmState()
     {
@@ -88,6 +123,10 @@ public sealed class ObservabilityBridgeTests
         Assert.AreEqual(3L, bridge.GetSnapshot().SamplesIgnored);
     }
 
+    /// <summary>
+    /// 在 ObservabilityBridge 场景下核对 <c>bridge.GetSnapshot().SamplesIgnored</c>，期望结果为 <c>1L</c>。
+    /// <para>Checks that Device Session Fence Rejects Obsolete Samples Across Points by comparing <c>bridge.GetSnapshot().SamplesIgnored</c> with <c>1L</c>.</para>
+    /// </summary>
     [TestMethod]
     public void DeviceSessionFenceRejectsObsoleteSamplesAcrossPoints()
     {
@@ -116,6 +155,10 @@ public sealed class ObservabilityBridgeTests
         Assert.AreEqual(1L, bridge.GetSnapshot().SamplesIgnored);
     }
 
+    /// <summary>
+    /// 在 ObservabilityBridge 场景下核对 <c>snapshot.TimedOutDevices</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Availability And Timeout Alarms Are Separate And Debounced by comparing <c>snapshot.TimedOutDevices</c> with <c>0</c>.</para>
+    /// </summary>
     [TestMethod]
     public void AvailabilityAndTimeoutAlarmsAreSeparateAndDebounced()
     {
@@ -142,6 +185,10 @@ public sealed class ObservabilityBridgeTests
         Assert.AreEqual(0, snapshot.TimedOutDevices);
     }
 
+    /// <summary>
+    /// 在 ObservabilityBridge 场景下核对 <c>alarms.Read().Entries.Count</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Incomplete And Stale Supervisor Snapshots Cannot Regress State by comparing <c>alarms.Read().Entries.Count</c> with <c>0</c>.</para>
+    /// </summary>
     [TestMethod]
     public void IncompleteAndStaleSupervisorSnapshotsCannotRegressState()
     {
@@ -184,6 +231,10 @@ public sealed class ObservabilityBridgeTests
         Assert.AreEqual(0, alarms.Read().Entries.Count);
     }
 
+    /// <summary>
+    /// 在 ObservabilityBridge 场景下核对 <c>alarms.Read().Entries.Count</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Supervisor Snapshot With Unconfigured Device Cannot Change Bound Device State by comparing <c>alarms.Read().Entries.Count</c> with <c>0</c>.</para>
+    /// </summary>
     [TestMethod]
     public void SupervisorSnapshotWithUnconfiguredDeviceCannotChangeBoundDeviceState()
     {
@@ -211,6 +262,10 @@ public sealed class ObservabilityBridgeTests
         Assert.AreEqual(0, alarms.Read().Entries.Count);
     }
 
+    /// <summary>
+    /// 验证 ObservabilityBridgeTests 拒绝不符合约束的输入，预期抛出 InvalidOperationException。
+    /// <para>Checks that Alarm Keys Must Be Exclusive To The Bridge by requiring InvalidOperationException.</para>
+    /// </summary>
     [TestMethod]
     public void AlarmKeysMustBeExclusiveToTheBridge()
     {
@@ -230,6 +285,11 @@ public sealed class ObservabilityBridgeTests
         Assert.ThrowsExactly<InvalidOperationException>(() => provider.GetRequiredService<IDfuiAlarmService>());
     }
 
+    /// <summary>
+    /// 在 ObservabilityBridge 场景下核对 <c>bridge.GetSnapshot().NotificationsAccepted</c>，期望结果为 <c>1L</c>。
+    /// <para>Checks that Alarm Transitions Reach The Existing Notification Service by comparing <c>bridge.GetSnapshot().NotificationsAccepted</c> with <c>1L</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task AlarmTransitionsReachTheExistingNotificationService()
     {
@@ -262,6 +322,11 @@ public sealed class ObservabilityBridgeTests
         }
     }
 
+    /// <summary>
+    /// 在 ObservabilityBridge 场景下核对 <c>bridge.GetSnapshot().NotificationsRejected</c>，期望结果为 <c>1L</c>。
+    /// <para>Checks that Blocking Notification Service Cannot Block Or Grow The Ingestion Queue by comparing <c>bridge.GetSnapshot().NotificationsRejected</c> with <c>1L</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task BlockingNotificationServiceCannotBlockOrGrowTheIngestionQueue()
     {
@@ -294,6 +359,11 @@ public sealed class ObservabilityBridgeTests
         await WaitUntilAsync(() => blocking.Calls >= 2);
     }
 
+    /// <summary>
+    /// 验证 ObservabilityBridgeTests 的场景 DiagnosticsExposeOnlyAggregateSanitizedEvidence，核对触发条件和可观察结果。
+    /// <para>Checks that diagnostics Expose Only Aggregate Sanitized Evidence.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task DiagnosticsExposeOnlyAggregateSanitizedEvidence()
     {
@@ -360,14 +430,42 @@ public sealed class ObservabilityBridgeTests
 
     private sealed class BlockingNotificationService : IDfuiNotificationService
     {
+        /// <summary>
+        /// 记录 BlockingNotificationService 场景中的 Started，用于核对预期和实际行为。
+        /// <para>Captures started for comparing expected and observed behavior in BlockingNotificationService.</para>
+        /// </summary>
         public ManualResetEventSlim Started { get; } = new();
+        /// <summary>
+        /// 供测试端解除等待，以便核对后续状态转换。
+        /// <para>Lets the fixture release blocked work and observe subsequent transitions.</para>
+        /// </summary>
         public ManualResetEventSlim Release { get; } = new();
+        /// <summary>
+        /// 供 BlockingNotificationService 核对 Calls 的当前观测值，并发更新后应重新读取。
+        /// <para>Observed calls in BlockingNotificationService. Read again after concurrent updates.</para>
+        /// </summary>
         public int Calls => Volatile.Read(ref _calls);
         private int _calls;
 
+        /// <summary>
+        /// 将行为绑定到指定实例的生命周期，解绑时须使用相同的目标。
+        /// <para>Binds behavior to one target lifetime. Detach from that same target.</para>
+        /// </summary>
+        /// <param name="windowId">限定操作范围的窗口标识。 / Window identity delimiting the operation.</param>
+        /// <param name="dispatcher">传给 AttachWindow 的 IDfuiDispatcher 输入。 / IDfuiDispatcher input to AttachWindow.</param>
+        /// <returns>供调用方继续处理的 IDfuiNotificationWindow 结果。 / IDfuiNotificationWindow result for the caller of attach window.</returns>
+        /// <exception cref="NotSupportedException">当前状态无法完成 AttachWindow 所要求的操作。 / The current state prevents completion of attach window.</exception>
         public IDfuiNotificationWindow AttachWindow(string windowId, IDfuiDispatcher dispatcher) =>
             throw new NotSupportedException();
 
+        /// <summary>
+        /// 在 BlockingNotificationService 中核对 Show 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the show scenario in BlockingNotificationService within the supplied test conditions.</para>
+        /// </summary>
+        /// <param name="notification">传给 InvalidOperationException 的 DfuiNotification 输入。 / DfuiNotification input to InvalidOperationException.</param>
+        /// <param name="windowId">限定操作范围的窗口标识。省略时为 <c>null</c>。 / Window identity delimiting the operation. Defaults to <c>null</c>.</param>
+        /// <returns>供调用方继续处理的 DfuiNotificationResult 结果。 / DfuiNotificationResult result for the caller of show.</returns>
+        /// <exception cref="InvalidOperationException">当前状态无法完成 Show 所要求的操作。 / The current state prevents completion of show.</exception>
         public DfuiNotificationResult Show(DfuiNotification notification, string? windowId = null)
         {
             Interlocked.Increment(ref _calls);
@@ -376,22 +474,64 @@ public sealed class ObservabilityBridgeTests
             throw new InvalidOperationException("Controlled notification failure.");
         }
 
+        /// <summary>
+        /// 在 BlockingNotificationService 中核对 Get Snapshots 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the get snapshots scenario in BlockingNotificationService within the supplied test conditions.</para>
+        /// </summary>
+        /// <param name="windowId">限定操作范围的窗口标识。省略时为 <c>null</c>。 / Window identity delimiting the operation. Defaults to <c>null</c>.</param>
+        /// <returns>供调用方继续处理的 IReadOnlyList&lt;DfuiNotificationSnapshot&gt; 结果。 / IReadOnlyList&lt;DfuiNotificationSnapshot&gt; result for the caller of get snapshots.</returns>
         public IReadOnlyList<DfuiNotificationSnapshot> GetSnapshots(string? windowId = null) =>
             Array.Empty<DfuiNotificationSnapshot>();
     }
 
     private sealed class ImmediateDispatcher : IDfuiDispatcher
     {
+        /// <summary>
+        /// 当前是否已建立绑定，用于避免重复挂接。
+        /// <para>Whether an attachment exists, used to prevent duplicate registration.</para>
+        /// </summary>
         public bool IsAttached => true;
+        /// <summary>
+        /// 判断能否直接更新所属线程的对象，否则应交给调度器。
+        /// <para>Checks whether work can run inline or must return to the owning dispatcher.</para>
+        /// </summary>
         public bool HasThreadAccess => true;
+        /// <summary>
+        /// 将行为绑定到指定实例的生命周期，解绑时须使用相同的目标。
+        /// <para>Binds behavior to one target lifetime. Detach from that same target.</para>
+        /// </summary>
+        /// <param name="dispatcherQueue">把界面更新投递到控件所属线程，关闭期间需处理投递失败。不可为空。 / Dispatches UI updates to the owning thread. Handle rejection during shutdown. Required.</param>
+        /// <exception cref="ArgumentNullException">必需参数为空引用。 / A required argument is null.</exception>
         public void Attach(DispatcherQueue dispatcherQueue) => ArgumentNullException.ThrowIfNull(dispatcherQueue);
+        /// <summary>
+        /// 将工作交给队列所有者，接纳结果不能证明后续处理已经完成。
+        /// <para>Hands work to the queue owner. Admission alone does not establish execution.</para>
+        /// </summary>
+        /// <param name="action">本次调用使用的 action 委托，由调用方提供。 / Caller-provided delegate for action.</param>
+        /// <param name="priority">决定回调在调度队列中的相对顺序，不保证执行时刻。省略时为 <c>DispatcherQueuePriority.Normal</c>。 / Relative queue priority without a guaranteed execution time. Defaults to <c>DispatcherQueuePriority.Normal</c>.</param>
+        /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
         public Task EnqueueAsync(Action action, DispatcherQueuePriority priority = DispatcherQueuePriority.Normal)
         {
             action();
             return Task.CompletedTask;
         }
+        /// <summary>
+        /// 将工作交给队列所有者，接纳结果不能证明后续处理已经完成。
+        /// <para>Hands work to the queue owner. Admission alone does not establish execution.</para>
+        /// </summary>
+        /// <typeparam name="T">约束 EnqueueAsync 所用的 T 类型。 / Type used for the T contract in EnqueueAsync.</typeparam>
+        /// <param name="function">本次调用使用的 function 委托，由调用方提供。 / Caller-provided delegate for function.</param>
+        /// <param name="priority">决定回调在调度队列中的相对顺序，不保证执行时刻。省略时为 <c>DispatcherQueuePriority.Normal</c>。 / Relative queue priority without a guaranteed execution time. Defaults to <c>DispatcherQueuePriority.Normal</c>.</param>
+        /// <returns>异步完成后提供 EnqueueAsync 的处理结果。 / Await for the result of enqueue.</returns>
         public Task<T> EnqueueAsync<T>(Func<T> function, DispatcherQueuePriority priority = DispatcherQueuePriority.Normal) =>
             Task.FromResult(function());
+        /// <summary>
+        /// 将工作交给队列所有者，接纳结果不能证明后续处理已经完成。
+        /// <para>Hands work to the queue owner. Admission alone does not establish execution.</para>
+        /// </summary>
+        /// <param name="action">本次调用使用的 action 委托，由调用方提供。 / Caller-provided delegate for action.</param>
+        /// <param name="priority">决定回调在调度队列中的相对顺序，不保证执行时刻。省略时为 <c>DispatcherQueuePriority.Normal</c>。 / Relative queue priority without a guaranteed execution time. Defaults to <c>DispatcherQueuePriority.Normal</c>.</param>
+        /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
         public Task EnqueueAsync(Func<Task> action, DispatcherQueuePriority priority = DispatcherQueuePriority.Normal) => action();
     }
 }

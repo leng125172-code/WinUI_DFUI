@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : LedMatrixChecks.cs
+// 项目/模块 / Module      : WinUI.DFUI.PackageSmoke
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-03
+// 修改记录 / History     : 2026-12-03 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 LedMatrix 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for LedMatrix.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-03
+// 核心职责 / Core Duty   : 通过独立用例核对指示灯与点阵。
+//                          Checks indicator cells using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 #if SMOKE_CONTROLS
 using System.ComponentModel;
 using System.Reflection;
@@ -14,6 +33,10 @@ using WinUI.DFUI.Hosting;
 using Windows.UI.ViewManagement;
 
 namespace WinUI.DFUI.PackageSmoke;
+/// <summary>
+/// 在 LedMatrixChecks 中隔离 App 的指示灯与点阵。
+/// <para>Isolates indicator cells for App within LedMatrixChecks.</para>
+/// </summary>
 public partial class App
 {
     private void LaunchLedMatrix(string report)
@@ -143,8 +166,17 @@ public partial class App
         return checks.ToArray();
     }
     private static int CountCellHandlers(IndustrialIoPoint point, IndustrialLedCell cell) => ((MulticastDelegate?)typeof(IndustrialIoPoint).GetField("PropertyChanged", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(point))?.GetInvocationList().Count(d => ReferenceEquals(d.Target, cell)) ?? 0;
+    /// <summary>
+    /// 在 LedMatrixChecks 中隔离 LedSmokeSelection 的指示灯与点阵。
+    /// <para>Isolates indicator cells for LedSmokeSelection within LedMatrixChecks.</para>
+    /// </summary>
     [Microsoft.UI.Xaml.Data.Bindable]
     public sealed class LedSmokeSelection : ObservableObject
-    { private object? _selected; public object? Selected { get => _selected; set => SetProperty(ref _selected, value); } }
+    { private object? _selected;
+    /// <summary>
+    /// 由当前实例的 <c>_selected; set =&gt; SetProperty(ref _selected, value); }</c> 计算，读取时以 LedSmokeSelection 的状态为准。
+    /// <para>Derived from <c>_selected; set =&gt; SetProperty(ref _selected, value); }</c> in the current LedSmokeSelection context.</para>
+    /// </summary>
+    public object? Selected { get => _selected; set => SetProperty(ref _selected, value); } }
 }
 #endif

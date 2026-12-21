@@ -1,16 +1,32 @@
+// ============================================================================
+// 文件名称 / File Name   : GaugeScale.cs
+// 项目/模块 / Module      : WinUI.DFUI.Controls
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-03
+// 修改记录 / History     : 2026-12-03 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 在 Controls 中组织 GaugeScale 的仪表量程与刻度。
+//                          Coordinates gauge ranges and ticks for GaugeScale in Controls.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-03
+// 核心职责 / Core Duty   : 将界面数据及交互结果映射到 GaugeScale。
+//                          Map view data and interaction results to GaugeScale.
+// 关键约束 / Constraints : 换算显示位置前核对量程边界，避免零跨度。
+//                          Check the range before projecting a value onto a scale.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Globalization;
 
 namespace WinUI.DFUI.Controls;
-
-internal enum GaugeCondition { Normal, Warning, Fault, BelowRange, AboveRange, NoReading, InvalidRange, InvalidThresholds, InvalidFormat, InvalidAppearance }
-internal readonly record struct GaugeReading(GaugeCondition Condition, bool HasScale, bool HasReading, double Fraction, double NormalEnd, double WarningEnd);
-internal readonly record struct GaugeArc(double StartX, double StartY, double EndX, double EndY, double Radius, bool Large);
-internal readonly record struct GaugeTank(double X, double Y, double Width, double Height, double FillY, double FillHeight, double IndicatorY, double BandX);
 
 internal static class GaugeScale
 {
     internal static GaugeReading Read(double value, double minimum, double maximum, double warning, double fault)
     {
+        // [AI-Note] 非有限数不能直接参与范围判断或坐标换算。
+        // [AI-Note] Check nonfinite values before applying range or coordinate calculations.
         if (!double.IsFinite(minimum) || !double.IsFinite(maximum) || minimum >= maximum) return new(GaugeCondition.InvalidRange, false, false, 0, 0, 0);
         bool Threshold(double threshold) => double.IsNaN(threshold) || double.IsFinite(threshold) && threshold >= minimum && threshold <= maximum;
         if (!Threshold(warning) || !Threshold(fault) || (!double.IsNaN(warning) && !double.IsNaN(fault) && warning > fault)) return new(GaugeCondition.InvalidThresholds, false, false, 0, 0, 0);

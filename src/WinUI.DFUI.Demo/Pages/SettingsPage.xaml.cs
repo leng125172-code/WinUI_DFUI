@@ -1,3 +1,20 @@
+// ============================================================================
+// 文件名称 / File Name   : SettingsPage.xaml.cs
+// 项目/模块 / Module      : WinUI.DFUI.Demo.Pages
+// 创建人员 / Author      : leng125172-code
+// 创建时间 / Created     : 2026-12-01
+// 修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 在 Pages 中组织 SettingsPage 的界面状态和数据绑定。
+//                          Coordinates view state and data binding for SettingsPage in Pages.
+// ----------------------------------------------------------------------------
+// AI 修改 / AI Edit      : Codex / GPT-6，仅补充说明 / Documentation only
+// 核心职责 / Core Duty   : 将演示数据及交互结果映射到 SettingsPage。
+//                          Map view data and interaction results to SettingsPage.
+// 关键约束 / Constraints : 界面更新遵循窗口线程归属，卸载后不再保留页面订阅。
+//                          Update through the owning UI thread and detach page subscriptions on unload.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -14,8 +31,8 @@ using Windows.UI.ViewManagement;
 namespace WinUI.DFUI.Demo.Pages;
 
 /// <summary>
-/// DI-injected WinUI 3 Gallery–style Settings page showcasing global theme/accent switching,
-/// role-based Access control, atomic JSON config persistence, and high-performance WAL SQLite diagnostics.
+/// 在 Pages 中组织 SettingsPage 的界面状态和数据绑定。
+/// <para>DI-injected WinUI 3 Gallery–style Settings page showcasing global theme/accent switching, role-based Access control, atomic JSON config persistence, and high-performance WAL SQLite diagnostics.</para>
 /// </summary>
 public sealed partial class SettingsPage : Page, IWorkbenchPage
 {
@@ -38,6 +55,20 @@ public sealed partial class SettingsPage : Page, IWorkbenchPage
     private bool _exporting;
     private int _storageDisplayVersion;
 
+    /// <summary>
+    /// 载入 SettingsPage 的 XAML 组件，命名控件须在初始化后访问。
+    /// <para>Loads the XAML tree for SettingsPage. Access named elements only after initialization.</para>
+    /// </summary>
+    /// <param name="themeService">按当前主题刷新界面资源，跟随系统时需响应系统变化。 / Resolves UI resources and tracks system changes in automatic mode.</param>
+    /// <param name="authService">读取当前登录会话并执行身份校验，权限判定以最新会话为准。 / Resolves and authenticates the current session. Recheck permissions when the session changes.</param>
+    /// <param name="authorization">决定当前身份是否获准执行操作，不能从按钮可见性推断。 / Determines whether the current identity may act independently of UI visibility.</param>
+    /// <param name="configStore">负责读取与保存用户配置的存储服务。 / Persistence service for loading and saving user settings.</param>
+    /// <param name="sqliteStore">本次调用的 sqliteStore 输入，按 IDfuiSqliteStore 约定处理。 / IDfuiSqliteStore input for sqlite store in this operation.</param>
+    /// <param name="auditStore">保存可追溯的操作记录，敏感输入不得随记录落盘。 / Persists operation history without including sensitive input.</param>
+    /// <param name="windows">本次调用的 windows 输入，按 IDfuiWindowManager 约定处理。 / IDfuiWindowManager input for windows in this operation.</param>
+    /// <param name="backdrop">本次调用的 backdrop 输入，按 DemoBackdropService 约定处理。 / DemoBackdropService input for backdrop in this operation.</param>
+    /// <param name="diagnostics">本次调用的 diagnostics 输入，按 IDfuiDiagnosticsBundleService 约定处理。 / IDfuiDiagnosticsBundleService input for diagnostics in this operation.</param>
+    /// <param name="logger">接收诊断事件的日志接口，禁止记录凭据。 / Diagnostic sink that must not receive credentials.</param>
     public SettingsPage(
         IDfuiThemeService themeService,
         IDfuiAuthService authService,
@@ -131,18 +162,44 @@ public sealed partial class SettingsPage : Page, IWorkbenchPage
     private static string FormatDiagnosticsResult(DfuiDiagnosticsBundleResult result) => string.Format(System.Globalization.CultureInfo.CurrentCulture,
         DemoText.Get(result.Warnings.Count == 0 ? "DiagnosticsExportCompleted" : "DiagnosticsExportPartial"), result.EntryCount, result.Warnings.Count, result.FilePath);
 
+    /// <summary>
+    /// 在 SettingsPage 的 Pin Rail Toggled 事件发生时通知订阅方，使用方退出时应解除订阅。
+    /// <para>Notifies SettingsPage subscribers of Pin Rail Toggled. Detach handlers when their owner exits.</para>
+    /// </summary>
     public event EventHandler<bool>? PinRailToggled;
+    /// <summary>
+    /// 在 SettingsPage 的 Replay Startup Requested 事件发生时通知订阅方，使用方退出时应解除订阅。
+    /// <para>Notifies SettingsPage subscribers of Replay Startup Requested. Detach handlers when their owner exits.</para>
+    /// </summary>
     public event EventHandler? ReplayStartupRequested;
+    /// <summary>
+    /// 在 SettingsPage 的 Lock Requested 事件发生时通知订阅方，使用方退出时应解除订阅。
+    /// <para>Notifies SettingsPage subscribers of Lock Requested. Detach handlers when their owner exits.</para>
+    /// </summary>
     public event EventHandler? LockRequested;
 
+    /// <summary>
+    /// 按实际可用宽度重新计算布局，避免用屏幕分辨率代替窗口视口。
+    /// <para>Recalculates layout from available width rather than screen resolution.</para>
+    /// </summary>
+    /// <param name="width">布局计算可用的横向空间。 / Horizontal space available to the layout calculation.</param>
     public void SetViewportWidth(double width) => SettingsWrap.Padding = IWorkbenchPage.PaddingFor(width);
 
+    /// <summary>
+    /// SettingsPage 处理 Scroll To Top 时使用 UpdateLayout，结果受本次调用上下文约束。
+    /// <para>Uses UpdateLayout in the SettingsPage path for scroll to top.</para>
+    /// </summary>
     public void ScrollToTop()
     {
         SettingsScroll.UpdateLayout();
         SettingsScroll.ChangeView(null, 0, null, disableAnimation: true);
     }
 
+    /// <summary>
+    /// 为 SettingsPage 约定 Sync Pin State 的调用边界，依据组件调用与数据传递的当前状态处理。
+    /// <para>Defines the sync pin state operation for component calls and data flow within SettingsPage.</para>
+    /// </summary>
+    /// <param name="isPinned">用于初始化 IsOn 的 bool 值。 / bool value used to initialize IsOn.</param>
     public void SyncPinState(bool isPinned)
     {
         _syncing = true;

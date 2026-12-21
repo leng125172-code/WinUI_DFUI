@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : DfuiWindowPlacementStore.cs
+// 项目/模块 / Module      : WinUI.DFUI.Hosting
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-02
+// 修改记录 / History     : 2026-12-02 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 处理 WindowPlacementStore 中的窗口位置恢复。
+//                          Handles window placement restoration in WindowPlacementStore.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-02
+// 核心职责 / Core Duty   : 在 Hosting 内协调调用方和 WindowPlacementStore 的数据边界。
+//                          Coordinates data exchanged with WindowPlacementStore in Hosting.
+// 关键约束 / Constraints : 恢复窗口时应考虑显示器变化和可用工作区。
+//                          Account for monitor changes and available work area during restoration.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -259,6 +278,13 @@ internal sealed class DfuiWindowPlacementStore(
         catch (AggregateException error) { logger.LogWarning(error, "A window placement cancellation callback failed"); }
     }
 
+    // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+    // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+    /// <inheritdoc />
+    /// <remarks>
+    /// 结束当前实例持有的资源生命周期，释放后调用方不得继续使用该实例。
+    /// <para>Ends this instance's ownership of resources. Callers must stop using it after disposal.</para>
+    /// </remarks>
     public ValueTask DisposeAsync()
     {
         lock (_gate)

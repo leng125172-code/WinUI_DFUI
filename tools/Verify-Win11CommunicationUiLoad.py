@@ -1,5 +1,25 @@
 #!/usr/bin/env python3
-"""Independently check the opt-in Win11 Demo's 30-minute simulation report."""
+# ============================================================================
+# 文件名称 / File Name   : Verify-Win11CommunicationUiLoad.py
+# 项目/模块 / Module      : tools
+# 创建人员 / Author      : Codex (AI Assisted)
+# 创建时间 / Created     : 2026-12-14
+# 修改记录 / History     : 2026-12-14 Codex 首次纳入版本库 / First tracked revision
+#                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+# 功能说明 / Description : 复核 Win11 演示程序的半小时界面心跳和模拟负载记录。
+#                          Independently check the opt-in Win11 Demo's 30-minute simulation report.
+# ----------------------------------------------------------------------------
+# [AI-Generated]
+# 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+# 生成时间 / Generated   : 2026-12-14
+# 核心职责 / Core Duty   : 按指定输入核对执行结果，并向调用方报告差异。
+#                          Evaluate results against the supplied inputs and report discrepancies.
+# 关键约束 / Constraints : 仅对当前输入与运行环境作结论，错误不得被当作成功。
+#                          Scope results to the supplied inputs and environment. Propagate failures.
+# 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+# ============================================================================
+"""复核 Win11 演示程序的半小时界面心跳和模拟负载记录。 / Independently check the opt-in Win11 Demo's 30-minute simulation report.
+"""
 
 import argparse
 import hashlib
@@ -9,10 +29,28 @@ from pathlib import Path
 
 
 def _number(value):
+    """为 Verify-Win11CommunicationUiLoad.py 处理  number，结果仅对应当前输入。 / Handle  number for the current Verify-Win11CommunicationUiLoad.py inputs.
+
+    Args:
+        value: _number 调用所用的 value。 / Value supplied by the caller.
+
+    Returns:
+        _number 针对本次输入的结果。 / Result of  number for this input.
+    """
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
 def verify(report, command, process_id):
+    """核对 Verify-Win11CommunicationUiLoad.py 的输入约束，检查范围包括 ActualSeconds, UiUpdates, MinimumUiIntervalMilliseconds, CommandsAccepted。 / Check Verify-Win11CommunicationUiLoad.py invariants including ActualSeconds, UiUpdates, MinimumUiIntervalMilliseconds, CommandsAccepted.
+
+    Args:
+        report: 待处理的原始输入，不能预先视作已通过。 / Original input whose validity must not be assumed.
+        command: verify 调用所用的 command。 / Command supplied by the caller.
+        process_id: verify 调用所用的 process_id。 / Process id supplied by the caller.
+
+    Returns:
+        verify 针对本次输入的结果。 / Result of verify for this input.
+    """
     duration = int(command.removeprefix("communication-ui-load-"))
     reads = report.get("Reads")
     reads = reads if isinstance(reads, list) else []
@@ -120,6 +158,14 @@ def verify(report, command, process_id):
 
 
 def main():
+    """执行 Verify-Win11CommunicationUiLoad.py 入口流程，汇总本次运行的输出和失败状态。 / Drive Verify-Win11CommunicationUiLoad.py and report the outcome of this invocation.
+
+    Returns:
+        调用方用于判断执行结果的状态。 / Status for the invoking process.
+
+    Side effects:
+        修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--command", required=True)

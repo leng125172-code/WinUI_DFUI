@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : AlarmChecks.cs
+// 项目/模块 / Module      : WinUI.DFUI.PackageSmoke
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-02
+// 修改记录 / History     : 2026-12-02 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 Alarm 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for Alarm.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-02
+// 核心职责 / Core Duty   : 通过独立用例核对报警列表和确认状态。
+//                          Checks alarm display and acknowledgement using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 #if SMOKE_CONTROLS
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -14,6 +33,10 @@ using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Alarms;
 using Windows.UI.ViewManagement;
 namespace WinUI.DFUI.PackageSmoke;
+/// <summary>
+/// 在 AlarmChecks 中隔离 App 的报警列表和确认状态。
+/// <para>Isolates alarm display and acknowledgement for App within AlarmChecks.</para>
+/// </summary>
 public partial class App
 {
     private void LaunchAlarms(string report)
@@ -79,25 +102,75 @@ public partial class App
         return (checks.ToArray(), realized);
     }
     private static string AlarmNewlines(string text) => text.Replace("\r\n", "\n").Replace('\r', '\n');
+    /// <summary>
+    /// 在 AlarmChecks 中隔离 AlarmSmokeModel 的报警列表和确认状态。
+    /// <para>Isolates alarm display and acknowledgement for AlarmSmokeModel within AlarmChecks.</para>
+    /// </summary>
     [Bindable]
     public sealed class AlarmSmokeModel : ObservableObject
     {
         private object? _selected; private IndustrialViewState _state = IndustrialViewState.Content;
         private IReadOnlyList<DfuiAlarmOccurrence> _rows = Array.Empty<DfuiAlarmOccurrence>();
+        /// <summary>
+        /// 由当前实例的 <c>_rows; set =&gt; SetProperty(ref _rows, value); }</c> 计算，读取时以 AlarmSmokeModel 的状态为准。
+        /// <para>Derived from <c>_rows; set =&gt; SetProperty(ref _rows, value); }</c> in the current AlarmSmokeModel context.</para>
+        /// </summary>
         public IReadOnlyList<DfuiAlarmOccurrence> Rows { get => _rows; set => SetProperty(ref _rows, value); }
+        /// <summary>
+        /// 由当前实例的 <c>_selected; set =&gt; SetProperty(ref _selected, value); }</c> 计算，读取时以 AlarmSmokeModel 的状态为准。
+        /// <para>Derived from <c>_selected; set =&gt; SetProperty(ref _selected, value); }</c> in the current AlarmSmokeModel context.</para>
+        /// </summary>
         public object? Selected { get => _selected; set => SetProperty(ref _selected, value); }
+        /// <summary>
+        /// 当前生命周期或显示阶段，使用前核对是否发生转换。
+        /// <para>Current lifecycle or display phase. Recheck after transitions.</para>
+        /// </summary>
         public IndustrialViewState State { get => _state; set => SetProperty(ref _state, value); }
     }
     private sealed class AlarmSmokeCommand : ICommand
     {
         private EventHandler? _changed;
+        /// <summary>
+        /// 记录 AlarmSmokeCommand 场景中的 Subscribers，用于核对预期和实际行为。
+        /// <para>Captures subscribers for comparing expected and observed behavior in AlarmSmokeCommand.</para>
+        /// </summary>
         public int Subscribers { get; private set; }
+        /// <summary>
+        /// 在 AlarmSmokeCommand 的 Can Execute Changed 事件发生时通知订阅方，使用方退出时应解除订阅。
+        /// <para>Notifies AlarmSmokeCommand subscribers of Can Execute Changed. Detach handlers when their owner exits.</para>
+        /// </summary>
         public event EventHandler? CanExecuteChanged { add { _changed += value; Subscribers++; } remove { _changed -= value; Subscribers--; } }
+        /// <summary>
+        /// 供 AlarmSmokeCommand 在处理 Allowed 条件时选择分支，状态变化后需重新判断。
+        /// <para>Branch condition for allowed in AlarmSmokeCommand. Re-evaluate after a state change.</para>
+        /// </summary>
         public bool Allowed { get; set; } = true;
+        /// <summary>
+        /// 供 AlarmSmokeCommand 核对 Count 的当前观测值，并发更新后应重新读取。
+        /// <para>Observed count in AlarmSmokeCommand. Read again after concurrent updates.</para>
+        /// </summary>
         public int Count { get; private set; }
+        /// <summary>
+        /// 记录 AlarmSmokeCommand 场景中的 Last，用于核对预期和实际行为。
+        /// <para>Captures last for comparing expected and observed behavior in AlarmSmokeCommand.</para>
+        /// </summary>
         public object? Last { get; private set; }
+        /// <inheritdoc />
+        /// <remarks>
+        /// 判断当前上下文能否触发命令，结果仅对检查时刻有效。
+        /// <para>Checks command availability for the current context at the time of the call.</para>
+        /// </remarks>
         public bool CanExecute(object? value) => Allowed && value is DfuiAlarmOccurrence;
+        /// <inheritdoc />
+        /// <remarks>
+        /// 执行当前命令，调用前应核对参数和可执行状态。
+        /// <para>Invokes the command with its current context after checking availability and input.</para>
+        /// </remarks>
         public void Execute(object? value) { Count++; Last = value; }
+        /// <summary>
+        /// AlarmSmokeCommand 处理 Raise 时使用 Invoke，结果受本次调用上下文约束。
+        /// <para>Uses Invoke in the AlarmSmokeCommand path for raise.</para>
+        /// </summary>
         public void Raise() => _changed?.Invoke(this, EventArgs.Empty);
     }
 }

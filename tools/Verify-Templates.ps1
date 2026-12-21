@@ -1,3 +1,58 @@
+# ============================================================================
+# 文件名称 / File Name   : Verify-Templates.ps1
+# 项目/模块 / Module      : tools
+# 创建人员 / Author      : Codex (AI Assisted)
+# 创建时间 / Created     : 2026-12-04
+# 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
+#                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+# 功能说明 / Description : 执行 Verify-Templates.ps1 对应的工程核验。
+#                          Runs the project checks defined by Verify-Templates.ps1.
+# ----------------------------------------------------------------------------
+# [AI-Generated]
+# 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+# 生成时间 / Generated   : 2026-12-04
+# 核心职责 / Core Duty   : 按指定输入核对执行结果，并向调用方报告差异。
+#                          Evaluate results against the supplied inputs and report discrepancies.
+# 关键约束 / Constraints : 仅对当前输入与运行环境作结论，错误不得被当作成功。
+#                          Scope results to the supplied inputs and environment. Propagate failures.
+# 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+# ============================================================================
+
+<#
+.SYNOPSIS
+执行 Verify-Templates.ps1 对应的工程核验。 / Runs the project checks defined by Verify-Templates.ps1.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER FeedDirectory
+本次核验使用的 FeedDirectory，按声明类型传入。 / Supply FeedDirectory using its declared parameter type.
+.PARAMETER OutputDirectory
+本次核验使用的 OutputDirectory，按声明类型传入。 / Supply OutputDirectory using its declared parameter type.
+.PARAMETER PackageVersion
+本次核验使用的 PackageVersion，按声明类型传入。 / Supply PackageVersion using its declared parameter type.
+.PARAMETER Platform
+本次核验使用的 Platform，按声明类型传入。 / Supply Platform using its declared parameter type.
+.PARAMETER DotnetPath
+本次核验使用的 DotnetPath，按声明类型传入。 / Supply DotnetPath using its declared parameter type.
+.PARAMETER DependencySource
+本次核验使用的 DependencySource，按声明类型传入。 / Supply DependencySource using its declared parameter type.
+.PARAMETER FallbackDirectory
+本次核验使用的 FallbackDirectory，按声明类型传入。 / Supply FallbackDirectory using its declared parameter type.
+.PARAMETER WindowsSdkPackageVersionOverride
+本次核验使用的 WindowsSdkPackageVersionOverride，按声明类型传入。 / Supply WindowsSdkPackageVersionOverride using its declared parameter type.
+.PARAMETER CommunicationFeedDirectory
+本次核验使用的 CommunicationFeedDirectory，按声明类型传入。 / Supply CommunicationFeedDirectory using its declared parameter type.
+.PARAMETER CommunicationBridgeFeedDirectory
+本次核验使用的 CommunicationBridgeFeedDirectory，按声明类型传入。 / Supply CommunicationBridgeFeedDirectory using its declared parameter type.
+.PARAMETER CommunicationPackageVersion
+本次核验使用的 CommunicationPackageVersion，按声明类型传入。 / Supply CommunicationPackageVersion using its declared parameter type.
+.PARAMETER NuGetConfigPath
+本次核验使用的 NuGetConfigPath，按声明类型传入。 / Supply NuGetConfigPath using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
+
 param(
     [Parameter(Mandatory)][string]$FeedDirectory,
     [Parameter(Mandatory)][string]$OutputDirectory,
@@ -13,6 +68,18 @@ param(
     [string]$NuGetConfigPath
 )
 $ErrorActionPreference = 'Stop'
+<#
+.SYNOPSIS
+Get-ArchiveHashes  读取当前环境的核验输入。 / Reads verification inputs from the current environment.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER Path
+本次核验使用的 Path，按声明类型传入。 / Supply Path using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Get-ArchiveHashes([string]$Path) {
     $sha256 = [Security.Cryptography.SHA256]::Create()
     $sha512 = [Security.Cryptography.SHA512]::Create()
@@ -25,6 +92,18 @@ function Get-ArchiveHashes([string]$Path) {
     }
     finally { $stream.Dispose(); $sha256.Dispose(); $sha512.Dispose() }
 }
+<#
+.SYNOPSIS
+Get-ReviewedPackageIndex  读取当前环境的核验输入。 / Reads verification inputs from the current environment.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER ConfigPath
+本次核验使用的 ConfigPath，按声明类型传入。 / Supply ConfigPath using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Get-ReviewedPackageIndex([string]$ConfigPath) {
     [xml]$config = Get-Content $ConfigPath -Raw
     $base = Split-Path $ConfigPath
@@ -56,6 +135,22 @@ function Get-ReviewedPackageIndex([string]$ConfigPath) {
     }
     return $index
 }
+<#
+.SYNOPSIS
+Test-RestoredPackages  判断当前输入是否满足验证条件。 / Tests whether the current input meets the validation criteria.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER Assets
+本次核验使用的 Assets，按声明类型传入。 / Supply Assets using its declared parameter type.
+.PARAMETER CacheDirectory
+本次核验使用的 CacheDirectory，按声明类型传入。 / Supply CacheDirectory using its declared parameter type.
+.PARAMETER ReviewedPackages
+本次核验使用的 ReviewedPackages，按声明类型传入。 / Supply ReviewedPackages using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Test-RestoredPackages([object]$Assets, [string]$CacheDirectory, [hashtable]$ReviewedPackages) {
     $verified = @()
     foreach ($library in $Assets.libraries.PSObject.Properties) {
@@ -78,6 +173,20 @@ function Test-RestoredPackages([object]$Assets, [string]$CacheDirectory, [hashta
     }
     return @($verified)
 }
+<#
+.SYNOPSIS
+Invoke-TemplateDotnet  执行检查并保留进程结果。 / Runs a check and retains its outcome.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER Arguments
+本次核验使用的 Arguments，按声明类型传入。 / Supply Arguments using its declared parameter type.
+.PARAMETER LogPath
+本次核验使用的 LogPath，按声明类型传入。 / Supply LogPath using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Invoke-TemplateDotnet([string[]]$Arguments, [string]$LogPath) {
     # Windows PowerShell treats even an empty native stderr line as a terminating
     # error under Stop. Drain both streams and use the actual process exit code.

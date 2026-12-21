@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : SqliteRetentionSoak.cs
+// 项目/模块 / Module      : WinUI.DFUI.Soak
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-04
+// 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 SqliteRetentionSoak 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for SqliteRetentionSoak.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-04
+// 核心职责 / Core Duty   : 通过独立用例核对SQLite 读写与事务。
+//                          Checks SQLite access and transactions using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -109,6 +128,8 @@ internal static class SqliteRetentionSoak
 
     private static async Task WaitForRetention(IDfuiSqliteStore store, CancellationToken token)
     {
+        // [AI-Note] 合并调用方与生命周期取消信号，操作结束后解除关联。
+        // [AI-Note] Link caller and lifetime cancellation only for the duration of this operation.
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
         timeout.CancelAfter(TimeSpan.FromSeconds(15));
         while ((await store.GetStatsAsync(timeout.Token).ConfigureAwait(false)).TelemetryRowCount != 1)
@@ -131,13 +152,18 @@ internal static class SqliteRetentionSoak
     private sealed class SoakClock : TimeProvider
     {
         private long _ticks = DateTimeOffset.UtcNow.Ticks;
+        /// <inheritdoc />
+        /// <remarks>
+        /// 提供当前时钟的 UTC 基准，比较时间间隔时应使用同一时钟。
+        /// <para>Supplies UTC from this clock. Use the same clock when comparing elapsed intervals.</para>
+        /// </remarks>
         public override DateTimeOffset GetUtcNow() => new(Interlocked.Read(ref _ticks), TimeSpan.Zero);
+        /// <summary>
+        /// SoakClock 处理 Advance 时使用 Add，结果受本次调用上下文约束。
+        /// <para>Uses Add in the SoakClock path for advance.</para>
+        /// </summary>
+        /// <param name="duration">本次处理的 duration 字节区间，不得超出可用长度。 / Byte range for duration, bounded by the available length.</param>
         public void Advance(TimeSpan duration) => Interlocked.Add(ref _ticks, duration.Ticks);
     }
     private sealed record Pages(long PageCount, long FreePages, long PageSize, long AutoVacuum, long DatabaseBytes, long WalBytes, long ShmBytes);
 }
-
-internal sealed record SqliteSoakSample(int Round, long PeakPages, long SettledPages, long FreePages, long PageSize,
-    long DatabaseBytes, long WalBytes, long ShmBytes, long ManagedBytes, long PrivateBytes, int Handles, long AuditRows);
-internal sealed record SqliteSoakResult(string Result, int Rounds, int TelemetryWritten, int AuditRows,
-    int RetainedTelemetry, int DroppedTelemetry, IReadOnlyList<SqliteSoakSample> Samples);

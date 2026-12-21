@@ -31,8 +31,12 @@ AI 修改 / AI Edit      : Codex / GPT-6，仅补充注释 / Documentation only
     <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../src/WinUI.DFUI.Gallery/Samples/GalleryDiagnosticsOutcome.cs" Link="GalleryFixtures/GalleryDiagnosticsOutcome.cs" />
     <Compile Include="../../src/WinUI.DFUI.Gallery/Samples/GalleryDiagnosticsSample.cs" Link="GalleryFixtures/GalleryDiagnosticsSample.cs" />
     <Compile Include="../Shared/SqliteRetentionSoak.cs" Link="Soak/SqliteRetentionSoak.cs" />
+    <Compile Include="../Shared/SqliteSoakSample.cs" Link="Soak/SqliteSoakSample.cs" />
+    <Compile Include="../Shared/SqliteSoakResult.cs" Link="Soak/SqliteSoakResult.cs" />
+    <Compile Include="../../src/WinUI.DFUI.Gallery/Samples/ControlLab/ControlLabExample.cs" Link="LabFixtures/ControlLabExample.cs" />
     <Compile Include="../../src/WinUI.DFUI.Gallery/Samples/ControlLab/ControlLabCatalog.cs" Link="LabFixtures/ControlLabCatalog.cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Controls/Controls/*.cs" LogicalName="Dfui.LabSource.%(Filename).cs" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Gallery/Samples/Strings/en-US/Resources.resw" LogicalName="Dfui.LabLabels.en-US.resw" />
@@ -47,25 +51,61 @@ AI 修改 / AI Edit      : Codex / GPT-6，仅补充注释 / Documentation only
     <EmbeddedResource Include="../../src/WinUI.DFUI.Templates/templates/dfui-app/Strings/en-US/Resources.resw" LogicalName="DFUI_APP_NAMESPACE.en-US.resw" />
     <EmbeddedResource Include="../../src/WinUI.DFUI.Templates/templates/dfui-app/Strings/zh-CN/Resources.resw" LogicalName="DFUI_APP_NAMESPACE.zh-CN.resw" />
     <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\WorkspaceGalleryPersistence.cs" Link="Fixtures\WorkspaceGalleryPersistence.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\WorkspaceGalleryLifetime.cs" Link="Fixtures\WorkspaceGalleryLifetime.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\IndustrialWorkspacePane.cs" Link="Fixtures\IndustrialWorkspacePane.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\IndustrialWorkspaceDocument.cs" Link="Fixtures\IndustrialWorkspaceDocument.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\IndustrialWorkspaceTab.cs" Link="Fixtures\IndustrialWorkspaceTab.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\IndustrialWorkspaceLayout.cs" Link="Fixtures\IndustrialWorkspaceLayout.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\IndustrialWorkspacePlacement.cs" Link="Fixtures\IndustrialWorkspacePlacement.cs" />
     <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\IndustrialWorkspaceModel.cs" Link="Fixtures\IndustrialWorkspaceModel.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\WorkspaceLayoutRules.cs" Link="Fixtures\WorkspaceLayoutRules.cs" />
     <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\IndustrialWorkspaceLayoutStore.cs" Link="Fixtures\IndustrialWorkspaceLayoutStore.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\IndustrialStepState.cs" Link="Fixtures\IndustrialStepState.cs" />
     <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\IndustrialProcessStep.cs" Link="Fixtures\IndustrialProcessStep.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\StepSequence.cs" Link="Fixtures\StepSequence.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\IndustrialIoState.cs" Link="Fixtures\IndustrialIoState.cs" />
     <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\IndustrialIoPoint.cs" Link="Fixtures\IndustrialIoPoint.cs" />
     <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\ControlsText.cs" Link="Fixtures\ControlsText.cs" />
     <EmbeddedResource Include="..\..\src\WinUI.DFUI.Controls\Strings\en-US\Resources.resw" LogicalName="Dfui.Strings.en-US.resw" />
     <EmbeddedResource Include="..\..\src\WinUI.DFUI.Controls\Strings\zh-CN\Resources.resw" LogicalName="Dfui.Strings.zh-CN.resw" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\GaugeCondition.cs" Link="Fixtures\GaugeCondition.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\GaugeReading.cs" Link="Fixtures\GaugeReading.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\GaugeArc.cs" Link="Fixtures\GaugeArc.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\GaugeTank.cs" Link="Fixtures\GaugeTank.cs" />
     <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\GaugeScale.cs" Link="Fixtures\GaugeScale.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\NumPadError.cs" Link="Fixtures\NumPadError.cs" />
     <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\NumPadDraft.cs" Link="Fixtures\NumPadDraft.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\ConfirmationInput.cs" Link="Fixtures\ConfirmationInput.cs" />
     <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\ConfirmationGesture.cs" Link="Fixtures\ConfirmationGesture.cs" />
     <Compile Include="..\..\src\WinUI.DFUI.Controls\Controls\AlarmBannerSelection.cs" Link="Fixtures\AlarmBannerSelection.cs" />
     <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Parameters\DemoParameterAdapter.cs" Link="Fixtures\DemoParameterAdapter.cs" />
     <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\Trends\TrendGalleryViewModel.cs" Link="Fixtures\TrendGalleryViewModel.cs" />
     <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\Alarms\AlarmGalleryViewModel.cs" Link="Fixtures\AlarmGalleryViewModel.cs" />
     <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\Logging\LogGalleryViewModel.cs" Link="Fixtures\LogGalleryViewModel.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\Forms\DeviceSettings.cs" Link="Fixtures\DeviceSettings.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\Forms\FormValidationIssue.cs" Link="Fixtures\FormValidationIssue.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\Forms\IDeviceSettingsStore.cs" Link="Fixtures\IDeviceSettingsStore.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\Forms\FormSaveState.cs" Link="Fixtures\FormSaveState.cs" />
     <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\Forms\DeviceFormViewModel.cs" Link="Fixtures\DeviceFormViewModel.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\Forms\DemoDeviceSettingsStore.cs" Link="Fixtures\DemoDeviceSettingsStore.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\Hierarchy\HierarchyItem.cs" Link="Fixtures\HierarchyItem.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\Hierarchy\HierarchyDetail.cs" Link="Fixtures\HierarchyDetail.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\Hierarchy\IHierarchySource.cs" Link="Fixtures\IHierarchySource.cs" />
     <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\Hierarchy\HierarchyViewModel.cs" Link="Fixtures\HierarchyViewModel.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\Hierarchy\DemoHierarchySource.cs" Link="Fixtures\DemoHierarchySource.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\DataLists\DeviceListRow.cs" Link="Fixtures\DeviceListRow.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\DataLists\DeviceListQuery.cs" Link="Fixtures\DeviceListQuery.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\DataLists\DeviceListPage.cs" Link="Fixtures\DeviceListPage.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\DataLists\IDeviceListSource.cs" Link="Fixtures\IDeviceListSource.cs" />
     <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\DataLists\DeviceListViewModel.cs" Link="Fixtures\DeviceListViewModel.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\DataLists\DemoDeviceListSource.cs" Link="Fixtures\DemoDeviceListSource.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\Paging\DevicePageState.cs" Link="Fixtures\DevicePageState.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\Paging\DeviceRow.cs" Link="Fixtures\DeviceRow.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\Paging\DevicePage.cs" Link="Fixtures\DevicePage.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\Paging\DevicePageRequest.cs" Link="Fixtures\DevicePageRequest.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\Paging\IDevicePageSource.cs" Link="Fixtures\IDevicePageSource.cs" />
     <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\Paging\PagedDevicesViewModel.cs" Link="Fixtures\PagedDevicesViewModel.cs" />
+    <Compile Include="..\..\src\WinUI.DFUI.Gallery\Samples\Legacy\Paging\DemoDevicePageSource.cs" Link="Fixtures\DemoDevicePageSource.cs" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" PrivateAssets="all" />
     <PackageReference Include="MSTest.TestAdapter" />
     <PackageReference Include="MSTest.TestFramework" />

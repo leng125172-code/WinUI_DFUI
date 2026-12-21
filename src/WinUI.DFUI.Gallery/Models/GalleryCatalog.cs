@@ -1,16 +1,23 @@
+// ============================================================================
+// 文件名称 / File Name   : GalleryCatalog.cs
+// 项目/模块 / Module      : WinUI.DFUI.Gallery.Models
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-04
+// 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 在 Models 中组织 GalleryCatalog 的日志记录与显示。
+//                          Coordinates log capture and display for GalleryCatalog in Models.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-04
+// 核心职责 / Core Duty   : 将演示数据及交互结果映射到 GalleryCatalog。
+//                          Map view data and interaction results to GalleryCatalog.
+// 关键约束 / Constraints : 诊断信息不得包含凭据或未脱敏的设备数据。
+//                          Keep credentials and unredacted device data out of diagnostics.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 namespace WinUI.DFUI.Gallery.Models;
-
-internal sealed record GalleryEntry(string Id, string Category, string TypeName, string Package, string Keywords, string Route = "sample")
-{
-    public string TitleKey => "Sample_" + Id;
-    public string DescriptionKey => "Description_" + Id;
-    public string Glyph => Category switch
-    {
-        "Input" => "\uE70F", "Navigation" => "\uE8A5", "Data" => "\uE8F1", "Hmi" => "\uE9D9",
-        "Feedback" => "\uE7F4", "Security" => "\uE72E", "Storage" => "\uE713", "Start" => "\uE8A7",
-        _ => throw new InvalidOperationException("Unknown Gallery category.")
-    };
-}
 
 /// <summary>Metadata only: never retains a page, preview, DI scope or event subscription.</summary>
 internal static class GalleryCatalog

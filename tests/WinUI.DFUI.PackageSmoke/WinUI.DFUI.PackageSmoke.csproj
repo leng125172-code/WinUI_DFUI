@@ -44,7 +44,9 @@ AI 修改 / AI Edit      : Codex / GPT-6，仅补充注释 / Documentation only
     <Compile Include="../../src/WinUI.DFUI.Gallery/Samples/ControlLab/*.cs" Link="LabFixtures/%(Filename)%(Extension)" />
     <Compile Include="../../src/WinUI.DFUI.Gallery/Samples/Legacy/Pages/ControlLabPage.xaml.cs" Link="LabFixtures/ControlLabPage.xaml.cs" />
     <Page Include="../../src/WinUI.DFUI.Gallery/Samples/Legacy/Pages/ControlLabPage.xaml" Link="LabFixtures/ControlLabPage.xaml" />
-    <Compile Include="../../src/WinUI.DFUI.Gallery/Samples/Legacy/Pages/WorkbenchPages.cs" Link="LabFixtures/WorkbenchPages.cs" />
+    <Compile Include="../../src/WinUI.DFUI.Gallery/Samples/Legacy/Pages/WorkbenchRoutes.cs" Link="LabFixtures/WorkbenchRoutes.cs" />
+    <Compile Include="../../src/WinUI.DFUI.Gallery/Samples/Legacy/Pages/IWorkbenchPage.cs" Link="LabFixtures/IWorkbenchPage.cs" />
+    <Compile Include="../../src/WinUI.DFUI.Gallery/Samples/Legacy/Pages/WorkbenchFocus.cs" Link="LabFixtures/WorkbenchFocus.cs" />
     <Compile Include="../../src/WinUI.DFUI.Gallery/Samples/Parameters/DemoParameterAdapter.cs" Link="LabFixtures/DemoParameterAdapter.cs" />
     <Compile Include="../../src/WinUI.DFUI.Gallery/Samples/Legacy/Localization/LegacyText.cs" Link="LabFixtures/LegacyText.cs" />
     <Compile Include="../../src/WinUI.DFUI.Gallery/Samples/GallerySampleText.cs" Link="SampleRecipes/GallerySampleText.cs" />

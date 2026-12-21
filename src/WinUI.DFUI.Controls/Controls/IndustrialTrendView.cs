@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : IndustrialTrendView.cs
+// 项目/模块 / Module      : WinUI.DFUI.Controls
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-02
+// 修改记录 / History     : 2026-12-02 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 在 Controls 中组织 TrendView 的时间序列与趋势曲线。
+//                          Coordinates time series and trend plots for TrendView in Controls.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-02
+// 核心职责 / Core Duty   : 将界面数据及交互结果映射到 TrendView。
+//                          Map view data and interaction results to TrendView.
+// 关键约束 / Constraints : 区分缺失样本和零值，保留采样顺序。
+//                          Preserve sample order and distinguish missing readings from zero.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Globalization;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -11,35 +30,144 @@ using WinUI.DFUI.Trends;
 using Windows.Foundation;
 namespace WinUI.DFUI.Controls;
 
-/// <summary>Bounded native vector trend geometry with a native virtualizing sample list. Applications own capture, queries and pause.</summary>
+/// <summary>
+/// 在 Controls 中组织 TrendView 的时间序列与趋势曲线。
+/// <para>Bounded native vector trend geometry with a native virtualizing sample list. Applications own capture, queries and pause.</para>
+/// </summary>
 public class IndustrialTrendView : Control
 {
+    /// <summary>
+    /// Snapshot 的元数据默认值为 <c>null</c>，有效值变化时调用 OnSnapshotChanged。
+    /// <para>Snapshot defaults to <c>null</c> in metadata. Effective changes invoke OnSnapshotChanged.</para>
+    /// </summary>
     public static readonly DependencyProperty SnapshotProperty=DependencyProperty.Register(nameof(Snapshot),typeof(DfuiTrendSnapshot),typeof(IndustrialTrendView),new PropertyMetadata(null,OnSnapshotChanged));
+    /// <summary>
+    /// SelectedPoint 的元数据默认值为 <c>null</c>，有效值变化时调用 OnSelectedChanged。
+    /// <para>SelectedPoint defaults to <c>null</c> in metadata. Effective changes invoke OnSelectedChanged.</para>
+    /// </summary>
     public static readonly DependencyProperty SelectedPointProperty=DependencyProperty.Register(nameof(SelectedPoint),typeof(DfuiTrendPoint),typeof(IndustrialTrendView),new PropertyMetadata(null,OnSelectedChanged));
+    /// <summary>
+    /// MaximumPlotPoints 的元数据默认值为 <c>1024</c>，有效值变化时调用 OnSnapshotChanged。
+    /// <para>MaximumPlotPoints defaults to <c>1024</c> in metadata. Effective changes invoke OnSnapshotChanged.</para>
+    /// </summary>
     public static readonly DependencyProperty MaximumPlotPointsProperty=DependencyProperty.Register(nameof(MaximumPlotPoints),typeof(int),typeof(IndustrialTrendView),new PropertyMetadata(1024,OnSnapshotChanged));
+    /// <summary>
+    /// PlotBrush 未由样式、绑定或本地赋值覆盖时，采用元数据默认值 <c>null</c>。
+    /// <para>PlotBrush uses the metadata default <c>null</c> when no higher-priority source supplies a value.</para>
+    /// </summary>
     public static readonly DependencyProperty PlotBrushProperty=DependencyProperty.Register(nameof(PlotBrush),typeof(Brush),typeof(IndustrialTrendView),new PropertyMetadata(null));
+    /// <summary>
+    /// Header 未由样式、绑定或本地赋值覆盖时，采用元数据默认值 <c>null</c>。
+    /// <para>Header uses the metadata default <c>null</c> when no higher-priority source supplies a value.</para>
+    /// </summary>
     public static readonly DependencyProperty HeaderProperty=DependencyProperty.Register(nameof(Header),typeof(object),typeof(IndustrialTrendView),new PropertyMetadata(null));
+    /// <summary>
+    /// Footer 未由样式、绑定或本地赋值覆盖时，采用元数据默认值 <c>null</c>。
+    /// <para>Footer uses the metadata default <c>null</c> when no higher-priority source supplies a value.</para>
+    /// </summary>
     public static readonly DependencyProperty FooterProperty=DependencyProperty.Register(nameof(Footer),typeof(object),typeof(IndustrialTrendView),new PropertyMetadata(null));
+    /// <summary>
+    /// State 未由样式、绑定或本地赋值覆盖时，采用元数据默认值 <c>IndustrialViewState.Empty</c>。
+    /// <para>State uses the metadata default <c>IndustrialViewState.Empty</c> when no higher-priority source supplies a value.</para>
+    /// </summary>
     public static readonly DependencyProperty StateProperty=DependencyProperty.Register(nameof(State),typeof(IndustrialViewState),typeof(IndustrialTrendView),new PropertyMetadata(IndustrialViewState.Empty));
+    /// <summary>
+    /// 供 IndustrialTrendView 的绑定和样式定位 Description 的依赖属性标识，值按实例保存。
+    /// <para>Binding and style key for IndustrialTrendView.Description. The effective value belongs to each control instance.</para>
+    /// </summary>
     public static readonly DependencyProperty DescriptionProperty=DependencyProperty.Register(nameof(Description),typeof(string),typeof(IndustrialTrendView),new PropertyMetadata(""));
+    /// <summary>
+    /// RetryCommand 未由样式、绑定或本地赋值覆盖时，采用元数据默认值 <c>null</c>。
+    /// <para>RetryCommand uses the metadata default <c>null</c> when no higher-priority source supplies a value.</para>
+    /// </summary>
     public static readonly DependencyProperty RetryCommandProperty=DependencyProperty.Register(nameof(RetryCommand),typeof(object),typeof(IndustrialTrendView),new PropertyMetadata(null));
+    /// <summary>
+    /// DataPoints 未由样式、绑定或本地赋值覆盖时，采用元数据默认值 <c>null</c>。
+    /// <para>DataPoints uses the metadata default <c>null</c> when no higher-priority source supplies a value.</para>
+    /// </summary>
     public static readonly DependencyProperty DataPointsProperty=DependencyProperty.Register(nameof(DataPoints),typeof(object),typeof(IndustrialTrendView),new PropertyMetadata(null));
+    /// <summary>
+    /// 供 IndustrialTrendView 的绑定和样式定位 SummaryText 的依赖属性标识，值按实例保存。
+    /// <para>Binding and style key for IndustrialTrendView.SummaryText. The effective value belongs to each control instance.</para>
+    /// </summary>
     public static readonly DependencyProperty SummaryTextProperty=DependencyProperty.Register(nameof(SummaryText),typeof(string),typeof(IndustrialTrendView),new PropertyMetadata(""));
+    /// <summary>
+    /// 供 IndustrialTrendView 的绑定和样式定位 SelectionText 的依赖属性标识，值按实例保存。
+    /// <para>Binding and style key for IndustrialTrendView.SelectionText. The effective value belongs to each control instance.</para>
+    /// </summary>
     public static readonly DependencyProperty SelectionTextProperty=DependencyProperty.Register(nameof(SelectionText),typeof(string),typeof(IndustrialTrendView),new PropertyMetadata(""));
     private readonly List<Shape> _shapes=[];private Canvas? _plot;private ListView? _samples;private IndustrialStateView? _state;private DfuiTrendPlot? _geometry;private bool _attached;
+    /// <summary>
+    /// 建立 IndustrialTrendView 的初始状态，供时间序列与趋势曲线使用。
+    /// <para>Prepares the initial IndustrialTrendView state for time series and trend plots.</para>
+    /// </summary>
     public IndustrialTrendView(){DefaultStyleKey=typeof(IndustrialTrendView);Loaded+=(_,_)=>{_attached=true;Attach();Refresh();};Unloaded+=(_,_)=>{_attached=false;Detach();ClearShapes();};ActualThemeChanged+=(_,_)=>Render();}
+    /// <summary>
+    /// 供使用方核对当前观测结果，不能用于推断后续变化。
+    /// <para>Exposes the observed state without predicting later transitions.</para>
+    /// </summary>
     public DfuiTrendSnapshot? Snapshot {get=>(DfuiTrendSnapshot?)GetValue(SnapshotProperty);set=>SetValue(SnapshotProperty,value);}
+    /// <summary>
+    /// 由 IndustrialTrendView 的绑定或样式提供 SelectedPoint，本地赋值时注意依赖属性优先级。
+    /// <para>Controls selected point on IndustrialTrendView. Local values take precedence over styles.</para>
+    /// </summary>
     public DfuiTrendPoint? SelectedPoint {get=>(DfuiTrendPoint?)GetValue(SelectedPointProperty);set=>SetValue(SelectedPointProperty,value);}
+    /// <summary>
+    /// 由 IndustrialTrendView 的绑定或样式提供 MaximumPlotPoints，本地赋值时注意依赖属性优先级。
+    /// <para>Controls maximum plot points on IndustrialTrendView. Local values take precedence over styles.</para>
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">不满足调用要求，触发条件包括 <c>value is &lt;4 or &gt;10000</c>。 / Rejected when a guard holds, including <c>value is &lt;4 or &gt;10000</c>.</exception>
     public int MaximumPlotPoints {get=>(int)GetValue(MaximumPlotPointsProperty);set{if(value is <4 or >10000)throw new ArgumentOutOfRangeException(nameof(value));SetValue(MaximumPlotPointsProperty,value);}}
+    /// <summary>
+    /// 由 IndustrialTrendView 的绑定或样式提供 PlotBrush，本地赋值时注意依赖属性优先级。
+    /// <para>Controls plot brush on IndustrialTrendView. Local values take precedence over styles.</para>
+    /// </summary>
     public Brush? PlotBrush {get=>(Brush?)GetValue(PlotBrushProperty);set=>SetValue(PlotBrushProperty,value);}
+    /// <summary>
+    /// 允许页面通过 Header 提供自定义内容，具体呈现由控件模板决定。
+    /// <para>Supplies custom header content for the control template.</para>
+    /// </summary>
     public object? Header {get=>GetValue(HeaderProperty);set=>SetValue(HeaderProperty,value);}
+    /// <summary>
+    /// 允许页面通过 Footer 提供自定义内容，具体呈现由控件模板决定。
+    /// <para>Supplies custom footer content for the control template.</para>
+    /// </summary>
     public object? Footer {get=>GetValue(FooterProperty);set=>SetValue(FooterProperty,value);}
+    /// <summary>
+    /// 当前生命周期或显示阶段，使用前核对是否发生转换。
+    /// <para>Current lifecycle or display phase. Recheck after transitions.</para>
+    /// </summary>
     public IndustrialViewState State {get=>(IndustrialViewState)GetValue(StateProperty);set=>SetValue(StateProperty,value);}
+    /// <summary>
+    /// 补充当前项目的上下文，供界面展示。
+    /// <para>Additional context for the displayed item.</para>
+    /// </summary>
     public string Description {get=>(string)GetValue(DescriptionProperty);set=>SetValue(DescriptionProperty,value);}
+    /// <summary>
+    /// 将 Retry 交给绑定命令，触发前应检查能否执行。
+    /// <para>Delegates retry to a bound command subject to execution availability.</para>
+    /// </summary>
     public System.Windows.Input.ICommand? RetryCommand {get=>(System.Windows.Input.ICommand?)GetValue(RetryCommandProperty);set=>SetValue(RetryCommandProperty,value);}
+    /// <summary>
+    /// 由 IndustrialTrendView 的绑定或样式提供 DataPoints，本地赋值时注意依赖属性优先级。
+    /// <para>Controls data points on IndustrialTrendView. Local values take precedence over styles.</para>
+    /// </summary>
     public IReadOnlyList<DfuiTrendPoint> DataPoints=>(IReadOnlyList<DfuiTrendPoint>?)GetValue(DataPointsProperty)??Array.Empty<DfuiTrendPoint>();
+    /// <summary>
+    /// 呈现 IndustrialTrendView 的 Summary Text，允许页面绑定本地化文本。
+    /// <para>Accepts localized display text for IndustrialTrendView summary text.</para>
+    /// </summary>
     public string SummaryText=>(string)GetValue(SummaryTextProperty);
+    /// <summary>
+    /// 呈现 IndustrialTrendView 的 Selection Text，允许页面绑定本地化文本。
+    /// <para>Accepts localized display text for IndustrialTrendView selection text.</para>
+    /// </summary>
     public string SelectionText=>(string)GetValue(SelectionTextProperty);
+    /// <inheritdoc />
+    /// <remarks>
+    /// 重新解析控件模板部件，模板替换后不能继续使用旧部件。
+    /// <para>Resolves parts for the active control template. Discard references to replaced parts.</para>
+    /// </remarks>
     protected override void OnApplyTemplate()
     {
         var oldSamples=_samples;var oldState=_state;Detach();ClearShapes();base.OnApplyTemplate();
@@ -89,7 +217,30 @@ public class IndustrialTrendView : Control
             var marker=new Ellipse{Width=8,Height=8,StrokeThickness=1,IsHitTestVisible=false};Brush(marker,Shape.FillProperty);Canvas.SetLeft(marker,Math.Clamp(x,0,1)*width);Canvas.SetTop(marker,(1-Math.Clamp(y,0,1))*height);_shapes.Add(marker);_plot.Children.Add(marker);
         }
     }
+    /// <inheritdoc />
+    /// <remarks>
+    /// 为辅助技术提供当前控件的语义入口，避免依赖模板的视觉层级。
+    /// <para>Exposes the control to assistive technology independently of its visual template.</para>
+    /// </remarks>
     protected override AutomationPeer OnCreateAutomationPeer()=>new TrendPeer(this);
     private sealed class TrendPeer(IndustrialTrendView owner):FrameworkElementAutomationPeer(owner)
-    {protected override string GetClassNameCore()=>nameof(IndustrialTrendView);protected override AutomationControlType GetAutomationControlTypeCore()=>AutomationControlType.Group;protected override string GetNameCore()=>string.IsNullOrEmpty(AutomationProperties.GetName(owner))?ControlsText.Get("TrendName"):base.GetNameCore();}
+    {
+    /// <inheritdoc />
+    /// <remarks>
+    /// 提供供自动化客户端识别控件类型的稳定名称。
+    /// <para>Identifies the control class to automation clients independently of the displayed label.</para>
+    /// </remarks>
+    protected override string GetClassNameCore()=>nameof(IndustrialTrendView);
+    /// <inheritdoc />
+    /// <remarks>
+    /// 向自动化客户端声明交互角色，影响屏幕阅读器的操作提示。
+    /// <para>Identifies the interaction role used by screen readers and automation clients.</para>
+    /// </remarks>
+    protected override AutomationControlType GetAutomationControlTypeCore()=>AutomationControlType.Group;
+    /// <inheritdoc />
+    /// <remarks>
+    /// 提供屏幕阅读器用于区分当前控件的名称。
+    /// <para>Supplies the name used by screen readers to distinguish this control.</para>
+    /// </remarks>
+    protected override string GetNameCore()=>string.IsNullOrEmpty(AutomationProperties.GetName(owner))?ControlsText.Get("TrendName"):base.GetNameCore();}
 }

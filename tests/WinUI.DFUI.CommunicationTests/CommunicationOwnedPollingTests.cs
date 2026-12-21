@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : CommunicationOwnedPollingTests.cs
+// 项目/模块 / Module      : WinUI.DFUI.CommunicationTests
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-08
+// 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 CommunicationOwnedPolling 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for CommunicationOwnedPolling.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-08
+// 核心职责 / Core Duty   : 通过独立用例核对点位轮询。
+//                          Checks point polling using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using WinUI.DFUI.Communication;
 using WinUI.DFUI.Communication.Abstractions;
@@ -5,6 +24,10 @@ using WinUI.DFUI.Communication.TestKit;
 
 namespace WinUI.DFUI.CommunicationTests;
 
+/// <summary>
+/// 验证 CommunicationOwnedPolling 的调用顺序和结果边界。
+/// <para>Exercises invocation order and outcome boundaries for CommunicationOwnedPolling.</para>
+/// </summary>
 [TestClass]
 public sealed class CommunicationOwnedPollingTests
 {
@@ -14,6 +37,10 @@ public sealed class CommunicationOwnedPollingTests
     private static CommunicationReadPoint Point(string id = "P") => new(id, "fixture-address", CommunicationValueKind.Int64, 8);
     private static CommunicationReadPlan Plan(params CommunicationReadPoint[] points) => new(points.Length == 0 ? [Point()] : points);
 
+    /// <summary>
+    /// 验证 CommunicationOwnedPollingTests 拒绝不符合约束的输入，预期抛出 ArgumentOutOfRangeException。
+    /// <para>Checks that Read Plan Is An Immutable Bounded Typed Contract by requiring ArgumentOutOfRangeException.</para>
+    /// </summary>
     [TestMethod]
     public void ReadPlanIsAnImmutableBoundedTypedContract()
     {
@@ -30,6 +57,10 @@ public sealed class CommunicationOwnedPollingTests
         Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new CommunicationPollingOptions(readTimeout: TimeSpan.Zero));
     }
 
+    /// <summary>
+    /// 验证 CommunicationOwnedPollingTests 拒绝不符合约束的输入，预期抛出 ArgumentException。
+    /// <para>Checks that Infinite Read Plans And Oversized Address Configuration Are Bounded by requiring ArgumentException.</para>
+    /// </summary>
     [TestMethod]
     public void InfiniteReadPlansAndOversizedAddressConfigurationAreBounded()
     {
@@ -39,6 +70,11 @@ public sealed class CommunicationOwnedPollingTests
             Enumerable.Range(0, 100).Select(i => new CommunicationReadPoint("P" + i, new string('界', 1024), CommunicationValueKind.Int64))));
     }
 
+    /// <summary>
+    /// 在 CommunicationOwnedPolling 场景下核对 <c>h.Driver.Reads</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Construction And Pending Handshake Cannot Start Polling by comparing <c>h.Driver.Reads</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task ConstructionAndPendingHandshakeCannotStartPolling()
     {
@@ -52,6 +88,11 @@ public sealed class CommunicationOwnedPollingTests
         await h.Driver.ReadGate.Reached.WaitAsync(Deadline); Assert.AreEqual(1, h.Driver.Reads);
     }
 
+    /// <summary>
+    /// 在 CommunicationOwnedPolling 场景下核对 <c>h.Owner.GetPollingSnapshot()!.PublishedBatches</c>，期望结果为 <c>1L</c>。
+    /// <para>Checks that Explicit Polling Publishes Real Typed Evidence Into Owned Subscription by comparing <c>h.Owner.GetPollingSnapshot()!.PublishedBatches</c> with <c>1L</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task ExplicitPollingPublishesRealTypedEvidenceIntoOwnedSubscription()
     {
@@ -63,6 +104,11 @@ public sealed class CommunicationOwnedPollingTests
         Assert.AreEqual(1L, h.Owner.GetPollingSnapshot()!.PublishedBatches);
     }
 
+    /// <summary>
+    /// 验证 CommunicationOwnedPollingTests 的场景 BadNullReadingIsPublishedWithoutInventingZero，核对触发条件和可观察结果。
+    /// <para>Checks that bad Null Reading Is Published Without Inventing Zero.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task BadNullReadingIsPublishedWithoutInventingZero()
     {
@@ -72,6 +118,11 @@ public sealed class CommunicationOwnedPollingTests
         Assert.AreEqual(CommunicationQuality.Bad, sample.Quality); Assert.IsNull(sample.Value);
     }
 
+    /// <summary>
+    /// 在 CommunicationOwnedPolling 场景下核对 <c>h.Owner.TrySubscribe().Admission</c>，期望结果为 <c>CommunicationSampleSubscriptionAdmission.Closed</c>。
+    /// <para>Checks that Owner Without Polling Opt In Does Not Invoke Read Capable Session by comparing <c>h.Owner.TrySubscribe().Admission</c> with <c>CommunicationSampleSubscriptionAdmission.Closed</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task OwnerWithoutPollingOptInDoesNotInvokeReadCapableSession()
     {
@@ -80,6 +131,11 @@ public sealed class CommunicationOwnedPollingTests
         Assert.AreEqual(CommunicationSampleSubscriptionAdmission.Closed, h.Owner.TrySubscribe().Admission);
     }
 
+    /// <summary>
+    /// 验证 CommunicationOwnedPollingTests 拒绝不符合约束的输入，预期抛出 CommunicationSessionLifecycleException。
+    /// <para>Checks that Configured Polling Requires Actual Executor And Does Not Pretend Ready by requiring CommunicationSessionLifecycleException.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task ConfiguredPollingRequiresActualExecutorAndDoesNotPretendReady()
     {
@@ -94,6 +150,11 @@ public sealed class CommunicationOwnedPollingTests
         await Assert.ThrowsExactlyAsync<CommunicationSessionLifecycleException>(() => owner.DisposeAsync().AsTask());
     }
 
+    /// <summary>
+    /// 在 CommunicationOwnedPolling 场景下核对 <c>h.Hub.GetSnapshot().Streams</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Stream Capacity Failure Fails Startup And Still Disposes Original Session by comparing <c>h.Hub.GetSnapshot().Streams</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task StreamCapacityFailureFailsStartupAndStillDisposesOriginalSession()
     {
@@ -106,6 +167,11 @@ public sealed class CommunicationOwnedPollingTests
         Assert.AreEqual(1, h.Hub.GetSnapshot().Streams); await existing.DisposeAsync();
     }
 
+    /// <summary>
+    /// 在 CommunicationOwnedPolling 场景下核对 <c>h.Driver.MaximumConcurrent</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Slow Read Cannot Overlap Queued Write Or Accumulate Polling Ticks by comparing <c>h.Driver.MaximumConcurrent</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task SlowReadCannotOverlapQueuedWriteOrAccumulatePollingTicks()
     {
@@ -124,6 +190,11 @@ public sealed class CommunicationOwnedPollingTests
         Assert.AreEqual(1, h.Driver.MaximumConcurrent);
     }
 
+    /// <summary>
+    /// 在 CommunicationOwnedPolling 场景下核对 <c>h.Driver.MaximumConcurrent</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Polling Waits For Real Write And Does Not Hold An Extra Global Permit by comparing <c>h.Driver.MaximumConcurrent</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task PollingWaitsForRealWriteAndDoesNotHoldAnExtraGlobalPermit()
     {
@@ -135,6 +206,11 @@ public sealed class CommunicationOwnedPollingTests
         await h.Driver.SecondRead.Task.WaitAsync(Deadline); Assert.AreEqual(1, h.Driver.MaximumConcurrent);
     }
 
+    /// <summary>
+    /// 在 CommunicationOwnedPolling 场景下核对 <c>h.Owner.GetPollingSnapshot()!.PublishedBatches</c>，期望结果为 <c>0L</c>。
+    /// <para>Checks that Stop Cannot Release Permits Or Dispose Before Actual Read And Callbacks Return by comparing <c>h.Owner.GetPollingSnapshot()!.PublishedBatches</c> with <c>0L</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task StopCannotReleasePermitsOrDisposeBeforeActualReadAndCallbacksReturn()
     {
@@ -151,6 +227,11 @@ public sealed class CommunicationOwnedPollingTests
         Assert.IsTrue((await sub.ReadAsync().WaitAsync(Deadline)).Completed); Assert.AreEqual(0L, h.Owner.GetPollingSnapshot()!.PublishedBatches);
     }
 
+    /// <summary>
+    /// 在 CommunicationOwnedPolling 场景下核对 <c>h.Driver.Lifetime.DisposeCalls</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Cancelling Only Stop Wait Does Not Abandon Read Ownership by comparing <c>h.Driver.Lifetime.DisposeCalls</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task CancellingOnlyStopWaitDoesNotAbandonReadOwnership()
     {
@@ -162,6 +243,11 @@ public sealed class CommunicationOwnedPollingTests
         Assert.IsTrue(h.Owner.ResourcesReleased.IsCompletedSuccessfully); Assert.AreEqual(1, h.Driver.Lifetime.DisposeCalls);
     }
 
+    /// <summary>
+    /// 检查 CommunicationOwnedPolling 场景结束时 <c>h.Driver.UnsafeDispose</c> 为假。
+    /// <para>Checks that Read Deadline Signals Failure But Abort Cannot Pretend The Original Read Ended. The final condition <c>h.Driver.UnsafeDispose</c> must be false.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task ReadDeadlineSignalsFailureButAbortCannotPretendTheOriginalReadEnded()
     {
@@ -176,6 +262,11 @@ public sealed class CommunicationOwnedPollingTests
         Assert.IsFalse(h.Driver.UnsafeDispose);
     }
 
+    /// <summary>
+    /// 在 CommunicationOwnedPolling 场景下核对 <c>h.Owner.GetPollingSnapshot()!.PublishedBatches</c>，期望结果为 <c>0L</c>。
+    /// <para>Checks that Late Read With Undispatched Timer Cannot Become Successful Evidence by comparing <c>h.Owner.GetPollingSnapshot()!.PublishedBatches</c> with <c>0L</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task LateReadWithUndispatchedTimerCannotBecomeSuccessfulEvidence()
     {
@@ -186,6 +277,11 @@ public sealed class CommunicationOwnedPollingTests
         Assert.AreEqual(0L, h.Owner.GetPollingSnapshot()!.PublishedBatches);
     }
 
+    /// <summary>
+    /// 在 CommunicationOwnedPolling 场景下核对 <c>h.Budget.GetSnapshot().SynchronousActive</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Synchronous Read Fallback Still Has Independent Deadline And Abort by comparing <c>h.Budget.GetSnapshot().SynchronousActive</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task SynchronousReadFallbackStillHasIndependentDeadlineAndAbort()
     {
@@ -197,6 +293,11 @@ public sealed class CommunicationOwnedPollingTests
         Assert.AreEqual(0, h.Budget.GetSnapshot().SynchronousActive);
     }
 
+    /// <summary>
+    /// 检查 CommunicationOwnedPolling 场景结束时 <c>h.Owner.ResourcesReleased.IsCompletedSuccessfully</c> 为真。
+    /// <para>Checks that Throwing Read Callback Is Retained And Fails Without Leaking Vendor Message. The final condition <c>h.Owner.ResourcesReleased.IsCompletedSuccessfully</c> must be true.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task ThrowingReadCallbackIsRetainedAndFailsWithoutLeakingVendorMessage()
     {
@@ -207,6 +308,11 @@ public sealed class CommunicationOwnedPollingTests
         Assert.IsNull(error.InnerException); Assert.IsFalse(error.ToString().Contains("sensitive")); Assert.IsTrue(h.Owner.ResourcesReleased.IsCompletedSuccessfully);
     }
 
+    /// <summary>
+    /// 在 CommunicationOwnedPolling 场景下核对 <c>h.Owner.GetPollingSnapshot()!.PublishedSamples</c>，期望结果为 <c>0L</c>。
+    /// <para>Checks that Invalid Read Schemas And Sessions Are Rejected Before Publishing by comparing <c>h.Owner.GetPollingSnapshot()!.PublishedSamples</c> with <c>0L</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task InvalidReadSchemasAndSessionsAreRejectedBeforePublishing()
     {
@@ -227,6 +333,11 @@ public sealed class CommunicationOwnedPollingTests
         }
     }
 
+    /// <summary>
+    /// 验证 CommunicationOwnedPollingTests 的场景 OversizedTypedReadValueAndMissingPointAreNotAccepted，核对触发条件和可观察结果。
+    /// <para>Checks that oversized Typed Read Value And Missing Point Are Not Accepted.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task OversizedTypedReadValueAndMissingPointAreNotAccepted()
     {
@@ -239,6 +350,11 @@ public sealed class CommunicationOwnedPollingTests
         Assert.AreEqual(CommunicationSessionFailure.ReadEvidenceInvalid, await missing.Owner.FailureObserved.WaitAsync(Deadline));
     }
 
+    /// <summary>
+    /// 在 CommunicationOwnedPolling 场景下核对 <c>h.Owner.GetPollingSnapshot()!.PublishedBatches</c>，期望结果为 <c>1L</c>。
+    /// <para>Checks that Repeated Sequence Fails Without Publishing Duplicate Cycle by comparing <c>h.Owner.GetPollingSnapshot()!.PublishedBatches</c> with <c>1L</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task RepeatedSequenceFailsWithoutPublishingDuplicateCycle()
     {
@@ -250,6 +366,11 @@ public sealed class CommunicationOwnedPollingTests
         Assert.AreEqual(1L, h.Owner.GetPollingSnapshot()!.PublishedBatches);
     }
 
+    /// <summary>
+    /// 在 CommunicationOwnedPolling 场景下核对 <c>h.Budget.GetSnapshot().Active</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Pending Global Read Admission Cancels Without Invoking Driver by comparing <c>h.Budget.GetSnapshot().Active</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task PendingGlobalReadAdmissionCancelsWithoutInvokingDriver()
     {
@@ -262,6 +383,11 @@ public sealed class CommunicationOwnedPollingTests
         Assert.AreEqual(1, h.Budget.GetSnapshot().Active);
     }
 
+    /// <summary>
+    /// 在 CommunicationOwnedPolling 场景下核对 <c>h.Driver.Reads</c>，期望结果为 <c>2</c>。
+    /// <para>Checks that Unsubscribing Does Not Stop Acquisition And No Subscribers Do Not Create Replay by comparing <c>h.Driver.Reads</c> with <c>2</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task UnsubscribingDoesNotStopAcquisitionAndNoSubscribersDoNotCreateReplay()
     {
@@ -273,6 +399,12 @@ public sealed class CommunicationOwnedPollingTests
         Assert.AreEqual(2, h.Driver.Reads);
     }
 
+    /// <summary>
+    /// 检查 CommunicationOwnedPolling 场景结束时 <c>h.Owner.ResourcesReleased.IsCompletedSuccessfully</c> 为真。
+    /// <para>Checks that Read Exception Stops Owner With Sanitized Failure And No Sample. The final condition <c>h.Owner.ResourcesReleased.IsCompletedSuccessfully</c> must be true.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
+    /// <exception cref="InvalidOperationException">当前状态无法完成 ReadExceptionStopsOwnerWithSanitizedFailureAndNoSample 所要求的操作。 / The current state prevents completion of read exception stops owner with sanitized failure and no sample.</exception>
     [TestMethod]
     public async Task ReadExceptionStopsOwnerWithSanitizedFailureAndNoSample()
     {
@@ -284,6 +416,11 @@ public sealed class CommunicationOwnedPollingTests
         Assert.AreEqual(0L, h.Owner.GetPollingSnapshot()!.PublishedSamples); Assert.IsTrue(h.Owner.ResourcesReleased.IsCompletedSuccessfully);
     }
 
+    /// <summary>
+    /// 验证 CommunicationOwnedPollingTests 拒绝不符合约束的输入，预期抛出 InvalidOperationException。
+    /// <para>Checks that Stopping Before Start Cannot Create Stream Or Driver by requiring InvalidOperationException.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task StoppingBeforeStartCannotCreateStreamOrDriver()
     {
@@ -292,6 +429,11 @@ public sealed class CommunicationOwnedPollingTests
         await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => h.Owner.StartAsync());
     }
 
+    /// <summary>
+    /// 在 CommunicationOwnedPolling 场景下核对 <c>h.Driver.Writes</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Stop Cancels Queued Write Without Sending After Held Read Returns by comparing <c>h.Driver.Writes</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task StopCancelsQueuedWriteWithoutSendingAfterHeldReadReturns()
     {
@@ -304,6 +446,11 @@ public sealed class CommunicationOwnedPollingTests
         Assert.AreEqual(CommunicationWriteFailure.Stopping, result.Progress["P"].Failure); Assert.AreEqual(0, h.Driver.Writes);
     }
 
+    /// <summary>
+    /// 检查 CommunicationOwnedPolling 场景结束时 <c>h.Owner.Completion.IsCompleted</c> 为假。
+    /// <para>Checks that Slow Subscriber Remains Bounded While Owner Keeps Polling. The final condition <c>h.Owner.Completion.IsCompleted</c> must be false.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task SlowSubscriberRemainsBoundedWhileOwnerKeepsPolling()
     {
@@ -316,6 +463,11 @@ public sealed class CommunicationOwnedPollingTests
         Assert.AreEqual(2L, h.Owner.GetPollingSnapshot()!.PublishedBatches); Assert.IsFalse(h.Owner.Completion.IsCompleted);
     }
 
+    /// <summary>
+    /// 在 CommunicationOwnedPolling 场景下核对 <c>h.Owner.GetPollingSnapshot()!.PublishedSamples</c>，期望结果为 <c>0L</c>。
+    /// <para>Checks that Total Response Payload Budget Is Checked Even When Individual Values Fit by comparing <c>h.Owner.GetPollingSnapshot()!.PublishedSamples</c> with <c>0L</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task TotalResponsePayloadBudgetIsCheckedEvenWhenIndividualValuesFit()
     {
@@ -326,6 +478,11 @@ public sealed class CommunicationOwnedPollingTests
         Assert.AreEqual(0L, h.Owner.GetPollingSnapshot()!.PublishedSamples);
     }
 
+    /// <summary>
+    /// 在 CommunicationOwnedPolling 场景下核对 <c>h.Factory.CreateCalls</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that One Owner Cannot Split Read And Write Across Different Host Budgets by comparing <c>h.Factory.CreateCalls</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task OneOwnerCannotSplitReadAndWriteAcrossDifferentHostBudgets()
     {
@@ -344,6 +501,16 @@ public sealed class CommunicationOwnedPollingTests
 
     private sealed class Harness : IAsyncDisposable
     {
+        /// <summary>
+        /// 为 Harness 绑定本次使用的依赖与初始条件（holdOpen, holdCallback, failCallback, syncRead）。
+        /// <para>Initializes Harness with the supplied holdOpen, holdCallback, failCallback, syncRead context.</para>
+        /// </summary>
+        /// <param name="holdOpen">传给 Harness 的 bool 输入。省略时为 <c>false</c>。 / bool input to Harness. Defaults to <c>false</c>.</param>
+        /// <param name="holdCallback">传给 Harness 的 bool 输入。省略时为 <c>false</c>。 / bool input to Harness. Defaults to <c>false</c>.</param>
+        /// <param name="failCallback">传给 Harness 的 bool 输入。省略时为 <c>false</c>。 / bool input to Harness. Defaults to <c>false</c>.</param>
+        /// <param name="syncRead">本次调用的 syncRead 输入，按 bool 约定处理。省略时为 <c>false</c>。 / bool input for sync read in this operation. Defaults to <c>false</c>.</param>
+        /// <param name="polling">本次调用的 polling 输入，按 bool 约定处理。省略时为 <c>true</c>。 / bool input for polling in this operation. Defaults to <c>true</c>.</param>
+        /// <param name="plan">本次调用的 plan 输入，按 CommunicationReadPlan? 约定处理。省略时为 <c>null</c>。 / CommunicationReadPlan? input for plan in this operation. Defaults to <c>null</c>.</param>
         public Harness(bool holdOpen = false, bool holdCallback = false, bool failCallback = false, bool syncRead = false,
             bool polling = true, CommunicationReadPlan? plan = null)
         {
@@ -354,16 +521,60 @@ public sealed class CommunicationOwnedPollingTests
                 new(Budget, kind: CommunicationIoKind.SynchronousFallback),
                 polling ? new(plan ?? Plan(), Budget, Hub, new(Interval, ReadTimeout)) : null);
         }
+        /// <summary>
+        /// 记录 Harness 场景中的 Clock，用于核对预期和实际行为。
+        /// <para>Captures clock for comparing expected and observed behavior in Harness.</para>
+        /// </summary>
         public ManualCommunicationTimeProvider Clock { get; } = new();
+        /// <summary>
+        /// 记录 Harness 场景中的 Budget，用于核对预期和实际行为。
+        /// <para>Captures budget for comparing expected and observed behavior in Harness.</para>
+        /// </summary>
         public CommunicationIoBudget Budget { get; } = new(new(1, 1, 4));
+        /// <summary>
+        /// 记录 Harness 场景中的 Hub，用于核对预期和实际行为。
+        /// <para>Captures hub for comparing expected and observed behavior in Harness.</para>
+        /// </summary>
         public CommunicationSampleHub Hub { get; } = new();
+        /// <summary>
+        /// 记录 Harness 场景中的 Driver，用于核对预期和实际行为。
+        /// <para>Captures driver for comparing expected and observed behavior in Harness.</para>
+        /// </summary>
         public Fixture Driver { get; }
+        /// <summary>
+        /// 记录 Harness 场景中的 Factory，用于核对预期和实际行为。
+        /// <para>Captures factory for comparing expected and observed behavior in Harness.</para>
+        /// </summary>
         public ControlledSessionFactory Factory { get; }
+        /// <summary>
+        /// 当前连接代次的会话快照，尚未建立或已移除时可为空。
+        /// <para>Snapshot of the current session generation, absent before creation or after removal.</para>
+        /// </summary>
         public CommunicationSessionOwner Owner { get; }
+        /// <summary>
+        /// 在 Harness 中核对 Start 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the start scenario in Harness within the supplied test conditions.</para>
+        /// </summary>
+        /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
         public async Task Start() { await Owner.StartAsync(); await Owner.Ready.WaitAsync(Deadline); }
+        /// <summary>
+        /// 建立事件投递关系，调用方应在所属作用域结束时解除订阅。
+        /// <para>Establishes delivery for a consumer. Release the subscription when its scope ends.</para>
+        /// </summary>
+        /// <returns>供调用方继续处理的 CommunicationSampleSubscription 结果。 / CommunicationSampleSubscription result for the caller of subscribe.</returns>
         public CommunicationSampleSubscription Subscribe()
         { var result = Owner.TrySubscribe(); Assert.AreEqual(CommunicationSampleSubscriptionAdmission.Created, result.Admission); return result.Subscription!; }
+        /// <summary>
+        /// 在 Harness 中核对 Write 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the write scenario in Harness within the supplied test conditions.</para>
+        /// </summary>
+        /// <returns>供调用方继续处理的 CommunicationWriteRequest 结果。 / CommunicationWriteRequest result for the caller of write.</returns>
         public CommunicationWriteRequest Write() => new(Owner.Session, Guid.NewGuid(), "fixture-actor", null, [KeyValuePair.Create("P", CommunicationValue.FromInt64(1))]);
+        /// <inheritdoc />
+        /// <remarks>
+        /// 结束当前实例持有的资源生命周期，释放后调用方不得继续使用该实例。
+        /// <para>Ends this instance's ownership of resources. Callers must stop using it after disposal.</para>
+        /// </remarks>
         public async ValueTask DisposeAsync()
         {
             var stop = Owner.StopAsync(); Driver.ReadGate.Release(); Driver.CallbackGate.Release(); Driver.WriteGate.Release(); Driver.Lifetime.OpenGate.Release();
@@ -377,8 +588,22 @@ public sealed class CommunicationOwnedPollingTests
     {
         private readonly TaskCompletionSource _reached = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private readonly TaskCompletionSource _released = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        /// <summary>
+        /// 供等待方观察 Gate 的 Reached 时点，避免依赖固定延时。
+        /// <para>Lets callers observe the Reached milestone in Gate without relying on fixed delays.</para>
+        /// </summary>
         public Task Reached => _reached.Task;
+        /// <summary>
+        /// 在 Gate 中核对 Release 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the release scenario in Gate within the supplied test conditions.</para>
+        /// </summary>
         public void Release() => _released.TrySetResult();
+        /// <summary>
+        /// 在 Gate 中核对 Wait 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the wait scenario in Gate within the supplied test conditions.</para>
+        /// </summary>
+        /// <param name="token">传播取消请求，不代表底层工作已结束。 / Requests cancellation without certifying completion.</param>
+        /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
         public Task WaitAsync(CancellationToken token) { _reached.TrySetResult(); return _released.Task.WaitAsync(token); }
     }
 
@@ -386,20 +611,82 @@ public sealed class CommunicationOwnedPollingTests
         : ICommunicationSessionLifetime, ICommunicationReadExecutor, ICommunicationWriteExecutor
     {
         private int _reads, _writes, _active, _maximum, _callbacks;
+        /// <summary>
+        /// 记录 Fixture 场景中的 Lifetime，用于核对预期和实际行为。
+        /// <para>Captures lifetime for comparing expected and observed behavior in Fixture.</para>
+        /// </summary>
         public ControlledSessionLifetime Lifetime { get; } = new(new() { HoldOpen = holdOpen });
+        /// <summary>
+        /// 记录 Fixture 场景中的 ReadGate，用于核对预期和实际行为。
+        /// <para>Captures read gate for comparing expected and observed behavior in Fixture.</para>
+        /// </summary>
         public Gate ReadGate { get; } = new();
+        /// <summary>
+        /// 记录 Fixture 场景中的 WriteGate，用于核对预期和实际行为。
+        /// <para>Captures write gate for comparing expected and observed behavior in Fixture.</para>
+        /// </summary>
         public Gate WriteGate { get; } = new();
+        /// <summary>
+        /// 记录 Fixture 场景中的 CallbackGate，用于核对预期和实际行为。
+        /// <para>Captures callback gate for comparing expected and observed behavior in Fixture.</para>
+        /// </summary>
         public Gate CallbackGate { get; } = new();
+        /// <summary>
+        /// 供等待方观察 Fixture 的 Read Returned 时点，避免依赖固定延时。
+        /// <para>Lets callers observe the Read Returned milestone in Fixture without relying on fixed delays.</para>
+        /// </summary>
         public TaskCompletionSource ReadReturned { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        /// <summary>
+        /// 供等待方观察 Fixture 的 Second Read 时点，避免依赖固定延时。
+        /// <para>Lets callers observe the Second Read milestone in Fixture without relying on fixed delays.</para>
+        /// </summary>
         public TaskCompletionSource SecondRead { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        /// <summary>
+        /// 记录 Fixture 场景中的 Result，用于核对预期和实际行为。
+        /// <para>Captures result for comparing expected and observed behavior in Fixture.</para>
+        /// </summary>
         public Func<CommunicationSessionId, CommunicationReadPlan, long, CommunicationSampleBatch>? Result { get; set; }
+        /// <summary>
+        /// 供 Fixture 核对 Reads 的当前观测值，并发更新后应重新读取。
+        /// <para>Observed reads in Fixture. Read again after concurrent updates.</para>
+        /// </summary>
         public int Reads => Volatile.Read(ref _reads);
+        /// <summary>
+        /// 供 Fixture 核对 Writes 的当前观测值，并发更新后应重新读取。
+        /// <para>Observed writes in Fixture. Read again after concurrent updates.</para>
+        /// </summary>
         public int Writes => Volatile.Read(ref _writes);
+        /// <summary>
+        /// 用于 Fixture 的 Maximum Concurrent 边界判断，应在分配或执行前核对。
+        /// <para>Bounds maximum concurrent in Fixture. Check it before allocating or starting work.</para>
+        /// </summary>
         public int MaximumConcurrent => Volatile.Read(ref _maximum);
+        /// <summary>
+        /// 供 Fixture 在处理 Unsafe Stop 条件时选择分支，状态变化后需重新判断。
+        /// <para>Branch condition for unsafe stop in Fixture. Re-evaluate after a state change.</para>
+        /// </summary>
         public bool UnsafeStop { get; private set; }
+        /// <summary>
+        /// 供 Fixture 在处理 Unsafe Dispose 条件时选择分支，状态变化后需重新判断。
+        /// <para>Branch condition for unsafe dispose in Fixture. Re-evaluate after a state change.</para>
+        /// </summary>
         public bool UnsafeDispose { get; private set; }
+        /// <summary>
+        /// 仅当所属工作真正退出后才可将此信号作为完成依据。
+        /// <para>Use this signal as a shutdown barrier only once owned work has actually drained.</para>
+        /// </summary>
         public Task Stopped => Lifetime.Stopped;
+        /// <inheritdoc />
+        /// <remarks>
+        /// 按当前配置建立会话，打开任务完成前不能假定通道已就绪。
+        /// <para>Opens the configured session. Wait for the open result before assuming readiness.</para>
+        /// </remarks>
         public Task OpenAsync(CancellationToken token) => Lifetime.OpenAsync(token);
+        /// <inheritdoc />
+        /// <remarks>
+        /// 在 Fixture 中核对 Read 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the read scenario in Fixture within the supplied test conditions.</para>
+        /// </remarks>
         public Task<CommunicationSampleBatch> ReadAsync(CommunicationSessionId id, CommunicationReadPlan plan, CancellationToken token)
         {
             if (syncRead) ReadGate.WaitAsync(CancellationToken.None).GetAwaiter().GetResult();
@@ -426,6 +713,11 @@ public sealed class CommunicationOwnedPollingTests
             }
             finally { Interlocked.Decrement(ref _active); ReadReturned.TrySetResult(); }
         }
+        /// <inheritdoc />
+        /// <remarks>
+        /// 在 Fixture 中核对 Execute 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the execute scenario in Fixture within the supplied test conditions.</para>
+        /// </remarks>
         public async Task ExecuteAsync(CommunicationWriteAttempt attempt, CancellationToken token)
         {
             Enter(); Interlocked.Increment(ref _writes);
@@ -442,8 +734,23 @@ public sealed class CommunicationOwnedPollingTests
             var active = Interlocked.Increment(ref _active);
             int seen; do { seen = Volatile.Read(ref _maximum); if (seen >= active) return; } while (Interlocked.CompareExchange(ref _maximum, active, seen) != seen);
         }
+        /// <inheritdoc />
+        /// <remarks>
+        /// 请求中断在途调用，完成状态仍以原始操作的退出为准。
+        /// <para>Requests interruption without treating the request itself as completion of the underlying operation.</para>
+        /// </remarks>
         public void RequestAbort() => Lifetime.RequestAbort();
+        /// <inheritdoc />
+        /// <remarks>
+        /// 发起有序停机，取消等待不表示后台工作已经结束。
+        /// <para>Initiates orderly shutdown. Cancelling the wait does not establish that background work ended.</para>
+        /// </remarks>
         public Task StopAsync(CancellationToken token) { UnsafeStop |= Volatile.Read(ref _active) != 0 || Volatile.Read(ref _callbacks) != 0; return Lifetime.StopAsync(token); }
+        /// <inheritdoc />
+        /// <remarks>
+        /// 结束当前实例持有的资源生命周期，释放后调用方不得继续使用该实例。
+        /// <para>Ends this instance's ownership of resources. Callers must stop using it after disposal.</para>
+        /// </remarks>
         public ValueTask DisposeAsync() { UnsafeDispose |= Volatile.Read(ref _active) != 0 || Volatile.Read(ref _callbacks) != 0; return Lifetime.DisposeAsync(); }
     }
 }

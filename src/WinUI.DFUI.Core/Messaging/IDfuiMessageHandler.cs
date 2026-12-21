@@ -1,147 +1,41 @@
+// ============================================================================
+// 文件名称 / File Name   : IDfuiMessageHandler.cs
+// 项目/模块 / Module      : WinUI.DFUI.Messaging
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-01
+// 修改记录 / History     : 2026-12-01 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 处理 MessageHandler 中的消息接收和投递。
+//                          Handles message reception and delivery in MessageHandler.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-01
+// 核心职责 / Core Duty   : 在 Messaging 内协调调用方和 MessageHandler 的数据边界。
+//                          Coordinates data exchanged with MessageHandler in Messaging.
+// 关键约束 / Constraints : 队列接纳与对端处理是不同阶段。
+//                          Separate local admission from remote processing.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 
 namespace WinUI.DFUI.Messaging;
 
-/// <summary>A DI-created handler. Each delivery owns a new asynchronous dependency scope.</summary>
+/// <summary>
+/// 处理 MessageHandler 中的消息接收和投递。
+/// <para>A DI-created handler. Each delivery owns a new asynchronous dependency scope.</para>
+/// </summary>
+/// <typeparam name="TMessage">约束 IDfuiMessageHandler 所用的 TMessage 类型。 / Type used for the TMessage contract in IDfuiMessageHandler.</typeparam>
 public interface IDfuiMessageHandler<in TMessage> where TMessage : class
 {
+    /// <summary>
+    /// 在 IDfuiMessageHandler 中调度 Handle，调用方需要观察异步结果及异常。
+    /// <para>Coordinates handle in IDfuiMessageHandler. Observe completion and failures through the returned operation.</para>
+    /// </summary>
+    /// <param name="message">本次投递或记录的消息。 / Message to deliver or record.</param>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。 / Requests cancellation without certifying completion.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     Task HandleAsync(TMessage message, CancellationToken cancellationToken);
-}
-
-public static class DfuiMessageHandlerRegistration
-{
-    /// <summary>Registers a host-lifetime subscription activated by Host.StartAsync.</summary>
-    public static IServiceCollection AddDfuiMessageHandler<TMessage, THandler>(this IServiceCollection services,
-        string? channel = null, DfuiMessageDelivery delivery = DfuiMessageDelivery.Caller)
-        where TMessage : class where THandler : class, IDfuiMessageHandler<TMessage>
-    {
-        ArgumentNullException.ThrowIfNull(services);
-        if (!Enum.IsDefined(delivery))
-            throw new ArgumentOutOfRangeException(nameof(delivery));
-        string key = channel ?? string.Empty;
-        var previous = services.Select(item => item.ImplementationInstance)
-            .OfType<HandlerRegistration<TMessage, THandler>>().FirstOrDefault(item => item.Channel == key);
-        if (previous is not null)
-        {
-            if (previous.Delivery != delivery)
-                throw new InvalidOperationException("A message handler registration cannot have conflicting delivery modes.");
-            return services;
-        }
-
-        services.AddDfuiMessaging();
-        services.TryAddTransient<THandler>();
-        services.AddSingleton<IMessageHandlerRegistration>(new HandlerRegistration<TMessage, THandler>(key, delivery));
-        services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, DfuiMessageHandlerService>());
-        return services;
-    }
-
-    private sealed record HandlerRegistration<TMessage, THandler>(string Channel, DfuiMessageDelivery Delivery)
-        : IMessageHandlerRegistration where TMessage : class where THandler : class, IDfuiMessageHandler<TMessage>
-    {
-        public void Attach(IDfuiMessageScope scope, IServiceScopeFactory services, DfuiMessageHandlerService lifetime) =>
-            scope.SubscribeAsync<TMessage>((message, cancellation) => lifetime.DeliverAsync(async token =>
-            {
-                var dependencies = services.CreateAsyncScope();
-                await using (dependencies.ConfigureAwait(false))
-                {
-                    var handler = dependencies.ServiceProvider.GetRequiredService<THandler>();
-                    await handler.HandleAsync(message, token).ConfigureAwait(false);
-                }
-            }, cancellation), Channel, Delivery);
-    }
-}
-
-internal interface IMessageHandlerRegistration
-{
-    void Attach(IDfuiMessageScope scope, IServiceScopeFactory services, DfuiMessageHandlerService lifetime);
-}
-
-internal sealed class DfuiMessageHandlerService(IDfuiMessageBus messages, IServiceScopeFactory services,
-    IEnumerable<IMessageHandlerRegistration> registrations) : IHostedService, IDisposable
-{
-    private readonly object _gate = new();
-    private readonly HashSet<Task> _running = [];
-    private readonly CancellationTokenSource _stopping = new();
-    private IDfuiMessageScope? _scope;
-    private bool _accepting;
-
-    public Task StartAsync(CancellationToken cancellationToken)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-        lock (_gate)
-        {
-            if (_scope is not null)
-                return Task.CompletedTask;
-            if (_stopping.IsCancellationRequested)
-                throw new InvalidOperationException("A stopped handler service cannot be restarted.");
-            var scope = messages.CreateScope();
-            try
-            {
-                foreach (var registration in registrations)
-                    registration.Attach(scope, services, this);
-                _scope = scope;
-                _accepting = true;
-            }
-            catch
-            {
-                scope.Dispose();
-                throw;
-            }
-        }
-        return Task.CompletedTask;
-    }
-
-    internal async Task DeliverAsync(Func<CancellationToken, Task> handle, CancellationToken cancellationToken)
-    {
-        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        lock (_gate)
-        {
-            if (!_accepting)
-                return;
-            _running.Add(completion.Task);
-        }
-        try
-        {
-            using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _stopping.Token);
-            cancellation.Token.ThrowIfCancellationRequested();
-            await handle(cancellation.Token).ConfigureAwait(false);
-        }
-        finally
-        {
-            lock (_gate)
-            {
-                _running.Remove(completion.Task);
-                completion.TrySetResult();
-            }
-        }
-    }
-
-    public async Task StopAsync(CancellationToken cancellationToken)
-    {
-        Task[] running;
-        lock (_gate)
-        {
-            _accepting = false;
-            _scope?.Dispose();
-            _scope = null;
-            running = [.. _running];
-        }
-        try { _stopping.Cancel(); }
-        finally { await Task.WhenAll(running).WaitAsync(cancellationToken).ConfigureAwait(false); }
-    }
-
-    public void Dispose()
-    {
-        lock (_gate)
-        {
-            _accepting = false;
-            _scope?.Dispose();
-            _scope = null;
-        }
-        _stopping.Cancel();
-        // Deliveries can still finish after a host's shutdown deadline expires.
-        // Keep the source available to their linked tokens until it is collected.
-    }
 }

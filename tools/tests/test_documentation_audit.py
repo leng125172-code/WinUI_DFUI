@@ -52,6 +52,7 @@ class DocumentationAuditTests(unittest.TestCase):
         """
         with tempfile.TemporaryDirectory() as folder:
             for name, data in files.items():
+                (Path(folder) / name).parent.mkdir(parents=True, exist_ok=True)
                 (Path(folder) / name).write_text(data, encoding="utf-8")
             subprocess.run(["git", "init", "-q"], cwd=folder, check=True)
             subprocess.run(["git", "add", "."], cwd=folder, check=True)
@@ -59,10 +60,42 @@ class DocumentationAuditTests(unittest.TestCase):
             self.assertEqual(run.returncode, expected)
             return {item["path"]: item for item in json.loads(run.stdout)["files"]}
 
+    def test_unstaged_split(self):
+        """原文件已移走时也应检查新目录的未暂存类型。 / Check an unstaged type even after its tracked source was moved."""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            old = root / "Group.cs"
+            old.write_text("public class Example {}", encoding="utf-8")
+            subprocess.run(["git", "add", old.name], cwd=root, check=True)
+            (root / "Models").mkdir()
+            old.rename(root / "Models" / "Example.cs")
+            (root / ".gitignore").write_text("obj/\n", encoding="utf-8")
+            (root / "obj").mkdir()
+            (root / "obj" / "Generated.cs").write_text("", encoding="utf-8")
+            result = subprocess.run(["dotnet", str(DLL), folder], cwd=ROOT, stdout=subprocess.PIPE)
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual([item["path"] for item in json.loads(result.stdout)["files"]], ["Models/Example.cs"])
+
+    def test_top_level_scope_and_review(self):
+        """识别跨条件的独立类型和缺失的审核签名。 / Detect separate conditional types and incomplete sign-off."""
+        files = {
+            "src/Outer.cs": "internal class Outer { private class Inner {} }",
+            "src/Two.cs": "#if A\ninternal enum Mode { A }\n#else\ninternal delegate void Done();\n#endif",
+            "src/Signed.cs": "// 审核状态 / Review : [x] 人工复核已通过 (Human Review Passed)\n"
+                             "// 审核时间 / Reviewed : 2026-02-30\ninternal class Signed {}",
+        }
+        result = self.inspect_sources(files, 1)
+        self.assertNotIn("multiple-top-level-types", result["src/Outer.cs"]["issues"])
+        self.assertIn("multiple-top-level-types", result["src/Two.cs"]["issues"])
+        self.assertIn("missing-reviewer", result["src/Signed.cs"]["issues"])
+        self.assertIn("invalid-review-date", result["src/Signed.cs"]["issues"])
+
     def test_contracts(self):
         """以公开契约作正例，防止合规成员被误报。 / Use public contracts as positive cases to detect false positives."""
         path = ROOT / "src/WinUI.DFUI.Communication.Abstractions"
-        files = {p.name: p.read_text(encoding="utf-8") for p in path.glob("*.cs")}
+        files = {p.relative_to(path).as_posix(): p.read_text(encoding="utf-8") for p in path.rglob("*.cs")
+                 if not {"bin", "obj"}.intersection(p.relative_to(path).parts)}
         reports = self.inspect_sources(files, 0)
         self.assertEqual(set(reports), set(files))
         self.assertGreater(sum(item["declarations"] for item in reports.values()), 0)

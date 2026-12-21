@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : CommunicationDevicePolicyTests.cs
+// 项目/模块 / Module      : WinUI.DFUI.CommunicationTests
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-08
+// 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 CommunicationDevicePolicy 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for CommunicationDevicePolicy.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-08
+// 核心职责 / Core Duty   : 通过独立用例核对设备连接策略。
+//                          Checks device connection policies using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -9,6 +28,10 @@ using Harness = WinUI.DFUI.CommunicationTests.CommunicationHostReconnectTests.Ha
 
 namespace WinUI.DFUI.CommunicationTests;
 
+/// <summary>
+/// 验证 CommunicationDevicePolicy 的调用顺序和结果边界。
+/// <para>Exercises invocation order and outcome boundaries for CommunicationDevicePolicy.</para>
+/// </summary>
 [TestClass]
 public sealed class CommunicationDevicePolicyTests
 {
@@ -31,6 +54,10 @@ public sealed class CommunicationDevicePolicyTests
         Assert.AreEqual(0, h.Attempts[1][0].Lifetime.StopCalls);
     }
 
+    /// <summary>
+    /// 检查 CommunicationDevicePolicy 场景结束时 <c>options.EnableWrites</c> 为假。
+    /// <para>Checks that Policy Input And Metadata Capacity Are Bounded And No Io Is Enabled. The final condition <c>options.EnableWrites</c> must be false.</para>
+    /// </summary>
     [TestMethod]
     public void PolicyInputAndMetadataCapacityAreBoundedAndNoIoIsEnabled()
     {
@@ -44,6 +71,12 @@ public sealed class CommunicationDevicePolicyTests
         Assert.IsFalse(options.EnableConnections); Assert.IsFalse(options.EnablePolling); Assert.IsFalse(options.EnableWrites);
     }
 
+    /// <summary>
+    /// 在 CommunicationDevicePolicy 场景下核对 <c>h.Probe.Created.Count</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Invalid Policy Configuration Fails Before Factory Construction by comparing <c>h.Probe.Created.Count</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <param name="kind">传给 InvalidPolicyConfigurationFailsBeforeFactoryConstruction 的 string 输入。 / string input to InvalidPolicyConfigurationFailsBeforeFactoryConstruction.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     [DataRow("unknown")]
     [DataRow("duplicate")]
@@ -59,6 +92,11 @@ public sealed class CommunicationDevicePolicyTests
         Assert.AreEqual(0, h.Probe.Constructions); Assert.AreEqual(0, h.Probe.Created.Count);
     }
 
+    /// <summary>
+    /// 在 CommunicationDevicePolicy 场景下核对 <c>h.Probe.Constructions</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that First Policy Snapshot Survives Monitor Eviction by comparing <c>h.Probe.Constructions</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task FirstPolicySnapshotSurvivesMonitorEviction()
     {
@@ -79,6 +117,11 @@ public sealed class CommunicationDevicePolicyTests
         Assert.AreEqual(CommunicationDeviceRequirement.Optional, h.Device().Requirement); Assert.AreEqual(0, h.Probe.Constructions);
     }
 
+    /// <summary>
+    /// 检查 CommunicationDevicePolicy 场景结束时 <c>h.Runtime.ResourcesReleased.IsCompletedSuccessfully</c> 为真。
+    /// <para>Checks that Missing Policy Keeps Required Failure Rollback Behavior. The final condition <c>h.Runtime.ResourcesReleased.IsCompletedSuccessfully</c> must be true.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task MissingPolicyKeepsRequiredFailureRollbackBehavior()
     {
@@ -87,6 +130,13 @@ public sealed class CommunicationDevicePolicyTests
         Assert.AreEqual(CommunicationSupervisorState.Faulted, h.Runtime.GetSnapshot().State); Assert.IsTrue(h.Runtime.ResourcesReleased.IsCompletedSuccessfully);
     }
 
+    /// <summary>
+    /// 在 CommunicationDevicePolicy 场景下核对 <c>h.Leases.Count</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Safe Optional Startup Failure Does Not Stop Required Device And Remains Visible by comparing <c>h.Leases.Count</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <param name="kind">用于初始化 FactoryFailure 的 CommunicationFailureKind 值。 / CommunicationFailureKind value used to initialize FactoryFailure.</param>
+    /// <param name="factoryFailure">传给 SafeOptionalStartupFailureDoesNotStopRequiredDeviceAndRemainsVisible 的 bool 输入。 / bool input to SafeOptionalStartupFailureDoesNotStopRequiredDeviceAndRemainsVisible.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     [DataRow(CommunicationFailureKind.Unknown, false)]
     [DataRow(CommunicationFailureKind.LicenseDenied, false)]
@@ -106,6 +156,11 @@ public sealed class CommunicationDevicePolicyTests
         Assert.IsTrue(h.Runtime.ResourcesReleased.IsCompletedSuccessfully); Assert.AreEqual(0, h.Leases.Count);
     }
 
+    /// <summary>
+    /// 在 CommunicationDevicePolicy 场景下核对 <c>h.Runtime.GetSnapshot().ActiveStarts</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Required Devices Start First Even When Held Optional Is Configured First And Only One Slot Exists by comparing <c>h.Runtime.GetSnapshot().ActiveStarts</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task RequiredDevicesStartFirstEvenWhenHeldOptionalIsConfiguredFirstAndOnlyOneSlotExists()
     {
@@ -117,6 +172,11 @@ public sealed class CommunicationDevicePolicyTests
         optional.Lifetime.OpenGate.Release(); await Until(() => h.Runtime.GetSnapshot().State == CommunicationSupervisorState.Running);
     }
 
+    /// <summary>
+    /// 验证 CommunicationDevicePolicyTests 的场景 NoRequiredDevicesMeansImmediateReadyButOptionalAdmissionStillRequiresItsOwnOnlineSession，核对触发条件和可观察结果。
+    /// <para>Checks that no Required Devices Means Immediate Ready But Optional Admission Still Requires Its Own Online Session.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task NoRequiredDevicesMeansImmediateReadyButOptionalAdmissionStillRequiresItsOwnOnlineSession()
     {
@@ -129,6 +189,11 @@ public sealed class CommunicationDevicePolicyTests
         await AssertHealthyWrite(h, 0); Assert.AreSame(ready, h.Runtime.Ready);
     }
 
+    /// <summary>
+    /// 在 CommunicationDevicePolicy 场景下核对 <c>h.Device().RetriesUsed</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Optional Online Permanent Failure Isolated And Required Subscriptions Remain Available by comparing <c>h.Device().RetriesUsed</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task OptionalOnlinePermanentFailureIsolatedAndRequiredSubscriptionsRemainAvailable()
     {
@@ -145,6 +210,11 @@ public sealed class CommunicationDevicePolicyTests
         await AssertHealthyWrite(h); Assert.AreEqual(0, h.Device().RetriesUsed); AssertDegraded(h);
     }
 
+    /// <summary>
+    /// 检查 CommunicationDevicePolicy 场景结束时 <c>h.Probe.UnsafeReplacement</c> 为假。
+    /// <para>Checks that Optional Retry Changes Only Its Identity And Keeps Required Writes Open. The final condition <c>h.Probe.UnsafeReplacement</c> must be false.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task OptionalRetryChangesOnlyItsIdentityAndKeepsRequiredWritesOpen()
     {
@@ -162,6 +232,11 @@ public sealed class CommunicationDevicePolicyTests
         Assert.AreEqual(1, next.Writer.Writes); Assert.IsFalse(h.Probe.UnsafeReplacement);
     }
 
+    /// <summary>
+    /// 检查 CommunicationDevicePolicy 场景结束时 <c>h.Runtime.ResourcesReleased.IsCompletedSuccessfully</c> 为真。
+    /// <para>Checks that Optional Retry Exhaustion Stops Only That Device And Does Not Reset Its Budget. The final condition <c>h.Runtime.ResourcesReleased.IsCompletedSuccessfully</c> must be true.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task OptionalRetryExhaustionStopsOnlyThatDeviceAndDoesNotResetItsBudget()
     {
@@ -174,6 +249,12 @@ public sealed class CommunicationDevicePolicyTests
         await AssertHealthyWrite(h); await h.Host.StopAsync().WaitAsync(Deadline); Assert.IsTrue(h.Runtime.ResourcesReleased.IsCompletedSuccessfully);
     }
 
+    /// <summary>
+    /// 检查 CommunicationDevicePolicy 场景结束时 <c>h.Device().HasScope</c> 为假。
+    /// <para>Checks that Optional Drain Retains Ownership And Does Not Block Healthy Device Admissions. The final condition <c>h.Device().HasScope</c> must be false.</para>
+    /// </summary>
+    /// <param name="held">用于初始化 HoldStop 的 string 值。 / string value used to initialize HoldStop.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     [DataRow("stop")]
     [DataRow("stopped")]
@@ -194,6 +275,13 @@ public sealed class CommunicationDevicePolicyTests
         await Until(() => h.Device().State == CommunicationManagedSessionState.Faulted); Assert.AreEqual(1, h.Leases.Count); Assert.IsFalse(h.Device().HasScope);
     }
 
+    /// <summary>
+    /// 检查 CommunicationDevicePolicy 场景结束时 <c>h.Device().HasScope</c> 为真。
+    /// <para>Checks that Optional Unsafe Lifecycle Still Fails Whole Host Even When Reconnect Is Disabled. The final condition <c>h.Device().HasScope</c> must be true.</para>
+    /// </summary>
+    /// <param name="fault">用于初始化 Faults 的 ControlledSessionFaults 值。 / ControlledSessionFaults value used to initialize Faults.</param>
+    /// <param name="normalStop">传给 OptionalUnsafeLifecycleStillFailsWholeHostEvenWhenReconnectIsDisabled 的 bool 输入。 / bool input to OptionalUnsafeLifecycleStillFailsWholeHostEvenWhenReconnectIsDisabled.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     [DataRow(ControlledSessionFaults.Stop, false)]
     [DataRow(ControlledSessionFaults.Dispose, false)]
@@ -214,6 +302,11 @@ public sealed class CommunicationDevicePolicyTests
         else { Assert.IsFalse(h.Runtime.ResourcesReleased.IsCompletedSuccessfully); Assert.AreEqual(1, h.Leases.Count); Assert.IsTrue(h.Device().HasScope); }
     }
 
+    /// <summary>
+    /// 在 CommunicationDevicePolicy 场景下核对 <c>h.Probe.Created.Count</c>，期望结果为 <c>2</c>。
+    /// <para>Checks that Optional Scope Failure Is Global And Never Repeated Or Retried by comparing <c>h.Probe.Created.Count</c> with <c>2</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task OptionalScopeFailureIsGlobalAndNeverRepeatedOrRetried()
     {
@@ -224,6 +317,11 @@ public sealed class CommunicationDevicePolicyTests
         Assert.IsTrue(h.Runtime.GetSnapshot().Failures.Contains(CommunicationSupervisorFailure.ScopeDisposeFailed)); Assert.AreEqual(2, h.Probe.Created.Count);
     }
 
+    /// <summary>
+    /// 在 CommunicationDevicePolicy 场景下核对 <c>h.Probe.Created.Count</c>，期望结果为 <c>2</c>。
+    /// <para>Checks that Optional Read And Callback Must Actually Finish Before Host Stop Can Complete by comparing <c>h.Probe.Created.Count</c> with <c>2</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task OptionalReadAndCallbackMustActuallyFinishBeforeHostStopCanComplete()
     {
@@ -242,6 +340,11 @@ public sealed class CommunicationDevicePolicyTests
         Assert.AreEqual(2, h.Probe.Created.Count);
     }
 
+    /// <summary>
+    /// 检查 CommunicationDevicePolicy 场景结束时 <c>h.Device().LastFaults.Any(f =&gt; f.Kind == CommunicationFailureKind.Timeout)</c> 为真。
+    /// <para>Checks that Optional Open Timeout Retains Startup Slot Until The Original Call Returns While Required Stays Usable. The final condition <c>h.Device().LastFaults.Any(f =&gt; f.Kind == CommunicationFailureKind.Timeout)</c> must be true.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task OptionalOpenTimeoutRetainsStartupSlotUntilTheOriginalCallReturnsWhileRequiredStaysUsable()
     {
@@ -255,6 +358,11 @@ public sealed class CommunicationDevicePolicyTests
         Assert.AreEqual(0, h.Runtime.GetSnapshot().ActiveStarts); Assert.AreEqual(1, h.Leases.Count); Assert.IsTrue(h.Device().LastFaults.Any(f => f.Kind == CommunicationFailureKind.Timeout));
     }
 
+    /// <summary>
+    /// 在 CommunicationDevicePolicy 场景下核对 <c>optional.Lifetime.OpenCalls</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Required Reconnecting Closes Optional Admissions Until Required Is Currently Online Again by comparing <c>optional.Lifetime.OpenCalls</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task RequiredReconnectingClosesOptionalAdmissionsUntilRequiredIsCurrentlyOnlineAgain()
     {
@@ -267,6 +375,11 @@ public sealed class CommunicationDevicePolicyTests
         await AssertHealthyWrite(h, 0); Assert.AreEqual(1, optional.Lifetime.OpenCalls);
     }
 
+    /// <summary>
+    /// 检查 CommunicationDevicePolicy 场景结束时 <c>h.Runtime.ResourcesReleased.IsCompletedSuccessfully</c> 为真。
+    /// <para>Checks that Only Optional Device May Stay Faulted While Ready And Successful Stop Remain Well Defined. The final condition <c>h.Runtime.ResourcesReleased.IsCompletedSuccessfully</c> must be true.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task OnlyOptionalDeviceMayStayFaultedWhileReadyAndSuccessfulStopRemainWellDefined()
     {
@@ -277,6 +390,11 @@ public sealed class CommunicationDevicePolicyTests
         Assert.AreEqual(0, h.Leases.Count); await h.Host.StopAsync().WaitAsync(Deadline); Assert.IsTrue(h.Runtime.ResourcesReleased.IsCompletedSuccessfully);
     }
 
+    /// <summary>
+    /// 验证 CommunicationDevicePolicyTests 的场景 OnlineOptionalCannotAcceptNewWorkBeforeRequiredHandshakeCompletes，核对触发条件和可观察结果。
+    /// <para>Checks that online Optional Cannot Accept New Work Before Required Handshake Completes.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task OnlineOptionalCannotAcceptNewWorkBeforeRequiredHandshakeCompletes()
     {
@@ -290,6 +408,11 @@ public sealed class CommunicationDevicePolicyTests
         optional.ReadGate.Release(); await AssertHealthyWrite(h, 0);
     }
 
+    /// <summary>
+    /// 在 CommunicationDevicePolicy 场景下核对 <c>h.Runtime.TryEnqueue(request).Admission</c>，期望结果为 <c>CommunicationCommandAdmission.WrongSession</c>。
+    /// <para>Checks that Optional Unknown Write Is Not Transferred Or Retargeted While Required Writes Continue by comparing <c>h.Runtime.TryEnqueue(request).Admission</c> with <c>CommunicationCommandAdmission.WrongSession</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task OptionalUnknownWriteIsNotTransferredOrRetargetedWhileRequiredWritesContinue()
     {
@@ -310,6 +433,11 @@ public sealed class CommunicationDevicePolicyTests
         Assert.AreEqual(CommunicationCommandAdmission.WrongSession, h.Runtime.TryEnqueue(request).Admission);
     }
 
+    /// <summary>
+    /// 在 CommunicationDevicePolicy 场景下核对 <c>h.Probe.Created.Count</c>，期望结果为 <c>2</c>。
+    /// <para>Checks that Late Optional License Failure Blocks Retry But Does Not Stop Safely Released Required Sibling by comparing <c>h.Probe.Created.Count</c> with <c>2</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task LateOptionalLicenseFailureBlocksRetryButDoesNotStopSafelyReleasedRequiredSibling()
     {
@@ -324,6 +452,11 @@ public sealed class CommunicationDevicePolicyTests
         Assert.IsFalse(h.Device().HasLease); Assert.AreEqual(2, h.Probe.Created.Count);
     }
 
+    /// <summary>
+    /// 检查 CommunicationDevicePolicy 场景结束时 <c>h.Probe.UnsafeReplacement</c> 为假。
+    /// <para>Checks that Optional Open Failure Can Retry After Required Ready Without Closing Healthy Writes. The final condition <c>h.Probe.UnsafeReplacement</c> must be false.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task OptionalOpenFailureCanRetryAfterRequiredReadyWithoutClosingHealthyWrites()
     {
@@ -335,6 +468,11 @@ public sealed class CommunicationDevicePolicyTests
         Assert.AreEqual(1, h.Attempts[1][0].Lifetime.OpenCalls); Assert.IsFalse(h.Probe.UnsafeReplacement);
     }
 
+    /// <summary>
+    /// 检查 CommunicationDevicePolicy 场景结束时 <c>h.Runtime.ResourcesReleased.IsCompletedSuccessfully</c> 为真。
+    /// <para>Checks that Optional Abort Failure Still Fails Whole Host After Original Open Actually Returns. The final condition <c>h.Runtime.ResourcesReleased.IsCompletedSuccessfully</c> must be true.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task OptionalAbortFailureStillFailsWholeHostAfterOriginalOpenActuallyReturns()
     {

@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : CommunicationPdbProbe.cs
+// 项目/模块 / Module      : communication-package-consumer
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-08
+// 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 执行 CommunicationPdbProbe 对应的工程核验。
+//                          Runs the project checks defined by CommunicationPdbProbe.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-08
+// 核心职责 / Core Duty   : 按指定输入核对执行结果，并向调用方报告差异。
+//                          Evaluate results against the supplied inputs and report discrepancies.
+// 关键约束 / Constraints : 仅对当前输入与运行环境作结论，错误不得被当作成功。
+//                          Scope results to the supplied inputs and environment. Propagate failures.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Reflection.Metadata;
 using System.Runtime.InteropServices;
 using System.Text.Json;
@@ -8,6 +27,15 @@ internal static class CommunicationPdbProbe
     private sealed record Input(string SourceCommit, PackageInput[] Packages);
     private sealed record PackageResult(string Id, int TrackedDocuments, int GeneratedDocuments, string? Failure);
 
+    /// <summary>
+    /// 在 CommunicationPdbProbe 中执行 Run，等待 ReadAllTextAsync 返回后再继续后续处理。
+    /// <para>Coordinates run in CommunicationPdbProbe, awaiting ReadAllTextAsync before continuing.</para>
+    /// </summary>
+    /// <param name="architecture">传给 InvalidOperationException 的 string 输入。 / string input to InvalidOperationException.</param>
+    /// <param name="manifestPath">传给 ReadAllTextAsync 的 string 输入。 / string input to ReadAllTextAsync.</param>
+    /// <param name="reportPath">传给 WriteAllTextAsync 的 string 输入。 / string input to WriteAllTextAsync.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
+    /// <exception cref="InvalidOperationException">不满足调用要求，触发条件包括 <c>!RuntimeInformation.ProcessArchitecture.ToString().Equals(architecture, StringComparison.OrdinalIgnoreCase)</c>。 / Rejected when a guard holds, including <c>!RuntimeInformation.ProcessArchitecture.ToString().Equals(architecture, StringComparison.OrdinalIgnoreCase)</c>.</exception>
     public static async Task RunAsync(string architecture, string manifestPath, string reportPath)
     {
         if (!RuntimeInformation.ProcessArchitecture.ToString().Equals(architecture, StringComparison.OrdinalIgnoreCase))

@@ -1,110 +1,53 @@
+// ============================================================================
+// 文件名称 / File Name   : IDfuiLanguageService.cs
+// 项目/模块 / Module      : WinUI.DFUI.Localization
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-15
+// 修改记录 / History     : 2026-12-15 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 处理 LanguageService 中的运行时语言选择。
+//                          Handles runtime language selection in LanguageService.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-15
+// 核心职责 / Core Duty   : 在 Localization 内协调调用方和 LanguageService 的数据边界。
+//                          Coordinates data exchanged with LanguageService in Localization.
+// 关键约束 / Constraints : 语言切换仅刷新显示文本，保留资源键和设备标识。
+//                          Refresh display text without changing resource keys or device identifiers.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Globalization;
 using System.Reflection;
 using Microsoft.Windows.Globalization;
 
 namespace WinUI.DFUI.Localization;
 
-/// <summary>A language for which the application has an embedded RESW catalog.</summary>
-public sealed class DfuiLanguage(string tag, string nativeName)
-{
-    public string Tag { get; } = tag;
-    public string NativeName { get; } = nativeName;
-}
-
-/// <summary>Discovers application languages and selects the language used by WinUI resources.</summary>
+/// <summary>
+/// 处理 LanguageService 中的运行时语言选择。
+/// <para>Discovers application languages and selects the language used by WinUI resources.</para>
+/// </summary>
 public interface IDfuiLanguageService
 {
+    /// <summary>
+    /// 语言选择器可列出的资源语言集合。
+    /// <para>Resource languages offered by the language selector.</para>
+    /// </summary>
     IReadOnlyList<DfuiLanguage> AvailableLanguages { get; }
+    /// <summary>
+    /// 当前界面选用的语言，缺失的资源仍按回退规则解析。
+    /// <para>Selected UI language. Missing resources still follow fallback rules.</para>
+    /// </summary>
     string CurrentLanguage { get; }
+    /// <summary>
+    /// 在 IDfuiLanguageService 的 Language Changed 事件发生时通知订阅方，使用方退出时应解除订阅。
+    /// <para>Notifies IDfuiLanguageService subscribers of Language Changed. Detach handlers when their owner exits.</para>
+    /// </summary>
     event EventHandler<string>? LanguageChanged;
+    /// <summary>
+    /// 为 IDfuiLanguageService 约定 Set Language 的调用边界，依据运行时语言选择的当前状态处理。
+    /// <para>Defines the set language operation for runtime language selection within IDfuiLanguageService.</para>
+    /// </summary>
+    /// <param name="tag">传给 SetLanguage 的 string 输入。 / string input to SetLanguage.</param>
     void SetLanguage(string tag);
-}
-
-internal sealed class DfuiLanguageService : IDfuiLanguageService
-{
-    private readonly string _preferenceFile;
-
-    public DfuiLanguageService(Assembly assembly, string resourcePrefix, string preferenceFile, string? startupOverride)
-    {
-        ArgumentNullException.ThrowIfNull(assembly);
-        ArgumentException.ThrowIfNullOrWhiteSpace(resourcePrefix);
-        ArgumentException.ThrowIfNullOrWhiteSpace(preferenceFile);
-        _preferenceFile = Path.GetFullPath(preferenceFile);
-        AvailableLanguages = assembly.GetManifestResourceNames()
-            .Where(name => name.StartsWith(resourcePrefix, StringComparison.Ordinal)
-                && name.EndsWith(".resw", StringComparison.OrdinalIgnoreCase))
-            .Select(name => name[resourcePrefix.Length..^5])
-            .Select(tag => TryCulture(tag))
-            .Where(culture => culture is not null)
-            .Select(culture => new DfuiLanguage(culture!.Name, culture.NativeName))
-            .DistinctBy(language => language.Tag, StringComparer.OrdinalIgnoreCase)
-            .OrderBy(language => language.Tag, StringComparer.OrdinalIgnoreCase)
-            .ToArray();
-        if (AvailableLanguages.Count == 0)
-            throw new InvalidOperationException($"No RESW language resources match '{resourcePrefix}' in {assembly.GetName().Name}.");
-
-        if (startupOverride is not null && Match(startupOverride) is null)
-            throw new ArgumentException("The requested startup language has no registered RESW resources.", nameof(startupOverride));
-        string? preferred = startupOverride ?? ReadPreference() ?? ApplicationLanguages.PrimaryLanguageOverride;
-        CurrentLanguage = Match(preferred) ?? Match(CultureInfo.CurrentUICulture.Name)
-            ?? Match("en-US") ?? AvailableLanguages[0].Tag;
-        ApplicationLanguages.PrimaryLanguageOverride = CurrentLanguage;
-    }
-
-    public IReadOnlyList<DfuiLanguage> AvailableLanguages { get; }
-    public string CurrentLanguage { get; private set; }
-    public event EventHandler<string>? LanguageChanged;
-
-    public void SetLanguage(string tag)
-    {
-        string selected = AvailableLanguages.FirstOrDefault(language =>
-            string.Equals(language.Tag, tag, StringComparison.OrdinalIgnoreCase))?.Tag
-            ?? throw new ArgumentException("The requested language has no registered RESW resources.", nameof(tag));
-        if (string.Equals(CurrentLanguage, selected, StringComparison.OrdinalIgnoreCase)) return;
-        string previous = ApplicationLanguages.PrimaryLanguageOverride;
-        ApplicationLanguages.PrimaryLanguageOverride = selected;
-        try
-        {
-            string directory = Path.GetDirectoryName(_preferenceFile)!;
-            Directory.CreateDirectory(directory);
-            string temporary = Path.Combine(directory, "." + Path.GetFileName(_preferenceFile) + "." + Guid.NewGuid().ToString("N") + ".tmp");
-            try
-            {
-                File.WriteAllText(temporary, selected);
-                File.Move(temporary, _preferenceFile, true);
-            }
-            finally { if (File.Exists(temporary)) File.Delete(temporary); }
-        }
-        catch
-        {
-            ApplicationLanguages.PrimaryLanguageOverride = previous;
-            throw;
-        }
-        CurrentLanguage = selected;
-        LanguageChanged?.Invoke(this, selected);
-    }
-
-    private string? Match(string? tag)
-    {
-        if (string.IsNullOrWhiteSpace(tag)) return null;
-        string? exact = AvailableLanguages.FirstOrDefault(language =>
-            string.Equals(language.Tag, tag, StringComparison.OrdinalIgnoreCase))?.Tag;
-        if (exact is not null) return exact;
-        string neutral = tag.Split('-')[0];
-        return AvailableLanguages.FirstOrDefault(language =>
-            string.Equals(language.Tag.Split('-')[0], neutral, StringComparison.OrdinalIgnoreCase))?.Tag;
-    }
-
-    private string? ReadPreference()
-    {
-        try { return File.Exists(_preferenceFile) ? File.ReadAllText(_preferenceFile).Trim() : null; }
-        catch (IOException) { return null; }
-        catch (UnauthorizedAccessException) { return null; }
-    }
-
-    private static CultureInfo? TryCulture(string tag)
-    {
-        try { return CultureInfo.GetCultureInfo(tag); }
-        catch (CultureNotFoundException) { return null; }
-    }
 }

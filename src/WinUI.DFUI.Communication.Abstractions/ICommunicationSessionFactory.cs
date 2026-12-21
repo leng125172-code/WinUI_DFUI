@@ -39,38 +39,3 @@ public interface ICommunicationSessionFactory
     /// <returns>由调用方独占管理、尚未打开的会话。 / An unopened session under the caller's exclusive ownership.</returns>
     ICommunicationSessionLifetime Create(CommunicationDeviceDefinition definition, CommunicationSessionId session);
 }
-
-/// <summary>
-/// 约定会话从显式启动到资源释放的顺序。客户端与服务端的具体操作另由各自接口规定。
-/// <para>Defines the lifetime from explicit startup through release. Separate contracts describe client and server operations.</para>
-/// </summary>
-public interface ICommunicationSessionLifetime : IAsyncDisposable
-{
-    /// <summary>
-    /// 由所有者或已启用连接的宿主发起打开，等待通道就绪或打开失败。
-    /// <para>The owner or an enabled host initiates opening and waits for readiness or failure.</para>
-    /// </summary>
-    /// <param name="cancellationToken">请求取消打开操作，不能证明底层读写已停止。 / Requests cancellation without certifying that underlying I/O has stopped.</param>
-    /// <returns>就绪时成功完成，打开失败时报告错误的任务。 / A task that completes on readiness or reports an opening failure.</returns>
-    Task OpenAsync(CancellationToken cancellationToken);
-
-    /// <summary>
-    /// 请求中断传输。打开和停止期间也可并发调用，调用应立即返回，不能同步等待停止完成。
-    /// <para>Requests transport interruption even during opening or shutdown. Concurrent calls must return promptly without waiting for shutdown.</para>
-    /// </summary>
-    void RequestAbort();
-
-    /// <summary>
-    /// 停止接收新请求并结束已有读写。释放资源前仍须检查 <see cref="Stopped"/>。
-    /// <para>Closes admission and stops I/O. Observe <see cref="Stopped"/> before releasing dependencies.</para>
-    /// </summary>
-    /// <param name="cancellationToken">取消调用方等待，不得据此提前标记停止。 / Cancels the caller's wait without prematurely signalling shutdown.</param>
-    /// <returns>本次停止请求的异步结果。 / The asynchronous result of this shutdown request.</returns>
-    Task StopAsync(CancellationToken cancellationToken);
-
-    /// <summary>
-    /// 只有在途调用全部结束且会话持有的资源均已释放后，任务才能成功完成。
-    /// <para>Successful completion requires every in-flight call to finish and all session-owned resources to be released.</para>
-    /// </summary>
-    Task Stopped { get; }
-}

@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : ConfirmationChecks.cs
+// 项目/模块 / Module      : WinUI.DFUI.PackageSmoke
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-03
+// 修改记录 / History     : 2026-12-03 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 Confirmation 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for Confirmation.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-03
+// 核心职责 / Core Duty   : 通过独立用例核对操作确认。
+//                          Checks operator confirmation using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 #if SMOKE_CONTROLS
 using System.Windows.Input;
 using Microsoft.UI.Xaml;
@@ -10,6 +29,10 @@ using WinUI.DFUI.Controls;
 using WinUI.DFUI.Hosting;
 using Windows.UI.ViewManagement;
 namespace WinUI.DFUI.PackageSmoke;
+/// <summary>
+/// 验证 Confirmation 的调用顺序和结果边界。
+/// <para>Exercises invocation order and outcome boundaries for Confirmation.</para>
+/// </summary>
 public partial class App
 {
     private void LaunchConfirmation(string report)
@@ -124,14 +147,52 @@ public partial class App
     private sealed class ConfirmSmokeCommand(Action? execute = null) : ICommand
     {
         private EventHandler? _changed;
+        /// <summary>
+        /// 记录 ConfirmSmokeCommand 场景中的 Subscribers，用于核对预期和实际行为。
+        /// <para>Captures subscribers for comparing expected and observed behavior in ConfirmSmokeCommand.</para>
+        /// </summary>
         public int Subscribers { get; private set; }
+        /// <summary>
+        /// 供 ConfirmSmokeCommand 核对 Count 的当前观测值，并发更新后应重新读取。
+        /// <para>Observed count in ConfirmSmokeCommand. Read again after concurrent updates.</para>
+        /// </summary>
         public int Count { get; private set; }
+        /// <summary>
+        /// 记录 ConfirmSmokeCommand 场景中的 Last，用于核对预期和实际行为。
+        /// <para>Captures last for comparing expected and observed behavior in ConfirmSmokeCommand.</para>
+        /// </summary>
         public object? Last { get; private set; }
+        /// <summary>
+        /// 供 ConfirmSmokeCommand 在处理 Allowed 条件时选择分支，状态变化后需重新判断。
+        /// <para>Branch condition for allowed in ConfirmSmokeCommand. Re-evaluate after a state change.</para>
+        /// </summary>
         public bool Allowed { get; set; } = true;
+        /// <summary>
+        /// 记录 ConfirmSmokeCommand 场景中的 Check，用于核对预期和实际行为。
+        /// <para>Captures check for comparing expected and observed behavior in ConfirmSmokeCommand.</para>
+        /// </summary>
         public Func<bool>? Check { get; set; }
+        /// <summary>
+        /// 在 ConfirmSmokeCommand 的 Can Execute Changed 事件发生时通知订阅方，使用方退出时应解除订阅。
+        /// <para>Notifies ConfirmSmokeCommand subscribers of Can Execute Changed. Detach handlers when their owner exits.</para>
+        /// </summary>
         public event EventHandler? CanExecuteChanged { add { _changed += value; Subscribers++; } remove { _changed -= value; Subscribers--; } }
+        /// <inheritdoc />
+        /// <remarks>
+        /// 判断当前上下文能否触发命令，结果仅对检查时刻有效。
+        /// <para>Checks command availability for the current context at the time of the call.</para>
+        /// </remarks>
         public bool CanExecute(object? value) => Allowed && (Check?.Invoke() ?? true);
+        /// <inheritdoc />
+        /// <remarks>
+        /// 执行当前命令，调用前应核对参数和可执行状态。
+        /// <para>Invokes the command with its current context after checking availability and input.</para>
+        /// </remarks>
         public void Execute(object? value) { Count++; Last = value; execute?.Invoke(); }
+        /// <summary>
+        /// ConfirmSmokeCommand 处理 Raise 时使用 Invoke，结果受本次调用上下文约束。
+        /// <para>Uses Invoke in the ConfirmSmokeCommand path for raise.</para>
+        /// </summary>
         public void Raise() => _changed?.Invoke(this, EventArgs.Empty);
     }
 }

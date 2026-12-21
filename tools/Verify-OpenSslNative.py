@@ -1,4 +1,24 @@
-"""Build a fixed standalone OpenSSL diagnostic candidate; never vendor code or device IO."""
+# ============================================================================
+# 文件名称 / File Name   : Verify-OpenSslNative.py
+# 项目/模块 / Module      : tools
+# 创建人员 / Author      : Codex (AI Assisted)
+# 创建时间 / Created     : 2026-12-09
+# 修改记录 / History     : 2026-12-09 Codex 首次纳入版本库 / First tracked revision
+#                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+# 功能说明 / Description : 构建固定版本的独立 OpenSSL 诊断程序，不访问设备。
+#                          Build a fixed standalone OpenSSL diagnostic candidate; never vendor code or device IO.
+# ----------------------------------------------------------------------------
+# [AI-Generated]
+# 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+# 生成时间 / Generated   : 2026-12-09
+# 核心职责 / Core Duty   : 将接口声明与测试输入或运行结果对应。
+#                          Match interface declarations with test inputs or runtime evidence.
+# 关键约束 / Constraints : 按原生接口约定核对参数宽度、句柄归属和释放顺序。
+#                          Match native widths and handle ownership and release resources in order.
+# 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+# ============================================================================
+"""构建固定版本的独立 OpenSSL 诊断程序，不访问设备。 / Build a fixed standalone OpenSSL diagnostic candidate; never vendor code or device IO.
+"""
 import argparse
 import hashlib
 import json
@@ -18,21 +38,68 @@ MACHINES={'x64':0x8664,'arm64':0xaa64}
 
 
 def require(ok,message):
+    """将不满足的前置条件作为核验失败报告，阻止继续使用无效输入。 / Stop validation on a failed precondition instead of consuming invalid input.
+
+    Args:
+        ok: require 调用所用的 ok。 / Ok supplied by the caller.
+        message: 失败或诊断时使用的说明。 / Context for diagnostics or failure reporting.
+    """
     if not ok:raise ValueError(message)
 
 
-def sha(raw):return hashlib.sha256(raw).hexdigest()
-def read(path):return json.loads(Path(path).read_text(encoding='utf-8-sig'))
-def write(path,value):path.write_text(json.dumps(value,indent=2)+'\n',encoding='utf-8')
+def sha(raw):
+    """按原始字节计算内容摘要，比较前不能擅自转换编码或换行。 / Hash the original bytes without normalizing encoding or line endings.
+
+    Args:
+        raw: sha 调用所用的 raw。 / Raw supplied by the caller.
+
+    Returns:
+        供内容比对的摘要。 / Content digest for comparison.
+    """
+    return hashlib.sha256(raw).hexdigest()
+def read(path):
+    """从输入读取结构化记录，后续核验仍需检查字段和来源。 / Decode the input record. Callers must still validate its fields and provenance.
+
+    Args:
+        path: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+
+    Returns:
+        反序列化后的记录。 / Decoded structured record.
+    """
+    return json.loads(Path(path).read_text(encoding='utf-8-sig'))
+def write(path,value):
+    """写入 Verify-OpenSslNative.py 的输出，调用方负责选择目标路径。 / Persist the Verify-OpenSslNative.py result at the caller-selected destination.
+
+    Args:
+        path: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+        value: write 调用所用的 value。 / Value supplied by the caller.
+
+    Side effects:
+        修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+    """
+    path.write_text(json.dumps(value,indent=2)+'\n',encoding='utf-8')
 
 
 def inputs():
+    """为 Verify-OpenSslNative.py 处理 inputs，结果仅对应当前输入。 / Handle inputs for the current Verify-OpenSslNative.py inputs.
+
+    Returns:
+        inputs 针对本次输入的结果。 / Result of inputs for this input.
+    """
     paths=[SOURCE/'probe.c',SOURCE/'source-lock.json',Path(__file__).resolve()]
     rows=[{'file':p.relative_to(ROOT).as_posix(),'sha256':sha(p.read_bytes())} for p in paths]
     return rows,sha(json.dumps(rows,sort_keys=True,separators=(',',':')).encode('utf-8'))
 
 
 def machine(path):
+    """为 Verify-OpenSslNative.py 处理 machine，结果仅对应当前输入。 / Handle machine for the current Verify-OpenSslNative.py inputs.
+
+    Args:
+        path: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+
+    Returns:
+        machine 针对本次输入的结果。 / Result of machine for this input.
+    """
     raw=path.read_bytes();require(len(raw)>=64 and raw[:2]==b'MZ','Not a PE: '+path.name)
     at=struct.unpack_from('<I',raw,0x3c)[0]
     require(at+24<=len(raw) and raw[at:at+4]==b'PE\0\0','Invalid PE: '+path.name)
@@ -40,6 +107,16 @@ def machine(path):
 
 
 def unpack(archive,destination,lock):
+    """为 Verify-OpenSslNative.py 处理 unpack，结果仅对应当前输入。 / Handle unpack for the current Verify-OpenSslNative.py inputs.
+
+    Args:
+        archive: unpack 调用所用的 archive。 / Archive supplied by the caller.
+        destination: unpack 调用所用的 destination。 / Destination supplied by the caller.
+        lock: unpack 调用所用的 lock。 / Lock supplied by the caller.
+
+    Returns:
+        unpack 针对本次输入的结果。 / Result of unpack for this input.
+    """
     require(archive.is_file() and not archive.is_symlink(),'Invalid archive path')
     require(archive.stat().st_size==lock['bytes'] and sha(archive.read_bytes())==lock['sha256'],
             'Archive length/SHA256 differs from fixed official input')
@@ -66,6 +143,22 @@ def run(command,log,cwd,env,timeout=1800,accept=(0,)):
     # Windows CreateProcess does not use the supplied child's PATH to locate
     # an unqualified executable. Resolve against the reviewed child toolchain
     # explicitly instead of silently falling back to a parent tool installation.
+    """执行指定子进程，依据进程退出状态判定是否可使用输出。 / Run a child process and use its exit status to interpret the output.
+
+    Args:
+        command: run 调用所用的 command。 / Command supplied by the caller.
+        log: run 调用所用的 log。 / Log supplied by the caller.
+        cwd: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+        env: run 调用所用的 env。 / Env supplied by the caller.
+        timeout: run 调用所用的 timeout。 / Timeout supplied by the caller.
+        accept: run 调用所用的 accept。 / Accept supplied by the caller.
+
+    Returns:
+        run 针对本次输入的结果。 / Result of run for this input.
+
+    Side effects:
+        运行外部进程。 / Starts an external process.
+    """
     if not Path(command[0]).is_absolute():
         executable=shutil.which(command[0],path=env['PATH'])
         require(executable is not None,'Missing child-environment tool: '+command[0])
@@ -77,6 +170,19 @@ def run(command,log,cwd,env,timeout=1800,accept=(0,)):
 
 
 def msvc(expected,out):
+    """为 Verify-OpenSslNative.py 处理 msvc，结果仅对应当前输入。 / Handle msvc for the current Verify-OpenSslNative.py inputs.
+
+    Args:
+        expected: 用于独立比对的预期值。 / Reference value used for comparison.
+        out: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+
+    Returns:
+        msvc 针对本次输入的结果。 / Result of msvc for this input.
+
+    Side effects:
+        修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        运行外部进程。 / Starts an external process.
+    """
     vswhere=Path(os.environ['ProgramFiles(x86)'])/'Microsoft Visual Studio/Installer/vswhere.exe'
     p=subprocess.run([str(vswhere),'-latest','-products','*','-property','installationPath'],
                      capture_output=True,text=True,encoding='utf-8',check=True,timeout=30)
@@ -113,6 +219,13 @@ def msvc(expected,out):
 
 
 def verify_runtime(result,expected,fingerprint):
+    """核对 Verify-OpenSslNative.py 的输入约束，检查范围包括 Status, Architecture, SourceFingerprint, Version。 / Check Verify-OpenSslNative.py invariants including Status, Architecture, SourceFingerprint, Version.
+
+    Args:
+        result: 待处理的原始输入，不能预先视作已通过。 / Original input whose validity must not be assumed.
+        expected: 用于独立比对的预期值。 / Reference value used for comparison.
+        fingerprint: verify_runtime 调用所用的 fingerprint。 / Fingerprint supplied by the caller.
+    """
     require(result['Status']=='PASS_OPENSSL_NATIVE_LOCAL_NOT_VENDOR_ABI_OR_TLS_ACCEPTANCE','Unexpected runtime status')
     require(result['Architecture']==expected and result['SourceFingerprint']==fingerprint,'Wrong architecture/source')
     require(result['Version']=='3.5.10' and result['NativeOsAndProcessMatched'] is True,'Unexpected native SDK identity')
@@ -125,6 +238,11 @@ def verify_runtime(result,expected,fingerprint):
 
 
 def main():
+    """执行 Verify-OpenSslNative.py 入口流程，汇总本次运行的输出和失败状态。 / Drive Verify-OpenSslNative.py and report the outcome of this invocation.
+
+    Side effects:
+        修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+    """
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--expected',choices=MACHINES,required=True)
     parser.add_argument('--output',type=Path,required=True)

@@ -1,3 +1,20 @@
+// ============================================================================
+// 文件名称 / File Name   : StartupOverlay.cs
+// 项目/模块 / Module      : WinUI.DFUI.Controls
+// 创建人员 / Author      : leng125172-code
+// 创建时间 / Created     : 2026-12-01
+// 修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 在 Controls 中组织 StartupOverlay 的启动过程。
+//                          Coordinates startup sequencing for StartupOverlay in Controls.
+// ----------------------------------------------------------------------------
+// AI 修改 / AI Edit      : Codex / GPT-6，仅补充说明 / Documentation only
+// 核心职责 / Core Duty   : 将界面数据及交互结果映射到 StartupOverlay。
+//                          Map view data and interaction results to StartupOverlay.
+// 关键约束 / Constraints : 加载完成前避免将界面报告为可操作。
+//                          Do not report an interactive UI until loading finishes.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using WinUI.DFUI.Localization;
 using System.Numerics;
 using Microsoft.UI.Composition;
@@ -13,6 +30,10 @@ using Windows.UI.ViewManagement;
 
 namespace WinUI.DFUI.Controls;
 
+/// <summary>
+/// 在 Controls 中组织 StartupOverlay 的启动过程。
+/// <para>Coordinates startup sequencing for StartupOverlay in Controls.</para>
+/// </summary>
 [TemplatePart(Name = "PART_Layer", Type = typeof(FrameworkElement))]
 [TemplatePart(Name = "PART_Sweep", Type = typeof(FrameworkElement))]
 [TemplatePart(Name = "PART_ProgressFill", Type = typeof(FrameworkElement))]
@@ -34,8 +55,11 @@ public class StartupOverlay : Control
 {
     private enum StartupState
     {
+        /// <summary>尚在准备或检查，不能提前视为完成。 / Preparation or validation is pending.</summary>
         Loading,
+        /// <summary>处理未成功，需保留故障信息。 / Processing failed. Preserve failure evidence.</summary>
         Failed,
+        /// <summary>可按策略重新尝试，不能据此自动重放写入。 / Eligible for retry without implicit replay of writes.</summary>
         RetryableFailure
     }
 
@@ -57,24 +81,52 @@ public class StartupOverlay : Control
     private StartupState _state;
     private int _shownPercent = -1;
 
+    /// <summary>
+    /// BrandContent 未由样式、绑定或本地赋值覆盖时，采用元数据默认值 <c>null</c>。
+    /// <para>BrandContent uses the metadata default <c>null</c> when no higher-priority source supplies a value.</para>
+    /// </summary>
     public static readonly DependencyProperty BrandContentProperty = DependencyProperty.Register(
         nameof(BrandContent), typeof(UIElement), typeof(StartupOverlay), new PropertyMetadata(null));
 
+    /// <summary>
+    /// 供 StartupOverlay 的绑定和样式定位 Heading 的依赖属性标识，值按实例保存。
+    /// <para>Binding and style key for StartupOverlay.Heading. The effective value belongs to each control instance.</para>
+    /// </summary>
     public static readonly DependencyProperty HeadingProperty = DependencyProperty.Register(
         nameof(Heading), typeof(string), typeof(StartupOverlay), new PropertyMetadata(ControlsText.Get("StartupHeading")));
 
+    /// <summary>
+    /// 供 StartupOverlay 的绑定和样式定位 Slogan 的依赖属性标识，值按实例保存。
+    /// <para>Binding and style key for StartupOverlay.Slogan. The effective value belongs to each control instance.</para>
+    /// </summary>
     public static readonly DependencyProperty SloganProperty = DependencyProperty.Register(
         nameof(Slogan), typeof(string), typeof(StartupOverlay), new PropertyMetadata(ControlsText.Get("StartupSlogan")));
 
+    /// <summary>
+    /// 供 StartupOverlay 的绑定和样式定位 Status 的依赖属性标识，值按实例保存。
+    /// <para>Binding and style key for StartupOverlay.Status. The effective value belongs to each control instance.</para>
+    /// </summary>
     public static readonly DependencyProperty StatusProperty = DependencyProperty.Register(
         nameof(Status), typeof(string), typeof(StartupOverlay), new PropertyMetadata(ControlsText.Get("StartupStatus")));
 
+    /// <summary>
+    /// 供 StartupOverlay 的绑定和样式定位 ErrorMessage 的依赖属性标识，值按实例保存。
+    /// <para>Binding and style key for StartupOverlay.ErrorMessage. The effective value belongs to each control instance.</para>
+    /// </summary>
     public static readonly DependencyProperty ErrorMessageProperty = DependencyProperty.Register(
         nameof(ErrorMessage), typeof(string), typeof(StartupOverlay), new PropertyMetadata(""));
 
+    /// <summary>
+    /// Progress 未由样式、绑定或本地赋值覆盖时，采用元数据默认值 <c>0.0</c>。
+    /// <para>Progress uses the metadata default <c>0.0</c> when no higher-priority source supplies a value.</para>
+    /// </summary>
     public static readonly DependencyProperty ProgressProperty = DependencyProperty.Register(
         nameof(Progress), typeof(double), typeof(StartupOverlay), new PropertyMetadata(0.0));
 
+    /// <summary>
+    /// 建立 StartupOverlay 的初始状态，供启动过程使用。
+    /// <para>Prepares the initial StartupOverlay state for startup sequencing.</para>
+    /// </summary>
     public StartupOverlay()
     {
         DefaultStyleKey = typeof(StartupOverlay);
@@ -98,30 +150,63 @@ public class StartupOverlay : Control
         };
     }
 
+    /// <summary>
+    /// 在 StartupOverlay 的 Retry Requested 事件发生时通知订阅方，使用方退出时应解除订阅。
+    /// <para>Notifies StartupOverlay subscribers of Retry Requested. Detach handlers when their owner exits.</para>
+    /// </summary>
     public event EventHandler? RetryRequested;
 
+    /// <summary>
+    /// 品牌区的自定义内容，尺寸由实际布局决定。
+    /// <para>Custom brand content sized by the layout pass.</para>
+    /// </summary>
     public UIElement? BrandContent
     {
         get => (UIElement?)GetValue(BrandContentProperty);
         set => SetValue(BrandContentProperty, value);
     }
 
+    /// <summary>
+    /// 由 StartupOverlay 的绑定或样式提供 Heading，本地赋值时注意依赖属性优先级。
+    /// <para>Controls heading on StartupOverlay. Local values take precedence over styles.</para>
+    /// </summary>
     public string Heading
     {
         get => (string?)GetValue(HeadingProperty) ?? "";
         set => SetValue(HeadingProperty, value);
     }
 
+    /// <summary>
+    /// 由 StartupOverlay 的绑定或样式提供 Slogan，本地赋值时注意依赖属性优先级。
+    /// <para>Controls slogan on StartupOverlay. Local values take precedence over styles.</para>
+    /// </summary>
     public string Slogan
     {
         get => (string?)GetValue(SloganProperty) ?? "";
         set => SetValue(SloganProperty, value);
     }
 
+    /// <summary>
+    /// 最近一次观测到的状态，后续操作仍需检查结果。
+    /// <para>Most recently observed status, independent of later outcomes.</para>
+    /// </summary>
     public string Status => (string?)GetValue(StatusProperty) ?? "";
+    /// <summary>
+    /// 供用户排查输入或执行问题的说明，避免包含敏感数据。
+    /// <para>User-facing error detail without sensitive information.</para>
+    /// </summary>
     public string ErrorMessage => (string?)GetValue(ErrorMessageProperty) ?? "";
+    /// <summary>
+    /// 当前执行进度，完成状态以最终结果为准。
+    /// <para>Execution progress independent of the final outcome.</para>
+    /// </summary>
     public double Progress => (double)GetValue(ProgressProperty);
 
+    /// <inheritdoc />
+    /// <remarks>
+    /// 重新解析控件模板部件，模板替换后不能继续使用旧部件。
+    /// <para>Resolves parts for the active control template. Discard references to replaced parts.</para>
+    /// </remarks>
     protected override void OnApplyTemplate()
     {
         FinishInterruptedReveal();
@@ -159,6 +244,11 @@ public class StartupOverlay : Control
         ApplyStates();
     }
 
+    /// <summary>
+    /// StartupOverlay 处理 Begin 时使用 CancelReveal，结果受本次调用上下文约束。
+    /// <para>Uses CancelReveal in the StartupOverlay path for begin.</para>
+    /// </summary>
+    /// <param name="status">传给 SetValue 的 string 输入。 / string input to SetValue.</param>
     public void Begin(string status)
     {
         CancelReveal();
@@ -170,8 +260,17 @@ public class StartupOverlay : Control
         Visibility = Visibility.Visible;
     }
 
+    /// <summary>
+    /// StartupOverlay 处理 Report 时使用 IsFinite，结果受本次调用上下文约束。
+    /// <para>Uses IsFinite in the StartupOverlay path for report.</para>
+    /// </summary>
+    /// <param name="progress">传给 Clamp 的 double 输入。 / double input to Clamp.</param>
+    /// <param name="status">传给 NotifyAccessibility 的 string 输入。 / string input to NotifyAccessibility.</param>
+    /// <exception cref="ArgumentOutOfRangeException">不满足调用要求，触发条件包括 <c>!double.IsFinite(progress)</c>。 / Rejected when a guard holds, including <c>!double.IsFinite(progress)</c>.</exception>
     public void Report(double progress, string status)
     {
+        // [AI-Note] 非有限数不能直接参与范围判断或坐标换算。
+        // [AI-Note] Check nonfinite values before applying range or coordinate calculations.
         if (!double.IsFinite(progress))
             throw new ArgumentOutOfRangeException(nameof(progress));
         SetValue(StatusProperty, status);
@@ -181,6 +280,12 @@ public class StartupOverlay : Control
             SetProgress(reported, animate: _uiSettings.AnimationsEnabled && IsLoaded);
     }
 
+    /// <summary>
+    /// StartupOverlay 处理 Show Error 时使用 CancelReveal，结果受本次调用上下文约束。
+    /// <para>Uses CancelReveal in the StartupOverlay path for show error.</para>
+    /// </summary>
+    /// <param name="message">本次投递或记录的消息。 / Message to deliver or record.</param>
+    /// <param name="retryable">传给 ShowError 的 bool 输入。省略时为 <c>true</c>。 / bool input to ShowError. Defaults to <c>true</c>.</param>
     public void ShowError(string message, bool retryable = true)
     {
         CancelReveal();
@@ -194,6 +299,12 @@ public class StartupOverlay : Control
             _retryButton?.Focus(FocusState.Programmatic);
     }
 
+    /// <summary>
+    /// 在 StartupOverlay 中执行 Reveal，等待 AnimateSweepAsync 返回后再继续后续处理。
+    /// <para>Coordinates reveal in StartupOverlay, awaiting AnimateSweepAsync before continuing.</para>
+    /// </summary>
+    /// <param name="token">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     public async Task RevealAsync(CancellationToken token = default)
     {
         token.ThrowIfCancellationRequested();
@@ -207,6 +318,8 @@ public class StartupOverlay : Control
             return;
         }
 
+        // [AI-Note] 合并调用方与生命周期取消信号，操作结束后解除关联。
+        // [AI-Note] Link caller and lifetime cancellation only for the duration of this operation.
         using var reveal = CancellationTokenSource.CreateLinkedTokenSource(token);
         _reveal = reveal;
         ApplyStates();
@@ -386,6 +499,14 @@ public class StartupOverlay : Control
         private readonly Visual? _fill;
         private readonly CompositionPropertySet? _markerProperties;
 
+        /// <summary>
+        /// 为 ProgressPresentation 绑定本次使用的依赖与初始条件（fill, marker, progress, height）。
+        /// <para>Initializes ProgressPresentation with the supplied fill, marker, progress, height context.</para>
+        /// </summary>
+        /// <param name="fill">传给 GetElementVisual 的 FrameworkElement? 输入。 / FrameworkElement? input to GetElementVisual.</param>
+        /// <param name="marker">传给 GetElementVisual 的 FrameworkElement? 输入。 / FrameworkElement? input to GetElementVisual.</param>
+        /// <param name="progress">传给 SetReferenceParameter 的 double 输入。 / double input to SetReferenceParameter.</param>
+        /// <param name="height">布局计算可用的纵向空间。 / Vertical space available to the layout calculation.</param>
         public ProgressPresentation(FrameworkElement? fill, FrameworkElement? marker, double progress, double height)
         {
             _fill = fill is null ? null : ElementCompositionPreview.GetElementVisual(fill);
@@ -415,8 +536,19 @@ public class StartupOverlay : Control
             }
         }
 
+        /// <summary>
+        /// ProgressPresentation 处理 Set Height 时使用 InsertScalar，结果受本次调用上下文约束。
+        /// <para>Uses InsertScalar in the ProgressPresentation path for set height.</para>
+        /// </summary>
+        /// <param name="height">布局计算可用的纵向空间。 / Vertical space available to the layout calculation.</param>
         public void SetHeight(double height) => _values.InsertScalar("Height", (float)height);
 
+        /// <summary>
+        /// ProgressPresentation 处理 Set Progress 时使用 StopAnimation，结果受本次调用上下文约束。
+        /// <para>Uses StopAnimation in the ProgressPresentation path for set progress.</para>
+        /// </summary>
+        /// <param name="value">传给 SetProgress 的 double 输入。 / double input to SetProgress.</param>
+        /// <param name="animate">传给 SetProgress 的 bool 输入。 / bool input to SetProgress.</param>
         public void SetProgress(double value, bool animate)
         {
             if (!animate)
@@ -435,6 +567,11 @@ public class StartupOverlay : Control
             _values.StartAnimation("Fraction", motion);
         }
 
+        /// <inheritdoc />
+        /// <remarks>
+        /// 结束当前实例持有的资源生命周期，释放后调用方不得继续使用该实例。
+        /// <para>Ends this instance's ownership of resources. Callers must stop using it after disposal.</para>
+        /// </remarks>
         public void Dispose()
         {
             _fill?.StopAnimation("Scale.Y");

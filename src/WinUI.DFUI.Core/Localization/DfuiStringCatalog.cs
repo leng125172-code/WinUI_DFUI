@@ -1,3 +1,20 @@
+// ============================================================================
+// 文件名称 / File Name   : DfuiStringCatalog.cs
+// 项目/模块 / Module      : WinUI.DFUI.Localization
+// 创建人员 / Author      : leng125172-code
+// 创建时间 / Created     : 2026-12-01
+// 修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 处理 StringCatalog 中的日志记录与显示。
+//                          Handles log capture and display in StringCatalog.
+// ----------------------------------------------------------------------------
+// AI 修改 / AI Edit      : Codex / GPT-6，仅补充说明 / Documentation only
+// 核心职责 / Core Duty   : 在 Localization 内协调调用方和 StringCatalog 的数据边界。
+//                          Coordinates data exchanged with StringCatalog in Localization.
+// 关键约束 / Constraints : 诊断信息不得包含凭据或未脱敏的设备数据。
+//                          Keep credentials and unredacted device data out of diagnostics.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Globalization;
 using System.Reflection;
 using System.Resources;
@@ -11,17 +28,32 @@ namespace WinUI.DFUI.Localization;
 
 internal sealed class DfuiStringCatalog
 {
+    /// <summary>
+    /// 供 DfuiStringCatalog 处理日志记录与显示时使用的 Core，按 DfuiStringCatalog 契约传递。
+    /// <para>Carries core as DfuiStringCatalog for log capture and display in DfuiStringCatalog.</para>
+    /// </summary>
     public static DfuiStringCatalog Core { get; } = new(typeof(DfuiStringCatalog).Assembly);
 
     private readonly Lazy<(MrtResourceManager Manager, ResourceMap Map)?> _resources;
     private readonly Lazy<IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>> _catalogs;
 
+    /// <summary>
+    /// 为 DfuiStringCatalog 绑定本次使用的依赖与初始条件（assembly）。
+    /// <para>Initializes DfuiStringCatalog with the supplied assembly context.</para>
+    /// </summary>
+    /// <param name="assembly">传给 ReadEmbedded 的 Assembly 输入。 / Assembly input to ReadEmbedded.</param>
     public DfuiStringCatalog(Assembly assembly)
     {
         _resources = new(() => LoadPri(assembly.GetName().Name + "/Resources"));
         _catalogs = new(() => ReadEmbedded(assembly));
     }
 
+    /// <summary>
+    /// DfuiStringCatalog 处理 Get 时使用 LanguageOverride，结果受本次调用上下文约束。
+    /// <para>Uses LanguageOverride in the DfuiStringCatalog path for get.</para>
+    /// </summary>
+    /// <param name="name">传给 MissingManifestResourceException 的 string 输入。 / string input to MissingManifestResourceException.</param>
+    /// <returns>供调用方继续处理的 string 结果。 / string result for the caller of get.</returns>
     public string Get(string name)
     {
         string language = LanguageOverride();

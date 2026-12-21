@@ -1,4 +1,25 @@
 <?xml version='1.0' encoding='utf-8'?>
+<!--
+============================================================================
+文件名称 / File Name   : Resources.resw
+项目/模块 / Module      : en-US
+创建人员 / Author      : Codex (AI Assisted)
+创建时间 / Created     : 2026-12-02
+修改记录 / History     : 2026-12-02 Codex 首次纳入版本库 / First tracked revision
+                         2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+功能说明 / Description : 提供 en-US 的界面文案。
+                         Supplies display strings for en-US.
+============================================================================
+[AI-Generated]
+生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+生成时间 / Generated   : 2026-12-02
+核心职责 / Core Duty   : 按资源键匹配界面标签和辅助技术提示。
+                         Maps resource keys to UI labels and accessibility text.
+关键约束 / Constraints : 保持跨语言键与格式占位符一致，不改变本地化查找顺序。
+                         Preserve keys and format placeholders across languages without changing fallback order.
+审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+============================================================================
+-->
 <root>
   <data name="SettingsBackdropCard.Header" xml:space="preserve"><value>Window background</value></data>
   <data name="SettingsBackdropCard.Description" xml:space="preserve"><value>Switch between the default background, Mica, and Acrylic. Acrylic is used when Mica is unavailable.</value></data>

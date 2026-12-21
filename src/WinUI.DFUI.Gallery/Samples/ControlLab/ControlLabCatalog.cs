@@ -1,34 +1,36 @@
+// ============================================================================
+// 文件名称 / File Name   : ControlLabCatalog.cs
+// 项目/模块 / Module      : WinUI.DFUI.Gallery.Samples.ControlLab
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-04
+// 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 在 ControlLab 中组织 ControlLabCatalog 的日志记录与显示。
+//                          Coordinates log capture and display for ControlLabCatalog in ControlLab.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-04
+// 核心职责 / Core Duty   : 将演示数据及交互结果映射到 ControlLabCatalog。
+//                          Map view data and interaction results to ControlLabCatalog.
+// 关键约束 / Constraints : 诊断信息不得包含凭据或未脱敏的设备数据。
+//                          Keep credentials and unredacted device data out of diagnostics.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Collections.ObjectModel;
 
 namespace WinUI.DFUI.Gallery.Samples.ControlLab;
 
-/// <summary>Gallery-owned examples. Child template parts are documented with their owning control.</summary>
-public sealed class ControlLabExample
-{
-    internal ControlLabExample(string id, string category, string titleKey, string route,
-        string primaryType, string[] types, string[] states, string attributes = "")
-    {
-        Id = id; Category = category; TitleKey = titleKey; Route = route; PrimaryType = primaryType;
-        ControlTypes = Array.AsReadOnly(types);
-        States = Array.AsReadOnly(states);
-        Xaml = $"<c:{primaryType} xmlns:c=\"using:WinUI.DFUI.Controls\" x:Name=\"Sample\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\"{attributes} />";
-        CSharp = $"// Register services before building the host.\nbuilder.Services.AddDfuiControls();\n\n// Place the control in a window managed by DfuiHostLifecycle.\nvar sample = new WinUI.DFUI.Controls.{primaryType}();";
-    }
-    public string Id { get; }
-    public string Category { get; }
-    public string TitleKey { get; }
-    public string Route { get; }
-    public string PrimaryType { get; }
-    public ReadOnlyCollection<string> ControlTypes { get; }
-    public ReadOnlyCollection<string> States { get; }
-    public string Xaml { get; }
-    public string CSharp { get; }
-    public bool Supports(string state) => States.Contains(state, StringComparer.Ordinal);
-}
-
-/// <summary>Searchable coverage index; no page instances, service subscriptions or UI references are retained.</summary>
+/// <summary>
+/// 在 ControlLab 中组织 ControlLabCatalog 的日志记录与显示。
+/// <para>Searchable coverage index; no page instances, service subscriptions or UI references are retained.</para>
+/// </summary>
 public static class ControlLabCatalog
 {
+    /// <summary>
+    /// 供 ControlLabCatalog 处理日志记录与显示时使用的 Examples，按 IReadOnlyList&lt;ControlLabExample&gt; 契约传递。
+    /// <para>Carries examples as IReadOnlyList&lt;ControlLabExample&gt; for log capture and display in ControlLabCatalog.</para>
+    /// </summary>
     public static IReadOnlyList<ControlLabExample> Examples { get; } = Array.AsReadOnly<ControlLabExample>(
     [
         E("shell", "Workbench", "LabTopicShell", "Overview", "IndustrialPageLayout",
@@ -59,16 +61,38 @@ public static class ControlLabCatalog
         E("steps", "Hmi", "LabTopicSteps", "Steps", "IndustrialStepIndicator", ["IndustrialStepIndicator", "IndustrialStepItem"], ["Default", "Disabled", "Fault"])
     ]);
 
+    /// <summary>
+    /// 供 ControlLabCatalog 处理日志记录与显示时使用的 Categories，按 IReadOnlyList&lt;string&gt; 契约传递。
+    /// <para>Carries categories as IReadOnlyList&lt;string&gt; for log capture and display in ControlLabCatalog.</para>
+    /// </summary>
     public static IReadOnlyList<string> Categories { get; } = Array.AsReadOnly<string>(["Workbench", "Data", "Interaction", "Hmi"]);
+    /// <summary>
+    /// 供 ControlLabCatalog 处理日志记录与显示时使用的 Utilities，按 IReadOnlyList&lt;string&gt; 契约传递。
+    /// <para>Carries utilities as IReadOnlyList&lt;string&gt; for log capture and display in ControlLabCatalog.</para>
+    /// </summary>
     public static IReadOnlyList<string> Utilities { get; } = Array.AsReadOnly<string>(["Access", "DfuiDialogs", "DfuiNotifications", "DfuiNumPad", "DfuiShortcuts", "NativeFeedback", "NativeTabNavigation"]);
 
     private static ControlLabExample E(string id, string category, string titleKey, string route, string primary,
         string[] controls, string[]? states = null, string attributes = "") =>
         new(id, category, titleKey, route, primary, controls, states ?? ["Default", "Disabled"], attributes);
 
+    /// <summary>
+    /// ControlLabCatalog 处理 Find 时使用 FirstOrDefault，结果受本次调用上下文约束。
+    /// <para>Uses FirstOrDefault in the ControlLabCatalog path for find.</para>
+    /// </summary>
+    /// <param name="id">传给 KeyNotFoundException 的 string 输入。 / string input to KeyNotFoundException.</param>
+    /// <returns>供调用方继续处理的 ControlLabExample 结果。 / ControlLabExample result for the caller of find.</returns>
+    /// <exception cref="System.Collections.Generic.KeyNotFoundException">当前状态无法完成 Find 所要求的操作。 / The current state prevents completion of find.</exception>
     public static ControlLabExample Find(string id) => Examples.FirstOrDefault(x => x.Id == id)
         ?? throw new KeyNotFoundException($"Unknown control lab example '{id}'.");
 
+    /// <summary>
+    /// ControlLabCatalog 处理 Search 时使用 Trim，结果受本次调用上下文约束。
+    /// <para>Uses Trim in the ControlLabCatalog path for search.</para>
+    /// </summary>
+    /// <param name="text">传给 Search 的 string? 输入。省略时为 <c>null</c>。 / string? input to Search. Defaults to <c>null</c>.</param>
+    /// <param name="category">传给 IsNullOrEmpty 的 string? 输入。省略时为 <c>null</c>。 / string? input to IsNullOrEmpty. Defaults to <c>null</c>.</param>
+    /// <returns>供调用方继续处理的 IReadOnlyList&lt;ControlLabExample&gt; 结果。 / IReadOnlyList&lt;ControlLabExample&gt; result for the caller of search.</returns>
     public static IReadOnlyList<ControlLabExample> Search(string? text = null, string? category = null)
     {
         string query = text?.Trim() ?? "";

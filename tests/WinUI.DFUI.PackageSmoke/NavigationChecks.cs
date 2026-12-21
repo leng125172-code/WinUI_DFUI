@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : NavigationChecks.cs
+// 项目/模块 / Module      : WinUI.DFUI.PackageSmoke
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-01
+// 修改记录 / History     : 2026-12-01 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 Navigation 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for Navigation.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-01
+// 核心职责 / Core Duty   : 通过独立用例核对页面导航与选中状态。
+//                          Checks page navigation and selection using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 #if SMOKE_CONTROLS
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -16,6 +35,10 @@ using Windows.UI.ViewManagement;
 
 namespace WinUI.DFUI.PackageSmoke;
 
+/// <summary>
+/// 在 NavigationChecks 中隔离 App 的页面导航与选中状态。
+/// <para>Isolates page navigation and selection for App within NavigationChecks.</para>
+/// </summary>
 public partial class App
 {
     private void LaunchNavigation(string report)
@@ -181,14 +204,38 @@ public partial class App
         checks.Add("removing opt-in shortcuts and close policy preserves native selection binding");
         return checks.ToArray();
     }
+    /// <summary>
+    /// 在 NavigationChecks 中隔离 NavigationStateModel 的页面导航与选中状态。
+    /// <para>Isolates page navigation and selection for NavigationStateModel within NavigationChecks.</para>
+    /// </summary>
     [Microsoft.UI.Xaml.Data.Bindable]
     public sealed class NavigationStateModel : ObservableObject
     {
         private int _index; private bool? _auto = false; private string _note = "Initial";
+        /// <summary>
+        /// 面向用户的标题，不能用于标识持久化记录。
+        /// <para>User-facing heading independent of persistent identity.</para>
+        /// </summary>
         public string Title { get; set; } = "Title";
+        /// <summary>
+        /// 将 NavigationStateModel 的 Close 操作交给命令处理，执行前核对可用状态。
+        /// <para>Routes Close through the command bound to NavigationStateModel. Check availability before invocation.</para>
+        /// </summary>
         public System.Windows.Input.ICommand? CloseCommand { get; set; }
+        /// <summary>
+        /// 由当前实例的 <c>_index; set =&gt; SetProperty(ref _index, value); }</c> 计算，读取时以 NavigationStateModel 的状态为准。
+        /// <para>Derived from <c>_index; set =&gt; SetProperty(ref _index, value); }</c> in the current NavigationStateModel context.</para>
+        /// </summary>
         public int Index { get => _index; set => SetProperty(ref _index, value); }
+        /// <summary>
+        /// 由当前实例的 <c>_auto; set =&gt; SetProperty(ref _auto, value); }</c> 计算，读取时以 NavigationStateModel 的状态为准。
+        /// <para>Derived from <c>_auto; set =&gt; SetProperty(ref _auto, value); }</c> in the current NavigationStateModel context.</para>
+        /// </summary>
         public bool? Auto { get => _auto; set => SetProperty(ref _auto, value); }
+        /// <summary>
+        /// 由当前实例的 <c>_note; set =&gt; SetProperty(ref _note, value); }</c> 计算，读取时以 NavigationStateModel 的状态为准。
+        /// <para>Derived from <c>_note; set =&gt; SetProperty(ref _note, value); }</c> in the current NavigationStateModel context.</para>
+        /// </summary>
         public string Note { get => _note; set => SetProperty(ref _note, value); }
     }
 }

@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : TableChecks.cs
+// 项目/模块 / Module      : WinUI.DFUI.PackageSmoke
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-02
+// 修改记录 / History     : 2026-12-02 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 Table 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for Table.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-02
+// 核心职责 / Core Duty   : 通过独立用例核对表格列与行数据。
+//                          Checks table columns and rows using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 #if SMOKE_CONTROLS
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -12,6 +31,10 @@ using WinUI.DFUI.Controls;
 using WinUI.DFUI.Hosting;
 using Windows.UI.ViewManagement;
 namespace WinUI.DFUI.PackageSmoke;
+/// <summary>
+/// 在 TableChecks 中隔离 App 的表格列与行数据。
+/// <para>Isolates table columns and rows for App within TableChecks.</para>
+/// </summary>
 public partial class App
 {
     private void LaunchTable(string report)
@@ -188,19 +211,73 @@ public partial class App
         return (checks.ToArray(), realized);
     }
     private static DataTemplate Cell(string property) => (DataTemplate)XamlReader.Load("<DataTemplate xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"><TextBlock Text=\"{Binding "+property+"}\" TextTrimming=\"CharacterEllipsis\"/></DataTemplate>");
+    /// <summary>
+    /// 在 TableChecks 中隔离 TableSmokeRow 的表格列与行数据。
+    /// <para>Isolates table columns and rows for TableSmokeRow within TableChecks.</para>
+    /// </summary>
+    /// <param name="index">当前集合内的位置，使用前需核对范围。 / Position within the current collection bounds.</param>
     [Microsoft.UI.Xaml.Data.Bindable]
     public sealed class TableSmokeRow(int index)
-    { public string Id { get; } = $"ST-{index:00000}"; public string Name { get; } = "Device " + index; public string Area { get; } = "Line " + index % 4; public override string ToString() => Id + " " + Name + " " + Area; }
+    {
+    /// <summary>
+    /// 在所属集合内关联记录的标识，避免用界面文本匹配。
+    /// <para>Identity for correlating records within the owning collection.</para>
+    /// </summary>
+    public string Id { get; } = $"ST-{index:00000}";
+    /// <summary>
+    /// 记录 TableSmokeRow 场景中的 Name，用于核对预期和实际行为。
+    /// <para>Captures name for comparing expected and observed behavior in TableSmokeRow.</para>
+    /// </summary>
+    public string Name { get; } = "Device " + index;
+    /// <summary>
+    /// 记录 TableSmokeRow 场景中的 Area，用于核对预期和实际行为。
+    /// <para>Captures area for comparing expected and observed behavior in TableSmokeRow.</para>
+    /// </summary>
+    public string Area { get; } = "Line " + index % 4;
+    /// <inheritdoc />
+    /// <remarks>
+    /// 生成 TableSmokeRow 的文本表示，不用作稳定的序列化协议。
+    /// <para>Formats TableSmokeRow for display without defining a persistence format.</para>
+    /// </remarks>
+    public override string ToString() => Id + " " + Name + " " + Area; }
+    /// <summary>
+    /// 在 TableChecks 中隔离 TableModel 的表格列与行数据。
+    /// <para>Isolates table columns and rows for TableModel within TableChecks.</para>
+    /// </summary>
     [Microsoft.UI.Xaml.Data.Bindable]
     public sealed class TableModel : ObservableObject
     {
         private object? _selected; private IndustrialViewState _state = IndustrialViewState.Content; private string _sortKey = "Id"; private bool _descending;
+        /// <summary>
+        /// 记录 TableModel 场景中的 ExplicitColumns，用于核对预期和实际行为。
+        /// <para>Captures explicit columns for comparing expected and observed behavior in TableModel.</para>
+        /// </summary>
         public ObservableCollection<IndustrialTableColumn>? ExplicitColumns { get; set; }
         private IReadOnlyList<TableSmokeRow> _rows = Enumerable.Range(0, 10000).Select(i => new TableSmokeRow(i)).ToArray();
+        /// <summary>
+        /// 由当前实例的 <c>_rows; set =&gt; SetProperty(ref _rows, value); }</c> 计算，读取时以 TableModel 的状态为准。
+        /// <para>Derived from <c>_rows; set =&gt; SetProperty(ref _rows, value); }</c> in the current TableModel context.</para>
+        /// </summary>
         public IReadOnlyList<TableSmokeRow> Rows { get => _rows; set => SetProperty(ref _rows, value); }
+        /// <summary>
+        /// 由当前实例的 <c>_selected; set =&gt; SetProperty(ref _selected, value); }</c> 计算，读取时以 TableModel 的状态为准。
+        /// <para>Derived from <c>_selected; set =&gt; SetProperty(ref _selected, value); }</c> in the current TableModel context.</para>
+        /// </summary>
         public object? Selected { get => _selected; set => SetProperty(ref _selected, value); }
+        /// <summary>
+        /// 当前生命周期或显示阶段，使用前核对是否发生转换。
+        /// <para>Current lifecycle or display phase. Recheck after transitions.</para>
+        /// </summary>
         public IndustrialViewState State { get => _state; set => SetProperty(ref _state, value); }
+        /// <summary>
+        /// 用于在 TableModel 范围内关联 Sort Key 对应的记录，不能以显示文本替代。
+        /// <para>Correlates sort key records within TableModel independently of display text.</para>
+        /// </summary>
         public string SortKey { get => _sortKey; set => SetProperty(ref _sortKey, value); }
+        /// <summary>
+        /// 供 TableModel 在处理 Descending 条件时选择分支，状态变化后需重新判断。
+        /// <para>Branch condition for descending in TableModel. Re-evaluate after a state change.</para>
+        /// </summary>
         public bool Descending { get => _descending; set => SetProperty(ref _descending, value); }
     }
 }

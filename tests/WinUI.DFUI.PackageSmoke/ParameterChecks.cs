@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : ParameterChecks.cs
+// 项目/模块 / Module      : WinUI.DFUI.PackageSmoke
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-02
+// 修改记录 / History     : 2026-12-02 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 Parameter 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for Parameter.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-02
+// 核心职责 / Core Duty   : 通过独立用例核对参数编辑、校验与提交。
+//                          Checks parameter editing, validation and submission using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 #if SMOKE_CONTROLS
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Xaml;
@@ -13,6 +32,10 @@ using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Parameters;
 using Windows.UI.ViewManagement;
 namespace WinUI.DFUI.PackageSmoke;
+/// <summary>
+/// 在 ParameterChecks 中隔离 App 的参数编辑、校验与提交。
+/// <para>Isolates parameter editing, validation and submission for App within ParameterChecks.</para>
+/// </summary>
 public partial class App
 {
     private void LaunchParameters(string report)
@@ -77,13 +100,52 @@ public partial class App
         var fg=foreground as Microsoft.UI.Xaml.Media.SolidColorBrush??throw new InvalidOperationException("Non-solid text");var bg=background as Microsoft.UI.Xaml.Media.SolidColorBrush??throw new InvalidOperationException("Non-solid background");Require(bg.Color.A==255&&bg.Opacity==1,"Contrast needs an opaque editor surface");
         double alpha=fg.Color.A/255d*fg.Opacity;static double Linear(double c)=>c<=.04045?c/12.92:Math.Pow((c+.055)/1.055,2.4);static double Luma(double r,double g,double b)=>.2126*Linear(r)+.7152*Linear(g)+.0722*Linear(b);double Blend(byte f,byte b)=>(f*alpha+b*(1-alpha))/255;double a=Luma(Blend(fg.Color.R,bg.Color.R),Blend(fg.Color.G,bg.Color.G),Blend(fg.Color.B,bg.Color.B)),b=Luma(bg.Color.R/255d,bg.Color.G/255d,bg.Color.B/255d);return(Math.Max(a,b)+.05)/(Math.Min(a,b)+.05);
     }
+    /// <summary>
+    /// 在 ParameterChecks 中隔离 ParameterSmokeModel 的参数编辑、校验与提交。
+    /// <para>Isolates parameter editing, validation and submission for ParameterSmokeModel within ParameterChecks.</para>
+    /// </summary>
     [Bindable] public sealed class ParameterSmokeModel:ObservableObject
-    {private DfuiParameterEditSession? _session;public DfuiParameterEditSession? Session{get=>_session;set=>SetProperty(ref _session,value);}}
+    {private DfuiParameterEditSession? _session;
+    /// <summary>
+    /// 由当前实例的 <c>_session;set=&gt;SetProperty(ref _session,value);}</c> 计算，读取时以 ParameterSmokeModel 的状态为准。
+    /// <para>Derived from <c>_session;set=&gt;SetProperty(ref _session,value);}</c> in the current ParameterSmokeModel context.</para>
+    /// </summary>
+    public DfuiParameterEditSession? Session{get=>_session;set=>SetProperty(ref _session,value);}}
     private sealed class ParameterSmokeAdapter:IDfuiParameterAdapter
     {
         private DfuiParameterSnapshot _snapshot=new("SIM",1,[new("cycle","Cycle",DfuiParameterKind.Integer,"s",1,3600,1),new("pressure","Pressure",DfuiParameterKind.Decimal,"MPa",0,1.6m,.01m),new("enabled","Inspection",DfuiParameterKind.Boolean),new("mode","Mode",DfuiParameterKind.Choice,options:[new("manual","Manual"),new("auto","Auto")]),new("serial","Serial",DfuiParameterKind.Text,isReadOnly:true,readOnlyReason:"Factory identity")],new Dictionary<string,DfuiParameterValue>{{"cycle",DfuiParameterValue.Number(30)},{"pressure",DfuiParameterValue.Number(.5m)},{"enabled",DfuiParameterValue.Boolean(true)},{"mode",DfuiParameterValue.Choice("manual")},{"serial",DfuiParameterValue.Text("SIM-0001")}});
-        public int Writes;public DfuiParameterWriteRequest? Last;public DfuiParameterWriteStatus Next=DfuiParameterWriteStatus.Applied;public bool LoseReply;
+        /// <summary>
+        /// 记录 ParameterSmokeAdapter 场景中的 Writes，用于核对预期和实际行为。
+        /// <para>Captures writes for comparing expected and observed behavior in ParameterSmokeAdapter.</para>
+        /// </summary>
+        public int Writes;
+        /// <summary>
+        /// 记录 ParameterSmokeAdapter 场景中的 Last，用于核对预期和实际行为。
+        /// <para>Captures last for comparing expected and observed behavior in ParameterSmokeAdapter.</para>
+        /// </summary>
+        public DfuiParameterWriteRequest? Last;
+        /// <summary>
+        /// 记录 ParameterSmokeAdapter 场景中的 Next，用于核对预期和实际行为。
+        /// <para>Captures next for comparing expected and observed behavior in ParameterSmokeAdapter.</para>
+        /// </summary>
+        public DfuiParameterWriteStatus Next=DfuiParameterWriteStatus.Applied;
+        /// <summary>
+        /// 供 ParameterSmokeAdapter 在处理 Lose Reply 条件时选择分支，状态变化后需重新判断。
+        /// <para>Branch condition for lose reply in ParameterSmokeAdapter. Re-evaluate after a state change.</para>
+        /// </summary>
+        public bool LoseReply;
+        /// <inheritdoc />
+        /// <remarks>
+        /// 在 ParameterSmokeAdapter 中调度 Read，调用方需要观察异步结果及异常。
+        /// <para>Coordinates read in ParameterSmokeAdapter. Observe completion and failures through the returned operation.</para>
+        /// </remarks>
         public Task<DfuiParameterSnapshot> ReadAsync(string deviceId,CancellationToken cancellationToken)=>Task.FromResult(_snapshot);
+        /// <inheritdoc />
+        /// <remarks>
+        /// 在 ParameterSmokeAdapter 中调度 Write，调用方需要观察异步结果及异常。
+        /// <para>Coordinates write in ParameterSmokeAdapter. Observe completion and failures through the returned operation.</para>
+        /// </remarks>
+        /// <exception cref="System.IO.IOException">不满足调用要求，触发条件包括 <c>LoseReply</c>。 / Rejected when a guard holds, including <c>LoseReply</c>.</exception>
         public Task<DfuiParameterWriteResult> WriteAsync(DfuiParameterWriteRequest request,CancellationToken cancellationToken)
         {
             Writes++;Last=request;var outcome=Next;Next=DfuiParameterWriteStatus.Applied;if(outcome!=DfuiParameterWriteStatus.Applied)return Task.FromResult(new DfuiParameterWriteResult(outcome));

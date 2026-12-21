@@ -1,4 +1,47 @@
-﻿[CmdletBinding()]
+﻿# ============================================================================
+# 文件名称 / File Name   : Verify-Gallery.ps1
+# 项目/模块 / Module      : tools
+# 创建人员 / Author      : Codex (AI Assisted)
+# 创建时间 / Created     : 2026-12-07
+# 修改记录 / History     : 2026-12-07 Codex 首次纳入版本库 / First tracked revision
+#                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+# 功能说明 / Description : 执行 Verify-Gallery.ps1 对应的工程核验。
+#                          Runs the project checks defined by Verify-Gallery.ps1.
+# ----------------------------------------------------------------------------
+# [AI-Generated]
+# 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+# 生成时间 / Generated   : 2026-12-07
+# 核心职责 / Core Duty   : 按指定输入核对执行结果，并向调用方报告差异。
+#                          Evaluate results against the supplied inputs and report discrepancies.
+# 关键约束 / Constraints : 仅对当前输入与运行环境作结论，错误不得被当作成功。
+#                          Scope results to the supplied inputs and environment. Propagate failures.
+# 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+# ============================================================================
+
+<#
+.SYNOPSIS
+执行 Verify-Gallery.ps1 对应的工程核验。 / Runs the project checks defined by Verify-Gallery.ps1.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER GalleryPath
+本次核验使用的 GalleryPath，按声明类型传入。 / Supply GalleryPath using its declared parameter type.
+.PARAMETER OutputDirectory
+本次核验使用的 OutputDirectory，按声明类型传入。 / Supply OutputDirectory using its declared parameter type.
+.PARAMETER DotnetRoot
+本次核验使用的 DotnetRoot，按声明类型传入。 / Supply DotnetRoot using its declared parameter type.
+.PARAMETER ExpectedDpi
+本次核验使用的 ExpectedDpi，按声明类型传入。 / Supply ExpectedDpi using its declared parameter type.
+.PARAMETER ExpectedHighContrast
+本次核验使用的 ExpectedHighContrast，按声明类型传入。 / Supply ExpectedHighContrast using its declared parameter type.
+.PARAMETER SkipAppearanceSweep
+本次核验使用的 SkipAppearanceSweep，按声明类型传入。 / Supply SkipAppearanceSweep using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
+
+[CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$GalleryPath,
     [Parameter(Mandatory)][string]$OutputDirectory,
@@ -46,8 +89,48 @@ $owned = $null; $root = $null; $window = [IntPtr]::Zero
 $oldRoot = $env:DOTNET_ROOT; $oldRoot64 = $env:DOTNET_ROOT_X64
 $originalTheme = $null; $originalChinese = $false; $languageCaptured = $false; $originalAccentIndex = $null; $script:appearanceOpened = $false
 
+<#
+.SYNOPSIS
+Save-Result  处理当前脚本的中间结果。 / Processes intermediate results within this script.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Save-Result { $result | ConvertTo-Json -Depth 12 | Set-Content -Encoding utf8 (Join-Path $OutputDirectory 'gallery-desktop.json') }
+<#
+.SYNOPSIS
+Record  处理当前脚本的中间结果。 / Processes intermediate results within this script.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER Name
+本次核验使用的 Name，按声明类型传入。 / Supply Name using its declared parameter type.
+.PARAMETER Value
+本次核验使用的 Value，按声明类型传入。 / Supply Value using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Record([string]$Name, $Value = $true) { $result.checks.Add([ordered]@{ name = $Name; value = $Value }); Save-Result }
+<#
+.SYNOPSIS
+Wait-Until  在等待期限内观察目标状态。 / Observes the target state within the wait interval.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER Probe
+本次核验使用的 Probe，按声明类型传入。 / Supply Probe using its declared parameter type.
+.PARAMETER Description
+本次核验使用的 Description，按声明类型传入。 / Supply Description using its declared parameter type.
+.PARAMETER Seconds
+本次核验使用的 Seconds，按声明类型传入。 / Supply Seconds using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Wait-Until([scriptblock]$Probe, [string]$Description, [int]$Seconds = 20) {
     $watch = [Diagnostics.Stopwatch]::StartNew()
     do {
@@ -58,6 +141,18 @@ function Wait-Until([scriptblock]$Probe, [string]$Description, [int]$Seconds = 2
     } while ($watch.Elapsed.TotalSeconds -lt $Seconds)
     throw "Timed out: $Description"
 }
+<#
+.SYNOPSIS
+ById  处理当前脚本的中间结果。 / Processes intermediate results within this script.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER Id
+本次核验使用的 Id，按声明类型传入。 / Supply Id using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function ById([string]$Id) {
     $condition = [Windows.Automation.PropertyCondition]::new($automation::AutomationIdProperty, $Id)
     $found = $root.FindFirst($descendants, $condition)
@@ -66,7 +161,31 @@ function ById([string]$Id) {
         $found = $top.FindFirst($descendants, $condition); if ($found) { return $found }
     }
 }
+<#
+.SYNOPSIS
+Visible  处理当前脚本的中间结果。 / Processes intermediate results within this script.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER Element
+本次核验使用的 Element，按声明类型传入。 / Supply Element using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Visible($Element) { $Element -and !$Element.Current.IsOffscreen -and !$Element.Current.BoundingRectangle.IsEmpty }
+<#
+.SYNOPSIS
+Invoke-Element  执行检查并保留进程结果。 / Runs a check and retains its outcome.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER Element
+本次核验使用的 Element，按声明类型传入。 / Supply Element using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Invoke-Element($Element) {
     if (!$Element.Current.IsEnabled) { throw "Disabled element: $($Element.Current.AutomationId)" }
     $pattern = $null
@@ -74,12 +193,34 @@ function Invoke-Element($Element) {
     elseif ($Element.TryGetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern, [ref]$pattern)) { $pattern.Select() }
     else { throw 'Element has no invoke or selection pattern.' }
 }
+<#
+.SYNOPSIS
+Ensure-Appearance  处理当前脚本的中间结果。 / Processes intermediate results within this script.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER Id
+本次核验使用的 Id，按声明类型传入。 / Supply Id using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Ensure-Appearance([string]$Id) {
     if (Visible (ById $Id)) { return }
     $button = ById 'GalleryAppearance'
     if (Visible $button) { Invoke-Element $button; $script:appearanceOpened = $true }
     Wait-Until { $e = ById $Id; if (Visible $e) { $e } } "visible appearance tool $Id" | Out-Null
 }
+<#
+.SYNOPSIS
+Close-Appearance  处理当前脚本的中间结果。 / Processes intermediate results within this script.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Close-Appearance {
     if (!$script:appearanceOpened) { return }
     [void][GalleryDesktop]::SetForegroundWindow($window)
@@ -88,15 +229,53 @@ function Close-Appearance {
     if (Visible (ById 'GalleryAppearance')) { Wait-Until { !(Visible (ById 'GalleryTheme')) } 'appearance flyout closed' | Out-Null }
     $script:appearanceOpened = $false
 }
+<#
+.SYNOPSIS
+Button  处理当前脚本的中间结果。 / Processes intermediate results within this script.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER Id
+本次核验使用的 Id，按声明类型传入。 / Supply Id using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Button([string]$Id) {
     if ($Id -eq 'GalleryLanguage' -or $Id -like 'GalleryAccent*') { Ensure-Appearance $Id }
     Invoke-Element (Wait-Until { $e = ById $Id; if ($e -and $e.Current.IsEnabled) { $e } } $Id)
     if ($Id -eq 'GalleryLanguage') { Close-Appearance }
 }
+<#
+.SYNOPSIS
+Selection  处理当前脚本的中间结果。 / Processes intermediate results within this script.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER Combo
+本次核验使用的 Combo，按声明类型传入。 / Supply Combo using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Selection($Combo) {
     $items = @($Combo.GetCurrentPattern([Windows.Automation.SelectionPattern]::Pattern).Current.GetSelection())
     if ($items.Count) { return $items[0].Current.Name }
 }
+<#
+.SYNOPSIS
+Select-Combo  处理当前脚本的中间结果。 / Processes intermediate results within this script.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER Id
+本次核验使用的 Id，按声明类型传入。 / Supply Id using its declared parameter type.
+.PARAMETER Name
+本次核验使用的 Name，按声明类型传入。 / Supply Name using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Select-Combo([string]$Id, [string]$Name) {
     if ($Id -eq 'GalleryTheme') { Ensure-Appearance $Id }
     $combo = Wait-Until { ById $Id } $Id
@@ -112,6 +291,22 @@ function Select-Combo([string]$Id, [string]$Name) {
     Invoke-Element $item
     Wait-Until { if ((Selection (ById $Id)) -eq $Name) { $true } } "$Id selected $Name" | Out-Null
 }
+<#
+.SYNOPSIS
+Navigate  处理当前脚本的中间结果。 / Processes intermediate results within this script.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER Category
+本次核验使用的 Category，按声明类型传入。 / Supply Category using its declared parameter type.
+.PARAMETER Entry
+本次核验使用的 Entry，按声明类型传入。 / Supply Entry using its declared parameter type.
+.PARAMETER Title
+本次核验使用的 Title，按声明类型传入。 / Supply Title using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Navigate([string]$Category, [string]$Entry, [string]$Title) {
     Close-Appearance
     if (!(Visible (ById ('GalleryNavCategory_' + $Category)))) {
@@ -123,6 +318,20 @@ function Navigate([string]$Category, [string]$Entry, [string]$Title) {
     Invoke-Element (Wait-Until { ById ('GalleryNav_' + $Entry) } $Entry)
     Wait-Until { $h = ById 'GallerySampleTitle'; if ($h -and $h.Current.Name -eq $Title) { $h } } "sample $Entry" | Out-Null
 }
+<#
+.SYNOPSIS
+Copy-Code  处理当前脚本的中间结果。 / Processes intermediate results within this script.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER Name
+本次核验使用的 Name，按声明类型传入。 / Supply Name using its declared parameter type.
+.PARAMETER Language
+本次核验使用的 Language，按声明类型传入。 / Supply Language using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Copy-Code([string]$Name, [string]$Language) {
     Button $(if ($Language -eq 'XAML') { 'GalleryXamlTab' } else { 'GalleryCSharpTab' })
     Button 'GalleryCopy'
@@ -135,6 +344,18 @@ function Copy-Code([string]$Name, [string]$Language) {
     Record "copy.$Name.$Language" $text.Length
     return $text
 }
+<#
+.SYNOPSIS
+Screenshot  处理当前脚本的中间结果。 / Processes intermediate results within this script.
+.DESCRIPTION
+仅对当前输入与运行环境作结论，错误不得被当作成功。 / Scope results to the supplied inputs and environment. Propagate failures.
+.PARAMETER Name
+本次核验使用的 Name，按声明类型传入。 / Supply Name using its declared parameter type.
+.INPUTS
+按参数声明接收输入。 / Inputs follow the parameter block.
+.OUTPUTS
+结果供调用方判定，错误按脚本的异常策略处理。 / The caller consumes the result under the script error policy.
+#>
 function Screenshot([string]$Name) {
     Close-Appearance
     [void][GalleryDesktop]::SetForegroundWindow($window)

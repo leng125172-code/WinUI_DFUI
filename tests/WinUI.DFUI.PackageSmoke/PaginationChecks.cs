@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : PaginationChecks.cs
+// 项目/模块 / Module      : WinUI.DFUI.PackageSmoke
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-01
+// 修改记录 / History     : 2026-12-01 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 Pagination 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for Pagination.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-01
+// 核心职责 / Core Duty   : 通过独立用例核对分页与页码边界。
+//                          Checks pagination and page limits using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 #if SMOKE_CONTROLS
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,6 +32,10 @@ using WinUI.DFUI.Hosting;
 using Windows.UI.ViewManagement;
 
 namespace WinUI.DFUI.PackageSmoke;
+/// <summary>
+/// 在 PaginationChecks 中隔离 App 的分页与页码边界。
+/// <para>Isolates pagination and page limits for App within PaginationChecks.</para>
+/// </summary>
 public partial class App
 {
     private void LaunchPagination(string report)
@@ -121,21 +144,70 @@ public partial class App
         checks.Add("reloading observes the current command exactly once");
         return checks.ToArray();
     }
+    /// <summary>
+    /// 在 PaginationChecks 中隔离 PaginationModel 的分页与页码边界。
+    /// <para>Isolates pagination and page limits for PaginationModel within PaginationChecks.</para>
+    /// </summary>
     [Microsoft.UI.Xaml.Data.Bindable]
     public sealed class PaginationModel : ObservableObject
     {
         private int _index, _count; private bool _busy;
+        /// <summary>
+        /// 由当前实例的 <c>_index; set =&gt; SetProperty(ref _index, value); }</c> 计算，读取时以 PaginationModel 的状态为准。
+        /// <para>Derived from <c>_index; set =&gt; SetProperty(ref _index, value); }</c> in the current PaginationModel context.</para>
+        /// </summary>
         public int Index { get => _index; set => SetProperty(ref _index, value); }
+        /// <summary>
+        /// 供 PaginationModel 核对 Count 的当前观测值，并发更新后应重新读取。
+        /// <para>Observed count in PaginationModel. Read again after concurrent updates.</para>
+        /// </summary>
         public int Count { get => _count; set => SetProperty(ref _count, value); }
+        /// <summary>
+        /// 供 PaginationModel 在处理 Busy 条件时选择分支，状态变化后需重新判断。
+        /// <para>Branch condition for busy in PaginationModel. Re-evaluate after a state change.</para>
+        /// </summary>
         public bool Busy { get => _busy; set => SetProperty(ref _busy, value); }
     }
     private sealed class PaginationCommand : ICommand
     {
         private EventHandler? _changed; private bool _allowed;
-        public int Calls { get; private set; } public int Target { get; private set; } public int Subscriptions { get; private set; }
+        /// <summary>
+        /// 记录 PaginationCommand 场景中的 Calls，用于核对预期和实际行为。
+        /// <para>Captures calls for comparing expected and observed behavior in PaginationCommand.</para>
+        /// </summary>
+        public int Calls { get; private set; }
+        /// <summary>
+        /// 记录 PaginationCommand 场景中的 Target，用于核对预期和实际行为。
+        /// <para>Captures target for comparing expected and observed behavior in PaginationCommand.</para>
+        /// </summary>
+        public int Target { get; private set; }
+        /// <summary>
+        /// 记录 PaginationCommand 场景中的 Subscriptions，用于核对预期和实际行为。
+        /// <para>Captures subscriptions for comparing expected and observed behavior in PaginationCommand.</para>
+        /// </summary>
+        public int Subscriptions { get; private set; }
+        /// <summary>
+        /// 在 PaginationCommand 的 Can Execute Changed 事件发生时通知订阅方，使用方退出时应解除订阅。
+        /// <para>Notifies PaginationCommand subscribers of Can Execute Changed. Detach handlers when their owner exits.</para>
+        /// </summary>
         public event EventHandler? CanExecuteChanged { add { _changed += value; Subscriptions++; } remove { _changed -= value; Subscriptions--; } }
+        /// <inheritdoc />
+        /// <remarks>
+        /// 判断当前上下文能否触发命令，结果仅对检查时刻有效。
+        /// <para>Checks command availability for the current context at the time of the call.</para>
+        /// </remarks>
         public bool CanExecute(object? parameter) => _allowed;
+        /// <inheritdoc />
+        /// <remarks>
+        /// 执行当前命令，调用前应核对参数和可执行状态。
+        /// <para>Invokes the command with its current context after checking availability and input.</para>
+        /// </remarks>
         public void Execute(object? parameter) { Calls++; Target = (int)parameter!; }
+        /// <summary>
+        /// PaginationCommand 处理 Set Allowed 时使用 Invoke，结果受本次调用上下文约束。
+        /// <para>Uses Invoke in the PaginationCommand path for set allowed.</para>
+        /// </summary>
+        /// <param name="value">传给 SetAllowed 的 bool 输入。 / bool input to SetAllowed.</param>
         public void SetAllowed(bool value) { _allowed = value; _changed?.Invoke(this, EventArgs.Empty); }
     }
 }

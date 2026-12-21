@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : LocalizationTests.cs
+// 项目/模块 / Module      : WinUI.DFUI.HostingTests
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-04
+// 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 Localization 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for Localization.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-04
+// 核心职责 / Core Duty   : 通过独立用例核对多语言界面。
+//                          Checks localized UI text using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Diagnostics;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Microsoft.Windows.Globalization;
@@ -7,9 +26,19 @@ using WinUI.DFUI.Parameters;
 
 namespace WinUI.DFUI.HostingTests;
 
+/// <summary>
+/// 验证 Localization 的调用顺序和结果边界。
+/// <para>Exercises invocation order and outcome boundaries for Localization.</para>
+/// </summary>
 [TestClass, DoNotParallelize]
 public sealed class LocalizationTests
 {
+    /// <summary>
+    /// 验证 LocalizationTests 的场景 ExistingCatalogsFollowLanguageOverrideInBothDirections，核对触发条件和可观察结果。
+    /// <para>Checks that existing Catalogs Follow Language Override In Both Directions.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
+    /// <exception cref="InvalidOperationException">当前状态无法完成 ExistingCatalogsFollowLanguageOverrideInBothDirections 所要求的操作。 / The current state prevents completion of existing catalogs follow language override in both directions.</exception>
     [TestMethod]
     public async Task ExistingCatalogsFollowLanguageOverrideInBothDirections()
     {
@@ -77,8 +106,19 @@ public sealed class LocalizationTests
     }
     private sealed class LocalizedParameterAdapter : IDfuiParameterAdapter
     {
+        /// <inheritdoc />
+        /// <remarks>
+        /// 在 LocalizedParameterAdapter 中核对 Read 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the read scenario in LocalizedParameterAdapter within the supplied test conditions.</para>
+        /// </remarks>
         public Task<DfuiParameterSnapshot> ReadAsync(string deviceId, CancellationToken token) => Task.FromResult(new DfuiParameterSnapshot("TEST", 1,
             [new("value", "Value", DfuiParameterKind.Integer, minimum: 0, maximum: 100, step: 1)], new Dictionary<string,DfuiParameterValue> { ["value"] = DfuiParameterValue.Number(35) }));
+        /// <inheritdoc />
+        /// <remarks>
+        /// 在 LocalizedParameterAdapter 中核对 Write 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the write scenario in LocalizedParameterAdapter within the supplied test conditions.</para>
+        /// </remarks>
+        /// <exception cref="NotSupportedException">当前状态无法完成 WriteAsync 所要求的操作。 / The current state prevents completion of write async.</exception>
         public Task<DfuiParameterWriteResult> WriteAsync(DfuiParameterWriteRequest request, CancellationToken token) => throw new NotSupportedException();
     }
 }

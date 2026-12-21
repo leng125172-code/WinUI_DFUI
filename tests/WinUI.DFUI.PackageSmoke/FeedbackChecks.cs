@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : FeedbackChecks.cs
+// 项目/模块 / Module      : WinUI.DFUI.PackageSmoke
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-01
+// 修改记录 / History     : 2026-12-01 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 Feedback 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for Feedback.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-01
+// 核心职责 / Core Duty   : 将 PackageSmoke 的实际输出与场景预期比对。
+//                          Compare the observed PackageSmoke output with scenario expectations.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 #if SMOKE_CONTROLS
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -14,6 +33,10 @@ using Windows.UI.ViewManagement;
 
 namespace WinUI.DFUI.PackageSmoke;
 
+/// <summary>
+/// 在 FeedbackChecks 中隔离 App 的组件调用与数据传递。
+/// <para>Isolates component calls and data flow for App within FeedbackChecks.</para>
+/// </summary>
 public partial class App
 {
     private void LaunchFeedback(string report)
@@ -212,11 +235,23 @@ public partial class App
         double first = Luminance(background), second = Luminance(foreground);
         return (Math.Max(first, second) + .05) / (Math.Min(first, second) + .05);
     }
+    /// <summary>
+    /// 在 FeedbackChecks 中隔离 FeedbackStateModel 的组件调用与数据传递。
+    /// <para>Isolates component calls and data flow for FeedbackStateModel within FeedbackChecks.</para>
+    /// </summary>
     [Microsoft.UI.Xaml.Data.Bindable]
     public sealed class FeedbackStateModel : INotifyPropertyChanged
     {
         private IndustrialViewState _state = IndustrialViewState.Empty;
+        /// <summary>
+        /// 当前生命周期或显示阶段，使用前核对是否发生转换。
+        /// <para>Current lifecycle or display phase. Recheck after transitions.</para>
+        /// </summary>
         public IndustrialViewState State { get => _state; set { _state = value; PropertyChanged?.Invoke(this, new(nameof(State))); } }
+        /// <summary>
+        /// 在 FeedbackStateModel 的 Property Changed 事件发生时通知订阅方，使用方退出时应解除订阅。
+        /// <para>Notifies FeedbackStateModel subscribers of Property Changed. Detach handlers when their owner exits.</para>
+        /// </summary>
         public event PropertyChangedEventHandler? PropertyChanged;
     }
 }

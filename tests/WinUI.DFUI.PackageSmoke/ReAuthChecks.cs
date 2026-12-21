@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : ReAuthChecks.cs
+// 项目/模块 / Module      : WinUI.DFUI.PackageSmoke
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-02
+// 修改记录 / History     : 2026-12-02 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 ReAuth 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for ReAuth.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-02
+// 核心职责 / Core Duty   : 通过独立用例核对身份验证和会话权限。
+//                          Checks identity and session permissions using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 #if SMOKE_CONTROLS
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -10,13 +29,10 @@ using WinUI.DFUI.Security;
 
 namespace WinUI.DFUI.PackageSmoke;
 
-public sealed class SmokeReviewAudit : IDfuiReAuthAuditSink
-{
-    public readonly System.Collections.Concurrent.ConcurrentQueue<DfuiReAuthAuditRecord> Records = new();
-    public Task RecordAsync(DfuiReAuthAuditRecord record, CancellationToken cancellationToken = default)
-    { cancellationToken.ThrowIfCancellationRequested(); Records.Enqueue(record); return Task.CompletedTask; }
-}
-
+/// <summary>
+/// 在 ReAuthChecks 中隔离 App 的身份验证和会话权限。
+/// <para>Isolates identity and session permissions for App within ReAuthChecks.</para>
+/// </summary>
 public partial class App
 {
     private async Task VerifyReAuthService(StackPanel root, IDfuiDialogWindow context, List<string> checks, CancellationToken token)

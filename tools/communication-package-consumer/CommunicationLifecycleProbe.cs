@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : CommunicationLifecycleProbe.cs
+// 项目/模块 / Module      : communication-package-consumer
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-08
+// 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 执行 CommunicationLifecycleProbe 对应的工程核验。
+//                          Runs the project checks defined by CommunicationLifecycleProbe.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-08
+// 核心职责 / Core Duty   : 按指定输入核对执行结果，并向调用方报告差异。
+//                          Evaluate results against the supplied inputs and report discrepancies.
+// 关键约束 / Constraints : 仅对当前输入与运行环境作结论，错误不得被当作成功。
+//                          Scope results to the supplied inputs and environment. Propagate failures.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text.Json;
@@ -21,6 +40,14 @@ internal static class CommunicationLifecycleProbe
     private sealed record CycleRow(int Cycle, bool UntilAbort, bool Isolated, HostResult? A, HostResult? B,
         bool QuietAfterDispose, ProcessRow? ReadyResource, ProcessRow? BusyResource, ProcessRow Process, string? Failure);
 
+    /// <summary>
+    /// 在 CommunicationLifecycleProbe 中执行 Run，等待 Cycle 返回后再继续后续处理。
+    /// <para>Coordinates run in CommunicationLifecycleProbe, awaiting Cycle before continuing.</para>
+    /// </summary>
+    /// <param name="architecture">传给 Equals 的 string 输入。 / string input to Equals.</param>
+    /// <param name="cycles">用于初始化 RequestedCycles 的 int 值。 / int value used to initialize RequestedCycles.</param>
+    /// <param name="outputDirectory">传给 GetFullPath 的 string 输入。 / string input to GetFullPath.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     public static async Task RunAsync(string architecture, int cycles, string outputDirectory)
     {
         Ensure(cycles is >= 2 and <= 500, "Cycles must be 2..500.");
@@ -121,11 +148,30 @@ internal static class CommunicationLifecycleProbe
     private sealed class Registry
     {
         private readonly object _gate = new(); private readonly List<SimulatorSession> _sessions = [];
+        // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+        // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+        /// <summary>
+        /// Registry 处理 Add 时使用 Ensure，结果受本次调用上下文约束。
+        /// <para>Uses Ensure in the Registry path for add.</para>
+        /// </summary>
+        /// <param name="session">限定本次操作所属的连接或会话。 / Session or connection owning the operation.</param>
         public void Add(SimulatorSession session) { lock (_gate) { Ensure(_sessions.Count < 20, "Unexpected extra session."); _sessions.Add(session); } }
+        // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+        // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+        /// <summary>
+        /// 供使用方核对当前观测结果，不能用于推断后续变化。
+        /// <para>Exposes the observed state without predicting later transitions.</para>
+        /// </summary>
+        /// <returns>供调用方继续处理的 SimulatorSessionSnapshot[] 结果。 / SimulatorSessionSnapshot[] result for the caller of snapshot.</returns>
         public SimulatorSessionSnapshot[] Snapshot() { lock (_gate) return _sessions.Select(s => s.GetSnapshot()).ToArray(); }
     }
     private sealed class TrackedFactory(SimulatorCatalog catalog, Registry registry) : ICommunicationSessionFactory
     {
+        /// <inheritdoc />
+        /// <remarks>
+        /// 校验配置并返回独立会话，创建时不得提前占用设备通道。
+        /// <para>Validates configuration and returns an independent session without opening the device channel.</para>
+        /// </remarks>
         public ICommunicationSessionLifetime Create(CommunicationDeviceDefinition definition, CommunicationSessionId identity)
         { var session = (SimulatorSession)new SimulatorSessionFactory(catalog).Create(definition, identity); registry.Add(session); return session; }
     }
@@ -134,10 +180,46 @@ internal static class CommunicationLifecycleProbe
         private readonly IHost _host; private readonly Registry _registry; private bool _started, _closed;
         private readonly List<CommunicationSampleSubscription> _subscriptions = [];
         private readonly CommunicationCommandCapacity _capacity; private readonly CommunicationSampleHub _hub;
-        public readonly SimulatorCatalog Catalog; public readonly CommunicationSupervisor Runtime;
-        public readonly CommunicationIoBudget Io; public readonly CommunicationResourceLeases Leases;
+        /// <summary>
+        /// 供 Bundle 处理组件调用与数据传递时使用的 Catalog，按 SimulatorCatalog 契约传递。
+        /// <para>Carries catalog as SimulatorCatalog for component calls and data flow in Bundle.</para>
+        /// </summary>
+        public readonly SimulatorCatalog Catalog;
+        /// <summary>
+        /// 供 Bundle 处理组件调用与数据传递时使用的 Runtime，按 CommunicationSupervisor 契约传递。
+        /// <para>Carries runtime as CommunicationSupervisor for component calls and data flow in Bundle.</para>
+        /// </summary>
+        public readonly CommunicationSupervisor Runtime;
+        /// <summary>
+        /// 供 Bundle 处理组件调用与数据传递时使用的 Io，按 CommunicationIoBudget 契约传递。
+        /// <para>Carries io as CommunicationIoBudget for component calls and data flow in Bundle.</para>
+        /// </summary>
+        public readonly CommunicationIoBudget Io;
+        /// <summary>
+        /// 供 Bundle 处理组件调用与数据传递时使用的 Leases，按 CommunicationResourceLeases 契约传递。
+        /// <para>Carries leases as CommunicationResourceLeases for component calls and data flow in Bundle.</para>
+        /// </summary>
+        public readonly CommunicationResourceLeases Leases;
+        /// <summary>
+        /// 供 Bundle 处理组件调用与数据传递时使用的 Sessions，按 Dictionary&lt;string, CommunicationSessionId&gt; 契约传递。
+        /// <para>Carries sessions as Dictionary&lt;string, CommunicationSessionId&gt; for component calls and data flow in Bundle.</para>
+        /// </summary>
         public readonly Dictionary<string, CommunicationSessionId> Sessions = [];
-        public CommunicationCommandSubmission? Held; public bool HeldOwnershipVerified; private long _accepted, _acknowledged, _indeterminate;
+        /// <summary>
+        /// 供 Bundle 处理组件调用与数据传递时使用的 Held，按 CommunicationCommandSubmission? 契约传递。
+        /// <para>Carries held as CommunicationCommandSubmission? for component calls and data flow in Bundle.</para>
+        /// </summary>
+        public CommunicationCommandSubmission? Held;
+        /// <summary>
+        /// 供 Bundle 在处理 Held Ownership Verified 条件时选择分支，状态变化后需重新判断。
+        /// <para>Branch condition for held ownership verified in Bundle. Re-evaluate after a state change.</para>
+        /// </summary>
+        public bool HeldOwnershipVerified; private long _accepted, _acknowledged, _indeterminate;
+        /// <summary>
+        /// 为 Bundle 绑定本次使用的依赖与初始条件（held）。
+        /// <para>Initializes Bundle with the supplied held context.</para>
+        /// </summary>
+        /// <param name="held">传给 Bundle 的 bool 输入。 / bool input to Bundle.</param>
         public Bundle(bool held)
         {
             var devices = Enumerable.Range(0, 20).Select(d => new SimulatorDevice("cycle-" + d,
@@ -161,6 +243,12 @@ internal static class CommunicationLifecycleProbe
             _capacity = _host.Services.GetRequiredService<CommunicationCommandCapacity>(); _hub = _host.Services.GetRequiredService<CommunicationSampleHub>();
             Ensure(Counters().All(c => c.OpenCalls == 0), "Construction connected a device.");
         }
+        /// <summary>
+        /// 在 Bundle 中执行 Start，等待 StartAsync 返回后再继续后续处理。
+        /// <para>Coordinates start in Bundle, awaiting StartAsync before continuing.</para>
+        /// </summary>
+        /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
+        /// <exception cref="InvalidOperationException">当前状态无法完成 Start 所要求的操作。 / The current state prevents completion of start.</exception>
         public async Task Start()
         {
             _started = true; await _host.StartAsync().WaitAsync(Deadline); await Runtime.Ready.WaitAsync(Deadline);
@@ -171,12 +259,32 @@ internal static class CommunicationLifecycleProbe
             }
             Ensure(Sessions.Count == 20 && _hub.GetSnapshot().Subscriptions == 20, "Wrong cycle topology.");
         }
+        /// <summary>
+        /// Bundle 处理 Submit 时使用 TryEnqueue，结果受本次调用上下文约束。
+        /// <para>Uses TryEnqueue in the Bundle path for submit.</para>
+        /// </summary>
+        /// <param name="id">传给 Submit 的 string 输入。 / string input to Submit.</param>
+        /// <param name="value">传给 FromInt64 的 long 输入。 / long input to FromInt64.</param>
+        /// <returns>供调用方继续处理的 CommunicationCommandSubmission 结果。 / CommunicationCommandSubmission result for the caller of submit.</returns>
         public CommunicationCommandSubmission Submit(string id, long value)
         {
             var submission = Runtime.TryEnqueue(new(Sessions[id], Guid.NewGuid(), "simulation-cycle-probe", null, [KeyValuePair.Create("P0", CommunicationValue.FromInt64(value))]));
             Ensure(submission.Admission == CommunicationCommandAdmission.Accepted, "Cycle write was rejected."); Interlocked.Increment(ref _accepted); return submission;
         }
+        /// <summary>
+        /// 在 Bundle 中调度 Write And Observe All，调用方需要观察异步结果及异常。
+        /// <para>Coordinates write and observe all in Bundle. Observe completion and failures through the returned operation.</para>
+        /// </summary>
+        /// <param name="value">传给 WriteAndObserve 的 long 输入。 / long input to WriteAndObserve.</param>
+        /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
         public Task WriteAndObserveAll(long value) => Task.WhenAll(Sessions.Keys.Select(id => WriteAndObserve(id, value)));
+        /// <summary>
+        /// 在 Bundle 中执行 Write And Observe，等待 WaitAsync 返回后再继续后续处理。
+        /// <para>Coordinates write and observe in Bundle, awaiting WaitAsync before continuing.</para>
+        /// </summary>
+        /// <param name="id">传给 Submit 的 string 输入。 / string input to Submit.</param>
+        /// <param name="value">传给 Submit 的 long 输入。 / long input to Submit.</param>
+        /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
         public async Task WriteAndObserve(string id, long value)
         {
             var submission = Submit(id, value); var result = await submission.Ticket.Completion.WaitAsync(Deadline);
@@ -190,6 +298,12 @@ internal static class CommunicationLifecycleProbe
                 if (batch.Samples.Any(s => s.PointId == "P0" && Equals(s.Value?.ToObject(), value))) return;
             }
         }
+        /// <summary>
+        /// 在 Bundle 中执行 Close，等待 StopAsync 返回后再继续后续处理。
+        /// <para>Coordinates close in Bundle, awaiting StopAsync before continuing.</para>
+        /// </summary>
+        /// <param name="cancelWait">传给 Close 的 bool 输入。省略时为 <c>false</c>。 / bool input to Close. Defaults to <c>false</c>.</param>
+        /// <returns>异步完成后提供 Close 的处理结果。 / Await for the result of close.</returns>
         public async Task<HostResult> Close(bool cancelWait = false)
         {
             Ensure(!_closed, "Probe attempted duplicate host close."); _closed = true; string? failure = null;
@@ -228,6 +342,11 @@ internal static class CommunicationLifecycleProbe
                 sessions.Sum(s => s.AbortRequests), _accepted, _acknowledged, _indeterminate, timer.Elapsed.TotalMilliseconds,
                 disposal.Elapsed.TotalMilliseconds, HeldOwnershipVerified, waitOutcome, counts, failure);
         }
+        /// <summary>
+        /// Bundle 处理 Released 时使用 GetSnapshot，结果受本次调用上下文约束。
+        /// <para>Uses GetSnapshot in the Bundle path for released.</para>
+        /// </summary>
+        /// <returns>满足 Released 判定条件时为真。 / True when the released condition holds.</returns>
         public bool Released()
         {
             var io = Io.GetSnapshot(); var commands = _capacity.GetSnapshot(); var hub = _hub.GetSnapshot(); var sessions = _registry.Snapshot();
@@ -237,6 +356,11 @@ internal static class CommunicationLifecycleProbe
                 sessions.All(s => s.Disposed && !s.ActiveOperation) && Counters().All(s => s.ActiveSession is null) &&
                 _subscriptions.All(s => { var v = s.GetSnapshot(); return v.Disposed && v.BufferedSamples == 0 && v.BufferedBytes == 0 && v.Offered == v.Delivered + v.Coalesced + v.Dropped; });
         }
+        /// <summary>
+        /// Bundle 处理 Counters 时使用 Order，结果受本次调用上下文约束。
+        /// <para>Uses Order in the Bundle path for counters.</para>
+        /// </summary>
+        /// <returns>供调用方继续处理的 SimulatorDeviceSnapshot[] 结果。 / SimulatorDeviceSnapshot[] result for the caller of counters.</returns>
         public SimulatorDeviceSnapshot[] Counters() => Catalog.Devices.Keys.Order(StringComparer.Ordinal).Select(Catalog.GetSnapshot).ToArray();
     }
     private static async Task Until(Func<bool> condition)

@@ -1,4 +1,24 @@
-"""Fail-closed checks for the optional DFUI bridge preview package verifier."""
+# ============================================================================
+# 文件名称 / File Name   : test_communication_gallery_packages.py
+# 项目/模块 / Module      : tests
+# 创建人员 / Author      : Codex (AI Assisted)
+# 创建时间 / Created     : 2026-12-11
+# 修改记录 / History     : 2026-12-11 Codex 首次纳入版本库 / First tracked revision
+#                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+# 功能说明 / Description : 检查可选桥接包缺失或证据不全时验证器能否拒绝通过。
+#                          Fail-closed checks for the optional DFUI bridge preview package verifier.
+# ----------------------------------------------------------------------------
+# [AI-Generated]
+# 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+# 生成时间 / Generated   : 2026-12-11
+# 核心职责 / Core Duty   : 用独立用例检查期望结果和失败路径。
+#                          Check expected results and failure paths in isolated cases.
+# 关键约束 / Constraints : 失败样本必须触发对应拒绝条件，不能通过跳过断言获得成功。
+#                          Negative cases must reach the intended rejection without skipping assertions.
+# 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+# ============================================================================
+"""检查可选桥接包缺失或证据不全时验证器能否拒绝通过。 / Fail-closed checks for the optional DFUI bridge preview package verifier.
+"""
 import copy
 import importlib.util
 import json
@@ -16,7 +36,9 @@ SPEC.loader.exec_module(VERIFIER)
 
 
 class CommunicationGalleryPackageTests(unittest.TestCase):
+    """汇集 communication gallery packages.py 的成功条件和回归用例。 / Groups regression cases for communication gallery packages.py."""
     def setUp(self):
+        """在执行断言前准备测试上下文，避免沿用上一个场景的结果。 / Prepare the test context before evaluating assertions against the fixture."""
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
@@ -25,6 +47,19 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
 
     @staticmethod
     def nuspec(identity, version, target="net10.0", dependencies=None, symbols=False, commit=None):
+        """为 test communication gallery packages.py 处理 nuspec，结果仅对应当前输入。 / Handle nuspec for the current test communication gallery packages.py inputs.
+
+        Args:
+            identity: nuspec 调用所用的 identity。 / Identity supplied by the caller.
+            version: nuspec 调用所用的 version。 / Version supplied by the caller.
+            target: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+            dependencies: nuspec 调用所用的 dependencies。 / Dependencies supplied by the caller.
+            symbols: nuspec 调用所用的 symbols。 / Symbols supplied by the caller.
+            commit: nuspec 调用所用的 commit。 / Commit supplied by the caller.
+
+        Returns:
+            nuspec 针对本次输入的结果。 / Result of nuspec for this input.
+        """
         root = ET.Element("package"); meta = ET.SubElement(root, "metadata")
         ET.SubElement(meta, "id").text = identity; ET.SubElement(meta, "version").text = version
         ET.SubElement(meta, "license", type="expression").text = "MIT"
@@ -35,12 +70,34 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
         return ET.tostring(root)
 
     def archive(self, path, identity, version, *, symbols=False, target="net10.0", dependencies=None, payload=b"fixture"):
+        """为 test communication gallery packages.py 处理 archive，结果仅对应当前输入。 / Handle archive for the current test communication gallery packages.py inputs.
+
+        Args:
+            path: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+            identity: archive 调用所用的 identity。 / Identity supplied by the caller.
+            version: archive 调用所用的 version。 / Version supplied by the caller.
+            symbols: archive 调用所用的 symbols。 / Symbols supplied by the caller.
+            target: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+            dependencies: archive 调用所用的 dependencies。 / Dependencies supplied by the caller.
+            payload: 待处理的原始输入，不能预先视作已通过。 / Original input whose validity must not be assumed.
+
+        Returns:
+            archive 针对本次输入的结果。 / Result of archive for this input.
+        """
         with zipfile.ZipFile(path, "w") as archive:
             archive.writestr(identity + ".nuspec", self.nuspec(identity, version, target, dependencies, symbols, self.commit))
             archive.writestr(f"lib/{target}/{identity}." + ("pdb" if symbols else "dll"), payload)
         return path
 
     def portable_evidence(self):
+        """为 test communication gallery packages.py 处理 portable evidence，结果仅对应当前输入。 / Handle portable evidence for the current test communication gallery packages.py inputs.
+
+        Returns:
+            portable_evidence 针对本次输入的结果。 / Result of portable evidence for this input.
+
+        Side effects:
+            修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        """
         evidence = self.root / "communication"; feed = evidence / "feed"; feed.mkdir(parents=True)
         packages = []
         for identity in VERIFIER.PORTABLE_IDS:
@@ -57,6 +114,11 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
         return evidence, report
 
     def test_portable_input_requires_all_four_clean_actual_project_previews(self):
+        """验证 communication gallery packages.py 场景下的 portable input requires all four clean actual project previews，以实际断言为判据。 / Check the observable outcome for “portable input requires all four clean actual project previews” in communication gallery packages.py.
+
+        Side effects:
+            修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        """
         evidence, report = self.portable_evidence()
         version, packages, report_sha256 = VERIFIER.verify_portable_evidence(evidence, self.commit)
         self.assertEqual(version, self.version); self.assertEqual(len(packages), 4)
@@ -70,6 +132,11 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
                 VERIFIER.verify_portable_evidence(evidence, self.commit)
 
     def test_portable_input_rejects_missing_or_tampered_package_bytes(self):
+        """核对拒绝条件（portable input rejects missing or tampered package bytes），避免无效输入被计为成功。 / Exercise the negative case “portable input rejects missing or tampered package bytes” and check rejection.
+
+        Side effects:
+            修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        """
         evidence, report = self.portable_evidence()
         path = evidence / "feed" / report["packages"][0]["file"]
         path.write_bytes(b"tampered")
@@ -77,6 +144,11 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
             VERIFIER.verify_portable_evidence(evidence, self.commit)
 
     def test_verified_receipt_bytes_cannot_change_before_internal_snapshot(self):
+        """核对拒绝条件（verified receipt bytes cannot change before internal snapshot），避免无效输入被计为成功。 / Exercise the negative case “verified receipt bytes cannot change before internal snapshot” and check rejection.
+
+        Side effects:
+            修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        """
         evidence, _ = self.portable_evidence()
         _, packages, _ = VERIFIER.verify_portable_evidence(evidence, self.commit)
         item = packages[0]; source = evidence / "feed" / item["file"]
@@ -87,6 +159,14 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
             VERIFIER.snapshot_verified_archives(self.root / "snapshot", [specification], "Communication preview")
 
     def stable_feed(self):
+        """为 test communication gallery packages.py 处理 stable feed，结果仅对应当前输入。 / Handle stable feed for the current test communication gallery packages.py inputs.
+
+        Returns:
+            stable_feed 针对本次输入的结果。 / Result of stable feed for this input.
+
+        Side effects:
+            修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        """
         feed = self.root / "stable"; feed.mkdir()
         libraries = [VERIFIER.CORE, "WinUI.DFUI.Controls", "WinUI.DFUI.Storage.Sqlite",
                      "WinUI.DFUI.Storage.Sqlite.SqlCipher", "WinUI.DFUI.Diagnostics"]
@@ -107,6 +187,11 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
         return feed, report
 
     def test_stable_feed_requires_prior_exact_release_verification(self):
+        """验证 communication gallery packages.py 场景下的 stable feed requires prior exact release verification，以实际断言为判据。 / Check the observable outcome for “stable feed requires prior exact release verification” in communication gallery packages.py.
+
+        Side effects:
+            修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        """
         feed, report = self.stable_feed()
         core, evidence = VERIFIER.verify_stable_feed(feed, self.commit)
         self.assertEqual(core["id"], VERIFIER.CORE)
@@ -117,6 +202,17 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
             VERIFIER.verify_stable_feed(feed, self.commit)
 
     def bridge_package(self, *, extra=None, dependencies=None, commit=None, assembly=b"bridge-assembly"):
+        """为 test communication gallery packages.py 处理 bridge package，结果仅对应当前输入。 / Handle bridge package for the current test communication gallery packages.py inputs.
+
+        Args:
+            extra: bridge_package 调用所用的 extra。 / Extra supplied by the caller.
+            dependencies: bridge_package 调用所用的 dependencies。 / Dependencies supplied by the caller.
+            commit: bridge_package 调用所用的 commit。 / Commit supplied by the caller.
+            assembly: bridge_package 调用所用的 assembly。 / Assembly supplied by the caller.
+
+        Returns:
+            bridge_package 针对本次输入的结果。 / Result of bridge package for this input.
+        """
         source_link = json.dumps({"documents": {"/_/*": "https://raw.githubusercontent.com/leng125172-code/WinUI_DFUI/" + self.commit + "/*"}})
         symbols = b"BSJB" + source_link.encode()
         expected = {VERIFIER.CORE: "[2.2.0]", "WinUI.DFUI.Communication": "[" + self.version + "]",
@@ -133,6 +229,7 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
         return regular, symbol_path, assembly, symbols, source_link
 
     def test_bridge_package_requires_exact_windows_dependencies_and_build_bytes(self):
+        """验证 communication gallery packages.py 场景下的 bridge package requires exact windows dependencies and build bytes，以实际断言为判据。 / Check the observable outcome for “bridge package requires exact windows dependencies and build bytes” in communication gallery packages.py."""
         args = self.bridge_package()
         result = VERIFIER.verify_bridge_package(*args[:2], self.version, self.commit, *args[2:])
         self.assertEqual(result["dependencies"][VERIFIER.CORE], "[2.2.0]")
@@ -143,6 +240,7 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
             VERIFIER.verify_bridge_package(*args[:2], self.version, self.commit, *args[2:])
 
     def test_bridge_package_rejects_source_vendor_and_foreign_sourcelink(self):
+        """核对拒绝条件（bridge package rejects source vendor and foreign sourcelink），避免无效输入被计为成功。 / Exercise the negative case “bridge package rejects source vendor and foreign sourcelink” and check rejection."""
         args = self.bridge_package(extra=('regular', 'src/hidden.cs'))
         with self.assertRaisesRegex(ValueError, "unexpected or source"):
             VERIFIER.verify_bridge_package(*args[:2], self.version, self.commit, *args[2:])
@@ -155,6 +253,11 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
                                            json.dumps({"documents": {"/_/*": "file:///private/*"}}))
 
     def test_consumer_assets_require_only_real_exact_packages_in_isolated_cache(self):
+        """验证 communication gallery packages.py 场景下的 consumer assets require only real exact packages in isolated cache，以实际断言为判据。 / Check the observable outcome for “consumer assets require only real exact packages in isolated cache” in communication gallery packages.py.
+
+        Side effects:
+            修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        """
         cache = self.root / "cache"; expected = {}
         libraries = {}
         for identity, version in ((VERIFIER.BRIDGE, self.version), (VERIFIER.CORE, VERIFIER.CORE_VERSION),
@@ -173,6 +276,11 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
             VERIFIER.verify_consumer_assets(assets, self.root / "other", expected)
 
     def test_evidence_output_rejects_parent_segments_existing_paths_and_linked_ancestors(self):
+        """核对拒绝条件（evidence output rejects parent segments existing paths and linked ancestors），避免无效输入被计为成功。 / Exercise the negative case “evidence output rejects parent segments existing paths and linked ancestors” and check rejection.
+
+        Side effects:
+            修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        """
         artifacts = self.root / "artifacts"; artifacts.mkdir()
         valid = VERIFIER.validate_output_path(artifacts / "fresh", artifacts)
         self.assertEqual(valid, (artifacts / "fresh").absolute())
@@ -187,6 +295,11 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
             VERIFIER.validate_output_path(linked / "fresh", linked)
 
     def test_generated_config_has_only_local_mapped_sources(self):
+        """验证 communication gallery packages.py 场景下的 generated config has only local mapped sources，以实际断言为判据。 / Check the observable outcome for “generated config has only local mapped sources” in communication gallery packages.py.
+
+        Side effects:
+            修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        """
         feeds = [self.root / name for name in ("bridge", "communication", "stable", "external")]
         for feed in feeds: feed.mkdir()
         config = self.root / "NuGet.config"
@@ -199,6 +312,7 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
         self.assertIsNotNone(external); self.assertEqual(external.get("pattern"), "*")
 
     def test_isolated_bridge_consumer_explicitly_pins_reviewed_windows_sdk_reference(self):
+        """验证 communication gallery packages.py 场景下的 isolated bridge consumer explicitly pins reviewed windows sdk reference，以实际断言为判据。 / Check the observable outcome for “isolated bridge consumer explicitly pins reviewed windows sdk reference” in communication gallery packages.py."""
         project = self.root / "BridgePackageConsumer.csproj"
         VERIFIER.create_bridge_consumer_project(project, self.version, "win-x64")
         root = ET.parse(project)
@@ -211,6 +325,7 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
         self.assertEqual(bridge.get("Version"), f"[{self.version}]")
 
     def test_pdb_probe_declares_all_bcl_namespaces_without_implicit_usings(self):
+        """验证 communication gallery packages.py 场景下的 pdb probe declares all bcl namespaces without implicit usings，以实际断言为判据。 / Check the observable outcome for “pdb probe declares all bcl namespaces without implicit usings” in communication gallery packages.py."""
         for namespace in ("System", "System.Collections.Generic", "System.IO", "System.Linq",
                           "System.Reflection.Metadata", "System.Text.Json"):
             self.assertIn("using " + namespace + ";", VERIFIER.PDB_PROBE)
@@ -221,6 +336,11 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
                       VERIFIER.PDB_PROBE)
 
     def test_pdb_source_manifest_uses_only_committed_bridge_sources(self):
+        """验证 communication gallery packages.py 场景下的 pdb source manifest uses only committed bridge sources，以实际断言为判据。 / Check the observable outcome for “pdb source manifest uses only committed bridge sources” in communication gallery packages.py.
+
+        Side effects:
+            运行外部进程。 / Starts an external process.
+        """
         commit = subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=VERIFIER.ROOT, text=True, encoding="utf-8").strip()
         sources = VERIFIER.committed_bridge_source_checksums(commit)
@@ -230,6 +350,7 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
                             for path in sources))
 
     def test_gallery_and_demo_runtime_publish_disable_dotnet_and_windows_app_sdk_self_containment(self):
+        """验证 communication gallery packages.py 场景下的 gallery and demo runtime publish disable dotnet and windows app sdk self containment，以实际断言为判据。 / Check the observable outcome for “gallery and demo runtime publish disable dotnet and windows app sdk self containment” in communication gallery packages.py."""
         self.assertEqual(VERIFIER.PORTABLE_RUNTIME_PROPERTIES,
                          ["-p:SelfContained=false", "-p:UseAppHost=false",
                           "-p:WindowsAppSDKSelfContained=false",
@@ -238,11 +359,13 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
         self.assertEqual(source.count("*PORTABLE_RUNTIME_PROPERTIES"), 2)
 
     def test_package_consumer_counts_accepted_gap_as_an_accepted_trend_point(self):
+        """验证 communication gallery packages.py 场景下的 package consumer counts accepted gap as an accepted trend point，以实际断言为判据。 / Check the observable outcome for “package consumer counts accepted gap as an accepted trend point” in communication gallery packages.py."""
         source = (VERIFIER.ROOT / "tools" / "Verify-CommunicationGalleryPackages.py").read_text(encoding="utf-8-sig")
         self.assertIn("observation.TrendAccepted == 2 && observation.TrendGaps == 1", source)
         self.assertIn('runtime_report.get("TrendAccepted") == 2 and runtime_report.get("TrendGaps") == 1', source)
 
     def test_committed_external_manifest_covers_bridge_and_gallery_restore_inputs(self):
+        """验证 communication gallery packages.py 场景下的 committed external manifest covers bridge and gallery restore inputs，以实际断言为判据。 / Check the observable outcome for “committed external manifest covers bridge and gallery restore inputs” in communication gallery packages.py."""
         manifest = json.loads((VERIFIER.ROOT / "tools" / "communication-gallery-external-packages.json").read_text(encoding="utf-8-sig"))
         packages = {(item["id"], item["version"]): item for item in manifest["packages"]}
         required = {
@@ -256,6 +379,11 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
         self.assertEqual(sum(item["size"] for item in packages.values()), 448849851)
 
     def test_external_feed_is_provisioned_only_from_committed_hashes(self):
+        """验证 communication gallery packages.py 场景下的 external feed is provisioned only from committed hashes，以实际断言为判据。 / Check the observable outcome for “external feed is provisioned only from committed hashes” in communication gallery packages.py.
+
+        Side effects:
+            修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        """
         cache = self.root / "nuget-cache"; identity = "Example.Package"; version = "1.2.3"
         path = cache / identity.lower() / version / f"{identity.lower()}.{version}.nupkg"; path.parent.mkdir(parents=True)
         self.archive(path, identity, version)
@@ -271,6 +399,11 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
             VERIFIER.provision_external_feed(manifest, self.root / "external-feed-tampered")
 
     def test_gallery_assets_require_reviewed_feed_bytes_and_no_project_references(self):
+        """验证 communication gallery packages.py 场景下的 gallery assets require reviewed feed bytes and no project references，以实际断言为判据。 / Check the observable outcome for “gallery assets require reviewed feed bytes and no project references” in communication gallery packages.py.
+
+        Side effects:
+            修改本次处理涉及的文件或目录。 / Changes files or directories for this operation.
+        """
         feed = self.root / "gallery-feed"; feed.mkdir(); cache = self.root / "gallery-cache"
         identities = {
             VERIFIER.CORE: VERIFIER.CORE_VERSION,
@@ -310,11 +443,13 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
             VERIFIER.verify_gallery_assets(assets, cache, packages, self.version)
 
     def test_demo_source_is_explicit_opt_in_cold_read_only_and_audit_gated(self):
+        """验证 communication gallery packages.py 场景下的 demo source is explicit opt in cold read only and audit gated，以实际断言为判据。 / Check the observable outcome for “demo source is explicit opt in cold read only and audit gated” in communication gallery packages.py."""
         safety = VERIFIER.verify_demo_opt_in_source()
         self.assertEqual(safety, {"autoConnect": False, "writesEnabled": False, "mandatoryAuditAdmission": True,
                                   "managedMemoryOnly": True, "fieldAccepted": False})
 
     def test_project_remains_non_packable_and_uses_separate_bridge_opt_in(self):
+        """验证 communication gallery packages.py 场景下的 project remains non packable and uses separate bridge opt in，以实际断言为判据。 / Check the observable outcome for “project remains non packable and uses separate bridge opt in” in communication gallery packages.py."""
         project = ET.parse(VERIFIER.ROOT / "src" / VERIFIER.BRIDGE / (VERIFIER.BRIDGE + ".csproj"))
         self.assertEqual(project.findtext(".//IsPackable"), "false")
         imports = [(node.get("Project"), node.get("Condition")) for node in project.findall(".//Import")]

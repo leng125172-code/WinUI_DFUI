@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : ShortcutTests.cs
+// 项目/模块 / Module      : WinUI.DFUI.HostingTests
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-02
+// 修改记录 / History     : 2026-12-02 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 Shortcut 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for Shortcut.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-02
+// 核心职责 / Core Duty   : 通过独立用例核对快捷键路由。
+//                          Checks shortcut dispatch using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,12 +30,20 @@ using DispatcherQueuePriority = Microsoft.UI.Dispatching.DispatcherQueuePriority
 
 namespace WinUI.DFUI.HostingTests;
 
+/// <summary>
+/// 验证 Shortcut 的调用顺序和结果边界。
+/// <para>Exercises invocation order and outcome boundaries for Shortcut.</para>
+/// </summary>
 [TestClass]
 public sealed class ShortcutTests
 {
     private static readonly DfuiShortcutGesture Key = new(VirtualKey.F9, VirtualKeyModifiers.Control);
     private static TaskCompletionSource Signal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
 
+    /// <summary>
+    /// 验证 ShortcutTests 拒绝不符合约束的输入，预期抛出 InvalidOperationException。
+    /// <para>Checks that Registration Is Idempotent And Host Local by requiring InvalidOperationException.</para>
+    /// </summary>
     [TestMethod]
     public void RegistrationIsIdempotentAndHostLocal()
     {
@@ -27,6 +54,11 @@ public sealed class ShortcutTests
         Assert.ThrowsExactly<InvalidOperationException>(() => f.Service.AttachWindow("main", f.Ui));
     }
 
+    /// <summary>
+    /// 检查 Shortcut 场景结束时 <c>callbackUi &amp;&amp; predicateUi</c> 为真。
+    /// <para>Checks that Background Invocation And Can Execute Run On Owning Ui. The final condition <c>callbackUi &amp;&amp; predicateUi</c> must be true.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task BackgroundInvocationAndCanExecuteRunOnOwningUi()
     {
@@ -37,6 +69,11 @@ public sealed class ShortcutTests
         Assert.IsTrue(callbackUi && predicateUi);
     }
 
+    /// <summary>
+    /// 在 Shortcut 场景下核对 <c>await f.Window.InvokeAsync(Key).ConfigureAwait(false)</c>，期望结果为 <c>DfuiShortcutStatus.Executed</c>。
+    /// <para>Checks that Window And Page Conflicts Release Immediately On Disposal by comparing <c>await f.Window.InvokeAsync(Key).ConfigureAwait(false)</c> with <c>DfuiShortcutStatus.Executed</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task WindowAndPageConflictsReleaseImmediatelyOnDisposal()
     {
@@ -49,6 +86,11 @@ public sealed class ShortcutTests
         Assert.AreEqual(DfuiShortcutStatus.Executed, await f.Window.InvokeAsync(Key).ConfigureAwait(false));
     }
 
+    /// <summary>
+    /// 在 Shortcut 场景下核对 <c>second</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Same Gesture In Different Windows Is Independent by comparing <c>second</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task SameGestureInDifferentWindowsIsIndependent()
     {
@@ -58,6 +100,11 @@ public sealed class ShortcutTests
         await other.InvokeAsync(Key).ConfigureAwait(false); Assert.AreEqual(0, first); Assert.AreEqual(1, second);
     }
 
+    /// <summary>
+    /// 在 Shortcut 场景下核对 <c>calls</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Disabled Command Does Not Execute And Can Be Enabled by comparing <c>calls</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task DisabledCommandDoesNotExecuteAndCanBeEnabled()
     {
@@ -67,6 +114,12 @@ public sealed class ShortcutTests
         enabled = true; Assert.AreEqual(DfuiShortcutStatus.Executed, await f.Window.InvokeAsync(Key).ConfigureAwait(false)); Assert.AreEqual(1, calls);
     }
 
+    /// <summary>
+    /// 在 Shortcut 场景下核对 <c>await f.Window.InvokeAsync(Key).ConfigureAwait(false)</c>，期望结果为 <c>DfuiShortcutStatus.Executed</c>。
+    /// <para>Checks that Callback And Predicate Failures Are Observed Without Breaking Next Command by comparing <c>await f.Window.InvokeAsync(Key).ConfigureAwait(false)</c> with <c>DfuiShortcutStatus.Executed</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
+    /// <exception cref="InvalidOperationException">当前状态无法完成 CallbackAndPredicateFailuresAreObservedWithoutBreakingNextCommand 所要求的操作。 / The current state prevents completion of callback and predicate failures are observed without breaking next command.</exception>
     [TestMethod]
     public async Task CallbackAndPredicateFailuresAreObservedWithoutBreakingNextCommand()
     {
@@ -79,6 +132,11 @@ public sealed class ShortcutTests
         Assert.AreEqual(DfuiShortcutStatus.Executed, await f.Window.InvokeAsync(Key).ConfigureAwait(false));
     }
 
+    /// <summary>
+    /// 在 Shortcut 场景下核对 <c>await first.ConfigureAwait(false)</c>，期望结果为 <c>DfuiShortcutStatus.Executed</c>。
+    /// <para>Checks that Running Command Cannot Reenter by comparing <c>await first.ConfigureAwait(false)</c> with <c>DfuiShortcutStatus.Executed</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task RunningCommandCannotReenter()
     {
@@ -89,6 +147,11 @@ public sealed class ShortcutTests
         release.SetResult(); Assert.AreEqual(DfuiShortcutStatus.Executed, await first.ConfigureAwait(false));
     }
 
+    /// <summary>
+    /// 在 Shortcut 场景下核对 <c>await f.Window.InvokeAsync(Key).ConfigureAwait(false)</c>，期望结果为 <c>DfuiShortcutStatus.Executed</c>。
+    /// <para>Checks that Scope Disposal Cancels Running Work And Releases Gesture by comparing <c>await f.Window.InvokeAsync(Key).ConfigureAwait(false)</c> with <c>DfuiShortcutStatus.Executed</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task ScopeDisposalCancelsRunningWorkAndReleasesGesture()
     {
@@ -100,6 +163,11 @@ public sealed class ShortcutTests
         Assert.AreEqual(DfuiShortcutStatus.Executed, await f.Window.InvokeAsync(Key).ConfigureAwait(false));
     }
 
+    /// <summary>
+    /// 验证 ShortcutTests 拒绝不符合约束的输入，预期抛出 TaskCanceledException。
+    /// <para>Checks that Caller Cancellation Cancels The Command Token by requiring TaskCanceledException.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task CallerCancellationCancelsTheCommandToken()
     {
@@ -114,6 +182,11 @@ public sealed class ShortcutTests
         await stopped.Task.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// 在 Shortcut 场景下核对 <c>await f.Window.InvokeAsync(Key).ConfigureAwait(false)</c>，期望结果为 <c>DfuiShortcutStatus.Executed</c>。
+    /// <para>Checks that Nested Suppression Is Window Local And Idempotent by comparing <c>await f.Window.InvokeAsync(Key).ConfigureAwait(false)</c> with <c>DfuiShortcutStatus.Executed</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task NestedSuppressionIsWindowLocalAndIdempotent()
     {
@@ -125,6 +198,11 @@ public sealed class ShortcutTests
         second.Dispose(); Assert.AreEqual(DfuiShortcutStatus.Executed, await f.Window.InvokeAsync(Key).ConfigureAwait(false));
     }
 
+    /// <summary>
+    /// 在 Shortcut 场景下核对 <c>calls</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Queued Invocation Cannot Call An Unregistered Page by comparing <c>calls</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task QueuedInvocationCannotCallAnUnregisteredPage()
     {
@@ -136,6 +214,11 @@ public sealed class ShortcutTests
         Assert.AreEqual(DfuiShortcutStatus.NotFound, await queued.ConfigureAwait(false)); Assert.AreEqual(0, calls);
     }
 
+    /// <summary>
+    /// 验证 ShortcutTests 的场景 WindowCloseCompletesQueuedInvocationEvenBeforeDispatcherDrains，核对触发条件和可观察结果。
+    /// <para>Checks that window Close Completes Queued Invocation Even Before Dispatcher Drains.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task WindowCloseCompletesQueuedInvocationEvenBeforeDispatcherDrains()
     {
@@ -148,6 +231,11 @@ public sealed class ShortcutTests
         Assert.IsNull(f.Service.FindWindow("main"));
     }
 
+    /// <summary>
+    /// 在 Shortcut 场景下核对 <c>calls</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Predicate May Dispose Its Scope Without Invoking An Old Delegate by comparing <c>calls</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task PredicateMayDisposeItsScopeWithoutInvokingAnOldDelegate()
     {
@@ -156,6 +244,11 @@ public sealed class ShortcutTests
         Assert.AreEqual(DfuiShortcutStatus.NotFound, await f.Window.InvokeAsync(Key).ConfigureAwait(false)); Assert.AreEqual(0, calls);
     }
 
+    /// <summary>
+    /// 验证 ShortcutTests 的场景 NativeRoutingProtectsEditorsAndRequiresExplicitInputOptIn，核对触发条件和可观察结果。
+    /// <para>Checks that native Routing Protects Editors And Requires Explicit Input Opt In.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task NativeRoutingProtectsEditorsAndRequiresExplicitInputOptIn()
     {
@@ -172,6 +265,11 @@ public sealed class ShortcutTests
         }
     }
 
+    /// <summary>
+    /// 验证 ShortcutTests 的场景 AltGrTextInputIsPreserved，核对触发条件和可观察结果。
+    /// <para>Checks that alt Gr Text Input Is Preserved.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task AltGrTextInputIsPreserved()
     {
@@ -182,6 +280,10 @@ public sealed class ShortcutTests
         Assert.AreEqual(DfuiShortcutStatus.Executed, await Route(f, gesture, false).ConfigureAwait(false));
     }
 
+    /// <summary>
+    /// 验证 ShortcutTests 拒绝不符合约束的输入，预期抛出 ArgumentException。
+    /// <para>Checks that Invalid Or Operating System Gestures Are Rejected by requiring ArgumentException.</para>
+    /// </summary>
     [TestMethod]
     public void InvalidOrOperatingSystemGesturesAreRejected()
     {
@@ -192,6 +294,10 @@ public sealed class ShortcutTests
             Assert.ThrowsExactly<ArgumentException>(() => scope.Register(gesture, _ => Task.CompletedTask));
     }
 
+    /// <summary>
+    /// 检查 Shortcut 场景结束时 <c>weak.IsAlive</c> 为假。
+    /// <para>Checks that Disposed Registration Does Not Retain Its View Model. The final condition <c>weak.IsAlive</c> must be false.</para>
+    /// </summary>
     [TestMethod]
     public void DisposedRegistrationDoesNotRetainItsViewModel()
     {
@@ -201,6 +307,11 @@ public sealed class ShortcutTests
         Assert.IsFalse(weak.IsAlive); GC.KeepAlive(registration);
     }
 
+    /// <summary>
+    /// 验证 ShortcutTests 拒绝不符合约束的输入，预期抛出 ObjectDisposedException。
+    /// <para>Checks that Old Window Disposal Does Not Remove AReplacement Context by requiring ObjectDisposedException.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task OldWindowDisposalDoesNotRemoveAReplacementContext()
     {
@@ -210,6 +321,11 @@ public sealed class ShortcutTests
         Assert.ThrowsExactly<ObjectDisposedException>(() => f.Window.CreateScope());
     }
 
+    /// <summary>
+    /// 验证 ShortcutTests 拒绝不符合约束的输入，预期抛出 InvalidOperationException。
+    /// <para>Checks that Stop Cancels Scopes And Suppresses New Page Registrations Before Host Disposal by requiring InvalidOperationException.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task StopCancelsScopesAndSuppressesNewPageRegistrationsBeforeHostDisposal()
     {
@@ -227,6 +343,11 @@ public sealed class ShortcutTests
         await f.Ui.EnqueueAsync(() => { }).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// 验证 ShortcutTests 的场景 StopCompletesQueuedInvocationsWithoutWaitingForTheUiQueue，核对触发条件和可观察结果。
+    /// <para>Checks that stop Completes Queued Invocations Without Waiting For The Ui Queue.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task StopCompletesQueuedInvocationsWithoutWaitingForTheUiQueue()
     {
@@ -242,6 +363,11 @@ public sealed class ShortcutTests
         finally { release.Set(); await blocker.ConfigureAwait(false); await f.Ui.EnqueueAsync(() => { }).ConfigureAwait(false); }
     }
 
+    /// <summary>
+    /// 在 Shortcut 场景下核对 <c>calls</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Can Execute Reentry Cannot Execute The Same Registration Twice by comparing <c>calls</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task CanExecuteReentryCannotExecuteTheSameRegistrationTwice()
     {
@@ -256,6 +382,11 @@ public sealed class ShortcutTests
         Assert.AreEqual(DfuiShortcutStatus.Busy, nestedStatus); Assert.AreEqual(1, calls);
     }
 
+    /// <summary>
+    /// 在 Shortcut 场景下核对 <c>nextCalls</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Queued Invocation Does Not Retarget To ANew Page Registration by comparing <c>nextCalls</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task QueuedInvocationDoesNotRetargetToANewPageRegistration()
     {
@@ -273,6 +404,11 @@ public sealed class ShortcutTests
         Assert.AreEqual(DfuiShortcutStatus.Executed, await f.Window.InvokeAsync(Key).ConfigureAwait(false)); Assert.AreEqual(1, nextCalls);
     }
 
+    /// <summary>
+    /// 在 Shortcut 场景下核对 <c>await running.ConfigureAwait(false)</c>，期望结果为 <c>DfuiShortcutStatus.Cancelled</c>。
+    /// <para>Checks that Scope Revokes All Gestures Before Running Cancellation Callbacks by comparing <c>await running.ConfigureAwait(false)</c> with <c>DfuiShortcutStatus.Cancelled</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task ScopeRevokesAllGesturesBeforeRunningCancellationCallbacks()
     {
@@ -296,6 +432,10 @@ public sealed class ShortcutTests
         Assert.AreEqual(DfuiShortcutStatus.Cancelled, await running.ConfigureAwait(false));
     }
 
+    /// <summary>
+    /// 检查 Shortcut 场景结束时 <c>weak.IsAlive</c> 为假。
+    /// <para>Checks that Stop Does Not Retain Delegates From Late Page Scopes. The final condition <c>weak.IsAlive</c> must be false.</para>
+    /// </summary>
     [TestMethod]
     public void StopDoesNotRetainDelegatesFromLatePageScopes()
     {
@@ -323,21 +463,57 @@ public sealed class ShortcutTests
     }
     private sealed class CommandOwner
     {
+        /// <summary>
+        /// 执行当前命令，调用前应核对参数和可执行状态。
+        /// <para>Invokes the command with its current context after checking availability and input.</para>
+        /// </summary>
+        /// <param name="token">传播取消请求，不代表底层工作已结束。 / Requests cancellation without certifying completion.</param>
+        /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
         public Task Execute(CancellationToken token) => Task.CompletedTask;
+        /// <summary>
+        /// 判断当前上下文能否触发命令，结果仅对检查时刻有效。
+        /// <para>Checks command availability for the current context at the time of the call.</para>
+        /// </summary>
+        /// <returns>满足 CanExecute 判定条件时为真。 / True when the can execute condition holds.</returns>
         public bool CanExecute() => true;
     }
     private sealed class Fixture : IDisposable
     {
+        /// <summary>
+        /// 记录 Fixture 场景中的 Ui，用于核对预期和实际行为。
+        /// <para>Captures ui for comparing expected and observed behavior in Fixture.</para>
+        /// </summary>
         public TestUi Ui { get; } = new();
+        /// <summary>
+        /// 记录 Fixture 场景中的 Services，用于核对预期和实际行为。
+        /// <para>Captures services for comparing expected and observed behavior in Fixture.</para>
+        /// </summary>
         public ServiceProvider Services { get; }
+        /// <summary>
+        /// 记录 Fixture 场景中的 Service，用于核对预期和实际行为。
+        /// <para>Captures service for comparing expected and observed behavior in Fixture.</para>
+        /// </summary>
         public IDfuiShortcutService Service { get; }
+        /// <summary>
+        /// 记录 Fixture 场景中的 Window，用于核对预期和实际行为。
+        /// <para>Captures window for comparing expected and observed behavior in Fixture.</para>
+        /// </summary>
         public IDfuiShortcutWindow Window { get; }
+        /// <summary>
+        /// 建立 Fixture 的初始状态，供快捷键路由使用。
+        /// <para>Prepares the initial Fixture state for shortcut dispatch.</para>
+        /// </summary>
         public Fixture()
         {
             var services = new ServiceCollection(); services.AddDfuiShortcuts().AddDfuiShortcuts();
             Services = services.BuildServiceProvider(); Service = Services.GetRequiredService<IDfuiShortcutService>();
             Window = Service.AttachWindow("main", Ui);
         }
+        /// <inheritdoc />
+        /// <remarks>
+        /// 结束当前实例持有的资源生命周期，释放后调用方不得继续使用该实例。
+        /// <para>Ends this instance's ownership of resources. Callers must stop using it after disposal.</para>
+        /// </remarks>
         public void Dispose() { Services.Dispose(); Ui.Dispose(); }
     }
     internal sealed class TestUi : SynchronizationContext, IDfuiDispatcher, IDisposable
@@ -346,8 +522,20 @@ public sealed class ShortcutTests
         private readonly Thread _thread;
         private int _threadId;
         private int _pending;
+        /// <summary>
+        /// 当前是否已建立绑定，用于避免重复挂接。
+        /// <para>Whether an attachment exists, used to prevent duplicate registration.</para>
+        /// </summary>
         public bool IsAttached => true;
+        /// <summary>
+        /// 判断能否直接更新所属线程的对象，否则应交给调度器。
+        /// <para>Checks whether work can run inline or must return to the owning dispatcher.</para>
+        /// </summary>
         public bool HasThreadAccess => Environment.CurrentManagedThreadId == _threadId;
+        /// <summary>
+        /// 建立 TestUi 的初始状态，供快捷键路由使用。
+        /// <para>Prepares the initial TestUi state for shortcut dispatch.</para>
+        /// </summary>
         public TestUi()
         {
             var ready = Signal(); _thread = new(() =>
@@ -357,10 +545,36 @@ public sealed class ShortcutTests
             }) { IsBackground = true };
             _thread.Start(); ready.Task.GetAwaiter().GetResult();
         }
+        /// <summary>
+        /// 将行为绑定到指定实例的生命周期，解绑时须使用相同的目标。
+        /// <para>Binds behavior to one target lifetime. Detach from that same target.</para>
+        /// </summary>
+        /// <param name="dispatcherQueue">传给 Attach 的 DispatcherQueue 输入。 / DispatcherQueue input to Attach.</param>
+        /// <exception cref="NotSupportedException">当前状态无法完成 Attach 所要求的操作。 / The current state prevents completion of attach.</exception>
         public void Attach(DispatcherQueue dispatcherQueue) => throw new NotSupportedException();
+        /// <inheritdoc />
+        /// <remarks>
+        /// 在 TestUi 中核对 Post 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the post scenario in TestUi within the supplied test conditions.</para>
+        /// </remarks>
         public override void Post(SendOrPostCallback callback, object? state) => _queue.Add(() => callback(state));
+        /// <summary>
+        /// 将工作交给队列所有者，接纳结果不能证明后续处理已经完成。
+        /// <para>Hands work to the queue owner. Admission alone does not establish execution.</para>
+        /// </summary>
+        /// <param name="action">本次调用使用的 action 委托，由调用方提供。 / Caller-provided delegate for action.</param>
+        /// <param name="priority">决定回调在调度队列中的相对顺序，不保证执行时刻。省略时为 <c>DispatcherQueuePriority.Normal</c>。 / Relative queue priority without a guaranteed execution time. Defaults to <c>DispatcherQueuePriority.Normal</c>.</param>
+        /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
         public Task EnqueueAsync(Action action, DispatcherQueuePriority priority = DispatcherQueuePriority.Normal)
             => EnqueueAsync(() => { action(); return Task.CompletedTask; }, priority);
+        /// <summary>
+        /// 将工作交给队列所有者，接纳结果不能证明后续处理已经完成。
+        /// <para>Hands work to the queue owner. Admission alone does not establish execution.</para>
+        /// </summary>
+        /// <typeparam name="T">约束 EnqueueAsync 所用的 T 类型。 / Type used for the T contract in EnqueueAsync.</typeparam>
+        /// <param name="function">本次调用使用的 function 委托，由调用方提供。 / Caller-provided delegate for function.</param>
+        /// <param name="priority">决定回调在调度队列中的相对顺序，不保证执行时刻。省略时为 <c>DispatcherQueuePriority.Normal</c>。 / Relative queue priority without a guaranteed execution time. Defaults to <c>DispatcherQueuePriority.Normal</c>.</param>
+        /// <returns>异步完成后提供 EnqueueAsync 的处理结果。 / Await for the result of enqueue.</returns>
         public Task<T> EnqueueAsync<T>(Func<T> function, DispatcherQueuePriority priority = DispatcherQueuePriority.Normal)
         {
             if (HasThreadAccess) return Task.FromResult(function());
@@ -368,6 +582,13 @@ public sealed class ShortcutTests
             _queue.Add(() => { try { completion.SetResult(function()); } catch (Exception error) { completion.SetException(error); } });
             return completion.Task;
         }
+        /// <summary>
+        /// 将工作交给队列所有者，接纳结果不能证明后续处理已经完成。
+        /// <para>Hands work to the queue owner. Admission alone does not establish execution.</para>
+        /// </summary>
+        /// <param name="action">本次调用使用的 action 委托，由调用方提供。 / Caller-provided delegate for action.</param>
+        /// <param name="priority">决定回调在调度队列中的相对顺序，不保证执行时刻。省略时为 <c>DispatcherQueuePriority.Normal</c>。 / Relative queue priority without a guaranteed execution time. Defaults to <c>DispatcherQueuePriority.Normal</c>.</param>
+        /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
         public Task EnqueueAsync(Func<Task> action, DispatcherQueuePriority priority = DispatcherQueuePriority.Normal)
         {
             if (HasThreadAccess) return action();
@@ -381,6 +602,11 @@ public sealed class ShortcutTests
             });
             return completion.Task;
         }
+        /// <inheritdoc />
+        /// <remarks>
+        /// 结束当前实例持有的资源生命周期，释放后调用方不得继续使用该实例。
+        /// <para>Ends this instance's ownership of resources. Callers must stop using it after disposal.</para>
+        /// </remarks>
         public void Dispose()
         {
             SpinWait.SpinUntil(() => Volatile.Read(ref _pending) == 0, TimeSpan.FromSeconds(5));

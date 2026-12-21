@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : IndustrialTaskPanel.cs
+// 项目/模块 / Module      : WinUI.DFUI.Controls
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-01
+// 修改记录 / History     : 2026-12-01 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 在 Controls 中组织 TaskPanel 的后台任务与进度。
+//                          Coordinates background tasks and progress for TaskPanel in Controls.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-01
+// 核心职责 / Core Duty   : 将界面数据及交互结果映射到 TaskPanel。
+//                          Map view data and interaction results to TaskPanel.
+// 关键约束 / Constraints : 取消请求与执行结束分别记录，释放资源前等待在途工作。
+//                          Distinguish cancellation requests from completion and drain work before release.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Collections.ObjectModel;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
@@ -12,41 +31,41 @@ using System.ComponentModel;
 
 namespace WinUI.DFUI.Controls;
 
-[Microsoft.UI.Xaml.Data.Bindable]
-public sealed class IndustrialTaskItem : INotifyPropertyChanged
-{
-    internal IndustrialTaskItem(DfuiTaskSnapshot snapshot) => Snapshot = snapshot;
-    public DfuiTaskSnapshot Snapshot { get; private set; }
-    public event PropertyChangedEventHandler? PropertyChanged;
-    internal void Update(DfuiTaskSnapshot snapshot)
-    {
-        if (Snapshot.Revision == snapshot.Revision) return;
-        Snapshot = snapshot;
-        PropertyChanged?.Invoke(this, new(nameof(Snapshot)));
-    }
-    public override string ToString() => Snapshot.ToString();
-}
-
-internal sealed class TaskPanelWindowContribution : IDfuiWindowContribution
-{
-    public void Attach(Window window, FrameworkElement root) { }
-    public void Detach(Window window, FrameworkElement root) => DisposePanels(root);
-    private static void DisposePanels(DependencyObject element)
-    {
-        if (element is IndustrialTaskPanel panel) panel.Dispose();
-        for (int index = 0; index < VisualTreeHelper.GetChildrenCount(element); index++)
-            DisposePanels(VisualTreeHelper.GetChild(element, index));
-    }
-}
-
-/// <summary>Observes host-owned tasks. Unloading this control never cancels executions.</summary>
+/// <summary>
+/// 在 Controls 中组织 TaskPanel 的后台任务与进度。
+/// <para>Observes host-owned tasks. Unloading this control never cancels executions.</para>
+/// </summary>
 public class IndustrialTaskPanel : Control, IDisposable
 {
+    /// <summary>
+    /// TaskService 的元数据默认值为 <c>null</c>，有效值变化时调用 OnSourceChanged。
+    /// <para>TaskService defaults to <c>null</c> in metadata. Effective changes invoke OnSourceChanged.</para>
+    /// </summary>
     public static readonly DependencyProperty TaskServiceProperty = DependencyProperty.Register(nameof(TaskService), typeof(object), typeof(IndustrialTaskPanel), new PropertyMetadata(null, OnSourceChanged));
+    /// <summary>
+    /// MessageBus 的元数据默认值为 <c>null</c>，有效值变化时调用 OnSourceChanged。
+    /// <para>MessageBus defaults to <c>null</c> in metadata. Effective changes invoke OnSourceChanged.</para>
+    /// </summary>
     public static readonly DependencyProperty MessageBusProperty = DependencyProperty.Register(nameof(MessageBus), typeof(object), typeof(IndustrialTaskPanel), new PropertyMetadata(null, OnSourceChanged));
+    /// <summary>
+    /// 供 IndustrialTaskPanel 的绑定和样式定位 DefinitionId 的依赖属性标识，值按实例保存。
+    /// <para>Binding and style key for IndustrialTaskPanel.DefinitionId. The effective value belongs to each control instance.</para>
+    /// </summary>
     public static readonly DependencyProperty DefinitionIdProperty = DependencyProperty.Register(nameof(DefinitionId), typeof(string), typeof(IndustrialTaskPanel), new PropertyMetadata("", OnSourceChanged));
+    /// <summary>
+    /// MaximumItems 的元数据默认值为 <c>12</c>，有效值变化时调用 OnSourceChanged。
+    /// <para>MaximumItems defaults to <c>12</c> in metadata. Effective changes invoke OnSourceChanged.</para>
+    /// </summary>
     public static readonly DependencyProperty MaximumItemsProperty = DependencyProperty.Register(nameof(MaximumItems), typeof(int), typeof(IndustrialTaskPanel), new PropertyMetadata(12, OnSourceChanged));
+    /// <summary>
+    /// Items 未由样式、绑定或本地赋值覆盖时，采用元数据默认值 <c>null</c>。
+    /// <para>Items uses the metadata default <c>null</c> when no higher-priority source supplies a value.</para>
+    /// </summary>
     public static readonly DependencyProperty ItemsProperty = DependencyProperty.Register(nameof(Items), typeof(object), typeof(IndustrialTaskPanel), new PropertyMetadata(null));
+    /// <summary>
+    /// ItemTemplate 未由样式、绑定或本地赋值覆盖时，采用元数据默认值 <c>null</c>。
+    /// <para>ItemTemplate uses the metadata default <c>null</c> when no higher-priority source supplies a value.</para>
+    /// </summary>
     public static readonly DependencyProperty ItemTemplateProperty = DependencyProperty.Register(nameof(ItemTemplate), typeof(DataTemplate), typeof(IndustrialTaskPanel), new PropertyMetadata(null));
     private readonly ObservableCollection<IndustrialTaskItem> _items = [];
     private IDfuiMessageScope? _scope;
@@ -58,6 +77,10 @@ public class IndustrialTaskPanel : Control, IDisposable
     private ListView? _list;
     private readonly LocalizedControlDefault _listName = new(AutomationProperties.NameProperty);
 
+    /// <summary>
+    /// 建立 IndustrialTaskPanel 的初始状态，供后台任务与进度使用。
+    /// <para>Prepares the initial IndustrialTaskPanel state for background tasks and progress.</para>
+    /// </summary>
     public IndustrialTaskPanel()
     {
         DefaultStyleKey = typeof(IndustrialTaskPanel);
@@ -66,14 +89,46 @@ public class IndustrialTaskPanel : Control, IDisposable
         Loaded += (_, _) => Attach();
         Unloaded += (_, _) => Detach();
     }
+    /// <summary>
+    /// 由 IndustrialTaskPanel 的绑定或样式提供 TaskService，本地赋值时注意依赖属性优先级。
+    /// <para>Controls task service on IndustrialTaskPanel. Local values take precedence over styles.</para>
+    /// </summary>
     public IDfuiTaskService? TaskService { get => (IDfuiTaskService?)GetValue(TaskServiceProperty); set => SetValue(TaskServiceProperty, value); }
+    /// <summary>
+    /// 由 IndustrialTaskPanel 的绑定或样式提供 MessageBus，本地赋值时注意依赖属性优先级。
+    /// <para>Controls message bus on IndustrialTaskPanel. Local values take precedence over styles.</para>
+    /// </summary>
     public IDfuiMessageBus? MessageBus { get => (IDfuiMessageBus?)GetValue(MessageBusProperty); set => SetValue(MessageBusProperty, value); }
+    /// <summary>
+    /// 由 IndustrialTaskPanel 的绑定或样式提供 DefinitionId，本地赋值时注意依赖属性优先级。
+    /// <para>Controls definition id on IndustrialTaskPanel. Local values take precedence over styles.</para>
+    /// </summary>
     public string DefinitionId { get => (string)GetValue(DefinitionIdProperty); set => SetValue(DefinitionIdProperty, value); }
+    /// <summary>
+    /// 由 IndustrialTaskPanel 的绑定或样式提供 MaximumItems，本地赋值时注意依赖属性优先级。
+    /// <para>Controls maximum items on IndustrialTaskPanel. Local values take precedence over styles.</para>
+    /// </summary>
     public int MaximumItems { get => (int)GetValue(MaximumItemsProperty); set => SetValue(MaximumItemsProperty, value); }
+    /// <summary>
+    /// 允许页面通过 Items 提供自定义内容，具体呈现由控件模板决定。
+    /// <para>Supplies custom items content for the control template.</para>
+    /// </summary>
     public object? Items => GetValue(ItemsProperty);
+    /// <summary>
+    /// 决定集合中每一项的视觉结构，模板的数据上下文为当前项。
+    /// <para>Defines each item's visual structure using that item as the data context.</para>
+    /// </summary>
     public DataTemplate? ItemTemplate { get => (DataTemplate?)GetValue(ItemTemplateProperty); set => SetValue(ItemTemplateProperty, value); }
-    /// <summary>Raised on the owning UI thread when a native list row is activated.</summary>
+    /// <summary>
+    /// 在 IndustrialTaskPanel 的 Execution Invoked 事件发生时通知订阅方，使用方退出时应解除订阅。
+    /// <para>Raised on the owning UI thread when a native list row is activated.</para>
+    /// </summary>
     public event EventHandler<DfuiTaskSnapshot>? ExecutionInvoked;
+    /// <inheritdoc />
+    /// <remarks>
+    /// 重新解析控件模板部件，模板替换后不能继续使用旧部件。
+    /// <para>Resolves parts for the active control template. Discard references to replaced parts.</para>
+    /// </remarks>
     protected override void OnApplyTemplate()
     {
         if (_list is not null) _list.ItemClick -= OnItemClick;
@@ -92,11 +147,31 @@ public class IndustrialTaskPanel : Control, IDisposable
         if (!_disposed && args.ClickedItem is IndustrialTaskItem item)
             ExecutionInvoked?.Invoke(this, item.Snapshot);
     }
+    /// <inheritdoc />
+    /// <remarks>
+    /// 为辅助技术提供当前控件的语义入口，避免依赖模板的视觉层级。
+    /// <para>Exposes the control to assistive technology independently of its visual template.</para>
+    /// </remarks>
     protected override AutomationPeer OnCreateAutomationPeer() => new TaskPanelPeer(this);
     private sealed class TaskPanelPeer(IndustrialTaskPanel panel) : FrameworkElementAutomationPeer(panel)
     {
+        /// <inheritdoc />
+        /// <remarks>
+        /// 提供供自动化客户端识别控件类型的稳定名称。
+        /// <para>Identifies the control class to automation clients independently of the displayed label.</para>
+        /// </remarks>
         protected override string GetClassNameCore() => nameof(IndustrialTaskPanel);
+        /// <inheritdoc />
+        /// <remarks>
+        /// 向自动化客户端声明交互角色，影响屏幕阅读器的操作提示。
+        /// <para>Identifies the interaction role used by screen readers and automation clients.</para>
+        /// </remarks>
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
+        /// <inheritdoc />
+        /// <remarks>
+        /// 提供屏幕阅读器用于区分当前控件的名称。
+        /// <para>Supplies the name used by screen readers to distinguish this control.</para>
+        /// </remarks>
         protected override string GetNameCore() => string.IsNullOrEmpty(AutomationProperties.GetName(panel)) ? ControlsText.Get("TaskPanelName") : base.GetNameCore();
     }
     private static void OnSourceChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
@@ -126,8 +201,16 @@ public class IndustrialTaskPanel : Control, IDisposable
         if (_timer is not null) { _timer.Stop(); _timer.Tick -= OnTimer; _timer = null; }
         _items.Clear();
     }
+    /// <inheritdoc />
+    /// <remarks>
+    /// 结束当前实例持有的资源生命周期，释放后调用方不得继续使用该实例。
+    /// <para>Ends this instance's ownership of resources. Callers must stop using it after disposal.</para>
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">不满足调用要求，触发条件包括 <c>!_dispatcher.HasThreadAccess</c>。 / Rejected when a guard holds, including <c>!_dispatcher.HasThreadAccess</c>.</exception>
     public void Dispose()
     {
+        // [AI-Note] 先核对线程归属，避免从后台线程直接更新界面。
+        // [AI-Note] Check thread affinity before touching UI state from background work.
         if (!_dispatcher.HasThreadAccess) throw new InvalidOperationException("Dispose task panels on their owning UI thread.");
         _disposed = true;
         Detach();
@@ -165,94 +248,5 @@ public class IndustrialTaskPanel : Control, IDisposable
             }
         }
         while (_items.Count > snapshots.Length) _items.RemoveAt(_items.Count - 1);
-    }
-}
-
-public class IndustrialTaskCard : Control
-{
-    public static readonly DependencyProperty SnapshotProperty = DependencyProperty.Register(nameof(Snapshot), typeof(object), typeof(IndustrialTaskCard), new PropertyMetadata(null, OnSnapshotChanged));
-    public static readonly DependencyProperty TaskServiceProperty = DependencyProperty.Register(nameof(TaskService), typeof(object), typeof(IndustrialTaskCard), new PropertyMetadata(null));
-    public static readonly DependencyProperty StatusTextProperty = DependencyProperty.Register(nameof(StatusText), typeof(string), typeof(IndustrialTaskCard), new PropertyMetadata(""));
-    public static readonly DependencyProperty CanCancelProperty = DependencyProperty.Register(nameof(CanCancel), typeof(bool), typeof(IndustrialTaskCard), new PropertyMetadata(false));
-    public static readonly DependencyProperty CanRetryProperty = DependencyProperty.Register(nameof(CanRetry), typeof(bool), typeof(IndustrialTaskCard), new PropertyMetadata(false));
-    public static readonly DependencyProperty OperationMessageProperty = DependencyProperty.Register(nameof(OperationMessage), typeof(string), typeof(IndustrialTaskCard), new PropertyMetadata(""));
-    public static readonly DependencyProperty RetrySourceTextProperty = DependencyProperty.Register(nameof(RetrySourceText), typeof(string), typeof(IndustrialTaskCard), new PropertyMetadata(""));
-    private Button? _cancel, _retry;
-    private readonly LocalizedControlDefault _cancelText = new(ContentControl.ContentProperty);
-    private readonly LocalizedControlDefault _retryText = new(ContentControl.ContentProperty);
-    /// <summary>Raised after an accepted retry, on the owning UI thread. The original card remains bound to its original execution.</summary>
-    public event EventHandler<DfuiTaskHandle>? ExecutionRetried;
-
-    public IndustrialTaskCard()
-    {
-        DefaultStyleKey = typeof(IndustrialTaskCard);
-        Loaded += (_, _) => UpdateText();
-    }
-    public DfuiTaskSnapshot? Snapshot { get => (DfuiTaskSnapshot?)GetValue(SnapshotProperty); set => SetValue(SnapshotProperty, value); }
-    public IDfuiTaskService? TaskService { get => (IDfuiTaskService?)GetValue(TaskServiceProperty); set => SetValue(TaskServiceProperty, value); }
-    public string StatusText => (string)GetValue(StatusTextProperty);
-    public bool CanCancel => (bool)GetValue(CanCancelProperty);
-    public bool CanRetry => (bool)GetValue(CanRetryProperty);
-    public string OperationMessage => (string)GetValue(OperationMessageProperty);
-    public string RetrySourceText => (string)GetValue(RetrySourceTextProperty);
-    private static void OnSnapshotChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
-    {
-        var card = (IndustrialTaskCard)sender;
-        var snapshot = card.Snapshot;
-        if ((args.OldValue as DfuiTaskSnapshot)?.ExecutionId != snapshot?.ExecutionId)
-            card.SetValue(OperationMessageProperty, "");
-        card.UpdateText();
-        card.SetValue(CanCancelProperty, snapshot is { CancellationRequested: false, State: DfuiTaskState.Queued or DfuiTaskState.Running });
-        card.SetValue(CanRetryProperty, snapshot is { State: DfuiTaskState.Failed or DfuiTaskState.Canceled });
-    }
-    private void UpdateText()
-    {
-        var snapshot = Snapshot;
-        SetValue(StatusTextProperty, snapshot is null ? "" : ControlsText.Get(
-            snapshot is { CancellationRequested: true, State: DfuiTaskState.Running } ? "TaskCanceling" : "Task" + snapshot.State));
-        SetValue(RetrySourceTextProperty, snapshot?.RetryOfExecutionId is { } retryOf ? ControlsText.Get("TaskRetrySource") + " " + retryOf : "");
-        if (!string.IsNullOrEmpty(OperationMessage)) SetValue(OperationMessageProperty, ControlsText.Get("TaskOperationUnavailable"));
-        if (_cancel is not null) _cancelText.Apply(_cancel, ControlsText.Get("TaskCancel"));
-        if (_retry is not null) _retryText.Apply(_retry, ControlsText.Get("TaskRetry"));
-    }
-    protected override void OnApplyTemplate()
-    {
-        if (_cancel is not null) _cancel.Click -= OnCancel;
-        if (_retry is not null) _retry.Click -= OnRetry;
-        base.OnApplyTemplate();
-        _cancel = GetTemplateChild("PART_Cancel") as Button;
-        _retry = GetTemplateChild("PART_Retry") as Button;
-        if (_cancel is not null) _cancel.Click += OnCancel;
-        if (_retry is not null) _retry.Click += OnRetry;
-        UpdateText();
-    }
-    private IDfuiTaskService? ResolveService()
-    {
-        if (TaskService is not null) return TaskService;
-        DependencyObject? current = this;
-        while (current is not null)
-        {
-            if (current is IndustrialTaskPanel panel) return panel.TaskService;
-            current = VisualTreeHelper.GetParent(current);
-        }
-        return null;
-    }
-    private void OnCancel(object sender, RoutedEventArgs args) => Perform(service => service.Cancel(Snapshot!.ExecutionId));
-    private void OnRetry(object sender, RoutedEventArgs args)
-    {
-        DfuiTaskHandle? retry = null;
-        Perform(service => { retry = service.Retry(Snapshot!.ExecutionId); return true; });
-        if (retry is not null) ExecutionRetried?.Invoke(this, retry);
-    }
-    private void Perform(Func<IDfuiTaskService, bool> operation)
-    {
-        SetValue(OperationMessageProperty, "");
-        try
-        {
-            if (Snapshot is null || ResolveService() is not { } service || !operation(service))
-                SetValue(OperationMessageProperty, ControlsText.Get("TaskOperationUnavailable"));
-        }
-        catch (Exception error) when (error is InvalidOperationException or KeyNotFoundException)
-        { SetValue(OperationMessageProperty, ControlsText.Get("TaskOperationUnavailable")); }
     }
 }

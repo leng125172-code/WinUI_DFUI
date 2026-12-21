@@ -1,3 +1,22 @@
+<!--
+============================================================================
+文件名称 / File Name   : NoticesPage.xaml
+项目/模块 / Module      : Pages
+创建人员 / Author      : leng125172-code
+创建时间 / Created     : 2026-12-01
+修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
+                         2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+功能说明 / Description : 声明 NoticesPage 的页面结构、资源和绑定。
+                         Declares the visual tree, resources and bindings for NoticesPage.
+============================================================================
+AI 修改 / AI Edit      : Codex / GPT-6，仅补充说明 / Documentation only
+核心职责 / Core Duty   : 命名元素由 WinUI.DFUI.Demo.Pages.NoticesPage 的代码隐藏层引用。
+                         Named elements are scoped to the WinUI.DFUI.Demo.Pages.NoticesPage code-behind.
+关键约束 / Constraints : 界面更新遵循窗口线程归属，卸载后不再保留页面订阅。
+                         Update through the owning UI thread and detach page subscriptions on unload.
+审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+============================================================================
+-->
 <Page
     x:Class="WinUI.DFUI.Demo.Pages.NoticesPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -32,12 +51,14 @@
                       ScrollViewer.VerticalScrollMode="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled"
                       AutomationProperties.AutomationId="NoticeList" AutomationProperties.Name="公告列表">
                 <ListView.ItemContainerStyle>
+                    <!-- 为 ListViewItem 提供样式默认值，本地属性优先。 / Style defaults for ListViewItem yield to local property values. -->
                     <Style TargetType="ListViewItem">
                         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                         <Setter Property="Padding" Value="0,3" />
                     </Style>
                 </ListView.ItemContainerStyle>
                 <ListView.ItemTemplate>
+                    <!-- 每个数据项按 local:Notice 解析编译绑定。 / Resolve compiled bindings against local:Notice for each item. -->
                     <DataTemplate x:DataType="local:Notice">
                         <Border Padding="15,12" Background="{ThemeResource DfSurface}" BorderBrush="{ThemeResource DfLine}" BorderThickness="1" CornerRadius="2">
                             <Grid ColumnSpacing="10">

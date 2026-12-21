@@ -23,66 +23,6 @@ using System.Collections.ObjectModel;
 namespace WinUI.DFUI.Communication.Abstractions;
 
 /// <summary>
-/// 逐点记录最强的可用写入证据。
-/// <para>Records the strongest available write evidence per point.</para>
-/// </summary>
-public enum CommunicationWriteStage
-{
-    /// <summary>尚未进入发送阶段，不能据此认定已入队。 / Local intent awaiting send, without proof of queue admission.</summary>
-    PendingSend,
-    /// <summary>已明确拒绝，未开始对外发送。 / Rejected before any external send.</summary>
-    RejectedBeforeSend,
-    /// <summary>已进入可能产生外部影响的阶段，送达情况待核实。 / External effects are possible, but delivery is unconfirmed.</summary>
-    Sent,
-    /// <summary>收到写入应答，尚不能证明设备值已改变。 / Write acknowledgement received without proof of a device value change.</summary>
-    Acknowledged,
-    /// <summary>发送后证据不足，重试前须核查实际结果。 / Unresolved after send. Verify the outcome before retrying.</summary>
-    Indeterminate
-}
-
-/// <summary>
-/// 结合点位阶段解释拒绝或结果不确定的原因。
-/// <para>Explains rejection or uncertainty in the context of a point's send stage.</para>
-/// </summary>
-public enum CommunicationWriteFailure
-{
-    /// <summary>当前阶段没有记录失败原因。 / No failure recorded at this stage.</summary>
-    None,
-    /// <summary>调用方请求取消，已经发送的操作不能撤回。 / Caller requested cancellation without undoing prior sends.</summary>
-    Cancelled,
-    /// <summary>等待超过期限，不能据此判断对端执行情况。 / Deadline expired without establishing remote execution.</summary>
-    TimedOut,
-    /// <summary>队列已达容量上限，不再接收本次请求。 / No queue capacity remains for this request.</summary>
-    QueueFull,
-    /// <summary>所有者正在停机，停止接收新请求。 / The owner is shutting down and admission is closed.</summary>
-    Stopping,
-    /// <summary>当前应用版本与请求前置条件不符。 / Current application revision differs from the precondition.</summary>
-    RevisionConflict,
-    /// <summary>发起方没有本次操作权限。 / The initiator lacks permission for this operation.</summary>
-    PermissionDenied,
-    /// <summary>传输失败，须结合发送阶段判断影响。 / Transport failed. Assess possible effects using the send stage.</summary>
-    TransportFailure,
-    /// <summary>请求绑定的连接与当前所有者不符。 / The request belongs to a different connection.</summary>
-    WrongSession,
-    /// <summary>操作标识已登记，不能重复提交。 / An existing operation ID prevents duplicate submission.</summary>
-    DuplicateOperation,
-    /// <summary>去重记录已满，不能安全登记新标识。 / Deduplication storage cannot safely admit another ID.</summary>
-    DeduplicationCapacityReached,
-    /// <summary>会话尚未达到可执行状态。 / The session is not ready for the operation.</summary>
-    NotReady,
-    /// <summary>当前驱动或模式不提供所需操作。 / The driver or mode lacks the required operation.</summary>
-    UnsupportedOperation
-}
-
-/// <summary>
-/// 保留单个点位的阶段和原因，便于还原部分成功的批次。
-/// <para>Captures one point's stage and reason to preserve partial batch outcomes.</para>
-/// </summary>
-/// <param name="Stage">当前已确认的发送阶段。 / Current evidenced send stage.</param>
-/// <param name="Failure">该阶段记录的失败原因。 / Failure reason recorded at that stage.</param>
-public sealed record CommunicationPointWriteProgress(CommunicationWriteStage Stage, CommunicationWriteFailure Failure);
-
-/// <summary>
 /// 线程安全地记录单次写入的发送边界。执行器必须在可能影响设备前登记发送，登记失败时禁止下发。
 /// <para>Tracks one write attempt under a lock. Executors must register before any possible device effect and never send after registration fails.</para>
 /// </summary>

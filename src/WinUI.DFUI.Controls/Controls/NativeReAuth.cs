@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : NativeReAuth.cs
+// 项目/模块 / Module      : WinUI.DFUI.Controls
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-02
+// 修改记录 / History     : 2026-12-02 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 在 Controls 中组织 NativeReAuth 的身份验证和会话权限。
+//                          Coordinates identity and session permissions for NativeReAuth in Controls.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-02
+// 核心职责 / Core Duty   : 将界面数据及交互结果映射到 NativeReAuth。
+//                          Map view data and interaction results to NativeReAuth.
+// 关键约束 / Constraints : 身份验证与操作授权分开判定，界面可见性不能替代权限检查。
+//                          Check authorization separately from sign-in and control visibility.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -8,11 +27,22 @@ namespace WinUI.DFUI.Controls;
 
 internal sealed partial class NativeDialogPresenter : IDfuiReAuthPresenter
 {
+    /// <summary>
+    /// 在 NativeDialogPresenter 中执行 Show Re Auth，等待 Yield 返回后再继续后续处理。
+    /// <para>Coordinates show re auth in NativeDialogPresenter, awaiting Yield before continuing.</para>
+    /// </summary>
+    /// <param name="request">本次调用的请求数据及上下文。 / Request data and context for this invocation.</param>
+    /// <param name="verify">传播取消请求，不代表底层工作已结束。 / Requests cancellation without certifying completion.</param>
+    /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。 / Requests cancellation without certifying completion.</param>
+    /// <returns>异步完成后提供 ShowReAuthAsync 的处理结果。 / Await for the result of show re auth.</returns>
+    /// <exception cref="InvalidOperationException">不满足调用要求，触发条件包括 <c>root.XamlRoot is null</c>。 / Rejected when a guard holds, including <c>root.XamlRoot is null</c>.</exception>
     public async Task<DfuiReAuthResult> ShowReAuthAsync(DfuiReAuthRequest request,
         Func<DfuiLoginRequest, CancellationToken, Task<DfuiReAuthResult>> verify, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (root.XamlRoot is null) throw new InvalidOperationException("The review window has no loaded XamlRoot.");
+        // [AI-Note] 合并调用方与生命周期取消信号，操作结束后解除关联。
+        // [AI-Note] Link caller and lifetime cancellation only for the duration of this operation.
         using var submissionCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         var account = new TextBox { Header = ControlsText.Get("ReAuthAccount"), MaxLength = 128 };
         var secret = new PasswordBox { Header = ControlsText.Get("ReAuthSecret"), MaxLength = 4096,

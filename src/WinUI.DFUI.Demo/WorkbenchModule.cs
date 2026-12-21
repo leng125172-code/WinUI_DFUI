@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : WorkbenchModule.cs
+// 项目/模块 / Module      : WinUI.DFUI.Demo
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-01
+// 修改记录 / History     : 2026-12-01 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 在 Demo 中组织 WorkbenchModule 的界面状态和数据绑定。
+//                          Coordinates view state and data binding for WorkbenchModule in Demo.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-01
+// 核心职责 / Core Duty   : 将演示数据及交互结果映射到 WorkbenchModule。
+//                          Map view data and interaction results to WorkbenchModule.
+// 关键约束 / Constraints : 界面更新遵循窗口线程归属，卸载后不再保留页面订阅。
+//                          Update through the owning UI thread and detach page subscriptions on unload.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using WinUI.DFUI.Controls;
@@ -18,9 +37,17 @@ using WinUI.DFUI.Demo.Communication;
 
 namespace WinUI.DFUI.Demo;
 
-/// <summary>Registers the workbench's views, policies and background services as one reusable module.</summary>
+/// <summary>
+/// 在 Demo 中组织 WorkbenchModule 的界面状态和数据绑定。
+/// <para>Registers the workbench's views, policies and background services as one reusable module.</para>
+/// </summary>
 public sealed class WorkbenchModule : IDfuiModule
 {
+    /// <summary>
+    /// 在宿主构建前声明模块依赖，按注册的服务生命周期解析。
+    /// <para>Declares module dependencies before host construction for resolution at the registered lifetime.</para>
+    /// </summary>
+    /// <param name="services">当前宿主的依赖注入上下文。 / Dependency injection context of the current host.</param>
     public void ConfigureServices(IServiceCollection services)
     {
         services.AddDfuiControls();

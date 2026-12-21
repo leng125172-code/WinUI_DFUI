@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : CommunicationSimulatorTests.cs
+// 项目/模块 / Module      : WinUI.DFUI.CommunicationTests
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-08
+// 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 CommunicationSimulator 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for CommunicationSimulator.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-08
+// 核心职责 / Core Duty   : 通过独立用例核对模拟设备与采样。
+//                          Checks simulated devices and samples using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -9,6 +28,10 @@ using WinUI.DFUI.Communication.TestKit;
 
 namespace WinUI.DFUI.CommunicationTests;
 
+/// <summary>
+/// 验证 CommunicationSimulator 的调用顺序和结果边界。
+/// <para>Exercises invocation order and outcome boundaries for CommunicationSimulator.</para>
+/// </summary>
 [TestClass]
 public sealed class CommunicationSimulatorTests
 {
@@ -28,6 +51,11 @@ public sealed class CommunicationSimulatorTests
     private static async Task Until(Func<bool> predicate)
     { using var timeout = new CancellationTokenSource(Deadline); while (!predicate()) await Task.Delay(1, timeout.Token); }
 
+    /// <summary>
+    /// 验证 CommunicationSimulatorTests 的场景 FactoryAndConstructionAreColdAndDisposalBeforeOpenDoesNotClaimDevice，核对触发条件和可观察结果。
+    /// <para>Checks that factory And Construction Are Cold And Disposal Before Open Does Not Claim Device.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task FactoryAndConstructionAreColdAndDisposalBeforeOpenDoesNotClaimDevice()
     {
@@ -40,6 +68,10 @@ public sealed class CommunicationSimulatorTests
         Assert.IsNull(catalog.GetSnapshot("D").ActiveSession);
     }
 
+    /// <summary>
+    /// 验证 CommunicationSimulatorTests 拒绝不符合约束的输入，预期抛出 CommunicationTransportException。
+    /// <para>Checks that Factory Rejects Unknown Capability Device Session And Parameters by requiring CommunicationTransportException.</para>
+    /// </summary>
     [TestMethod]
     public void FactoryRejectsUnknownCapabilityDeviceSessionAndParameters()
     {
@@ -52,6 +84,10 @@ public sealed class CommunicationSimulatorTests
             [KeyValuePair.Create("endpoint", "not-used")]), Identity()));
     }
 
+    /// <summary>
+    /// 验证 CommunicationSimulatorTests 拒绝不符合约束的输入，预期抛出 ArgumentException。
+    /// <para>Checks that Immutable Definitions Copy Collections And Reject Unbounded Inputs by requiring ArgumentException.</para>
+    /// </summary>
     [TestMethod]
     public void ImmutableDefinitionsCopyCollectionsAndRejectUnboundedInputs()
     {
@@ -73,6 +109,10 @@ public sealed class CommunicationSimulatorTests
         Assert.ThrowsExactly<ArgumentException>(() => new SimulatorCatalog([Device()], maximumPoints: 1));
     }
 
+    /// <summary>
+    /// 验证 CommunicationSimulatorTests 拒绝不符合约束的输入，预期抛出 ArgumentOutOfRangeException。
+    /// <para>Checks that Point And Fault Ranges Are Validated Before Any Session by requiring ArgumentOutOfRangeException.</para>
+    /// </summary>
     [TestMethod]
     public void PointAndFaultRangesAreValidatedBeforeAnySession()
     {
@@ -94,6 +134,11 @@ public sealed class CommunicationSimulatorTests
         Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new SimulatorFault(SimulatorOperation.Write, 1, rejectWrite: CommunicationWriteFailure.None));
     }
 
+    /// <summary>
+    /// 验证 CommunicationSimulatorTests 的场景 AllSevenValueKindsRoundTripAndBinaryDataRemainsImmutable，核对触发条件和可观察结果。
+    /// <para>Checks that all Seven Value Kinds Round Trip And Binary Data Remains Immutable.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task AllSevenValueKindsRoundTripAndBinaryDataRemainsImmutable()
     {
@@ -108,6 +153,11 @@ public sealed class CommunicationSimulatorTests
         CollectionAssert.AreEqual(new byte[] { 1, 2, 3 }, (byte[])catalog.GetStoredValue("D", "P6").ToObject());
     }
 
+    /// <summary>
+    /// 在 CommunicationSimulator 场景下核对 <c>left.Samples[1].Value!.ToObject()</c>，期望结果为 <c>((i + 1) % 3) % 2 != 0</c>。
+    /// <para>Checks that Seeded Profiles Are Reproducible With Explicit Time And Connection Fences by comparing <c>left.Samples[1].Value!.ToObject()</c> with <c>((i + 1) % 3) % 2 != 0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task SeededProfilesAreReproducibleWithExplicitTimeAndConnectionFences()
     {
@@ -127,6 +177,12 @@ public sealed class CommunicationSimulatorTests
         }
     }
 
+    /// <summary>
+    /// 在 CommunicationSimulator 场景下核对 <c>batch.Samples[0].Value!.ToObject()</c>，期望结果为 <c>10L</c>。
+    /// <para>Checks that Quality Script Does Not Invent Zero And Only Affects Its Ordinal by comparing <c>batch.Samples[0].Value!.ToObject()</c> with <c>10L</c>.</para>
+    /// </summary>
+    /// <param name="quality">传给 AreEqual 的 CommunicationQuality 输入。 / CommunicationQuality input to AreEqual.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     [DataRow(CommunicationQuality.Good)]
     [DataRow(CommunicationQuality.Uncertain)]
@@ -142,6 +198,11 @@ public sealed class CommunicationSimulatorTests
         Assert.AreEqual(CommunicationQuality.Good, (await session.ReadAsync(session.Session, device.ReadPlan, default)).Samples[0].Quality);
     }
 
+    /// <summary>
+    /// 验证 CommunicationSimulatorTests 拒绝不符合约束的输入，预期抛出 CommunicationTransportException。
+    /// <para>Checks that Read Plan Rejects Unknown Address Kind Size And Old Session by requiring CommunicationTransportException.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task ReadPlanRejectsUnknownAddressKindSizeAndOldSession()
     {
@@ -153,6 +214,12 @@ public sealed class CommunicationSimulatorTests
         await Assert.ThrowsExactlyAsync<CommunicationTransportException>(() => session.ReadAsync(Identity(2), device.ReadPlan, default));
     }
 
+    /// <summary>
+    /// 在 CommunicationSimulator 场景下核对 <c>readError.Kind</c>，期望结果为 <c>kind</c>。
+    /// <para>Checks that Read Racing Reported Disconnect Keeps Its Original Failure by comparing <c>readError.Kind</c> with <c>kind</c>.</para>
+    /// </summary>
+    /// <param name="kind">传给 AreEqual 的 CommunicationFailureKind 输入。 / CommunicationFailureKind input to AreEqual.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     [DataRow(CommunicationFailureKind.TransientTransport)]
     [DataRow(CommunicationFailureKind.LicenseDenied)]
@@ -170,6 +237,11 @@ public sealed class CommunicationSimulatorTests
         Assert.AreEqual(kind, readError.Kind);
     }
 
+    /// <summary>
+    /// 验证 CommunicationSimulatorTests 的场景 SessionClaimIsExclusiveAndFailedClaimCannotReleaseAnotherOwner，核对触发条件和可观察结果。
+    /// <para>Checks that session Claim Is Exclusive And Failed Claim Cannot Release Another Owner.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task SessionClaimIsExclusiveAndFailedClaimCannotReleaseAnotherOwner()
     {
@@ -180,16 +252,29 @@ public sealed class CommunicationSimulatorTests
         await using var c = Create(catalog, Identity(3)); await c.OpenAsync(default); Assert.AreEqual(c.Session, catalog.GetSnapshot("D").ActiveSession);
     }
 
+    /// <summary>
+    /// 验证 CommunicationSimulatorTests 拒绝不符合约束的输入，预期抛出 CommunicationTransportException。
+    /// <para>Checks that Repeated Stop Dispose And Abort After Release Are Harmless And Cannot Restart by requiring CommunicationTransportException.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task RepeatedStopDisposeAndAbortAfterReleaseAreHarmlessAndCannotRestart()
     {
         var catalog = new SimulatorCatalog([Device()]); var session = Create(catalog); await session.OpenAsync(default);
+        // [AI-Note] 等待所有在途任务退出，避免只观察首个完成项。
+        // [AI-Note] Observe all pending tasks rather than just the first completion.
         await Task.WhenAll(session.StopAsync(default), session.StopAsync(default)); await session.DisposeAsync(); await session.DisposeAsync();
         session.RequestAbort(); Assert.AreEqual(0, session.GetSnapshot().AbortRequests); Assert.IsTrue(session.GetSnapshot().Disposed);
         Assert.IsTrue(session.Stopped.IsCompletedSuccessfully); Assert.IsNull(catalog.GetSnapshot("D").ActiveSession);
         await Assert.ThrowsExactlyAsync<CommunicationTransportException>(() => session.OpenAsync(default));
     }
 
+    /// <summary>
+    /// 验证 CommunicationSimulatorTests 的场景 CancellationAndStopNeverPretendDelayedReadHasReturned，核对触发条件和可观察结果。
+    /// <para>Checks that cancellation And Stop Never Pretend Delayed Read Has Returned.</para>
+    /// </summary>
+    /// <param name="behavior">传给 CancellationAndStopNeverPretendDelayedReadHasReturned 的 SimulatorDelayCancellation 输入。 / SimulatorDelayCancellation input to CancellationAndStopNeverPretendDelayedReadHasReturned.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     [DataRow(SimulatorDelayCancellation.Cooperative)]
     [DataRow(SimulatorDelayCancellation.UntilAbort)]
@@ -211,6 +296,11 @@ public sealed class CommunicationSimulatorTests
         Assert.IsNull(catalog.GetSnapshot("D").ActiveSession); Assert.AreEqual(0, clock.PendingTimers); Assert.AreEqual(0L, catalog.GetSnapshot("D").SuccessfulReads);
     }
 
+    /// <summary>
+    /// 在 CommunicationSimulator 场景下核对 <c>clock.PendingTimers</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Cancelled Stop Wait Does Not Release Uninterruptible Open Or Allow Another Session by comparing <c>clock.PendingTimers</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task CancelledStopWaitDoesNotReleaseUninterruptibleOpenOrAllowAnotherSession()
     {
@@ -224,6 +314,11 @@ public sealed class CommunicationSimulatorTests
         await session.Stopped.WaitAsync(Deadline); Assert.AreEqual(0, clock.PendingTimers);
     }
 
+    /// <summary>
+    /// 验证 CommunicationSimulatorTests 的场景 ConcurrentAbortStopAndDisposeDrainCancellationBeforeReturning，核对触发条件和可观察结果。
+    /// <para>Checks that concurrent Abort Stop And Dispose Drain Cancellation Before Returning.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task ConcurrentAbortStopAndDisposeDrainCancellationBeforeReturning()
     {
@@ -235,6 +330,11 @@ public sealed class CommunicationSimulatorTests
         }
     }
 
+    /// <summary>
+    /// 验证 CommunicationSimulatorTests 的场景 HeldReadRejectsConcurrentReadAndWriteWithoutCrossingTheWriteFence，核对触发条件和可观察结果。
+    /// <para>Checks that held Read Rejects Concurrent Read And Write Without Crossing The Write Fence.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task HeldReadRejectsConcurrentReadAndWriteWithoutCrossingTheWriteFence()
     {
@@ -247,6 +347,12 @@ public sealed class CommunicationSimulatorTests
         clock.Advance(Delay); await read.WaitAsync(Deadline);
     }
 
+    /// <summary>
+    /// 验证 CommunicationSimulatorTests 的场景 RejectedWriteCannotCrossSendFenceOrMutateState，核对触发条件和可观察结果。
+    /// <para>Checks that rejected Write Cannot Cross Send Fence Or Mutate State.</para>
+    /// </summary>
+    /// <param name="reason">解释拒绝或中止的原因。 / Reason for rejection or interruption.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     [DataRow("disabled")]
     [DataRow("readonly")]
@@ -268,6 +374,11 @@ public sealed class CommunicationSimulatorTests
         Assert.AreEqual(0L, catalog.GetSnapshot("D").Revision); Assert.AreEqual(point.InitialValue.ToObject(), catalog.GetStoredValue("D", "P").ToObject());
     }
 
+    /// <summary>
+    /// 在 CommunicationSimulator 场景下核对 <c>catalog.ReservedStateBytes</c>，期望结果为 <c>4L</c>。
+    /// <para>Checks that Logical State Quota Rejects Oversized Replacement Before Send by comparing <c>catalog.ReservedStateBytes</c> with <c>4L</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task LogicalStateQuotaRejectsOversizedReplacementBeforeSend()
     {
@@ -278,6 +389,11 @@ public sealed class CommunicationSimulatorTests
         Assert.AreEqual(3L, catalog.GetSnapshot("D").StateBytes); Assert.AreEqual(4L, catalog.ReservedStateBytes);
     }
 
+    /// <summary>
+    /// 验证 CommunicationSimulatorTests 的场景 CompareAndSwapAndWrittenStateSurviveNewConnectionWithoutReplayingAnIntent，核对触发条件和可观察结果。
+    /// <para>Checks that compare And Swap And Written State Survive New Connection Without Replaying An Intent.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task CompareAndSwapAndWrittenStateSurviveNewConnectionWithoutReplayingAnIntent()
     {
@@ -294,6 +410,13 @@ public sealed class CommunicationSimulatorTests
         Assert.AreEqual(3L, catalog.GetSnapshot("D").WriteCalls); // Old-session request never reached the device.
     }
 
+    /// <summary>
+    /// 验证 CommunicationSimulatorTests 的场景 AcknowledgementAndAppliedStateAreIndependentAndPartialPrefixesAreOrdinal，核对触发条件和可观察结果。
+    /// <para>Checks that acknowledgement And Applied State Are Independent And Partial Prefixes Are Ordinal.</para>
+    /// </summary>
+    /// <param name="applied">传给 AreEqual 的 int 输入。 / int input to AreEqual.</param>
+    /// <param name="acked">传给 AreEqual 的 int 输入。 / int input to AreEqual.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     [DataRow(0, 2)]
     [DataRow(2, 0)]
@@ -311,6 +434,12 @@ public sealed class CommunicationSimulatorTests
         Assert.AreEqual(applied > 0 ? 1L : 0L, catalog.GetSnapshot("D").AppliedWrites);
     }
 
+    /// <summary>
+    /// 在 CommunicationSimulator 场景下核对 <c>clock.PendingTimers</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Cancellation At Different Write Stages Keeps Actual Effect And Sending Fence by comparing <c>clock.PendingTimers</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <param name="position">传给 AreEqual 的 SimulatorWriteDelayPosition 输入。 / SimulatorWriteDelayPosition input to AreEqual.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     [DataRow(SimulatorWriteDelayPosition.BeforeSend)]
     [DataRow(SimulatorWriteDelayPosition.AfterSend)]
@@ -327,6 +456,11 @@ public sealed class CommunicationSimulatorTests
         Assert.AreEqual(0, clock.PendingTimers);
     }
 
+    /// <summary>
+    /// 验证 CommunicationSimulatorTests 拒绝不符合约束的输入，预期抛出 ArgumentOutOfRangeException。
+    /// <para>Checks that Fault Notification Does Not Pretend Stopped And Failure Script Runs Once Across Generations by requiring ArgumentOutOfRangeException.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task FaultNotificationDoesNotPretendStoppedAndFailureScriptRunsOnceAcrossGenerations()
     {
@@ -340,6 +474,11 @@ public sealed class CommunicationSimulatorTests
         Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => catalog.Disconnect("D", (CommunicationFailureKind)99));
     }
 
+    /// <summary>
+    /// 在 CommunicationSimulator 场景下核对 <c>h.Clock.PendingTimers</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Real Host Uses Simulator Polling And Write Queue And Releases All Reservations by comparing <c>h.Clock.PendingTimers</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task RealHostUsesSimulatorPollingAndWriteQueueAndReleasesAllReservations()
     {
@@ -354,6 +493,11 @@ public sealed class CommunicationSimulatorTests
         Assert.AreEqual(0, h.Capacity.GetSnapshot().Outstanding); Assert.AreEqual(0, h.Clock.PendingTimers);
     }
 
+    /// <summary>
+    /// 在 CommunicationSimulator 场景下核对 <c>h.Runtime.TryEnqueue(original).Admission</c>，期望结果为 <c>CommunicationCommandAdmission.WrongSession</c>。
+    /// <para>Checks that Host Recovery Retains Applied State And Never Replays Unknown Command by comparing <c>h.Runtime.TryEnqueue(original).Admission</c> with <c>CommunicationCommandAdmission.WrongSession</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task HostRecoveryRetainsAppliedStateAndNeverReplaysUnknownCommand()
     {
@@ -370,6 +514,11 @@ public sealed class CommunicationSimulatorTests
         Assert.AreEqual(CommunicationCommandAdmission.WrongSession, h.Runtime.TryEnqueue(original).Admission);
     }
 
+    /// <summary>
+    /// 验证 CommunicationSimulatorTests 的场景 IndependentCatalogsGiveTwoHostsIndependentStateAndSessionClaims，核对触发条件和可观察结果。
+    /// <para>Checks that independent Catalogs Give Two Hosts Independent State And Session Claims.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task IndependentCatalogsGiveTwoHostsIndependentStateAndSessionClaims()
     {
@@ -379,6 +528,11 @@ public sealed class CommunicationSimulatorTests
         Assert.AreNotEqual(a.Session("D"), b.Session("D")); await a.Stop(); Assert.IsNotNull(b.Catalog.GetSnapshot("D").ActiveSession);
     }
 
+    /// <summary>
+    /// 检查 CommunicationSimulator 场景结束时 <c>devices.All(d =&gt; h.Catalog.GetSnapshot(d.Id).ActiveSession is null)</c> 为真。
+    /// <para>Checks that Twenty Devices Hundred Points Keep Fast And Slow Consumers Bounded With Exact Counts. The final condition <c>devices.All(d =&gt; h.Catalog.GetSnapshot(d.Id).ActiveSession is null)</c> must be true.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task TwentyDevicesHundredPointsKeepFastAndSlowConsumersBoundedWithExactCounts()
     {
@@ -421,6 +575,11 @@ public sealed class CommunicationSimulatorTests
         Assert.IsTrue(devices.All(d => h.Catalog.GetSnapshot(d.Id).ActiveSession is null));
     }
 
+    /// <summary>
+    /// 在 CommunicationSimulator 场景下核对 <c>h.Clock.PendingTimers</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Host Timeout Keeps Original Read Lease And Permit Until Uninterruptible Simulator Returns by comparing <c>h.Clock.PendingTimers</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task HostTimeoutKeepsOriginalReadLeaseAndPermitUntilUninterruptibleSimulatorReturns()
     {
@@ -440,6 +599,14 @@ public sealed class CommunicationSimulatorTests
 
     private sealed class Harness : IAsyncDisposable
     {
+        /// <summary>
+        /// 为 Harness 绑定本次使用的依赖与初始条件（devices, polling, reconnect, readTimeout）。
+        /// <para>Initializes Harness with the supplied devices, polling, reconnect, readTimeout context.</para>
+        /// </summary>
+        /// <param name="devices">传给 Harness 的 SimulatorDevice[] 输入。 / SimulatorDevice[] input to Harness.</param>
+        /// <param name="polling">用于初始化 EnablePolling 的 bool 值。省略时为 <c>false</c>。 / bool value used to initialize EnablePolling. Defaults to <c>false</c>.</param>
+        /// <param name="reconnect">传给 Harness 的 bool 输入。省略时为 <c>false</c>。 / bool input to Harness. Defaults to <c>false</c>.</param>
+        /// <param name="readTimeout">本次处理的 readTimeout 字节区间，不得超出可用长度。省略时为 <c>null</c>。 / Byte range for read timeout, bounded by the available length. Defaults to <c>null</c>.</param>
         public Harness(SimulatorDevice[] devices, bool polling = false, bool reconnect = false, TimeSpan? readTimeout = null)
         {
             Catalog = new(devices); var builder = new HostApplicationBuilder(new HostApplicationBuilderSettings { DisableDefaults = true });
@@ -452,18 +619,77 @@ public sealed class CommunicationSimulatorTests
                 foreach (var device in devices) { o.AddDevice(Definition(device.Id)); if (polling) o.AddPolling(new(device.Id, device.ReadPlan, new(readTimeout: readTimeout))); }
             }); Host = builder.Build();
         }
+        /// <summary>
+        /// 记录 Harness 场景中的 Host，用于核对预期和实际行为。
+        /// <para>Captures host for comparing expected and observed behavior in Harness.</para>
+        /// </summary>
         public IHost Host { get; }
+        /// <summary>
+        /// 记录 Harness 场景中的 Catalog，用于核对预期和实际行为。
+        /// <para>Captures catalog for comparing expected and observed behavior in Harness.</para>
+        /// </summary>
         public SimulatorCatalog Catalog { get; }
+        /// <summary>
+        /// 记录 Harness 场景中的 Clock，用于核对预期和实际行为。
+        /// <para>Captures clock for comparing expected and observed behavior in Harness.</para>
+        /// </summary>
         public ManualCommunicationTimeProvider Clock { get; } = new();
+        /// <summary>
+        /// 由当前实例的 <c>Host.Services.GetRequiredService&lt;CommunicationSupervisor&gt;()</c> 计算，读取时以 Harness 的状态为准。
+        /// <para>Derived from <c>Host.Services.GetRequiredService&lt;CommunicationSupervisor&gt;()</c> in the current Harness context.</para>
+        /// </summary>
         public CommunicationSupervisor Runtime => Host.Services.GetRequiredService<CommunicationSupervisor>();
+        /// <summary>
+        /// 由当前实例的 <c>Host.Services.GetRequiredService&lt;CommunicationIoBudget&gt;()</c> 计算，读取时以 Harness 的状态为准。
+        /// <para>Derived from <c>Host.Services.GetRequiredService&lt;CommunicationIoBudget&gt;()</c> in the current Harness context.</para>
+        /// </summary>
         public CommunicationIoBudget Budget => Host.Services.GetRequiredService<CommunicationIoBudget>();
+        /// <summary>
+        /// 由当前实例的 <c>Host.Services.GetRequiredService&lt;CommunicationResourceLeases&gt;()</c> 计算，读取时以 Harness 的状态为准。
+        /// <para>Derived from <c>Host.Services.GetRequiredService&lt;CommunicationResourceLeases&gt;()</c> in the current Harness context.</para>
+        /// </summary>
         public CommunicationResourceLeases Leases => Host.Services.GetRequiredService<CommunicationResourceLeases>();
+        /// <summary>
+        /// 由当前实例的 <c>Host.Services.GetRequiredService&lt;CommunicationSampleHub&gt;()</c> 计算，读取时以 Harness 的状态为准。
+        /// <para>Derived from <c>Host.Services.GetRequiredService&lt;CommunicationSampleHub&gt;()</c> in the current Harness context.</para>
+        /// </summary>
         public CommunicationSampleHub Hub => Host.Services.GetRequiredService<CommunicationSampleHub>();
+        /// <summary>
+        /// 可同时容纳的最大数量，达到此值时应按容量策略处理。
+        /// <para>Upper bound used by the capacity policy.</para>
+        /// </summary>
         public CommunicationCommandCapacity Capacity => Host.Services.GetRequiredService<CommunicationCommandCapacity>();
+        /// <summary>
+        /// 在 Harness 中核对 Session 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the session scenario in Harness within the supplied test conditions.</para>
+        /// </summary>
+        /// <param name="id">传给 Single 的 string 输入。 / string input to Single.</param>
+        /// <returns>供调用方继续处理的 CommunicationSessionId 结果。 / CommunicationSessionId result for the caller of session.</returns>
         public CommunicationSessionId Session(string id) => Runtime.GetSnapshot().Devices.Single(d => d.Session.DeviceId == id).Session;
+        /// <summary>
+        /// 建立事件投递关系，调用方应在所属作用域结束时解除订阅。
+        /// <para>Establishes delivery for a consumer. Release the subscription when its scope ends.</para>
+        /// </summary>
+        /// <param name="id">传给 Session 的 string 输入。 / string input to Session.</param>
+        /// <returns>供调用方继续处理的 CommunicationSampleSubscription 结果。 / CommunicationSampleSubscription result for the caller of subscribe.</returns>
         public CommunicationSampleSubscription Subscribe(string id) => Runtime.TrySubscribe(Session(id)).Subscription!;
+        /// <summary>
+        /// 在 Harness 中核对 Start 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the start scenario in Harness within the supplied test conditions.</para>
+        /// </summary>
+        /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
         public async Task Start() { await Host.StartAsync(); await Runtime.Ready.WaitAsync(Deadline); }
+        /// <summary>
+        /// 在 Harness 中核对 Stop 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the stop scenario in Harness within the supplied test conditions.</para>
+        /// </summary>
+        /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
         public Task Stop() => Host.StopAsync().WaitAsync(Deadline);
+        /// <inheritdoc />
+        /// <remarks>
+        /// 结束当前实例持有的资源生命周期，释放后调用方不得继续使用该实例。
+        /// <para>Ends this instance's ownership of resources. Callers must stop using it after disposal.</para>
+        /// </remarks>
         public async ValueTask DisposeAsync()
         {
             try { await Stop(); } catch (CommunicationSupervisorException) { }

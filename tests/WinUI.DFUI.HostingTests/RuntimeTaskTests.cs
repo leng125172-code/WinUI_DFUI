@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : RuntimeTaskTests.cs
+// 项目/模块 / Module      : WinUI.DFUI.HostingTests
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-01
+// 修改记录 / History     : 2026-12-01 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 RuntimeTask 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for RuntimeTask.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-01
+// 核心职责 / Core Duty   : 通过独立用例核对后台任务与进度。
+//                          Checks background tasks and progress using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 #pragma warning disable CA2007 // Test assertions intentionally run on their calling test context.
 using System.Collections.Concurrent;
 using Microsoft.Extensions.DependencyInjection;
@@ -9,6 +28,10 @@ using WinUI.DFUI.Tasks;
 
 namespace WinUI.DFUI.HostingTests;
 
+/// <summary>
+/// 验证 RuntimeTask 的调用顺序和结果边界。
+/// <para>Exercises invocation order and outcome boundaries for RuntimeTask.</para>
+/// </summary>
 [TestClass]
 public sealed class RuntimeTaskTests
 {
@@ -26,6 +49,11 @@ public sealed class RuntimeTaskTests
     private static Task Wait(Task task) => task.WaitAsync(TimeSpan.FromSeconds(5));
     private static Task<DfuiTaskSnapshot> Complete(DfuiTaskHandle handle) => handle.Completion.WaitAsync(TimeSpan.FromSeconds(5));
 
+    /// <summary>
+    /// 验证 RuntimeTaskTests 拒绝不符合约束的输入，预期抛出 InvalidOperationException。
+    /// <para>Checks that Runtime Task Registration Is Idempotent And Host Local by requiring InvalidOperationException.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task RuntimeTaskRegistrationIsIdempotentAndHostLocal()
     {
@@ -48,6 +76,10 @@ public sealed class RuntimeTaskTests
         Assert.ThrowsExactly<InvalidOperationException>(() => tasks.Enqueue("work"));
     }
 
+    /// <summary>
+    /// 验证 RuntimeTaskTests 拒绝不符合约束的输入，预期抛出 ArgumentOutOfRangeException。
+    /// <para>Checks that Runtime Task Definitions Reject Conflicts Without Mutating Services by requiring ArgumentOutOfRangeException.</para>
+    /// </summary>
     [TestMethod]
     public void RuntimeTaskDefinitionsRejectConflictsWithoutMutatingServices()
     {
@@ -62,6 +94,11 @@ public sealed class RuntimeTaskTests
         Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => host.Services.GetRequiredService<IDfuiTaskService>());
     }
 
+    /// <summary>
+    /// 在 RuntimeTask 场景下核对 <c>probe.Disposed</c>，期望结果为 <c>4</c>。
+    /// <para>Checks that Runtime Queue Limits Concurrency And Skips Blocked Definitions by comparing <c>probe.Disposed</c> with <c>4</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task RuntimeQueueLimitsConcurrencyAndSkipsBlockedDefinitions()
     {
@@ -97,6 +134,11 @@ public sealed class RuntimeTaskTests
         finally { probe.Release.TrySetResult(); await host.StopAsync(); }
     }
 
+    /// <summary>
+    /// 在 RuntimeTask 场景下核对 <c>probe.Disposed</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Runtime Cancellation Does Not Turn Normal Return Into Success by comparing <c>probe.Disposed</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task RuntimeCancellationDoesNotTurnNormalReturnIntoSuccess()
     {
@@ -122,6 +164,11 @@ public sealed class RuntimeTaskTests
         finally { probe.Release.TrySetResult(); await host.StopAsync(); }
     }
 
+    /// <summary>
+    /// 验证 RuntimeTaskTests 的场景 RuntimeFailureRetryHasIndependentIdentityAndDependencyScope，核对触发条件和可观察结果。
+    /// <para>Checks that runtime Failure Retry Has Independent Identity And Dependency Scope.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task RuntimeFailureRetryHasIndependentIdentityAndDependencyScope()
     {
@@ -146,6 +193,12 @@ public sealed class RuntimeTaskTests
         finally { await host.StopAsync(); }
     }
 
+    /// <summary>
+    /// 在 RuntimeTask 场景下核对 <c>handle.Snapshot.Progress</c>，期望结果为 <c>1d</c>。
+    /// <para>Checks that Runtime Progress And Events Remain Ordered When Subscriber Fails by comparing <c>handle.Snapshot.Progress</c> with <c>1d</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
+    /// <exception cref="InvalidOperationException">当前状态无法完成 RuntimeProgressAndEventsRemainOrderedWhenSubscriberFails 所要求的操作。 / The current state prevents completion of runtime progress and events remain ordered when subscriber fails.</exception>
     [TestMethod]
     public async Task RuntimeProgressAndEventsRemainOrderedWhenSubscriberFails()
     {
@@ -171,6 +224,11 @@ public sealed class RuntimeTaskTests
         Assert.AreEqual(1d, handle.Snapshot.Progress);
     }
 
+    /// <summary>
+    /// 在 RuntimeTask 场景下核对 <c>tasks.GetSnapshot(handle.ExecutionId)!.State</c>，期望结果为 <c>DfuiTaskState.Succeeded</c>。
+    /// <para>Checks that Slow Task Observers Have Bounded Backlog Without Blocking Execution by comparing <c>tasks.GetSnapshot(handle.ExecutionId)!.State</c> with <c>DfuiTaskState.Succeeded</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task SlowTaskObserversHaveBoundedBacklogWithoutBlockingExecution()
     {
@@ -196,6 +254,11 @@ public sealed class RuntimeTaskTests
         finally { probe.Release.TrySetResult(); releaseObserver.TrySetResult(); }
     }
 
+    /// <summary>
+    /// 验证 RuntimeTaskTests 拒绝不符合约束的输入，预期抛出 InvalidOperationException。
+    /// <para>Checks that Runtime Host Stop Cancels Queued And Active Work And Awaits Scope Disposal by requiring InvalidOperationException.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task RuntimeHostStopCancelsQueuedAndActiveWorkAndAwaitsScopeDisposal()
     {
@@ -214,6 +277,11 @@ public sealed class RuntimeTaskTests
         Assert.ThrowsExactly<InvalidOperationException>(() => tasks.Enqueue("wait"));
     }
 
+    /// <summary>
+    /// 在 RuntimeTask 场景下核对 <c>probe.Disposed</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Runtime Shutdown Deadline Does Not Invent Terminal State by comparing <c>probe.Disposed</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task RuntimeShutdownDeadlineDoesNotInventTerminalState()
     {
@@ -239,6 +307,11 @@ public sealed class RuntimeTaskTests
         Assert.AreEqual(1, probe.Disposed);
     }
 
+    /// <summary>
+    /// 检查 RuntimeTask 场景结束时 <c>timedOut</c> 为真。
+    /// <para>Checks that Runtime Event Shutdown Cancels Cooperative Observers. The final condition <c>timedOut</c> must be true.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task RuntimeEventShutdownCancelsCooperativeObservers()
     {
@@ -264,6 +337,11 @@ public sealed class RuntimeTaskTests
         await Wait(canceled.Task);
     }
 
+    /// <summary>
+    /// 验证 RuntimeTaskTests 拒绝不符合约束的输入，预期抛出 KeyNotFoundException。
+    /// <para>Checks that Runtime History Eviction And Page Leave Preserve Execution Handles by requiring KeyNotFoundException.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task RuntimeHistoryEvictionAndPageLeavePreserveExecutionHandles()
     {
@@ -293,17 +371,52 @@ public sealed class RuntimeTaskTests
         finally { probe.Release.TrySetResult(); await host.StopAsync(); }
     }
 
+    /// <summary>
+    /// 在 RuntimeTaskTests 中隔离 Probe 的后台任务与进度。
+    /// <para>Isolates background tasks and progress for Probe within RuntimeTaskTests.</para>
+    /// </summary>
     public sealed class Probe
     {
+        /// <summary>
+        /// 供等待方观察 Probe 的 First Entered 时点，避免依赖固定延时。
+        /// <para>Lets callers observe the First Entered milestone in Probe without relying on fixed delays.</para>
+        /// </summary>
         public TaskCompletionSource FirstEntered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        /// <summary>
+        /// 供等待方观察 Probe 的 Second Entered 时点，避免依赖固定延时。
+        /// <para>Lets callers observe the Second Entered milestone in Probe without relying on fixed delays.</para>
+        /// </summary>
         public TaskCompletionSource SecondEntered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        /// <summary>
+        /// 供测试端解除等待，以便核对后续状态转换。
+        /// <para>Lets the fixture release blocked work and observe subsequent transitions.</para>
+        /// </summary>
         public TaskCompletionSource Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        /// <summary>
+        /// 用于 Probe 的 Maximum Per Definition 边界判断，应在分配或执行前核对。
+        /// <para>Bounds maximum per definition in Probe. Check it before allocating or starting work.</para>
+        /// </summary>
         public ConcurrentDictionary<string, int> MaximumPerDefinition { get; } = new();
         private readonly Dictionary<string, int> _activeByDefinition = [];
         private readonly object _gate = new();
         private int _entered, _active;
+        /// <summary>
+        /// 用于 Probe 的 Maximum Active 边界判断，应在分配或执行前核对。
+        /// <para>Bounds maximum active in Probe. Check it before allocating or starting work.</para>
+        /// </summary>
         public int MaximumActive, Disposed, Attempts;
+        /// <summary>
+        /// 记录 Probe 场景中的 Context，用于核对预期和实际行为。
+        /// <para>Captures context for comparing expected and observed behavior in Probe.</para>
+        /// </summary>
         public DfuiTaskContext? Context;
+        // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+        // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+        /// <summary>
+        /// 在 Probe 中核对 Enter 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the enter scenario in Probe within the supplied test conditions.</para>
+        /// </summary>
+        /// <param name="id">传给 GetValueOrDefault 的 string 输入。 / string input to GetValueOrDefault.</param>
         public void Enter(string id)
         {
             lock (_gate)
@@ -316,18 +429,56 @@ public sealed class RuntimeTaskTests
                 else SecondEntered.TrySetResult();
             }
         }
+        // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
+        // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+        /// <summary>
+        /// 在 Probe 中核对 Leave 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the leave scenario in Probe within the supplied test conditions.</para>
+        /// </summary>
+        /// <param name="id">传给 Leave 的 string 输入。 / string input to Leave.</param>
         public void Leave(string id) { lock (_gate) { _active--; _activeByDefinition[id]--; } }
     }
+    /// <summary>
+    /// 在 RuntimeTaskTests 中隔离 Lease 的后台任务与进度。
+    /// <para>Isolates background tasks and progress for Lease within RuntimeTaskTests.</para>
+    /// </summary>
+    /// <param name="probe">记录用例触发的调用和状态，供断言核对执行顺序。 / Test observer used to check call ordering and state transitions.</param>
     public sealed class Lease(Probe probe) : IAsyncDisposable
     {
+        /// <inheritdoc />
+        /// <remarks>
+        /// 结束当前实例持有的资源生命周期，释放后调用方不得继续使用该实例。
+        /// <para>Ends this instance's ownership of resources. Callers must stop using it after disposal.</para>
+        /// </remarks>
         public async ValueTask DisposeAsync() { await Task.Yield(); Interlocked.Increment(ref probe.Disposed); }
     }
+    /// <summary>
+    /// 在 RuntimeTaskTests 中隔离 ImmediateTask 的后台任务与进度。
+    /// <para>Isolates background tasks and progress for ImmediateTask within RuntimeTaskTests.</para>
+    /// </summary>
+    /// <param name="lease">持有期间占用对应资源，使用结束后由持有方释放。 / Reservation held until its owner releases the resource.</param>
     public sealed class ImmediateTask(Lease lease) : IDfuiTask
     {
+        /// <inheritdoc />
+        /// <remarks>
+        /// 在 ImmediateTask 中核对 Execute 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the execute scenario in ImmediateTask within the supplied test conditions.</para>
+        /// </remarks>
         public Task ExecuteAsync(DfuiTaskContext context) { GC.KeepAlive(lease); return Task.CompletedTask; }
     }
+    /// <summary>
+    /// 在 RuntimeTaskTests 中隔离 BlockingTask 的后台任务与进度。
+    /// <para>Isolates background tasks and progress for BlockingTask within RuntimeTaskTests.</para>
+    /// </summary>
+    /// <param name="probe">记录用例触发的调用和状态，供断言核对执行顺序。 / Test observer used to check call ordering and state transitions.</param>
+    /// <param name="lease">持有期间占用对应资源，使用结束后由持有方释放。 / Reservation held until its owner releases the resource.</param>
     public sealed class BlockingTask(Probe probe, Lease lease) : IDfuiTask
     {
+        /// <inheritdoc />
+        /// <remarks>
+        /// 在 BlockingTask 中核对 Execute 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the execute scenario in BlockingTask within the supplied test conditions.</para>
+        /// </remarks>
         public async Task ExecuteAsync(DfuiTaskContext context)
         {
             GC.KeepAlive(lease);
@@ -336,18 +487,52 @@ public sealed class RuntimeTaskTests
             finally { probe.Leave(context.DefinitionId); }
         }
     }
+    /// <summary>
+    /// 在 RuntimeTaskTests 中隔离 NonCooperativeTask 的后台任务与进度。
+    /// <para>Isolates background tasks and progress for NonCooperativeTask within RuntimeTaskTests.</para>
+    /// </summary>
+    /// <param name="probe">记录用例触发的调用和状态，供断言核对执行顺序。 / Test observer used to check call ordering and state transitions.</param>
+    /// <param name="lease">持有期间占用对应资源，使用结束后由持有方释放。 / Reservation held until its owner releases the resource.</param>
     public sealed class NonCooperativeTask(Probe probe, Lease lease) : IDfuiTask
     {
+        /// <inheritdoc />
+        /// <remarks>
+        /// 在 NonCooperativeTask 中核对 Execute 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the execute scenario in NonCooperativeTask within the supplied test conditions.</para>
+        /// </remarks>
         public async Task ExecuteAsync(DfuiTaskContext context)
         { GC.KeepAlive(lease); probe.FirstEntered.TrySetResult(); await probe.Release.Task; }
     }
+    /// <summary>
+    /// 在 RuntimeTaskTests 中隔离 CancellableTask 的后台任务与进度。
+    /// <para>Isolates background tasks and progress for CancellableTask within RuntimeTaskTests.</para>
+    /// </summary>
+    /// <param name="probe">记录用例触发的调用和状态，供断言核对执行顺序。 / Test observer used to check call ordering and state transitions.</param>
+    /// <param name="lease">持有期间占用对应资源，使用结束后由持有方释放。 / Reservation held until its owner releases the resource.</param>
     public sealed class CancellableTask(Probe probe, Lease lease) : IDfuiTask
     {
+        /// <inheritdoc />
+        /// <remarks>
+        /// 在 CancellableTask 中核对 Execute 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the execute scenario in CancellableTask within the supplied test conditions.</para>
+        /// </remarks>
         public async Task ExecuteAsync(DfuiTaskContext context)
         { GC.KeepAlive(lease); probe.FirstEntered.TrySetResult(); await Task.Delay(Timeout.Infinite, context.CancellationToken); }
     }
+    /// <summary>
+    /// 在 RuntimeTaskTests 中隔离 FailureTask 的后台任务与进度。
+    /// <para>Isolates background tasks and progress for FailureTask within RuntimeTaskTests.</para>
+    /// </summary>
+    /// <param name="probe">记录用例触发的调用和状态，供断言核对执行顺序。 / Test observer used to check call ordering and state transitions.</param>
+    /// <param name="lease">持有期间占用对应资源，使用结束后由持有方释放。 / Reservation held until its owner releases the resource.</param>
     public sealed class FailureTask(Probe probe, Lease lease) : IDfuiTask
     {
+        /// <inheritdoc />
+        /// <remarks>
+        /// 在 FailureTask 中核对 Execute 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the execute scenario in FailureTask within the supplied test conditions.</para>
+        /// </remarks>
+        /// <exception cref="InvalidOperationException">不满足调用要求，触发条件包括 <c>Interlocked.Increment(ref probe.Attempts) == 1</c>。 / Rejected when a guard holds, including <c>Interlocked.Increment(ref probe.Attempts) == 1</c>.</exception>
         public Task ExecuteAsync(DfuiTaskContext context)
         {
             GC.KeepAlive(lease);
@@ -355,12 +540,32 @@ public sealed class RuntimeTaskTests
             return Task.CompletedTask;
         }
     }
+    /// <summary>
+    /// 在 RuntimeTaskTests 中隔离 UnexpectedCancellationTask 的后台任务与进度。
+    /// <para>Isolates background tasks and progress for UnexpectedCancellationTask within RuntimeTaskTests.</para>
+    /// </summary>
     public sealed class UnexpectedCancellationTask : IDfuiTask
     {
+        /// <inheritdoc />
+        /// <remarks>
+        /// 在 UnexpectedCancellationTask 中核对 Execute 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the execute scenario in UnexpectedCancellationTask within the supplied test conditions.</para>
+        /// </remarks>
+        /// <exception cref="OperationCanceledException">操作在完成前被取消。 / The operation was cancelled before completion.</exception>
         public Task ExecuteAsync(DfuiTaskContext context) => throw new OperationCanceledException("unexpected cancellation fixture");
     }
+    /// <summary>
+    /// 在 RuntimeTaskTests 中隔离 ProgressTask 的后台任务与进度。
+    /// <para>Isolates background tasks and progress for ProgressTask within RuntimeTaskTests.</para>
+    /// </summary>
+    /// <param name="probe">记录用例触发的调用和状态，供断言核对执行顺序。 / Test observer used to check call ordering and state transitions.</param>
     public sealed class ProgressTask(Probe probe) : IDfuiTask
     {
+        /// <inheritdoc />
+        /// <remarks>
+        /// 在 ProgressTask 中核对 Execute 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the execute scenario in ProgressTask within the supplied test conditions.</para>
+        /// </remarks>
         public Task ExecuteAsync(DfuiTaskContext context)
         {
             probe.Context = context;
@@ -374,8 +579,18 @@ public sealed class RuntimeTaskTests
             return Task.CompletedTask;
         }
     }
+    /// <summary>
+    /// 在 RuntimeTaskTests 中隔离 ProgressBurstTask 的后台任务与进度。
+    /// <para>Isolates background tasks and progress for ProgressBurstTask within RuntimeTaskTests.</para>
+    /// </summary>
+    /// <param name="probe">记录用例触发的调用和状态，供断言核对执行顺序。 / Test observer used to check call ordering and state transitions.</param>
     public sealed class ProgressBurstTask(Probe probe) : IDfuiTask
     {
+        /// <inheritdoc />
+        /// <remarks>
+        /// 在 ProgressBurstTask 中核对 Execute 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the execute scenario in ProgressBurstTask within the supplied test conditions.</para>
+        /// </remarks>
         public async Task ExecuteAsync(DfuiTaskContext context)
         {
             await probe.Release.Task;

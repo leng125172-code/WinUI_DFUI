@@ -1,3 +1,22 @@
+<!--
+============================================================================
+文件名称 / File Name   : WindowTheme.xaml
+项目/模块 / Module      : Hosting
+创建人员 / Author      : leng125172-code
+创建时间 / Created     : 2026-12-01
+修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
+                         2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+功能说明 / Description : 定义控件模板、画刷和可复用样式。
+                         Defines reusable control templates, brushes and styles.
+============================================================================
+AI 修改 / AI Edit      : Codex / GPT-6，仅补充说明 / Documentation only
+核心职责 / Core Duty   : 通过资源键向引用页面提供主题相关值。
+                         Supplies theme values to consuming views by resource key.
+关键约束 / Constraints : 资源键与默认样式的目标类型须保持兼容。
+                         Keep resource keys compatible with target types of the default styles.
+审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+============================================================================
+-->
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">

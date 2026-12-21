@@ -24,39 +24,6 @@ using System.Text;
 namespace WinUI.DFUI.Communication.Abstractions;
 
 /// <summary>
-/// 限制单个请求的规模。队列总量与在途请求另由运行时限制。
-/// <para>Bounds one request. The runtime separately limits queued and in-flight work.</para>
-/// </summary>
-public sealed class CommunicationWriteLimits
-{
-    /// <summary>
-    /// 为单次写入设置点数和载荷上限。
-    /// <para>Sets point and payload budgets for a single write.</para>
-    /// </summary>
-    /// <param name="maximumPoints">允许 1～4096 个点，默认 256。 / Allows 1 to 4096 points, default 256.</param>
-    /// <param name="maximumPayloadBytes">允许 1～16777216 字节，默认 65536。 / Allows 1 to 16777216 bytes, default 65536.</param>
-    /// <exception cref="ArgumentOutOfRangeException">任一上限超出支持范围。 / Either budget falls outside its supported range.</exception>
-    public CommunicationWriteLimits(int maximumPoints = 256, int maximumPayloadBytes = 65_536)
-    {
-        if (maximumPoints is < 1 or > 4096) throw new ArgumentOutOfRangeException(nameof(maximumPoints));
-        if (maximumPayloadBytes is < 1 or > 16_777_216) throw new ArgumentOutOfRangeException(nameof(maximumPayloadBytes));
-        MaximumPoints = maximumPoints;
-        MaximumPayloadBytes = maximumPayloadBytes;
-    }
-
-    /// <summary>
-    /// 单次变更集中不同点位的数量上限。
-    /// <para>Maximum distinct points in one change set.</para>
-    /// </summary>
-    public int MaximumPoints { get; }
-    /// <summary>
-    /// 标识文本和写入值共用的字节上限。
-    /// <para>Shared byte limit for identity strings and values.</para>
-    /// </summary>
-    public int MaximumPayloadBytes { get; }
-}
-
-/// <summary>
 /// 保存指定连接的一次写入意图，创建请求时不入队也不发送。
 /// <para>Captures a write intent for one connection without queuing or sending it.</para>
 /// </summary>

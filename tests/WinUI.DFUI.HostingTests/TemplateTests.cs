@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : TemplateTests.cs
+// 项目/模块 / Module      : WinUI.DFUI.HostingTests
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-04
+// 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 Template 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for Template.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-04
+// 核心职责 / Core Duty   : 将 HostingTests 的实际输出与场景预期比对。
+//                          Compare the observed HostingTests output with scenario expectations.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 #pragma warning disable CA2007 // Assertions remain on the test context.
 using DFUI_APP_NAMESPACE;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,9 +29,18 @@ using WinUI.DFUI.Tasks;
 
 namespace WinUI.DFUI.HostingTests;
 
+/// <summary>
+/// 验证 Template 的调用顺序和结果边界。
+/// <para>Exercises invocation order and outcome boundaries for Template.</para>
+/// </summary>
 [TestClass]
 public sealed class TemplateTests
 {
+    /// <summary>
+    /// 验证 TemplateTests 的场景 WorkbenchAdapterDoesNotAcceptTheStarterExampleAccount，核对触发条件和可观察结果。
+    /// <para>Checks that workbench Adapter Does Not Accept The Starter Example Account.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task WorkbenchAdapterDoesNotAcceptTheStarterExampleAccount()
     {
@@ -24,6 +52,11 @@ public sealed class TemplateTests
         }
     }
 
+    /// <summary>
+    /// 验证 TemplateTests 的场景 WorkbenchAdapterHonorsCancellation，核对触发条件和可观察结果。
+    /// <para>Checks that workbench Adapter Honors Cancellation.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task WorkbenchAdapterHonorsCancellation()
     {
@@ -31,6 +64,11 @@ public sealed class TemplateTests
             new WorkbenchAuthenticator().AuthenticateAsync(new(DfuiLoginKind.Password, "operator", "dfui-demo"), new CancellationToken(true)));
     }
 
+    /// <summary>
+    /// 检查 Template 场景结束时 <c>string.IsNullOrWhiteSpace(result.ErrorMessage)</c> 为假。
+    /// <para>Checks that Explicit Template Authenticator Rejects Other Credentials And Modes. The final condition <c>string.IsNullOrWhiteSpace(result.ErrorMessage)</c> must be false.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task ExplicitTemplateAuthenticatorRejectsOtherCredentialsAndModes()
     {
@@ -46,6 +84,11 @@ public sealed class TemplateTests
         }
     }
 
+    /// <summary>
+    /// 在 Template 场景下核对 <c>result.Session.Role</c>，期望结果为 <c>DfuiRole.Operator</c>。
+    /// <para>Checks that Explicit Template Account Has Only Operator Role by comparing <c>result.Session.Role</c> with <c>DfuiRole.Operator</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task ExplicitTemplateAccountHasOnlyOperatorRole()
     {
@@ -55,6 +98,11 @@ public sealed class TemplateTests
         Assert.AreEqual(DfuiRole.Operator, result.Session.Role);
     }
 
+    /// <summary>
+    /// 验证 TemplateTests 的场景 TemplateAuthenticatorHonorsCancellationBeforeCheckingCredentials，核对触发条件和可观察结果。
+    /// <para>Checks that template Authenticator Honors Cancellation Before Checking Credentials.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task TemplateAuthenticatorHonorsCancellationBeforeCheckingCredentials()
     {
@@ -62,6 +110,11 @@ public sealed class TemplateTests
             new SampleAuthenticator().AuthenticateAsync(new(DfuiLoginKind.Password, "operator", "dfui-demo"), new CancellationToken(true)));
     }
 
+    /// <summary>
+    /// 在 Template 场景下核对 <c>result.Progress</c>，期望结果为 <c>1d</c>。
+    /// <para>Checks that Generated Task Completes Through Actual Host And Writes Log by comparing <c>result.Progress</c> with <c>1d</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task GeneratedTaskCompletesThroughActualHostAndWritesLog()
     {
@@ -77,6 +130,11 @@ public sealed class TemplateTests
         finally { await host.StopAsync(); }
     }
 
+    /// <summary>
+    /// 验证 TemplateTests 的场景 GeneratedTaskCanBeCanceledAndDrainedWithoutSuccess，核对触发条件和可观察结果。
+    /// <para>Checks that generated Task Can Be Canceled And Drained Without Success.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task GeneratedTaskCanBeCanceledAndDrainedWithoutSuccess()
     {

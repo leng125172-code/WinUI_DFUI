@@ -1,3 +1,22 @@
+// ============================================================================
+// 文件名称 / File Name   : CommunicationCommandQueueTests.cs
+// 项目/模块 / Module      : WinUI.DFUI.CommunicationTests
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-08
+// 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
+//                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+// 功能说明 / Description : 验证 CommunicationCommandQueue 的调用顺序和结果边界。
+//                          Exercises invocation order and outcome boundaries for CommunicationCommandQueue.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-08
+// 核心职责 / Core Duty   : 通过独立用例核对命令执行与状态回报。
+//                          Checks command execution and status using isolated cases.
+// 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
+//                          Results cover only the selected inputs and platform, not field acceptance.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
 using System.Collections.Concurrent;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -7,6 +26,10 @@ using WinUI.DFUI.Communication.Abstractions;
 
 namespace WinUI.DFUI.CommunicationTests;
 
+/// <summary>
+/// 验证 CommunicationCommandQueue 的调用顺序和结果边界。
+/// <para>Exercises invocation order and outcome boundaries for CommunicationCommandQueue.</para>
+/// </summary>
 [TestClass]
 public sealed class CommunicationCommandQueueTests
 {
@@ -23,11 +46,25 @@ public sealed class CommunicationCommandQueueTests
     private sealed class Executor(Func<CommunicationWriteAttempt, CancellationToken, Task> execute) : ICommunicationWriteExecutor
     {
         private readonly TaskCompletionSource<Task> _published = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        /// <summary>
+        /// 由当前实例的 <c>_published.Task</c> 计算，读取时以 Executor 的状态为准。
+        /// <para>Derived from <c>_published.Task</c> in the current Executor context.</para>
+        /// </summary>
         public Task<Task> ExecutionPublished => _published.Task;
+        /// <inheritdoc />
+        /// <remarks>
+        /// 在 Executor 中核对 Execute 的执行结果，断言仅覆盖本次测试条件。
+        /// <para>Checks the execute scenario in Executor within the supplied test conditions.</para>
+        /// </remarks>
         public Task ExecuteAsync(CommunicationWriteAttempt attempt, CancellationToken token)
         { var execution = execute(attempt, token); _published.TrySetResult(execution); return execution; }
     }
 
+    /// <summary>
+    /// 在 CommunicationCommandQueue 场景下核对 <c>budget.GetSnapshot().PeakSynchronousActive</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Budget Bounds Total And Synchronous Io Without Blocking Eligible Async Work Behind Sync Waiters by comparing <c>budget.GetSnapshot().PeakSynchronousActive</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task BudgetBoundsTotalAndSynchronousIoWithoutBlockingEligibleAsyncWorkBehindSyncWaiters()
     {
@@ -48,6 +85,11 @@ public sealed class CommunicationCommandQueueTests
         finally { first.Dispose(); second.Dispose(); await budget.StopAsync(); }
     }
 
+    /// <summary>
+    /// 在 CommunicationCommandQueue 场景下核对 <c>budget.GetSnapshot().Active</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Budget Waiters Are Bounded And Cancelled Waiters Release Only Their Wait Slot by comparing <c>budget.GetSnapshot().Active</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task BudgetWaitersAreBoundedAndCancelledWaitersReleaseOnlyTheirWaitSlot()
     {
@@ -60,6 +102,11 @@ public sealed class CommunicationCommandQueueTests
         lease.Dispose(); Assert.AreEqual(0, budget.GetSnapshot().Active);
     }
 
+    /// <summary>
+    /// 检查 CommunicationCommandQueue 场景结束时 <c>budget.StopAsync().IsCompleted</c> 为假。
+    /// <para>Checks that Budget Stop Cancels Admission But Cancelled Stop Wait Cannot Fabricate Permit Return. The final condition <c>budget.StopAsync().IsCompleted</c> must be false.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task BudgetStopCancelsAdmissionButCancelledStopWaitCannotFabricatePermitReturn()
     {
@@ -74,6 +121,11 @@ public sealed class CommunicationCommandQueueTests
         lease.Dispose(); await budget.StopAsync().WaitAsync(Deadline);
     }
 
+    /// <summary>
+    /// 在 CommunicationCommandQueue 场景下核对 <c>b.GetSnapshot().Active</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Host Registrations Share One Configured Budget While Different Hosts Stay Independent by comparing <c>b.GetSnapshot().Active</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task HostRegistrationsShareOneConfiguredBudgetWhileDifferentHostsStayIndependent()
     {
@@ -96,6 +148,11 @@ public sealed class CommunicationCommandQueueTests
         finally { await ((IAsyncDisposable)first).DisposeAsync(); await ((IAsyncDisposable)second).DisposeAsync(); }
     }
 
+    /// <summary>
+    /// 在 CommunicationCommandQueue 场景下核对 <c>queue.GetSnapshot().Completed</c>，期望结果为 <c>2L</c>。
+    /// <para>Checks that Queue Is Cold Until Start And Executes Admitted Commands Serially In Fifo Order by comparing <c>queue.GetSnapshot().Completed</c> with <c>2L</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task QueueIsColdUntilStartAndExecutesAdmittedCommandsSeriallyInFifoOrder()
     {
@@ -117,6 +174,11 @@ public sealed class CommunicationCommandQueueTests
         finally { release.TrySetResult(); await queue.StopAsync().WaitAsync(Deadline); }
     }
 
+    /// <summary>
+    /// 在 CommunicationCommandQueue 场景下核对 <c>calls</c>，期望结果为 <c>2</c>。
+    /// <para>Checks that Logical Byte Budget Includes In Flight And Accepts Exact Boundary Without Remembering Rejected Ids by comparing <c>calls</c> with <c>2</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task LogicalByteBudgetIncludesInFlightAndAcceptsExactBoundaryWithoutRememberingRejectedIds()
     {
@@ -135,6 +197,11 @@ public sealed class CommunicationCommandQueueTests
         finally { release.TrySetResult(); await queue.StopAsync().WaitAsync(Deadline); }
     }
 
+    /// <summary>
+    /// 验证 CommunicationCommandQueueTests 拒绝不符合约束的输入，预期抛出 InvalidOperationException。
+    /// <para>Checks that Concurrent Burst Has Exact Admission Counts And Stop Before Start Does Not Silently Drop Commands by requiring InvalidOperationException.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task ConcurrentBurstHasExactAdmissionCountsAndStopBeforeStartDoesNotSilentlyDropCommands()
     {
@@ -151,6 +218,11 @@ public sealed class CommunicationCommandQueueTests
         Assert.ThrowsExactly<InvalidOperationException>(queue.Start);
     }
 
+    /// <summary>
+    /// 在 CommunicationCommandQueue 场景下核对 <c>calls</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Old Connection Identity Is Rejected Without Calling Executor by comparing <c>calls</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task OldConnectionIdentityIsRejectedWithoutCallingExecutor()
     {
@@ -161,6 +233,11 @@ public sealed class CommunicationCommandQueueTests
         Assert.AreEqual(CommunicationWriteFailure.WrongSession, (await submission.Ticket.Completion).Progress["P"].Failure); Assert.AreEqual(0, calls);
     }
 
+    /// <summary>
+    /// 在 CommunicationCommandQueue 场景下核对 <c>queue.GetSnapshot().RememberedOperations</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Remembered Ids Cannot Be Replayed And Full History Rejects Instead Of Evicting Unknown Effects by comparing <c>queue.GetSnapshot().RememberedOperations</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task RememberedIdsCannotBeReplayedAndFullHistoryRejectsInsteadOfEvictingUnknownEffects()
     {
@@ -174,6 +251,11 @@ public sealed class CommunicationCommandQueueTests
         Assert.AreEqual(1, calls); Assert.AreEqual(1, queue.GetSnapshot().RememberedOperations);
     }
 
+    /// <summary>
+    /// 在 CommunicationCommandQueue 场景下核对 <c>calls</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Cancellation Before Admission And While Queued Never Crosses The Sending Fence by comparing <c>calls</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task CancellationBeforeAdmissionAndWhileQueuedNeverCrossesTheSendingFence()
     {
@@ -186,6 +268,11 @@ public sealed class CommunicationCommandQueueTests
         Assert.AreEqual(CommunicationWriteFailure.Cancelled, result.Progress["P"].Failure); Assert.AreEqual(0, calls);
     }
 
+    /// <summary>
+    /// 在 CommunicationCommandQueue 场景下核对 <c>budget.GetSnapshot().Active</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Cancellation After Sending Does Not Complete Ticket Or Return Budget While Underlying Call Is Blocked by comparing <c>budget.GetSnapshot().Active</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task CancellationAfterSendingDoesNotCompleteTicketOrReturnBudgetWhileUnderlyingCallIsBlocked()
     {
@@ -204,6 +291,11 @@ public sealed class CommunicationCommandQueueTests
         finally { release.TrySetResult(); await queue.StopAsync().WaitAsync(Deadline); }
     }
 
+    /// <summary>
+    /// 在 CommunicationCommandQueue 场景下核对 <c>queue.GetSnapshot().Outstanding</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Stop With Cancelled Wait Retains Actual Io And Rejects Queued And New Commands by comparing <c>queue.GetSnapshot().Outstanding</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task StopWithCancelledWaitRetainsActualIoAndRejectsQueuedAndNewCommands()
     {
@@ -225,6 +317,13 @@ public sealed class CommunicationCommandQueueTests
         finally { release.TrySetResult(); await queue.StopAsync().WaitAsync(Deadline); }
     }
 
+    /// <summary>
+    /// 在 CommunicationCommandQueue 场景下核对 <c>calls</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Executor Failure Preserves Send Evidence And Never Copies Sensitive Exception Or Replays by comparing <c>calls</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <param name="sent">传给 AreEqual 的 bool 输入。 / bool input to AreEqual.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
+    /// <exception cref="InvalidOperationException">当前状态无法完成 ExecutorFailurePreservesSendEvidenceAndNeverCopiesSensitiveExceptionOrReplays 所要求的操作。 / The current state prevents completion of executor failure preserves send evidence and never copies sensitive exception or replays.</exception>
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
@@ -240,6 +339,11 @@ public sealed class CommunicationCommandQueueTests
         Assert.AreEqual(CommunicationCommandAdmission.DuplicateOperation, queue.TryEnqueue(request).Admission); Assert.AreEqual(1, calls);
     }
 
+    /// <summary>
+    /// 验证 CommunicationCommandQueueTests 的场景 MissingEvidenceIsNotAcknowledgedAndPartialAcknowledgementIsRetained，核对触发条件和可观察结果。
+    /// <para>Checks that missing Evidence Is Not Acknowledged And Partial Acknowledgement Is Retained.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task MissingEvidenceIsNotAcknowledgedAndPartialAcknowledgementIsRetained()
     {
@@ -255,6 +359,12 @@ public sealed class CommunicationCommandQueueTests
         Assert.AreEqual(CommunicationWriteStage.RejectedBeforeSend, result.Progress["C"].Stage);
     }
 
+    /// <summary>
+    /// 在 CommunicationCommandQueue 场景下核对 <c>budget.GetSnapshot().Active</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Shared Budget Refusal Produces An Explicit Unsent Result by comparing <c>budget.GetSnapshot().Active</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <param name="stoppedBudget">传给 AreEqual 的 bool 输入。 / bool input to AreEqual.</param>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
@@ -270,6 +380,11 @@ public sealed class CommunicationCommandQueueTests
         Assert.AreEqual(0, calls); Assert.AreEqual(1, budget.GetSnapshot().Active); occupied.Dispose();
     }
 
+    /// <summary>
+    /// 在 CommunicationCommandQueue 场景下核对 <c>budget.GetSnapshot().PeakActive</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Shared Budget Keeps Different Session Executors Within Its Actual In Flight Limit by comparing <c>budget.GetSnapshot().PeakActive</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task SharedBudgetKeepsDifferentSessionExecutorsWithinItsActualInFlightLimit()
     {
@@ -291,6 +406,11 @@ public sealed class CommunicationCommandQueueTests
         finally { release.TrySetResult(); await first.StopAsync().WaitAsync(Deadline); await second.StopAsync().WaitAsync(Deadline); }
     }
 
+    /// <summary>
+    /// 在 CommunicationCommandQueue 场景下核对 <c>budget.GetSnapshot().Active</c>，期望结果为 <c>0</c>。
+    /// <para>Checks that Blocking Sdk Cancellation Callback Cannot Block Caller Or Release Permit Before Returning by comparing <c>budget.GetSnapshot().Active</c> with <c>0</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task BlockingSdkCancellationCallbackCannotBlockCallerOrReleasePermitBeforeReturning()
     {
@@ -317,6 +437,11 @@ public sealed class CommunicationCommandQueueTests
         finally { releaseIo.TrySetResult(); releaseCallback.Set(); await queue.StopAsync().WaitAsync(Deadline); }
     }
 
+    /// <summary>
+    /// 在 CommunicationCommandQueue 场景下核对 <c>budget.GetSnapshot().PeakSynchronousActive</c>，期望结果为 <c>1</c>。
+    /// <para>Checks that Synchronous Fallback Runs Off The Admission Caller And Does Not Consume An Async Only Slot by comparing <c>budget.GetSnapshot().PeakSynchronousActive</c> with <c>1</c>.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
     public async Task SynchronousFallbackRunsOffTheAdmissionCallerAndDoesNotConsumeAnAsyncOnlySlot()
     {
@@ -346,6 +471,12 @@ public sealed class CommunicationCommandQueueTests
         }
     }
 
+    /// <summary>
+    /// 验证 CommunicationCommandQueueTests 的场景 CancellationCallbackFailureIsReportedWithoutBreakingDrainOrExposingDriverMessage，核对触发条件和可观察结果。
+    /// <para>Checks that cancellation Callback Failure Is Reported Without Breaking Drain Or Exposing Driver Message.</para>
+    /// </summary>
+    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
+    /// <exception cref="InvalidOperationException">当前状态无法完成 CancellationCallbackFailureIsReportedWithoutBreakingDrainOrExposingDriverMessage 所要求的操作。 / The current state prevents completion of cancellation callback failure is reported without breaking drain or exposing driver message.</exception>
     [TestMethod]
     public async Task CancellationCallbackFailureIsReportedWithoutBreakingDrainOrExposingDriverMessage()
     {
