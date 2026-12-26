@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-26 Codex 复用合并或淘汰时摘下的节点 / Reuse nodes detached during coalescing or eviction
+//                          2026-12-27 Codex 释放已交付样本并复用空节点 / Release delivered samples and reuse empty nodes
 // 功能说明 / Description : 处理 CommunicationSampleSubscription 中的订阅与数据分发。
 //                          Handles subscriptions and delivery in CommunicationSampleSubscription.
 // ----------------------------------------------------------------------------
@@ -18,7 +19,6 @@
 //                          Stop delivery to a subscriber after it is released.
 // 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
 // ============================================================================
-using System.Threading.Channels;
 using WinUI.DFUI.Communication.Abstractions;
 
 namespace WinUI.DFUI.Communication;
@@ -32,8 +32,13 @@ public sealed class CommunicationSampleSubscription : IAsyncDisposable
     private readonly object _gate = new();
     private readonly CommunicationSampleHub _hub;
     private readonly LinkedList<CommunicationSample> _buffer = [];
+    // [AI-Note] 空闲链表只保存已摘除且清空值的节点，按订阅隔离，最多缓存默认一次读取的 128 个节点。
+    // [AI-Note] Cache only detached, cleared nodes within one subscription, up to one default read of 128 items.
+    private readonly LinkedList<CommunicationSample> _spares = [];
     private Dictionary<string, LinkedListNode<CommunicationSample>> _latest = new(StringComparer.Ordinal);
-    private readonly Channel<bool> _wake = Channel.CreateBounded<bool>(new BoundedChannelOptions(1) { FullMode = BoundedChannelFullMode.DropWrite, SingleReader = true });
+    // [AI-Note] 仅在空队列上等待时建立一次性通知，避免缓存的通道读取对象持有上次交付结果。
+    // [AI-Note] A one-shot signal for an empty buffer keeps a cached channel reader from rooting the last delivery.
+    private TaskCompletionSource? _wake;
     private CommunicationSessionId _session;
     private Task _read = Task.CompletedTask;
     private bool _completed, _disposed, _reading;
@@ -66,10 +71,12 @@ public sealed class CommunicationSampleSubscription : IAsyncDisposable
             if (_completed || _disposed) return;
             _offered++;
             var bytes = sample.PayloadSizeBytes;
+            // 超出单个缓冲区预算的新样本不能挤掉已接收的数据。
             // An oversized new sample must not flush an otherwise useful bounded buffer.
             if (bytes > Options.MaximumPayloadBytes) { _dropped++; return; }
-            // [AI-Note] 仅复用本次加锁期间已摘下的节点。先扣除旧载荷，再把新样本放到队尾。
-            // [AI-Note] Only reuse a node detached under this lock. Debit the old payload before appending the new sample.
+            // [AI-Note] 优先复用合并或淘汰时摘下的节点，其次取已清空的空闲节点。
+            // [AI-Note] Prefer a node detached by coalescing or eviction, then a cleared spare.
+            var wasEmpty = _buffer.Count == 0;
             LinkedListNode<CommunicationSample>? node = null;
             if (Options.Overflow == CommunicationSampleOverflow.LatestPerPoint && _latest.TryGetValue(sample.PointId, out node))
             {
@@ -83,6 +90,11 @@ public sealed class CommunicationSampleSubscription : IAsyncDisposable
                 node ??= oldest;
                 _dropped++;
             }
+            if (node is null && _spares.First is { } spare)
+            {
+                _spares.RemoveFirst();
+                node = spare;
+            }
             if (node is null) node = _buffer.AddLast(sample);
             else
             {
@@ -92,9 +104,23 @@ public sealed class CommunicationSampleSubscription : IAsyncDisposable
             _bytes += bytes;
             if (Options.Overflow == CommunicationSampleOverflow.LatestPerPoint) _latest.Add(sample.PointId, node);
             _peakBytes = Math.Max(_peakBytes, _bytes); _peakCount = Math.Max(_peakCount, _buffer.Count);
-            _wake.Writer.TryWrite(true);
+            // [AI-Note] 等待中的单读者只需在缓冲区由空变为非空时收到信号。
+            // [AI-Note] A single waiting reader needs one signal when the buffer first becomes nonempty.
+            if (wasEmpty) SignalReader();
         }
     }
+
+    /// <summary>
+    /// 持有订阅锁时取下等待信号，读者异步恢复后会重新检查缓冲区和会话状态。
+    /// <para>Detach the signal under the subscription lock. The reader rechecks the buffer and session asynchronously.</para>
+    /// </summary>
+    private void SignalReader()
+    {
+        var wake = _wake;
+        _wake = null;
+        wake?.TrySetResult();
+    }
+
     private void Remove(LinkedListNode<CommunicationSample> node)
     {
         _bytes -= node.Value.PayloadSizeBytes; _buffer.Remove(node);
@@ -121,15 +147,41 @@ public sealed class CommunicationSampleSubscription : IAsyncDisposable
             if (_reading || !_read.IsCompleted) throw new InvalidOperationException("A subscription supports only one active reader.");
             if (_disposed) return Task.FromResult(new CommunicationSampleReadResult(_session, Array.Empty<CommunicationSample>(), true, Snapshot()));
             _reading = true;
-            var read = ReadCoreAsync(maximumSamples, cancellationToken); _read = read; return read;
+            var read = ReadCoreAsync(maximumSamples, cancellationToken);
+            // [AI-Note] 释放订阅要等待在途任务。完成后仅调用方持有结果，空闲订阅不再保留整批样本。
+            // [AI-Note] Disposal must await pending work. Once complete, only the caller should retain the batch.
+            if (read.IsCompleted)
+                _read = Task.CompletedTask;
+            else
+            {
+                _read = read;
+                _ = read.ContinueWith(static (finished, state) =>
+                    ((CommunicationSampleSubscription)state!).ForgetCompletedRead(finished), this,
+                    CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+            }
+            return read;
         }
     }
+    /// <summary>
+    /// 清除已完成的读取。上次读取的回调可能迟于下一次读取到达，不能清除仍在等待的任务。
+    /// <para>Release a completed read. A late callback must leave a newer pending reader intact.</para>
+    /// </summary>
+    /// <param name="finished">已结束的读取任务。 / The completed read task.</param>
+    private void ForgetCompletedRead(Task finished)
+    {
+        lock (_gate)
+        {
+            if (ReferenceEquals(_read, finished)) _read = Task.CompletedTask;
+        }
+    }
+
     private async Task<CommunicationSampleReadResult> ReadCoreAsync(int maximumSamples, CancellationToken token)
     {
         try
         {
             while (true)
             {
+                Task wait;
                 lock (_gate)
                 {
                     token.ThrowIfCancellationRequested();
@@ -144,32 +196,50 @@ public sealed class CommunicationSampleSubscription : IAsyncDisposable
                             var first = _buffer.First!;
                             result[index] = first.Value;
                             Remove(first);
+                            if (_spares.Count < 128)
+                            {
+                                // [AI-Note] 结果数组仍持有样本。清空空闲节点，重新入队前必须赋新值。
+                                // [AI-Note] The result owns the sample. Clear the spare and refill it before enqueueing.
+                                first.Value = null!;
+                                _spares.AddLast(first);
+                            }
                             _delivered++;
                         }
                         return new(_session, Array.AsReadOnly(result), false, Snapshot());
                     }
+                    // [AI-Note] 判空和登记等待使用同一把锁，避免在这两步之间错过发布或停机信号。
+                    // [AI-Note] Check and register under one lock so publication or shutdown cannot slip between them.
+                    _wake = new(TaskCreationOptions.RunContinuationsAsynchronously);
+                    wait = _wake.Task;
                 }
-                await _wake.Reader.ReadAsync(token).ConfigureAwait(false);
+                await wait.WaitAsync(token).ConfigureAwait(false);
             }
         }
-        finally { lock (_gate) _reading = false; }
+        finally
+        {
+            lock (_gate)
+            {
+                _wake = null;
+                _reading = false;
+            }
+        }
     }
     internal void Reset(CommunicationSessionId session)
     {
         lock (_gate)
         {
-            _dropped += _buffer.Count; _buffer.Clear(); _latest.Clear(); _bytes = 0; _session = session;
-            _wake.Writer.TryWrite(true);
+            _dropped += _buffer.Count; _buffer.Clear(); _spares.Clear(); _latest.Clear(); _bytes = 0; _session = session;
+            SignalReader();
         }
     }
     internal void Complete()
-    { lock (_gate) { _completed = true; _wake.Writer.TryWrite(true); } }
+    { lock (_gate) { _completed = true; SignalReader(); } }
     internal Task Close()
     {
         lock (_gate)
         {
             _disposed = true; _completed = true; _dropped += _buffer.Count;
-            _buffer.Clear(); _latest = new(StringComparer.Ordinal); _bytes = 0; _wake.Writer.TryWrite(true);
+            _buffer.Clear(); _spares.Clear(); _latest = new(StringComparer.Ordinal); _bytes = 0; SignalReader();
             return _read;
         }
     }
