@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-08
 // 修改记录 / History     : 2026-12-08 Codex 初始创建 / Initial creation
 //                          2026-12-16 Codex 补充双语契约说明 / Documented the contract in Chinese and English
+//                          2026-12-26 Codex 按已知点数预留批次容量 / Reserve bounded capacity for known batch sizes
 // 功能说明 / Description : 约束单次采样的点数和载荷，隔离不同会话的结果。
 //                          Bounds sample counts and payloads while keeping results from different sessions separate.
 // ----------------------------------------------------------------------------
@@ -38,7 +39,18 @@ public sealed class CommunicationSampleBatch
     public CommunicationSampleBatch(CommunicationSessionId session, IEnumerable<CommunicationSample> samples, CommunicationSampleBatchLimits? limits = null)
     {
         ArgumentNullException.ThrowIfNull(session); ArgumentNullException.ThrowIfNull(samples); limits ??= new();
-        var copy = new List<CommunicationSample>(); var points = new HashSet<string>(StringComparer.Ordinal); long bytes = 0;
+        // [AI-Note] 只采用数组和列表的实际长度。流式输入逐项校验，不调用外部集合的 Count。
+        // [AI-Note] Size from arrays and lists only. Validate lazy inputs as they arrive without calling a custom Count.
+        var count = samples switch
+        {
+            CommunicationSample[] array => array.Length,
+            List<CommunicationSample> list => list.Count,
+            _ => 0
+        };
+        var capacity = Math.Min(count, limits.MaximumSamples);
+        var copy = new List<CommunicationSample>(capacity);
+        var points = new HashSet<string>(capacity, StringComparer.Ordinal);
+        long bytes = 0;
         // [AI-Note] 逐项检查再加入快照，避免先物化超大输入。
         // [AI-Note] Check each item before storing it to avoid materializing an oversized input.
         foreach (var sample in samples)
@@ -52,7 +64,7 @@ public sealed class CommunicationSampleBatch
             copy.Add(sample);
         }
         if (copy.Count == 0) throw new ArgumentException("A sample batch must not be empty.", nameof(samples));
-        Session = session; Samples = Array.AsReadOnly(copy.ToArray()); PayloadSizeBytes = bytes;
+        Session = session; Samples = copy.AsReadOnly(); PayloadSizeBytes = bytes;
     }
     /// <summary>
     /// 用于识别重连前残留批次的连接标识。

@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-08
 // 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-26 Codex 复用合并或淘汰时摘下的节点 / Reuse nodes detached during coalescing or eviction
 // 功能说明 / Description : 处理 CommunicationSampleSubscription 中的订阅与数据分发。
 //                          Handles subscriptions and delivery in CommunicationSampleSubscription.
 // ----------------------------------------------------------------------------
@@ -30,8 +31,8 @@ public sealed class CommunicationSampleSubscription : IAsyncDisposable
 {
     private readonly object _gate = new();
     private readonly CommunicationSampleHub _hub;
-    private readonly LinkedList<Buffered> _buffer = [];
-    private Dictionary<string, LinkedListNode<Buffered>> _latest = new(StringComparer.Ordinal);
+    private readonly LinkedList<CommunicationSample> _buffer = [];
+    private Dictionary<string, LinkedListNode<CommunicationSample>> _latest = new(StringComparer.Ordinal);
     private readonly Channel<bool> _wake = Channel.CreateBounded<bool>(new BoundedChannelOptions(1) { FullMode = BoundedChannelFullMode.DropWrite, SingleReader = true });
     private CommunicationSessionId _session;
     private Task _read = Task.CompletedTask;
@@ -56,7 +57,7 @@ public sealed class CommunicationSampleSubscription : IAsyncDisposable
     { lock (_gate) return Snapshot(); }
     private CommunicationSampleSubscriptionSnapshot Snapshot() => new(_session, _completed, _disposed, _reading || !_read.IsCompleted,
         _buffer.Count, _bytes, _peakCount, _peakBytes, _offered, _delivered, _coalesced, _dropped,
-        _buffer.Count == 0 ? null : _buffer.Min(v => v.Sample.ReceivedAt));
+        _buffer.Count == 0 ? null : _buffer.Min(v => v.ReceivedAt));
 
     internal void Offer(CommunicationSample sample)
     {
@@ -67,20 +68,37 @@ public sealed class CommunicationSampleSubscription : IAsyncDisposable
             var bytes = sample.PayloadSizeBytes;
             // An oversized new sample must not flush an otherwise useful bounded buffer.
             if (bytes > Options.MaximumPayloadBytes) { _dropped++; return; }
-            if (Options.Overflow == CommunicationSampleOverflow.LatestPerPoint && _latest.TryGetValue(sample.PointId, out var previous))
-            { Remove(previous); _coalesced++; }
+            // [AI-Note] 仅复用本次加锁期间已摘下的节点。先扣除旧载荷，再把新样本放到队尾。
+            // [AI-Note] Only reuse a node detached under this lock. Debit the old payload before appending the new sample.
+            LinkedListNode<CommunicationSample>? node = null;
+            if (Options.Overflow == CommunicationSampleOverflow.LatestPerPoint && _latest.TryGetValue(sample.PointId, out node))
+            {
+                Remove(node);
+                _coalesced++;
+            }
             while (_buffer.Count == Options.MaximumSamples || bytes > Options.MaximumPayloadBytes - _bytes)
-            { Remove(_buffer.First!); _dropped++; }
-            var node = _buffer.AddLast(new Buffered(sample, bytes)); _bytes += bytes;
+            {
+                var oldest = _buffer.First!;
+                Remove(oldest);
+                node ??= oldest;
+                _dropped++;
+            }
+            if (node is null) node = _buffer.AddLast(sample);
+            else
+            {
+                node.Value = sample;
+                _buffer.AddLast(node);
+            }
+            _bytes += bytes;
             if (Options.Overflow == CommunicationSampleOverflow.LatestPerPoint) _latest.Add(sample.PointId, node);
             _peakBytes = Math.Max(_peakBytes, _bytes); _peakCount = Math.Max(_peakCount, _buffer.Count);
             _wake.Writer.TryWrite(true);
         }
     }
-    private void Remove(LinkedListNode<Buffered> node)
+    private void Remove(LinkedListNode<CommunicationSample> node)
     {
-        _bytes -= node.Value.Bytes; _buffer.Remove(node);
-        if (Options.Overflow == CommunicationSampleOverflow.LatestPerPoint) _latest.Remove(node.Value.Sample.PointId);
+        _bytes -= node.Value.PayloadSizeBytes; _buffer.Remove(node);
+        if (Options.Overflow == CommunicationSampleOverflow.LatestPerPoint) _latest.Remove(node.Value.PointId);
     }
 
     // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
@@ -124,7 +142,7 @@ public sealed class CommunicationSampleSubscription : IAsyncDisposable
                         for (var index = 0; index < count; index++)
                         {
                             var first = _buffer.First!;
-                            result[index] = first.Value.Sample;
+                            result[index] = first.Value;
                             Remove(first);
                             _delivered++;
                         }
@@ -163,5 +181,4 @@ public sealed class CommunicationSampleSubscription : IAsyncDisposable
     /// <para>Ends this instance's ownership of resources. Callers must stop using it after disposal.</para>
     /// </remarks>
     public ValueTask DisposeAsync() => new(_hub.Remove(this));
-    private sealed record Buffered(CommunicationSample Sample, long Bytes);
 }

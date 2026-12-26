@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-08
 // 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-26 Codex 核对多次淘汰、顺序与历史快照 / Check repeated evictions, ordering and prior snapshots
 // 功能说明 / Description : 验证 CommunicationSampleSubscription 的调用顺序和结果边界。
 //                          Exercises invocation order and outcome boundaries for CommunicationSampleSubscription.
 // ----------------------------------------------------------------------------
@@ -43,6 +44,65 @@ public sealed class CommunicationSampleSubscriptionTests
     private static void Conserved(CommunicationSampleSubscription subscription)
     {
         var s = subscription.GetSnapshot(); Assert.AreEqual(s.Offered, s.Delivered + s.Coalesced + s.Dropped + s.BufferedSamples);
+    }
+
+    /// <summary>
+    /// 同点替换后载荷超限时，逐项淘汰旧值并核对已交付的快照。
+    /// <para>Verify evictions after a larger replacement and preserve previously delivered samples.</para>
+    /// </summary>
+    /// <returns>读取与释放任务。 / Read and disposal task.</returns>
+    [TestMethod]
+    public async Task LargerReplacementEvictsSeveralPointsWithoutChangingDeliveredSamples()
+    {
+        await using var hub = new CommunicationSampleHub();
+        var session = Session();
+        var stream = hub.TryCreateStream(session, ["A", "B", "C", "D"]).Stream!;
+        await using var sub = stream.TrySubscribe(new(maximumSamples: 4, maximumPayloadBytes: 12)).Subscription!;
+        var original = Sample(session);
+        stream.Publish(Batch(session, original));
+        var delivered = await sub.ReadAsync().WaitAsync(Deadline);
+        stream.Publish(Batch(session, Sample(session, "A", 1), Sample(session, "B"),
+            Sample(session, "C"), Sample(session, "D")));
+        var replacement = Sample(session, "B", 1, 7);
+        stream.Publish(Batch(session, replacement));
+        var state = sub.GetSnapshot();
+        Assert.AreEqual(2, state.BufferedSamples);
+        Assert.AreEqual(12L, state.BufferedBytes);
+        Assert.AreEqual(2L, state.Dropped);
+        Assert.AreEqual(1L, state.Coalesced);
+        var read = await sub.ReadAsync().WaitAsync(Deadline);
+        Assert.AreEqual("D", read.Samples[0].PointId);
+        Assert.AreSame(replacement, read.Samples[1]);
+        Assert.AreSame(original, delivered.Samples.Single());
+        Assert.AreEqual(0L, sub.GetSnapshot().BufferedBytes);
+        Conserved(sub);
+    }
+
+    /// <summary>
+    /// 队列满时移除最旧样本，保留同点连续值和输入快照。
+    /// <para>Evict the oldest item while keeping consecutive values and an independent input snapshot.</para>
+    /// </summary>
+    /// <returns>读取与释放任务。 / Read and disposal task.</returns>
+    [TestMethod]
+    public async Task FullFifoPreservesOrderAcrossRepeatedNodeReuse()
+    {
+        await using var hub = new CommunicationSampleHub();
+        var session = Session();
+        var stream = hub.TryCreateStream(session, ["A"]).Stream!;
+        await using var sub = stream.TrySubscribe(new(maximumSamples: 2, overflow: CommunicationSampleOverflow.DropOldest)).Subscription!;
+        var input = new CommunicationSample[1];
+        for (int sequence = 0; sequence < 100; sequence++)
+        {
+            input[0] = Sample(session, sequence: sequence);
+            var batch = Batch(session, input);
+            input[0] = Sample(session, sequence: 1000);
+            stream.Publish(batch);
+        }
+        var read = await sub.ReadAsync().WaitAsync(Deadline);
+        Assert.AreEqual(98L, read.Samples[0].Sequence);
+        Assert.AreEqual(99L, read.Samples[1].Sequence);
+        Assert.AreEqual(98L, sub.GetSnapshot().Dropped);
+        Conserved(sub);
     }
 
     /// <summary>
