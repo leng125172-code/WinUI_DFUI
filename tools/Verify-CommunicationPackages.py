@@ -6,6 +6,7 @@
 # 创建时间 / Created     : 2026-12-08
 # 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
 #                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+#                          2026-12-21 Codex 统一跨平台源码摘要顺序 / Normalize source ordering across platforms
 # 功能说明 / Description : 从本地编译结果生成验证包，供独立消费者还原，不上传包源。
 #                          Local validation packages of real, strictly built own assemblies; never a release/push entry.
 # ----------------------------------------------------------------------------
@@ -551,6 +552,23 @@ def run(args: list[str], log: Path, *, cwd: Path = ROOT, env: dict | None = None
     return text_value
 
 
+def library_source_fingerprint(root: Path, inputs: list[Path]) -> str:
+    """按仓库相对路径汇总通讯库输入。 / Fingerprint communication inputs by repository-relative path.
+
+    Args:
+        root: 本次检出的仓库根目录。 / Checkout root for this run.
+        inputs: 构建配置、源码及公开接口基线等实际输入。 / Build settings, sources and public API baselines.
+
+    Returns:
+        按区分大小写的路径顺序计算的 SHA-256。 / SHA-256 in case-sensitive path order.
+    """
+    # [AI-Note] Windows 的 Path 比较会折叠大小写。先统一分隔符，再按字符串排序，保留原文件字节。
+    # [AI-Note] Windows Path comparisons fold case. Sort slash-normalized strings and retain file bytes.
+    entries = [(path.relative_to(root).as_posix(), path) for path in inputs]
+    return digest(b"".join(name.encode("utf-8") + b"\0" + path.read_bytes()
+                           for name, path in sorted(entries, key=lambda entry: entry[0])))
+
+
 def verify_committed_inputs(inputs: list[Path], commit: str) -> None:
     """核对 Verify-CommunicationPackages.py 的输入约束，检查范围包括 verify committed inputs。 / Check Verify-CommunicationPackages.py invariants including verify committed inputs.
 
@@ -602,7 +620,7 @@ def execute(output: Path, architecture: str, load_seconds: int = 0, sdk_preview:
         inputs.extend(p for p in (ROOT / "src" / identity).rglob("*") if
                       (p.suffix in (".cs", ".csproj") or p.name in ("PublicAPI.Shipped.txt", "PublicAPI.Unshipped.txt")) and
                       not {"bin", "obj"}.intersection(p.relative_to(ROOT / "src" / identity).parts))
-    fingerprint = digest(b"".join(str(p.relative_to(ROOT)).replace("\\", "/").encode("utf-8") + b"\0" + p.read_bytes() for p in sorted(inputs)))
+    fingerprint = library_source_fingerprint(ROOT, inputs)
     if sdk_preview: verify_committed_inputs(inputs, commit)
     consumer_inputs = sorted((ROOT / "tools/communication-package-consumer").glob("*.cs"))
     consumer_bytes = {str(p.relative_to(ROOT)).replace("\\", "/"): p.read_bytes() for p in consumer_inputs}
@@ -737,7 +755,8 @@ def execute(output: Path, architecture: str, load_seconds: int = 0, sdk_preview:
     report = {"result": "PASS", "scope": "local_sdk_preview_packages_not_release_or_field_acceptance" if sdk_preview else "local_validation_packages_not_release_or_field_acceptance", "sourceCommit": commit,
               "sourceCommitBaseline": commit, "sdkVersion": sdk,
               "globalJsonSha256": digest((ROOT / "global.json").read_bytes()) if (ROOT / "global.json").exists() else None,
-              "worktreeDirty": dirty, "librarySourceFingerprint": fingerprint, "platform": architecture, "executionPlatform": runtime,
+              "worktreeDirty": dirty, "librarySourceFingerprint": fingerprint, "librarySourceOrder": "relative-posix-ordinal-v1",
+              "platform": architecture, "executionPlatform": runtime,
               "publishMode": "portable_framework_dependent",
               "packageBuildMode": "actual_sdk_project_pack" if sdk_preview else "metadata_only_validation_wrapper",
               "freshSdkContractRunnerExecuted": sdk_preview,

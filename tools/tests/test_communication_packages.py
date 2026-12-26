@@ -5,6 +5,7 @@
 # 创建时间 / Created     : 2026-12-08
 # 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
 #                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+#                          2026-12-21 Codex 对照 Windows 和 Linux 路径顺序 / Compare Windows and Linux path ordering
 # 功能说明 / Description : 用不合格的包记录检验拒绝条件，实际还原由独立消费者完成。
 #                          Negative evidence checks, not simulated replacements for the real NuGet consumer.
 # ----------------------------------------------------------------------------
@@ -22,7 +23,7 @@
 import copy
 import importlib.util
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 import subprocess
 import tempfile
 import unittest
@@ -36,7 +37,20 @@ SPEC.loader.exec_module(VERIFIER)
 
 
 class CommunicationPackageEvidenceTests(unittest.TestCase):
-    """汇集 communication packages.py 的成功条件和回归用例。 / Groups regression cases for communication packages.py."""
+    """核对真实包报告的来源、依赖和运行指标。 / Check package provenance, dependencies and runtime metrics."""
+
+    def test_source_order_is_independent_of_filesystem_path_comparison(self):
+        """同一批文件在两种路径语义下应保留相同的大小写、换行和顺序。 / Retain case, line endings and order on both platforms."""
+        files = {"src/a.cs": b"a\r\n", "src/Z.cs": b"Z\n", "src/Z/Extra.cs": b"bytes"}
+        expected = VERIFIER.digest(b"src/Z.cs\0Z\nsrc/Z/Extra.cs\0bytessrc/a.cs\0a\r\n")
+        for kind, checkout in ((PureWindowsPath, "C:/build"), (PurePosixPath, "/tmp/build")):
+            root = kind(checkout)
+            paths = sorted(root / name for name in files)
+            with self.subTest(platform=kind.__name__), mock.patch.object(
+                    kind, "read_bytes", lambda p: files[p.relative_to(root).as_posix()], create=True):
+                self.assertEqual(expected, VERIFIER.library_source_fingerprint(root, paths))
+                self.assertNotEqual(expected, VERIFIER.library_source_fingerprint(root, paths[:-1]))
+
     def setUp(self):
         """在执行断言前准备测试上下文，避免沿用上一个场景的结果。 / Prepare the test context before evaluating assertions against the fixture."""
         self.temp = tempfile.TemporaryDirectory()
