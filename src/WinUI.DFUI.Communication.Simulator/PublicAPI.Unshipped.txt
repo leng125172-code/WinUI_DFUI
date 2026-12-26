@@ -118,3 +118,4 @@ WinUI.DFUI.Communication.Simulator.SimulatorWriteDelayPosition
 WinUI.DFUI.Communication.Simulator.SimulatorWriteDelayPosition.AfterApply = 2 -> WinUI.DFUI.Communication.Simulator.SimulatorWriteDelayPosition
 WinUI.DFUI.Communication.Simulator.SimulatorWriteDelayPosition.AfterSend = 1 -> WinUI.DFUI.Communication.Simulator.SimulatorWriteDelayPosition
 WinUI.DFUI.Communication.Simulator.SimulatorWriteDelayPosition.BeforeSend = 0 -> WinUI.DFUI.Communication.Simulator.SimulatorWriteDelayPosition
+WinUI.DFUI.Communication.Simulator.SimulatorSession.QueryAsync(WinUI.DFUI.Communication.Abstractions.CommunicationQueryRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<WinUI.DFUI.Communication.Abstractions.CommunicationQueryResponse!>

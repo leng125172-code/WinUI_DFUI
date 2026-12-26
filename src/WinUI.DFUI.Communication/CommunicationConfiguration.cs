@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-08
 // 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-27 Codex 接入按需只读查询 / Integrate on-demand read-only queries
 // 功能说明 / Description : 处理 CommunicationConfiguration 中的配置载入和保存。
 //                          Handles configuration handling in CommunicationConfiguration.
 // ----------------------------------------------------------------------------
@@ -35,7 +36,8 @@ public sealed class CommunicationConfiguration
         CommunicationSampleHubOptions sampleHub, bool enablePolling, IEnumerable<CommunicationPollingDefinition> polling,
         bool enableMessages, IEnumerable<CommunicationMessageDefinition> messages, long maximumMessageReservedBytes,
         bool enablePublishing, IEnumerable<CommunicationPublishDefinition> publishers, long maximumPublishReservedBytes,
-        CommunicationReconnectOptions reconnect, IEnumerable<CommunicationDevicePolicy> devicePolicies)
+        CommunicationReconnectOptions reconnect, IEnumerable<CommunicationDevicePolicy> devicePolicies,
+        bool enableQueries, IEnumerable<CommunicationQueryDefinition> queries)
     {
         Devices = new ReadOnlyDictionary<string, CommunicationDeviceDefinition>(
             devices.ToDictionary(d => d.DeviceId, StringComparer.Ordinal));
@@ -51,6 +53,9 @@ public sealed class CommunicationConfiguration
         EnableMessages = enableMessages;
         Messages = new ReadOnlyDictionary<string, CommunicationMessageDefinition>(messages.ToDictionary(m => m.DeviceId, StringComparer.Ordinal));
         MaximumMessageReservedBytes = maximumMessageReservedBytes;
+        EnableQueries = enableQueries;
+        Queries = new ReadOnlyDictionary<string, CommunicationQueryDefinition>(
+            queries.ToDictionary(q => q.DeviceId, StringComparer.Ordinal));
         EnablePublishing = enablePublishing;
         Publishers = new ReadOnlyDictionary<string, CommunicationPublishDefinition>(publishers.ToDictionary(p => p.DeviceId, StringComparer.Ordinal));
         MaximumPublishReservedBytes = maximumPublishReservedBytes;
@@ -158,4 +163,16 @@ public sealed class CommunicationConfiguration
     /// <para>Carries device policies as IReadOnlyDictionary&lt;string, CommunicationDevicePolicy&gt; for configuration handling in CommunicationConfiguration.</para>
     /// </summary>
     public IReadOnlyDictionary<string, CommunicationDevicePolicy> DevicePolicies { get; }
+
+    /// <summary>
+    /// 宿主启动时冻结的按需查询开关。
+    /// <para>Query opt-in frozen at host startup.</para>
+    /// </summary>
+    public bool EnableQueries { get; }
+
+    /// <summary>
+    /// 以设备标识索引的只读操作清单。
+    /// <para>Read-only operation lists indexed by device identity.</para>
+    /// </summary>
+    public IReadOnlyDictionary<string, CommunicationQueryDefinition> Queries { get; }
 }

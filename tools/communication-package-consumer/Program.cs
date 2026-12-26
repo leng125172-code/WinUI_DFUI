@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-08
 // 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-27 Codex 验证只读查询和换代 / Verify queries across reconnect
 // 功能说明 / Description : 执行 communication-package-consumer 对应的工程核验。
 //                          Runs the project checks defined by communication-package-consumer.
 // ----------------------------------------------------------------------------
@@ -62,6 +63,8 @@ builder.Services.AddSingleton(catalog);
 builder.Services.AddDfuiCommunicationSessionFactory<SimulatorSessionFactory>(SimulatorSessionFactory.CapabilityId, "PointClient", "SimulatedMemory", CommunicationIoKind.Asynchronous, CommunicationIoKind.Asynchronous);
 builder.Services.AddDfuiCommunication(o =>
 {
+    o.EnableQueries = true;
+    o.AddQuery(new("main", ["point-count"]));
     o.EnableConnections = true; o.EnablePolling = true; o.EnableWrites = true;
     o.Reconnect = new(true, initialDelay: TimeSpan.FromMilliseconds(100), jitterFraction: 0);
     o.AddDevice(Definition("main")); o.AddPolling(new("main", device.ReadPlan, new(TimeSpan.FromMilliseconds(20))));
@@ -85,6 +88,11 @@ try
     Check(runtime.GetSnapshot().Failures.Count == 0, "Optional safe failure incorrectly became global.");
     var firstSession = Current(); var oldSubscription = runtime.TrySubscribe(firstSession).Subscription ?? throw new InvalidOperationException("Subscription unavailable.");
     await ValueFrom(oldSubscription, 1);
+    var count = await runtime.QueryAsync(firstSession, "point-count").WaitAsync(deadline);
+    Check(count.Status == CommunicationQueryStatus.Completed && count.Payload.SequenceEqual(new byte[] { 2, 0, 0, 0 }),
+        "Package query did not return both configured points.");
+    Check((await runtime.QueryAsync(firstSession, "other").WaitAsync(deadline)).Status == CommunicationQueryStatus.NotAllowed,
+        "Query key absent from the allowlist was accepted.");
     var acknowledged = runtime.TryEnqueue(Write(firstSession, 42));
     Check(acknowledged.Admission == CommunicationCommandAdmission.Accepted, "Healthy required device rejected a write.");
     Check((await acknowledged.Ticket.Completion.WaitAsync(deadline)).Progress["setpoint"].Stage == CommunicationWriteStage.Acknowledged, "Missing ACK evidence.");
@@ -93,6 +101,11 @@ try
     Check((await unknown.Ticket.Completion.WaitAsync(deadline)).Progress["setpoint"].Stage == CommunicationWriteStage.Indeterminate, "Disconnect incorrectly claimed known write outcome.");
     await Until(() => Current().Generation == 2 && runtime.GetSnapshot().Devices.Single(d => d.DeviceId == "main").State == CommunicationManagedSessionState.Online);
     generation = Current().Generation;
+    Check((await runtime.QueryAsync(firstSession, "point-count").WaitAsync(deadline)).Status == CommunicationQueryStatus.WrongSession,
+        "A query targeted a stale connection.");
+    var freshCount = await runtime.QueryAsync(Current(), "point-count").WaitAsync(deadline);
+    Check(freshCount.Status == CommunicationQueryStatus.Completed && freshCount.Payload.SequenceEqual(count.Payload),
+        "A new connection could not execute its own query.");
     Check(Current().ConnectionId != firstSession.ConnectionId, "Reconnect reused connection identity.");
     Check(catalog.GetSnapshot("main").WriteCalls == 2, "A command was replayed.");
     Check(runtime.TryEnqueue(unknownRequest).Admission == CommunicationCommandAdmission.WrongSession, "Old session accepted.");
@@ -169,7 +182,7 @@ var assemblies = new[] { typeof(CommunicationValue).Assembly, typeof(Communicati
 }).ToArray();
 var report = new { Result = "PASS", Mode = "software_simulation_only", ProcessArchitecture = RuntimeInformation.ProcessArchitecture.ToString(),
     OsArchitecture = RuntimeInformation.OSArchitecture.ToString(), Generation = generation, Writes = catalog.GetSnapshot("main").WriteCalls,
-    ResourcesReleased = true, ReleasedCounts = releasedCounts, ColdRegistration = true, OptionalFailureIsolated = true, OldOperationNotReplayed = true, Assemblies = assemblies };
+    ResourcesReleased = true, ReleasedCounts = releasedCounts, ColdRegistration = true, OptionalFailureIsolated = true, OldOperationNotReplayed = true, QueryGenerationChecked = true, Assemblies = assemblies };
 await File.WriteAllTextAsync(args[1], JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));
 Console.WriteLine("PASS_COMMUNICATION_PACKAGE_CONSUMER " + JsonSerializer.Serialize(report));
 

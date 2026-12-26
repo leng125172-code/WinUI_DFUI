@@ -984,3 +984,28 @@ WinUI.DFUI.Communication.CommunicationOptions.Publishers.get -> System.Collectio
 WinUI.DFUI.Communication.CommunicationOptions.AddPublisher(WinUI.DFUI.Communication.CommunicationPublishDefinition! definition) -> void
 WinUI.DFUI.Communication.CommunicationSessionOwner.GetPublishSnapshot() -> WinUI.DFUI.Communication.CommunicationPublishQueueSnapshot?
 WinUI.DFUI.Communication.CommunicationSessionOwner.TryPublish(WinUI.DFUI.Communication.Abstractions.CommunicationPublishRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> WinUI.DFUI.Communication.CommunicationPublishSubmission!
+WinUI.DFUI.Communication.CommunicationConfiguration.EnableQueries.get -> bool
+WinUI.DFUI.Communication.CommunicationConfiguration.Queries.get -> System.Collections.Generic.IReadOnlyDictionary<string!, WinUI.DFUI.Communication.CommunicationQueryDefinition!>!
+WinUI.DFUI.Communication.CommunicationOptions.AddQuery(WinUI.DFUI.Communication.CommunicationQueryDefinition! definition) -> void
+WinUI.DFUI.Communication.CommunicationOptions.EnableQueries.get -> bool
+WinUI.DFUI.Communication.CommunicationOptions.EnableQueries.set -> void
+WinUI.DFUI.Communication.CommunicationQueryDefinition
+WinUI.DFUI.Communication.CommunicationQueryDefinition.CommunicationQueryDefinition(string! deviceId, System.Collections.Generic.IEnumerable<string!>! names, System.TimeSpan? timeout = null) -> void
+WinUI.DFUI.Communication.CommunicationQueryDefinition.DeviceId.get -> string!
+WinUI.DFUI.Communication.CommunicationQueryDefinition.Names.get -> System.Collections.Generic.IReadOnlyList<string!>!
+WinUI.DFUI.Communication.CommunicationQueryDefinition.Timeout.get -> System.TimeSpan
+WinUI.DFUI.Communication.CommunicationQueryResult
+WinUI.DFUI.Communication.CommunicationQueryResult.Payload.get -> System.Collections.Generic.IReadOnlyList<byte>!
+WinUI.DFUI.Communication.CommunicationQueryResult.Status.get -> WinUI.DFUI.Communication.CommunicationQueryStatus
+WinUI.DFUI.Communication.CommunicationQueryStatus
+WinUI.DFUI.Communication.CommunicationQueryStatus.Busy = 6 -> WinUI.DFUI.Communication.CommunicationQueryStatus
+WinUI.DFUI.Communication.CommunicationQueryStatus.Canceled = 7 -> WinUI.DFUI.Communication.CommunicationQueryStatus
+WinUI.DFUI.Communication.CommunicationQueryStatus.Completed = 1 -> WinUI.DFUI.Communication.CommunicationQueryStatus
+WinUI.DFUI.Communication.CommunicationQueryStatus.Disabled = 2 -> WinUI.DFUI.Communication.CommunicationQueryStatus
+WinUI.DFUI.Communication.CommunicationQueryStatus.Failed = 0 -> WinUI.DFUI.Communication.CommunicationQueryStatus
+WinUI.DFUI.Communication.CommunicationQueryStatus.NotAllowed = 5 -> WinUI.DFUI.Communication.CommunicationQueryStatus
+WinUI.DFUI.Communication.CommunicationQueryStatus.NotReady = 3 -> WinUI.DFUI.Communication.CommunicationQueryStatus
+WinUI.DFUI.Communication.CommunicationQueryStatus.Stopping = 8 -> WinUI.DFUI.Communication.CommunicationQueryStatus
+WinUI.DFUI.Communication.CommunicationQueryStatus.TimedOut = 9 -> WinUI.DFUI.Communication.CommunicationQueryStatus
+WinUI.DFUI.Communication.CommunicationQueryStatus.WrongSession = 4 -> WinUI.DFUI.Communication.CommunicationQueryStatus
+WinUI.DFUI.Communication.CommunicationSupervisor.QueryAsync(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! session, string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<WinUI.DFUI.Communication.CommunicationQueryResult!>!

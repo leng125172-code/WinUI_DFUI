@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-08
 // 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-27 Codex 接入按需只读查询 / Integrate on-demand read-only queries
 // 功能说明 / Description : 处理 CommunicationSessionOwner 中的会话所有权。
 //                          Handles session ownership in CommunicationSessionOwner.
 // ----------------------------------------------------------------------------
@@ -46,6 +47,8 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
     private CommunicationMessageLoop? _messageLoop;
     private CommunicationMessageInbox? _messageInbox;
     private CommunicationPublishQueue? _publishQueue;
+    private readonly CommunicationQueryExecution? _queries;
+    private Task<CommunicationQueryResult>? _activeQuery;
     private readonly CancellationTokenSource _lifetime = new();
     private readonly TaskCompletionSource _ready = NewSignal();
     private readonly TaskCompletionSource _completion = NewSignal();
@@ -176,11 +179,11 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
             pollingExecution, messageExecution, publishExecution);
     }
 
-    private CommunicationSessionOwner(ICommunicationSessionFactory factory, CommunicationDeviceDefinition definition,
+    internal CommunicationSessionOwner(ICommunicationSessionFactory factory, CommunicationDeviceDefinition definition,
         CommunicationSessionId session, CommunicationSessionOwnerOptions? options, TimeProvider? timeProvider,
         ILogger<CommunicationSessionOwner>? logger, CommunicationCommandExecution? commandExecution,
         CommunicationPollingExecution? pollingExecution, CommunicationMessageExecution? messageExecution,
-        CommunicationPublishExecution? publishExecution)
+        CommunicationPublishExecution? publishExecution, CommunicationQueryExecution? queries = null)
     {
         ArgumentNullException.ThrowIfNull(factory);
         ArgumentNullException.ThrowIfNull(definition);
@@ -199,6 +202,7 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
         _pollingExecution = pollingExecution;
         _messageExecution = messageExecution;
         _publishExecution = publishExecution;
+        _queries = queries;
         _cancel = new(CancelLifetimeAsync, LazyThreadSafetyMode.ExecutionAndPublication);
         _dispose = new(DisposeCoreAsync, LazyThreadSafetyMode.ExecutionAndPublication);
         ObserveFault(_ready.Task); ObserveFault(_completion.Task); ObserveFault(_released.Task);
@@ -424,6 +428,39 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
     /// </remarks>
     public ValueTask DisposeAsync() => new(_dispose.Value);
 
+    internal bool CanReturnQuery
+    {
+        get
+        {
+            lock (_gate) return _state == CommunicationSessionState.Online && !_stop.Task.IsCompleted &&
+                !_failureObserved.Task.IsCompleted && _queries?.Online == true;
+        }
+    }
+
+    internal Task<CommunicationQueryResult> QueryAsync(CommunicationQueryRequest request, long started, CancellationToken cancellation)
+    {
+        lock (_gate)
+        {
+            if (request.Session != Session || !CanReturnQuery)
+                return Task.FromResult(new CommunicationQueryResult(CommunicationQueryStatus.NotReady));
+            if (cancellation.IsCancellationRequested)
+                return Task.FromResult(new CommunicationQueryResult(CommunicationQueryStatus.Canceled));
+            if (_activeQuery is { IsCompleted: false })
+                return Task.FromResult(new CommunicationQueryResult(CommunicationQueryStatus.Busy));
+
+            // [AI-Note] 只保留一个执行槽。取消不能使下一条请求提前进入驱动。
+            // [AI-Note] Reserve one slot. Cancellation cannot admit a second call until actual driver exit.
+            return _activeQuery = _queries!.ExecuteAsync(request, _ioSerial, _clock, started,
+                _stop.Task, _failureObserved.Task, _lifetime.Token, cancellation,
+                (reason, kind) => { RecordFailure(reason, kind); RequestStop(); });
+        }
+    }
+
+    private Task DrainQueryAsync()
+    {
+        lock (_gate) return _activeQuery ?? Task.CompletedTask;
+    }
+
     private void RequestStop(bool onlyWhileStarting = false)
     {
         bool notStarted; CommunicationCommandQueue? commands; CommunicationPollingLoop? polling;
@@ -523,6 +560,7 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
                     }
                     else if (!_stop.Task.IsCompleted && session.Stopped.IsCompleted)
                     { RecordFailure(CommunicationSessionFailure.TransportStoppedUnexpectedly); RequestStop(); }
+                    if (!_stop.Task.IsCompleted) _queries?.Attach(session, session.Stopped, transportFailure);
                     ICommunicationMessageStartupGate? messageStartupGate = null;
                     lock (_gate)
                     {
@@ -635,6 +673,7 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
                 }
             }
             await _stop.Task.ConfigureAwait(false);
+            await DrainQueryAsync().ConfigureAwait(false);
             if (_polling is { } polling)
             {
                 readDrainAttempted = true;
@@ -682,6 +721,7 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
             _attached.TrySetResult(session);
             _openFinished.TrySetResult();
             RequestStop();
+            await DrainQueryAsync().ConfigureAwait(false);
             if (_polling is { } polling && !readDrainAttempted)
                 readsDrained = await DrainReadsAsync(polling).ConfigureAwait(false);
             // An unexpected lifecycle exception must also close/drain an already-published queue.

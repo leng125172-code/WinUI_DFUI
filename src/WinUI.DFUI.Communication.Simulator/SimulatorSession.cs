@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-08
 // 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-27 Codex 添加只读点数查询 / Add read-only point count query
 // 功能说明 / Description : 处理 SimulatorSession 中的模拟设备与采样。
 //                          Handles simulated devices and samples in SimulatorSession.
 // ----------------------------------------------------------------------------
@@ -25,7 +26,7 @@ namespace WinUI.DFUI.Communication.Simulator;
 /// 处理 SimulatorSession 中的模拟设备与采样。
 /// <para>Single active operation, with owned delay/cancellation and actual stopping. Not a wire protocol.</para>
 /// </summary>
-public sealed class SimulatorSession : ICommunicationSessionLifetime, ICommunicationSessionFaultSource, ICommunicationReadExecutor, ICommunicationWriteExecutor
+public sealed class SimulatorSession : ICommunicationSessionLifetime, ICommunicationSessionFaultSource, ICommunicationReadExecutor, ICommunicationWriteExecutor, ICommunicationQueryExecutor
 {
     private readonly object _gate = new();
     private readonly SimulatorDeviceState _device;
@@ -85,6 +86,29 @@ public sealed class SimulatorSession : ICommunicationSessionLifetime, ICommunica
             _device.Claim(this); var step = _device.BeginCall(SimulatorOperation.Open);
             await DelayAsync(step, cancellationToken).ConfigureAwait(false); CheckCancellation(cancellationToken); FailBefore(step);
             lock (_gate) { if (_stopping || _faulted) throw new CommunicationTransportException(CommunicationFailureKind.TransientTransport); _online = true; }
+        }
+        finally { Exit(); }
+    }
+
+    /// <inheritdoc />
+    /// <remarks>
+    /// 仅支持 point-count，返回四字节小端点数，不推进模拟信号或故障脚本。
+    /// <para>Only point-count is supported. Return a little-endian Int32 without advancing signals or fault scripts.</para>
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">缺少请求。 / A request is required.</exception>
+    /// <exception cref="CommunicationTransportException">连接不匹配或未登记此操作。 / Session mismatch or unsupported operation.</exception>
+    public ValueTask<CommunicationQueryResponse> QueryAsync(CommunicationQueryRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (request.Session != Session) throw new CommunicationTransportException(CommunicationFailureKind.InvalidConfiguration);
+        if (request.Name != "point-count") throw new CommunicationTransportException(CommunicationFailureKind.UnsupportedOperation);
+        Enter();
+        try
+        {
+            CheckCancellation(cancellationToken);
+            Span<byte> count = stackalloc byte[sizeof(int)];
+            System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(count, _device.Definition.Points.Count);
+            return ValueTask.FromResult(new CommunicationQueryResponse(request, count));
         }
         finally { Exit(); }
     }

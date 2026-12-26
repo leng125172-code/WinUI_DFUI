@@ -6,6 +6,7 @@
 # 修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
 #                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 #                          2026-12-26 Codex 计入两项订阅回归，共 464 项 / Require 464 tests including both buffer regressions
+#                          2026-12-27 Codex 纳入 23 项按需查询回归 / Require 23 on-demand query regressions
 # 功能说明 / Description : 编排 windows.yml 的持续集成作业。
 #                          Orchestrates CI jobs for windows.yml.
 # ----------------------------------------------------------------------------
@@ -42,7 +43,7 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   DOTNET_DISABLE_GUI_ERRORS: '1'
   DFUI_MINIMUM_HOSTING_TESTS: '556'
-  DFUI_MINIMUM_COMMUNICATION_TESTS: '464'
+  DFUI_MINIMUM_COMMUNICATION_TESTS: '487'
 
 jobs:
   # build-test-pack  上游输入 / Inputs: 触发事件 / trigger event

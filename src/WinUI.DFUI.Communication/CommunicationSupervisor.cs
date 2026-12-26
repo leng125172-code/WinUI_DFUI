@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-08
 // 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-27 Codex 接入按需只读查询 / Integrate on-demand read-only queries
 // 功能说明 / Description : 按设备限制并发启动数，协调会话重连和停机，必需设备掉线时暂停接纳新操作。
 //                          Bounds concurrent starts and coordinates reconnects and shutdown. Required devices must be online for new work.
 // ----------------------------------------------------------------------------
@@ -316,6 +317,56 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
         catch { Fail(CommunicationSupervisorFailure.ControlFailed); }
     }
 
+    /// <summary>
+    /// 在当前连接上读取一次指定状态。同一设备有查询在途时立即返回忙，不自动重发。
+    /// <para>Read one status on the current connection. Reject concurrent queries immediately and never retry.</para>
+    /// </summary>
+    /// <param name="session">运行快照中的当前会话。 / Current session from the runtime snapshot.</param>
+    /// <param name="name">该设备配置的只读操作名。 / Configured read-only operation key for this device.</param>
+    /// <param name="cancellationToken">取消后仍等待驱动退出，丢弃迟到的应答。 / Cancellation drains the driver and discards late replies.</param>
+    /// <returns>完成状态和仅成功时可用的响应数据。 / Outcome with response bytes only on success.</returns>
+    /// <exception cref="ArgumentNullException">缺少目标会话。 / A target session is required.</exception>
+    public async Task<CommunicationQueryResult> QueryAsync(CommunicationSessionId session, string name,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        var started = _clock.GetTimestamp();
+        TimeSpan timeout;
+        Task<CommunicationQueryResult> pending;
+        CommunicationSessionOwner owner;
+        Entry entry;
+        lock (_gate)
+        {
+            if (_stop.Task.IsCompleted) return new(CommunicationQueryStatus.Stopping);
+            if (!_configuration.EnableQueries) return new(CommunicationQueryStatus.Disabled);
+            if (!_devices.TryGetValue(session.DeviceId, out entry!) || entry.Identity != session)
+                return new(CommunicationQueryStatus.WrongSession);
+            if (!_configuration.Queries.TryGetValue(session.DeviceId, out var definition) ||
+                !CommunicationQueryRequest.IsValidName(name) || !definition.Names.Contains(name, StringComparer.Ordinal))
+                return new(CommunicationQueryStatus.NotAllowed);
+            if (!_ready.Task.IsCompletedSuccessfully || !AllRequiredOnline() || !IsOnline(entry) || entry.Owner is null)
+                return new(CommunicationQueryStatus.NotReady);
+            timeout = definition.Timeout;
+            owner = entry.Owner;
+            pending = owner.QueryAsync(new(session, name), started, cancellationToken);
+        }
+
+        var result = await pending.ConfigureAwait(false);
+        if (result.Status != CommunicationQueryStatus.Completed) return result;
+        if (_clock.GetElapsedTime(started) >= timeout) return new(CommunicationQueryStatus.TimedOut);
+
+        // [AI-Note] 全局停机先于各会话收到停止通知，提交数据前须按原锁序复核。
+        // [AI-Note] Global stop precedes per-session notification. Recheck before delivery in the original lock order.
+        lock (_gate)
+        {
+            if (_stop.Task.IsCompleted) return new(CommunicationQueryStatus.Stopping);
+            if (entry.Identity != session || entry.Owner != owner) return new(CommunicationQueryStatus.WrongSession);
+            if (!AllRequiredOnline() || !IsOnline(entry) || !owner.CanReturnQuery)
+                return new(CommunicationQueryStatus.NotReady);
+            return cancellationToken.IsCancellationRequested ? new(CommunicationQueryStatus.Canceled) : result;
+        }
+    }
+
     private static bool IsOnline(Entry entry) => entry.State == CommunicationManagedSessionState.Online &&
         entry.Owner is { } owner && owner.Ready.IsCompletedSuccessfully && !owner.FailureObserved.IsCompleted && !owner.Completion.IsCompleted;
     private bool AllRequiredOnline() => _entries.All(e => e.Requirement == CommunicationDeviceRequirement.Optional || IsOnline(e));
@@ -429,13 +480,12 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
                     ? new CommunicationMessageExecution(message.InboxOptions) : null;
                 var publishExecution = _configuration.EnablePublishing && _configuration.Publishers.TryGetValue(entry.Definition.DeviceId, out var publisher)
                     ? new CommunicationPublishExecution(_ioBudget, publisher.Options, publisher.IoKind) : null;
-                owner = messageExecution is not null || publishExecution is not null
-                    ? CommunicationSessionOwner.CreateWithRoles(factory, entry.Definition, entry.Identity,
-                        _configuration.SessionOptions, _clock, _loggers.CreateLogger<CommunicationSessionOwner>(),
-                        commands, pollingExecution, messageExecution, publishExecution)
-                    : new CommunicationSessionOwner(factory, entry.Definition, entry.Identity,
-                        _configuration.SessionOptions, _clock, _loggers.CreateLogger<CommunicationSessionOwner>(),
-                        commands, pollingExecution);
+                var queryExecution = _configuration.EnableQueries && _configuration.Queries.TryGetValue(entry.Definition.DeviceId, out var query)
+                    ? new CommunicationQueryExecution(query, _ioBudget, _registrations[entry.Definition.CapabilityId].ReadIoKind, _stop.Task)
+                    : null;
+                owner = new CommunicationSessionOwner(factory, entry.Definition, entry.Identity,
+                    _configuration.SessionOptions, _clock, _loggers.CreateLogger<CommunicationSessionOwner>(),
+                    commands, pollingExecution, messageExecution, publishExecution, queryExecution);
                 Task starting;
                 lock (_gate)
                 {

@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-08
 // 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-27 Codex 接入按需只读查询 / Integrate on-demand read-only queries
 // 功能说明 / Description : 处理 CommunicationOptions 中的模块服务与调用契约。
 //                          Handles module contracts and services in CommunicationOptions.
 // ----------------------------------------------------------------------------
@@ -47,6 +48,8 @@ public sealed class CommunicationOptions
     private bool _enablePolling;
     private bool _enableMessages;
     private bool _enablePublishing;
+    private bool _enableQueries;
+    private readonly List<CommunicationQueryDefinition> _queries = [];
     private long _maximumMessageReservedBytes = 67_108_864;
     private long _maximumPublishReservedBytes = 67_108_864;
     private CommunicationConfiguration? _snapshot;
@@ -329,6 +332,35 @@ public sealed class CommunicationOptions
         }
     }
 
+    /// <summary>
+    /// 默认关闭。显式启用后仍需逐台列出可执行的只读操作。
+    /// <para>Off by default. Enabling queries still requires a per-device allowlist.</para>
+    /// </summary>
+    public bool EnableQueries
+    {
+        get { lock (_gate) return _enableQueries; }
+        set { lock (_gate) { RequireMutable(); _enableQueries = value; } }
+    }
+
+    /// <summary>
+    /// 为一台设备登记只读操作。启动时核对设备及重复配置。
+    /// <para>Register read-only operations for one device. Startup checks identities and duplicates.</para>
+    /// </summary>
+    /// <param name="definition">设备查询清单。 / Device query allowlist.</param>
+    /// <exception cref="ArgumentNullException">未指定清单。 / Missing definition.</exception>
+    /// <exception cref="ArgumentException">超过 4096 台设备。 / More than 4096 device definitions.</exception>
+    /// <exception cref="InvalidOperationException">宿主配置已冻结。 / Host configuration is frozen.</exception>
+    public void AddQuery(CommunicationQueryDefinition definition)
+    {
+        ArgumentNullException.ThrowIfNull(definition);
+        lock (_gate)
+        {
+            RequireMutable();
+            if (_queries.Count == 4096) throw new ArgumentException("Query configuration hard limit exceeded.", nameof(definition));
+            _queries.Add(definition);
+        }
+    }
+
     internal CommunicationConfiguration Snapshot
     {
         get { lock (_gate) return _snapshot ?? throw new InvalidOperationException("Communication configuration has not been validated."); }
@@ -368,6 +400,14 @@ public sealed class CommunicationOptions
                 if (_enableConnections)
                     foreach (var resource in device.Resources)
                         if (!resources.Add(resource)) errors.Add($"Device '{device.DeviceId}' conflicts with another device resource.");
+            }
+            if (_enableQueries && (!_enableConnections || _queries.Count == 0))
+                errors.Add("EnableQueries requires EnableConnections and an explicit allowlist.");
+            var queryDevices = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var query in _queries)
+            {
+                if (!queryDevices.Add(query.DeviceId)) errors.Add($"Duplicate query device '{query.DeviceId}'.");
+                if (!devices.Contains(query.DeviceId)) errors.Add($"Query device '{query.DeviceId}' is not registered.");
             }
             var pollingDevices = new HashSet<string>(StringComparer.Ordinal);
             var messageDevices = new HashSet<string>(StringComparer.Ordinal);
@@ -413,7 +453,29 @@ public sealed class CommunicationOptions
             if (_enablePublishing && publishReservedBytes > _maximumPublishReservedBytes)
                 errors.Add("Configured publisher queues exceed MaximumPublishReservedBytes.");
             if (errors.Count != 0) return ValidateOptionsResult.Fail(errors);
-            _snapshot = new CommunicationConfiguration(_devices, capabilities.Values, _enableConnections, _maximumConcurrentStarts, _sessionOptions, _ioBudget, _enableWrites, _commandQueue, _commandCapacity, _sampleHub, _enablePolling, _polling, _enableMessages, _messages, _maximumMessageReservedBytes, _enablePublishing, _publishers, _maximumPublishReservedBytes, _reconnect, _devicePolicies);
+            // [AI-Note] 轮询拿不到额度会关闭会话。每台设备最多占一份额度，混用查询时须容纳其余等待者。
+            // [AI-Note] Budget rejection faults a poll. Allow one active or waiting operation per device in mixed hosts.
+            if (_enableQueries && _enablePolling)
+            {
+                var factories = registrations.ToDictionary(r => r.Capability.Id, StringComparer.Ordinal);
+                var publishing = _publishers.ToDictionary(p => p.DeviceId, StringComparer.Ordinal);
+                int total = 0, synchronous = 0;
+                foreach (var device in _devices)
+                {
+                    var reads = pollingDevices.Contains(device.DeviceId) || queryDevices.Contains(device.DeviceId);
+                    var publisher = _enablePublishing ? publishing.GetValueOrDefault(device.DeviceId) : null;
+                    if (!reads && !_enableWrites && publisher is null) continue;
+                    total++;
+                    var factory = factories[device.CapabilityId];
+                    if ((reads && factory.ReadIoKind == CommunicationIoKind.SynchronousFallback) ||
+                        (_enableWrites && factory.CommandIoKind == CommunicationIoKind.SynchronousFallback) ||
+                        publisher?.IoKind == CommunicationIoKind.SynchronousFallback) synchronous++;
+                }
+                var required = Math.Max(total - _ioBudget.MaximumConcurrent, synchronous - _ioBudget.MaximumSynchronous);
+                if (_ioBudget.MaximumWaiters < required)
+                    return ValidateOptionsResult.Fail($"Mixed polling and queries require at least {required} IO waiters.");
+            }
+            _snapshot = new CommunicationConfiguration(_devices, capabilities.Values, _enableConnections, _maximumConcurrentStarts, _sessionOptions, _ioBudget, _enableWrites, _commandQueue, _commandCapacity, _sampleHub, _enablePolling, _polling, _enableMessages, _messages, _maximumMessageReservedBytes, _enablePublishing, _publishers, _maximumPublishReservedBytes, _reconnect, _devicePolicies, _enableQueries, _queries);
             return ValidateOptionsResult.Success;
         }
     }

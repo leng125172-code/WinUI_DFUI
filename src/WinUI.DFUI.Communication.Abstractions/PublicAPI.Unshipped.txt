@@ -254,3 +254,15 @@ WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure.BudgetUnavaila
 WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure.CancellationCallbackFailed = 13 -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure
 WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure.IncompleteEvidence = 12 -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure
 WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure.DeduplicationCapacityReached = 14 -> WinUI.DFUI.Communication.Abstractions.CommunicationPublishFailure
+WinUI.DFUI.Communication.Abstractions.CommunicationQueryRequest
+WinUI.DFUI.Communication.Abstractions.CommunicationQueryRequest.CommunicationQueryRequest(WinUI.DFUI.Communication.Abstractions.CommunicationSessionId! session, string! name) -> void
+WinUI.DFUI.Communication.Abstractions.CommunicationQueryRequest.Name.get -> string!
+WinUI.DFUI.Communication.Abstractions.CommunicationQueryRequest.Session.get -> WinUI.DFUI.Communication.Abstractions.CommunicationSessionId!
+WinUI.DFUI.Communication.Abstractions.CommunicationQueryResponse
+WinUI.DFUI.Communication.Abstractions.CommunicationQueryResponse.CommunicationQueryResponse(WinUI.DFUI.Communication.Abstractions.CommunicationQueryRequest! request, System.ReadOnlySpan<byte> payload) -> void
+WinUI.DFUI.Communication.Abstractions.CommunicationQueryResponse.Payload.get -> System.Collections.Generic.IReadOnlyList<byte>!
+WinUI.DFUI.Communication.Abstractions.CommunicationQueryResponse.Request.get -> WinUI.DFUI.Communication.Abstractions.CommunicationQueryRequest!
+WinUI.DFUI.Communication.Abstractions.ICommunicationQueryExecutor
+WinUI.DFUI.Communication.Abstractions.ICommunicationQueryExecutor.QueryAsync(WinUI.DFUI.Communication.Abstractions.CommunicationQueryRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<WinUI.DFUI.Communication.Abstractions.CommunicationQueryResponse!>
+const WinUI.DFUI.Communication.Abstractions.CommunicationQueryResponse.MaximumPayloadBytes = 16384 -> int
+static WinUI.DFUI.Communication.Abstractions.CommunicationQueryRequest.IsValidName(string? name) -> bool
