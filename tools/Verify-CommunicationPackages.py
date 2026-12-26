@@ -7,6 +7,7 @@
 # 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
 #                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 #                          2026-12-21 Codex 统一跨平台源码摘要顺序 / Normalize source ordering across platforms
+#                          2026-12-26 Codex 计入两项订阅回归，共 464 项 / Require 464 tests including both buffer regressions
 # 功能说明 / Description : 从本地编译结果生成验证包，供独立消费者还原，不上传包源。
 #                          Local validation packages of real, strictly built own assemblies; never a release/push entry.
 # ----------------------------------------------------------------------------
@@ -643,11 +644,11 @@ def execute(output: Path, architecture: str, load_seconds: int = 0, sdk_preview:
         runners = list((build / "bin" / "WinUI.DFUI.CommunicationTests").rglob("WinUI.DFUI.CommunicationTests.dll"))
         require(len(runners) == 1, "Expected one fresh SDK-preview contract runner.")
         test_env = dict(os.environ, DOTNET_CLI_UI_LANGUAGE="en-US")
-        test_output = run(["dotnet", str(runners[0]), "--no-ansi", "--progress", "off", "--minimum-expected-tests", "462", "--timeout", "120s"],
+        test_output = run(["dotnet", str(runners[0]), "--no-ansi", "--progress", "off", "--minimum-expected-tests", "464", "--timeout", "120s"],
                           logs / "sdk-contract-tests.log", env=test_env)
         sdk_contract_tests = parse_test_summary(test_output)
-        require(sdk_contract_tests == {"total": 462, "failed": 0, "succeeded": 462, "skipped": 0},
-                "SDK-preview contract tests must execute all 462 cases with zero failures and zero skips.")
+        require(sdk_contract_tests == {"total": 464, "failed": 0, "succeeded": 464, "skipped": 0},
+                "SDK-preview contract tests must execute all 464 cases with zero failures and zero skips.")
 
     config = ET.Element("configuration"); sources = ET.SubElement(config, "packageSources"); ET.SubElement(sources, "clear")
     ET.SubElement(sources, "add", key="local", value=str(feed)); ET.SubElement(sources, "add", key="nuget.org", value="https://api.nuget.org/v3/index.json")
