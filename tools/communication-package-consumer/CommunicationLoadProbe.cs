@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-08
 // 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-27 Codex 线程快照逐行写盘，仅保留首尾 / Stream thread samples and retain endpoints only
 // 功能说明 / Description : 执行 CommunicationLoadProbe 对应的工程核验。
 //                          Runs the project checks defined by CommunicationLoadProbe.
 // ----------------------------------------------------------------------------
@@ -84,7 +85,9 @@ internal static class CommunicationLoadProbe
         var leases = host.Services.GetRequiredService<CommunicationResourceLeases>();
         var fast = new List<CommunicationSampleSubscription>(); var slow = new List<CommunicationSampleSubscription>(); var fifo = new List<CommunicationSampleSubscription>();
         var resources = new List<ResourceRow>(4096); var baselineReads = new Dictionary<string, long>();
-        var threadObservations = new List<ThreadObservation>(4096);
+        // [AI-Note] 每次采样仍写入原始文件，报告只需首尾线程快照。资源时间序列继续完整保留。
+        // [AI-Note] Keep every sample in the journal. The report needs only the first and last thread snapshots.
+        ThreadObservation? firstThreads = null, lastThreads = null;
         using var lifetime = new CancellationTokenSource(); var tasks = new List<Task>();
         long accepted = 0, acknowledged = 0, receipts = 0; double stopMilliseconds = 0, trafficDrainMilliseconds = 0;
         var tailWatch = new Stopwatch(); var startedUtc = DateTimeOffset.UtcNow;
@@ -193,7 +196,9 @@ internal static class CommunicationLoadProbe
                 memoryInfo.TotalCommittedBytes, GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2));
             var linuxMemory = OperatingSystem.IsLinux() ? ReadLinuxMemory() : null;
             resources.Add(row);
-            var threadObservation = ObserveThreads(snapshot, row.Threads); threadObservations.Add(threadObservation);
+            var threadObservation = ObserveThreads(snapshot, row.Threads);
+            firstThreads ??= threadObservation;
+            lastThreads = threadObservation;
             var stats = fast.Concat(slow).Concat(fifo).Select(s => s.GetSnapshot()).ToArray();
             foreach (var s in stats) Ensure(s.Offered == s.Delivered + s.Coalesced + s.Dropped + s.BufferedSamples, "Subscription accounting mismatch.");
             Ensure(stats.All(s => s.BufferedSamples <= 128 && s.BufferedBytes <= 65_536) && sampleHub.Subscriptions == 60, "Subscription budget changed.");
@@ -267,7 +272,7 @@ internal static class CommunicationLoadProbe
             InitialResource = resources.FirstOrDefault(), FinalResource = resources.LastOrDefault(),
             StableBaselineRows = first, StableEndRows = last, MemoryQualificationMetric = "WorkingSet",
             ThreadObservationSchemaVersion = 1, ThreadObservationScope = "NON_ATOMIC_CONTEXT_NOT_OS_THREAD_ATTRIBUTION",
-            InitialThreadObservation = threadObservations.FirstOrDefault(), LastThreadObservation = threadObservations.LastOrDefault(),
+            InitialThreadObservation = firstThreads, LastThreadObservation = lastThreads,
             AfterTeardownThreadObservation = afterTeardownThreads,
             WarmupSeconds = 3600, StableObservationSeconds = Math.Max(0, elapsed - 3600), MemoryGrowth = memoryGrowth,
             RssHalfHourMedians = buckets, LongestStrictlyIncreasingMedianRun = longest,

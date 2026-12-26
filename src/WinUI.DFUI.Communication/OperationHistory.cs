@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-15
 // 修改记录 / History     : 2026-12-15 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-27 Codex 按设备共用跨代去重记录 / Share operation history across device sessions
 // 功能说明 / Description : 处理 OperationHistory 中的模块服务与调用契约。
 //                          Handles module contracts and services in OperationHistory.
 // ----------------------------------------------------------------------------
@@ -19,10 +20,21 @@
 // ============================================================================
 namespace WinUI.DFUI.Communication;
 
-internal static class OperationHistory
+/// <summary>
+/// 同一设备的写命令和消息发布共用去重范围，分别执行容量限制。
+/// <para>Writes and publishes share a device's duplicate check with separate capacity limits.</para>
+/// </summary>
+internal sealed class OperationHistory
 {
-    // Called under the admission lock after checking the configured history limit.
-    // Reserve before handing work to the owner so recording an accepted ID cannot resize the set.
+    // [AI-Note] 监管器持有准入锁时才允许受管队列登记标识。后台执行和释放流程不访问集合。
+    // [AI-Note] Managed queues register IDs only under supervisor admission. Workers and teardown never use the sets.
+    internal HashSet<Guid> Writes { get; } = [];
+    internal HashSet<Guid> Publishes { get; } = [];
+
+    internal bool Contains(Guid id) => Writes.Contains(id) || Publishes.Contains(id);
+
+    // [AI-Note] 先核对上限再为下一次接纳留出空间，确保提交时登记标识不触发扩容。
+    // [AI-Note] Reserve after checking the limit so committing an admitted ID cannot resize the set.
     internal static void ReserveNext(HashSet<Guid> operations, int limit)
     {
         if (operations.Count == operations.Capacity)

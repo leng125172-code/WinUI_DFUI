@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-27 Codex 接入按需只读查询 / Integrate on-demand read-only queries
+//                          2026-12-27 Codex 按设备共用跨代去重记录 / Share operation history across device sessions
 // 功能说明 / Description : 按设备限制并发启动数，协调会话重连和停机，必需设备掉线时暂停接纳新操作。
 //                          Bounds concurrent starts and coordinates reconnects and shutdown. Required devices must be online for new work.
 // ----------------------------------------------------------------------------
@@ -169,14 +170,11 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
             if (!_devices.TryGetValue(request.Session.DeviceId, out var entry) || entry.Identity != request.Session)
                 return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.WrongSession);
             if (!_ready.Task.IsCompletedSuccessfully || !AllRequiredOnline() || !IsOnline(entry)) return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.NotReady);
-            if (entry.Operations.Contains(request.OperationId) || entry.PublishOperations.Contains(request.OperationId))
+            if (entry.History.Contains(request.OperationId))
                 return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.DuplicateOperation);
-            if (entry.Operations.Count == _configuration.CommandQueue.MaximumRememberedOperations)
+            if (entry.History.Writes.Count == _configuration.CommandQueue.MaximumRememberedOperations)
                 return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.DeduplicationCapacityReached);
-            OperationHistory.ReserveNext(entry.Operations, _configuration.CommandQueue.MaximumRememberedOperations);
-            var submission = entry.Owner?.TryEnqueue(request, cancellationToken) ?? CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.NotReady);
-            if (submission.Admission == CommunicationCommandAdmission.Accepted) entry.Operations.Add(request.OperationId);
-            return submission;
+            return entry.Owner?.TryEnqueue(request, cancellationToken) ?? CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.NotReady);
         }
     }
 
@@ -205,16 +203,12 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
                 return CommunicationPublishQueue.Reject(request, CommunicationPublishAdmission.NotSupported);
             if (!_ready.Task.IsCompletedSuccessfully || !AllRequiredOnline() || !IsOnline(entry))
                 return CommunicationPublishQueue.Reject(request, CommunicationPublishAdmission.NotReady);
-            if (entry.Operations.Contains(request.OperationId) || entry.PublishOperations.Contains(request.OperationId))
+            if (entry.History.Contains(request.OperationId))
                 return CommunicationPublishQueue.Reject(request, CommunicationPublishAdmission.DuplicateOperation);
-            if (entry.PublishOperations.Count == _configuration.Publishers[request.Session.DeviceId].Options.MaximumRememberedOperations)
+            if (entry.History.Publishes.Count == _configuration.Publishers[request.Session.DeviceId].Options.MaximumRememberedOperations)
                 return CommunicationPublishQueue.Reject(request, CommunicationPublishAdmission.DeduplicationCapacityReached);
-            OperationHistory.ReserveNext(entry.PublishOperations, _configuration.Publishers[request.Session.DeviceId].Options.MaximumRememberedOperations);
-            var submission = entry.Owner?.TryPublish(request, cancellationToken)
+            return entry.Owner?.TryPublish(request, cancellationToken)
                 ?? CommunicationPublishQueue.Reject(request, CommunicationPublishAdmission.NotReady);
-            if (submission.Admission == CommunicationPublishAdmission.Accepted)
-                entry.PublishOperations.Add(request.OperationId);
-            return submission;
         }
     }
 
@@ -238,8 +232,8 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
             {
                 owner = e.Owner; identity = e.Identity; scope = e.Scope.HasValue; lease = e.Leases.Count != 0; attempted = e.ScopeDisposalAttempted;
                 phase = e.State; retries = e.RetriesUsed; plan = e.LastReconnectPlan; faults = e.LastFaults;
-                operations = e.Operations.Count;
-                publishedOperations = e.PublishOperations.Count;
+                operations = e.History.Writes.Count;
+                publishedOperations = e.History.Publishes.Count;
             }
             return new CommunicationManagedSessionSnapshot(e.Definition.DeviceId, identity, scope, lease, attempted, owner?.GetSnapshot())
             { Commands = owner?.GetCommandSnapshot(), Polling = owner?.GetPollingSnapshot(), Messages = owner?.GetMessageSnapshot(), Publishing = owner?.GetPublishSnapshot(), State = phase, RetriesUsed = retries, LastReconnectPlan = plan, LastFaults = faults, RememberedOperations = operations, RememberedPublishedOperations = publishedOperations, Requirement = e.Requirement };
@@ -485,7 +479,7 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
                     : null;
                 owner = new CommunicationSessionOwner(factory, entry.Definition, entry.Identity,
                     _configuration.SessionOptions, _clock, _loggers.CreateLogger<CommunicationSessionOwner>(),
-                    commands, pollingExecution, messageExecution, publishExecution, queryExecution);
+                    commands, pollingExecution, messageExecution, publishExecution, queryExecution, entry.History);
                 Task starting;
                 lock (_gate)
                 {
@@ -676,15 +670,10 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
         /// </summary>
         public IReadOnlyList<CommunicationSessionFault> LastFaults = Array.Empty<CommunicationSessionFault>();
         /// <summary>
-        /// 供 Entry 处理设备会话协调时使用的 Operations，按 HashSet&lt;Guid&gt; 契约传递。
-        /// <para>Carries operations as HashSet&lt;Guid&gt; for device supervision in Entry.</para>
+        /// 重连时沿用的设备历史，仅由当前会话在监管器准入锁内追加。
+        /// <para>Retain history across reconnects. Only the current session appends under the supervisor admission lock.</para>
         /// </summary>
-        public readonly HashSet<Guid> Operations = [];
-        /// <summary>
-        /// 供 Entry 处理设备会话协调时使用的 PublishOperations，按 HashSet&lt;Guid&gt; 契约传递。
-        /// <para>Carries publish operations as HashSet&lt;Guid&gt; for device supervision in Entry.</para>
-        /// </summary>
-        public readonly HashSet<Guid> PublishOperations = [];
+        public readonly OperationHistory History = new();
         /// <summary>
         /// 供 Entry 在处理 Scope Disposal Attempted 条件时选择分支，状态变化后需重新判断。
         /// <para>Branch condition for scope disposal attempted in Entry. Re-evaluate after a state change.</para>

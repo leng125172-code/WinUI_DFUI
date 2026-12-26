@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-12
 // 修改记录 / History     : 2026-12-12 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-27 Codex 按设备共用跨代去重记录 / Share operation history across device sessions
 // 功能说明 / Description : 处理 CommunicationPublishQueue 中的消息发布与应答。
 //                          Handles publication and acknowledgement in CommunicationPublishQueue.
 // ----------------------------------------------------------------------------
@@ -36,7 +37,7 @@ public sealed class CommunicationPublishQueue : IAsyncDisposable
     private readonly CommunicationIoKind _kind;
     private readonly SemaphoreSlim? _serial;
     private readonly Queue<Entry> _pending = [];
-    private readonly HashSet<Guid> _remembered = [];
+    private readonly HashSet<Guid> _remembered;
     private readonly Channel<bool> _wake = Channel.CreateBounded<bool>(new BoundedChannelOptions(1)
     { FullMode = BoundedChannelFullMode.DropWrite, SingleReader = true });
     private readonly TaskCompletionSource _completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -62,7 +63,7 @@ public sealed class CommunicationPublishQueue : IAsyncDisposable
 
     internal CommunicationPublishQueue(CommunicationSessionId session, ICommunicationMessagePublisher publisher,
         CommunicationIoBudget budget, CommunicationPublishQueueOptions? options,
-        CommunicationIoKind kind, SemaphoreSlim? serial)
+        CommunicationIoKind kind, SemaphoreSlim? serial, HashSet<Guid>? deviceHistory = null)
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(publisher);
@@ -70,6 +71,9 @@ public sealed class CommunicationPublishQueue : IAsyncDisposable
         if (!Enum.IsDefined(kind)) throw new ArgumentOutOfRangeException(nameof(kind));
         _session = session; _publisher = publisher; _budget = budget;
         _options = options ?? new(); _kind = kind; _serial = serial;
+        // [AI-Note] 独立队列自行去重。受管队列直接登记到设备历史，不再复制每个操作标识。
+        // [AI-Note] Standalone queues own their history. Managed queues record each ID once in the device set.
+        _remembered = deviceHistory ?? [];
     }
 
     /// <summary>
@@ -80,14 +84,16 @@ public sealed class CommunicationPublishQueue : IAsyncDisposable
 
     // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
     // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
+    // [AI-Note] 本代接纳数受历史容量限制且不淘汰。快照只报告本代，跨代总数由监管器提供。
+    // [AI-Note] Accepted IDs are bounded and never evicted. Report this generation here and device totals in the supervisor.
     /// <summary>
-    /// 在调用时取得状态视图，后续状态变化需重新读取。
-    /// <para>Captures the state visible at the call. Read again to observe later transitions.</para>
+    /// 在队列锁内读取本次连接的消息发布计数。重连后计数从零开始。
+    /// <para>Read publish counters under the queue lock. Each new connection starts at zero.</para>
     /// </summary>
-    /// <returns>供调用方继续处理的 CommunicationPublishQueueSnapshot 结果。 / CommunicationPublishQueueSnapshot result for the caller of get snapshot.</returns>
+    /// <returns>当前队列的用量和处理结果。 / Current queue usage and outcomes.</returns>
     public CommunicationPublishQueueSnapshot GetSnapshot()
     { lock (_gate) return new(_worker is not null, _stopping, _outstanding, _bytes,
-        _pending.Count, _active is not null, _remembered.Count, _accepted, _rejected, _completed, _callbackFailures); }
+        _pending.Count, _active is not null, checked((int)_accepted), _accepted, _rejected, _completed, _callbackFailures); }
 
     // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
     // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
@@ -125,7 +131,7 @@ public sealed class CommunicationPublishQueue : IAsyncDisposable
                 request.Session != _session ? CommunicationPublishAdmission.WrongSession :
                 cancellationToken.IsCancellationRequested ? CommunicationPublishAdmission.Cancelled :
                 _remembered.Contains(request.OperationId) ? CommunicationPublishAdmission.DuplicateOperation :
-                _remembered.Count == _options.MaximumRememberedOperations ? CommunicationPublishAdmission.DeduplicationCapacityReached :
+                _remembered.Count >= _options.MaximumRememberedOperations ? CommunicationPublishAdmission.DeduplicationCapacityReached :
                 _outstanding == _options.MaximumOutstanding || request.PayloadSizeBytes > _options.MaximumOutstandingBytes - _bytes
                     ? CommunicationPublishAdmission.QueueFull : CommunicationPublishAdmission.Accepted;
             if (admission != CommunicationPublishAdmission.Accepted)

@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-08
 // 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-27 Codex 核对重连后的去重历史与队列计数 / Verify deduplication history and queue counters after reconnect
 // 功能说明 / Description : 验证 CommunicationHostReconnect 的调用顺序和结果边界。
 //                          Exercises invocation order and outcome boundaries for CommunicationHostReconnect.
 // ----------------------------------------------------------------------------
@@ -133,8 +134,8 @@ public sealed class CommunicationHostReconnectTests
     }
 
     /// <summary>
-    /// 在 CommunicationHostReconnect 场景下核对 <c>h.Device().RememberedOperations</c>，期望结果为 <c>3</c>。
-    /// <para>Checks that Sent And Queued Commands Never Transfer And Retargeted Operation Ids Remain Rejected by comparing <c>h.Device().RememberedOperations</c> with <c>3</c>.</para>
+    /// 重连后保留已接纳的命令编号，原会话中已发送和排队的命令都不得重放。
+    /// <para>Keep the IDs of admitted commands across reconnect without replaying sent or queued work.</para>
     /// </summary>
     /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
@@ -142,7 +143,14 @@ public sealed class CommunicationHostReconnectTests
     {
         var first = new Attempt(); var next = new Attempt(); await using var h = new Harness([[first, next]], writes: true); await h.Start();
         var sentRequest = h.Write(); var sent = h.Runtime.TryEnqueue(sentRequest); await first.Writer.WriteGate.Reached.WaitAsync(Deadline);
-        var queued = h.Runtime.TryEnqueue(h.Write()); first.Report(CommunicationFailureKind.TransientTransport);
+        var queuedRequest = h.Write();
+        var queued = h.Runtime.TryEnqueue(queuedRequest);
+        Assert.AreEqual(CommunicationCommandAdmission.Accepted, queued.Admission);
+        var before = h.Device();
+        Assert.AreEqual(2, before.RememberedOperations);
+        Assert.AreEqual(2, before.Commands!.RememberedOperations);
+        Assert.AreEqual(2L, before.Commands.Accepted);
+        first.Report(CommunicationFailureKind.TransientTransport);
         await Until(() => h.Device().State == CommunicationManagedSessionState.Draining);
         Assert.AreEqual(CommunicationCommandAdmission.NotReady, h.Runtime.TryEnqueue(h.Write()).Admission); Assert.AreEqual(1, h.Probe.Created.Count);
         await Until(() => sent.Ticket.GetSnapshot()["P"].Stage == CommunicationWriteStage.Indeterminate);
@@ -151,11 +159,90 @@ public sealed class CommunicationHostReconnectTests
         Assert.AreEqual(CommunicationWriteStage.RejectedBeforeSend, (await queued.Ticket.Completion).Progress["P"].Stage);
         Assert.AreEqual(0, h.Host.Services.GetRequiredService<CommunicationCommandCapacity>().GetSnapshot().Outstanding);
         h.Clock.Advance(Delay); await h.Recovered(); Assert.AreEqual(0, next.Writer.Writes);
+        // [AI-Note] 队列重建后计数清零，上一代已接纳、发送前终止的命令仍占用设备去重名额。
+        // [AI-Note] Queue counters reset, but a command admitted and then stopped before send still occupies a device history slot.
+        var recovered = h.Device();
+        Assert.AreEqual(2, recovered.RememberedOperations);
+        Assert.AreEqual(0, recovered.Commands!.RememberedOperations);
+        Assert.AreEqual(0L, recovered.Commands.Accepted);
+        Assert.AreEqual(0L, recovered.Commands.Completed);
+        Assert.AreEqual(0, recovered.Commands.Outstanding);
+        Assert.AreEqual(0, recovered.Commands.Queued);
         Assert.AreEqual(CommunicationCommandAdmission.WrongSession, h.Runtime.TryEnqueue(sentRequest).Admission);
+        Assert.AreEqual(CommunicationCommandAdmission.DuplicateOperation, h.Runtime.TryEnqueue(h.Write(queuedRequest.OperationId)).Admission);
         Assert.AreEqual(CommunicationCommandAdmission.DuplicateOperation, h.Runtime.TryEnqueue(h.Write(sentRequest.OperationId)).Admission);
         var fresh = h.Runtime.TryEnqueue(h.Write()); Assert.AreEqual(CommunicationCommandAdmission.Accepted, fresh.Admission);
         next.Writer.WriteGate.Release(); await fresh.Ticket.Completion.WaitAsync(Deadline); Assert.AreEqual(1, next.Writer.Writes);
-        Assert.AreEqual(3, h.Device().RememberedOperations);
+        var after = h.Device();
+        Assert.AreEqual(3, after.RememberedOperations);
+        Assert.AreEqual(1, after.Commands!.RememberedOperations);
+        Assert.AreEqual(1L, after.Commands.Accepted);
+        Assert.AreEqual(1L, after.Commands.Completed);
+    }
+
+    /// <summary>
+    /// 验证发布队列按会话计数，设备跨代保留发布编号，并与命令队列互相拦截重复编号。
+    /// <para>Check per-session publish counts and device-wide duplicate rejection across generations and queue types.</para>
+    /// </summary>
+    /// <returns>等待两代会话的发布确认及重连检查完成。 / Awaits acknowledgements in both sessions and the reconnect checks.</returns>
+    [TestMethod]
+    public async Task PublishHistorySurvivesReconnectWhileTheNewQueueStartsEmpty()
+    {
+        var first = new Attempt();
+        var next = new Attempt();
+        await using var h = new Harness([[first, next]], writes: true, extra: options =>
+        {
+            options.EnablePublishing = true;
+            options.AddPublisher(new("D0", new CommunicationPublishQueueOptions(maximumRememberedOperations: 2)));
+        });
+        await h.Start();
+        var write = h.Write();
+        first.Writer.WriteGate.Release();
+        var command = h.Runtime.TryEnqueue(write);
+        Assert.AreEqual(CommunicationCommandAdmission.Accepted, command.Admission);
+        await command.Ticket.Completion.WaitAsync(Deadline);
+        var request = new CommunicationPublishRequest(h.Session(), Guid.NewGuid(), "fixture-actor", "events", [42]);
+        var original = h.Runtime.TryPublish(request);
+        Assert.AreEqual(CommunicationPublishAdmission.Accepted, original.Admission);
+        Assert.AreEqual(CommunicationPublishStage.ProtocolAcknowledged,
+            (await original.Ticket.Completion.WaitAsync(Deadline)).Stage);
+        var before = h.Device();
+        Assert.AreEqual(1, before.RememberedPublishedOperations);
+        Assert.AreEqual(1, before.Publishing!.RememberedOperations);
+        Assert.AreEqual(1L, before.Publishing.Completed);
+
+        first.Report(CommunicationFailureKind.TransientTransport);
+        await h.Backoff();
+        h.Clock.Advance(Delay);
+        await h.Recovered();
+        var recovered = h.Device();
+        Assert.AreEqual(1, recovered.RememberedPublishedOperations);
+        Assert.AreEqual(0, recovered.Publishing!.RememberedOperations);
+        Assert.AreEqual(0L, recovered.Publishing.Accepted);
+        Assert.AreEqual(0L, recovered.Publishing.Completed);
+        Assert.AreEqual(0, recovered.Publishing.Outstanding);
+        Assert.AreEqual(0, recovered.Publishing.Queued);
+        Assert.AreEqual(CommunicationPublishAdmission.WrongSession, h.Runtime.TryPublish(request).Admission);
+        Assert.AreEqual(CommunicationPublishAdmission.DuplicateOperation,
+            h.Runtime.TryPublish(new(h.Session(), request.OperationId, "fixture-actor", "events", [43])).Admission);
+        Assert.AreEqual(CommunicationPublishAdmission.DuplicateOperation,
+            h.Runtime.TryPublish(new(h.Session(), write.OperationId, "fixture-actor", "events", [44])).Admission);
+        Assert.AreEqual(CommunicationCommandAdmission.DuplicateOperation,
+            h.Runtime.TryEnqueue(h.Write(request.OperationId)).Admission);
+
+        // [AI-Note] 新队列只接纳了一条消息，设备两代共用的两个发布名额此时已经用完。
+        // [AI-Note] One new admission fills the second device-wide publish slot across the two generations.
+        var fresh = h.Runtime.TryPublish(new(h.Session(), Guid.NewGuid(), "fixture-actor", "events", [45]));
+        Assert.AreEqual(CommunicationPublishAdmission.Accepted, fresh.Admission);
+        Assert.AreEqual(CommunicationPublishStage.ProtocolAcknowledged,
+            (await fresh.Ticket.Completion.WaitAsync(Deadline)).Stage);
+        Assert.AreEqual(CommunicationPublishAdmission.DeduplicationCapacityReached,
+            h.Runtime.TryPublish(new(h.Session(), Guid.NewGuid(), "fixture-actor", "events", [46])).Admission);
+        var after = h.Device();
+        Assert.AreEqual(2, after.RememberedPublishedOperations);
+        Assert.AreEqual(1, after.Publishing!.RememberedOperations);
+        Assert.AreEqual(1L, after.Publishing.Accepted);
+        Assert.AreEqual(1L, after.Publishing.Completed);
     }
 
     /// <summary>
@@ -713,7 +800,7 @@ public sealed class CommunicationHostReconnectTests
     /// 在 CommunicationHostReconnectTests 中隔离 Attempt 的断线重连。
     /// <para>Isolates connection recovery for Attempt within CommunicationHostReconnectTests.</para>
     /// </summary>
-    public sealed class Attempt : ICommunicationSessionLifetime, ICommunicationSessionFaultSource, ICommunicationReadExecutor, ICommunicationWriteExecutor
+    public sealed class Attempt : ICommunicationSessionLifetime, ICommunicationSessionFaultSource, ICommunicationReadExecutor, ICommunicationWriteExecutor, ICommunicationMessagePublisher
     {
         private readonly CommunicationFailureKind? _openFailure;
         private readonly bool _holdCallback;
@@ -864,6 +951,18 @@ public sealed class CommunicationHostReconnectTests
         /// <para>Checks the execute scenario in Attempt within the supplied test conditions.</para>
         /// </remarks>
         public Task ExecuteAsync(CommunicationWriteAttempt attempt, CancellationToken token) => Writer.ExecuteAsync(attempt, token);
+
+        /// <inheritdoc />
+        /// <remarks>
+        /// 由内存对端立即确认，以便在重连前观察已完成的发布。
+        /// <para>The in-memory peer acknowledges immediately so the test observes a completed publish before reconnect.</para>
+        /// </remarks>
+        public Task PublishAsync(CommunicationPublishAttempt attempt, CancellationToken cancellationToken)
+        {
+            attempt.TryAcknowledgeProtocol(attempt.Request.Session);
+            return Task.CompletedTask;
+        }
+
         /// <inheritdoc />
         /// <remarks>
         /// 发起有序停机，取消等待不表示后台工作已经结束。

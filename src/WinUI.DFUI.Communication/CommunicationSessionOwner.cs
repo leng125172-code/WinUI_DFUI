@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-27 Codex 接入按需只读查询 / Integrate on-demand read-only queries
+//                          2026-12-27 Codex 按设备共用跨代去重记录 / Share operation history across device sessions
 // 功能说明 / Description : 处理 CommunicationSessionOwner 中的会话所有权。
 //                          Handles session ownership in CommunicationSessionOwner.
 // ----------------------------------------------------------------------------
@@ -48,6 +49,7 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
     private CommunicationMessageInbox? _messageInbox;
     private CommunicationPublishQueue? _publishQueue;
     private readonly CommunicationQueryExecution? _queries;
+    private readonly OperationHistory? _deviceHistory;
     private Task<CommunicationQueryResult>? _activeQuery;
     private readonly CancellationTokenSource _lifetime = new();
     private readonly TaskCompletionSource _ready = NewSignal();
@@ -183,7 +185,8 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
         CommunicationSessionId session, CommunicationSessionOwnerOptions? options, TimeProvider? timeProvider,
         ILogger<CommunicationSessionOwner>? logger, CommunicationCommandExecution? commandExecution,
         CommunicationPollingExecution? pollingExecution, CommunicationMessageExecution? messageExecution,
-        CommunicationPublishExecution? publishExecution, CommunicationQueryExecution? queries = null)
+        CommunicationPublishExecution? publishExecution, CommunicationQueryExecution? queries = null,
+        OperationHistory? deviceHistory = null)
     {
         ArgumentNullException.ThrowIfNull(factory);
         ArgumentNullException.ThrowIfNull(definition);
@@ -203,6 +206,7 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
         _messageExecution = messageExecution;
         _publishExecution = publishExecution;
         _queries = queries;
+        _deviceHistory = deviceHistory;
         _cancel = new(CancelLifetimeAsync, LazyThreadSafetyMode.ExecutionAndPublication);
         _dispose = new(DisposeCoreAsync, LazyThreadSafetyMode.ExecutionAndPublication);
         ObserveFault(_ready.Task); ObserveFault(_completion.Task); ObserveFault(_released.Task);
@@ -580,7 +584,8 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
                             }
                             if (_commandExecution is { } execution && session is ICommunicationWriteExecutor writer)
                             {
-                                _commands = new(Session, writer, execution.Budget, execution.QueueOptions, execution.Kind, execution.Capacity, _ioSerial);
+                                _commands = new(Session, writer, execution.Budget, execution.QueueOptions, execution.Kind, execution.Capacity, _ioSerial,
+                                    _deviceHistory?.Writes);
                                 commandsDrained = false;
                                 _commands.Start();
                             }
@@ -600,7 +605,7 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
                                 if (session is not ICommunicationMessagePublisher publisher)
                                     throw new CommunicationSessionLifecycleException(CommunicationSessionFailure.PublisherNotSupported);
                                 _publishQueue = new(Session, publisher, publishExecution.Budget,
-                                    publishExecution.Options, publishExecution.Kind, _ioSerial);
+                                    publishExecution.Options, publishExecution.Kind, _ioSerial, _deviceHistory?.Publishes);
                                 publishesDrained = false;
                             }
                             if (_messageLoop is not null && session is ICommunicationMessageStartupGate gate)

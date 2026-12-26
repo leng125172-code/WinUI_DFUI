@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-12
 // 修改记录 / History     : 2026-12-12 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-27 Codex 补充并发去重及拒绝后重试测试 / Cover concurrent deduplication and retries after refusal
 // 功能说明 / Description : 验证 CommunicationHostPublishing 的调用顺序和结果边界。
 //                          Exercises invocation order and outcome boundaries for CommunicationHostPublishing.
 // ----------------------------------------------------------------------------
@@ -223,6 +224,122 @@ public sealed class CommunicationHostPublishingTests
     }
 
     /// <summary>
+    /// 写命令和消息发布并发提交同一操作编号时，只允许一次接纳和一次驱动调用。
+    /// <para>Concurrent submissions sharing an operation ID must yield one admission and one driver call.</para>
+    /// </summary>
+    /// <param name="writes">同时提交的写命令数。 / Number of concurrent write submissions.</param>
+    /// <param name="publishes">同时提交的发布请求数。 / Number of concurrent publish submissions.</param>
+    /// <returns>等待所有提交和票据结束。 / Awaits all submissions and tickets.</returns>
+    [TestMethod]
+    [DataRow(16, 0)]
+    [DataRow(0, 16)]
+    [DataRow(8, 8)]
+    public async Task ConcurrentSubmissionsWithOneOperationIdReachTheDriverOnce(int writes, int publishes)
+    {
+        await using var h = new Harness(new(), extra: options => options.EnableWrites = true);
+        await h.Start();
+        var publish = Request(h.Session);
+        var write = new CommunicationWriteRequest(h.Session, publish.OperationId, "fixture-actor", null,
+            [KeyValuePair.Create("P", CommunicationValue.FromInt64(42))]);
+
+        // [AI-Note] 先让两组提交等待同一信号，所有接纳结果返回前保持驱动阻塞。
+        // [AI-Note] Start both groups from one signal and keep the driver blocked until every admission returns.
+        var start = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var commands = Enumerable.Range(0, writes).Select(async _ =>
+        {
+            await start.Task.ConfigureAwait(false);
+            return h.Runtime.TryEnqueue(write);
+        }).ToArray();
+        var messages = Enumerable.Range(0, publishes).Select(async _ =>
+        {
+            await start.Task.ConfigureAwait(false);
+            return h.Runtime.TryPublish(publish);
+        }).ToArray();
+        start.SetResult();
+        var submitted = await Task.WhenAll(commands).WaitAsync(Deadline);
+        var published = await Task.WhenAll(messages).WaitAsync(Deadline);
+        var admittedWrites = submitted.Count(item => item.Admission == CommunicationCommandAdmission.Accepted);
+        var admittedPublishes = published.Count(item => item.Admission == CommunicationPublishAdmission.Accepted);
+        Assert.AreEqual(1, admittedWrites + admittedPublishes);
+        Assert.AreEqual(writes - admittedWrites,
+            submitted.Count(item => item.Admission == CommunicationCommandAdmission.DuplicateOperation));
+        Assert.AreEqual(publishes - admittedPublishes,
+            published.Count(item => item.Admission == CommunicationPublishAdmission.DuplicateOperation));
+
+        h.Driver.Release();
+        h.Driver.ReleaseWrite();
+        await Task.WhenAll(submitted.Select(item => item.Ticket.Completion)).WaitAsync(Deadline);
+        await Task.WhenAll(published.Select(item => item.Ticket.Completion)).WaitAsync(Deadline);
+        var snapshot = h.Runtime.GetSnapshot().Devices.Single();
+        Assert.AreEqual(admittedWrites, snapshot.RememberedOperations);
+        Assert.AreEqual(admittedWrites, snapshot.Commands!.RememberedOperations);
+        Assert.AreEqual(admittedWrites, h.Driver.WriteCalls);
+        Assert.AreEqual(admittedPublishes, snapshot.RememberedPublishedOperations);
+        Assert.AreEqual(admittedPublishes, snapshot.Publishing!.RememberedOperations);
+        Assert.AreEqual(admittedPublishes, h.Driver.Calls);
+    }
+
+    /// <summary>
+    /// 入队前已取消或因队列已满被拒绝的请求可以沿用原编号重试，不占用设备或会话的去重名额。
+    /// <para>Pre-cancelled and full-queue submissions leave both history counts unchanged and can reuse their IDs.</para>
+    /// </summary>
+    /// <returns>等待两个队列各自释放容量并完成重试。 / Awaits capacity release and a retry on each queue.</returns>
+    [TestMethod]
+    public async Task RefusedCommandsAndPublishesCanRetryWithoutLosingHistoryCapacity()
+    {
+        await using var h = new Harness(new(), addDefinition: false, extra: options =>
+        {
+            options.EnableWrites = true;
+            options.CommandQueue = new(maximumOutstanding: 1, maximumRememberedOperations: 2);
+            options.AddPublisher(new("D0", new CommunicationPublishQueueOptions(maximumOutstanding: 1, maximumRememberedOperations: 2)));
+        });
+        await h.Start();
+        var cancelled = new CancellationToken(canceled: true);
+        var firstWrite = new CommunicationWriteRequest(h.Session, Guid.NewGuid(), "fixture-actor", null,
+            [KeyValuePair.Create("P", CommunicationValue.FromInt64(41))]);
+        var nextWrite = new CommunicationWriteRequest(h.Session, Guid.NewGuid(), "fixture-actor", null,
+            [KeyValuePair.Create("P", CommunicationValue.FromInt64(42))]);
+        var activeWrite = h.Runtime.TryEnqueue(firstWrite);
+        Assert.AreEqual(CommunicationCommandAdmission.Accepted, activeWrite.Admission);
+        await h.Driver.WriteEntered.WaitAsync(Deadline);
+        Assert.AreEqual(CommunicationCommandAdmission.Cancelled, h.Runtime.TryEnqueue(nextWrite, cancelled).Admission);
+        Assert.AreEqual(CommunicationCommandAdmission.QueueFull, h.Runtime.TryEnqueue(nextWrite).Admission);
+        var writing = h.Runtime.GetSnapshot().Devices.Single();
+        Assert.AreEqual(1, writing.RememberedOperations);
+        Assert.AreEqual(1, writing.Commands!.RememberedOperations);
+        h.Driver.ReleaseWrite();
+        await activeWrite.Ticket.Completion.WaitAsync(Deadline);
+        var retriedWrite = h.Runtime.TryEnqueue(nextWrite);
+        Assert.AreEqual(CommunicationCommandAdmission.Accepted, retriedWrite.Admission);
+        await retriedWrite.Ticket.Completion.WaitAsync(Deadline);
+
+        // [AI-Note] 写命令历史已满，发布队列仍应拥有两个独立名额。
+        // [AI-Note] A full write history must leave both publish slots available.
+        var activePublish = h.Runtime.TryPublish(Request(h.Session));
+        Assert.AreEqual(CommunicationPublishAdmission.Accepted, activePublish.Admission);
+        await h.Driver.Entered.WaitAsync(Deadline);
+        var nextPublish = Request(h.Session);
+        Assert.AreEqual(CommunicationPublishAdmission.Cancelled, h.Runtime.TryPublish(nextPublish, cancelled).Admission);
+        Assert.AreEqual(CommunicationPublishAdmission.QueueFull, h.Runtime.TryPublish(nextPublish).Admission);
+        var publishing = h.Runtime.GetSnapshot().Devices.Single();
+        Assert.AreEqual(1, publishing.RememberedPublishedOperations);
+        Assert.AreEqual(1, publishing.Publishing!.RememberedOperations);
+        h.Driver.Release();
+        await activePublish.Ticket.Completion.WaitAsync(Deadline);
+        var retriedPublish = h.Runtime.TryPublish(nextPublish);
+        Assert.AreEqual(CommunicationPublishAdmission.Accepted, retriedPublish.Admission);
+        Assert.AreEqual(CommunicationPublishStage.ProtocolAcknowledged,
+            (await retriedPublish.Ticket.Completion.WaitAsync(Deadline)).Stage);
+        var completed = h.Runtime.GetSnapshot().Devices.Single();
+        Assert.AreEqual(2, completed.RememberedOperations);
+        Assert.AreEqual(2, completed.Commands!.RememberedOperations);
+        Assert.AreEqual(2, h.Driver.WriteCalls);
+        Assert.AreEqual(2, completed.RememberedPublishedOperations);
+        Assert.AreEqual(2, completed.Publishing!.RememberedOperations);
+        Assert.AreEqual(2, h.Driver.Calls);
+    }
+
+    /// <summary>
     /// 在 CommunicationHostPublishing 场景下核对 <c>snapshot.Publishing.Completed</c>，期望结果为 <c>1L</c>。
     /// <para>Checks that One Opened Session Can Receive And Publish With Independent Bounded Roles by comparing <c>snapshot.Publishing.Completed</c> with <c>1L</c>.</para>
     /// </summary>
@@ -342,6 +459,7 @@ public sealed class CommunicationHostPublishingTests
         public async ValueTask DisposeAsync()
         {
             Driver.Release();
+            Driver.ReleaseWrite();
             if (_started || Probe.Constructions != 0)
                 try { await Host.StopAsync().WaitAsync(Deadline); } catch (CommunicationSupervisorException) { }
             try { await ((IAsyncDisposable)Host).DisposeAsync().AsTask().WaitAsync(Deadline); }
@@ -435,7 +553,7 @@ public sealed class CommunicationHostPublishingTests
         private readonly TaskCompletionSource _writeEntered = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private readonly TaskCompletionSource _writeGate = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private readonly Channel<CommunicationMessageEnvelope> _incoming = Channel.CreateBounded<CommunicationMessageEnvelope>(8);
-        private int _calls;
+        private int _calls, _writeCalls;
         private int _activePublishes, _activeWrites;
         /// <summary>
         /// 记录 PublisherDriver 场景中的 Lifetime，用于核对预期和实际行为。
@@ -447,6 +565,11 @@ public sealed class CommunicationHostPublishingTests
         /// <para>Observed calls in PublisherDriver. Read again after concurrent updates.</para>
         /// </summary>
         public int Calls => Volatile.Read(ref _calls);
+        /// <summary>
+        /// 已进入发送阶段的写命令总数，包括已完成的命令。
+        /// <para>Total writes that started sending, including completed writes.</para>
+        /// </summary>
+        public int WriteCalls => Volatile.Read(ref _writeCalls);
         /// <summary>
         /// 标记测试调用已到达指定位置，供并发用例同步。
         /// <para>Signals arrival at the test checkpoint for concurrency coordination.</para>
@@ -534,6 +657,7 @@ public sealed class CommunicationHostPublishingTests
         public async Task ExecuteAsync(CommunicationWriteAttempt attempt, CancellationToken cancellationToken)
         {
             if (!attempt.TryBeginSend(attempt.Request.Session, attempt.Request.Changes.Keys)) return;
+            Interlocked.Increment(ref _writeCalls);
             Interlocked.Increment(ref _activeWrites);
             try
             {
