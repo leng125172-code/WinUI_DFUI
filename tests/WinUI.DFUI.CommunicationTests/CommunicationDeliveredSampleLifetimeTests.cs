@@ -57,11 +57,13 @@ public sealed class CommunicationDeliveredSampleLifetimeTests
             Assert.AreEqual(CommunicationSampleSessionChange.Replaced, stream.TryReplaceSession(session));
         }
 
-        // [AI-Note] 不借助下一次读取、快照或释放来清理订阅；只让已结束的异步调用栈有机会退出。
-        // [AI-Note] Let completed continuations unwind without another read, snapshot or disposal clearing the subscription.
+        // [AI-Note] 连续让出线程仍可能抢在发布线程退栈前完成所有检查。用计时器分隔五次回收，
+        // 不触发新读取、快照、换代或释放。仅本测试主动回收，负载程序沿用自然回收。
+        // [AI-Note] Consecutive yields can finish before the publisher unwinds. Space five collections with timers.
+        // No new read, snapshot, reset or disposal intervenes. Only this test forces GC, never the load probe.
         for (int attempt = 0; attempt < 5; attempt++)
         {
-            await Task.CompletedTask.ConfigureAwait(ConfigureAwaitOptions.ForceYielding);
+            await Task.Delay(TimeSpan.FromMilliseconds(10 << attempt)).ConfigureAwait(false);
             GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, blocking: true);
             if (!Alive(discarded.Sample) && !Alive(discarded.Value)) break;
         }
