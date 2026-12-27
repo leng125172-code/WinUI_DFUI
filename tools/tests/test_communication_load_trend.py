@@ -4,6 +4,7 @@
 # 创建人员 / Author      : Codex (AI Assisted)
 # 创建时间 / Created     : 2026-12-27
 # 修改记录 / History     : 2026-12-27 Codex 初始创建 / Initial creation
+#                          2026-12-27 Codex 核对连续上升区间 / Verify increasing intervals
 # 功能说明 / Description : 用合成资源记录检查半小时内存和线程趋势。
 #                          Check half-hour memory and thread trends with synthetic resource records.
 # ----------------------------------------------------------------------------
@@ -58,6 +59,46 @@ class CommunicationLoadTrendTests(unittest.TestCase):
         """将各行写入临时文件，返回汇总并保留输入异常。 / Write rows locally and return the summary, propagating input errors."""
         self.path.write_bytes(b"".join(json.dumps(row).encode("utf-8") + b"\n" for row in rows))
         return _TREND.summarize(self.path)
+
+    def test_six_rising_windows_and_subsequent_drop(self):
+        """后续回落不能抹去已出现的六窗上升。 / Preserve a six-window rise after a subsequent drop."""
+        rows = [_row(3600 + i * 1800, i + 1) for i in range(6)]
+        rows[-1]["Gc"]["TotalCommittedBytes"] -= 123
+        report = self._summarize(*rows, _row(14400, 1), _row(16200, 7))
+        self.assertEqual(report["longestIncreasingCompleteWorkingSetRun"], 6)
+        rise, = report["longestWorkingSetRises"]
+        self.assertEqual((rise["startSeconds"], rise["endSecondsExclusive"]), (3600, 14400))
+        self.assertEqual(rise["samplesPerWindow"], [1] * 6)
+        self.assertEqual(rise["medianChanges"]["workingSetBytes"], 5 * _MIB)
+        self.assertEqual(rise["medianChanges"]["gcCommittedBytes"], -123)
+        self.assertEqual(rise["medianChanges"]["privateBytes"], 0)
+        self.assertEqual(rise["medianChanges"]["managedBytes"], 0)
+        self.assertEqual(report["kind"], "diagnostic_only_not_qualification")
+
+    def test_equal_length_intervals_exclude_partial_tail_and_missing_windows(self):
+        """保留并列区间，不跨越空窗或未完成的尾窗。 / Keep ties separate across gaps and exclude a partial tail."""
+        report = self._summarize(_row(3600, 1), _row(5400, 2), _row(9000, 3), _row(10800, 4), _row(12600, 5))
+        self.assertEqual([r["startSeconds"] for r in report["longestWorkingSetRises"]], [3600, 9000])
+        self.assertEqual(self._summarize(_row(3600), _row(5400))["longestWorkingSetRises"], [])
+
+    def test_missing_intermediate_observation(self):
+        """中间窗口缺测时，仅对应的差值无效。 / Suppress only the change affected by an interior gap."""
+        middle = _row(5400, 2)
+        del middle["Gc"]["FragmentedBytes"]
+        rise, = self._summarize(_row(3600, 1), middle, _row(7200, 3), _row(9000))["longestWorkingSetRises"]
+        self.assertIsNone(rise["medianChanges"]["gcFragmentedBytes"])
+        self.assertIsNone(rise["medianChanges"]["gcHeapLessFragmentationBytes"])
+        self.assertEqual(rise["medianChanges"]["gcHeapBytes"], 0)
+
+    def test_rise_uses_raw_half_byte_medians(self):
+        """显示值相等时仍可定位原始中位数的微小上升。 / Locate small rises even when displayed values tie."""
+        later = _row(5401)
+        later["Resource"]["WorkingSet"] += 1
+        report = self._summarize(_row(3600), _row(5400), later, _row(7200))
+        rise, = report["longestWorkingSetRises"]
+        self.assertEqual(rise["samplesPerWindow"], [1, 2])
+        self.assertEqual(rise["medianChanges"]["workingSetBytes"], 0.5)
+        self.assertEqual(report["buckets"][0]["workingSetMiB"], report["buckets"][1]["workingSetMiB"])
 
     def test_hash_covers_bom_blank_lines_and_line_endings(self):
         """逻辑行相同也要保留文件字节差异。 / Equal logical rows must retain distinct physical hashes."""

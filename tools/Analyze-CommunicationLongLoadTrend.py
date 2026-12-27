@@ -7,6 +7,7 @@
 # 修改记录 / History     : 2026-12-12 Codex 首次纳入版本库 / First tracked revision
 #                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 #                          2026-12-27 Codex 按同一时窗统计碎片和线程 / Align fragmentation and thread observations
+#                          2026-12-27 Codex 标出最长上升区间与同期内存变化 / Locate increases and aligned memory changes
 # 功能说明 / Description : 汇总软件负载下的内存变化，趋势图不参与验收判定。
 #                          Summarize raw software-load memory observations without qualifying a run.
 # ----------------------------------------------------------------------------
@@ -81,6 +82,25 @@ def _sample(row, line):
     return sample
 
 
+def _interval(windows):
+    """取最长连续上升段首末窗口中位数之差，缺测指标留空。
+    Compare the first and last window medians of a longest rise. Leave incomplete metrics absent.
+
+    Args:
+        windows: 相邻完整窗口及未经舍入的内存中位数。 / Adjacent complete windows with unrounded memory medians.
+
+    Returns:
+        起止时刻和各项独立变化量，不能相加推算用量。 / Bounds and separate, non-additive changes.
+    """
+    first, last = windows[0], windows[-1]
+    changes = {}
+    for key in first["bytes"]:
+        available = all(window["bytes"][key] is not None for window in windows)
+        changes[key.removesuffix("MiB").removesuffix("Bytes") + "Bytes"] = last["bytes"][key] - first["bytes"][key] if available else None
+    return {"startSeconds": first["start"], "endSecondsExclusive": last["end"],
+            "samplesPerWindow": [w["samples"] for w in windows], "medianChanges": changes}
+
+
 def summarize(path: Path) -> dict:
     """汇总预热结束后十四个半小时窗口，保留输入摘要和未完成标志。
     Summarize fourteen post-warmup windows, preserving input identity and incomplete windows.
@@ -110,38 +130,47 @@ def summarize(path: Path) -> dict:
         raise ValueError("No resource rows")
 
     buckets = []
-    longest = streak = completed = 0
-    previous = None
+    longest = completed = 0
+    streak = []
+    rises = []
     for index in range(14):
         start = 3600 + index * 1800
         end = start + 1800
         selected = [row for row in rows if start <= row["second"] < end]
         if not selected:
-            previous = None
+            streak.clear()
             continue
         complete = rows[-1]["second"] >= end
         values = {"index": index, "startSeconds": start,
                   "endSeconds": end, "samples": len(selected), "complete": complete}
+        raw_bytes = {}
         for name in selected[0]:
             if name == "second":
                 continue
             samples = [row[name] for row in selected]
             if None in samples:
-                values[name] = None
+                value = None
             elif name == "gen2CollectionsEnd":
-                values[name] = samples[-1]
-            elif name.endswith("MiB"):
-                values[name] = round(median(samples) / MIB, 4)
+                value = samples[-1]
             else:
-                values[name] = median(samples)
+                value = median(samples)
+            if name.endswith("MiB"):
+                raw_bytes[name] = value
+                values[name] = None if value is None else round(value / MIB, 4)
+            else:
+                values[name] = value
         buckets.append(values)
         # [AI-Note] 未结束或空白的窗口不能连接两个上升区间。比较原始字节，避免显示舍入改变趋势。
         # [AI-Note] Never bridge missing or unfinished windows. Compare bytes before display rounding.
         if complete:
-            current = median(row["workingSetMiB"] for row in selected)
-            streak = streak + 1 if previous is not None and current > previous else 1
-            previous = current
-            longest = max(longest, streak)
+            if streak and raw_bytes["workingSetMiB"] <= streak[-1]["bytes"]["workingSetMiB"]:
+                streak.clear()
+            streak.append({"start": start, "end": end, "samples": len(selected), "bytes": raw_bytes})
+            if len(streak) > longest:
+                rises.clear()
+                longest = len(streak)
+            if len(streak) == longest and longest > 1:
+                rises.append(_interval(streak))
             completed += 1
     return {
         "kind": "diagnostic_only_not_qualification",
@@ -150,6 +179,7 @@ def summarize(path: Path) -> dict:
         "lastResourceSeconds": rows[-1]["second"],
         "completeHalfHourBuckets": completed,
         "longestIncreasingCompleteWorkingSetRun": longest,
+        "longestWorkingSetRises": rises,
         "buckets": buckets,
     }
 
