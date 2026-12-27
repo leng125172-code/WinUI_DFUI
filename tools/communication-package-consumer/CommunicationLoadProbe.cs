@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-27 Codex 线程快照逐行写盘，仅保留首尾 / Stream thread samples and retain endpoints only
+//                          2026-12-28 Codex 记录分代碎片并连续存放采样 / Capture generation fragmentation and store rows inline
 // 功能说明 / Description : 执行 CommunicationLoadProbe 对应的工程核验。
 //                          Runs the project checks defined by CommunicationLoadProbe.
 // ----------------------------------------------------------------------------
@@ -31,10 +32,29 @@ using WinUI.DFUI.Communication.Simulator;
 
 internal static class CommunicationLoadProbe
 {
-    private sealed record ResourceRow(double Seconds, long WorkingSet, long PrivateBytes, long ManagedBytes,
+    // [AI-Note] 长稳期间仅在数组中保留数值，避免每个采样时刻都新增一个长期存活的行对象。
+    // [AI-Note] Retain raw numbers inline so each observation does not root a new object for the rest of the run.
+    private readonly record struct ResourceRow(double Seconds, long WorkingSet, long PrivateBytes, long ManagedBytes,
         int Threads, int Handles, int Subscriptions, long ReservedBytes, int IoActive, int Commands, long PublishedSamples);
     private sealed record GcObservation(long HeapSizeBytes, long FragmentedBytes, long TotalCommittedBytes,
-        int Gen0Collections, int Gen1Collections, int Gen2Collections);
+        int Gen0Collections, int Gen1Collections, int Gen2Collections, long Index, int Generation,
+        bool Compacted, long PinnedObjectsCount, GCGenerationInfo[] Generations);
+
+    /// <summary>
+    /// 同一次回收的各代明细随采样写盘，不触发回收，也不在列表中保留分代数组。
+    /// <para>Write generation data from a single collection without forcing GC or retaining the arrays in the sample list.</para>
+    /// </summary>
+    /// <returns>回收序号为零时没有已完成的回收。 / Index zero denotes no completed collection.</returns>
+    private static GcObservation ObserveGc()
+    {
+        var info = GC.GetGCMemoryInfo();
+        // [AI-Note] 三个累计计数分别读取，可能已发生下一次回收。分代数据只按本次快照序号关联。
+        // [AI-Note] Independent counters may advance during capture. Link generation data only by the snapshot index.
+        return new(info.HeapSizeBytes, info.FragmentedBytes, info.TotalCommittedBytes,
+            GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2), info.Index, info.Generation,
+            info.Compacted, info.PinnedObjectsCount, info.Index == 0 ? [] : info.GenerationInfo.ToArray());
+    }
+
     private sealed record LinuxMemoryObservation(long RssBytes, long PssBytes, long PrivateCleanBytes,
         long PrivateDirtyBytes, long SharedCleanBytes, long SharedDirtyBytes, long AnonymousBytes, long SwapBytes);
     private sealed record ThreadObservation(int ProcessThreads, int PoolThreads, long PoolPending, long PoolCompleted,
@@ -84,7 +104,11 @@ internal static class CommunicationLoadProbe
         var hub = host.Services.GetRequiredService<CommunicationSampleHub>();
         var leases = host.Services.GetRequiredService<CommunicationResourceLeases>();
         var fast = new List<CommunicationSampleSubscription>(); var slow = new List<CommunicationSampleSubscription>(); var fifo = new List<CommunicationSampleSubscription>();
-        var resources = new List<ResourceRow>(4096); var baselineReads = new Dictionary<string, long>();
+        var period = seconds <= 300 ? TimeSpan.FromSeconds(1) : TimeSpan.FromSeconds(30);
+        // [AI-Note] 首次和排空后各有一行。定时采样间隔从上次落盘完成时算起。
+        // [AI-Note] Include the initial and drained rows. Each sampling interval starts after the preceding flush.
+        var resources = new List<ResourceRow>(2 + seconds / (int)period.TotalSeconds);
+        var baselineReads = new Dictionary<string, long>();
         // [AI-Note] 每次采样仍写入原始文件，报告只需首尾线程快照。资源时间序列继续完整保留。
         // [AI-Note] Keep every sample in the journal. The report needs only the first and last thread snapshots.
         ThreadObservation? firstThreads = null, lastThreads = null;
@@ -106,7 +130,6 @@ internal static class CommunicationLoadProbe
             watch.Start();
             tasks.Add(Consume(fast, TimeSpan.FromMilliseconds(100))); tasks.Add(Consume(slow, TimeSpan.FromMilliseconds(500))); tasks.Add(Commands());
             await Capture();
-            var period = seconds <= 300 ? TimeSpan.FromSeconds(1) : TimeSpan.FromSeconds(30);
             var next = period.TotalSeconds;
             while (watch.Elapsed.TotalSeconds < seconds)
             {
@@ -191,9 +214,7 @@ internal static class CommunicationLoadProbe
             var handles = OperatingSystem.IsLinux() ? Directory.EnumerateFileSystemEntries("/proc/self/fd").Count() : process.HandleCount;
             var row = new ResourceRow(watch.Elapsed.TotalSeconds, process.WorkingSet64, process.PrivateMemorySize64, GC.GetTotalMemory(false), process.Threads.Count,
                 handles, sampleHub.Subscriptions, sampleHub.ReservedBufferBytes, io.Active, commands.Outstanding, sampleHub.AcceptedSamples);
-            var memoryInfo = GC.GetGCMemoryInfo();
-            var gcObservation = new GcObservation(memoryInfo.HeapSizeBytes, memoryInfo.FragmentedBytes,
-                memoryInfo.TotalCommittedBytes, GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2));
+            var gcObservation = ObserveGc();
             var linuxMemory = OperatingSystem.IsLinux() ? ReadLinuxMemory() : null;
             resources.Add(row);
             var threadObservation = ObserveThreads(snapshot, row.Threads);
@@ -269,7 +290,8 @@ internal static class CommunicationLoadProbe
             FinalIo = finalIo, FinalCommandCapacity = finalCapacity, FinalSampleHub = finalHub, FinalLeases = leases.Count,
             PeakWorkingSetBytes = resources.Count == 0 ? 0 : resources.Max(r => r.WorkingSet), PeakThreads = resources.Count == 0 ? 0 : resources.Max(r => r.Threads),
             PeakHandlesOrFds = resources.Count == 0 ? 0 : resources.Max(r => r.Handles), HandlesMetric = OperatingSystem.IsLinux() ? "OpenFileDescriptors" : "ProcessHandleCount",
-            InitialResource = resources.FirstOrDefault(), FinalResource = resources.LastOrDefault(),
+            InitialResource = resources.Count == 0 ? (ResourceRow?)null : resources[0],
+            FinalResource = resources.Count == 0 ? (ResourceRow?)null : resources[^1],
             StableBaselineRows = first, StableEndRows = last, MemoryQualificationMetric = "WorkingSet",
             ThreadObservationSchemaVersion = 1, ThreadObservationScope = "NON_ATOMIC_CONTEXT_NOT_OS_THREAD_ATTRIBUTION",
             InitialThreadObservation = firstThreads, LastThreadObservation = lastThreads,
