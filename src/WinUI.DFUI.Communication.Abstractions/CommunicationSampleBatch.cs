@@ -40,48 +40,69 @@ public sealed class CommunicationSampleBatch
     public CommunicationSampleBatch(CommunicationSessionId session, IEnumerable<CommunicationSample> samples, CommunicationSampleBatchLimits? limits = null)
     {
         ArgumentNullException.ThrowIfNull(session); ArgumentNullException.ThrowIfNull(samples); limits ??= new();
-        // [AI-Note] 只采用数组和列表的实际长度。流式输入逐项校验，不调用外部集合的 Count。
-        // [AI-Note] Size from arrays and lists only. Validate lazy inputs as they arrive without calling a custom Count.
-        var count = samples switch
+        // [AI-Note] 仅为长度已知且未超限的普通集合复制一次。派生列表可能重写枚举，须按实际输入校验。
+        // [AI-Note] Copy only bounded plain collections up front. Derived lists may enumerate different elements.
+        CommunicationSample[]? snapshot = samples switch
         {
-            CommunicationSample[] array => array.Length,
-            List<CommunicationSample> list => list.Count,
-            _ => 0
+            CommunicationSample[] array when array.Length <= limits.MaximumSamples => (CommunicationSample[])array.Clone(),
+            List<CommunicationSample> list when list.GetType() == typeof(List<CommunicationSample>) &&
+                list.Count <= limits.MaximumSamples => list.ToArray(),
+            _ => null
         };
-        var capacity = Math.Min(count, limits.MaximumSamples);
-        var copy = new List<CommunicationSample>(capacity);
-        // [AI-Note] 索引只保存副本位置加一。保留至少一半空位，碰撞时仍须逐字比较点名。
-        // [AI-Note] Store one-based positions only. Keep at least half the slots empty and compare full IDs on collision.
-        const int smallLimit = 128;
-        Span<byte> positions = capacity is > 0 and <= smallLimit ? stackalloc byte[smallLimit * 2] : default;
-        positions.Clear();
-        HashSet<string>? points = positions.IsEmpty ? new(capacity, StringComparer.Ordinal) : null;
         long bytes = 0;
-        // [AI-Note] 逐项检查再加入快照，避免先物化超大输入。
-        // [AI-Note] Check each item before storing it to avoid materializing an oversized input.
-        foreach (var sample in samples)
+        if (snapshot is not null)
         {
-            if (copy.Count == limits.MaximumSamples) throw new ArgumentException("Sample count budget exceeded.", nameof(samples));
+            // [AI-Note] 索引存放位置加一。超过半表容量的批次继续使用按完整点名做序数比较的集合。
+            // [AI-Note] Store one-based positions. Above half occupancy retain the ordinal set for larger batches.
+            if (snapshot.Length == 0) throw new ArgumentException("A sample batch must not be empty.", nameof(samples));
+            if (snapshot.Length > limits.MaximumSamples) throw new ArgumentException("Sample count budget exceeded.", nameof(samples));
+            Span<byte> positions = snapshot.Length <= 128 ? stackalloc byte[256] : default;
+            positions.Clear();
+            HashSet<string>? points = positions.IsEmpty ? new(snapshot.Length, StringComparer.Ordinal) : null;
+            for (int i = 0; i < snapshot.Length; ++i)
+            {
+                var sample = snapshot[i];
+                CheckSample(sample);
+                bool unique = points is null
+                    ? TryIndexPoint(positions, snapshot.AsSpan(0, i), sample.PointId)
+                    : points.Add(sample.PointId);
+                CheckPayload(sample, unique);
+            }
+            Samples = Array.AsReadOnly(snapshot);
+        }
+        else
+        {
+            // [AI-Note] 未知长度时只枚举一次，读到超限的第一项立即拒绝。
+            // [AI-Note] Enumerate an unknown source once, stopping at its first excess element.
+            var copy = new List<CommunicationSample>();
+            var points = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var sample in samples)
+            {
+                if (copy.Count == limits.MaximumSamples) throw new ArgumentException("Sample count budget exceeded.", nameof(samples));
+                CheckSample(sample);
+                CheckPayload(sample, points.Add(sample.PointId));
+                copy.Add(sample);
+            }
+            if (copy.Count == 0) throw new ArgumentException("A sample batch must not be empty.", nameof(samples));
+            Samples = copy.AsReadOnly();
+        }
+        Session = session;
+        PayloadSizeBytes = bytes;
+
+        void CheckSample(CommunicationSample sample)
+        {
             ArgumentNullException.ThrowIfNull(sample);
             if (sample.Session != session) throw new ArgumentException("A sample batch must belong to one connection.", nameof(samples));
-            if (points is null && copy.Count == smallLimit)
-            {
-                // [AI-Note] 派生列表的枚举结果可能比 Count 多。保留已读点名，不重新枚举输入。
-                // [AI-Note] A derived list may yield more than Count. Carry earlier IDs forward without replaying the source.
-                points = new HashSet<string>(smallLimit + 1, StringComparer.Ordinal);
-                foreach (var previous in copy) points.Add(previous.PointId);
-            }
-            bool unique = points is null
-                ? TryIndexPoint(positions, copy, sample.PointId)
-                : points.Add(sample.PointId);
+        }
+
+        void CheckPayload(CommunicationSample sample, bool unique)
+        {
             if (!unique) throw new ArgumentException("Sample points must be unique within a batch.", nameof(samples));
             bytes += sample.PayloadSizeBytes;
             if (bytes > limits.MaximumPayloadBytes) throw new ArgumentException("Sample payload budget exceeded.", nameof(samples));
-            copy.Add(sample);
         }
-        if (copy.Count == 0) throw new ArgumentException("A sample batch must not be empty.", nameof(samples));
-        Session = session; Samples = copy.AsReadOnly(); PayloadSizeBytes = bytes;
     }
+
     /// <summary>
     /// 在小批次索引中登记当前点名，遇到同名点时拒绝登记。
     /// <para>Index the current point in a small batch and reject an exact duplicate.</para>
@@ -90,7 +111,7 @@ public sealed class CommunicationSampleBatch
     /// <param name="copy">已校验的采样副本，至多 127 项。 / Validated snapshot prefix of at most 127 samples.</param>
     /// <param name="pointId">待登记的点名。 / Point ID being admitted.</param>
     /// <returns>点名首次出现时返回 true。 / True for the first occurrence of this ID.</returns>
-    private static bool TryIndexPoint(Span<byte> positions, List<CommunicationSample> copy, string pointId)
+    private static bool TryIndexPoint(Span<byte> positions, ReadOnlySpan<CommunicationSample> copy, string pointId)
     {
         int mask = positions.Length - 1;
         int slot = StringComparer.Ordinal.GetHashCode(pointId) & mask;
@@ -99,7 +120,7 @@ public sealed class CommunicationSampleBatch
             if (string.Equals(copy[positions[slot] - 1].PointId, pointId, StringComparison.Ordinal)) return false;
             slot = (slot + 1) & mask;
         }
-        positions[slot] = checked((byte)(copy.Count + 1));
+        positions[slot] = checked((byte)(copy.Length + 1));
         return true;
     }
 
