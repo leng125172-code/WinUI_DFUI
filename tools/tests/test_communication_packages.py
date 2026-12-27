@@ -6,6 +6,7 @@
 # 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
 #                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 #                          2026-12-21 Codex 对照 Windows 和 Linux 路径顺序 / Compare Windows and Linux path ordering
+#                          2026-12-27 Codex 核对重连后的查询代次 / Require query generation evidence after reconnect
 # 功能说明 / Description : 用不合格的包记录检验拒绝条件，实际还原由独立消费者完成。
 #                          Negative evidence checks, not simulated replacements for the real NuGet consumer.
 # ----------------------------------------------------------------------------
@@ -177,8 +178,23 @@ class CommunicationPackageEvidenceTests(unittest.TestCase):
         (publish / "CommunicationPackageConsumer.runtimeconfig.json").write_text(json.dumps({"runtimeOptions": {"framework": {"name": "Microsoft.NETCore.App", "version": "10.0.0"}}}), encoding="utf-8")
         report = {"Result": "PASS", "Mode": "software_simulation_only", "ProcessArchitecture": "X64", "Generation": 2, "Writes": 3,
                   "ResourcesReleased": True, "ReleasedCounts": {name: 0 for name in ("IoActive", "OutstandingCommands", "Leases", "Streams", "Subscriptions", "ReservedBufferBytes")},
-                  "ColdRegistration": True, "OptionalFailureIsolated": True, "OldOperationNotReplayed": True, "Assemblies": loaded}
+                  "ColdRegistration": True, "OptionalFailureIsolated": True, "OldOperationNotReplayed": True,
+                  "QueryGenerationChecked": True, "Assemblies": loaded}
         return report, packages, publish
+
+    def test_query_generation_requires_explicit_confirmation(self):
+        """查询代次必须明确核实，缺项、否定或数字均不能代替确认。
+        Require explicit query generation confirmation. Reject missing, false and numeric evidence.
+        """
+        report, packages, publish = self.runtime()
+        for value in (None, False, 1):
+            invalid = report.copy()
+            if value is None:
+                del invalid["QueryGenerationChecked"]
+            else:
+                invalid["QueryGenerationChecked"] = value
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "QueryGenerationChecked"):
+                VERIFIER.verify_runtime(invalid, packages, publish, "x64", self.commit)
 
     def test_runtime_requires_the_actual_process_architecture(self):
         """验证 communication packages.py 场景下的 runtime requires the actual process architecture，以实际断言为判据。 / Check the observable outcome for “runtime requires the actual process architecture” in communication packages.py."""
