@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-12
 // 修改记录 / History     : 2026-12-12 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-27 Codex 核对停机时启动和接收的取消顺序 / Check startup and receive cancellation order
 // 功能说明 / Description : 验证 CommunicationHostMessages 的调用顺序和结果边界。
 //                          Exercises invocation order and outcome boundaries for CommunicationHostMessages.
 // ----------------------------------------------------------------------------
@@ -201,8 +202,16 @@ public sealed class CommunicationHostMessagesTests
         await using var h = new Harness(driver);
         await h.StartHost();
         await driver.ReceiveStarted.WaitAsync(Deadline);
+        var lifetime = await driver.StartupToken.Task.WaitAsync(Deadline);
+        var observed = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        // [AI-Note] 在接收取消回调内取样，停机结束后再读取令牌会掩盖顺序错误。
+        // [AI-Note] Sample in the receive callback. Inspecting both tokens after shutdown hides ordering errors.
+        using var registration = driver.ReceiveToken.Register(() => observed.TrySetResult(lifetime.IsCancellationRequested));
         Assert.IsFalse(h.Runtime.Ready.IsCompleted);
         await h.Host.StopAsync().WaitAsync(Deadline);
+        Assert.IsTrue(await observed.Task.WaitAsync(Deadline));
+        Assert.IsTrue(h.Runtime.Ready.IsCanceled);
+        Assert.AreEqual(0, h.Runtime.GetSnapshot().Devices.Single().LastFaults.Count);
         Assert.IsTrue(h.Runtime.ResourcesReleased.IsCompletedSuccessfully);
         Assert.AreEqual(0, h.Leases.Count);
         Assert.AreEqual(1, driver.Lifetime.StopCalls);
@@ -424,6 +433,7 @@ public sealed class CommunicationHostMessagesTests
     /// </summary>
     public class GatedMessageDriver : MessageDriver, ICommunicationMessageStartupGate
     {
+        internal TaskCompletionSource<CancellationToken> StartupToken { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private readonly TaskCompletionSource _startup = new(TaskCreationOptions.RunContinuationsAsynchronously);
         /// <summary>
         /// 在 GatedMessageDriver 中核对 Allow Startup 的执行结果，断言仅覆盖本次测试条件。
@@ -436,8 +446,11 @@ public sealed class CommunicationHostMessagesTests
         /// </summary>
         /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。 / Requests cancellation without certifying completion.</param>
         /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
-        public Task WaitForMessageReadyAsync(CancellationToken cancellationToken) =>
-            _startup.Task.WaitAsync(cancellationToken);
+        public Task WaitForMessageReadyAsync(CancellationToken cancellationToken)
+        {
+            StartupToken.TrySetResult(cancellationToken);
+            return _startup.Task.WaitAsync(cancellationToken);
+        }
     }
 
     /// <summary>
@@ -469,6 +482,7 @@ public sealed class CommunicationHostMessagesTests
     {
         private readonly Channel<CommunicationMessageEnvelope> _incoming = Channel.CreateBounded<CommunicationMessageEnvelope>(8);
         private readonly TaskCompletionSource _receiveGate = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal CancellationToken ReceiveToken { get; private set; }
         private readonly TaskCompletionSource _receiveStarted = new(TaskCreationOptions.RunContinuationsAsynchronously);
         /// <summary>
         /// 为 MessageDriver 绑定本次使用的依赖与初始条件（holdReceive）。
@@ -537,6 +551,7 @@ public sealed class CommunicationHostMessagesTests
         public async IAsyncEnumerable<CommunicationMessageEnvelope> ReceiveAsync(CommunicationSessionId session,
             [EnumeratorCancellation] CancellationToken cancellationToken)
         {
+            ReceiveToken = cancellationToken;
             _receiveStarted.TrySetResult();
             await _receiveGate.Task.ConfigureAwait(false);
             await foreach (var message in _incoming.Reader.ReadAllAsync(cancellationToken).ConfigureAwait(false))
