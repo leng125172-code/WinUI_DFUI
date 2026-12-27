@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-21 Codex 从 SimulatorCatalog.cs 拆分 / Extracted from SimulatorCatalog.cs
+//                          2026-12-28 Codex 复用小批次临时列表 / Reuse staging storage for small batches
 // 功能说明 / Description : 为 SimulatorCatalog 提供 Snapshot, StoredValue, Active 操作，调用范围由 SimulatorDeviceState 限定。
 //                          Provides Snapshot, StoredValue, Active operations for SimulatorCatalog through SimulatorDeviceState.
 // ----------------------------------------------------------------------------
@@ -25,6 +26,10 @@ namespace WinUI.DFUI.Communication.Simulator;
 
 internal sealed class SimulatorDeviceState
 {
+    // [AI-Note] 与采样批次的小表上限一致。设备空闲时只保留列表容量，不保留采样引用。
+    // [AI-Note] Match the small-batch index limit. Idle devices retain capacity only, never sample references.
+    private const int ReuseLimit = 128;
+    private List<CommunicationSample>? _readBuffer;
     private readonly object _gate = new();
     private readonly Dictionary<string, CommunicationValue> _values;
     private readonly HashSet<string> _overrides = new(StringComparer.Ordinal);
@@ -61,19 +66,30 @@ internal sealed class SimulatorDeviceState
         lock (_gate)
         {
             if (_reads == long.MaxValue) throw new CommunicationTransportException(CommunicationFailureKind.ResourceFailure);
-            var samples = new List<CommunicationSample>(plan.Points.Count);
-            foreach (var requested in plan.Points.Values)
+            // [AI-Note] 设备锁保护填充和清空。批次构造器会复制普通列表，返回后可立即释放临时引用。
+            // [AI-Note] The device lock spans fill and cleanup. The batch copies plain lists before returning.
+            var samples = plan.Points.Count <= ReuseLimit
+                ? _readBuffer ??= new List<CommunicationSample>(Math.Min(Definition.Points.Count, ReuseLimit))
+                : new List<CommunicationSample>(plan.Points.Count);
+            try
             {
-                if (!Definition.Points.TryGetValue(requested.PointId, out var point) || requested.Address != point.Schema.Address || requested.Kind != point.Schema.Kind)
-                    throw new CommunicationTransportException(CommunicationFailureKind.InvalidConfiguration);
-                var q = quality ?? point.Quality;
-                var position = (long)(((ulong)(_reads % point.CycleLength) + Definition.Seed % (ulong)point.CycleLength) % (ulong)point.CycleLength);
-                var value = q is CommunicationQuality.Bad or CommunicationQuality.Stale ? null :
-                    _overrides.Contains(requested.PointId) ? _values[requested.PointId] : point.Generate(position);
-                if (value?.PayloadSizeBytes > requested.MaximumValueBytes) throw new CommunicationTransportException(CommunicationFailureKind.InvalidConfiguration);
-                samples.Add(new(session, requested.PointId, sequence, q, value, receivedAt));
+                foreach (var requested in plan.Points.Values)
+                {
+                    if (!Definition.Points.TryGetValue(requested.PointId, out var point) || requested.Address != point.Schema.Address || requested.Kind != point.Schema.Kind)
+                        throw new CommunicationTransportException(CommunicationFailureKind.InvalidConfiguration);
+                    var q = quality ?? point.Quality;
+                    var position = (long)(((ulong)(_reads % point.CycleLength) + Definition.Seed % (ulong)point.CycleLength) % (ulong)point.CycleLength);
+                    var value = q is CommunicationQuality.Bad or CommunicationQuality.Stale ? null :
+                        _overrides.Contains(requested.PointId) ? _values[requested.PointId] : point.Generate(position);
+                    if (value?.PayloadSizeBytes > requested.MaximumValueBytes) throw new CommunicationTransportException(CommunicationFailureKind.InvalidConfiguration);
+                    samples.Add(new(session, requested.PointId, sequence, q, value, receivedAt));
+                }
+                var batch = new CommunicationSampleBatch(session, samples, plan.Limits); _reads++; return batch;
             }
-            var batch = new CommunicationSampleBatch(session, samples, plan.Limits); _reads++; return batch;
+            finally
+            {
+                if (ReferenceEquals(samples, _readBuffer)) samples.Clear();
+            }
         }
     }
     internal bool ValidateAndFence(CommunicationWriteAttempt attempt, string[] points, SimulatorFault? fault)
