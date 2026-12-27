@@ -14,6 +14,7 @@
 #                          2026-12-27 Codex 新增七项轮询时限回归 / Require seven polling deadline regressions
 #                          2026-12-27 Codex 新增四项批次点名回归 / Require four batch identity regressions
 #                          2026-12-28 Codex 增加七项点值读取检查 / Require seven point value tests
+#                          2026-12-28 Codex 逐台核对模拟命令回执 / Reconcile simulated commands per device
 # 功能说明 / Description : 编排 windows.yml 的持续集成作业。
 #                          Orchestrates CI jobs for windows.yml.
 # ----------------------------------------------------------------------------
@@ -91,6 +92,8 @@ jobs:
         run: dotnet run --project tests/WinUI.DFUI.CommunicationTests -c Release -p:Platform=x64 --no-build -- --progress off --minimum-expected-tests $env:DFUI_MINIMUM_COMMUNICATION_TESTS
       - name: Run optional DFUI communication bridge tests
         run: dotnet test --project tests/WinUI.DFUI.Communication.DfuiBridgeTests/WinUI.DFUI.Communication.DfuiBridgeTests.csproj -c Release -p:Platform=x64 --no-build --no-restore --report-trx --results-directory artifacts/test-results
+      - name: Check simulated command history calculations
+        run: python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p test_communication_command_history.py -v
       - name: Check communication load trend calculations
         run: python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p test_communication_load_trend.py -v
       - name: Check communication package evidence rejection
@@ -112,6 +115,8 @@ jobs:
             artifacts/communication-api-x64/*.log
       - name: Consume actual SDK communication previews on x64
         run: python tools/Verify-CommunicationPackages.py --platform x64 --sdk-preview --load-seconds 5 --lifecycle-cycles 20 --output artifacts/communication-package-x64
+      - name: Reconcile simulated write receipts per device (x64)
+        run: python tools/Analyze-CommunicationCommandHistory.py artifacts/communication-package-x64/load
       - name: Save x64 communication package consumer evidence
         if: always()
         uses: actions/upload-artifact@v7
@@ -317,6 +322,8 @@ jobs:
         run: dotnet run --project tests/WinUI.DFUI.CommunicationTests -c Release -p:Platform=ARM64 --no-build -- --progress off --minimum-expected-tests $env:DFUI_MINIMUM_COMMUNICATION_TESTS
       - name: Consume actual SDK communication previews on native ARM64
         run: python tools/Verify-CommunicationPackages.py --platform ARM64 --sdk-preview --load-seconds 5 --lifecycle-cycles 20 --output artifacts/communication-package-arm64
+      - name: Reconcile simulated write receipts per device (arm64)
+        run: python tools/Analyze-CommunicationCommandHistory.py artifacts/communication-package-arm64/load
       - name: Save native ARM64 communication package consumer evidence
         if: always()
         uses: actions/upload-artifact@v7
