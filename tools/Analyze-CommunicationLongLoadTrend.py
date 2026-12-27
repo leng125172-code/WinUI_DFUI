@@ -8,6 +8,7 @@
 #                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 #                          2026-12-27 Codex 按同一时窗统计碎片和线程 / Align fragmentation and thread observations
 #                          2026-12-27 Codex 标出最长上升区间与同期内存变化 / Locate increases and aligned memory changes
+#                          2026-12-28 Codex 对照预热后首尾十次采样 / Compare the first and last ten post-warmup samples
 # 功能说明 / Description : 汇总软件负载下的内存变化，趋势图不参与验收判定。
 #                          Summarize raw software-load memory observations without qualifying a run.
 # ----------------------------------------------------------------------------
@@ -43,6 +44,7 @@ FIELDS = (
     ("gcCommittedMiB", "Gc", "TotalCommittedBytes"),
 )
 COUNTERS = (
+    ("processHandles", "Resource", "Handles"),
     ("processThreads", "Resource", "Threads"),
     ("poolThreads", "ThreadObservation", "PoolThreads"),
     ("gen2CollectionsEnd", "Gc", "Gen2Collections"),
@@ -71,7 +73,7 @@ def _sample(row, line):
             sample[name] = None
             continue
         sample[name] = _number(value, key)
-        if name in ("gen2CollectionsEnd", "processThreads", "poolThreads") and type(value) is not int:
+        if name in ("gen2CollectionsEnd", "processThreads", "poolThreads", "processHandles") and type(value) is not int:
             raise ValueError(f"Invalid counter {key} at line {line}")
     # [AI-Note] 两个中位数之差不等于差值的中位数。按同一次 GC 记录相减，不推断对象存活或泄漏。
     # [AI-Note] Subtract within each GC observation before taking the median. This does not establish object liveness.
@@ -99,6 +101,38 @@ def _interval(windows):
         changes[key.removesuffix("MiB").removesuffix("Bytes") + "Bytes"] = last["bytes"][key] - first["bytes"][key] if available else None
     return {"startSeconds": first["start"], "endSecondsExclusive": last["end"],
             "samplesPerWindow": [w["samples"] for w in windows], "medianChanges": changes}
+
+
+def _endpoints(rows):
+    """按探针首尾各十条的口径复算稳定期观测值，保留最后一次停机前采样。
+    Compare the first and last ten stable samples, including the final pre-shutdown observation.
+
+    Args:
+        rows: 按时间排序的单次运行采样。 / Time-ordered samples from one process.
+
+    Returns:
+        首尾中位数、差值和稳定期峰值。样本重叠时不作比较。
+        Endpoint medians, changes and stable peaks, or no comparison for overlapping samples.
+    """
+    stable = [row for row in rows if row["second"] >= 3600]
+    if len(stable) < 20:
+        return None
+    first, last = stable[:10], stable[-10:]
+    metrics = {}
+    for name in stable[0]:
+        if name in ("second", "gen2CollectionsEnd"):
+            continue
+        key = name.removesuffix("MiB").removesuffix("Bytes") + "Bytes" if name.endswith("MiB") else name
+        # [AI-Note] 缺测时不从邻近采样补值。中段缺测不影响完整的首尾中位数。
+        # [AI-Note] Never impute missing readings. Interior gaps do not invalidate complete endpoints.
+        values = [row[name] for row in stable]
+        start = None if None in values[:10] else median(values[:10])
+        end = None if None in values[-10:] else median(values[-10:])
+        metrics[key] = {"firstMedian": start, "lastMedian": end,
+                        "delta": None if start is None or end is None else end - start,
+                        "peak": None if None in values else max(values)}
+    return {"samples": len(stable), "firstSeconds": [first[0]["second"], first[-1]["second"]],
+            "lastSeconds": [last[0]["second"], last[-1]["second"]], "metrics": metrics}
 
 
 def summarize(path: Path) -> dict:
@@ -177,6 +211,7 @@ def summarize(path: Path) -> dict:
         "resourcesSha256": digest.hexdigest(),
         "resourceRows": len(rows),
         "lastResourceSeconds": rows[-1]["second"],
+        "stableEndpoints": _endpoints(rows),
         "completeHalfHourBuckets": completed,
         "longestIncreasingCompleteWorkingSetRun": longest,
         "longestWorkingSetRises": rises,

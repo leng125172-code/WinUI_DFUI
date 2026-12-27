@@ -5,6 +5,7 @@
 # 创建时间 / Created     : 2026-12-27
 # 修改记录 / History     : 2026-12-27 Codex 初始创建 / Initial creation
 #                          2026-12-27 Codex 核对连续上升区间 / Verify increasing intervals
+#                          2026-12-28 Codex 对照预热后首尾十次采样 / Compare the first and last ten post-warmup samples
 # 功能说明 / Description : 用合成资源记录检查半小时内存和线程趋势。
 #                          Check half-hour memory and thread trends with synthetic resource records.
 # ----------------------------------------------------------------------------
@@ -59,6 +60,43 @@ class CommunicationLoadTrendTests(unittest.TestCase):
         """将各行写入临时文件，返回汇总并保留输入异常。 / Write rows locally and return the summary, propagating input errors."""
         self.path.write_bytes(b"".join(json.dumps(row).encode("utf-8") + b"\n" for row in rows))
         return _TREND.summarize(self.path)
+
+    def test_disjoint_stable_endpoints(self):
+        """预热不计入，少于二十条不重叠取样。 / Exclude warmup and require two disjoint ten-sample windows."""
+        rows = [_row(3600 + i, i) for i in range(20)]
+        self.assertIsNone(self._summarize(_row(3599, 100), *rows[:-1])["stableEndpoints"])
+        rows[-1]["Resource"]["Seconds"] = 28800.25
+        for i, row in enumerate(rows):
+            row["Resource"]["Handles"] = 119 - i
+        result = self._summarize(_row(3599, 100), *rows)["stableEndpoints"]
+        self.assertEqual(result["samples"], 20)
+        self.assertEqual(result["firstSeconds"], [3600, 3609])
+        self.assertEqual(result["lastSeconds"], [3610, 28800.25])
+        self.assertEqual(result["metrics"]["workingSetBytes"],
+                         dict(firstMedian=4.5 * _MIB, lastMedian=14.5 * _MIB, delta=10 * _MIB, peak=19 * _MIB))
+        self.assertEqual(result["metrics"]["processHandles"],
+                         dict(firstMedian=114.5, lastMedian=104.5, delta=-10, peak=119))
+
+    def test_endpoint_missing_data(self):
+        """分别检查首段、末段和中段缺测。 / Distinguish missing start, end and interior readings."""
+        rows = [_row(3600 + i) for i in range(21)]
+        del rows[0]["Resource"]["Threads"]
+        del rows[-1]["ThreadObservation"]
+        del rows[10]["Gc"]
+        metrics = self._summarize(*rows)["stableEndpoints"]["metrics"]
+        self.assertEqual(metrics["processThreads"], dict(firstMedian=None, lastMedian=11, delta=None, peak=None))
+        self.assertEqual(metrics["poolThreads"], dict(firstMedian=4, lastMedian=None, delta=None, peak=None))
+        self.assertEqual(metrics["gcHeapLessFragmentationBytes"],
+                         dict(firstMedian=3 * _MIB, lastMedian=3 * _MIB, delta=0, peak=None))
+        self.assertNotIn("gen2CollectionsEnd", metrics)
+
+    def test_handle_counter_is_integral(self):
+        """拒绝非整数或越界的句柄数量。 / Reject invalid process handle counts."""
+        for value in (False, -1, 1.5, 2**63):
+            row = _row(3600)
+            row["Resource"]["Handles"] = value
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                self._summarize(row)
 
     def test_six_rising_windows_and_subsequent_drop(self):
         """后续回落不能抹去已出现的六窗上升。 / Preserve a six-window rise after a subsequent drop."""
