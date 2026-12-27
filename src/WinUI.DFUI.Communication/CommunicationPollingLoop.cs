@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-08
 // 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-27 Codex 每次读取独占单次计时器 / Arm one timer per read
 // 功能说明 / Description : 处理 CommunicationPollingLoop 中的点位轮询。
 //                          Handles point polling in CommunicationPollingLoop.
 // ----------------------------------------------------------------------------
@@ -21,7 +22,10 @@ using WinUI.DFUI.Communication.Abstractions;
 
 namespace WinUI.DFUI.Communication;
 
-/// <summary>One fixed worker and at most one read/deadline/cancellation at a time.</summary>
+/// <summary>
+/// 每个连接只运行一个轮询任务。读取和取消回调全部结束后才允许下一次读取。
+/// <para>One worker per connection. Finish the read and its cancellation callbacks before polling again.</para>
+/// </summary>
 internal sealed class CommunicationPollingLoop
 {
     private readonly object _gate = new();
@@ -36,7 +40,7 @@ internal sealed class CommunicationPollingLoop
     private readonly Lazy<Task> _cancelWait;
     private readonly Dictionary<string, long> _sequences;
     private Task? _worker;
-    private ReadCall? _active;
+    private PollingReadCall? _active;
     private bool _stopping;
     private long _attempts, _batches, _samples;
 
@@ -60,8 +64,8 @@ internal sealed class CommunicationPollingLoop
         lock (_gate)
         {
             _stopping = true; _stream.Complete(); _active?.Cancel(); _ = _cancelWait.Value;
-            // Setup can fail after stream/loop creation but before Start. Still run the one
-            // cleanup path so its private waiting CTS is disposed; no read executes when stopping.
+            // [AI-Note] 若创建后未启动就失败，仍需执行一次清理。停止状态禁止实际读取。
+            // [AI-Note] Run cleanup even for a setup failure before Start. Stopping prevents a real read.
             return _worker ??= Task.Run(RunAsync);
         }
     }
@@ -77,8 +81,8 @@ internal sealed class CommunicationPollingLoop
             {
                 await ReadOnceAsync().ConfigureAwait(false);
                 if (Stopping) continue;
-                // The timer keeps one cadence across reads and coalesces ticks that
-                // arrived during a slow read or write. There is still one read worker.
+                // [AI-Note] 慢读写期间的时钟节拍合并为一次，不积压轮询任务。
+                // [AI-Note] Coalesce ticks during slow reads or writes rather than accumulating polls.
                 if (!await timer.WaitForNextTickAsync(_waiting.Token).ConfigureAwait(false)) break;
             }
         }
@@ -93,8 +97,8 @@ internal sealed class CommunicationPollingLoop
 
     private async Task ReadOnceAsync()
     {
-        // There are only two potential waiters per owner: this fixed poll worker and its fixed
-        // FIFO command worker. The global permit is acquired after the per-session serial gate.
+        // [AI-Note] 先等待本连接的串行访问权，避免排队时占用全局额度。
+        // [AI-Note] Wait for this session before taking a global permit.
         await _serial.WaitAsync(_waiting.Token).ConfigureAwait(false);
         CommunicationIoLease? lease = null;
         try
@@ -103,36 +107,32 @@ internal sealed class CommunicationPollingLoop
             lease = grant.Lease;
             if (grant.Admission != CommunicationIoAdmission.Granted)
             { if (!Stopping) Fail(CommunicationSessionFailure.ReadBudgetUnavailable); return; }
-            ReadCall call;
+            PollingReadCall call;
             lock (_gate)
             {
                 if (_stopping) return;
-                call = new(); _active = call; _attempts++;
+                call = new(this); _active = call; _attempts++;
             }
-            using var deadlineCancellation = new CancellationTokenSource();
-            var started = _clock.GetTimestamp();
-            var watchdog = WatchDeadlineAsync(call, deadlineCancellation.Token);
+            ITimer? watchdog = null;
             CommunicationSampleBatch? batch = null;
             try
             {
-                // A synchronous fallback may block before returning its Task. The deadline has
-                // already been armed and the owner's independent abort controller remains live.
+                // [AI-Note] 驱动可能同步阻塞，必须先设时限。成功读完直接释放计时器，不抛取消异常。
+                // [AI-Note] Arm before a potentially blocking driver call. Normal completion disarms without cancellation exceptions.
+                var started = _clock.GetTimestamp();
+                watchdog = call.Arm(_clock, _execution.Options.ReadTimeout);
+                if (Stopping || call.DeadlineFired) return;
                 batch = await _reader.ReadAsync(_session, _execution.Plan, call.Token).ConfigureAwait(false);
                 if (call.Finish(_clock.GetElapsedTime(started) >= _execution.Options.ReadTimeout) && !Stopping)
                     Fail(CommunicationSessionFailure.ReadTimedOut);
             }
-            catch (OperationCanceledException error) when (Stopping && call.Token.IsCancellationRequested && error.CancellationToken == call.Token) { call.Finish(false); }
-            // A real late failure is still evidence, even after timeout/stop. In particular a
-            // delayed license/configuration error must not be hidden by an earlier timeout.
+            catch (OperationCanceledException error) when (Stopping && call.Token.IsCancellationRequested && error.CancellationToken == call.Token) { }
+            // [AI-Note] 超时或停机后返回的授权及配置故障仍须保留。
+            // [AI-Note] Retain late authorization and configuration faults after timeout or stop.
             catch (Exception error) { call.Finish(false); Fail(CommunicationSessionFailure.ReadFailed, CommunicationSessionFault.Classify(error)); }
             finally
             {
-                await deadlineCancellation.CancelAsync().ConfigureAwait(false);
-                await watchdog.ConfigureAwait(false);
-                // Actual read Task AND arbitrary SDK cancellation callbacks must finish before
-                // returning either permit, closing the transport or disposing dependencies.
-                if (await call.CloseAsync().ConfigureAwait(false)) Fail(CommunicationSessionFailure.ReadCancellationCallbackFailed);
-                lock (_gate) _active = null;
+                await DrainReadAsync(call, watchdog).ConfigureAwait(false);
             }
             if (Stopping) return;
             if (!Valid(batch)) { Fail(CommunicationSessionFailure.ReadEvidenceInvalid); return; }
@@ -145,15 +145,30 @@ internal sealed class CommunicationPollingLoop
         finally { lease?.Dispose(); _serial.Release(); }
     }
 
-    private async Task WatchDeadlineAsync(ReadCall call, CancellationToken cancellationToken)
+    private async Task DrainReadAsync(PollingReadCall call, ITimer? watchdog)
     {
+        // [AI-Note] 先封闭本次读取，再等待计时器和驱动回调。即便时钟释放失败也不能跳过驱动清理。
+        // [AI-Note] Seal this read before joining the timer and driver callbacks. Even a broken clock must not skip driver cleanup.
+        call.Finish(false);
         try
         {
-            await Task.Delay(_execution.Options.ReadTimeout, _clock, cancellationToken).ConfigureAwait(false);
-            if (!Stopping && call.Timeout()) Fail(CommunicationSessionFailure.ReadTimedOut);
+            if (watchdog != null) await watchdog.DisposeAsync().ConfigureAwait(false);
         }
-        catch (OperationCanceledException error) when (cancellationToken.IsCancellationRequested && error.CancellationToken == cancellationToken) { }
         catch { Fail(CommunicationSessionFailure.ReadFailed); }
+        finally
+        {
+            try
+            {
+                if (await call.CloseAsync().ConfigureAwait(false))
+                    Fail(CommunicationSessionFailure.ReadCancellationCallbackFailed);
+            }
+            finally { lock (_gate) _active = null; }
+        }
+    }
+
+    internal void OnReadTimeout()
+    {
+        if (!Stopping) Fail(CommunicationSessionFailure.ReadTimedOut);
     }
 
     private bool Valid(CommunicationSampleBatch? batch)
@@ -169,64 +184,4 @@ internal sealed class CommunicationPollingLoop
 
     private void Fail(CommunicationSessionFailure reason, CommunicationFailureKind? kind = null)
         => _fail(reason, kind ?? CommunicationSessionFault.DefaultKind(reason));
-
-    private sealed class ReadCall
-    {
-        private readonly object _gate = new();
-        private readonly CancellationTokenSource _cancellation = new();
-        private readonly Lazy<Task> _cancel;
-        private bool _finished, _closed, _timedOut, _callbackFailed;
-        /// <summary>
-        /// 建立 ReadCall 的初始状态，供点位轮询使用。
-        /// <para>Prepares the initial ReadCall state for point polling.</para>
-        /// </summary>
-        public ReadCall() => _cancel = new(CancelAsync, LazyThreadSafetyMode.ExecutionAndPublication);
-        /// <summary>
-        /// 向本次操作传播取消请求，不能替代资源释放确认。
-        /// <para>Propagates cancellation for the operation without certifying resource release.</para>
-        /// </summary>
-        public CancellationToken Token => _cancellation.Token;
-        // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
-        // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
-        /// <summary>
-        /// 为 ReadCall 约定 Cancel 的调用边界，依据点位轮询的当前状态处理。
-        /// <para>Defines the cancel operation for point polling within ReadCall.</para>
-        /// </summary>
-        public void Cancel() { lock (_gate) { if (!_closed) _ = _cancel.Value; } }
-        private async Task CancelAsync()
-        { try { await _cancellation.CancelAsync().ConfigureAwait(false); } catch { _callbackFailed = true; } }
-        // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
-        // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
-        /// <summary>
-        /// 约束调用的等待时间，超时不证明底层操作已经结束。
-        /// <para>Bounds waiting time without proving that underlying work has ended.</para>
-        /// </summary>
-        /// <returns>满足 Timeout 判定条件时为真。 / True when the timeout condition holds.</returns>
-        public bool Timeout()
-        { lock (_gate) { if (_finished || _timedOut) return false; _timedOut = true; return true; } }
-        // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
-        // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
-        /// <summary>
-        /// 为 ReadCall 约定 Finish 的调用边界，依据点位轮询的当前状态处理。
-        /// <para>Defines the finish operation for point polling within ReadCall.</para>
-        /// </summary>
-        /// <param name="expired">传给 Finish 的 bool 输入。 / bool input to Finish.</param>
-        /// <returns>满足 Finish 判定条件时为真。 / True when the finish condition holds.</returns>
-        public bool Finish(bool expired)
-        { lock (_gate) { _finished = true; if (!expired || _timedOut) return false; _timedOut = true; return true; } }
-        // [AI-Note] 共享状态的读写需遵循这里的锁范围，避免观察到部分更新。
-        // [AI-Note] Keep shared state changes within this lock boundary to avoid partial observations.
-        /// <summary>
-        /// 结束当前通道的使用，保留关闭结果供所有者核对。
-        /// <para>Closes the active channel and leaves completion observable by its owner.</para>
-        /// </summary>
-        /// <returns>异步完成后提供 CloseAsync 的处理结果。 / Await for the result of close.</returns>
-        public async Task<bool> CloseAsync()
-        {
-            Task? cancel;
-            lock (_gate) { _closed = true; cancel = _cancel.IsValueCreated ? _cancel.Value : null; }
-            if (cancel is not null) await cancel.ConfigureAwait(false);
-            _cancellation.Dispose(); return _callbackFailed;
-        }
-    }
 }

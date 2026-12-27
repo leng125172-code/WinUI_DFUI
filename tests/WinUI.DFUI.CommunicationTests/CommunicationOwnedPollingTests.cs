@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-08
 // 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-27 Codex 支持注入计时器并暂停第二次读取 / Allow timer injection and a pause on the second read
 // 功能说明 / Description : 验证 CommunicationOwnedPolling 的调用顺序和结果边界。
 //                          Exercises invocation order and outcome boundaries for CommunicationOwnedPolling.
 // ----------------------------------------------------------------------------
@@ -29,7 +30,7 @@ namespace WinUI.DFUI.CommunicationTests;
 /// <para>Exercises invocation order and outcome boundaries for CommunicationOwnedPolling.</para>
 /// </summary>
 [TestClass]
-public sealed class CommunicationOwnedPollingTests
+public sealed partial class CommunicationOwnedPollingTests
 {
     private static readonly TimeSpan Deadline = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan Interval = TimeSpan.FromMilliseconds(100);
@@ -511,13 +512,14 @@ public sealed class CommunicationOwnedPollingTests
         /// <param name="syncRead">本次调用的 syncRead 输入，按 bool 约定处理。省略时为 <c>false</c>。 / bool input for sync read in this operation. Defaults to <c>false</c>.</param>
         /// <param name="polling">本次调用的 polling 输入，按 bool 约定处理。省略时为 <c>true</c>。 / bool input for polling in this operation. Defaults to <c>true</c>.</param>
         /// <param name="plan">本次调用的 plan 输入，按 CommunicationReadPlan? 约定处理。省略时为 <c>null</c>。 / CommunicationReadPlan? input for plan in this operation. Defaults to <c>null</c>.</param>
+        /// <param name="timeProvider">可替换默认手动时钟以核对读取时限。 / Optional replacement for the manual clock to exercise read deadlines.</param>
         public Harness(bool holdOpen = false, bool holdCallback = false, bool failCallback = false, bool syncRead = false,
-            bool polling = true, CommunicationReadPlan? plan = null)
+            bool polling = true, CommunicationReadPlan? plan = null, TimeProvider? timeProvider = null)
         {
             Driver = new(holdOpen, holdCallback, failCallback, syncRead); Factory = new((_, _) => Driver);
             var id = new CommunicationSessionId("D", 1, Guid.NewGuid());
             Owner = new(Factory, new("D", "模拟", "fixture:read"), id,
-                new(TimeSpan.FromMinutes(1), TimeSpan.FromSeconds(1)), Clock, null,
+                new(TimeSpan.FromMinutes(1), TimeSpan.FromSeconds(1)), timeProvider ?? Clock, null,
                 new(Budget, kind: CommunicationIoKind.SynchronousFallback),
                 polling ? new(plan ?? Plan(), Budget, Hub, new(Interval, ReadTimeout)) : null);
         }
@@ -578,6 +580,7 @@ public sealed class CommunicationOwnedPollingTests
         public async ValueTask DisposeAsync()
         {
             var stop = Owner.StopAsync(); Driver.ReadGate.Release(); Driver.CallbackGate.Release(); Driver.WriteGate.Release(); Driver.Lifetime.OpenGate.Release();
+            Driver.SecondReadGate?.Release();
             try { await stop.WaitAsync(Deadline); } catch (CommunicationSessionLifecycleException) { }
             try { await Owner.DisposeAsync().AsTask().WaitAsync(Deadline); } catch (CommunicationSessionLifecycleException) { }
             await Hub.DisposeAsync(); await Budget.DisposeAsync();
@@ -641,6 +644,10 @@ public sealed class CommunicationOwnedPollingTests
         /// <para>Lets callers observe the Second Read milestone in Fixture without relying on fixed delays.</para>
         /// </summary>
         public TaskCompletionSource SecondRead { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        // [AI-Note] 旧回调触发时保持第二次读取在途，直接观察驱动收到的取消令牌。
+        // [AI-Note] Keep the second call in flight and inspect its token when an old callback fires.
+        internal Gate? SecondReadGate { get; set; }
+        internal CancellationToken SecondReadToken { get; private set; }
         /// <summary>
         /// 记录 Fixture 场景中的 Result，用于核对预期和实际行为。
         /// <para>Captures result for comparing expected and observed behavior in Fixture.</para>
@@ -709,6 +716,11 @@ public sealed class CommunicationOwnedPollingTests
             try
             {
                 await ReadGate.WaitAsync(CancellationToken.None);
+                if (number == 2 && SecondReadGate is { } gate)
+                {
+                    SecondReadToken = token;
+                    await gate.WaitAsync(CancellationToken.None);
+                }
                 return Result?.Invoke(id, plan, number - 1) ?? Batch(id, "P", number - 1, CommunicationValue.FromInt64(42));
             }
             finally { Interlocked.Decrement(ref _active); ReadReturned.TrySetResult(); }
