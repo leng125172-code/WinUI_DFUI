@@ -6,6 +6,7 @@
 # 创建时间 / Created     : 2026-12-12
 # 修改记录 / History     : 2026-12-12 Codex 首次纳入版本库 / First tracked revision
 #                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+#                          2026-12-27 Codex 按同一时窗统计碎片和线程 / Align fragmentation and thread observations
 # 功能说明 / Description : 汇总软件负载下的内存变化，趋势图不参与验收判定。
 #                          Summarize raw software-load memory observations without qualifying a run.
 # ----------------------------------------------------------------------------
@@ -22,7 +23,9 @@
 """
 
 import argparse
+import hashlib
 import json
+import math
 from pathlib import Path
 from statistics import median
 
@@ -35,71 +38,117 @@ FIELDS = (
     ("linuxPrivateDirtyMiB", "LinuxMemory", "PrivateDirtyBytes"),
     ("linuxAnonymousMiB", "LinuxMemory", "AnonymousBytes"),
     ("gcHeapMiB", "Gc", "HeapSizeBytes"),
+    ("gcFragmentedMiB", "Gc", "FragmentedBytes"),
+    ("gcCommittedMiB", "Gc", "TotalCommittedBytes"),
+)
+COUNTERS = (
+    ("processThreads", "Resource", "Threads"),
+    ("poolThreads", "ThreadObservation", "PoolThreads"),
+    ("gen2CollectionsEnd", "Gc", "Gen2Collections"),
 )
 MIB = 1_048_576
 
 
+def _number(value, name):
+    """拒绝布尔、负数和无穷值，缺项由调用方处理。 / Reject booleans, negatives and nonfinite measurements."""
+    if type(value) not in (int, float) or not 0 <= value <= 2**63 - 1 or not math.isfinite(value):
+        raise ValueError(f"Invalid measurement {name}")
+    return value
+
+
+def _sample(row, line):
+    """只保留计算所需的数值，避免长期持有设备和订阅明细。 / Keep only measurements, releasing device details."""
+    if not isinstance(row, dict) or not isinstance(row.get("Resource"), dict):
+        raise ValueError(f"Missing resource object at line {line}")
+    sample = {"second": _number(row["Resource"].get("Seconds"), "Seconds")}
+    for name, group, key in FIELDS + COUNTERS:
+        block = row.get(group)
+        if block is not None and not isinstance(block, dict):
+            raise ValueError(f"Invalid {group} at line {line}")
+        value = block.get(key) if block else None
+        if value is None and name != "workingSetMiB":
+            sample[name] = None
+            continue
+        sample[name] = _number(value, key)
+        if name in ("gen2CollectionsEnd", "processThreads", "poolThreads") and type(value) is not int:
+            raise ValueError(f"Invalid counter {key} at line {line}")
+    # [AI-Note] 两个中位数之差不等于差值的中位数。按同一次 GC 记录相减，不推断对象存活或泄漏。
+    # [AI-Note] Subtract within each GC observation before taking the median. This does not establish object liveness.
+    heap, fragments = sample["gcHeapMiB"], sample["gcFragmentedMiB"]
+    sample["gcHeapLessFragmentationMiB"] = None
+    if heap is not None and fragments is not None:
+        sample["gcHeapLessFragmentationMiB"] = _number(heap - fragments, "HeapSizeBytes - FragmentedBytes")
+    return sample
+
+
 def summarize(path: Path) -> dict:
-    """为 Analyze-CommunicationLongLoadTrend.py 处理 summarize，结果仅对应当前输入。 / Handle summarize for the current Analyze-CommunicationLongLoadTrend.py inputs.
+    """汇总预热结束后十四个半小时窗口，保留输入摘要和未完成标志。
+    Summarize fourteen post-warmup windows, preserving input identity and incomplete windows.
 
     Args:
-        path: 本次处理的路径或来源标识。 / Path or source identity for this operation.
+        path: 本次运行的原始资源记录。 / Raw resource file for one run.
 
     Returns:
-        summarize 针对本次输入的结果。 / Result of summarize for this input.
+        只供诊断的趋势，不产生验收结论。 / Diagnostic trends without an acceptance decision.
 
     Raises:
-        ValueError: 输入或执行状态违反本步骤的约束。 / An input or runtime condition prevents this step from completing.
+        ValueError: 空文件、时间倒退或采样值错误。 / Empty input, non-increasing time or invalid readings.
     """
     rows = []
-    with path.open(encoding="utf-8-sig") as stream:
-        for number, line in enumerate(stream, 1):
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for number, raw in enumerate(stream, 1):
+            digest.update(raw)
+            line = raw.decode("utf-8-sig" if number == 1 else "utf-8")
             if not line.strip():
                 continue
-            row = json.loads(line)
-            second = row["Resource"]["Seconds"]
-            if rows and second <= rows[-1][0]:
+            sample = _sample(json.loads(line), number)
+            if rows and sample["second"] <= rows[-1]["second"]:
                 raise ValueError(f"Resource seconds are not increasing at line {number}")
-            rows.append((second, row))
+            rows.append(sample)
     if not rows:
         raise ValueError("No resource rows")
 
     buckets = []
+    longest = streak = completed = 0
+    previous = None
     for index in range(14):
         start = 3600 + index * 1800
         end = start + 1800
-        selected = [row for second, row in rows if start <= second < end]
-        # A running final bucket must not be represented as a completed window.
-        complete = bool(selected) and rows[-1][0] >= end
+        selected = [row for row in rows if start <= row["second"] < end]
+        if not selected:
+            previous = None
+            continue
+        complete = rows[-1]["second"] >= end
         values = {"index": index, "startSeconds": start,
                   "endSeconds": end, "samples": len(selected), "complete": complete}
-        for name, group, field in FIELDS:
-            samples = [row[group][field] for row in selected
-                       if isinstance(row.get(group), dict) and
-                       isinstance(row[group].get(field), (int, float))]
-            values[name] = round(median(samples) / MIB, 4) if len(samples) == len(selected) and samples else None
-        if selected and all(isinstance(row.get("Gc", {}).get("Gen2Collections"), int)
-                            for row in selected):
-            values["gen2CollectionsEnd"] = selected[-1]["Gc"]["Gen2Collections"]
-        else:
-            values["gen2CollectionsEnd"] = None
-        if selected:
-            buckets.append(values)
-
-    complete_working_sets = [
-        median(row["Resource"]["WorkingSet"] for second, row in rows
-               if bucket["startSeconds"] <= second < bucket["endSeconds"])
-        for bucket in buckets if bucket["complete"]
-    ]
-    longest = streak = 0
-    for index, current in enumerate(complete_working_sets):
-        streak = streak + 1 if index and current > complete_working_sets[index - 1] else 1
-        longest = max(longest, streak)
+        for name in selected[0]:
+            if name == "second":
+                continue
+            samples = [row[name] for row in selected]
+            if None in samples:
+                values[name] = None
+            elif name == "gen2CollectionsEnd":
+                values[name] = samples[-1]
+            elif name.endswith("MiB"):
+                values[name] = round(median(samples) / MIB, 4)
+            else:
+                values[name] = median(samples)
+        buckets.append(values)
+        # [AI-Note] 未结束或空白的窗口不能连接两个上升区间。比较原始字节，避免显示舍入改变趋势。
+        # [AI-Note] Never bridge missing or unfinished windows. Compare bytes before display rounding.
+        if complete:
+            current = median(row["workingSetMiB"] for row in selected)
+            streak = streak + 1 if previous is not None and current > previous else 1
+            previous = current
+            longest = max(longest, streak)
+            completed += 1
     return {
         "kind": "diagnostic_only_not_qualification",
+        "resourcesSha256": digest.hexdigest(),
         "resourceRows": len(rows),
-        "lastResourceSeconds": rows[-1][0],
-        "completeHalfHourBuckets": len(complete_working_sets),
+        "lastResourceSeconds": rows[-1]["second"],
+        "completeHalfHourBuckets": completed,
         "longestIncreasingCompleteWorkingSetRun": longest,
         "buckets": buckets,
     }

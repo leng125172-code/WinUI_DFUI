@@ -10,6 +10,7 @@
 #                          2026-12-27 Codex 纳入五项操作编号去重回归 / Require five operation history regressions
 #                          2026-12-27 Codex 纳入八项订阅生命周期回归 / Require eight subscription lifetime regressions
 #                          2026-12-27 Codex 新增两项命令历史回归 / Require two command history regressions
+#                          2026-12-27 Codex 核对资源趋势计算 / Check load trend calculations
 # 功能说明 / Description : 编排 windows.yml 的持续集成作业。
 #                          Orchestrates CI jobs for windows.yml.
 # ----------------------------------------------------------------------------
@@ -87,6 +88,8 @@ jobs:
         run: dotnet run --project tests/WinUI.DFUI.CommunicationTests -c Release -p:Platform=x64 --no-build -- --progress off --minimum-expected-tests $env:DFUI_MINIMUM_COMMUNICATION_TESTS
       - name: Run optional DFUI communication bridge tests
         run: dotnet test --project tests/WinUI.DFUI.Communication.DfuiBridgeTests/WinUI.DFUI.Communication.DfuiBridgeTests.csproj -c Release -p:Platform=x64 --no-build --no-restore --report-trx --results-directory artifacts/test-results
+      - name: Check communication load trend calculations
+        run: python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p test_communication_load_trend.py -v
       - name: Check communication package evidence rejection
         run: python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p test_communication_packages.py -v
       - name: Check communication Gallery and Demo package evidence rejection
