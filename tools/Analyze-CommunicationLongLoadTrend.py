@@ -9,6 +9,7 @@
 #                          2026-12-27 Codex 按同一时窗统计碎片和线程 / Align fragmentation and thread observations
 #                          2026-12-27 Codex 标出最长上升区间与同期内存变化 / Locate increases and aligned memory changes
 #                          2026-12-28 Codex 对照预热后首尾十次采样 / Compare the first and last ten post-warmup samples
+#                          2026-12-28 Codex 按回收序号核对分代采样 / Match generation samples by collection index
 # 功能说明 / Description : 汇总软件负载下的内存变化，趋势图不参与验收判定。
 #                          Summarize raw software-load memory observations without qualifying a run.
 # ----------------------------------------------------------------------------
@@ -57,6 +58,58 @@ def _number(value, name):
     if type(value) not in (int, float) or not 0 <= value <= 2**63 - 1 or not math.isfinite(value):
         raise ValueError(f"Invalid measurement {name}")
     return value
+
+
+_HEAPS = ("Gen0", "Gen1", "Gen2", "Loh", "Poh")
+_GC_KEYS = {"Index", "Generation", "Compacted", "PinnedObjectsCount", "Generations"}
+
+
+def _gc_sample(gc, line, seen):
+    """检查一次回收的五个堆区域，旧版采样不补零。
+    Check five heap regions from one collection, leaving legacy observations unavailable.
+
+    Args:
+        gc: 当前资源行的回收记录。 / GC fields from a single resource row.
+        line: 原始行号。 / Source line number.
+        seen: 本文件已见序号及其回收快照。 / Collection snapshots already observed in this file.
+
+    Returns:
+        当前行的回收后大小和碎片，未采集时为空。 / Post-GC sizes and fragmentation, or no measurements.
+
+    Raises:
+        ValueError: 记录不完整、计数非法或相同序号的快照矛盾。 / Incomplete, invalid or conflicting snapshots.
+    """
+    if not gc or _GC_KEYS.isdisjoint(gc):
+        return None
+    if not _GC_KEYS.issubset(gc) or type(gc["Compacted"]) is not bool:
+        raise ValueError(f"Missing GC fields at line {line}")
+    for name in ("Index", "Generation", "PinnedObjectsCount"):
+        if type(gc[name]) is not int:
+            raise ValueError(f"Invalid GC {name} at line {line}")
+        _number(gc[name], name)
+    index = gc["Index"]
+    regions = gc["Generations"]
+    if gc["Generation"] > 2 or type(regions) is not list or len(regions) != (5 if index else 0):
+        raise ValueError(f"Invalid generation count at line {line}")
+    if index == 0:
+        return {}
+    result = {}
+    for name, region in zip(_HEAPS, regions, strict=True):
+        if type(region) is not dict:
+            raise ValueError(f"Invalid GC region at line {line}")
+        for phase in ("Before", "After"):
+            size = region.get(f"Size{phase}Bytes")
+            holes = region.get(f"Fragmentation{phase}Bytes")
+            if type(size) is not int or type(holes) is not int or not 0 <= holes <= size <= 2**63 - 1:
+                raise ValueError(f"Invalid GC {name} {phase} at line {line}")
+        result[f"gc{name}SizeMiB"] = region["SizeAfterBytes"]
+        result[f"gc{name}FragmentedMiB"] = region["FragmentationAfterBytes"]
+    # [AI-Note] 统计采样时看到的回收序号。同一快照可能跨多行，独立读取的累计计数不参与比对。
+    # [AI-Note] A collection can span multiple observations. Exclude separately read cumulative counters from identity.
+    identity = {key: gc.get(key) for key in _GC_KEYS | {"HeapSizeBytes", "FragmentedBytes", "TotalCommittedBytes"}}
+    if seen.setdefault(index, identity) != identity:
+        raise ValueError(f"Conflicting GC snapshot at line {line}")
+    return result
 
 
 def _sample(row, line):
@@ -149,6 +202,8 @@ def summarize(path: Path) -> dict:
         ValueError: 空文件、时间倒退或采样值错误。 / Empty input, non-increasing time or invalid readings.
     """
     rows = []
+    snapshots = {}
+    generation_rows = []
     digest = hashlib.sha256()
     with path.open("rb") as stream:
         for number, raw in enumerate(stream, 1):
@@ -156,13 +211,30 @@ def summarize(path: Path) -> dict:
             line = raw.decode("utf-8-sig" if number == 1 else "utf-8")
             if not line.strip():
                 continue
-            sample = _sample(json.loads(line), number)
+            decoded = json.loads(line)
+            sample = _sample(decoded, number)
+            generation_rows.append(_gc_sample(decoded.get("Gc"), number, snapshots))
             if rows and sample["second"] <= rows[-1]["second"]:
                 raise ValueError(f"Resource seconds are not increasing at line {number}")
             rows.append(sample)
     if not rows:
         raise ValueError("No resource rows")
 
+    # [AI-Note] 新数据按采样时间取中位数。未发生回收的行和旧行保持空值，不把序号差当作回收次数。
+    # [AI-Note] Medians weight observations by sample. Never infer collection counts from index gaps.
+    diagnostics = {}
+    if any(data is not None for data in generation_rows):
+        for row, data in zip(rows, generation_rows, strict=True):
+            for region in _HEAPS:
+                for suffix in ("SizeMiB", "FragmentedMiB"):
+                    key = f"gc{region}{suffix}"
+                    row[key] = data.get(key) if data else None
+        diagnostics["generationObservations"] = {
+            "distinctSnapshots": len(snapshots),
+            "rowsWithCollection": sum(bool(data) for data in generation_rows),
+            "rowsBeforeFirstCollection": generation_rows.count({}),
+            "rowsWithoutDiagnostics": generation_rows.count(None),
+        }
     buckets = []
     longest = completed = 0
     streak = []
@@ -208,6 +280,7 @@ def summarize(path: Path) -> dict:
             completed += 1
     return {
         "kind": "diagnostic_only_not_qualification",
+        **diagnostics,
         "resourcesSha256": digest.hexdigest(),
         "resourceRows": len(rows),
         "lastResourceSeconds": rows[-1]["second"],

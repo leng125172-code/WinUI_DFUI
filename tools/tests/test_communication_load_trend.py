@@ -6,6 +6,7 @@
 # 修改记录 / History     : 2026-12-27 Codex 初始创建 / Initial creation
 #                          2026-12-27 Codex 核对连续上升区间 / Verify increasing intervals
 #                          2026-12-28 Codex 对照预热后首尾十次采样 / Compare the first and last ten post-warmup samples
+#                          2026-12-28 Codex 按回收序号核对分代采样 / Match generation samples by collection index
 # 功能说明 / Description : 用合成资源记录检查半小时内存和线程趋势。
 #                          Check half-hour memory and thread trends with synthetic resource records.
 # ----------------------------------------------------------------------------
@@ -47,6 +48,19 @@ def _row(second, working_set=8):
     }
 
 
+def _regions(second, index=5):
+    """合成一份分代采样，保留同一序号的原始计数。 / Create one synthetic snapshot at a specified index."""
+    row = _row(second)
+    gc = row["Gc"]
+    gc.update(Index=index, Generation=2 if index else 0, Compacted=False, PinnedObjectsCount=0,
+              HeapSizeBytes=15 * _MIB if index else 0, FragmentedBytes=5 * _MIB if index else 0,
+              TotalCommittedBytes=20 * _MIB if index else 0,
+              Generations=[dict(SizeBeforeBytes=i * _MIB, FragmentationBeforeBytes=0,
+                                SizeAfterBytes=(i + 1) * _MIB, FragmentationAfterBytes=_MIB)
+                           for i in range(5)] if index else [])
+    return row
+
+
 class CommunicationLoadTrendTests(unittest.TestCase):
     """核对诊断记录与原始输入的对应关系。 / Match diagnostic summaries to their exact source records."""
 
@@ -60,6 +74,75 @@ class CommunicationLoadTrendTests(unittest.TestCase):
         """将各行写入临时文件，返回汇总并保留输入异常。 / Write rows locally and return the summary, propagating input errors."""
         self.path.write_bytes(b"".join(json.dumps(row).encode("utf-8") + b"\n" for row in rows))
         return _TREND.summarize(self.path)
+
+    def test_distinct_generation_snapshots(self):
+        """重复序号只算一份回收快照，按时间采样的中位数仍保留重复行。 / Count snapshots once and retain time weighting."""
+        first = _regions(3600)
+        again = _regions(3660)
+        again["Gc"]["Gen2Collections"] += 1
+        latest = _regions(3690, 19)
+        latest["Gc"]["Generations"][2]["FragmentationAfterBytes"] = 0
+        latest["Gc"]["FragmentedBytes"] -= _MIB
+        result = self._summarize(_regions(0, 0), first, again, latest, _row(5400))
+        self.assertEqual(result["generationObservations"],
+                         dict(distinctSnapshots=2, rowsWithCollection=3, rowsBeforeFirstCollection=1, rowsWithoutDiagnostics=1))
+        bucket = result["buckets"][0]
+        for i, name in enumerate(("Gen0", "Gen1", "Gen2", "Loh", "Poh")):
+            self.assertEqual(bucket[f"gc{name}SizeMiB"], i + 1)
+            self.assertEqual(bucket[f"gc{name}FragmentedMiB"], 1)
+        self.assertIsNone(result["buckets"][1]["gcGen2FragmentedMiB"])
+
+    def test_legacy_and_pre_collection(self):
+        """旧版记录与回收前的空数组不产生虚假的零值。 / Neither older records nor pre-GC rows imply zero fragmentation."""
+        old = self._summarize(_row(3600))
+        self.assertNotIn("generationObservations", old)
+        self.assertNotIn("gcPohSizeMiB", old["buckets"][0])
+        result = self._summarize(_regions(3600, 0), _regions(3601, 1))
+        self.assertIsNone(result["buckets"][0]["gcPohSizeMiB"])
+        self.assertEqual(result["generationObservations"]["distinctSnapshots"], 1)
+
+    def test_invalid_collection_header(self):
+        """拒绝不完整或类型错误的分代记录。 / Reject partial and mistyped snapshot headers."""
+        for key, value in (("Index", True), ("Index", -1), ("Index", 0), ("Index", 2**63),
+                           ("Generation", 3), ("Generation", 0.0), ("Compacted", 1),
+                           ("PinnedObjectsCount", -1), ("Generations", []), ("Generations", None)):
+            row = _regions(3600)
+            row["Gc"][key] = value
+            with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                self._summarize(row)
+        row = _regions(3600)
+        del row["Gc"]["Index"]
+        with self.assertRaises(ValueError):
+            self._summarize(row)
+
+    def test_invalid_region(self):
+        """各代和两个回收阶段独立检查范围。 / Check each region independently before and after collection."""
+        for index in range(5):
+            for phase in ("Before", "After"):
+                for field, value in (("Size", -1), ("Size", False), ("Size", 2**63),
+                                     ("Fragmentation", -1), ("Fragmentation", 9 * _MIB), ("Fragmentation", 1.0)):
+                    row = _regions(3600)
+                    row["Gc"]["Generations"][index][f"{field}{phase}Bytes"] = value
+                    with self.subTest(index=index, phase=phase, field=field, value=value), self.assertRaises(ValueError):
+                        self._summarize(row)
+
+    def test_reused_snapshot_index(self):
+        """同一序号不能带两套堆数据。 / One index cannot identify two heap layouts."""
+        altered = _regions(3690)
+        altered["Gc"]["Generations"][3]["SizeAfterBytes"] += 1
+        with self.assertRaisesRegex(ValueError, "Conflicting GC"):
+            self._summarize(_regions(3600), _regions(3630, 6), altered)
+
+    def test_generation_changes_across_stable_windows(self):
+        """稳定期和连续上升段均保持字节精度。 / Preserve byte precision in endpoint and rise comparisons."""
+        rows = [_regions(3600 + i * 180, i + 1) for i in range(20)]
+        for row in rows[10:]:
+            row["Resource"]["WorkingSet"] += 1
+            row["Gc"]["Generations"][1]["FragmentationAfterBytes"] -= 2
+            row["Gc"]["FragmentedBytes"] -= 2
+        result = self._summarize(*rows, _regions(7200, 21))
+        self.assertEqual(result["longestWorkingSetRises"][0]["medianChanges"]["gcGen1FragmentedBytes"], -2)
+        self.assertEqual(result["stableEndpoints"]["metrics"]["gcGen1FragmentedBytes"]["delta"], -2)
 
     def test_disjoint_stable_endpoints(self):
         """预热不计入，少于二十条不重叠取样。 / Exclude warmup and require two disjoint ten-sample windows."""
