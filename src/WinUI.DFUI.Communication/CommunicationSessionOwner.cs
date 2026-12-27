@@ -7,6 +7,7 @@
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-27 Codex 接入按需只读查询 / Integrate on-demand read-only queries
 //                          2026-12-27 Codex 按设备共用跨代去重记录 / Share operation history across device sessions
+//                          2026-12-27 Codex 先取消启动等待，再中断协议接收 / Cancel startup before interrupting reception
 // 功能说明 / Description : 处理 CommunicationSessionOwner 中的会话所有权。
 //                          Handles session ownership in CommunicationSessionOwner.
 // ----------------------------------------------------------------------------
@@ -481,14 +482,13 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
             publisher = _publishQueue;
             if (!_completion.Task.IsCompleted) _state = CommunicationSessionState.Stopping;
         }
-        // Admission is already closed at the owner gate; queue cancellation does no SDK work inline.
+        // [AI-Note] 先置位会话令牌，协议收包取消可能同时结束启动等待。回调由 RunAsync 在释放前等待。
+        // [AI-Note] Signal lifetime first because receiver cancellation may end startup. RunAsync drains callbacks before disposal.
+        _ = _cancel.Value;
         if (commands is not null) _ = commands.StopAsync();
         if (polling is not null) _ = polling.StopAsync();
         if (messages is not null) _ = messages.StopAsync();
         if (publisher is not null) _ = publisher.StopAsync();
-        // CancelAsync never runs arbitrary SDK cancellation callbacks inline on the UI caller.
-        // Lazy retains the task; RunAsync observes it before disposal.
-        _ = _cancel.Value;
         if (notStarted)
         {
             _ready.TrySetCanceled();
@@ -856,6 +856,16 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
             if (await Task.WhenAny(_attached.Task, _shutdownChecksFinished.Task).ConfigureAwait(false) != _attached.Task) return;
             var session = await _attached.Task.ConfigureAwait(false);
             if (session is null || _shutdownChecksFinished.Task.IsCompleted) return;
+            // [AI-Note] 零宽限期时中断可能抢先结束接收。先取消启动和收包，不在锁内等待驱动。
+            // [AI-Note] A zero grace period can abort reception first. Signal startup and receive cancellation outside the lock.
+            CommunicationMessageLoop? messages;
+            lock (_gate) messages = _messageLoop;
+            if (messages is not null)
+            {
+                _ = _cancel.Value;
+                _ = messages.StopAsync();
+                if (_shutdownChecksFinished.Task.IsCompleted) return;
+            }
             lock (_gate) { _state = CommunicationSessionState.Aborting; _activeAbort++; _aborts++; }
             try { session.RequestAbort(); }
             catch { RecordFailure(CommunicationSessionFailure.AbortFailed); }
