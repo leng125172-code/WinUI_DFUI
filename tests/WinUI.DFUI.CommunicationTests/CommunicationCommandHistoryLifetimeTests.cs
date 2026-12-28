@@ -153,4 +153,37 @@ public sealed class CommunicationCommandHistoryLifetimeTests
         Assert.AreEqual(count, executor.Calls);
         Assert.AreEqual(count, queue.GetSnapshot().RememberedOperations);
     }
+
+    /// <summary>
+    /// 第二页预留成功后若宿主容量不足，释放配额后仍可提交同一编号。
+    /// <para>Retry the first ID of page two after a Host capacity rejection without losing page one.</para>
+    /// </summary>
+    /// <returns>等待所有受理的命令完成。 / Await every accepted command.</returns>
+    [TestMethod]
+    public async Task HostRejectionAtPageBoundaryPreservesIdsAndRetrySlot()
+    {
+        var session = new CommunicationSessionId("D", 1, Guid.NewGuid());
+        var executor = new InMemoryExecutor();
+        var capacity = new CommunicationCommandCapacity(new(1, 4096));
+        await using var budget = new CommunicationIoBudget();
+        await using var queue = new CommunicationCommandQueue(session, executor, budget,
+            new(maximumRememberedOperations: 257), capacity: capacity);
+        queue.Start();
+        var ids = Enumerable.Range(0, 257).Select(_ => Guid.NewGuid()).ToArray();
+        for (int i = 0; i < 256; i++) await SubmitAsync(queue, session, ids[i]);
+
+        using (var lease = capacity.TryReserve(1).Lease)
+        {
+            Assert.IsNotNull(lease);
+            Assert.AreEqual(CommunicationCommandAdmission.HostCapacityFull,
+                queue.TryEnqueue(Request(session, ids[256])).Admission);
+            Assert.AreEqual(256, queue.GetSnapshot().RememberedOperations);
+        }
+
+        await SubmitAsync(queue, session, ids[256]);
+        foreach (var id in ids)
+            Assert.AreEqual(CommunicationCommandAdmission.DuplicateOperation, queue.TryEnqueue(Request(session, id)).Admission);
+        Assert.AreEqual(257, executor.Calls);
+        Assert.AreEqual(257, queue.GetSnapshot().RememberedOperations);
+    }
 }

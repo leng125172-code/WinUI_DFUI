@@ -16,7 +16,7 @@
 #                          2026-12-28 Codex 增加七项点值读取检查 / Require seven point value tests
 #                          2026-12-28 Codex 逐台核对模拟命令回执 / Reconcile simulated commands per device
 #                          2026-12-28 Codex 增加三项模拟批次存活期回归 / Add three simulator batch lifetime tests
-#                          2026-12-28 Codex 纳入三项分页去重回归 / Require three paged history regressions
+#                          2026-12-28 Codex 纳入四项分页去重回归 / Require four paged history regressions
 # 功能说明 / Description : 编排 windows.yml 的持续集成作业。
 #                          Orchestrates CI jobs for windows.yml.
 # ----------------------------------------------------------------------------
@@ -53,7 +53,7 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   DOTNET_DISABLE_GUI_ERRORS: '1'
   DFUI_MINIMUM_HOSTING_TESTS: '556'
-  DFUI_MINIMUM_COMMUNICATION_TESTS: '526'
+  DFUI_MINIMUM_COMMUNICATION_TESTS: '527'
 
 jobs:
   # build-test-pack  上游输入 / Inputs: 触发事件 / trigger event
