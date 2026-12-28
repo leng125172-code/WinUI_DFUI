@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-10
 // 修改记录 / History     : 2026-12-10 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-28 Codex 核实设备、提交边界和原始回读 / Verify device, handoff and raw readback
 // 功能说明 / Description : 处理 CommunicationParameterAdapter 中的参数编辑、校验与提交。
 //                          Handles parameter editing, validation and submission in CommunicationParameterAdapter.
 // ----------------------------------------------------------------------------
@@ -75,7 +76,7 @@ public sealed class DfuiCommunicationParameterAdapter : IDfuiParameterAdapter, I
         try
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
-            return ToSnapshot(await _source.ReadFencedAsync(deviceId, cancellationToken).ConfigureAwait(false));
+            return ToSnapshot(await _source.ReadFencedAsync(deviceId, cancellationToken).ConfigureAwait(false), deviceId);
         }
         finally { _ordering.Release(); }
     }
@@ -95,47 +96,62 @@ public sealed class DfuiCommunicationParameterAdapter : IDfuiParameterAdapter, I
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
             DfuiCommunicationParameterReadback baseline;
-            IReadOnlyDictionary<string, CommunicationValue> changes;
+            CommunicationWriteRequest command;
             try
             {
                 baseline = await _source.ReadFencedAsync(request.DeviceId, cancellationToken).ConfigureAwait(false);
-                _ = ToSnapshot(baseline);
+                _ = ToSnapshot(baseline, request.DeviceId);
                 if (baseline.Revision != request.ExpectedRevision)
-                    return await FinishWithAuditAsync(request, DfuiParameterWriteStatus.Conflict, "The authoritative revision changed.", cancellationToken).ConfigureAwait(false);
-                changes = MapChanges(request, baseline);
+                    return await FinishBeforeHandoffAsync(request, DfuiParameterWriteStatus.Conflict, "The authoritative revision changed.", cancellationToken).ConfigureAwait(false);
+                // [AI-Note] 构造失败时尚未移交命令，必须按未发送处理。
+                // [AI-Note] Construction failures occur before handoff and cannot indicate a possible send.
+                command = new CommunicationWriteRequest(baseline.Session, request.OperationId, request.Actor,
+                    request.ExpectedRevision, MapChanges(request, baseline));
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
             catch
             {
-                return await FinishWithAuditAsync(request, DfuiParameterWriteStatus.Rejected, "The write request could not be validated.", cancellationToken).ConfigureAwait(false);
+                return await FinishBeforeHandoffAsync(request, DfuiParameterWriteStatus.Rejected, "The write request could not be validated.", cancellationToken).ConfigureAwait(false);
             }
 
             if (!await IsAuthorizedAsync(request, cancellationToken).ConfigureAwait(false))
-                return await FinishWithAuditAsync(request, DfuiParameterWriteStatus.Rejected, "Write authorization was denied.", cancellationToken).ConfigureAwait(false);
+                return await FinishBeforeHandoffAsync(request, DfuiParameterWriteStatus.Rejected, "Write authorization was denied.", cancellationToken).ConfigureAwait(false);
             if (!await TryAuditAsync(request, DfuiCommunicationParameterAuditOutcome.Authorized, cancellationToken).ConfigureAwait(false))
                 return new(DfuiParameterWriteStatus.Rejected, message: "The mandatory write audit was unavailable.");
-            if (!await IsAuthorizedAsync(request, cancellationToken).ConfigureAwait(false))
-                return await FinishWithAuditAsync(request, DfuiParameterWriteStatus.Rejected,
-                    "Write authorization was revoked before command admission.", CancellationToken.None).ConfigureAwait(false);
-
-            CommunicationCommandResult result;
+            // [AI-Note] 授权意图已持久化。网关接手前的取消仍需记录确定的未提交结果。
+            // [AI-Note] Close the recorded intent with a definite rejection on cancellation before handoff.
             try
             {
-                var command = new CommunicationWriteRequest(baseline.Session, request.OperationId, request.Actor,
-                    request.ExpectedRevision, changes);
-                result = await _commands.SubmitAsync(command, cancellationToken).ConfigureAwait(false);
+                cancellationToken.ThrowIfCancellationRequested();
+                if (!await IsAuthorizedAsync(request, cancellationToken).ConfigureAwait(false))
+                    return await FinishBeforeHandoffAsync(request, DfuiParameterWriteStatus.Rejected,
+                        "Write authorization was revoked before command admission.", CancellationToken.None).ConfigureAwait(false);
+                cancellationToken.ThrowIfCancellationRequested();
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
-                return await FinishWithAuditAsync(request, DfuiParameterWriteStatus.Indeterminate,
-                    "Command admission or execution was interrupted after ownership was transferred.", CancellationToken.None).ConfigureAwait(false);
+                return await FinishBeforeHandoffAsync(request, DfuiParameterWriteStatus.Rejected,
+                    "The write was cancelled before command admission.", CancellationToken.None).ConfigureAwait(false);
+            }
+
+            DfuiParameterWriteResult mapped;
+            try
+            {
+                var result = await _commands.SubmitAsync(command, cancellationToken).ConfigureAwait(false);
+                mapped = await MapCompletionAsync(request, baseline, command.Changes, result).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                mapped = new(DfuiParameterWriteStatus.Indeterminate,
+                    message: "Command admission or execution was interrupted after ownership was transferred.");
             }
             catch
             {
-                return await FinishWithAuditAsync(request, DfuiParameterWriteStatus.Indeterminate,
-                    "Command admission or execution failed after ownership was transferred.", CancellationToken.None).ConfigureAwait(false);
+                mapped = new(DfuiParameterWriteStatus.Indeterminate,
+                    message: "The gateway did not return a reliable command outcome.");
             }
-            var mapped = await MapCompletionAsync(request, baseline, changes.Keys, result).ConfigureAwait(false);
+            // [AI-Note] 移交后无法证明未发送。终态审计失败时禁止提示操作员重新下发。
+            // [AI-Note] An audit outage after handoff cannot prove non-delivery or justify a retry.
             if (!await TryAuditAsync(request, ToAuditOutcome(mapped.Status), CancellationToken.None).ConfigureAwait(false))
                 return new(DfuiParameterWriteStatus.Indeterminate, message: "The write completed without durable audit confirmation.");
             return mapped;
@@ -144,29 +160,42 @@ public sealed class DfuiCommunicationParameterAdapter : IDfuiParameterAdapter, I
     }
 
     private async Task<DfuiParameterWriteResult> MapCompletionAsync(DfuiParameterWriteRequest request,
-        DfuiCommunicationParameterReadback baseline, IEnumerable<string> submittedPointIds, CommunicationCommandResult result)
+        DfuiCommunicationParameterReadback baseline, IReadOnlyDictionary<string, CommunicationValue> submitted, CommunicationCommandResult result)
     {
-        var expectedPoints = submittedPointIds.ToHashSet(StringComparer.Ordinal);
-        if (result.OperationId != request.OperationId || result.Session != baseline.Session ||
-            result.Progress.Count != expectedPoints.Count || result.Progress.Keys.Any(key => !expectedPoints.Contains(key)))
-            return new(DfuiParameterWriteStatus.Indeterminate, message: "The command returned evidence for a different operation, session, or point set.");
-        var progress = result.Progress.Values.ToArray();
-        if (progress.Length != request.Changes.Count || progress.Length == 0)
+        if (result?.Progress is null || result.OperationId != request.OperationId || result.Session != baseline.Session ||
+            result.Progress.Count != submitted.Count || submitted.Count == 0 || submitted.Count != request.Changes.Count)
+            return new(DfuiParameterWriteStatus.Indeterminate, message: "The command returned incomplete or unrelated evidence.");
+
+        // [AI-Note] 按键值对一次快照，避免分开读取可变网关字典的键和值。
+        // [AI-Note] Capture keys together with their evidence in one pass over the gateway result.
+        var evidence = new Dictionary<string, CommunicationPointWriteProgress>(submitted.Count, StringComparer.Ordinal);
+        foreach (var pair in result.Progress)
+        {
+            if (pair.Value is null || !submitted.ContainsKey(pair.Key) || !evidence.TryAdd(pair.Key, pair.Value))
+                return new(DfuiParameterWriteStatus.Indeterminate, message: "The command returned inconsistent point evidence.");
+        }
+        if (evidence.Count != submitted.Count)
             return new(DfuiParameterWriteStatus.Indeterminate, message: "The command returned incomplete point evidence.");
+        var progress = evidence.Values;
         if (progress.All(point => point.Stage == CommunicationWriteStage.RejectedBeforeSend))
         {
-            var status = progress.All(point => point.Failure == CommunicationWriteFailure.RevisionConflict)
+            if (progress.Any(point => point.Failure == CommunicationWriteFailure.None || !Enum.IsDefined(point.Failure)))
+                return new(DfuiParameterWriteStatus.Indeterminate, message: "A pre-send rejection has no valid reason.");
+            // [AI-Note] 同一批参数共用版本号，任一点发生冲突都必须重新读取。
+            // [AI-Note] All points share a revision. A conflict on any point requires a fresh read.
+            var status = progress.Any(point => point.Failure == CommunicationWriteFailure.RevisionConflict)
                 ? DfuiParameterWriteStatus.Conflict : DfuiParameterWriteStatus.Rejected;
             return new(status, message: status == DfuiParameterWriteStatus.Conflict
                 ? "The device rejected the source revision." : "The command was rejected before send.");
         }
-        if (!progress.All(point => point.Stage == CommunicationWriteStage.Acknowledged))
+        if (result.Failure != CommunicationCommandFailure.None ||
+            !progress.All(point => point.Stage == CommunicationWriteStage.Acknowledged && point.Failure == CommunicationWriteFailure.None))
             return new(DfuiParameterWriteStatus.Indeterminate, message: "The command has partial or uncertain point outcomes.");
 
         try
         {
             var readback = await _source.ReadFencedAsync(request.DeviceId, CancellationToken.None).ConfigureAwait(false);
-            var snapshot = ToSnapshot(readback);
+            var snapshot = ToSnapshot(readback, request.DeviceId);
             if (readback.Session != baseline.Session || snapshot.Revision <= request.ExpectedRevision)
                 return new(DfuiParameterWriteStatus.Indeterminate, message: "Acknowledgement was not confirmed by a newer fenced readback.");
             foreach (var change in request.Changes)
@@ -176,7 +205,11 @@ public sealed class DfuiCommunicationParameterAdapter : IDfuiParameterAdapter, I
                     !BindingsMatch(submittedBinding, confirmedBinding))
                     return new(DfuiParameterWriteStatus.Indeterminate, snapshot,
                         "The authoritative parameter binding changed after command admission.");
-                if (!snapshot.Values.TryGetValue(change.Key, out var value) || !value.Equals(change.Value))
+                // [AI-Note] 相邻浮点值可转换成相同的十进制值，先比较点位原值。
+                // [AI-Note] Adjacent doubles can map to the same decimal. Compare the raw point value first.
+                var point = submittedBinding.PointId;
+                if (!submitted[point].ToObject().Equals(readback.Samples[point].Value!.ToObject()) ||
+                    !snapshot.Values.TryGetValue(change.Key, out var value) || !value.Equals(change.Value))
                     return new(DfuiParameterWriteStatus.Indeterminate, snapshot,
                         "A newer authoritative value differs after an acknowledged write.");
             }
@@ -191,7 +224,6 @@ public sealed class DfuiCommunicationParameterAdapter : IDfuiParameterAdapter, I
     private static IReadOnlyDictionary<string, CommunicationValue> MapChanges(DfuiParameterWriteRequest request,
         DfuiCommunicationParameterReadback baseline)
     {
-        if (baseline.Session.DeviceId != request.DeviceId) throw new InvalidDataException("Readback device identity mismatch.");
         var result = new Dictionary<string, CommunicationValue>(StringComparer.Ordinal);
         foreach (var change in request.Changes)
         {
@@ -215,7 +247,8 @@ public sealed class DfuiCommunicationParameterAdapter : IDfuiParameterAdapter, I
                 CommunicationValueKind.UInt64 when value.Kind == DfuiParameterValueKind.Number && decimal.Truncate(value.NumericValue!.Value) == value.NumericValue =>
                     CommunicationValue.FromUInt64(checked((ulong)value.NumericValue.Value)),
                 CommunicationValueKind.Decimal when value.Kind == DfuiParameterValueKind.Number => CommunicationValue.FromDecimal(value.NumericValue!.Value),
-                CommunicationValueKind.Float64 when value.Kind == DfuiParameterValueKind.Number => CommunicationValue.FromFloat64((double)value.NumericValue!.Value),
+                CommunicationValueKind.Float64 when value.NumericValue is decimal number &&
+                    checked((decimal)(double)number) == number => CommunicationValue.FromFloat64((double)number),
                 CommunicationValueKind.Text when value.Kind is DfuiParameterValueKind.Text or DfuiParameterValueKind.Choice => CommunicationValue.FromText(value.TextValue!),
                 _ => throw new InvalidDataException("The parameter value cannot be represented by the communication point.")
             };
@@ -223,8 +256,9 @@ public sealed class DfuiCommunicationParameterAdapter : IDfuiParameterAdapter, I
         catch (OverflowException error) { throw new InvalidDataException("The parameter value exceeds the communication point range.", error); }
     }
 
-    private static DfuiParameterSnapshot ToSnapshot(DfuiCommunicationParameterReadback readback)
+    private static DfuiParameterSnapshot ToSnapshot(DfuiCommunicationParameterReadback readback, string deviceId)
     {
+        if (readback.Session.DeviceId != deviceId) throw new InvalidDataException("Readback device identity mismatch.");
         var definitions = readback.Bindings.Values.Select(binding => binding.Definition).ToArray();
         var values = new Dictionary<string, DfuiParameterValue>(StringComparer.Ordinal);
         foreach (var binding in readback.Bindings.Values)
@@ -276,11 +310,11 @@ public sealed class DfuiCommunicationParameterAdapter : IDfuiParameterAdapter, I
         catch { return false; }
     }
 
-    private async Task<DfuiParameterWriteResult> FinishWithAuditAsync(DfuiParameterWriteRequest request,
+    private async Task<DfuiParameterWriteResult> FinishBeforeHandoffAsync(DfuiParameterWriteRequest request,
         DfuiParameterWriteStatus status, string message, CancellationToken cancellationToken)
     {
         var audited = await TryAuditAsync(request, ToAuditOutcome(status), cancellationToken).ConfigureAwait(false);
-        return audited ? new(status, message: message) : new(DfuiParameterWriteStatus.Rejected, message: "The write was not sent and its audit was unavailable.");
+        return new(status, message: audited ? message : message + " The write was not sent and its audit was unavailable.");
     }
 
     private async Task<bool> TryAuditAsync(DfuiParameterWriteRequest request,

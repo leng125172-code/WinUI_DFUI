@@ -10,7 +10,16 @@ The application must provide all three boundaries:
 - `IDfuiCommunicationParameterWriteAuthorization`: the current application/field authorization check, evaluated immediately before command admission.
 - `IDfuiCommunicationParameterAuditSink`: mandatory credential-free intent and final-outcome audit storage.
 
-`OperationId`, `Actor`, and `ExpectedRevision` are copied unchanged into `CommunicationWriteRequest`, and submission always uses `CommunicationSupervisor.TryEnqueue`. Queue admission and driver acknowledgement never mean `Applied`: all points must be acknowledged, then a newer fenced authoritative revision from the same session must exactly match every requested value. Partial, sent, unknown, audit-unconfirmed, or unreconciled outcomes are `Indeterminate`; known revision rejection is `Conflict`; known pre-send denial is `Rejected`.
+The adapter checks the device ID before displaying a snapshot or comparing revisions. The supervisor gateway submits the original `OperationId`, `Actor`, and `ExpectedRevision` through `CommunicationSupervisor.TryEnqueue`.
+
+| Result | Evidence required |
+| --- | --- |
+| `Applied` | The command and every point succeeded. A newer fenced read from the same session matches the original bindings, point values and requested parameter values. The final audit succeeded. |
+| `Conflict` | The device revision changed before submission, or every point was rejected before sending and at least one reported a revision conflict. Refresh the complete parameter set. |
+| `Rejected` | Validation, authorization, intent audit or cancellation prevented handoff, or the gateway confirmed a valid pre-send rejection for each point without a revision conflict. |
+| `Indeterminate` | The gateway cannot establish a consistent outcome, the confirmed values differ, or a terminal audit fails after handoff. Read back before deciding whether to submit another command. |
+
+For a Float64 point, the decimal setpoint must survive conversion to double and back. Confirmation compares the raw double before accepting the decimal display value. Two adjacent doubles can have the same decimal representation.
 
 Supported parameter values are integer/decimal numeric points, Boolean, UTF-8 text, and choice keys represented by text points. Binary points, non-good quality, missing samples, schema mismatches, unknown/read-only fields, and invalid ranges are rejected before command admission. The bridge performs no automatic retry.
 

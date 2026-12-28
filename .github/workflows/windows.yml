@@ -17,6 +17,7 @@
 #                          2026-12-28 Codex 逐台核对模拟命令回执 / Reconcile simulated commands per device
 #                          2026-12-28 Codex 增加三项模拟批次存活期回归 / Add three simulator batch lifetime tests
 #                          2026-12-28 Codex 纳入四项分页去重回归 / Require four paged history regressions
+#                          2026-12-28 Codex 双架构核对桥接结果 / Check bridge outcomes on both architectures
 # 功能说明 / Description : 编排 windows.yml 的持续集成作业。
 #                          Orchestrates CI jobs for windows.yml.
 # ----------------------------------------------------------------------------
@@ -54,6 +55,7 @@ env:
   DOTNET_DISABLE_GUI_ERRORS: '1'
   DFUI_MINIMUM_HOSTING_TESTS: '556'
   DFUI_MINIMUM_COMMUNICATION_TESTS: '527'
+  DFUI_MINIMUM_BRIDGE_TESTS: '42'
 
 jobs:
   # build-test-pack  上游输入 / Inputs: 触发事件 / trigger event
@@ -93,7 +95,7 @@ jobs:
       - name: Run vendor-independent communication contract tests
         run: dotnet run --project tests/WinUI.DFUI.CommunicationTests -c Release -p:Platform=x64 --no-build -- --progress off --minimum-expected-tests $env:DFUI_MINIMUM_COMMUNICATION_TESTS
       - name: Run optional DFUI communication bridge tests
-        run: dotnet test --project tests/WinUI.DFUI.Communication.DfuiBridgeTests/WinUI.DFUI.Communication.DfuiBridgeTests.csproj -c Release -p:Platform=x64 --no-build --no-restore --report-trx --results-directory artifacts/test-results
+        run: dotnet test --project tests/WinUI.DFUI.Communication.DfuiBridgeTests/WinUI.DFUI.Communication.DfuiBridgeTests.csproj -c Release -p:Platform=x64 --no-build --no-restore --report-trx --results-directory artifacts/test-results --minimum-expected-tests $env:DFUI_MINIMUM_BRIDGE_TESTS
       - name: Check simulated command history calculations
         run: python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p test_communication_command_history.py -v
       - name: Check communication load trend calculations
@@ -322,6 +324,17 @@ jobs:
         run: dotnet build tests/WinUI.DFUI.CommunicationTests -c Release -p:Platform=ARM64 -warnaserror
       - name: Run communication contracts on native ARM64
         run: dotnet run --project tests/WinUI.DFUI.CommunicationTests -c Release -p:Platform=ARM64 --no-build -- --progress off --minimum-expected-tests $env:DFUI_MINIMUM_COMMUNICATION_TESTS
+      - name: Build DFUI communication bridge tests on native ARM64
+        run: dotnet build tests/WinUI.DFUI.Communication.DfuiBridgeTests -c Release -p:Platform=ARM64 -warnaserror
+      - name: Run DFUI communication bridge tests on native ARM64
+        run: dotnet test --project tests/WinUI.DFUI.Communication.DfuiBridgeTests/WinUI.DFUI.Communication.DfuiBridgeTests.csproj -c Release -p:Platform=ARM64 --no-build --no-restore --report-trx --results-directory artifacts/bridge-test-results-arm64 --minimum-expected-tests $env:DFUI_MINIMUM_BRIDGE_TESTS
+      - name: Save native ARM64 communication bridge test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-arm64-bridge-test-results
+          path: artifacts/bridge-test-results-arm64/*.trx
+          if-no-files-found: error
       - name: Consume actual SDK communication previews on native ARM64
         run: python tools/Verify-CommunicationPackages.py --platform ARM64 --sdk-preview --load-seconds 5 --lifecycle-cycles 20 --output artifacts/communication-package-arm64
       - name: Reconcile simulated write receipts per device (arm64)

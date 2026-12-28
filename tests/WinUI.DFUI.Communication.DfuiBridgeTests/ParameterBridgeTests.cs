@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-10
 // 修改记录 / History     : 2026-12-10 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-28 Codex 核对设备、浮点读回与冲突证据 / Check device, float and contradictory evidence
 // 功能说明 / Description : 验证 ParameterBridge 的调用顺序和结果边界。
 //                          Exercises invocation order and outcome boundaries for ParameterBridge.
 // ----------------------------------------------------------------------------
@@ -255,6 +256,215 @@ public sealed class ParameterBridgeTests
     {
         Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new DfuiCommunicationParameterBinding(
             NumericDefinition(), "temperature.raw", CommunicationValueKind.Bytes));
+    }
+
+    /// <summary>
+    /// 读取指定设备时，禁止把另一台设备的参数显示在当前页面。
+    /// <para>Never display another device's parameters under the requested device ID.</para>
+    /// </summary>
+    /// <returns>等待错误设备的回读被拒绝。 / Await rejection of a mismatched device.</returns>
+    [TestMethod]
+    public async Task ReadRejectsAnotherDevice()
+    {
+        var fixture = new Fixture();
+        await Assert.ThrowsExactlyAsync<InvalidDataException>(() => fixture.Adapter.ReadAsync("device-b", CancellationToken.None));
+    }
+
+    /// <summary>
+    /// 另一设备的版本号不能触发当前设备的版本冲突。
+    /// <para>A foreign revision cannot establish a conflict on the requested device.</para>
+    /// </summary>
+    /// <returns>核实网关未接收命令。 / Verify no command reached the gateway.</returns>
+    [TestMethod]
+    public async Task ForeignBaselineIsRejectedBeforeRevisionComparison()
+    {
+        var fixture = new Fixture(initialRevision: 2);
+        var write = new DfuiParameterWriteRequest("device-b", 1, Guid.NewGuid(), "engineer", fixture.Request(1, 25m).Changes);
+        var result = await fixture.Adapter.WriteAsync(write, CancellationToken.None);
+        Assert.AreEqual(DfuiParameterWriteStatus.Rejected, result.Status);
+        Assert.AreEqual(0, fixture.Commands.Requests.Count);
+        Assert.AreEqual(DfuiCommunicationParameterAuditOutcome.Rejected, fixture.Audit.Outcomes.Single());
+    }
+
+    /// <summary>
+    /// 比较点位原始浮点值，防止相邻读数转换为相同十进制值后误报成功。
+    /// <para>Distinguish adjacent point values that round to the same decimal display value.</para>
+    /// </summary>
+    /// <param name="adjacent">回读是否偏离目标一个浮点间隔。 / Whether the readback differs by one representable step.</param>
+    /// <returns>核对写入结果和最终审计。 / Check the outcome and final audit.</returns>
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task FloatReadbackRequiresSubmittedPointValue(bool adjacent)
+    {
+        var session = new CommunicationSessionId("device-a", 1, Guid.NewGuid());
+        var binding = new DfuiCommunicationParameterBinding(NumericDefinition(), "temperature.raw", CommunicationValueKind.Float64);
+        DfuiCommunicationParameterReadback Read(long revision, double value) => new(session, revision, [binding],
+            [new(session, binding.PointId, revision, CommunicationQuality.Good, CommunicationValue.FromFloat64(value), DateTimeOffset.UtcNow)]);
+        var source = new FakeReadbackSource([binding], Read(1, 20));
+        var actual = adjacent ? Math.BitIncrement(25.0) : 25.0;
+        Assert.AreEqual(25m, (decimal)actual);
+        source.Enqueue(Read(2, actual));
+        var commands = new FakeCommands { ResultFactory = request => Result(request, CommunicationWriteStage.Acknowledged, CommunicationWriteFailure.None) };
+        var audit = new FakeAudit();
+        using var adapter = new DfuiCommunicationParameterAdapter(commands, source, new FakeAuthorization(true), audit);
+        var request = new DfuiParameterWriteRequest("device-a", 1, Guid.NewGuid(), "engineer",
+            new Dictionary<string, DfuiParameterValue> { ["temperature"] = DfuiParameterValue.Number(25m) });
+        var result = await adapter.WriteAsync(request, CancellationToken.None);
+        Assert.AreEqual(adjacent ? DfuiParameterWriteStatus.Indeterminate : DfuiParameterWriteStatus.Applied, result.Status);
+        Assert.AreEqual(adjacent ? DfuiCommunicationParameterAuditOutcome.Indeterminate : DfuiCommunicationParameterAuditOutcome.Applied,
+            audit.Outcomes.Last());
+        Assert.AreEqual(1, commands.Requests.Count);
+    }
+
+    /// <summary>
+    /// 网关返回互相矛盾的失败与确认，或未提供逐点证据时，保留未知终态。
+    /// <para>Keep the outcome uncertain when the gateway contradicts its acknowledgements or omits point evidence.</para>
+    /// </summary>
+    /// <param name="fault">模拟的确认缺陷。 / Inconsistency in the simulated result.</param>
+    /// <returns>核对终态审计且不重试。 / Check the terminal audit and absence of retries.</returns>
+    [TestMethod]
+    [DataRow("command")]
+    [DataRow("point")]
+    [DataRow("missing")]
+    [DataRow("nullPoint")]
+    public async Task InvalidAcknowledgementIsAuditedAsIndeterminate(string fault)
+    {
+        var fixture = new Fixture();
+        fixture.Source.Enqueue(fixture.Readback(2, 25m));
+        fixture.Commands.ResultFactory = request => new(request.OperationId, request.Session,
+            fault == "command" ? CommunicationCommandFailure.ExecutorFailed : CommunicationCommandFailure.None,
+            fault == "missing" ? null! : new Dictionary<string, CommunicationPointWriteProgress>
+            {
+                ["temperature.raw"] = fault == "nullPoint" ? null! : new(CommunicationWriteStage.Acknowledged,
+                    fault == "point" ? CommunicationWriteFailure.TransportFailure : CommunicationWriteFailure.None)
+            });
+        var result = await fixture.Adapter.WriteAsync(fixture.Request(1, 25m), CancellationToken.None);
+        Assert.AreEqual(DfuiParameterWriteStatus.Indeterminate, result.Status);
+        Assert.AreEqual(1, fixture.Commands.Requests.Count);
+        CollectionAssert.AreEqual(new[] { DfuiCommunicationParameterAuditOutcome.Authorized,
+            DfuiCommunicationParameterAuditOutcome.Indeterminate }, fixture.Audit.Outcomes.ToArray());
+    }
+
+    /// <summary>
+    /// 拒绝在传输前已损失有效位的写值，防止下发被舍入的设定值。
+    /// <para>Reject a setpoint whose decimal digits would be lost before transmission.</para>
+    /// </summary>
+    /// <returns>核实拒绝发生在命令提交前。 / Verify rejection before command submission.</returns>
+    [TestMethod]
+    public async Task LossyFloatSetpointNeverReachesTheGateway()
+    {
+        var session = new CommunicationSessionId("device-a", 1, Guid.NewGuid());
+        var definition = new DfuiParameterDefinition("temperature", "Temperature", DfuiParameterKind.Decimal,
+            "°C", 0m, 200m, 0.0000000000000001m);
+        var binding = new DfuiCommunicationParameterBinding(definition, "temperature.raw", CommunicationValueKind.Float64);
+        var source = new FakeReadbackSource([binding], new(session, 1, [binding],
+            [new(session, binding.PointId, 1, CommunicationQuality.Good, CommunicationValue.FromFloat64(20), DateTimeOffset.UtcNow)]));
+        var commands = new FakeCommands();
+        var audit = new FakeAudit();
+        using var adapter = new DfuiCommunicationParameterAdapter(commands, source, new FakeAuthorization(true), audit);
+        var request = new DfuiParameterWriteRequest("device-a", 1, Guid.NewGuid(), "engineer",
+            new Dictionary<string, DfuiParameterValue> { ["temperature"] = DfuiParameterValue.Number(25.0000000000000001m) });
+        var result = await adapter.WriteAsync(request, CancellationToken.None);
+        Assert.AreEqual(DfuiParameterWriteStatus.Rejected, result.Status);
+        Assert.AreEqual(0, commands.Requests.Count);
+        Assert.AreEqual(DfuiCommunicationParameterAuditOutcome.Rejected, audit.Outcomes.Single());
+    }
+
+    /// <summary>
+    /// 已记录授权但网关尚未接手时取消，必须记录未提交的结果。
+    /// <para>Cancellation after the intent audit but before handoff must leave a terminal rejection.</para>
+    /// </summary>
+    /// <returns>检查最终审计与网关调用次数。 / Check final audit and gateway call count.</returns>
+    [TestMethod]
+    public async Task CancellationAfterIntentAuditIsNotAnUncertainSend()
+    {
+        using var cancellation = new CancellationTokenSource();
+        var fixture = new Fixture();
+        fixture.Audit.AfterIntent = cancellation.Cancel;
+        var result = await fixture.Adapter.WriteAsync(fixture.Request(1, 25m), cancellation.Token);
+        Assert.AreEqual(DfuiParameterWriteStatus.Rejected, result.Status);
+        Assert.AreEqual(0, fixture.Commands.Requests.Count);
+        CollectionAssert.AreEqual(new[] { DfuiCommunicationParameterAuditOutcome.Authorized,
+            DfuiCommunicationParameterAuditOutcome.Rejected }, fixture.Audit.Outcomes.ToArray());
+    }
+
+    /// <summary>
+    /// 网关接手后即使最终审计不可用，也不能把可能已经发送的请求改报为未发送。
+    /// <para>A terminal audit outage after handoff must not imply that a command was never sent.</para>
+    /// </summary>
+    /// <param name="failure">接手后模拟异常、取消或成功确认。 / Simulate failure, cancellation or acknowledgement after handoff.</param>
+    /// <returns>确认仅尝试一次提交及一次终态审计。 / Check one submission and one terminal audit attempt.</returns>
+    [TestMethod]
+    [DataRow("exception")]
+    [DataRow("cancel")]
+    [DataRow("ack")]
+    public async Task TerminalAuditFailurePreservesUncertaintyAfterHandoff(string failure)
+    {
+        using var cancellation = new CancellationTokenSource();
+        var fixture = new Fixture();
+        fixture.Source.Enqueue(fixture.Readback(2, 25m));
+        fixture.Audit.FailTerminal = true;
+        fixture.Commands.ThrowOnSubmit = failure == "exception";
+        fixture.Commands.ResultFactory = request =>
+        {
+            if (failure == "cancel")
+            {
+                cancellation.Cancel();
+                cancellation.Token.ThrowIfCancellationRequested();
+            }
+            return Result(request, CommunicationWriteStage.Acknowledged, CommunicationWriteFailure.None);
+        };
+        var result = await fixture.Adapter.WriteAsync(fixture.Request(1, 25m), cancellation.Token);
+        Assert.AreEqual(DfuiParameterWriteStatus.Indeterminate, result.Status);
+        Assert.AreEqual(1, fixture.Commands.Requests.Count);
+        Assert.AreEqual(2, fixture.Audit.Outcomes.Count);
+        Assert.AreEqual(DfuiCommunicationParameterAuditOutcome.Authorized, fixture.Audit.Outcomes[0]);
+        Assert.AreEqual(failure == "ack" ? DfuiCommunicationParameterAuditOutcome.Applied :
+            DfuiCommunicationParameterAuditOutcome.Indeterminate, fixture.Audit.Outcomes[1]);
+    }
+
+    /// <summary>
+    /// 权威版本已变化时，审计故障不能解除编辑器的重新读取要求。
+    /// <para>An audit outage cannot remove the need to refresh a stale revision.</para>
+    /// </summary>
+    /// <returns>确认设备未收到提交，冲突状态仍保留。 / Confirm no submission and a preserved conflict.</returns>
+    [TestMethod]
+    public async Task AuditFailureCannotDowngradeKnownConflict()
+    {
+        var fixture = new Fixture(initialRevision: 2);
+        fixture.Audit.FailTerminal = true;
+        var result = await fixture.Adapter.WriteAsync(fixture.Request(1, 25m), CancellationToken.None);
+        Assert.AreEqual(DfuiParameterWriteStatus.Conflict, result.Status);
+        Assert.AreEqual(0, fixture.Commands.Requests.Count);
+        Assert.AreEqual(DfuiCommunicationParameterAuditOutcome.Conflict, fixture.Audit.Outcomes.Single());
+    }
+
+    /// <summary>
+    /// 逐点拒绝必须提供有效原因。任一点版本冲突都需重新读取整组参数。
+    /// <para>Require valid rejection reasons and refresh all parameters on any revision conflict.</para>
+    /// </summary>
+    /// <param name="reason">第一个点的拒绝原因。 / Rejection reason of the first point.</param>
+    /// <param name="expected">参数编辑器应收到的终态。 / Outcome expected by the editor.</param>
+    /// <returns>核实拒绝原因与终态。 / Verify the rejection mapping.</returns>
+    [TestMethod]
+    [DataRow(CommunicationWriteFailure.RevisionConflict, DfuiParameterWriteStatus.Conflict)]
+    [DataRow(CommunicationWriteFailure.None, DfuiParameterWriteStatus.Indeterminate)]
+    [DataRow((CommunicationWriteFailure)999, DfuiParameterWriteStatus.Indeterminate)]
+    [DataRow(CommunicationWriteFailure.NotReady, DfuiParameterWriteStatus.Rejected)]
+    public async Task CheckEveryPreSendReason(CommunicationWriteFailure reason, DfuiParameterWriteStatus expected)
+    {
+        var fixture = new Fixture(twoPoints: true);
+        fixture.Commands.ResultFactory = request => new(request.OperationId, request.Session, CommunicationCommandFailure.AdmissionRejected,
+            new Dictionary<string, CommunicationPointWriteProgress>
+            {
+                ["temperature.raw"] = new(CommunicationWriteStage.RejectedBeforeSend, reason),
+                ["enabled.raw"] = new(CommunicationWriteStage.RejectedBeforeSend, CommunicationWriteFailure.PermissionDenied)
+            });
+        var result = await fixture.Adapter.WriteAsync(fixture.RequestTwo(1, 25m, true), CancellationToken.None);
+        Assert.AreEqual(expected, result.Status);
+        Assert.AreEqual(1, fixture.Commands.Requests.Count);
+        Assert.AreEqual(2, fixture.Audit.Outcomes.Count);
     }
 
     private static CommunicationCommandResult Result(CommunicationWriteRequest request,
@@ -508,6 +718,9 @@ public sealed class ParameterBridgeTests
 
     private sealed class FakeAudit : IDfuiCommunicationParameterAuditSink
     {
+        internal bool FailTerminal { get; set; }
+        internal Action? AfterIntent { get; set; }
+
         /// <summary>
         /// 记录 FakeAudit 场景中的 Outcomes，用于核对预期和实际行为。
         /// <para>Captures outcomes for comparing expected and observed behavior in FakeAudit.</para>
@@ -523,6 +736,8 @@ public sealed class ParameterBridgeTests
         public Task RecordAsync(DfuiCommunicationParameterAuditRecord record, CancellationToken cancellationToken = default)
         {
             Outcomes.Add(record.Outcome);
+            if (record.Outcome == DfuiCommunicationParameterAuditOutcome.Authorized) AfterIntent?.Invoke();
+            else if (FailTerminal) throw new IOException("Controlled audit outage.");
             return Task.CompletedTask;
         }
     }

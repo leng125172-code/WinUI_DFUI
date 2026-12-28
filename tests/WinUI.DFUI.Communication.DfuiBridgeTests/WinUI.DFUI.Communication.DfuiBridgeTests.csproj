@@ -6,6 +6,7 @@
 创建时间 / Created     : 2026-12-10
 修改记录 / History     : 2026-12-10 Codex 首次纳入版本库 / First tracked revision
                          2026-12-16 Codex 补充双语构建说明 / Added bilingual build notes
+                         2026-12-28 Codex 接入内存模拟器 / Exercise the hosted simulator
 功能说明 / Description : 验证通讯参数和命令到 DFUI 的映射。
                          Verifies communication parameter and command mappings into DFUI.
 ============================================================================
@@ -38,5 +39,6 @@
     <PackageReference Include="MSTest.TestFramework" />
     <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" />
     <ProjectReference Include="../../src/WinUI.DFUI.Communication.DfuiBridge/WinUI.DFUI.Communication.DfuiBridge.csproj" />
+    <ProjectReference Include="../../src/WinUI.DFUI.Communication.Simulator/WinUI.DFUI.Communication.Simulator.csproj" />
   </ItemGroup>
 </Project>
