@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-12 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-27 Codex 按设备共用跨代去重记录 / Share operation history across device sessions
+//                          2026-12-28 Codex 分页保留完整操作编号 / Keep complete operation IDs in pages
 // 功能说明 / Description : 处理 CommunicationPublishQueue 中的消息发布与应答。
 //                          Handles publication and acknowledgement in CommunicationPublishQueue.
 // ----------------------------------------------------------------------------
@@ -37,7 +38,7 @@ public sealed class CommunicationPublishQueue : IAsyncDisposable
     private readonly CommunicationIoKind _kind;
     private readonly SemaphoreSlim? _serial;
     private readonly Queue<Entry> _pending = [];
-    private readonly HashSet<Guid> _remembered;
+    private readonly OperationIdIndex _remembered;
     private readonly Channel<bool> _wake = Channel.CreateBounded<bool>(new BoundedChannelOptions(1)
     { FullMode = BoundedChannelFullMode.DropWrite, SingleReader = true });
     private readonly TaskCompletionSource _completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -63,7 +64,7 @@ public sealed class CommunicationPublishQueue : IAsyncDisposable
 
     internal CommunicationPublishQueue(CommunicationSessionId session, ICommunicationMessagePublisher publisher,
         CommunicationIoBudget budget, CommunicationPublishQueueOptions? options,
-        CommunicationIoKind kind, SemaphoreSlim? serial, HashSet<Guid>? deviceHistory = null)
+        CommunicationIoKind kind, SemaphoreSlim? serial, OperationIdIndex? deviceHistory = null)
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(publisher);
@@ -73,7 +74,7 @@ public sealed class CommunicationPublishQueue : IAsyncDisposable
         _options = options ?? new(); _kind = kind; _serial = serial;
         // [AI-Note] 独立队列自行去重。受管队列直接登记到设备历史，不再复制每个操作标识。
         // [AI-Note] Standalone queues own their history. Managed queues record each ID once in the device set.
-        _remembered = deviceHistory ?? [];
+        _remembered = deviceHistory ?? new();
     }
 
     /// <summary>
@@ -137,10 +138,10 @@ public sealed class CommunicationPublishQueue : IAsyncDisposable
             if (admission != CommunicationPublishAdmission.Accepted)
             { _rejected++; return Reject(request, admission); }
             _pending.EnsureCapacity(_pending.Count + 1);
-            OperationHistory.ReserveNext(_remembered, _options.MaximumRememberedOperations);
+            _remembered.ReserveNext(_options.MaximumRememberedOperations);
             var ticket = new CommunicationPublishTicket(request);
             var entry = new Entry(ticket, cancellationToken);
-            _remembered.Add(request.OperationId);
+            _remembered.Commit(request.OperationId);
             _outstanding++; _bytes += request.PayloadSizeBytes; _accepted++;
             _pending.Enqueue(entry); _wake.Writer.TryWrite(true);
             return new(admission, ticket);

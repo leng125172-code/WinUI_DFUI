@@ -4,6 +4,7 @@
 // 创建人员 / Author      : Codex (AI Assisted)
 // 创建时间 / Created     : 2026-12-27
 // 修改记录 / History     : 2026-12-27 Codex 初始创建 / Initial creation
+//                          2026-12-28 Codex 跨页重放及冲突检查 / Exercise page boundaries and collisions
 // 功能说明 / Description : 检查写命令历史达到上限前后的准入和对象释放。
 //                          Check command admission and object release at the operation history limit.
 // ----------------------------------------------------------------------------
@@ -113,5 +114,43 @@ public sealed class CommunicationCommandHistoryLifetimeTests
         Assert.AreEqual(0, state.Outstanding);
         Assert.AreEqual(0L, state.OutstandingBytes);
         Assert.IsFalse(state.Executing);
+    }
+
+    /// <summary>
+    /// 跨页和重建索引后逐条重放，确保旧编号不会因桶冲突、末页未满或容量耗尽而失效。
+    /// <para>Replay every ID across page boundaries, bucket collisions and exhausted capacity.</para>
+    /// </summary>
+    /// <param name="count">该队列的编号上限。 / Maximum number of admitted IDs.</param>
+    /// <param name="collide">用相同散列的不同编号检查整条冲突链。 / Use distinct IDs with the same hash.</param>
+    /// <returns>等待每次写入确认并释放队列。 / Wait for acknowledgements and queue disposal.</returns>
+    [TestMethod]
+    [DataRow(513, true)]
+    [DataRow(1440, false)]
+    [DataRow(65536, false)]
+    public async Task ReplayEveryAdmittedIdAfterExpansion(int count, bool collide)
+    {
+        var session = new CommunicationSessionId("D", 1, Guid.NewGuid());
+        var executor = new InMemoryExecutor();
+        await using var budget = new CommunicationIoBudget();
+        await using var queue = new CommunicationCommandQueue(session, executor, budget, new(maximumRememberedOperations: count));
+        queue.Start();
+        var ids = new Guid[count];
+        for (int i = 0; i < count; i++)
+        {
+            // [AI-Note] 两个相同的 32 位分量在当前运行时散列中抵消，编号本身仍各不相同。
+            // [AI-Note] Matching 32-bit components cancel in the current runtime hash while the IDs remain distinct.
+            var bytes = new byte[16];
+            BitConverter.TryWriteBytes(bytes.AsSpan(), i + 1);
+            if (collide) BitConverter.TryWriteBytes(bytes.AsSpan(8), i + 1);
+            ids[i] = new Guid(bytes);
+            if (collide) Assert.AreEqual(ids[0].GetHashCode(), ids[i].GetHashCode());
+            await SubmitAsync(queue, session, ids[i]);
+        }
+        foreach (var id in ids)
+            Assert.AreEqual(CommunicationCommandAdmission.DuplicateOperation, queue.TryEnqueue(Request(session, id)).Admission);
+        Assert.AreEqual(CommunicationCommandAdmission.DeduplicationCapacityReached,
+            queue.TryEnqueue(Request(session, Guid.NewGuid())).Admission);
+        Assert.AreEqual(count, executor.Calls);
+        Assert.AreEqual(count, queue.GetSnapshot().RememberedOperations);
     }
 }
