@@ -10,6 +10,7 @@
 //                          2026-12-29 Codex 按当前会话重新显示温度及重连状态 / Render temperature and recovery for the current session
 //                          2026-12-29 Codex 保留紧凑布局的完整数值和单位 / Keep numbers and units together in compact layouts
 //                          2026-12-30 Codex 切换语言时同步翻译活动告警 / Localize active simulator alarms on each language change
+//                          2026-12-30 Codex 刷新时保留趋势和告警行 / Preserve trend and alarm rows across refreshes
 // 功能说明 / Description : 在 Pages 中组织 GalleryCommunicationSimulationPage 的界面状态和数据绑定。
 //                          Coordinates view state and data binding for GalleryCommunicationSimulationPage in Pages.
 // ----------------------------------------------------------------------------
@@ -22,6 +23,7 @@
 //                          Update through the owning UI thread and detach page subscriptions on unload.
 // 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
 // ============================================================================
+using System.Collections.ObjectModel;
 using System.Globalization;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -30,6 +32,7 @@ using WinUI.DFUI.Communication;
 using WinUI.DFUI.Communication.DfuiBridge;
 using WinUI.DFUI.Communication.Simulator;
 using WinUI.DFUI.Gallery.Communication;
+using WinUI.DFUI.Gallery.Models;
 using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Trends;
 
@@ -48,6 +51,8 @@ public sealed partial class GalleryCommunicationSimulationPage : Page, IDfuiNavi
     private readonly IDfuiTrendStore _trends;
     private readonly IDfuiAlarmService _alarms;
     private readonly DfuiCommunicationSnapshotDispatcher? _snapshots;
+    private readonly ObservableCollection<GalleryHistoryRow> _trendRows = [];
+    private readonly ObservableCollection<GalleryHistoryRow> _alarmRows = [];
     private string _operationKey = "CommunicationWaitingForReading";
     private bool _compactMetrics;
     private bool _listening;
@@ -77,6 +82,8 @@ public sealed partial class GalleryCommunicationSimulationPage : Page, IDfuiNavi
         if (session.Dispatcher is { } dispatcher)
             _snapshots = new DfuiCommunicationSnapshotDispatcher(dispatcher);
         InitializeComponent();
+        TrendPoints.ItemsSource = _trendRows;
+        AlarmEntries.ItemsSource = _alarmRows;
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
     }
@@ -169,15 +176,16 @@ public sealed partial class GalleryCommunicationSimulationPage : Page, IDfuiNavi
         PipelineSummary.Text = string.Format(CultureInfo.CurrentCulture,
             _session.Get("CommunicationPipelineSummary"), observation.SamplesObserved, observation.TrendAccepted,
             observation.TrendGaps, observation.SamplesIgnored);
-        TrendPoints.ItemsSource = trend.Points.TakeLast(8).Reverse().Select(point => point.Value is { } number
+        GalleryHistoryRow.Update(_trendRows, trend.Points.TakeLast(8).Reverse().Select(point => point.Value is { } number
             ? $"{point.Timestamp.ToLocalTime():HH:mm:ss}  {number:0.0} °C"
-            : $"{point.Timestamp.ToLocalTime():HH:mm:ss}  {_session.Get("CommunicationTrendGap")}").ToArray();
+            : $"{point.Timestamp.ToLocalTime():HH:mm:ss}  {_session.Get("CommunicationTrendGap")}"));
         var active = alarm.Entries.Where(item => item.IsActive).OrderByDescending(item => item.Sequence).ToArray();
-        AlarmSummary.Text = string.Format(CultureInfo.CurrentCulture,
+        string summary = string.Format(CultureInfo.CurrentCulture,
             _session.Get("CommunicationAlarmSummary"), active.Length, alarm.Entries.Count, observation.AlarmApplied);
-        AlarmEntries.ItemsSource = active.Length == 0
+        if (AlarmSummary.Text != summary) AlarmSummary.Text = summary;
+        GalleryHistoryRow.Update(_alarmRows, active.Length == 0
             ? [_session.Get("CommunicationNoActiveAlarm")]
-            : active.Select(item => FormatAlarm(item.Definition)).ToArray();
+            : active.Select(item => FormatAlarm(item.Definition)));
     }
 
     /// <summary>
