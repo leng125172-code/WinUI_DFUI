@@ -20,6 +20,7 @@
 #                          2026-12-28 Codex 双架构核对桥接结果 / Check bridge outcomes on both architectures
 #                          2026-12-29 Codex 增加两项采样时间回归 / Require two sample timestamp regressions
 #                          2026-12-29 Codex 增加模拟接入、停机及代际隔离回归 / Test simulator connections, shutdown and session boundaries
+#                          2026-12-29 Codex 核对模拟参数查询和本地拒写 / Verify simulator queries and local write rejection
 # 功能说明 / Description : 编排 windows.yml 的持续集成作业。
 #                          Orchestrates CI jobs for windows.yml.
 # ----------------------------------------------------------------------------
@@ -57,7 +58,7 @@ env:
   DOTNET_DISABLE_GUI_ERRORS: '1'
   DFUI_MINIMUM_HOSTING_TESTS: '556'
   DFUI_MINIMUM_COMMUNICATION_TESTS: '529'
-  DFUI_MINIMUM_BRIDGE_TESTS: '54'
+  DFUI_MINIMUM_BRIDGE_TESTS: '57'
 
 jobs:
   # build-test-pack  上游输入 / Inputs: 触发事件 / trigger event

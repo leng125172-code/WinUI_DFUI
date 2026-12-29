@@ -8,6 +8,7 @@
 修改记录 / History     : 2026-12-02 Codex 首次纳入版本库 / First tracked revision
                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
                          2026-12-29 Codex 补充温度趋势和读数失效提示 / Label the temperature trend and explain unavailable readings
+                         2026-12-29 Codex 补充模拟设备参数名称及只读原因 / Label simulator parameters and the read-only constraint
 功能说明 / Description : 提供 zh-CN 的界面文案。
                          Supplies display strings for zh-CN.
 ============================================================================
@@ -132,6 +133,9 @@
   <data name="CommunicationStateUnavailable" xml:space="preserve"><value>状态不可用</value></data>
   <data name="CommunicationStatusIdle" xml:space="preserve"><value>尚未连接本机模拟设备。</value></data>
   <data name="CommunicationStatusStarting" xml:space="preserve"><value>正在连接本机模拟设备。</value></data>
+  <data name="CommunicationParameters" xml:space="preserve"><value>模拟设备参数（只读）</value></data>
+  <data name="CommunicationPointCount" xml:space="preserve"><value>已配置点数</value></data>
+  <data name="CommunicationParametersReadOnly" xml:space="preserve"><value>模拟设备连接期间，点数固定，不允许修改。</value></data>
   <data name="CommunicationTemperatureTrend" xml:space="preserve"><value>模拟温度趋势（°C）</value></data>
   <data name="CommunicationStatusOffline" xml:space="preserve"><value>本机模拟设备离线。请查看通讯服务和设备状态。</value></data>
   <data name="CommunicationStatusIncomplete" xml:space="preserve"><value>“—”表示尚未收到有效读数，或读数已过期。</value></data>

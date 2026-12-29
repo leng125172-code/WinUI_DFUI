@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-11 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-29 Codex 共用轮询与显示时限，启动构建失败时恢复状态 / Use one timeout for polling and display and restore state on build failure
+//                          2026-12-29 Codex 仅允许当前模拟会话查询已配置点数 / Allow only the active simulator session to query its point count
 // 功能说明 / Description : 按操作员指令管理只读模拟设备，确认旧宿主释放后才允许下一次连接。
 //                          Start the read-only simulator on request. Verify release before opening another Host.
 // ----------------------------------------------------------------------------
@@ -18,6 +19,7 @@
 //                          Update through the owning UI thread and detach page subscriptions on unload.
 // 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
 // ============================================================================
+using System.Buffers.Binary;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -37,6 +39,7 @@ namespace WinUI.DFUI.Demo.Communication;
 public sealed class DemoCommunicationConnectionService : IAsyncDisposable
 {
     internal const string DeviceId = "demo-optional-simulated-line";
+    private const string PointCountQuery = "point-count";
     internal const string TemperaturePoint = "temperature";
     internal const string CyclePoint = "cycle-count";
     internal const string TemperatureTrend = "demo.communication.temperature";
@@ -99,6 +102,38 @@ public sealed class DemoCommunicationConnectionService : IAsyncDisposable
             await StartCoreAsync(cancellationToken).ConfigureAwait(false);
         }
         finally { _transition.Release(); }
+    }
+
+    internal async Task<int> ReadPointCountAsync(CommunicationSessionId expected, CancellationToken cancellationToken)
+    {
+        await _transition.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            ThrowIfClosing();
+            if (_host is not { } host || expected.DeviceId != DeviceId || Snapshot.OnlineSession != expected)
+                throw new InvalidOperationException("The selected simulator session is no longer online.");
+
+            var supervisor = host.Services.GetRequiredService<CommunicationSupervisor>();
+            var result = await supervisor.QueryAsync(expected, PointCountQuery, cancellationToken).ConfigureAwait(false);
+            // [AI-Note] 手动断开由锁串行处理，自动重连仍可能换代。迟到结果不能填入新页面。
+            // [AI-Note] The gate serializes manual transitions only. Reject a late reply after automatic reconnect.
+            cancellationToken.ThrowIfCancellationRequested();
+            ThrowIfClosing();
+            if (Snapshot.OnlineSession != expected || result.Status != CommunicationQueryStatus.Completed)
+                throw new InvalidOperationException("The point count query did not complete in the selected session.");
+            int configured = host.Services.GetRequiredService<SimulatorCatalog>().Devices[DeviceId].Points.Count;
+            return ValidatePointCount(result.Payload, configured);
+        }
+        finally { _transition.Release(); }
+    }
+
+    internal static int ValidatePointCount(IReadOnlyList<byte> payload, int configured)
+    {
+        if (payload.Count != sizeof(int))
+            throw new InvalidDataException("The point count reply must contain one Int32.");
+        int count = BinaryPrimitives.ReadInt32LittleEndian(payload.ToArray());
+        return count > 0 && count == configured
+            ? count : throw new InvalidDataException("The reply differs from the active simulator configuration.");
     }
 
     private void ThrowIfClosing() => ObjectDisposedException.ThrowIf(Volatile.Read(ref _closing) != 0, this);
@@ -194,6 +229,8 @@ public sealed class DemoCommunicationConnectionService : IAsyncDisposable
             options.EnableConnections = true;
             options.EnablePolling = true;
             options.EnableWrites = false;
+            options.EnableQueries = true;
+            options.AddQuery(new CommunicationQueryDefinition(DeviceId, [PointCountQuery], ReadTimeout));
             options.Reconnect = new(true, maximumRetries: 4, initialDelay: TimeSpan.FromMilliseconds(250),
                 maximumDelay: TimeSpan.FromSeconds(1), jitterFraction: 0);
             options.AddDevice(new CommunicationDeviceDefinition(DeviceId, "Demo optional simulated line",

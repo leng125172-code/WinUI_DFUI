@@ -7,6 +7,7 @@
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-29 Codex 分开显示操作结果和实时连接状态 / Separate action feedback from live connection status
 //                          2026-12-29 Codex 只显示当前会话的有效数据并复用趋势控件 / Display valid session readings and reuse the trend control
+//                          2026-12-29 Codex 随在线会话绑定和释放只读参数 / Bind read-only parameters for each online session
 // 功能说明 / Description : 在 Pages 中组织 CommunicationPage 的界面状态和数据绑定。
 //                          Coordinates view state and data binding for CommunicationPage in Pages.
 // ----------------------------------------------------------------------------
@@ -23,7 +24,9 @@ using System.Globalization;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using WinUI.DFUI.Communication.Abstractions;
 using WinUI.DFUI.Controls;
+using WinUI.DFUI.Parameters;
 using WinUI.DFUI.Demo.Communication;
 using WinUI.DFUI.Demo.Localization;
 using WinUI.DFUI.Security;
@@ -41,6 +44,7 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
     private readonly IDfuiAuditStore _audit;
     private readonly IDfuiAuthService _auth;
     private readonly DispatcherQueueTimer _refresh;
+    private CommunicationSessionId? _parameterSession;
     private bool _busy;
     private bool _refreshSubscribed;
 
@@ -104,6 +108,8 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
         DeviceCaption.Text = DemoText.Get("CommunicationDeviceCaption");
         ObservationCaption.Text = DemoText.Get("CommunicationObservationCaption");
         LifetimeNotice.Text = DemoText.Get("CommunicationLifetime");
+        ParametersTitle.Text = DemoText.Get("CommunicationParameters");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Parameters, ParametersTitle.Text);
         TemperatureTrendTitle.Text = DemoText.Get("CommunicationTemperatureTrend");
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(TemperatureTrend, TemperatureTrendTitle.Text);
     }
@@ -122,6 +128,7 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
         _refresh.Stop();
+        BindParameters(null);
         TemperatureTrend.Snapshot = null;
         if (_refreshSubscribed)
         {
@@ -201,11 +208,34 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
     private static IndustrialStatus ReadingStatus(bool online, bool valid) =>
         !online ? IndustrialStatus.Neutral : valid ? IndustrialStatus.Ready : IndustrialStatus.Attention;
 
+    private void BindParameters(CommunicationSessionId? session)
+    {
+        if (_parameterSession == session) return;
+        _parameterSession = null;
+        if (Parameters.Session is { } previous)
+        {
+            // [AI-Note] 先撤销本页对结果的接收，再解除控件绑定，后台采集由宿主管理。
+            // [AI-Note] Cancel this editor's pending read before detaching. Host polling continues off-page.
+            previous.SetActive(false);
+            Parameters.Session = null;
+            previous.Dispose();
+        }
+        Parameters.Visibility = Visibility.Collapsed;
+        if (session is null) return;
+        var adapter = new DemoSimulatorParameters(_connection, session,
+            DemoText.Get("CommunicationPointCount"), DemoText.Get("CommunicationParametersReadOnly"));
+        Parameters.Session = new DfuiParameterEditSession(adapter, session.DeviceId,
+            static () => false, () => _auth.CurrentSession?.Account ?? string.Empty);
+        _parameterSession = session;
+        Parameters.Visibility = Visibility.Visible;
+    }
+
     private void Refresh()
     {
         if (!_refreshSubscribed) return;
         var snapshot = _connection.Snapshot;
         bool transitioning = _busy || snapshot.Transitioning;
+        BindParameters(transitioning ? null : snapshot.OnlineSession);
         bool available = !transitioning && !snapshot.CleanupFailed;
         ConnectButton.IsEnabled = available && !snapshot.HostActive;
         DisconnectButton.IsEnabled = available && snapshot.HostActive;

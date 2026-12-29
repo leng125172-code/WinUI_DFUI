@@ -8,6 +8,7 @@
                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
                          2026-12-29 Codex 分开显示操作结果和实时连接状态 / Separate action feedback from live connection status
                          2026-12-29 Codex 显示模拟温度趋势及断点 / Show the simulated temperature trend with gaps
+                         2026-12-29 Codex 增加只读模拟参数区域 / Display read-only simulator parameters
 功能说明 / Description : 声明 CommunicationPage 的页面结构、资源和绑定。
                          Declares the visual tree, resources and bindings for CommunicationPage.
 ============================================================================
@@ -110,6 +111,16 @@
                                    Text="模拟温度趋势（°C）" Style="{StaticResource DfSectionText}" />
                     </controls:IndustrialTrendView.Header>
                 </controls:IndustrialTrendView>
+
+                <controls:IndustrialParameterEditor x:Name="Parameters" Visibility="Collapsed"
+                                                    MaxHeight="420" HorizontalAlignment="Stretch"
+                                                    AutomationProperties.AutomationId="DemoCommunicationParameters"
+                                                    AutomationProperties.Name="模拟设备参数（只读）">
+                    <controls:IndustrialParameterEditor.Header>
+                        <TextBlock x:Name="ParametersTitle" TextWrapping="Wrap" Text="模拟设备参数（只读）"
+                                   Style="{StaticResource DfSectionText}" />
+                    </controls:IndustrialParameterEditor.Header>
+                </controls:IndustrialParameterEditor>
 
                 <TextBlock x:Name="LifetimeNotice" Text="切换页面后，模拟采集继续运行；点击“断开”或退出程序后停止。"
                            Style="{StaticResource DfSecondaryText}" TextWrapping="Wrap"

@@ -8,6 +8,7 @@
 修改记录 / History     : 2026-12-02 Codex 首次纳入版本库 / First tracked revision
                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
                          2026-12-29 Codex 补充温度趋势和读数失效提示 / Label the temperature trend and explain unavailable readings
+                         2026-12-29 Codex 补充模拟设备参数名称及只读原因 / Label simulator parameters and the read-only constraint
 功能说明 / Description : 提供 en-US 的界面文案。
                          Supplies display strings for en-US.
 ============================================================================
@@ -132,6 +133,9 @@
   <data name="CommunicationStateUnavailable" xml:space="preserve"><value>State unavailable</value></data>
   <data name="CommunicationStatusIdle" xml:space="preserve"><value>Local simulated device is not connected.</value></data>
   <data name="CommunicationStatusStarting" xml:space="preserve"><value>Connecting to the local simulator.</value></data>
+  <data name="CommunicationParameters" xml:space="preserve"><value>Simulator parameters (read-only)</value></data>
+  <data name="CommunicationPointCount" xml:space="preserve"><value>Configured point count</value></data>
+  <data name="CommunicationParametersReadOnly" xml:space="preserve"><value>The point count is fixed for this simulator connection.</value></data>
   <data name="CommunicationTemperatureTrend" xml:space="preserve"><value>Simulated temperature trend (°C)</value></data>
   <data name="CommunicationStatusOffline" xml:space="preserve"><value>The local simulator is offline. Check the service and device states.</value></data>
   <data name="CommunicationStatusIncomplete" xml:space="preserve"><value>A dash (—) means the reading is missing, invalid or out of date.</value></data>
