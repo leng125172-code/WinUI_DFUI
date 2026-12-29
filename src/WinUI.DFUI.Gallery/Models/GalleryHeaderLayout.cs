@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-04
 // 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-29 Codex 区分工具行与导航断点 / Separate the search row and navigation thresholds
 // 功能说明 / Description : 在 Models 中组织 GalleryHeaderLayout 的界面状态和数据绑定。
 //                          Coordinates view state and data binding for GalleryHeaderLayout in Models.
 // ----------------------------------------------------------------------------
@@ -19,7 +20,9 @@
 // ============================================================================
 namespace WinUI.DFUI.Gallery.Models;
 
-internal readonly record struct GalleryHeaderLayout(bool ShowTitle, bool UseAppearanceFlyout)
+internal readonly record struct GalleryHeaderLayout(bool ShowTitle, bool UseAppearanceFlyout, bool SearchBelowTitle)
 {
-    internal static GalleryHeaderLayout For(double width) => new(width >= 1100, width < 900);
+    // 窗口宽度使用逻辑像素。独立搜索行不改变原有的外观菜单和侧栏切换宽度。
+    // Use logical pixels. Moving search must not change the existing menu and pane thresholds.
+    internal static GalleryHeaderLayout For(double width) => new(width >= 1100, width < 900, width < 720);
 }

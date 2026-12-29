@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-04
 // 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-29 Codex 窄窗移动搜索框并恢复输入焦点 / Move search and restore editing in narrow windows
 // 功能说明 / Description : 在 Gallery 中组织 Gallery MainWindow 的窗口作用域与生命周期。
 //                          Coordinates window scope and lifetime for Gallery MainWindow in Gallery.
 // ----------------------------------------------------------------------------
@@ -51,6 +52,8 @@ public sealed partial class MainWindow : Window
     private bool _closed, _dragUpdateQueued, _searchUpdateQueued;
     private GalleryHeaderLayout? _headerLayout;
     private TextBox? _searchInput;
+    private (FocusState Focus, string Query, int Start, int Length, bool Open)? _resumeSearch;
+    private bool _resumeAppearance;
     /// <summary>
     /// 载入 MainWindow 的 XAML 组件，命名控件须在初始化后访问。
     /// <para>Loads the XAML tree for MainWindow. Access named elements only after initialization.</para>
@@ -155,35 +158,106 @@ public sealed partial class MainWindow : Window
     private void OnRootSizeChanged(object sender, SizeChangedEventArgs args) { if (_headerReady) UpdateHeader(); }
     private void UpdateHeader()
     {
+        if (_closed || Root.ActualWidth <= 0) return;
         var layout = GalleryHeaderLayout.For(Root.ActualWidth);
-        Search.MinWidth = Root.ActualWidth >= 600 ? 160 : 80;
         string title = _session.Get("Title");
         AppTitleBar.Title = layout.ShowTitle ? title : "";
         Title = title;
-        if (_headerLayout != layout)
+        if (_headerLayout?.ShowTitle != layout.ShowTitle)
         {
             Navigation.PaneDisplayMode = layout.ShowTitle ? NavigationViewPaneDisplayMode.Left : NavigationViewPaneDisplayMode.LeftMinimal;
             Navigation.IsPaneOpen = layout.ShowTitle;
-            Appearance.Flyout.Hide();
-            InlineToolsHost.Content = null; FlyoutToolsHost.Content = null;
-            AppearanceTools.Orientation = layout.UseAppearanceFlyout ? Orientation.Vertical : Orientation.Horizontal;
-            if (layout.UseAppearanceFlyout) FlyoutToolsHost.Content = AppearanceTools;
-            else InlineToolsHost.Content = AppearanceTools;
-            InlineToolsHost.Visibility = layout.UseAppearanceFlyout ? Visibility.Collapsed : Visibility.Visible;
-            Appearance.Visibility = layout.UseAppearanceFlyout ? Visibility.Visible : Visibility.Collapsed;
-            _headerLayout = layout;
         }
-        if (_dragUpdateQueued || _closed) return;
-        _dragUpdateQueued = true;
-        Root.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+
+        bool moveTools = (_headerLayout?.SearchBelowTitle ?? false) != layout.SearchBelowTitle;
+        bool changeAppearance = _headerLayout?.UseAppearanceFlyout != layout.UseAppearanceFlyout;
+        _headerLayout = layout;
+        if (moveTools || changeAppearance)
+        {
+            RememberHeaderFocus(moveTools);
+            Appearance.Flyout.Hide();
+            if (changeAppearance)
+            {
+                InlineToolsHost.Content = null;
+                FlyoutToolsHost.Content = null;
+                AppearanceTools.Orientation = layout.UseAppearanceFlyout ? Orientation.Vertical : Orientation.Horizontal;
+                if (layout.UseAppearanceFlyout) FlyoutToolsHost.Content = AppearanceTools;
+                else InlineToolsHost.Content = AppearanceTools;
+                InlineToolsHost.Visibility = layout.UseAppearanceFlyout ? Visibility.Collapsed : Visibility.Visible;
+                Appearance.Visibility = layout.UseAppearanceFlyout ? Visibility.Visible : Visibility.Collapsed;
+            }
+            if (moveTools) MoveHeaderTools(layout.SearchBelowTitle);
+        }
+
+        if (_dragUpdateQueued) return;
+        _dragUpdateQueued = Root.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
         {
             _dragUpdateQueued = false;
-            if (!_closed && AppTitleBar.IsLoaded) { AppTitleBar.RecomputeDragRegions(); Title = _session.Get("Title"); }
+            if (_closed || !AppTitleBar.IsLoaded) return;
+            AppTitleBar.RecomputeDragRegions();
+            Title = _session.Get("Title");
+            RestoreHeaderFocus();
         });
     }
+
+    private void RememberHeaderFocus(bool moveTools)
+    {
+        if (moveTools && _searchInput is { FocusState: not FocusState.Unfocused } input)
+        {
+            _resumeSearch = (input.FocusState, input.Text, input.SelectionStart, input.SelectionLength,
+                Search.IsSuggestionListOpen || _resumeSearch?.Open == true);
+            Search.IsSuggestionListOpen = false;
+        }
+        if (Appearance.FocusState != FocusState.Unfocused || Appearance.Flyout.IsOpen ||
+            Theme.FocusState != FocusState.Unfocused || Language.FocusState != FocusState.Unfocused ||
+            AccentButtons.Children.OfType<Button>().Any(button => button.FocusState != FocusState.Unfocused))
+            _resumeAppearance = true;
+    }
+
+    private void MoveHeaderTools(bool belowTitle)
+    {
+        // [AI-Note] 先从原父级移除，再挂入新位置。保留输入、候选项、快捷键和自动化标识。
+        // [AI-Note] Detach before reparenting. Keep the input, suggestions, keyboard handling and automation IDs.
+        if (belowTitle) AppTitleBar.Content = null;
+        else BelowTitleHost.Content = null;
+        HeaderTools.Margin = belowTitle ? new Thickness(0) : new Thickness(0, 0, 8, 0);
+        Search.MinWidth = belowTitle ? 0 : 160;
+        Search.MaxWidth = belowTitle ? double.PositiveInfinity : 480;
+        BelowTitleHost.Visibility = belowTitle ? Visibility.Visible : Visibility.Collapsed;
+        if (belowTitle) BelowTitleHost.Content = HeaderTools;
+        else AppTitleBar.Content = HeaderTools;
+    }
+
+    private void RestoreHeaderFocus()
+    {
+        if (_resumeSearch is { } edit && Search.IsLoaded)
+        {
+            AttachSearchInput();
+            if (_searchInput is not { } input) return;
+            _resumeSearch = null;
+            _resumeAppearance = false;
+            // 不要用切换布局前的选区覆盖切换后新输入的内容。
+            // Do not restore a selection over input entered after the layout changed.
+            if (input.Text != edit.Query || !input.Focus(edit.Focus)) return;
+            int start = Math.Min(edit.Start, input.Text.Length);
+            input.Select(start, Math.Min(edit.Length, input.Text.Length - start));
+            if (edit.Open && Search.ItemsSource is GalleryTile[] { Length: > 0 })
+                Search.IsSuggestionListOpen = true;
+        }
+        else if (_resumeAppearance)
+        {
+            _resumeAppearance = false;
+            Control target = Appearance.Visibility == Visibility.Visible ? Appearance : Theme;
+            if (target.IsLoaded) target.Focus(FocusState.Programmatic);
+        }
+    }
+
     private void OnSearchLoaded(object sender, RoutedEventArgs args)
     {
+        if (_closed) return;
+        if (ReferenceEquals(sender, Root)) UpdateHeader();
         AttachSearchInput(); QueueSearchResults();
+        if (!_dragUpdateQueued && _resumeSearch is not null) RestoreHeaderFocus();
     }
     private void AttachSearchInput()
     {
@@ -212,8 +286,7 @@ public sealed partial class MainWindow : Window
     private void QueueSearchResults()
     {
         if (_closed || _searchUpdateQueued) return;
-        _searchUpdateQueued = true;
-        Root.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        _searchUpdateQueued = Root.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
         {
             try
             {
@@ -268,6 +341,8 @@ public sealed partial class MainWindow : Window
     private void OnClosed(object sender, WindowEventArgs args)
     {
         _closed = true;
+        _resumeSearch = null;
+        _resumeAppearance = false;
         _settings.Changed -= OnSettings; _themes.ThemeChanged -= OnThemeChanged; _themes.AccentColorChanged -= OnAccentChanged;
         _session.LanguageChanged -= OnLanguageChanged; _session.Navigation = null;
         _navigation.Navigated -= OnNavigated; _navigation.Dispose(); Closed -= OnClosed;

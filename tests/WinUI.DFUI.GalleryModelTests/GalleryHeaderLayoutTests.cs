@@ -1,0 +1,110 @@
+// ============================================================================
+// 文件名称 / File Name   : GalleryHeaderLayoutTests.cs
+// 项目/模块 / Module      : WinUI.DFUI.GalleryModelTests
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-29
+// 修改记录 / History     : 2026-12-29 Codex 首次创建 / Initial creation
+// 功能说明 / Description : 验证搜索行、外观菜单和侧栏各自使用的窗口宽度。
+//                          Check the independent search, appearance and pane width thresholds.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-29
+// 核心职责 / Core Duty   : 核对中英文搜索标签、联想入口和可滚动内容所在的行。
+//                          Check localized search labels, suggestions and the scrollable content row.
+// 关键约束 / Constraints : 使用嵌入的原始 XAML 和资源文件，实际焦点与拖动须另做窗口验收。
+//                          Inspect embedded XAML and resources. Verify actual focus and dragging in a window.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
+using System.Xml.Linq;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using WinUI.DFUI.Gallery.Models;
+
+namespace WinUI.DFUI.GalleryModelTests;
+
+/// <summary>
+/// 核对窄窗独立搜索行及原有的标题栏和导航模式。
+/// <para>Check narrow search placement alongside the existing title and pane modes.</para>
+/// </summary>
+[TestClass]
+public sealed class GalleryHeaderLayoutTests
+{
+    /// <summary>
+    /// 从实窗宽度往返跨越各临界值，切换搜索行不应改变侧栏和外观模式。
+    /// <para>Resize from the reported width and back. Moving search must not change pane or appearance modes.</para>
+    /// </summary>
+    [TestMethod]
+    public void NarrowSearchMovesWithoutChangingExistingBreakpoints()
+    {
+        var narrow = new GalleryHeaderLayout(false, true, true);
+        var compact = new GalleryHeaderLayout(false, true, false);
+        var medium = new GalleryHeaderLayout(false, false, false);
+        var wide = new GalleryHeaderLayout(true, false, false);
+        (double Width, GalleryHeaderLayout Layout)[] cases =
+        [
+            (320, narrow), (438, narrow), (719.99, narrow), (720, compact), (899.99, compact),
+            (900, medium), (1099.99, medium), (1100, wide), (1280, wide)
+        ];
+        foreach (var (width, expected) in cases.Concat(cases.Reverse()))
+            Assert.AreEqual(expected, GalleryHeaderLayout.For(width), $"Width {width} DIP");
+    }
+
+    /// <summary>
+    /// 共用一个搜索框和外观按钮，保留原有自动化入口与输入事件，导航区只占剩余高度。
+    /// <para>Share a search box and appearance button, retain input and automation hooks, and reserve remaining height for navigation.</para>
+    /// </summary>
+    [TestMethod]
+    public void SharedSearchRetainsSuggestionsAndSeparateNavigationRow()
+    {
+        var window = Load("Gallery.Xaml.MainWindow.xaml");
+        XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
+        XElement Control(string name) => window.Descendants().Single(e => (string?)e.Attribute(x + "Name") == name);
+        var search = window.Descendants().Single(node => node.Name.LocalName == "AutoSuggestBox");
+        Assert.AreSame(Control("HeaderTools"), search.Parent);
+        Assert.AreSame(search.Parent, Control("Appearance").Parent);
+        Assert.AreEqual("GallerySearch", (string?)search.Attribute("AutomationProperties.AutomationId"));
+        Assert.AreEqual("OnSuggestion", (string?)search.Attribute("SuggestionChosen"));
+        Assert.AreEqual("OnSearch", (string?)search.Attribute("TextChanged"));
+        Assert.AreEqual("OnQuery", (string?)search.Attribute("QuerySubmitted"));
+        Assert.AreEqual("GalleryAppearance", (string?)Control("Appearance").Attribute("AutomationProperties.AutomationId"));
+        Assert.AreEqual("False", (string?)search.Attribute("TitleBar.IsDragRegion"));
+        Assert.AreEqual("False", (string?)Control("Appearance").Attribute("TitleBar.IsDragRegion"));
+        Assert.AreEqual("OnBack", (string?)Control("AppTitleBar").Attribute("BackRequested"));
+        Assert.AreEqual("OnPaneToggle", (string?)Control("AppTitleBar").Attribute("PaneToggleRequested"));
+
+        var root = Control("Root");
+        var rows = root.Elements().Single(e => e.Name.LocalName == "Grid.RowDefinitions");
+        CollectionAssert.AreEqual(new[] { "Auto", "Auto", "*" },
+            rows.Elements().Select(row => (string)row.Attribute("Height")!).ToArray());
+        Assert.AreEqual("1", (string?)Control("BelowTitleHost").Attribute("Grid.Row"));
+        Assert.AreEqual("Stretch", (string?)Control("BelowTitleHost").Attribute("HorizontalContentAlignment"));
+        Assert.AreEqual("2", (string?)Control("Navigation").Attribute("Grid.Row"));
+        Assert.AreEqual("2", (string?)Control("NavigationError").Attribute("Grid.Row"));
+        Assert.AreSame(Control("Navigation"), Control("PageFrame").Parent);
+    }
+
+    /// <summary>
+    /// 搜索、外观和主题的无障碍名称都应可按当前语言查找。
+    /// <para>Search, appearance and theme accessible names must be available in both languages.</para>
+    /// </summary>
+    [TestMethod]
+    public void BothLanguagesSupplySearchAndAppearanceNames()
+    {
+        foreach (var language in new[] { "en-US", "zh-CN" })
+        {
+            var labels = Load($"Gallery.{language}.resw").Descendants("data")
+                .ToDictionary(node => (string)node.Attribute("name")!, node => (string)node.Element("value")!);
+            foreach (var key in new[] { "Search", "Appearance", "ThemeLabel", "SearchNoResults" })
+            {
+                Assert.IsFalse(string.IsNullOrWhiteSpace(labels[key]));
+                Assert.AreEqual(language == "zh-CN", labels[key].Any(c => c is >= '\u4e00' and <= '\u9fff'));
+            }
+        }
+    }
+
+    private static XDocument Load(string name)
+    {
+        using var input = typeof(GalleryHeaderLayoutTests).Assembly.GetManifestResourceStream(name)!;
+        return XDocument.Load(input);
+    }
+}
