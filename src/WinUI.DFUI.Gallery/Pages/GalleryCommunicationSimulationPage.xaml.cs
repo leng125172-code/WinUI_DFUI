@@ -8,6 +8,7 @@
 //                          2026-12-29 Codex 复用窗口调度器刷新模拟页 / Refresh simulation snapshots on the window dispatcher
 //                          2026-12-29 Codex 复用可选桥接中的窗口节流逻辑 / Use the window throttle in the optional bridge
 //                          2026-12-29 Codex 按当前会话重新显示温度及重连状态 / Render temperature and recovery for the current session
+//                          2026-12-29 Codex 保留紧凑布局的完整数值和单位 / Keep numbers and units together in compact layouts
 // 功能说明 / Description : 在 Pages 中组织 GalleryCommunicationSimulationPage 的界面状态和数据绑定。
 //                          Coordinates view state and data binding for GalleryCommunicationSimulationPage in Pages.
 // ----------------------------------------------------------------------------
@@ -47,6 +48,7 @@ public sealed partial class GalleryCommunicationSimulationPage : Page, IDfuiNavi
     private readonly IDfuiAlarmService _alarms;
     private readonly DfuiCommunicationSnapshotDispatcher? _snapshots;
     private string _operationKey = "CommunicationWaitingForReading";
+    private bool _compactMetrics;
     private bool _listening;
     private bool _navigatedAway;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(500) };
@@ -193,6 +195,39 @@ public sealed partial class GalleryCommunicationSimulationPage : Page, IDfuiNavi
         OperationStatus.Text = _session.Get(_operationKey);
         if (reading.DisconnectRequested) _catalog.Disconnect(GalleryCommunicationSimulation.DeviceId);
         RequestSnapshot();
+    }
+
+    private void OnMetricsSizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        // [AI-Note] 只在跨过断点时换行，避免行高变化再次触发布局。导航栏占用的宽度已扣除。
+        // [AI-Note] Reflow only across the breakpoint. New row heights must not cause a layout loop.
+        bool compact = args.NewSize.Width < 690;
+        if (_compactMetrics == compact) return;
+        _compactMetrics = compact;
+
+        MetricsGrid.RowSpacing = compact ? 8 : 0;
+        ArrangeReading(SupervisorCard, SupervisorLabel, SupervisorReading, 0, compact);
+        ArrangeReading(TemperatureCard, TemperatureLabel, TemperatureReading, 1, compact);
+        ArrangeReading(ReadCountCard, ReadCountLabel, ReadCountReading, 2, compact);
+
+        HistoryGrid.RowSpacing = compact ? 18 : 0;
+        Grid.SetColumnSpan(TrendPanel, compact ? 2 : 1);
+        Grid.SetRow(AlarmPanel, compact ? 1 : 0);
+        Grid.SetColumn(AlarmPanel, compact ? 0 : 1);
+        Grid.SetColumnSpan(AlarmPanel, compact ? 2 : 1);
+    }
+
+    private static void ArrangeReading(Border card, TextBlock label, Viewbox reading, int index, bool compact)
+    {
+        Grid.SetColumn(card, compact ? 0 : index);
+        Grid.SetRow(card, compact ? index : 0);
+        Grid.SetColumnSpan(card, compact ? 3 : 1);
+        card.Padding = compact ? new Thickness(14, 8, 14, 8) : new Thickness(16);
+        Grid.SetColumnSpan(label, compact ? 1 : 2);
+        Grid.SetRow(reading, compact ? 0 : 1);
+        Grid.SetColumn(reading, compact ? 1 : 0);
+        Grid.SetColumnSpan(reading, compact ? 1 : 2);
+        reading.HorizontalAlignment = compact ? HorizontalAlignment.Right : HorizontalAlignment.Left;
     }
 
     private void OnOperationSizeChanged(object sender, SizeChangedEventArgs args)

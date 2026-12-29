@@ -7,6 +7,7 @@
 修改记录 / History     : 2026-12-11 Codex 首次纳入版本库 / First tracked revision
                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
                          2026-12-29 Codex 限定断线状态文字的可用宽度 / Wrap disconnect status within the card
+                         2026-12-29 Codex 窄窗改用单列指标、趋势和告警 / Stack metrics, trends and alarms on narrow pages
 功能说明 / Description : 声明 GalleryCommunicationSimulationPage 的页面结构、资源和绑定。
                          Declares the visual tree, resources and bindings for GalleryCommunicationSimulationPage.
 ============================================================================
@@ -31,54 +32,115 @@
             <InfoBar x:Name="SimulationNotice" IsOpen="True" IsClosable="False" Severity="Informational"
                      AutomationProperties.AutomationId="CommunicationSimulationNotice" />
 
-            <Grid ColumnSpacing="12" RowSpacing="12">
+            <!-- 按实际内容区宽度调整，同一控件保留焦点和自动化标识。 / Reflow in place to preserve focus and automation IDs. -->
+            <Grid x:Name="MetricsGrid" ColumnSpacing="12" SizeChanged="OnMetricsSizeChanged">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <Border Padding="16" CornerRadius="8" BorderThickness="1"
+                <Border x:Name="SupervisorCard" Padding="16" CornerRadius="8" BorderThickness="1"
                         Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
-                    <StackPanel Spacing="6">
-                        <TextBlock x:Name="SupervisorLabel" Style="{StaticResource DfMetadataText}" TextWrapping="Wrap" />
-                        <TextBlock x:Name="SupervisorValue" Style="{StaticResource DfDisplayText}" TextWrapping="Wrap" AutomationProperties.AutomationId="CommunicationSupervisorState" />
-                    </StackPanel>
+                    <Grid ColumnSpacing="8" RowSpacing="6">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="4*" />
+                            <ColumnDefinition Width="5*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="SupervisorLabel" Grid.ColumnSpan="2" VerticalAlignment="Center"
+                                   Style="{StaticResource DfMetadataText}" TextWrapping="Wrap" />
+                        <Viewbox x:Name="SupervisorReading" Grid.Row="1" Grid.ColumnSpan="2"
+                                 HorizontalAlignment="Left" Stretch="Uniform" StretchDirection="DownOnly">
+                            <TextBlock x:Name="SupervisorValue" Style="{StaticResource DfDisplayText}" TextWrapping="NoWrap"
+                                       AutomationProperties.AutomationId="CommunicationSupervisorState" />
+                        </Viewbox>
+                    </Grid>
                 </Border>
-                <Border Grid.Column="1" Padding="16" CornerRadius="8" BorderThickness="1"
+                <Border x:Name="TemperatureCard" Grid.Column="1" Padding="16" CornerRadius="8" BorderThickness="1"
                         Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
-                    <StackPanel Spacing="6">
-                        <TextBlock x:Name="TemperatureLabel" Style="{StaticResource DfMetadataText}" TextWrapping="Wrap" />
-                        <TextBlock x:Name="TemperatureValue" Style="{StaticResource DfDisplayText}" TextWrapping="Wrap" AutomationProperties.AutomationId="CommunicationTemperatureValue" />
-                    </StackPanel>
+                    <Grid ColumnSpacing="8" RowSpacing="6">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="4*" />
+                            <ColumnDefinition Width="5*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="TemperatureLabel" Grid.ColumnSpan="2" VerticalAlignment="Center"
+                                   Style="{StaticResource DfMetadataText}" TextWrapping="Wrap" />
+                        <Viewbox x:Name="TemperatureReading" Grid.Row="1" Grid.ColumnSpan="2"
+                                 HorizontalAlignment="Left" Stretch="Uniform" StretchDirection="DownOnly">
+                            <TextBlock x:Name="TemperatureValue" Style="{StaticResource DfDisplayText}" TextWrapping="NoWrap"
+                                       AutomationProperties.AutomationId="CommunicationTemperatureValue" />
+                        </Viewbox>
+                    </Grid>
                 </Border>
-                <Border Grid.Column="2" Padding="16" CornerRadius="8" BorderThickness="1"
+                <Border x:Name="ReadCountCard" Grid.Column="2" Padding="16" CornerRadius="8" BorderThickness="1"
                         Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
-                    <StackPanel Spacing="6">
-                        <TextBlock x:Name="ReadCountLabel" Style="{StaticResource DfMetadataText}" TextWrapping="Wrap" />
-                        <TextBlock x:Name="ReadCountValue" Style="{StaticResource DfDisplayText}" TextWrapping="Wrap" AutomationProperties.AutomationId="CommunicationReadCount" />
-                    </StackPanel>
+                    <Grid ColumnSpacing="8" RowSpacing="6">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="4*" />
+                            <ColumnDefinition Width="5*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="ReadCountLabel" Grid.ColumnSpan="2" VerticalAlignment="Center"
+                                   Style="{StaticResource DfMetadataText}" TextWrapping="Wrap" />
+                        <Viewbox x:Name="ReadCountReading" Grid.Row="1" Grid.ColumnSpan="2"
+                                 HorizontalAlignment="Left" Stretch="Uniform" StretchDirection="DownOnly">
+                            <TextBlock x:Name="ReadCountValue" Style="{StaticResource DfDisplayText}" TextWrapping="NoWrap"
+                                       AutomationProperties.AutomationId="CommunicationReadCount" />
+                        </Viewbox>
+                    </Grid>
                 </Border>
             </Grid>
 
-            <Grid ColumnSpacing="18">
+            <Grid x:Name="HistoryGrid" ColumnSpacing="18">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="3*" />
                     <ColumnDefinition Width="2*" />
                 </Grid.ColumnDefinitions>
-                <StackPanel Spacing="10">
+                <StackPanel x:Name="TrendPanel" Spacing="10">
                     <TextBlock x:Name="PipelineHeading" Style="{StaticResource DfSectionText}" />
                     <TextBlock x:Name="PipelineSummary" Style="{StaticResource DfBody}" TextWrapping="Wrap" />
                     <ListView x:Name="TrendPoints" MaxHeight="260" SelectionMode="None"
                               AutomationProperties.AutomationId="CommunicationTrendPoints" />
                 </StackPanel>
-                <StackPanel Grid.Column="1" Spacing="10">
+                <StackPanel x:Name="AlarmPanel" Grid.Column="1" Spacing="10">
                     <TextBlock x:Name="AlarmHeading" Style="{StaticResource DfSectionText}" />
                     <TextBlock x:Name="AlarmSummary" Style="{StaticResource DfBody}" TextWrapping="Wrap" />
                     <ListView x:Name="AlarmEntries" MaxHeight="260" SelectionMode="None"
-                              AutomationProperties.AutomationId="CommunicationAlarmEntries" />
+                              ScrollViewer.HorizontalScrollMode="Disabled"
+                              AutomationProperties.AutomationId="CommunicationAlarmEntries">
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
                 </StackPanel>
             </Grid>
 

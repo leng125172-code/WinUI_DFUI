@@ -5,10 +5,11 @@
 // 创建时间 / Created     : 2026-12-01
 // 修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-29 Codex 检查受限宽度下标题的实际换行及操作区 / Check title wrapping next to actions at a constrained width
 // 功能说明 / Description : 验证 PackageSmoke App 的调用顺序和结果边界。
 //                          Exercises invocation order and outcome boundaries for PackageSmoke App.
 // ----------------------------------------------------------------------------
-// AI 修改 / AI Edit      : Codex / GPT-6，仅补充说明 / Documentation only
+// AI 修改 / AI Edit      : Codex / GPT-6，补充说明和标题模板检查 / Documentation and title template check
 // 核心职责 / Core Duty   : 将 PackageSmoke 的实际输出与场景预期比对。
 //                          Compare the observed PackageSmoke output with scenario expectations.
 // 关键约束 / Constraints : 测试结果只覆盖指定输入和平台，不代表设备已通过现场验收。
@@ -1259,6 +1260,16 @@ public partial class App : Application
         Require(settings.IsTabStop && peer.GetPattern(PatternInterface.Invoke) is not null &&
                 peer.GetAutomationControlType() == AutomationControlType.Button && peer.GetName() == "Toolkit settings",
             "The clickable Toolkit card did not expose keyboard navigation or an accessible Invoke button.");
+
+        // [AI-Note] 使用包内默认模板实测。只读 TextWrapping 无法判断上层是否给了无限宽度。
+        // [AI-Note] Measure the packaged template. TextWrapping alone cannot detect an unconstrained parent.
+        heading.Width = 390;
+        heading.TitleAutomationId = "SmokeNarrowHeading";
+        heading.Title = "Device communication simulation";
+        await WaitForCondition(() => Descendants(heading).OfType<TextBlock>().Any(text =>
+            AutomationProperties.GetAutomationId(text) == heading.TitleAutomationId &&
+            text.Text == heading.Title && text.ActualHeight > text.FontSize * 2 &&
+            text.ActualWidth + action.ActualWidth <= heading.ActualWidth && action.ActualWidth > 0), token);
 
         heading.Template = (ControlTemplate)XamlReader.Load("""
             <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"

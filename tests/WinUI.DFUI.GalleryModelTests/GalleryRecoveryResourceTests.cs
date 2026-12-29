@@ -4,6 +4,7 @@
 // 创建人员 / Author      : Codex (AI Assisted)
 // 创建时间 / Created     : 2026-12-29
 // 修改记录 / History     : 2026-12-29 Codex 首次创建 / Initial creation
+//                          2026-12-29 Codex 检查窄窗读数和告警布局 / Verify narrow reading and alarm layout
 // 功能说明 / Description : 验证模拟设备断线后读数和界面状态的来源。
 //                          Verify recovery evidence after simulated disconnects.
 // ----------------------------------------------------------------------------
@@ -66,6 +67,34 @@ public sealed class GalleryRecoveryResourceTests
         Assert.AreEqual("Grid", status.Parent!.Name.LocalName);
         Assert.AreEqual("OnOperationSizeChanged", (string?)status.Parent.Attribute("SizeChanged"));
         Assert.AreEqual("False", (string?)Find("CommunicationSimulateDisconnect").Attribute("IsEnabled"));
+    }
+
+    /// <summary>
+    /// 核对读数的单行显示、窄窗布局入口及告警文本换行。
+    /// <para>Check single-line readings, the reflow handler and wrapping alarm text.</para>
+    /// </summary>
+    [TestMethod]
+    public void MeasurementsStayTogetherAndLongAlarmTextWraps()
+    {
+        var page = Load("Boundaries.Gallery.CommunicationPage.xaml");
+        XElement Find(string id) => page.Descendants().Single(node =>
+            (string?)node.Attribute("AutomationProperties.AutomationId") == id);
+        var grid = page.Descendants().Single(element =>
+            (string?)element.Attribute("SizeChanged") == "OnMetricsSizeChanged");
+        foreach (var id in new[] { "CommunicationSupervisorState", "CommunicationTemperatureValue", "CommunicationReadCount" })
+        {
+            var text = Find(id);
+            Assert.IsTrue(text.Ancestors().Contains(grid));
+            Assert.AreEqual("NoWrap", (string?)text.Attribute("TextWrapping"));
+            Assert.AreEqual("Viewbox", text.Parent!.Name.LocalName);
+            Assert.AreEqual("DownOnly", (string?)text.Parent.Attribute("StretchDirection"));
+        }
+
+        var alarms = Find("CommunicationAlarmEntries");
+        Assert.AreEqual("Disabled", (string?)alarms.Attribute("ScrollViewer.HorizontalScrollMode"));
+        var message = alarms.Descendants().Single(element => element.Name.LocalName == "TextBlock");
+        Assert.AreEqual("{Binding}", (string?)message.Attribute("Text"));
+        Assert.AreEqual("Wrap", (string?)message.Attribute("TextWrapping"));
     }
 
     private static XDocument Load(string name)

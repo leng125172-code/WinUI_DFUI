@@ -7,10 +7,11 @@
 修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
                          2026-12-29 Codex 增加单向绑定的只读参数行 / Add one-way binding for fixed read-only parameters
+                         2026-12-29 Codex 为标题及校准标识分配可测量的宽度 / Measure title width alongside calibration marks
 功能说明 / Description : 定义控件模板、画刷和可复用样式。
                          Defines reusable control templates, brushes and styles.
 ============================================================================
-AI 修改 / AI Edit      : Codex / GPT-6，补充说明及只读参数模板 / Documentation and read-only parameter template
+AI 修改 / AI Edit      : Codex / GPT-6，只读参数和标题模板 / Read-only parameter and heading templates
 核心职责 / Core Duty   : 通过资源键向引用页面提供主题相关值。
                          Supplies theme values to consuming views by resource key.
 关键约束 / Constraints : 资源键与默认样式的目标类型须保持兼容。
@@ -518,11 +519,16 @@ AI 修改 / AI Edit      : Codex / GPT-6，补充说明及只读参数模板 / D
                                     <Rectangle Width="5" Height="12" Fill="{ThemeResource DfTagSurface}" />
                                 </StackPanel>
                             </StackPanel>
-                            <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Bottom">
-                                <TextBlock Text="{TemplateBinding Title}" Style="{ThemeResource DfDisplayText}" Foreground="{TemplateBinding Foreground}"
+                            <!-- 水平堆叠会按无限宽度测量标题，必须给右侧标记预留空间。 / Reserve space for the marks before measuring the title. -->
+                            <Grid ColumnSpacing="14" HorizontalAlignment="Left" VerticalAlignment="Bottom">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{TemplateBinding Title}" TextWrapping="Wrap" Style="{ThemeResource DfDisplayText}" Foreground="{TemplateBinding Foreground}"
                                            AutomationProperties.HeadingLevel="Level1" AutomationProperties.AutomationId="{TemplateBinding TitleAutomationId}" />
                                 <!-- 6x2 micro-dot calibration matrix -->
-                                <StackPanel Visibility="{Binding ShowCalibrationMarks, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DfOptionalVisibility}}" Spacing="2" VerticalAlignment="Center" Margin="0,4,0,0">
+                                <StackPanel Grid.Column="1" Visibility="{Binding ShowCalibrationMarks, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DfOptionalVisibility}}" Spacing="2" VerticalAlignment="Center" Margin="0,4,0,0">
                                     <StackPanel Orientation="Horizontal" Spacing="2">
                                         <Rectangle Width="3" Height="3" Fill="{ThemeResource DfMuted}" />
                                         <Rectangle Width="3" Height="3" Fill="{ThemeResource DfMuted}" />
@@ -540,7 +546,7 @@ AI 修改 / AI Edit      : Codex / GPT-6，补充说明及只读参数模板 / D
                                         <Rectangle Width="3" Height="3" Fill="{ThemeResource DfInk}" />
                                     </StackPanel>
                                 </StackPanel>
-                            </StackPanel>
+                            </Grid>
                             <TextBlock Text="{TemplateBinding Subtitle}" Style="{ThemeResource DfSecondaryText}" Visibility="{Binding Subtitle, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DfOptionalVisibility}}" />
                         </StackPanel>
                         <ContentPresenter Content="{TemplateBinding Actions}" Grid.Column="1" VerticalAlignment="Bottom" />
