@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-11
 // 修改记录 / History     : 2026-12-11 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-29 Codex 分开显示操作结果和实时连接状态 / Separate action feedback from live connection status
 // 功能说明 / Description : 在 Pages 中组织 CommunicationPage 的界面状态和数据绑定。
 //                          Coordinates view state and data binding for CommunicationPage in Pages.
 // ----------------------------------------------------------------------------
@@ -143,17 +144,19 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
     {
         if (_busy) return;
         _busy = true;
+        // 保留上次操作结果直到下一次手动操作，采集刷新只更新实时状态。
+        // Keep the outcome until the next manual action. Sampling only updates live status.
+        OperationStatus.Visibility = Visibility.Collapsed;
+        OperationStatus.Text = string.Empty;
         Refresh();
-        if (!RecordAudit(action, detail))
-        {
-            _busy = false;
-            Refresh();
-            OperationStatus.Text = DemoText.Get("CommunicationAuditUnavailable");
-            return;
-        }
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
         try
         {
+            if (!RecordAudit(action, detail))
+            {
+                OperationStatus.Text = DemoText.Get("CommunicationAuditUnavailable");
+                return;
+            }
             await operation(timeout.Token);
         }
         catch (OperationCanceledException) when (timeout.IsCancellationRequested)
@@ -168,6 +171,8 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
         }
         finally
         {
+            OperationStatus.Visibility = string.IsNullOrEmpty(OperationStatus.Text)
+                ? Visibility.Collapsed : Visibility.Visible;
             _busy = false;
             Refresh();
         }
@@ -175,9 +180,18 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
 
     private bool RecordAudit(string action, string detail)
     {
-        var session = _auth.CurrentSession;
-        return _audit.EnqueueAudit(session?.Account ?? "system", session?.Role.ToString() ?? "None",
-            action, "OptionalCommunication", detail);
+        try
+        {
+            var session = _auth.CurrentSession;
+            return _audit.EnqueueAudit(session?.Account ?? "system", session?.Role.ToString() ?? "None",
+                action, "OptionalCommunication", detail);
+        }
+        catch (Exception)
+        {
+            // 审计异常与队列拒收都阻止本次连接操作，避免异常逃出按钮事件。
+            // Both audit exceptions and a full queue deny admission without escaping a click handler.
+            return false;
+        }
     }
 
     private void Refresh()
@@ -199,7 +213,6 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
         DeviceStateText.Text = DemoText.GetOrFallback("CommunicationState" + snapshot.DeviceState.Replace(" ", ""), snapshot.DeviceState);
         ObservabilityText.Text = string.Format(CultureInfo.CurrentCulture,
             DemoText.Get("CommunicationObservability"), snapshot.TrendPoints, snapshot.ActiveAlarms, snapshot.SamplesObserved);
-        if (string.IsNullOrWhiteSpace(OperationStatus.Text) || !transitioning)
-            OperationStatus.Text = DemoText.GetOrFallback(snapshot.Status, snapshot.Status);
+        LiveConnectionStatus.Text = DemoText.GetOrFallback(snapshot.Status, snapshot.Status);
     }
 }

@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-07
 // 修改记录 / History     : 2026-12-07 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-29 Codex 分开显示操作结果和实时连接状态 / Separate action feedback from live connection status
 // 功能说明 / Description : 验证 ApplicationBoundary 的调用顺序和结果边界。
 //                          Exercises invocation order and outcome boundaries for ApplicationBoundary.
 // ----------------------------------------------------------------------------
@@ -110,6 +111,14 @@ public sealed class ApplicationBoundaryTests
         string page = Read("Demo.CommunicationPage.xaml");
         string pageCode = Read("Demo.CommunicationPage.xaml.cs");
         StringAssert.Contains(pageCode, "if (!RecordAudit(action, detail))");
+        // 刷新不得覆盖审计拒绝、超时或操作失败信息。
+        // Polling must preserve audit rejection, timeout and failure messages.
+        int refresh = pageCode.IndexOf("private void Refresh()", StringComparison.Ordinal);
+        Assert.IsTrue(refresh >= 0);
+        StringAssert.Contains(pageCode[refresh..], "LiveConnectionStatus.Text =");
+        Assert.IsFalse(pageCode[refresh..].Contains("OperationStatus.Text =", StringComparison.Ordinal));
+        StringAssert.Contains(page, "DemoCommunicationLiveStatus");
+        StringAssert.Contains(page, "DemoCommunicationOperationStatus");
         Assert.IsFalse(source.Contains("TcpClient(", StringComparison.Ordinal));
         Assert.IsFalse(source.Contains("SerialPort(", StringComparison.Ordinal));
         string navigation = Read("Demo.CommunicationNavigation.cs");

@@ -6,6 +6,7 @@
 创建时间 / Created     : 2026-12-11
 修改记录 / History     : 2026-12-11 Codex 首次纳入版本库 / First tracked revision
                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+                         2026-12-29 Codex 分开显示操作结果和实时连接状态 / Separate action feedback from live connection status
 功能说明 / Description : 声明 CommunicationPage 的页面结构、资源和绑定。
                          Declares the visual tree, resources and bindings for CommunicationPage.
 ============================================================================
@@ -60,8 +61,13 @@
                     <Button x:Name="ReconnectButton" Content="重新连接" Click="OnReconnect" AutomationProperties.AutomationId="DemoCommunicationReconnect" />
                 </StackPanel>
 
-                <TextBlock x:Name="OperationStatus" TextWrapping="Wrap" Style="{StaticResource DfSecondaryText}"
-                           AutomationProperties.AutomationId="DemoCommunicationOperationStatus" />
+                <StackPanel Spacing="4">
+                    <TextBlock x:Name="LiveConnectionStatus" TextWrapping="Wrap" Style="{StaticResource DfSecondaryText}"
+                               AutomationProperties.AutomationId="DemoCommunicationLiveStatus" />
+                    <TextBlock x:Name="OperationStatus" Visibility="Collapsed" TextWrapping="Wrap" Style="{StaticResource DfSecondaryText}"
+                               AutomationProperties.AutomationId="DemoCommunicationOperationStatus"
+                               AutomationProperties.LiveSetting="Polite" />
+                </StackPanel>
 
                 <Grid ColumnSpacing="12" RowSpacing="12">
                     <Grid.ColumnDefinitions>
