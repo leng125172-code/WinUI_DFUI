@@ -6,6 +6,7 @@
 # 修改记录 / History     : 2026-12-16 Codex 初始创建 / Initial creation
 #                          2026-12-16 Codex 补充双语契约说明 / Documented the contract in Chinese and English
 #                          2026-12-21 Codex 验证可选参数文档 / Check optional parameter documentation
+#                          2026-12-29 Codex 覆盖长文件头与后续伪造字段 / Cover long headers and misplaced fields
 # 功能说明 / Description : 验证双语文档检查对条件编译、接口和枚举的覆盖。
 #                          Checks documentation coverage for conditional compilation, interfaces and enums.
 # ----------------------------------------------------------------------------
@@ -135,6 +136,20 @@ public class Sample {
         report = self.inspect_sources({"Sample.cs": text}, 1)["Sample.cs"]
         self.assertEqual(report["incomplete"], 2)
         self.assertTrue({"2:summary", "4:param:index", "4:returns"} <= set(report["issues"]))
+
+    def test_header_ends_at_code_or_the_close_of_the_comment(self):
+        """允许较长的修改历史，拒绝从正文补齐文件头。 / Allow long histories but reject fields in the body."""
+        xml = (PROJECT / "DocumentationAudit.csproj").read_text(encoding="utf-8")
+        history = "    2026-12-29 记录 / Note\n" * 100
+        self.inspect_sources({"DocumentationAudit.csproj": xml.replace("功能说明", history + "功能说明")}, 0)
+        altered = xml.replace("审核状态 / Review", "Review").replace("<Project ", "<!-- 审核状态 / Review -->\n<Project ")
+        script = Path(__file__).read_text(encoding="utf-8")
+        long_script = script.replace("# 功能说明", "# 修改 / Edit\n" * 100 + "# 功能说明")
+        self.inspect_sources({Path(__file__).name: long_script}, 0)
+        fake = long_script.replace("审核状态 / Review", "Review") + "\n# 审核状态 / Review\n"
+        results = self.inspect_sources({"DocumentationAudit.csproj": altered, Path(__file__).name: fake}, 1)
+        for report in results.values():
+            self.assertIn("审核状态 / Review", report["issues"])
 
     def test_language_prefix(self):
         """XML 文件不得照搬 C# 行注释。 / XML files must not copy C# line comments."""

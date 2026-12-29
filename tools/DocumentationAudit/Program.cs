@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-16 Codex 初始创建 / Initial creation
 //                          2026-12-16 Codex 补充双语契约说明 / Documented the contract in Chinese and English
 //                          2026-12-21 Codex 处理模板条件参数文档 / Preserve conditional template parameter docs
+//                          2026-12-29 Codex 按注释边界读取完整文件头 / Read the entire leading comment without scanning code
 // 功能说明 / Description : 检查版本库中代码文件的双语文件头与 C# 文档结构。
 //                          Checks bilingual source headers and C# documentation structure in tracked files.
 // ----------------------------------------------------------------------------
@@ -58,7 +59,7 @@ foreach (string path in paths.Distinct(StringComparer.Ordinal).Order(StringCompa
     var sourceFile = new FileInfo(Path.Combine(root, path));
     if (!sourceFile.Exists || sourceFile.LinkTarget is not null) continue;
     string text = File.ReadAllText(sourceFile.FullName);
-    var header = string.Join('\n', text.Split('\n', 30).Take(28));
+    var header = LeadingComment(text);
     foreach (string key in new[] { "文件名称 / File Name", "项目/模块 / Module", "创建人员 / Author",
         "创建时间 / Created", "修改记录 / History", "功能说明 / Description" })
         if (!header.Contains(key, StringComparison.Ordinal)) { issues.Add("header"); break; }
@@ -68,7 +69,7 @@ foreach (string path in paths.Distinct(StringComparer.Ordinal).Order(StringCompa
         foreach (string key in new[] { "生成工具 / AI Tool", "生成时间 / Generated", "核心职责 / Core Duty",
             "关键约束 / Constraints", "审核状态 / Review" })
             if (!header.Contains(key, StringComparison.Ordinal)) issues.Add(key);
-    if (!issues.Contains("header"))
+    if (header.Length != 0)
     {
         string prefix = extension switch
         {
@@ -192,3 +193,35 @@ static bool Chinese(string s) => Regex.IsMatch(s, @"[\u3400-\u9fff]");
 static bool English(string s) => Regex.IsMatch(s, "[A-Za-z]{2,}");
 static bool Pair(XElement element) => element.Value.Trim().Split(" / ", 2) is [var zh, var en]
     && Chinese(zh) && English(en) && !element.Value.Trim().Contains('\n');
+
+// [AI-Note] 历史记录会超过 28 行。只检查首个连续注释，不能从代码或后续文档中补齐缺失字段。
+// [AI-Note] History may exceed 28 lines. Never satisfy a missing header field from code or later documentation.
+static string LeadingComment(string source)
+{
+    string body = source.TrimStart();
+    int end = body.StartsWith("<?xml", StringComparison.Ordinal) ? body.IndexOf("?>", StringComparison.Ordinal) : -1;
+    if (end >= 0)
+        body = body[(end + 2)..].TrimStart();
+    if (body.StartsWith("@echo off", StringComparison.OrdinalIgnoreCase))
+        body = body[9..].TrimStart();
+    foreach (var (open, close) in new[] { ("<!--", "-->"), ("/*", "*/"), ("<#", "#>") })
+    {
+        if (!body.StartsWith(open, StringComparison.Ordinal)) continue;
+        int finish = body.IndexOf(close, open.Length, StringComparison.Ordinal);
+        return finish < 0 ? string.Empty : body[..(finish + close.Length)];
+    }
+    var prefix = new[] { "//", "#", "rem " }
+        .FirstOrDefault(value => body.StartsWith(value, StringComparison.OrdinalIgnoreCase));
+    if (prefix is null) return string.Empty;
+    int offset = 0;
+    while (offset < body.Length)
+    {
+        int newline = body.IndexOf('\n', offset);
+        int next = newline >= 0 ? newline + 1 : body.Length;
+        var line = body.AsSpan(offset, next - offset).TrimStart();
+        if (!line.StartsWith(prefix.AsSpan(), StringComparison.OrdinalIgnoreCase) ||
+            line.StartsWith("///", StringComparison.Ordinal)) break;
+        offset = next;
+    }
+    return body[..offset];
+}
