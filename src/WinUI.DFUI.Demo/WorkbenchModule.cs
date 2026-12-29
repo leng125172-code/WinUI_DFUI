@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-01
 // 修改记录 / History     : 2026-12-01 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-29 Codex 在界面线程选定模拟温度趋势标题 / Resolve the simulator trend title before background polling
 // 功能说明 / Description : 在 Demo 中组织 WorkbenchModule 的界面状态和数据绑定。
 //                          Coordinates view state and data binding for WorkbenchModule in Demo.
 // ----------------------------------------------------------------------------
@@ -78,7 +79,11 @@ public sealed class WorkbenchModule : IDfuiModule
         services.AddDfuiPage<OverviewPage, OverviewViewModel>(WorkbenchRoutes.Overview, ServiceLifetime.Singleton);
         services.AddDfuiPage<StationsPage, StationsViewModel>(WorkbenchRoutes.Stations, ServiceLifetime.Singleton);
 #if DFUI_DEMO_COMMUNICATION
-        services.AddSingleton<DemoCommunicationConnectionService>();
+        services.AddSingleton(provider => new DemoCommunicationConnectionService(
+            provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<DemoCommunicationConnectionService>>())
+        {
+            TrendTitle = DemoText.Get("CommunicationTemperature")
+        });
         services.AddDfuiPage<CommunicationPage>(WorkbenchRoutes.Communication);
 #endif
         services.AddDfuiPage<NoticesPage, NoticesViewModel>(WorkbenchRoutes.Notices, ServiceLifetime.Singleton);

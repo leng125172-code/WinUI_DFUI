@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-11 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-21 Codex 从 DemoCommunicationConnectionService.cs 拆分 / Extracted from DemoCommunicationConnectionService.cs
+//                          2026-12-29 Codex 同步采样与趋势，任一任务故障时结束同组任务 / Publish samples with trends and stop both workers on either failure
 // 功能说明 / Description : 为 DemoCommunicationConnectionService 提供 StartAsync, StopAsync, RunAsync 操作，调用范围由 DemoCommunicationPump 限定。
 //                          Provides StartAsync, StopAsync, RunAsync operations for DemoCommunicationConnectionService through DemoCommunicationPump.
 // ----------------------------------------------------------------------------
@@ -18,14 +19,12 @@
 //                          Update through the owning UI thread and detach page subscriptions on unload.
 // 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
 // ============================================================================
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using WinUI.DFUI.Alarms;
 using WinUI.DFUI.Communication;
 using WinUI.DFUI.Communication.Abstractions;
 using WinUI.DFUI.Communication.DfuiBridge;
-using WinUI.DFUI.Communication.Simulator;
 using WinUI.DFUI.Trends;
 
 namespace WinUI.DFUI.Demo.Communication;
@@ -41,8 +40,10 @@ internal sealed class DemoCommunicationPump(
     private readonly CancellationTokenSource _stop = new();
     private Task _run = Task.CompletedTask;
     private long _observationRevision;
-    private double? _temperature;
-    private ulong? _cycles;
+    private readonly object _observationGate = new();
+    private readonly int _generation = state.Current.Generation;
+    private readonly DemoTemperatureTrend _temperature = new(trends);
+    private CommunicationSample? _cycles;
 
     /// <inheritdoc />
     /// <remarks>
@@ -63,8 +64,7 @@ internal sealed class DemoCommunicationPump(
     public async Task StopAsync(CancellationToken cancellationToken)
     {
         _stop.Cancel();
-        try { await _run.WaitAsync(cancellationToken).ConfigureAwait(false); }
-        catch (OperationCanceledException) when (_stop.IsCancellationRequested || cancellationToken.IsCancellationRequested) { }
+        await _run.WaitAsync(cancellationToken).ConfigureAwait(false);
     }
 
     private async Task RunAsync(CancellationToken token)
@@ -72,47 +72,58 @@ internal sealed class DemoCommunicationPump(
         try
         {
             await supervisor.Ready.WaitAsync(token).ConfigureAwait(false);
-            // [AI-Note] 合并调用方与生命周期取消信号，操作结束后解除关联。
-            // [AI-Note] Link caller and lifetime cancellation only for the duration of this operation.
-            using var supervisorStop = CancellationTokenSource.CreateLinkedTokenSource(token);
-            var supervisorPump = PumpSupervisorAsync(supervisorStop.Token);
-            try
-            {
-                while (!token.IsCancellationRequested)
-                {
-                    await using var subscription = await SubscribeAsync(token).ConfigureAwait(false);
-                    while (!token.IsCancellationRequested)
-                    {
-                        var read = await subscription.ReadAsync(16, token).ConfigureAwait(false);
-                        if (read.Completed) break;
-                        if (read.Samples.Count == 0) continue;
-                        foreach (var sample in read.Samples)
-                        {
-                            if (sample.Quality != CommunicationQuality.Good || sample.Value is null) continue;
-                            if (sample.PointId == DemoCommunicationConnectionService.TemperaturePoint &&
-                                sample.Value.Kind == CommunicationValueKind.Float64)
-                                _temperature = (double)sample.Value.ToObject();
-                            else if (sample.PointId == DemoCommunicationConnectionService.CyclePoint &&
-                                sample.Value.Kind == CommunicationValueKind.UInt64)
-                                _cycles = (ulong)sample.Value.ToObject();
-                        }
-                        bridge.ApplySamples(new CommunicationSampleBatch(read.Session, read.Samples));
-                    }
-                }
-            }
-            finally
-            {
-                supervisorStop.Cancel();
-                try { await supervisorPump.ConfigureAwait(false); }
-                catch (OperationCanceledException) when (supervisorStop.IsCancellationRequested) { }
-            }
+            // [AI-Note] 观察任务失败时也要唤醒订阅读取，不能等到下一次手动断开才报告故障。
+            // [AI-Note] A failed observer must wake the subscription reader before the next manual disconnect.
+            using var workers = CancellationTokenSource.CreateLinkedTokenSource(token);
+            var observing = PumpSupervisorAsync(workers.Token);
+            var sampling = PumpSamplesAsync(workers.Token);
+            await Task.WhenAny(observing, sampling).ConfigureAwait(false);
+            workers.Cancel();
+            await Task.WhenAll(observing, sampling).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (Exception error)
         {
             logger.LogError(error, "The optional Demo communication pump stopped unexpectedly");
-            state.SetRuntimeFailed(state.Current.Generation);
+            state.SetRuntimeFailed(_generation);
         }
+    }
+
+    private async Task PumpSamplesAsync(CancellationToken token)
+    {
+        while (!token.IsCancellationRequested)
+        {
+            await using var subscription = await SubscribeAsync(token).ConfigureAwait(false);
+            while (!token.IsCancellationRequested)
+            {
+                var read = await subscription.ReadAsync(16, token).ConfigureAwait(false);
+                if (read.Completed) break;
+                if (read.Samples.Count == 0) continue;
+                var batch = new CommunicationSampleBatch(read.Session, read.Samples);
+                lock (_observationGate)
+                {
+                    bridge.ApplySamples(batch);
+                    foreach (var sample in batch.Samples)
+                    {
+                        // [AI-Note] 新的坏质量样本也会替换旧值，显示层据此清空读数。
+                        // [AI-Note] A newer bad sample supersedes the old value so the display can clear it.
+                        if (sample.PointId == DemoCommunicationConnectionService.TemperaturePoint)
+                            _temperature.Observe(sample);
+                        else if (sample.PointId == DemoCommunicationConnectionService.CyclePoint)
+                            _cycles = Latest(_cycles, sample);
+                    }
+                }
+            }
+        }
+    }
+
+    internal static CommunicationSample? Latest(CommunicationSample? previous, CommunicationSample next)
+    {
+        if (next.Session.DeviceId != DemoCommunicationConnectionService.DeviceId) return previous;
+        if (previous is null) return next;
+        if (next.ReceivedAt <= previous.ReceivedAt) return previous;
+        return next.Session.Generation > previous.Session.Generation ||
+            (next.Session == previous.Session && next.Sequence > previous.Sequence) ? next : previous;
     }
 
     private async Task<CommunicationSampleSubscription> SubscribeAsync(CancellationToken token)
@@ -136,12 +147,14 @@ internal sealed class DemoCommunicationPump(
         do
         {
             var supervisorSnapshot = supervisor.GetSnapshot();
-            bridge.ApplySupervisorSnapshot(Interlocked.Increment(ref _observationRevision), supervisorSnapshot);
-            var observation = bridge.GetSnapshot();
-            var trend = trends.ReadRecent(DemoCommunicationConnectionService.TemperatureTrend, TimeSpan.FromMinutes(10));
-            int activeAlarms = alarms.Read().Entries.Count(item => item.IsActive);
-            state.SetObservation(state.Current.Generation, supervisorSnapshot, observation, _temperature, _cycles,
-                trend.Points.Count, activeAlarms);
+            lock (_observationGate)
+            {
+                bridge.ApplySupervisorSnapshot(++_observationRevision, supervisorSnapshot);
+                var observation = bridge.GetSnapshot();
+                int activeAlarms = alarms.Read().Entries.Count(item => item.IsActive);
+                state.SetObservation(_generation, supervisorSnapshot, observation, _temperature.Latest, _cycles,
+                    _temperature.Read(), activeAlarms, DateTimeOffset.UtcNow);
+            }
         }
         while (await timer.WaitForNextTickAsync(token).ConfigureAwait(false));
     }

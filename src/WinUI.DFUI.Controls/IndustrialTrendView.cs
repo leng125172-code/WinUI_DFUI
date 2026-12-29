@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-02
 // 修改记录 / History     : 2026-12-02 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-29 Codex 按当前界面语言显示采样点数、缺口和极值 / Localize sample counts, gaps and extrema
 // 功能说明 / Description : 在 Controls 中组织 TrendView 的时间序列与趋势曲线。
 //                          Coordinates time series and trend plots for TrendView in Controls.
 // ----------------------------------------------------------------------------
@@ -194,7 +195,11 @@ public class IndustrialTrendView : Control
         _geometry=Snapshot is {} snapshot?DfuiTrendPlot.Build(snapshot,Math.Clamp(MaximumPlotPoints,4,10000)):null;
         SetValue(DataPointsProperty,Snapshot?.Points??Array.Empty<DfuiTrendPoint>());
         string Number(double? value)=>value?.ToString("G6",CultureInfo.CurrentCulture)??"—";
-        SetValue(SummaryTextProperty,_geometry is {} plot?$"{Snapshot!.Definition.Title} [{Snapshot.Definition.Unit}] · {DataPoints.Count} samples · {plot.GapCount} gaps · min {Number(plot.Minimum)} / max {Number(plot.Maximum)} · plotted {plot.Vertices.Count} / {plot.ValidPointCount}":ControlsText.Get("TrendEmpty"));
+        SetValue(SummaryTextProperty, _geometry is { } plot
+            ? string.Format(CultureInfo.CurrentCulture, ControlsText.Get("TrendSummaryFormat"),
+                Snapshot!.Definition.Title, Snapshot.Definition.Unit, DataPoints.Count, plot.GapCount,
+                Number(plot.Minimum), Number(plot.Maximum), plot.Vertices.Count, plot.ValidPointCount)
+            : ControlsText.Get("TrendEmpty"));
         RefreshSelection();
     }
     private void RefreshSelection(){SetValue(SelectionTextProperty,SelectedPoint is {} selected&&DataPoints.Any(p=>ReferenceEquals(p,selected))?selected.ToString()+" "+Snapshot?.Definition.Unit:"");Render();}

@@ -7,10 +7,11 @@
 创建时间 / Created     : 2026-12-01
 修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+                         2026-12-29 Codex 增加趋势统计文案 / Add trend statistics
 功能说明 / Description : 提供 en-US 的界面文案。
                          Supplies display strings for en-US.
 ============================================================================
-AI 修改 / AI Edit      : Codex / GPT-6，仅补充说明 / Documentation only
+AI 修改 / AI Edit      : Codex / GPT-6，趋势统计文案 / Trend statistics
 核心职责 / Core Duty   : 按资源键匹配界面标签和辅助技术提示。
                          Maps resource keys to UI labels and accessibility text.
 关键约束 / Constraints : 保持跨语言键与格式占位符一致，不改变本地化查找顺序。
@@ -233,6 +234,7 @@ AI 修改 / AI Edit      : Codex / GPT-6，仅补充说明 / Documentation only
   <data name="LogCopy" xml:space="preserve"><value>Copy selected log</value></data>
   <data name="AlarmAcknowledge" xml:space="preserve"><value>Acknowledge selected alarm</value></data>
   <data name="TrendEmpty" xml:space="preserve"><value>No trend samples</value></data>
+  <data name="TrendSummaryFormat" xml:space="preserve"><value>{0} [{1}] · {2} samples · {3} gaps · min {4} / max {5} · plotted {6} / {7}</value></data>
   <data name="TrendName" xml:space="preserve"><value>Trend viewer</value></data>
 <data name="ParameterEditorName" xml:space="preserve"><value>Device parameters</value></data>
 <data name="ParameterRead.Content" xml:space="preserve"><value>Read</value></data>

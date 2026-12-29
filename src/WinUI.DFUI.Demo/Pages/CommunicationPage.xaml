@@ -7,6 +7,7 @@
 修改记录 / History     : 2026-12-11 Codex 首次纳入版本库 / First tracked revision
                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
                          2026-12-29 Codex 分开显示操作结果和实时连接状态 / Separate action feedback from live connection status
+                         2026-12-29 Codex 显示模拟温度趋势及断点 / Show the simulated temperature trend with gaps
 功能说明 / Description : 声明 CommunicationPage 的页面结构、资源和绑定。
                          Declares the visual tree, resources and bindings for CommunicationPage.
 ============================================================================
@@ -99,6 +100,16 @@
                         <TextBlock Grid.Row="2" Grid.Column="1" x:Name="ObservabilityText" Text="趋势 0 · 活动告警 0" Style="{StaticResource DfBody}" TextWrapping="Wrap" />
                     </Grid>
                 </Border>
+
+                <controls:IndustrialTrendView x:Name="TemperatureTrend" Visibility="Collapsed"
+                                              Height="360" MaximumPlotPoints="240" State="Empty"
+                                              AutomationProperties.AutomationId="DemoCommunicationTemperatureTrend"
+                                              AutomationProperties.Name="模拟温度趋势（°C）">
+                    <controls:IndustrialTrendView.Header>
+                        <TextBlock x:Name="TemperatureTrendTitle" Margin="12,10,12,0" TextWrapping="Wrap"
+                                   Text="模拟温度趋势（°C）" Style="{StaticResource DfSectionText}" />
+                    </controls:IndustrialTrendView.Header>
+                </controls:IndustrialTrendView>
 
                 <TextBlock x:Name="LifetimeNotice" Text="切换页面后，模拟采集继续运行；点击“断开”或退出程序后停止。"
                            Style="{StaticResource DfSecondaryText}" TextWrapping="Wrap"

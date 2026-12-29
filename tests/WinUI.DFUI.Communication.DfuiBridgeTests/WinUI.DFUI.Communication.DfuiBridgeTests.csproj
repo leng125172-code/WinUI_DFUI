@@ -7,6 +7,7 @@
 修改记录 / History     : 2026-12-10 Codex 首次纳入版本库 / First tracked revision
                          2026-12-16 Codex 补充双语构建说明 / Added bilingual build notes
                          2026-12-28 Codex 接入内存模拟器 / Exercise the hosted simulator
+                         2026-12-29 Codex 链接设备接入页的后台采集服务 / Exercise the optional Demo connection without loading a page
 功能说明 / Description : 验证通讯参数和命令到 DFUI 的映射。
                          Verifies communication parameter and command mappings into DFUI.
 ============================================================================
@@ -34,6 +35,7 @@
     <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../src/WinUI.DFUI.Demo/Communication/*.cs" Link="DemoCommunication/%(Filename)%(Extension)" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" PrivateAssets="all" />
     <PackageReference Include="MSTest.TestAdapter" />
     <PackageReference Include="MSTest.TestFramework" />

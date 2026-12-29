@@ -5,8 +5,9 @@
 // 创建时间 / Created     : 2026-12-11
 // 修改记录 / History     : 2026-12-11 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
-// 功能说明 / Description : 在 Communication 中组织 DemoCommunicationConnectionService 的界面状态和数据绑定。
-//                          Coordinates view state and data binding for DemoCommunicationConnectionService in Communication.
+//                          2026-12-29 Codex 共用轮询与显示时限，启动构建失败时恢复状态 / Use one timeout for polling and display and restore state on build failure
+// 功能说明 / Description : 按操作员指令管理只读模拟设备，确认旧宿主释放后才允许下一次连接。
+//                          Start the read-only simulator on request. Verify release before opening another Host.
 // ----------------------------------------------------------------------------
 // [AI-Generated]
 // 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
@@ -30,8 +31,8 @@ using WinUI.DFUI.Trends;
 namespace WinUI.DFUI.Demo.Communication;
 
 /// <summary>
-/// 在 Communication 中组织 DemoCommunicationConnectionService 的界面状态和数据绑定。
-/// <para>Coordinates view state and data binding for DemoCommunicationConnectionService in Communication.</para>
+/// 按操作员指令管理只读模拟设备，确认旧宿主释放后才允许下一次连接。
+/// <para>Start the read-only simulator on request. Verify release before opening another Host.</para>
 /// </summary>
 public sealed class DemoCommunicationConnectionService : IAsyncDisposable
 {
@@ -40,11 +41,16 @@ public sealed class DemoCommunicationConnectionService : IAsyncDisposable
     internal const string CyclePoint = "cycle-count";
     internal const string TemperatureTrend = "demo.communication.temperature";
 
+    internal static readonly TimeSpan ReadTimeout = TimeSpan.FromSeconds(2);
+
     private readonly SemaphoreSlim _transition = new(1, 1);
     private readonly DemoCommunicationState _state = new();
     private readonly ILogger<DemoCommunicationConnectionService> _logger;
     private IHost? _host;
     private int _generation;
+    private int _closing;
+    private Task _drain = Task.CompletedTask;
+    private readonly Action<IServiceCollection>? _configureServices;
 
     /// <summary>
     /// 为 DemoCommunicationConnectionService 绑定本次使用的依赖与初始条件（logger）。
@@ -53,13 +59,19 @@ public sealed class DemoCommunicationConnectionService : IAsyncDisposable
     /// <param name="logger">接收诊断事件的日志接口，禁止记录凭据。 / Diagnostic sink that must not receive credentials.</param>
     public DemoCommunicationConnectionService(ILogger<DemoCommunicationConnectionService> logger) => _logger = logger;
 
+    internal DemoCommunicationConnectionService(ILogger<DemoCommunicationConnectionService> logger,
+        Action<IServiceCollection> configureServices) : this(logger) => _configureServices = configureServices;
+
     internal DemoCommunicationSnapshot Snapshot => _state.Current;
+
+    internal string TrendTitle { get; init; } = "Simulated temperature";
 
     internal async Task ConnectAsync(CancellationToken cancellationToken)
     {
         await _transition.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
+            ThrowIfClosing();
             if (_host is not null) return;
             await StartCoreAsync(cancellationToken).ConfigureAwait(false);
         }
@@ -69,7 +81,11 @@ public sealed class DemoCommunicationConnectionService : IAsyncDisposable
     internal async Task DisconnectAsync(CancellationToken cancellationToken)
     {
         await _transition.WaitAsync(cancellationToken).ConfigureAwait(false);
-        try { await StopCoreAsync(cancellationToken, "CommunicationStatusStopped").ConfigureAwait(false); }
+        try
+        {
+            ThrowIfClosing();
+            await StopCoreAsync(cancellationToken).ConfigureAwait(false);
+        }
         finally { _transition.Release(); }
     }
 
@@ -78,65 +94,80 @@ public sealed class DemoCommunicationConnectionService : IAsyncDisposable
         await _transition.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            await StopCoreAsync(cancellationToken, "CommunicationStatusStopped").ConfigureAwait(false);
+            ThrowIfClosing();
+            await StopCoreAsync(cancellationToken).ConfigureAwait(false);
             await StartCoreAsync(cancellationToken).ConfigureAwait(false);
         }
         finally { _transition.Release(); }
     }
 
+    private void ThrowIfClosing() => ObjectDisposedException.ThrowIf(Volatile.Read(ref _closing) != 0, this);
+
     private async Task StartCoreAsync(CancellationToken cancellationToken)
     {
+        // [AI-Note] 前次等待超时后，原停机任务仍持有资源。失败或尚未结束时禁止另起宿主。
+        // [AI-Note] The original drain owns cleanup after a timeout. A failed or pending drain blocks replacement.
+        await _drain.WaitAsync(cancellationToken).ConfigureAwait(false);
+        cancellationToken.ThrowIfCancellationRequested();
+        ThrowIfClosing();
         int generation = checked(++_generation);
         _state.BeginTransition(generation, "CommunicationStatusStarting");
-        var host = BuildHost();
         try
         {
-            await host.StartAsync(cancellationToken).ConfigureAwait(false);
-            await host.Services.GetRequiredService<CommunicationSupervisor>().Ready.WaitAsync(cancellationToken).ConfigureAwait(false);
-            _host = host;
+            _host = await Task.Run(BuildHost, cancellationToken).ConfigureAwait(false);
+            await _host.StartAsync(cancellationToken).ConfigureAwait(false);
+            await _host.Services.GetRequiredService<CommunicationSupervisor>().Ready
+                .WaitAsync(cancellationToken).ConfigureAwait(false);
         }
         catch (Exception error)
         {
             _logger.LogWarning(error, "The optional managed-memory communication profile failed to start");
-            try { await host.StopAsync(CancellationToken.None).ConfigureAwait(false); }
-            catch (Exception stopError) { _logger.LogWarning(stopError, "The failed optional communication profile did not stop cleanly"); }
-            try { host.Dispose(); }
-            catch (Exception disposeError) { _logger.LogWarning(disposeError, "The failed optional communication profile reported a disposal failure"); }
-            _state.SetStartFailed(generation);
+            if (_host is null) _state.SetStartFailed(generation);
+            else await StopCoreAsync(cancellationToken, startFailed: true).ConfigureAwait(false);
             throw;
         }
     }
 
-    private async Task StopCoreAsync(CancellationToken cancellationToken, string status)
+    private async Task StopCoreAsync(CancellationToken cancellationToken, bool startFailed = false)
     {
-        if (_host is not { } host)
+        if (_host is { } host)
         {
-            _state.SetDisconnected(_generation, status);
-            return;
-        }
-
-        _state.BeginTransition(_generation, "CommunicationStatusStopping");
-        Exception? failure = null;
-        try { await host.StopAsync(cancellationToken).ConfigureAwait(false); }
-        catch (Exception error)
-        {
-            failure = error;
-            _logger.LogWarning(error, "The optional managed-memory communication profile reported a stop failure");
-        }
-        try { host.Dispose(); }
-        catch (Exception error)
-        {
-            failure ??= error;
-            _logger.LogWarning(error, "The optional managed-memory communication profile reported a disposal failure");
-        }
-        finally
-        {
+            int generation = _generation;
+            _state.BeginTransition(generation, "CommunicationStatusStopping");
             _host = null;
-            _state.SetDisconnected(_generation, failure is null ? status :
-                "CommunicationStatusStopFailed");
+            // [AI-Note] 调用方可以取消等待，停机和异步释放必须继续。后续操作共用同一结果。
+            // [AI-Note] Cancellation only ends this wait. Continue shutdown and disposal under a shared task.
+            _drain = Task.Run(() => DrainAsync(host, generation, startFailed));
         }
-        if (failure is not null)
-            throw new InvalidOperationException("The optional communication Host did not stop cleanly.");
+        await _drain.WaitAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task DrainAsync(IHost host, int generation, bool startFailed)
+    {
+        try
+        {
+            CommunicationSupervisor supervisor;
+            try
+            {
+                supervisor = host.Services.GetRequiredService<CommunicationSupervisor>();
+                await host.StopAsync(CancellationToken.None).ConfigureAwait(false);
+            }
+            finally
+            {
+                if (host is IAsyncDisposable asyncHost) await asyncHost.DisposeAsync().ConfigureAwait(false);
+                else host.Dispose();
+            }
+            if (!supervisor.Completion.IsCompletedSuccessfully || !supervisor.ResourcesReleased.IsCompletedSuccessfully)
+                throw new InvalidOperationException("The optional simulator did not confirm resource release.");
+            if (startFailed) _state.SetStartFailed(generation);
+            else _state.SetDisconnected(generation, "CommunicationStatusStopped");
+        }
+        catch (Exception error)
+        {
+            _state.SetStopFailed(generation);
+            _logger.LogWarning(error, "The optional simulator cannot reopen after an unconfirmed stop");
+            throw new InvalidOperationException("The optional communication Host did not stop cleanly.", error);
+        }
     }
 
     private IHost BuildHost()
@@ -170,7 +201,7 @@ public sealed class DemoCommunicationConnectionService : IAsyncDisposable
                 CommunicationResourceIdentity.Named("simulator", DeviceId)));
             options.AddPolling(new CommunicationPollingDefinition(DeviceId,
                 new CommunicationReadPlan([temperature.Schema, cycles.Schema]),
-                new CommunicationPollingOptions(TimeSpan.FromMilliseconds(500), TimeSpan.FromSeconds(2))));
+                new CommunicationPollingOptions(TimeSpan.FromMilliseconds(500), ReadTimeout)));
         });
         builder.Services.AddDfuiCommunicationObservability(options =>
         {
@@ -179,7 +210,7 @@ public sealed class DemoCommunicationConnectionService : IAsyncDisposable
             options.NotificationQueueCapacity = 16;
             options.Points.Add(new DfuiCommunicationPointObservationBinding(DeviceId, TemperaturePoint,
                 CommunicationValueKind.Float64,
-                new DfuiTrendDefinition(TemperatureTrend, "Demo simulated temperature", "°C"),
+                new DfuiTrendDefinition(TemperatureTrend, TrendTitle, "°C"),
                 [
                     new(CommunicationQuality.Uncertain,
                         new DfuiAlarmDefinition("demo.communication.temperature.uncertain", "Demo quality uncertain", "Optional communication", DfuiAlarmSeverity.Warning)),
@@ -195,6 +226,7 @@ public sealed class DemoCommunicationConnectionService : IAsyncDisposable
                 new DfuiAlarmDefinition("demo.communication.device.timeout", "Demo device timeout", "Optional communication", DfuiAlarmSeverity.Warning)));
         });
         builder.Services.AddHostedService<DemoCommunicationPump>();
+        _configureServices?.Invoke(builder.Services);
         return builder.Build();
     }
 
@@ -205,12 +237,11 @@ public sealed class DemoCommunicationConnectionService : IAsyncDisposable
     /// </remarks>
     public async ValueTask DisposeAsync()
     {
+        // [AI-Note] 先拒绝排队和后续请求。仍有等待方时不销毁信号量。
+        // [AI-Note] Fence queued and future starts before waiting. Waiters must still be able to release the gate.
+        Interlocked.Exchange(ref _closing, 1);
         await _transition.WaitAsync().ConfigureAwait(false);
-        try
-        {
-            try { await StopCoreAsync(CancellationToken.None, "Application shutdown released the optional communication session.").ConfigureAwait(false); }
-            catch (Exception error) { _logger.LogWarning(error, "Application shutdown retained the optional communication cleanup failure"); }
-        }
-        finally { _transition.Release(); _transition.Dispose(); }
+        try { await StopCoreAsync(CancellationToken.None).ConfigureAwait(false); }
+        finally { _transition.Release(); }
     }
 }

@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-02 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-21 Codex 按分部类命名，原文件 TrendChecks.cs / Renamed from TrendChecks.cs to identify the partial type
+//                          2026-12-29 Codex 分别核对中英文曲线摘要并还原语言 / Verify both trend summaries and restore the previous language
 // 功能说明 / Description : 在包消费者中检查趋势曲线的显示。
 //                          Checks trend rendering in the package consumer.
 // ----------------------------------------------------------------------------
@@ -32,6 +33,7 @@ using Microsoft.UI.Xaml.Shapes;
 using WinUI.DFUI.Controls;
 using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Trends;
+using Windows.Globalization;
 using Windows.UI.ViewManagement;
 namespace WinUI.DFUI.PackageSmoke;
 /// <summary>
@@ -63,7 +65,30 @@ public partial class App
         Require(FrameworkElementAutomationPeer.CreatePeerForElement(trend).GetAutomationControlType()==AutomationControlType.Group&&FrameworkElementAutomationPeer.CreatePeerForElement(Samples()).GetAutomationControlType()==AutomationControlType.List&&FrameworkElementAutomationPeer.CreatePeerForElement((ListViewItem)Samples().ContainerFromIndex(0)).GetName().Contains("#1"),"Trend data lacks readable native accessibility");Mark("trend group and native sample list expose readable time/value identities");
         Require(Samples().Items.Count==10000&&realized is>0 and<250&&Samples().ContainerFromIndex(9999)is null&&Descendants(Samples()).OfType<ItemsStackPanel>().Any(),"Trend sample list lost finite virtualization");Mark("ten thousand raw samples retain bounded native realization");
         var geometry=DfuiTrendPlot.Build(originalSnapshot,64);Require(Vertices()==geometry.Vertices.Count&&Vertices()<=64&&Lines().Length==geometry.Vertices.Count(v=>v.BreakBefore),"Native curves disagree with bounded gap geometry");Mark("native polylines match bounded vertices and gap-separated segments");
-        Require(trend.SummaryText.Contains("10000 samples")&&trend.SummaryText.Contains("-1000")&&trend.SummaryText.Contains("1000"),"Trend summary hides raw counts or extrema");Mark("summary reports raw counts gap counts extrema and reduced geometry");
+        // [AI-Note] 使用独立控件检查两个语言目录，避免替换正在测试的选中项和绘图绑定。
+        // [AI-Note] Check both language catalogs without disturbing the selected sample or plot bindings.
+        store.Write("gap", start, null);
+        store.Write("gap", start.AddSeconds(1), null);
+        string previousLanguage = ApplicationLanguages.PrimaryLanguageOverride;
+        try
+        {
+            foreach (var (language, count, gap) in new[]
+            {
+                ("zh-CN", "采样 10000 点", "缺口 2 处"), ("en-US", "10000 samples", "2 gaps")
+            })
+            {
+                ApplicationLanguages.PrimaryLanguageOverride = language;
+                var localized = new IndustrialTrendView { Snapshot = originalSnapshot };
+                Require(localized.SummaryText.Contains(count) && localized.SummaryText.Contains("-1000") &&
+                    localized.SummaryText.Contains("1000"), language + " trend summary hides counts or extrema");
+                localized.Snapshot = store.Read("gap", start, start.AddSeconds(2));
+                Require(localized.SummaryText.Contains(gap), language + " trend summary hides gaps");
+            }
+        }
+        finally { ApplicationLanguages.PrimaryLanguageOverride = previousLanguage; }
+        Require(trend.SummaryText.Contains("10000") && trend.SummaryText.Contains("-1000") &&
+            trend.SummaryText.Contains("1000"), "Trend summary hides raw counts or extrema");
+        Mark("summary reports raw counts gap counts extrema and reduced geometry");
         bool InBounds()=>Lines().SelectMany(line=>line.Points).All(point=>double.IsFinite(point.X)&&double.IsFinite(point.Y)&&point.X>=0&&point.X<=Plot().ActualWidth&&point.Y>=0&&point.Y<=Plot().ActualHeight);
         Require(InBounds(),"Trend coordinates escaped the canvas");Mark("native vector coordinates remain finite and inside the viewport");
         model.Selected=originalSnapshot.Points[10];await WaitForCondition(()=>ReferenceEquals(Samples().SelectedItem,model.Selected)&&trend.SelectionText.Contains("#11"),token);Mark("consumer selection updates native sample selection and complete detail");
@@ -118,7 +143,7 @@ public partial class App
             Mark(mode+" cached trend title sample palette and vector bindings follow off-tree theme changes");
         }
         Plot().Width=0;await WaitForCondition(()=>Plot().ActualWidth==0&&Lines().Length==0,token);Plot().ClearValue(FrameworkElement.WidthProperty);await WaitForCondition(()=>Lines().Length>0,token);Mark("zero-width plot safely clears geometry and restores after layout");
-        store.Write("gap",start,null);store.Write("gap",start.AddSeconds(1),null);model.Snapshot=store.ReadRecent("gap",TimeSpan.FromMinutes(1));await WaitForCondition(()=>Lines().Length==0&&Samples().Items.Count==2,token);Require(trend.SummaryText.Contains("2 gaps"),"Gap-only window invented a curve");model.Snapshot=originalSnapshot;await WaitForCondition(()=>Lines().Length>0,token);Mark("gap-only windows report missing samples without drawing fabricated values");
+        model.Snapshot=store.ReadRecent("gap",TimeSpan.FromMinutes(1));await WaitForCondition(()=>Lines().Length==0&&Samples().Items.Count==2,token);Require(trend.SummaryText.Contains("2 gaps") || trend.SummaryText.Contains("缺口 2 处"),"Gap-only window invented a curve");model.Snapshot=originalSnapshot;await WaitForCondition(()=>Lines().Length>0,token);Mark("gap-only windows report missing samples without drawing fabricated values");
         trend.IsEnabled=false;Require(!Samples().IsEnabled,"Disabled trend retained enabled data interaction");trend.IsEnabled=true;Mark("disabled trends retain disabled native sample semantics");
         return(checks.ToArray(),realized);
     }

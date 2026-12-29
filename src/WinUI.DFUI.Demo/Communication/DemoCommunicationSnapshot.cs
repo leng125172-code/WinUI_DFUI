@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-11 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-21 Codex 从 DemoCommunicationConnectionService.cs 拆分 / Extracted from DemoCommunicationConnectionService.cs
+//                          2026-12-29 Codex 区分宿主存活和设备在线，按会话保留读数 / Separate Host lifetime from device availability and bind readings to their session
 // 功能说明 / Description : 将 Generation, Connected, Transitioning, SupervisorState 等关联数据传给 DemoCommunicationConnectionService，保持同一份上下文。
 //                          Groups Generation, Connected, Transitioning, SupervisorState in a single DemoCommunicationSnapshot context for DemoCommunicationConnectionService.
 // ----------------------------------------------------------------------------
@@ -18,28 +19,33 @@
 //                          Update through the owning UI thread and detach page subscriptions on unload.
 // 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
 // ============================================================================
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
-using WinUI.DFUI.Alarms;
-using WinUI.DFUI.Communication;
 using WinUI.DFUI.Communication.Abstractions;
-using WinUI.DFUI.Communication.DfuiBridge;
-using WinUI.DFUI.Communication.Simulator;
 using WinUI.DFUI.Trends;
 
 namespace WinUI.DFUI.Demo.Communication;
 
+/// <summary>
+/// 同一轮采集的只读视图。即使设备掉线，仍需保留关闭宿主的入口。
+/// <para>Read-only view of one observation. The Host must remain stoppable when the device goes offline.</para>
+/// </summary>
 internal sealed record DemoCommunicationSnapshot(
     int Generation,
-    bool Connected,
+    bool HostActive,
     bool Transitioning,
     string SupervisorState,
     string DeviceState,
-    double? Temperature,
-    ulong? CycleCount,
+    CommunicationSessionId? OnlineSession,
+    CommunicationSample? TemperatureSample,
+    CommunicationSample? CycleSample,
     long SamplesObserved,
-    int TrendPoints,
+    DfuiTrendSnapshot? Trend,
     int ActiveAlarms,
     string Status,
-    DateTimeOffset UpdatedAt);
+    DateTimeOffset UpdatedAt)
+{
+    internal bool CleanupFailed => Status == "CommunicationStatusStopFailed";
+    internal bool Connected => OnlineSession is not null;
+    internal int TrendPoints => Trend?.Points.Count ?? 0;
+    internal double? Temperature => TemperatureSample?.Value?.ToObject() as double?;
+    internal ulong? CycleCount => CycleSample?.Value?.ToObject() as ulong?;
+}

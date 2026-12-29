@@ -7,6 +7,7 @@
 创建时间 / Created     : 2026-12-02
 修改记录 / History     : 2026-12-02 Codex 首次纳入版本库 / First tracked revision
                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+                         2026-12-29 Codex 补充温度趋势和读数失效提示 / Label the temperature trend and explain unavailable readings
 功能说明 / Description : 提供 zh-CN 的界面文案。
                          Supplies display strings for zh-CN.
 ============================================================================
@@ -131,12 +132,15 @@
   <data name="CommunicationStateUnavailable" xml:space="preserve"><value>状态不可用</value></data>
   <data name="CommunicationStatusIdle" xml:space="preserve"><value>尚未连接本机模拟设备。</value></data>
   <data name="CommunicationStatusStarting" xml:space="preserve"><value>正在连接本机模拟设备。</value></data>
+  <data name="CommunicationTemperatureTrend" xml:space="preserve"><value>模拟温度趋势（°C）</value></data>
+  <data name="CommunicationStatusOffline" xml:space="preserve"><value>本机模拟设备离线。请查看通讯服务和设备状态。</value></data>
+  <data name="CommunicationStatusIncomplete" xml:space="preserve"><value>“—”表示尚未收到有效读数，或读数已过期。</value></data>
   <data name="CommunicationStatusReading" xml:space="preserve"><value>正在读取本机模拟数据。</value></data>
   <data name="CommunicationStatusStopping" xml:space="preserve"><value>正在停止模拟采集。</value></data>
   <data name="CommunicationStatusStopped" xml:space="preserve"><value>模拟采集已停止。</value></data>
   <data name="CommunicationStatusStartFailed" xml:space="preserve"><value>模拟设备启动失败，未开始采集。</value></data>
   <data name="CommunicationStatusReadFailed" xml:space="preserve"><value>模拟数据读取中断；请断开后重试。</value></data>
-  <data name="CommunicationStatusStopFailed" xml:space="preserve"><value>模拟会话关闭时发生错误；请核对当前状态。</value></data>
+  <data name="CommunicationStatusStopFailed" xml:space="preserve"><value>未能确认模拟采集已停止。已禁用连接，请关闭工作台后重新启动。</value></data>
   <data name="CommunicationLifetime" xml:space="preserve"><value>切换页面后，模拟采集继续运行；点击“断开”或退出程序后停止。</value></data>
   <data name="CommunicationAuditUnavailable" xml:space="preserve"><value>审计记录不可用，本次连接未获准执行。请检查本机记录服务后重试。</value></data>
   <data name="CommunicationTimedOut" xml:space="preserve"><value>操作超时。请核对当前连接状态后再试。</value></data>

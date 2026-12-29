@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-11 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-29 Codex 分开显示操作结果和实时连接状态 / Separate action feedback from live connection status
+//                          2026-12-29 Codex 只显示当前会话的有效数据并复用趋势控件 / Display valid session readings and reuse the trend control
 // 功能说明 / Description : 在 Pages 中组织 CommunicationPage 的界面状态和数据绑定。
 //                          Coordinates view state and data binding for CommunicationPage in Pages.
 // ----------------------------------------------------------------------------
@@ -103,6 +104,8 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
         DeviceCaption.Text = DemoText.Get("CommunicationDeviceCaption");
         ObservationCaption.Text = DemoText.Get("CommunicationObservationCaption");
         LifetimeNotice.Text = DemoText.Get("CommunicationLifetime");
+        TemperatureTrendTitle.Text = DemoText.Get("CommunicationTemperatureTrend");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(TemperatureTrend, TemperatureTrendTitle.Text);
     }
 
     private void OnLoaded(object sender, RoutedEventArgs args)
@@ -119,6 +122,7 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
         _refresh.Stop();
+        TemperatureTrend.Snapshot = null;
         if (_refreshSubscribed)
         {
             _refresh.Tick -= OnRefresh;
@@ -194,13 +198,18 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
         }
     }
 
+    private static IndustrialStatus ReadingStatus(bool online, bool valid) =>
+        !online ? IndustrialStatus.Neutral : valid ? IndustrialStatus.Ready : IndustrialStatus.Attention;
+
     private void Refresh()
     {
+        if (!_refreshSubscribed) return;
         var snapshot = _connection.Snapshot;
         bool transitioning = _busy || snapshot.Transitioning;
-        ConnectButton.IsEnabled = !transitioning && !snapshot.Connected;
-        DisconnectButton.IsEnabled = !transitioning && snapshot.Connected;
-        ReconnectButton.IsEnabled = !transitioning && snapshot.Connected;
+        bool available = !transitioning && !snapshot.CleanupFailed;
+        ConnectButton.IsEnabled = available && !snapshot.HostActive;
+        DisconnectButton.IsEnabled = available && snapshot.HostActive;
+        ReconnectButton.IsEnabled = available && snapshot.HostActive;
 
         ConnectionBadge.Label = DemoText.Get(transitioning ? "CommunicationProcessing" :
             snapshot.Connected ? "CommunicationConnected" : "CommunicationDisconnected");
@@ -208,7 +217,15 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
         TemperatureMetric.Value = snapshot.Temperature?.ToString("F1", CultureInfo.CurrentCulture) ?? "—";
         CycleMetric.Value = snapshot.CycleCount?.ToString(CultureInfo.CurrentCulture) ?? "—";
         SampleMetric.Value = snapshot.SamplesObserved.ToString(CultureInfo.CurrentCulture);
-        TemperatureMetric.Status = CycleMetric.Status = SampleMetric.Status = snapshot.Connected ? IndustrialStatus.Ready : IndustrialStatus.Neutral;
+        TemperatureMetric.Status = ReadingStatus(snapshot.Connected, snapshot.Temperature.HasValue);
+        CycleMetric.Status = ReadingStatus(snapshot.Connected, snapshot.CycleCount.HasValue);
+        SampleMetric.Status = snapshot.Connected ? IndustrialStatus.Ready : IndustrialStatus.Neutral;
+        if (!ReferenceEquals(TemperatureTrend.Snapshot, snapshot.Trend))
+        {
+            TemperatureTrend.Snapshot = snapshot.Trend;
+            TemperatureTrend.State = snapshot.TrendPoints > 0 ? IndustrialViewState.Content : IndustrialViewState.Empty;
+        }
+        TemperatureTrend.Visibility = snapshot.TrendPoints > 0 ? Visibility.Visible : Visibility.Collapsed;
         SupervisorStateText.Text = $"{DemoText.GetOrFallback("CommunicationState" + snapshot.SupervisorState.Replace(" ", ""), snapshot.SupervisorState)} · {DemoText.Get("CommunicationGeneration")} {snapshot.Generation}";
         DeviceStateText.Text = DemoText.GetOrFallback("CommunicationState" + snapshot.DeviceState.Replace(" ", ""), snapshot.DeviceState);
         ObservabilityText.Text = string.Format(CultureInfo.CurrentCulture,
