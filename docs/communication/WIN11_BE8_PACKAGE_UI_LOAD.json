@@ -1,0 +1,307 @@
+{
+  "sourceCommit": "be8cc9758af9d7bcdf3481f7ba67f536a3bf474b",
+  "windowsRun": "52596901877",
+  "scope": "win11-x64-demo-managed-memory-and-package-smoke",
+  "windows": "10.0.26300.0",
+  "stableVersion": "2.2.0",
+  "communicationVersion": "0.0.0-sdkpreview.gbe8cc9758af9.nbbc6e10b",
+  "sha256": {
+    "sessionArchive": "052142f2b01fb817cb4831dcf87cfe3163518f66a15461bc792a200b471cf031",
+    "appProof": "ed40108ff3827f19913ae84aac88142e6101020e075b1e137b4be7dff45f340c",
+    "smokeProof": "54382fd786260a54e55e8612b52f733d9e3d5529778d7aaa2dec65002744f29c",
+    "sessionManifest": "0b06e24caa3125ff3b816d677d1cf29da60a175f21d1f9e495590b69e7a28bbd",
+    "publishedDemo": "04c6c5ce915e3f71fa53d721cb2b9cb4fb759f967fb9a3430668a598205b2bf3",
+    "publishedPackageSmoke": "e00749144f95aa962e0b571b31981b4fdc890eb0a88634d8913394b89052debe",
+    "loadedDemo": "f2c47f2f8930d930fec9ce12715c9848cff25ec97be99165cdd2aa245d41301b",
+    "exitDemo": "a55546c8ef74045230adfed9ffea2b46f75a50e76eea6f675f904ee306db4305",
+    "uiReport": "78aec0b66e8e0e5cb0bc1dd25483af8a26157805bb006a23d597978fdbe7675d",
+    "uiVerifier": "20bfcb19d169005a94edd63a9316bbf54a1a82706362e59f14219657cd0d76d7",
+    "uiReview": "a41db9e8748bfb67512a2c8157348a465a01b0f724e4c1a7ba0956c7da3aa004",
+    "display-initial": "298f732fb0207f85da8e18b804719706378689e07fa5ffaa2316737a26157021",
+    "display-dark-100": "5ce16d257084e26a4f230cf9ef8a2c69980c26397660b856e5a14c77e658b1ad",
+    "display-dark-125": "f05a38251826e18c2e686bb4a404957d1de219a30102441958f36fe52669e7fc",
+    "display-light-125": "31ad169102f7068445bc8bc0b57c3647bf67d1ec1e48eb0f418869f1068233f4",
+    "display-contrast-125": "a5b1bcda76c549b3bcf9caa1cbf503267820824333f209a99f30d9d359dd4695",
+    "display-restored": "54db22ff79e29d7605feaf41a4c0445807e1773b88183c0271954f809409275c",
+    "database": "3b0927e087fcf26d8f89cede6e447a60ff757b3f4e131273ef13445e31831bb1",
+    "diagnosticZip": "e8af1849d4cb2f720246710793028d8bd08082d5496f6fd12372740c5784de44"
+  },
+  "archive": {
+    "filesCompared": 75,
+    "manifestPayloads": 74
+  },
+  "packageInputs": {
+    "Demo": {
+      "libraries": 66,
+      "assetsContentHashMatches": 66,
+      "projectReferences": 0,
+      "sdkDownloadsDeclared": 1,
+      "dfuiNupkgDigestMatchesWithCI": 9,
+      "publishedFiles": 123,
+      "xbfFiles": 11,
+      "assetsSha256": "eb431e26106353ea0c7f9b7b19e76fc4b88e1c4c0ee2f06085e291032e5e68e7",
+      "packageListSha256": "bd446a5bd796f352bbbc4071fde7dda70ff1cddef845b4d8acf11b687c202b90"
+    },
+    "PackageSmoke": {
+      "libraries": 61,
+      "assetsContentHashMatches": 61,
+      "projectReferences": 0,
+      "sdkDownloadsDeclared": 1,
+      "dfuiNupkgDigestMatchesWithCI": 4,
+      "publishedFiles": 100,
+      "xbfFiles": 2,
+      "assetsSha256": "5a285bee1c43180cbfd966547a298121559358096881ce4f2fdb49fbe294b959",
+      "packageListSha256": "4b0eadcdd0dc4d9b6fe33d138b6049bc1b16b1d435b4f5ca97d411be137de7b8"
+    },
+    "sharedPackageReceipts": 61,
+    "sharedDfuiDllMatches": 4,
+    "demoCommunicationDllMatchesWithCI": 4,
+    "demoExeAndDllMatchCI": [
+      false,
+      false
+    ],
+    "sdkReferenceDeclared": "Microsoft.Windows.SDK.NET.Ref 10.0.26100.57",
+    "rawPackageBytesRehashed": false
+  },
+  "demo": {
+    "matchedModules": 10,
+    "exitCode": 0,
+    "exitUtc": "2026-12-29T20:56:14.0487289Z",
+    "languageRuns": [
+      {
+        "exitCodes": [
+          0,
+          0
+        ],
+        "matchedModules": [
+          null,
+          7
+        ]
+      },
+      {
+        "exitCodes": [
+          0,
+          0
+        ],
+        "matchedModules": [
+          7,
+          7
+        ]
+      }
+    ],
+    "finalLanguage": "zh-CN"
+  },
+  "packageSmoke": {
+    "zh-CN": {
+      "result": "PASS",
+      "languageExpected": "zh-CN",
+      "matchedModules": 6,
+      "phases": 7,
+      "readyMs": 22357,
+      "stopMs": 826,
+      "closed": true,
+      "stopped": true,
+      "exitCode": 0,
+      "resultSha256": "16dd75372f2b7cddf746a1c0c879008e707b4b50d16634e0d25e19c5a3afaa10",
+      "loadedSha256": "bd9a5424fc9e9d09c08c4b1efed9599e2095d0f823cdfce4b91d6aac06c80e76",
+      "closeSha256": "4e239d36188528d8d8508bbe6282967841284b1f195d54e4524eae69d9379c68"
+    },
+    "en-US": {
+      "result": "PASS",
+      "languageExpected": "en-US",
+      "matchedModules": 6,
+      "phases": 7,
+      "readyMs": 9508,
+      "stopMs": 629,
+      "closed": true,
+      "stopped": true,
+      "exitCode": 0,
+      "resultSha256": "2dabe5da5c18d0a28d4060184f5999beaf98b2d2eea2dadfd0c215226d48340a",
+      "loadedSha256": "8273857297c2a75446f3f8ef7f1a57f96770aaa1acdb5771a5a9231dbaa54250",
+      "closeSha256": "67287af6e2d3096f218cd2f435ccb0d41ed4e7ff12336d41a0136e3ed8d5f557"
+    },
+    "fr-FR": {
+      "result": "PASS",
+      "languageExpected": "en-US",
+      "matchedModules": 6,
+      "phases": 7,
+      "readyMs": 9483,
+      "stopMs": 732,
+      "closed": true,
+      "stopped": true,
+      "exitCode": 0,
+      "resultSha256": "593c69bacf760dfa5338db70bda124489fb61bc22493f25b096c9c9552b4cf2d",
+      "loadedSha256": "6d93c981b809057c9aeb6df0e90ba4a4fcd5885217b0e06123dc8df1404d147d",
+      "closeSha256": "c3df7b2907f599e2eef9dc641cbb58dc4c1637e9cc133916ac71742f5ec76e48"
+    }
+  },
+  "smokeAssertions": {
+    "systemFont": "Microsoft YaHei UI",
+    "textWidthDip": 182,
+    "accessDependentAnimations": false,
+    "templateBadgeHeightDip": 84,
+    "centerToleranceDip": 1,
+    "badgeMeasuredCoordinatesArchived": false
+  },
+  "uiLoad": {
+    "checksPassed": 52,
+    "seconds": 1800.0928129,
+    "devices": 20,
+    "pointsEach": 100,
+    "nominalPollMs": 100,
+    "minimumReportedHz": 10.000595453185703,
+    "deliveredPerDevice": 1800100,
+    "subscriptionsReleased": 20,
+    "totalOffered": 36002000,
+    "totalDelivered": 36002000,
+    "coalesced": 0,
+    "dropped": 0,
+    "finalBuffer": 0,
+    "pageStayedLoaded": true,
+    "uiUpdates": 15643,
+    "minimumUiIntervalMs": 100.017,
+    "commandCount": 1800,
+    "acknowledged": 1800,
+    "stopMs": 9.3856,
+    "resourcesReleased": true
+  },
+  "heartbeat": {
+    "StartedUtc": "2026-12-29T20:11:33.7437141+00:00",
+    "FinishedUtc": "2026-12-29T20:41:33.8218119+00:00",
+    "IntervalMilliseconds": 50,
+    "ExpectedTicks": 36000,
+    "ObservedTicks": 36000,
+    "MissingTicks": 0,
+    "SkippedWhilePending": 438,
+    "Posted": 35562,
+    "Executed": 35562,
+    "CallbacksDrained": true,
+    "P99DelayMilliseconds": 50.0681,
+    "MaximumDelayMilliseconds": 160.9892,
+    "LockObserved": false,
+    "BeforeGeneration": 3,
+    "AfterGeneration": 3,
+    "BeforeSamples": 284,
+    "AfterSamples": 7484,
+    "Theme": "Light",
+    "XamlRasterizationScale": 1,
+    "UICulture": "zh-CN",
+    "peakTimingMatched": true,
+    "individualDelaySeriesArchived": false
+  },
+  "navigation": {
+    "oldPageUnloaded": true,
+    "timerStopped": true,
+    "oldPageCollected": true,
+    "generation": 3,
+    "beforeSamples": 7580,
+    "afterSamples": 7674,
+    "stationHeartbeats": {
+      "baseline": 2142,
+      "detached-dark": 2178,
+      "return-dark": 2203,
+      "detached-light": 2421,
+      "return-light": 2457
+    },
+    "titleBarActionHeightsDip": [
+      32,
+      32
+    ],
+    "accentSquares": 5,
+    "accentEdgeDip": 30
+  },
+  "display": {
+    "checkpoints": [
+      "initial",
+      "dark-100",
+      "dark-125",
+      "light-125",
+      "contrast-125",
+      "restored"
+    ],
+    "dpi": [
+      96,
+      96,
+      120,
+      120,
+      120,
+      96
+    ],
+    "highContrast": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false
+    ],
+    "clientWidthPx": [
+      618,
+      1184,
+      673,
+      673,
+      673,
+      537
+    ],
+    "baselineFieldsCompared": 8,
+    "finalDifferences": 0,
+    "applicationLanguage": "zh-CN",
+    "englishAt125Checked": false,
+    "narrowLightAcrylic": "crowded",
+    "trendAndParametersVisibleAt125Checkpoints": false,
+    "finalDemoTheme": "System",
+    "finalDemoBackdrop": "Default"
+  },
+  "windowSamples": {
+    "chinese": 8,
+    "english": 2,
+    "englishSizePx": [
+      620,
+      793
+    ],
+    "englishViews": [
+      "standard-sign-in",
+      "scan"
+    ],
+    "imageDigestSetSha256": "9f6acdee1de06fd8518cb403686b059547883712038b163d62ff3f966c1d5c71"
+  },
+  "audit": {
+    "integrity": "ok",
+    "foreignKeyViolations": 0,
+    "rows": 13,
+    "pairedOperations": 4,
+    "completed": [
+      "Connect",
+      "Disconnect",
+      "Connect",
+      "Reconnect"
+    ],
+    "themeChanges": [
+      "Dark",
+      "Light",
+      "System"
+    ],
+    "signOutUtc": "2026-12-29T20:56:12.581+00:00"
+  },
+  "diagnostics": {
+    "createdUtc": "2026-12-29T20:55:11.423382+00:00",
+    "verifiedContentFiles": 9,
+    "warnings": 0,
+    "driver": "managed-memory-simulator",
+    "fieldConnection": false,
+    "writesEnabled": false,
+    "hostGeneration": 3,
+    "offered": 10754,
+    "delivered": 10754,
+    "coalesced": 0,
+    "dropped": 0,
+    "buffered": 0
+  },
+  "scopeLimits": {
+    "galleryIncluded": false,
+    "arm64Interaction": false,
+    "fieldAccepted": false,
+    "hslUsed": false,
+    "laterCommitsIncluded": false
+  }
+}
