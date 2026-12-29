@@ -1,0 +1,126 @@
+{
+  "sourceCommit": "ff41c9bdefd48c3ed0fb2ae1a5ac2691b93fde11",
+  "windowsRun": "52579955556",
+  "scope": "win11-x64-demo-in-memory-only",
+  "sha256": {
+    "sessionArchive": "a04bc80cb9a3c8a99768aebf194b964ff2280f761a6dbc2e0e6454a6f8dd391f",
+    "appProof": "73985573592b543cdf24893179c8defdc00e47781c8c0db22bfec0018e8bef1e",
+    "publishedDemo": "72d08524dcf88f73e869108dd79ad4dbba22c8138ac8f4270ed8cd9e86b079e2",
+    "loadedDemo": "9ca10d254d533922c8ff52062d2a2b64872f5823406b718bd1ac42ee11659da8",
+    "sdkReference": "eaa0e3b938319f75beac5c046c84ef57212c2743e9263e0db33b2019ab70b524",
+    "sdkReceipts": "5603dcd9b52faa524e24ecb9a26300df2eb60bc9683146d71cf9a4fa2a4925b3",
+    "uiReport": "c1020fa4ef22a3dc4912f3d557a5935b94ac958fa3d2b7ec3d7875cfbcb413a4",
+    "uiVerifier": "20bfcb19d169005a94edd63a9316bbf54a1a82706362e59f14219657cd0d76d7",
+    "uiReview": "4f1ba6a600cda899cccab8ed28c876e2d3cec7cc57a421600cb7d6a28928638c",
+    "database": "871b41dedcf3db47cf1300a79c46404f0edb2d854a52bffc533e792e297c32ff",
+    "diagnosticZip": "1c4dd68162e84becc7ff9c060c614303f0d74b3e143e695447dc4f0125619552",
+    "display-initial": "a39e55fc55ccd4a0270d3532e5cb6b5d401031c9907228bb79ee00e6191e27f1",
+    "display-125": "f62185082732b46945275121f2094730d29667bc6480b8224050408019ae3f56",
+    "display-contrast-125": "f58b5e59b4b26dcd2ff25f87c43dd71cb939df55872823eae82f40c40067cd5f",
+    "display-restored": "8f07247da9759b36caa301da8691e54aef1f395feec5e383d0753983a4d45b2b"
+  },
+  "input": {
+    "demoPid": 4588,
+    "libraries": 66,
+    "sdkDownloads": 1,
+    "dfuiPackages": 9,
+    "loadedMatches": 10,
+    "projectReferences": 0,
+    "referenceZipEntries": 97,
+    "referenceRawHashesMatched": 3
+  },
+  "uiLoad": {
+    "checksPassed": 52,
+    "seconds": 1800.0390594,
+    "devices": 20,
+    "pointsEach": 100,
+    "nominalPollMs": 100,
+    "minimumReportedHz": 10.000338551542432,
+    "deliveredPerDevice": 1800000,
+    "subscriptionsReleased": 20,
+    "totalOffered": 36000000,
+    "totalDelivered": 36000000,
+    "coalesced": 0,
+    "dropped": 0,
+    "finalBuffer": 0,
+    "uiUpdates": 15652,
+    "minimumUiIntervalMs": 100.0401,
+    "commandCount": 1800,
+    "acknowledged": 1800,
+    "stopMs": 3.8166,
+    "resourcesReleased": true
+  },
+  "heartbeat": {
+    "StartedUtc": "2026-12-29T18:44:33.734704+00:00",
+    "FinishedUtc": "2026-12-29T19:14:33.773472+00:00",
+    "IntervalMilliseconds": 50,
+    "ExpectedTicks": 36000,
+    "ObservedTicks": 36000,
+    "MissingTicks": 0,
+    "SkippedWhilePending": 564,
+    "Posted": 35436,
+    "Executed": 35436,
+    "CallbacksDrained": true,
+    "P99DelayMilliseconds": 54.3499,
+    "MaximumDelayMilliseconds": 166.7987,
+    "LockObserved": false,
+    "BeforeGeneration": 3,
+    "AfterGeneration": 3,
+    "BeforeSamples": 232,
+    "AfterSamples": 7432,
+    "Theme": "Light",
+    "XamlRasterizationScale": 1,
+    "UICulture": "zh-CN"
+  },
+  "navigation": {
+    "oldPageUnloaded": true,
+    "timerStopped": true,
+    "oldPageCollected": true,
+    "generation": 3,
+    "beforeSamples": 7498,
+    "afterSamples": 7584,
+    "stationHeartbeats": {
+      "stations-baseline": 2069,
+      "stations-detached-dark": 2100,
+      "stations-return-dark": 2137,
+      "stations-detached-light": 2174,
+      "stations-return-light": 2209
+    }
+  },
+  "display": {
+    "dpi": [
+      96,
+      120,
+      120,
+      96
+    ],
+    "highContrast": [
+      false,
+      false,
+      true,
+      false
+    ],
+    "baselineFieldsCompared": 8,
+    "finalDifferences": 0
+  },
+  "audit": {
+    "integrity": "ok",
+    "pairedOperations": 4,
+    "lockUtc": "2026-12-29T19:27:24.719+00:00",
+    "signOutUtc": "2026-12-29T19:28:11.057+00:00",
+    "exitCode": null
+  },
+  "diagnostics": {
+    "createdUtc": "2026-12-29T19:26:45.9441167+00:00",
+    "verifiedContentFiles": 5,
+    "warnings": 0,
+    "fieldConnection": false,
+    "writesEnabled": false,
+    "hostGeneration": 3,
+    "offered": 10360,
+    "delivered": 10360,
+    "coalesced": 0,
+    "dropped": 0,
+    "buffered": 0
+  }
+}

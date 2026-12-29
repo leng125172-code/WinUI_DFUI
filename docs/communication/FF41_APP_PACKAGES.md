@@ -20,6 +20,10 @@ Demo 和 Gallery 的 `libraries`、`targets` 和直接依赖组与各自的 CI �
 
 Each cache included one SDK reference download outside the library count. Its cache receipt matched the declared dependency and package manifest. External archives were unavailable for direct rehashing. CI and desktop dependency graphs matched for Demo and Gallery. Their application binaries differed, so the desktop module checks use the corresponding desktop manifests.
 
+**SDK 原件补核 / SDK archive follow-up**　从 Win11 全局缓存另取同版引用包。原包共 13,193,759 字节，包名、版本、SHA-256 和原始 SHA-512 与三份应用缓存回执相符。97 个 ZIP 条目通过 CRC 检查。额外的模板试跑回执未计入这三个应用。见[通讯页实窗复核](WIN11_FF41_PACKAGE_UI_LOAD.md)及其摘要。此项未复核其他外部包，也未验证证书链。
+
+A separate copy from the desktop cache matched the three application receipts by SDK package ID, version and both raw archive hashes. All 97 ZIP entries passed CRC checks. This check did not cover other external archives or certificate trust.
+
 ## 实窗记录 / Window checks
 
 PackageSmoke 使用稳定版 Core、Controls、Diagnostics 和 Storage.Sqlite。三次进程记录中的 EXE、应用 DLL 和这四个 DLL 均匹配同一发布清单。每次按顺序完成资源初始化、启动任务、页面导航、导航释放、系统强调色、控件模板与本地化、写就绪报告七个阶段。逐次核对主窗口、阶段顺序、语言、关闭请求和进程退出码。
