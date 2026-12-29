@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-10
 // 修改记录 / History     : 2026-12-10 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-29 Codex 停机时停止接收通知，等待在途回调退出 / Fence new notifications and join active callbacks on stop
 // 功能说明 / Description : 处理 CommunicationObservabilityBridge 中的通讯健康状态与告警。
 //                          Handles communication health and alarms in CommunicationObservabilityBridge.
 // ----------------------------------------------------------------------------
@@ -29,7 +30,7 @@ using WinUI.DFUI.Trends;
 
 namespace WinUI.DFUI.Communication.DfuiBridge;
 
-internal sealed class DfuiCommunicationObservabilityBridge : IDfuiCommunicationObservabilityBridge, IDfuiDiagnosticsSource
+internal sealed class DfuiCommunicationObservabilityBridge : IDfuiCommunicationObservabilityBridge, IDfuiDiagnosticsSource, IDisposable
 {
     private sealed class AlarmState
     {
@@ -75,6 +76,8 @@ internal sealed class DfuiCommunicationObservabilityBridge : IDfuiCommunicationO
     private CommunicationSupervisorState _supervisorState = CommunicationSupervisorState.Created;
     private int _onlineDevices, _offlineDevices, _timedOutDevices;
     private bool _notificationDraining;
+    private bool _notificationsClosed;
+    private Task _notificationWorker = Task.CompletedTask;
 
     /// <summary>
     /// 为 DfuiCommunicationObservabilityBridge 绑定本次使用的依赖与初始条件（options, alarms, trends, notifications）。
@@ -382,7 +385,7 @@ internal sealed class DfuiCommunicationObservabilityBridge : IDfuiCommunicationO
 
     private void QueueNotification(DfuiAlarmDefinition definition, bool active)
     {
-        if (_pendingNotifications.Count == _notificationCapacity)
+        if (_notificationsClosed || _pendingNotifications.Count == _notificationCapacity)
         {
             _notificationsRejected++;
             return;
@@ -390,8 +393,40 @@ internal sealed class DfuiCommunicationObservabilityBridge : IDfuiCommunicationO
         _pendingNotifications.Enqueue((definition, active));
         if (_notificationDraining) return;
         _notificationDraining = true;
-        _ = Task.Run(DrainNotifications);
+        _notificationWorker = Task.Run(DrainNotifications);
     }
+
+    /// <summary>
+    /// 关闭通知入口，等待已开始的显示回调返回。
+    /// <para>Close admission and join the display callback already in progress.</para>
+    /// </summary>
+    /// <param name="cancellationToken">仅取消这次等待。 / Cancels this wait only.</param>
+    /// <returns>通知派发结束时完成的任务。 / A task that completes when dispatch ends.</returns>
+    /// <exception cref="OperationCanceledException">派发结束前等待被取消。 / The wait was cancelled before dispatch ended.</exception>
+    internal Task StopNotificationsAsync(CancellationToken cancellationToken)
+    {
+        // [AI-Note] 自定义 Show 可能阻塞。与入队共用一把锁关闭入口，在锁外等待，保留任务供下次停机核对。
+        // A custom Show can block. Fence producers under their lock, then wait outside it and retain the worker for another stop.
+        Task worker = CloseNotifications();
+        return worker.WaitAsync(cancellationToken);
+    }
+
+    private Task CloseNotifications()
+    {
+        lock (_gate)
+        {
+            _notificationsClosed = true;
+            _notificationsRejected += _pendingNotifications.Count;
+            _pendingNotifications.Clear();
+            return _notificationWorker;
+        }
+    }
+
+    /// <summary>
+    /// 直接释放服务容器时停止入队。调用方应先等待宿主停机以核对在途通知。
+    /// <para>Fence notifications on direct container disposal. Await host shutdown first to join active delivery.</para>
+    /// </summary>
+    public void Dispose() => _ = CloseNotifications();
 
     private void DrainNotifications()
     {

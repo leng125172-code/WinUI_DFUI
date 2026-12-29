@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-10
 // 修改记录 / History     : 2026-12-10 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-29 Codex 核对通知阻塞时的停机与取消 / Check shutdown and cancellation during a blocked notification
 // 功能说明 / Description : 验证 ObservabilityBridge 的调用顺序和结果边界。
 //                          Exercises invocation order and outcome boundaries for ObservabilityBridge.
 // ----------------------------------------------------------------------------
@@ -399,6 +400,62 @@ public sealed class ObservabilityBridgeTests
                 new DfuiAlarmDefinition("device.timeout", "Device timeout", "device-a")));
         });
         return services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
+    }
+
+    /// <summary>
+    /// 停机拒绝排队通知，必须等正在显示的通知退出才能报告完成。
+    /// <para>Shutdown rejects queued notifications and waits for an active display callback.</para>
+    /// </summary>
+    /// <param name="cancelWait">先取消一次停机等待，再等真实退出。 / Cancel the first stop wait before joining the callback.</param>
+    /// <returns>等待停机及计数核对完成的任务。 / A task that checks shutdown and delivery counts.</returns>
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task HostStopFencesQueuedAndFutureNotifications(bool cancelWait)
+    {
+        var blocking = new BlockingNotificationService();
+        var builder = Host.CreateEmptyApplicationBuilder(null);
+        builder.Services.AddSingleton<IDfuiNotificationService>(blocking);
+        builder.Services.AddDfuiCommunicationObservability(options =>
+        {
+            options.QualityDebounceObservations = 1;
+            options.Points.Add(new("device-a", "temperature.raw", CommunicationValueKind.Decimal, null,
+                [new(CommunicationQuality.Bad, new DfuiAlarmDefinition("temperature.bad", "Bad temperature quality", "device-a"))]));
+        });
+        using var host = builder.Build();
+        await host.StartAsync();
+        var bridge = host.Services.GetRequiredService<IDfuiCommunicationObservabilityBridge>();
+        var session = new CommunicationSessionId("device-a", 1, Guid.NewGuid());
+        var now = DateTimeOffset.UtcNow;
+        Task stopping;
+        try
+        {
+            bridge.ApplySamples(Batch(session, Sample(session, 1, now, CommunicationQuality.Bad, null)));
+            Assert.IsTrue(blocking.Started.Wait(TimeSpan.FromSeconds(5)));
+            bridge.ApplySamples(Batch(session, Sample(session, 2, now.AddSeconds(1),
+                CommunicationQuality.Good, CommunicationValue.FromDecimal(1m))));
+            using var cancellation = new CancellationTokenSource();
+            stopping = host.StopAsync(cancellation.Token);
+            await WaitUntilAsync(() => stopping.IsCompleted || bridge.GetSnapshot().NotificationsRejected == 1);
+            Assert.IsFalse(stopping.IsCompleted);
+            Assert.AreEqual(1L, bridge.GetSnapshot().NotificationsRejected);
+            if (cancelWait)
+            {
+                cancellation.Cancel();
+                await Assert.ThrowsAsync<OperationCanceledException>(() => stopping.WaitAsync(TimeSpan.FromSeconds(5)));
+                stopping = host.StopAsync();
+                Assert.IsFalse(stopping.IsCompleted);
+            }
+        }
+        finally
+        {
+            blocking.Release.Set();
+        }
+        await stopping.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.AreEqual(2L, bridge.GetSnapshot().NotificationsRejected);
+        bridge.ApplySamples(Batch(session, Sample(session, 3, now.AddSeconds(2), CommunicationQuality.Bad, null)));
+        Assert.AreEqual(3L, bridge.GetSnapshot().NotificationsRejected);
+        Assert.AreEqual(1, blocking.Calls);
     }
 
     private static CommunicationSampleBatch Batch(CommunicationSessionId session, CommunicationSample sample) => new(session, [sample]);

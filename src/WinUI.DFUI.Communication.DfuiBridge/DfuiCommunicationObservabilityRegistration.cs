@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-10 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-21 Codex 从 DfuiCommunicationObservabilityBridge.cs 拆分 / Extracted from DfuiCommunicationObservabilityBridge.cs
+//                          2026-12-29 Codex 每个宿主只注册一次通知停机服务 / Register notification shutdown once per host
 // 功能说明 / Description : 处理 CommunicationObservabilityBridge 中的通讯健康状态与告警。
 //                          Handles communication health and alarms in CommunicationObservabilityBridge.
 // ----------------------------------------------------------------------------
@@ -58,6 +59,7 @@ public static class DfuiCommunicationObservabilityRegistration
         services.TryAddSingleton<DfuiCommunicationObservabilityBridge>();
         services.TryAddSingleton<IDfuiCommunicationObservabilityBridge>(provider =>
             provider.GetRequiredService<DfuiCommunicationObservabilityBridge>());
+        services.AddHostedService<DfuiCommunicationNotificationLifetime>();
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IDfuiDiagnosticsSource,
             DfuiCommunicationObservabilityDiagnosticsSource>());
         return services;

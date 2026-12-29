@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-10 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-21 Codex 从 DfuiCommunicationObservabilityContracts.cs 拆分 / Extracted from DfuiCommunicationObservabilityContracts.cs
+//                          2026-12-29 Codex 说明停机时未派发通知的计数方式 / Document rejected notifications on shutdown
 // 功能说明 / Description : 处理 CommunicationObservabilityContracts 中的通讯健康状态与告警。
 //                          Handles communication health and alarms in CommunicationObservabilityContracts.
 // ----------------------------------------------------------------------------
@@ -40,7 +41,7 @@ namespace WinUI.DFUI.Communication.DfuiBridge;
 /// <param name="AlarmUnchanged">未改变现有报警状态的更新数。 / Updates leaving the current alarm state unchanged.</param>
 /// <param name="AlarmRejected">未通过报警更新检查的次数。 / Alarm updates rejected by validation.</param>
 /// <param name="NotificationsAccepted">通知服务接纳的条数，不能据此判断用户已读。 / Notifications accepted for delivery without implying that an operator read them.</param>
-/// <param name="NotificationsRejected">未被通知服务接纳的条数。 / Notifications refused by the delivery service.</param>
+/// <param name="NotificationsRejected">队列满、停止派发或显示失败的通知条数。 / Notifications refused on overflow, shutdown or display failure.</param>
 /// <param name="SupervisorSnapshots">采集到的宿主状态快照数，按轮次统计。 / Host snapshots observed across sampling rounds.</param>
 /// <param name="SupervisorSnapshotsRejected">未通过检查的宿主快照数。 / Host snapshots rejected during validation.</param>
 /// <param name="SupervisorState">采样时的宿主运行阶段，不能代替单台设备的在线状态。 / Host phase at sampling time, distinct from device connectivity.</param>
