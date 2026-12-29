@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-08
 // 修改记录 / History     : 2026-12-08 Codex 初始创建 / Initial creation
 //                          2026-12-16 Codex 补充双语契约说明 / Documented the contract in Chinese and English
+//                          2026-12-29 Codex 保留采样时间精度及原时区偏移 / Preserve timestamp precision and offsets
 // 功能说明 / Description : 记录点位值、采样质量和接收时间。
 //                          Records point values, quality and reception time.
 // ----------------------------------------------------------------------------
@@ -27,6 +28,14 @@ namespace WinUI.DFUI.Communication.Abstractions;
 public sealed class CommunicationSample
 {
     private static readonly System.Text.UTF8Encoding StrictUtf8 = new(false, true);
+
+    // DateTimeOffset 的偏移量以整分钟计。保留本地刻度及原偏移，避免每点内嵌两个完整时间结构。
+    // Offsets use whole minutes. Keep local ticks and offsets without embedding both full timestamp structs.
+    private readonly long _receivedTicks;
+    private readonly long _sourceTicks;
+    private readonly short _receivedMinutes;
+    private readonly short _sourceMinutes;
+
     /// <summary>
     /// 验证采样标识并计算批次需要预留的字节数。
     /// <para>Validates sample identity and computes its charge against the batch budget.</para>
@@ -63,8 +72,12 @@ public sealed class CommunicationSample
         Sequence = sequence;
         Quality = quality;
         Value = value;
-        ReceivedAt = receivedAt;
-        SourceTimestamp = sourceTimestamp;
+        _receivedTicks = receivedAt.Ticks;
+        _receivedMinutes = (short)(receivedAt.Offset.Ticks / TimeSpan.TicksPerMinute);
+        // 零刻度是有效时间，负值才表示设备没有提供时间戳。
+        // Zero ticks is a valid timestamp. Only a negative value denotes an absent device time.
+        _sourceTicks = sourceTimestamp?.Ticks ?? -1;
+        _sourceMinutes = (short)(sourceTimestamp.GetValueOrDefault().Offset.Ticks / TimeSpan.TicksPerMinute);
         PayloadSizeBytes = identityBytes + (value?.PayloadSizeBytes ?? 0);
     }
 
@@ -97,12 +110,13 @@ public sealed class CommunicationSample
     /// 用于时效判断的接收端时刻。
     /// <para>Receiver timestamp used to evaluate freshness.</para>
     /// </summary>
-    public DateTimeOffset ReceivedAt { get; }
+    public DateTimeOffset ReceivedAt => new(_receivedTicks, TimeSpan.FromTicks(_receivedMinutes * TimeSpan.TicksPerMinute));
     /// <summary>
     /// 保留设备原始时间，设备未提供时为空。
     /// <para>Original device time, or null when omitted.</para>
     /// </summary>
-    public DateTimeOffset? SourceTimestamp { get; }
+    public DateTimeOffset? SourceTimestamp => _sourceTicks < 0 ? null :
+        new DateTimeOffset(_sourceTicks, TimeSpan.FromTicks(_sourceMinutes * TimeSpan.TicksPerMinute));
     /// <summary>
     /// 累计设备标识与点位标识的 UTF-8 字节和实际值载荷。
     /// <para>Counts UTF-8 bytes for both identities plus the value payload.</para>
@@ -120,6 +134,7 @@ public sealed class CommunicationSample
     public bool IsFreshAt(DateTimeOffset now, TimeSpan maximumAge)
     {
         if (maximumAge <= TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(maximumAge));
-        return Quality == CommunicationQuality.Good && now >= ReceivedAt && now - ReceivedAt <= maximumAge;
+        long ageTicks = now.UtcTicks - (_receivedTicks - _receivedMinutes * TimeSpan.TicksPerMinute);
+        return Quality == CommunicationQuality.Good && ageTicks >= 0 && ageTicks <= maximumAge.Ticks;
     }
 }

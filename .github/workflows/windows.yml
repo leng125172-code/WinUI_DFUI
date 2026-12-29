@@ -18,6 +18,7 @@
 #                          2026-12-28 Codex 增加三项模拟批次存活期回归 / Add three simulator batch lifetime tests
 #                          2026-12-28 Codex 纳入四项分页去重回归 / Require four paged history regressions
 #                          2026-12-28 Codex 双架构核对桥接结果 / Check bridge outcomes on both architectures
+#                          2026-12-29 Codex 增加两项采样时间回归 / Require two sample timestamp regressions
 # 功能说明 / Description : 编排 windows.yml 的持续集成作业。
 #                          Orchestrates CI jobs for windows.yml.
 # ----------------------------------------------------------------------------
@@ -54,7 +55,7 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   DOTNET_DISABLE_GUI_ERRORS: '1'
   DFUI_MINIMUM_HOSTING_TESTS: '556'
-  DFUI_MINIMUM_COMMUNICATION_TESTS: '527'
+  DFUI_MINIMUM_COMMUNICATION_TESTS: '529'
   DFUI_MINIMUM_BRIDGE_TESTS: '42'
 
 jobs:

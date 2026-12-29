@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-08
 // 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-29 Codex 保留采样时间精度及原时区偏移 / Preserve timestamp precision and offsets
 // 功能说明 / Description : 验证 CommunicationSample 的调用顺序和结果边界。
 //                          Exercises invocation order and outcome boundaries for CommunicationSample.
 // ----------------------------------------------------------------------------
@@ -31,6 +32,49 @@ public sealed class CommunicationSampleTests
 {
     private static readonly DateTimeOffset Received = new(2026, 12, 8, 0, 0, 0, TimeSpan.Zero);
     private static CommunicationSessionId Session() => new("PLC-甲", 1, Guid.NewGuid());
+
+    /// <summary>
+    /// 逐分钟核对合法时区范围，时间相同且偏移不同也要保留原值。
+    /// <para>Check every legal minute offset, preserving both representations of the same instant.</para>
+    /// </summary>
+    [TestMethod]
+    public void SampleRetainsAllMinuteOffsetsAndSubMillisecondPrecision()
+    {
+        var session = Session();
+        var instant = Received.AddTicks(1234567);
+        for (int minute = -840; minute <= 840; minute++)
+        {
+            var received = instant.ToOffset(TimeSpan.FromMinutes(minute));
+            var source = instant.ToOffset(TimeSpan.FromMinutes(-minute));
+            var sample = new CommunicationSample(session, "P0", 1, CommunicationQuality.Good,
+                CommunicationValue.FromInt64(1), received, source);
+            Assert.IsTrue(received.EqualsExact(sample.ReceivedAt));
+            Assert.IsTrue(source.EqualsExact(sample.SourceTimestamp!.Value));
+            Assert.IsFalse(sample.IsFreshAt(instant.AddTicks(-1), TimeSpan.MaxValue));
+            Assert.IsTrue(sample.IsFreshAt(instant.AddTicks(1), TimeSpan.FromTicks(1)));
+            Assert.IsFalse(sample.IsFreshAt(instant.AddTicks(2), TimeSpan.FromTicks(1)));
+        }
+    }
+
+    /// <summary>
+    /// 区分未提供设备时间、零刻度及最大刻度。
+    /// <para>Distinguish missing device time from zero ticks and the maximum timestamp.</para>
+    /// </summary>
+    [TestMethod]
+    public void SampleDistinguishesMissingSourceFromBothTimeLimits()
+    {
+        var session = Session();
+        foreach (var time in new[] { DateTimeOffset.MinValue, DateTimeOffset.MaxValue })
+        {
+            var sample = new CommunicationSample(session, "P0", 1, CommunicationQuality.Good,
+                CommunicationValue.FromBoolean(false), time, time);
+            Assert.IsTrue(time.EqualsExact(sample.SourceTimestamp!.Value));
+            Assert.IsTrue(time.EqualsExact(sample.ReceivedAt));
+            Assert.IsTrue(sample.IsFreshAt(time, TimeSpan.FromTicks(1)));
+            Assert.IsNull(new CommunicationSample(session, "P0", 1, CommunicationQuality.Good,
+                CommunicationValue.FromBoolean(false), time).SourceTimestamp);
+        }
+    }
 
     /// <summary>
     /// 验证 CommunicationSampleTests 的场景 IndependentHostsCannotAliasConnectionIdentityWithTheSameGeneration，核对触发条件和可观察结果。
