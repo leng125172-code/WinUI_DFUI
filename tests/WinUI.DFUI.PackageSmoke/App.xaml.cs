@@ -8,6 +8,7 @@
 //                          2026-12-29 Codex 检查受限宽度下标题的实际换行及操作区 / Check title wrapping next to actions at a constrained width
 //                          2026-12-29 Codex 测量登录标题在图标旁的可见范围 / Measure sign-in titles beside the logo
 //                          2026-12-29 Codex 逐次核对扫码入口提示 / Verify scan actions in both directions
+//                          2026-12-30 Codex 检查高行中状态点与标签的中心 / Check the badge centers in a tall row
 // 功能说明 / Description : 验证 PackageSmoke App 的调用顺序和结果边界。
 //                          Exercises invocation order and outcome boundaries for PackageSmoke App.
 // ----------------------------------------------------------------------------
@@ -1294,7 +1295,7 @@ public partial class App : Application
         var boundValue = new Slider { Value = 12 };
         var metric = new IndustrialMetricCard { ShowAccent = true, Status = IndustrialStatus.Ready, ValueAutomationId = "SmokeMetric" };
         metric.SetBinding(IndustrialMetricCard.ValueProperty, new Binding { Source = boundValue, Path = new PropertyPath("Value") });
-        var badge = new IndustrialStatusBadge { Label = "Ready", Status = IndustrialStatus.Ready };
+        var badge = new IndustrialStatusBadge { Label = "Ready", Status = IndustrialStatus.Ready, Height = 84 };
         var settings = new SettingsCard
         {
             Style = (Style)industrial["DfSettingsCardStyle"],
@@ -1315,6 +1316,14 @@ public partial class App : Application
 
         var stripe = Descendants(metric).OfType<Rectangle>().Single();
         var dot = Descendants(badge).OfType<Rectangle>().Single();
+        var label = Part<TextBlock>(badge, "StatusText") ?? throw new InvalidOperationException("Missing badge label.");
+        // [AI-Note] 测量最终布局，不依赖模板的容器类型。保留一个 DIP 的像素取整余量。
+        // [AI-Note] Measure the rendered controls independently of the panel type. Allow one DIP for rounding.
+        await WaitForCondition(() => badge.ActualHeight >= 83 && dot.ActualHeight > 0 && label.ActualHeight > 0
+            && Math.Abs(dot.TransformToVisual(badge).TransformPoint(new Point(0, dot.ActualHeight / 2)).Y
+                - badge.ActualHeight / 2) <= 1
+            && Math.Abs(label.TransformToVisual(badge).TransformPoint(new Point(0, label.ActualHeight / 2)).Y
+                - badge.ActualHeight / 2) <= 1, token, () => "The status indicator and label must share the badge center.");
         RequireColor(stripe, "DfReady");
         RequireColor(dot, "DfReady");
         metric.Status = IndustrialStatus.Attention;

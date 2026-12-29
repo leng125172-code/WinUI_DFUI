@@ -9,6 +9,7 @@
                          2026-12-29 Codex 增加单向绑定的只读参数行 / Add one-way binding for fixed read-only parameters
                          2026-12-29 Codex 为标题及校准标识分配可测量的宽度 / Measure title width alongside calibration marks
                          2026-12-29 Codex 限制默认登录标题宽度并保留完整名称 / Fit the default sign-in heading and retain its full name
+                         2026-12-30 Codex 对齐状态点与标签文字 / Align badge indicators and labels
 功能说明 / Description : 定义控件模板、画刷和可复用样式。
                          Defines reusable control templates, brushes and styles.
 ============================================================================
@@ -657,9 +658,11 @@ AI 修改 / AI Edit      : Codex / GPT-6，参数、标题和登录模板 / Para
                             </VisualState>
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
-                        <StackPanel Orientation="Horizontal" Spacing="7">
+                        <!-- [AI-Note] 父容器可能由相邻的多行说明撑高。状态点和文字按同一行的高度居中。
+                             Center the indicator and label as one row when adjacent text increases the available height. -->
+                        <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
                             <Rectangle x:Name="Dot" Fill="{ThemeResource DfNeutral}" Width="6" Height="6" VerticalAlignment="Center" />
-                            <TextBlock x:Name="StatusText" Text="{TemplateBinding Label}" Foreground="{ThemeResource DfNeutral}" Style="{ThemeResource DfBody}" FontSize="12" FontWeight="SemiBold" />
+                            <TextBlock x:Name="StatusText" Text="{TemplateBinding Label}" Foreground="{ThemeResource DfNeutral}" Style="{ThemeResource DfBody}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
                         </StackPanel>
                     </Border>
                 </ControlTemplate>

@@ -10,6 +10,7 @@
                          2026-12-29 Codex 显示模拟温度趋势及断点 / Show the simulated temperature trend with gaps
                          2026-12-29 Codex 增加只读模拟参数区域 / Display read-only simulator parameters
                          2026-12-29 Codex 按模拟连接状态显示离页提示与停止结果 / Show navigation guidance and stop status for the active simulator state
+                         2026-12-30 Codex 连接徽标按内容高度与说明居中 / Center the connection badge at its natural height
 功能说明 / Description : 声明 CommunicationPage 的页面结构、资源和绑定。
                          Declares the visual tree, resources and bindings for CommunicationPage.
 ============================================================================
@@ -47,7 +48,7 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <controls:IndustrialStatusBadge x:Name="ConnectionBadge" Label="未连接" Status="Neutral"
+                        <controls:IndustrialStatusBadge x:Name="ConnectionBadge" Label="未连接" Status="Neutral" VerticalAlignment="Center"
                                                         AutomationProperties.AutomationId="DemoCommunicationConnectionStatus" />
                         <StackPanel Grid.Column="1" Spacing="4">
                             <TextBlock x:Name="ProfileLabel" Text="本机模拟设备" Style="{StaticResource DfSectionText}" />
