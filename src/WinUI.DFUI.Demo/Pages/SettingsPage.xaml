@@ -7,6 +7,7 @@
 修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
                          2026-12-30 Codex 让背景状态在左栏换行 / Wrap backdrop status in the description column
+                         2026-12-30 Codex 移除加载前的旧版本号 / Remove the stale version placeholder
 功能说明 / Description : 声明 SettingsPage 的页面结构、资源和绑定。
                          Declares the visual tree, resources and bindings for SettingsPage.
 ============================================================================
@@ -276,7 +277,7 @@ AI 修改 / AI Edit      : Codex / GPT-6，设置卡布局 / Settings card layou
                             <FontIcon Glyph="&#xE946;" FontSize="16" />
                         </toolkit:SettingsExpander.HeaderIcon>
                         <toolkit:SettingsExpander.Content>
-                            <controls:IndustrialStatusBadge x:Name="VersionBadge" Label="v1.0.0" Status="Neutral" />
+                            <controls:IndustrialStatusBadge x:Name="VersionBadge" Label="—" Status="Neutral" />
                         </toolkit:SettingsExpander.Content>
                         <toolkit:SettingsExpander.ItemsHeader>
                             <Border Background="{ThemeResource DfSubtleSurface}" Padding="18,14">

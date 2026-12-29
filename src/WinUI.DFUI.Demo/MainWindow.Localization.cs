@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-11
 // 修改记录 / History     : 2026-12-11 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-30 Codex 页脚显示实际控件版本和当前产线名 / Show the loaded controls version and localized line name
 // 功能说明 / Description : 在 Demo 中组织 MainWindow.Localization 的多语言界面。
 //                          Coordinates localized UI text for MainWindow.Localization in Demo.
 // ----------------------------------------------------------------------------
@@ -56,6 +57,10 @@ public sealed partial class MainWindow
         RailActionLabel.Text = DemoText.Get("ShellMonitor");
         AutomationProperties.SetName(RailActionTile, DemoText.Get("ShellMonitor"));
         LoginGate.BrandTitle = LoginBrandTitle.Text = DemoText.Get("ShellPassport");
+        // [AI-Note] 与设置页读取同一程序集，语言切换只更新产线名称。
+        // [AI-Note] Use the assembly shown in Settings. Only the line name changes with the language.
+        var controlsVersion = typeof(IndustrialNavigationRail).Assembly.GetName().Version?.ToString(3) ?? "—";
+        LoginGate.FormFooterText = $"WinUI.DFUI {controlsVersion} · {RailBrandText.Text}";
         LoginGate.AgreementText = DemoText.Get("ShellAgreement");
         LoginGate.AgreementRequiredMessage = DemoText.Get("ShellAgreementRequired");
         QuickFillHeader.Text = DemoText.Get("ShellQuickFill");

@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-04
 // 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-30 Codex 显示当前控件库的版本 / Read the version of the loaded controls
 // 功能说明 / Description : 在 Pages 中组织 GalleryHomePage 的界面状态和数据绑定。
 //                          Coordinates view state and data binding for GalleryHomePage in Pages.
 // ----------------------------------------------------------------------------
@@ -19,6 +20,7 @@
 // ============================================================================
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using WinUI.DFUI.Controls;
 using WinUI.DFUI.Gallery.Models;
 using WinUI.DFUI.Hosting;
 
@@ -40,6 +42,10 @@ public sealed partial class GalleryHomePage : Page, IDfuiNavigationAware
     public GalleryHomePage(GallerySession session)
     {
         _session = session; InitializeComponent();
+        // [AI-Note] 用户可单独选择模板版本，首页只显示当前进程实际加载的控件版本。
+        // [AI-Note] Templates have their own version. Report the controls loaded in this process.
+        var controlsVersion = typeof(IndustrialNavigationRail).Assembly.GetName().Version?.ToString(3) ?? "—";
+        LibraryTitle.Text = $"WinUI.DFUI {controlsVersion}";
         Loaded += (_, _) => { _session.LanguageChanged += OnLanguage; Render(); };
         Unloaded += (_, _) => _session.LanguageChanged -= OnLanguage;
     }

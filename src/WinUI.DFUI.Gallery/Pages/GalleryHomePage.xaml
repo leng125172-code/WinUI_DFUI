@@ -6,6 +6,7 @@
 创建时间 / Created     : 2026-12-04
 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+                         2026-12-30 Codex 首页版本由控件库提供 / Display the loaded controls version on the home page
 功能说明 / Description : 声明 GalleryHomePage 的页面结构、资源和绑定。
                          Declares the visual tree, resources and bindings for GalleryHomePage.
 ============================================================================
@@ -27,7 +28,7 @@
    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
    <Border Background="{ThemeResource DfSurface}" BorderBrush="{ThemeResource DfLine}" BorderThickness="1" Padding="24">
     <StackPanel Spacing="10">
-     <TextBlock Text="WinUI.DFUI 2.1" Style="{StaticResource DfBody}" FontSize="28"/>
+     <TextBlock x:Name="LibraryTitle" Text="WinUI.DFUI" Style="{StaticResource DfBody}" FontSize="28" TextWrapping="WrapWholeWords"/>
      <TextBlock x:Name="Intro" Style="{StaticResource DfSecondaryText}" TextWrapping="Wrap"/>
      <Button x:Name="GettingStarted" Click="OnGettingStarted" HorizontalAlignment="Left" Style="{StaticResource DfPlainButton}" AutomationProperties.AutomationId="GalleryGettingStarted"/>
     </StackPanel>
