@@ -1,0 +1,531 @@
+{
+  "sourceCommit": "e94f24a2b39222664271848410f8614e515ba9ea",
+  "windowsRun": "52616699839",
+  "stableVersion": "2.2.0",
+  "communicationVersion": "0.0.0-sdkpreview.ge94f24a2b392.nabc5838b",
+  "scope": {
+    "zh": "Windows 11 x64 本地模拟与桌面包消费",
+    "en": "Windows 11 x64 local simulation and desktop package consumers"
+  },
+  "sessionArchiveSha256AsProvided": "0536e990ce11b62e1e943bdde1124a2348e3c95f96e27e32a856d18ee6258bc2",
+  "sessionArchiveRehashedHere": false,
+  "packageInputs": {
+    "inputManifestSha256": "300be3d9530613ec264835d5c02eca2a0e30a45ecae3eda11d11e0b435239d4f",
+    "ciArchiveSha256": {
+      "communication-package-consumer-x64": "4cbae51488b7b440f85462ef63e456cb33c9fd72a6c91f10c438e6df633563e1",
+      "communication-gallery-package-consumer-x64": "d29ad5cc10e31581804ed17310c4a5685f78973ed3172d84feb506f639e441e6",
+      "windows-x64-nuget": "11e6ed2b6492990f65c886c04a10831bf679fb57c32dfb8c2812242a1bcbf1ae"
+    },
+    "ciRunNumber": 728,
+    "sourceInputsMatched": 319,
+    "ciNupkgRehashed": 12,
+    "desktopPackageBytesAvailable": false,
+    "Demo": {
+      "libraries": 66,
+      "contentHashMatches": 66,
+      "projectReferences": 0,
+      "ownNupkgMatches": 9,
+      "ownLibraryDllMatches": 8,
+      "publishedFiles": 123,
+      "xbf": 11,
+      "assetsSha256": "1002e863360a6865f3b6d9c45d7108cd5befbc8002e57e2b4d16d28ac5b07379",
+      "packageListSha256": "e48b6286b30307fed919ec63b940ed561e16a644cb30ad409ba52334dec2e4db",
+      "publishManifestSha256": "44d9cef7f3acebffe9ae0ba15dd80a2fdf22277104cee8506dd14575a43d6d11",
+      "desktopAppSha256": {
+        "WinUI.DFUI.Demo.exe": "e915ad11027d75135ed351ed98f84dc124698708161ea4e9e0b1708b96f1bbdf",
+        "WinUI.DFUI.Demo.dll": "85bee27ac673b37d52d3c29ef6bb6c712348f4cd52dc6216196e73674d52155c"
+      },
+      "desktopAppMatchesCI": {
+        "WinUI.DFUI.Demo.exe": false,
+        "WinUI.DFUI.Demo.dll": false
+      }
+    },
+    "Gallery": {
+      "libraries": 66,
+      "contentHashMatches": 66,
+      "projectReferences": 0,
+      "ownNupkgMatches": 9,
+      "ownLibraryDllMatches": 8,
+      "publishedFiles": 134,
+      "xbf": 26,
+      "assetsSha256": "cce6357db85cdd70f9e2dd7c491c0d9d0f020d6ca84a6c7457846264fbd31e9e",
+      "packageListSha256": "e48b6286b30307fed919ec63b940ed561e16a644cb30ad409ba52334dec2e4db",
+      "publishManifestSha256": "2d1be279910ae0ae49802fce34c8df59501da6387de53a3a4f93be088615d97c",
+      "desktopAppSha256": {
+        "WinUI.DFUI.Gallery.exe": "1eeec5813c881d7d346bc4c0a88aa7003b4dac2617dee4311a15784ba5409cea",
+        "WinUI.DFUI.Gallery.dll": "7a66dd0db5626fa3d9dbc786fa3ced086a03c571fe19df65e3e96433f14ab1c0"
+      },
+      "desktopAppMatchesCI": {
+        "WinUI.DFUI.Gallery.exe": false,
+        "WinUI.DFUI.Gallery.dll": false
+      }
+    },
+    "PackageSmoke": {
+      "libraries": 61,
+      "contentHashMatches": 61,
+      "projectReferences": 0,
+      "ownNupkgMatches": 4,
+      "ownLibraryDllMatches": 4,
+      "publishedFiles": 100,
+      "xbf": 2,
+      "assetsSha256": "ca1b0c775692f4c26c5d4c09e578a8446b8c3e97476a7e4effb27e99f8f7c56e",
+      "packageListSha256": "2e682bc605d863c34400938b464bff34897116a42cc6b917bf770158082aa537",
+      "publishManifestSha256": "53b9a1c3115858ad5534205824e001b0d3d0277899e3bf166b3b923efd34e54f"
+    },
+    "sharedPackageReceipts": 61,
+    "sdkReferenceDeclared": "Microsoft.Windows.SDK.NET.Ref 10.0.26100.57"
+  },
+  "sessions": {
+    "Gallery": {
+      "startUtc": "2026-12-29T21:51:30.2002731Z",
+      "exitUtc": "2026-12-29T21:56:18.2683678Z",
+      "exitCode": 0,
+      "exitSha256": "18b5e5baa6a192008f201010aa89e761a21080c231411af0fa1b57b977554ab8",
+      "moduleReceipts": [
+        {
+          "utc": "2026-12-29T21:52:46.4541116Z",
+          "matchedFiles": 10,
+          "sha256": "db4ff9257261c6e8099d1c0056c59b440659c62bbd234a14dc2f3d65d7d55446"
+        }
+      ]
+    },
+    "en-US": {
+      "startUtc": "2026-12-29T22:46:41.5149029Z",
+      "exitUtc": "2026-12-29T22:55:39.6130262Z",
+      "exitCode": 0,
+      "exitSha256": "5afecef109ee9a4621d44562e062cc24fb4eb0cead78365271c399d6af84ef7c",
+      "moduleReceipts": []
+    },
+    "zh-CN": {
+      "startUtc": "2026-12-29T21:56:33.4803300Z",
+      "exitUtc": "2026-12-29T22:42:18.2921848Z",
+      "exitCode": 0,
+      "exitSha256": "19085097646e590e96bb6ac07d3ba69a91ededf3d8a03ac0bce7f0e399207c61",
+      "moduleReceipts": [
+        {
+          "utc": "2026-12-29T21:58:10.0957604Z",
+          "matchedFiles": 9,
+          "sha256": "b8126a662e77c079d5f660b0e37ec75e5b67ca6f5cea6f3dbef1dff19b9a5401"
+        },
+        {
+          "utc": "2026-12-29T21:58:28.1639221Z",
+          "matchedFiles": 10,
+          "sha256": "3982a735a5fb394f96964d1c5797c181c45036211c7aeb8e4214625ae39098c2"
+        }
+      ]
+    }
+  },
+  "packageSmoke": {
+    "fr-FR": {
+      "readyMs": 10266,
+      "phases": 7,
+      "closed": true,
+      "stopped": true,
+      "stopMs": 784,
+      "code": 0,
+      "result": "PASS",
+      "modulesMatched": 6,
+      "moduleSha256": "e6362657e3ae0ee2f6ff9cd315a60aa0f59dd6d1f0b1ee1fdde78802a7101b17",
+      "resultSha256": "593c69bacf760dfa5338db70bda124489fb61bc22493f25b096c9c9552b4cf2d",
+      "exitSha256": "b0b3da676ad188da6c541d0e5aa64867db3566dc521981d87ba14e4c307cf4c1",
+      "accessDependentAnimations": false
+    },
+    "zh-CN": {
+      "readyMs": 21242,
+      "phases": 7,
+      "closed": true,
+      "stopped": true,
+      "stopMs": 682,
+      "code": 0,
+      "result": "PASS",
+      "modulesMatched": 6,
+      "moduleSha256": "448935d68e6306945aeac5b68d3a2028c393b1d283f4cbdcaa977769a0192989",
+      "resultSha256": "16dd75372f2b7cddf746a1c0c879008e707b4b50d16634e0d25e19c5a3afaa10",
+      "exitSha256": "beb3508ee6073bcf45ca7dba46514389f01a852436707ed32f941bfc44bd0e8b",
+      "accessDependentAnimations": false
+    },
+    "en-US": {
+      "readyMs": 10968,
+      "phases": 7,
+      "closed": true,
+      "stopped": true,
+      "stopMs": 764,
+      "code": 0,
+      "result": "PASS",
+      "modulesMatched": 6,
+      "moduleSha256": "8b938006a98bbed251478148dd789d2b0ed703e7050566f7811ad48a87421c18",
+      "resultSha256": "2dabe5da5c18d0a28d4060184f5999beaf98b2d2eea2dadfd0c215226d48340a",
+      "exitSha256": "99612d62dfd9cfd59f54ff76d95f9c97633f16081425274b49cb49007f695cbb",
+      "accessDependentAnimations": false
+    }
+  },
+  "load": {
+    "Result": "PASS",
+    "Command": "communication-ui-load-1800",
+    "ActualSeconds": 1800.1264597,
+    "Devices": 20,
+    "PointsPerDevice": 100,
+    "NominalPollMilliseconds": 100,
+    "UiUpdates": 15652,
+    "MinimumUiIntervalMilliseconds": 100.012,
+    "PageStayedLoaded": true,
+    "LockObserved": false,
+    "CommandsAccepted": 1800,
+    "CommandsAcknowledged": 1800,
+    "StopMilliseconds": 15.0263,
+    "ResourcesReleased": true,
+    "heartbeat": {
+      "StartedUtc": "2026-12-29T21:59:48.0258223+00:00",
+      "FinishedUtc": "2026-12-29T22:29:48.13579+00:00",
+      "UICulture": "zh-CN",
+      "Theme": "Light",
+      "XamlRasterizationScale": 1,
+      "ProcessArchitecture": "X64",
+      "IntervalMilliseconds": 50,
+      "ActualProducerSeconds": 1800.0494458,
+      "ExpectedTicks": 36000,
+      "ObservedTicks": 36000,
+      "MissingTicks": 0,
+      "SkippedWhilePending": 492,
+      "Posted": 35508,
+      "Executed": 35508,
+      "CallbacksDrained": true,
+      "P99DelayMilliseconds": 52.9782,
+      "MaximumDelayMilliseconds": 159.3188,
+      "PeakTiming": {
+        "ProducerGapStartUtc": "2026-12-29T22:00:03.8336451+00:00",
+        "ProducerGapMilliseconds": 90.5998,
+        "DispatcherPostUtc": "2026-12-29T22:27:49.444595+00:00",
+        "DispatcherRunUtc": "2026-12-29T22:27:49.6039138+00:00"
+      },
+      "BeforeGeneration": 3,
+      "AfterGeneration": 3,
+      "BeforeSamples": 84,
+      "AfterSamples": 7284,
+      "executedPercent": 98.63
+    },
+    "minimumReadHz": 10.000408528520893,
+    "subscriptions": {
+      "Offered": 36002000,
+      "Delivered": 36002000,
+      "Coalesced": 0,
+      "Dropped": 0,
+      "BufferedSamples": 0
+    },
+    "reportSha256": "427aad4c6af9966db97a0fd9b1604c2650f80eb6549a5b4842b494fb901cdfd1",
+    "verifierSha256": "20bfcb19d169005a94edd63a9316bbf54a1a82706362e59f14219657cd0d76d7",
+    "reviewSha256": "fe72a06ec427c0d9be92e23e42f43da04c2bd4a2dea046f1933f89ca6b498554",
+    "verifierOutputMatched": true,
+    "checksPassed": 52,
+    "uiaSamples": 35,
+    "uiaFirstDelivered": 178000,
+    "uiaLastDelivered": 35974000,
+    "orderedUiaDigest": "2ff1d42d00b154b2b00e3d60636be12219909beb77186ad8bfa51692ddd06451"
+  },
+  "navigation": {
+    "BeforeSamples": 44,
+    "AfterSamples": 7414,
+    "BeforeGeneration": 3,
+    "AfterGeneration": 3,
+    "PreviousPageUnloaded": true,
+    "PreviousRefreshTimerStopped": true,
+    "PreviousPageCollected": true,
+    "BackgroundCollectionContinued": true,
+    "baselineSha256": "7fae24c78ec2872dd397bdb6b11d502f122da6f2d3faa91828bc08aed94d97e4",
+    "detachedSha256": "c7f6ba75372c72258a12d4f8c1f9dbf077f25ed28f429484ac9085581575dfb0",
+    "stations": {
+      "baseline": {
+        "Route": "Stations",
+        "Heartbeat": 2021,
+        "checks": 2,
+        "sha256": "58177105cd39e7fa6d8f343ac8c667d8a00db238235ab15a3d9762b7df1ce259"
+      },
+      "detached-dark": {
+        "Route": "Settings",
+        "Heartbeat": 2062,
+        "checks": 5,
+        "sha256": "4ad15f8d2ab3c6245f6c3cc66fe92bc6e45023a2105ff54d5f3bbd5df73afb98"
+      },
+      "return-dark": {
+        "Route": "Stations",
+        "Heartbeat": 2088,
+        "checks": 6,
+        "sha256": "2812d35ffb6e31def3c0940d8970b58adc1950539f851a69bf98035946a987ce"
+      },
+      "detached-light": {
+        "Route": "Settings",
+        "Heartbeat": 2241,
+        "checks": 5,
+        "sha256": "4255a5a9bb8168259e033a4d9172ad53aa0ebb1a9452387258163afaa81533ff"
+      },
+      "return-light": {
+        "Route": "Stations",
+        "Heartbeat": 2269,
+        "checks": 6,
+        "sha256": "b8da5e0671988301262165f0c2dd20124d327c53826b446c1da6570a2f5acd69"
+      }
+    },
+    "settings": {
+      "titleActionsHeightDip": 32,
+      "swatches": 5,
+      "swatchSideDip": 30,
+      "sha256": "bade4e412568616dbaa3d3d6f0c6b9ae6168456c4cef6695d772423f3b6cb53f"
+    }
+  },
+  "display": {
+    "checkpoints": [
+      {
+        "phase": "initial",
+        "utc": "2026-12-29T21:57:11.3420053Z",
+        "clientPx": 1184,
+        "estimatedDip": 1184,
+        "windowDpi": 96,
+        "highContrast": false,
+        "changedFields": [],
+        "sha256": "fd1232bda86d65f15ff22027399e9a5b810e1e531410317e06e43b1b7d2914c6"
+      },
+      {
+        "phase": "dark-100",
+        "utc": "2026-12-29T22:31:57.5881797Z",
+        "clientPx": 1184,
+        "estimatedDip": 1184,
+        "windowDpi": 96,
+        "highContrast": false,
+        "changedFields": [],
+        "sha256": "877f5ef5767e47076840d7d148c7c036370d90b9619c6f1d150efc7a5298eb70"
+      },
+      {
+        "phase": "dark-125-narrow",
+        "utc": "2026-12-29T22:33:10.1946121Z",
+        "clientPx": 673,
+        "estimatedDip": 538.4,
+        "windowDpi": 120,
+        "highContrast": false,
+        "changedFields": [
+          "windowDpi"
+        ],
+        "sha256": "b9a3842797111d2a755bc21f6dd375bf92caee87aa4aa02eb86b3b242abb2c4c"
+      },
+      {
+        "phase": "light-125-narrow",
+        "utc": "2026-12-29T22:35:10.7358687Z",
+        "clientPx": 673,
+        "estimatedDip": 538.4,
+        "windowDpi": 120,
+        "highContrast": false,
+        "changedFields": [
+          "windowDpi"
+        ],
+        "sha256": "63003cb1a31a142e43cc7cd25c398c9a3275f6625f40234711f2df0ee9de8663"
+      },
+      {
+        "phase": "contrast-125-narrow",
+        "utc": "2026-12-29T22:38:37.2665506Z",
+        "clientPx": 673,
+        "estimatedDip": 538.4,
+        "windowDpi": 120,
+        "highContrast": true,
+        "changedFields": [
+          "windowDpi",
+          "highContrast",
+          "systemLight"
+        ],
+        "sha256": "8fe10a9ec8fb917c7c7458d27e068d19ea6fbfd7e3787ebc05fb1a559bc57619"
+      },
+      {
+        "phase": "restored-100",
+        "utc": "2026-12-29T22:40:43.4915999Z",
+        "clientPx": 1184,
+        "estimatedDip": 1184,
+        "windowDpi": 96,
+        "highContrast": false,
+        "changedFields": [],
+        "sha256": "e58bd656abf306da3851d3e3fa4be131bd75a98fabb938d3d36b74c2d7525919"
+      }
+    ],
+    "fieldsRestored": 8
+  },
+  "galleryUia": {
+    "observations": {
+      "zh-open": {
+        "state": "running",
+        "reads": 73,
+        "samples": 144,
+        "trendPoints": 72,
+        "gaps": 0,
+        "ignored": 0,
+        "active": 0,
+        "recorded": 0,
+        "changes": 0,
+        "sha256": "252acbc4e73f06d37565e28ddd08470cd7977bc0dcaa360e38d019ce26296521"
+      },
+      "zh-reconnect": {
+        "state": "reconnecting",
+        "reads": 93,
+        "samples": 184,
+        "trendPoints": 92,
+        "gaps": 0,
+        "ignored": 0,
+        "active": 1,
+        "recorded": 1,
+        "changes": 1,
+        "sha256": "ae7d03c375a9479ba99fbbbf61dbef34223c2d758f93fee36d7a24c6247c71e8"
+      },
+      "zh-stable": {
+        "state": "running",
+        "reads": 119,
+        "samples": 234,
+        "trendPoints": 117,
+        "gaps": 0,
+        "ignored": 0,
+        "active": 0,
+        "recorded": 1,
+        "changes": 2,
+        "sha256": "2ca8a8480a3b78ade6aee1126774262a5b07b3475fae3d69eac4c8f60cfef053"
+      },
+      "en-wide": {
+        "state": "running",
+        "reads": 142,
+        "samples": 280,
+        "trendPoints": 140,
+        "gaps": 0,
+        "ignored": 0,
+        "active": 0,
+        "recorded": 1,
+        "changes": 2,
+        "sha256": "6c48d13f7c2c043e00bc08593fb33f62e6bfd18f49f33fa059df6b682e76b600"
+      },
+      "en-verified": {
+        "state": "running",
+        "reads": 382,
+        "samples": 756,
+        "trendPoints": 378,
+        "gaps": 0,
+        "ignored": 0,
+        "active": 0,
+        "recorded": 3,
+        "changes": 6,
+        "sha256": "591a2d24f158b1a50d46cebe88820e1529ccc8c7493c0ecaf21a439a8001db23"
+      },
+      "zh-return": {
+        "state": "running",
+        "reads": 414,
+        "samples": 820,
+        "trendPoints": 410,
+        "gaps": 0,
+        "ignored": 0,
+        "active": 0,
+        "recorded": 3,
+        "changes": 6,
+        "sha256": "3e615e90cda471fcb7f7ee191d5dd56098d877f31c4801598afb7b9210df3ddf"
+      },
+      "zh-reentered": {
+        "state": "running",
+        "reads": 490,
+        "samples": 972,
+        "trendPoints": 486,
+        "gaps": 0,
+        "ignored": 0,
+        "active": 0,
+        "recorded": 3,
+        "changes": 6,
+        "sha256": "731c9751a6c3f373c4b3a80553ebaf789ef511897fd0cfb783faed3db2d00b86"
+      },
+      "zh-end": {
+        "state": "running",
+        "reads": 507,
+        "samples": 1006,
+        "trendPoints": 503,
+        "gaps": 0,
+        "ignored": 0,
+        "active": 0,
+        "recorded": 3,
+        "changes": 6,
+        "sha256": "eabe60e96cacd674f00e7cad2711aeb46292a1630c2f796aba9f1d21631ae383"
+      }
+    },
+    "homeVersionText": "WinUI.DFUI 2.1",
+    "homeUiaSha256": [
+      "54ca6217203303918e4092a29789a46e20b0817191db9f41dcdde6c1a6cd4072",
+      "b4282c5d9788b1acfef0830f1997e43530f4b5c4a05c58f000726dc618f4ace1"
+    ]
+  },
+  "englishDemo": {
+    "auditPairs": {
+      "Connect": 1,
+      "Reconnect": 1
+    },
+    "disconnectPairedInUia": false,
+    "stoppedInUia": true,
+    "repeatedTitleSnapshots": 4,
+    "uiaSha256": {
+      "en-audit-open": "274d72e6a7cb6d19943dca7bc7ce80ce30288295ad803734f3d7a5db1ddf350e",
+      "en-diagnostics-saved": "dcb47af6bc639cda1e7178fbbc53a0be96f110cfe710529658d3e3a0a4e680b6",
+      "en-disconnected": "eecd420de4e6f04416daa2e2882d3a97ce9227a66b4ca306a07c89d3ff7e39fd",
+      "en-home-narrow": "98bc3c76c8e73498af5cc268a51c15801fc891d7f7c2da2ea9ced0163ec88df9",
+      "en-live-narrow": "cdcdeaf4ef635fa613767aa4cf873e5912293ed8680d2516f0036d787ca51f65",
+      "en-live-settled": "ed5d1cd9c77c5404cbe76c2ab818bcfa57c683f716d34713c3fd9701ce38773d",
+      "en-reconnected": "bfd70385258f10c5810a1805e1c68e599359dcdfa9de666b8c865d04794dbe75"
+    },
+    "diagnostic": {
+      "sha256": "0198017eaf1168caa0aecdeb902f23a403bc98272a2bdd7fd0e5b2f3489a168d",
+      "createdUtc": "2026-12-29T22:54:36.6591241+00:00",
+      "manifestSha256": "561da10b7b144b915c8f73d90a061a4b21eb9db7cd5730a31d01dc5e6e7b2014",
+      "payload": {
+        "environment.json": {
+          "sha256": "29dc840f2794c39107bf70562c59f5f282a83f44681da5aec1547dcd45546294",
+          "bytes": 283
+        },
+        "configuration.json": {
+          "sha256": "dba2047faccb04068cc1c9c6acacca88d323926b8ec711b3649e8b903a6b3e14",
+          "bytes": 212
+        },
+        "sqlite.json": {
+          "sha256": "4091812cffb6b95a3663ac12a10436a85d8ae115c5960edb51b272188a98285f",
+          "bytes": 447
+        },
+        "demo-communication.json": {
+          "sha256": "278df9adb851648fc83c24e81a147379086589bb9af0e0e1a5ca2e8e54d86849",
+          "bytes": 626
+        },
+        "0001.jsonl": {
+          "sha256": "10b8e83dca1f7314e3c8ce80b426771c349bd21386eb9d2d1f3637a2de088870",
+          "bytes": 1870
+        }
+      },
+      "warnings": 0,
+      "environment": {
+        "osVersion": "10.0.26300.0",
+        "osArchitecture": "X64",
+        "processArchitecture": "X64",
+        "frameworkVersion": "10.0.15",
+        "rasterizationScale": 1,
+        "highContrast": false
+      },
+      "samplesObserved": 722,
+      "fieldConnection": false,
+      "writesEnabled": false,
+      "activeAlarms": 0,
+      "subscription": {
+        "Offered": 722,
+        "Delivered": 722,
+        "Coalesced": 0,
+        "Dropped": 0,
+        "Buffered": 0,
+        "PeakBuffered": 2
+      }
+    }
+  },
+  "readOnlyParameters": {
+    "revision": 0,
+    "configuredPoints": 2,
+    "saveEnabled": false,
+    "trendUiaSha256": "b191950e20709094aa12a709e46fe02872daa8b92f3cb225b5bc572b0d1a0538",
+    "readUiaSha256": "71207b9d3007c751e15f82c6e0bcd84f81478af71e354cbb788a02836b77c860"
+  },
+  "openAtThisCommit": [
+    "trend overlaps time text at 125 percent",
+    "duplicate Workbench title at reported 620 DIP",
+    "Gallery home text 2.1 with stable feed 2.2.0"
+  ]
+}
