@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-27 Codex 添加只读点数查询 / Add read-only point count query
+//                          2026-12-30 Codex 只在停机仍有操作时创建等待信号 / Allocate the drain signal only for in-flight stops
 // 功能说明 / Description : 处理 SimulatorSession 中的模拟设备与采样。
 //                          Handles simulated devices and samples in SimulatorSession.
 // ----------------------------------------------------------------------------
@@ -35,7 +36,7 @@ public sealed class SimulatorSession : ICommunicationSessionLifetime, ICommunica
     private readonly Lazy<Task> _cancelStop, _cancelAbort, _stop, _dispose;
     private readonly TaskCompletionSource _stopped = Signal();
     private readonly TaskCompletionSource<CommunicationFailureKind> _failure = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    private TaskCompletionSource _idle = Completed();
+    private TaskCompletionSource? _drained;
     private bool _opened, _online, _stopping, _disposed, _active, _faulted, _closingAbort;
     private long _sequence;
     private int _aborts;
@@ -204,7 +205,14 @@ public sealed class SimulatorSession : ICommunicationSessionLifetime, ICommunica
     private async Task StopCoreAsync()
     {
         Task idle;
-        lock (_gate) { _stopping = true; _online = false; idle = _idle.Task; }
+        lock (_gate)
+        {
+            // [AI-Note] 拒绝新操作和登记停机等待共用同一把锁，Exit 要么已结束，要么能看到等待信号。
+            // Reject new work and register the stop waiter under the same lock. Exit either ran already or sees it.
+            _stopping = true;
+            _online = false;
+            idle = _active ? (_drained = Signal()).Task : Task.CompletedTask;
+        }
         await _cancelStop.Value.ConfigureAwait(false); await idle.ConfigureAwait(false);
         Task abort;
         lock (_gate) { _closingAbort = true; abort = _cancelAbort.IsValueCreated ? _cancelAbort.Value : Task.CompletedTask; }
@@ -230,10 +238,18 @@ public sealed class SimulatorSession : ICommunicationSessionLifetime, ICommunica
             if (_stopping || _faulted || _active || (opening ? _opened : !_online))
                 throw new CommunicationTransportException(CommunicationFailureKind.ResourceFailure);
             if (opening) _opened = true;
-            _active = true; _idle = Signal();
+            _active = true;
         }
     }
-    private void Exit() { lock (_gate) { _active = false; _idle.TrySetResult(); } }
+    private void Exit()
+    {
+        lock (_gate)
+        {
+            _active = false;
+            _drained?.TrySetResult();
+            _drained = null;
+        }
+    }
     private void FailBefore(SimulatorFault? step)
     { if (step?.FailureBefore is { } kind) { ReportFailure(kind); throw new CommunicationTransportException(kind); } }
     private void CheckCancellation(CancellationToken caller)
@@ -253,5 +269,4 @@ public sealed class SimulatorSession : ICommunicationSessionLifetime, ICommunica
         catch (OperationCanceledException) when (caller.IsCancellationRequested) { throw new OperationCanceledException(caller); }
     }
     private static TaskCompletionSource Signal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
-    private static TaskCompletionSource Completed() { var signal = Signal(); signal.SetResult(); return signal; }
 }
