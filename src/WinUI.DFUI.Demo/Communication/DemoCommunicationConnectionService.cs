@@ -7,6 +7,7 @@
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-29 Codex 共用轮询与显示时限，启动构建失败时恢复状态 / Use one timeout for polling and display and restore state on build failure
 //                          2026-12-29 Codex 仅允许当前模拟会话查询已配置点数 / Allow only the active simulator session to query its point count
+//                          2026-12-29 Codex 将模拟告警与通知接入工作台，按连接隔离来源修订 / Route simulator transitions to the shell and isolate revisions by connection
 // 功能说明 / Description : 按操作员指令管理只读模拟设备，确认旧宿主释放后才允许下一次连接。
 //                          Start the read-only simulator on request. Verify release before opening another Host.
 // ----------------------------------------------------------------------------
@@ -28,6 +29,7 @@ using WinUI.DFUI.Communication;
 using WinUI.DFUI.Communication.Abstractions;
 using WinUI.DFUI.Communication.DfuiBridge;
 using WinUI.DFUI.Communication.Simulator;
+using WinUI.DFUI.Notifications;
 using WinUI.DFUI.Trends;
 
 namespace WinUI.DFUI.Demo.Communication;
@@ -52,6 +54,7 @@ public sealed class DemoCommunicationConnectionService : IAsyncDisposable
     private IHost? _host;
     private int _generation;
     private int _closing;
+    private long _alarmRevision;
     private Task _drain = Task.CompletedTask;
     private readonly Action<IServiceCollection>? _configureServices;
 
@@ -67,6 +70,9 @@ public sealed class DemoCommunicationConnectionService : IAsyncDisposable
 
     internal DemoCommunicationSnapshot Snapshot => _state.Current;
 
+    internal DemoCommunicationAlarmCatalog AlarmCatalog { get; init; } = new();
+    internal IDfuiAlarmService? WorkbenchAlarms { get; init; }
+    internal IDfuiNotificationService? WorkbenchNotifications { get; init; }
     internal string TrendTitle { get; init; } = "Simulated temperature";
 
     internal async Task ConnectAsync(CancellationToken cancellationToken)
@@ -168,16 +174,20 @@ public sealed class DemoCommunicationConnectionService : IAsyncDisposable
         if (_host is { } host)
         {
             int generation = _generation;
-            _state.BeginTransition(generation, "CommunicationStatusStopping");
+            // [AI-Note] 先封住更新，再公开停止状态。后台停机任务可能尚未获得线程。
+            // [AI-Note] Fence updates before announcing shutdown. The background drain may not have started yet.
+            var relay = host.Services.GetService<DemoCommunicationAlarmRelay>();
+            relay?.BeginStop();
+            _state.BeginTransition(generation, "CommunicationStatusStopping", relay?.ActiveCount);
             _host = null;
             // [AI-Note] 调用方可以取消等待，停机和异步释放必须继续。后续操作共用同一结果。
             // [AI-Note] Cancellation only ends this wait. Continue shutdown and disposal under a shared task.
-            _drain = Task.Run(() => DrainAsync(host, generation, startFailed));
+            _drain = Task.Run(() => DrainAsync(host, generation, startFailed, relay));
         }
         await _drain.WaitAsync(cancellationToken).ConfigureAwait(false);
     }
 
-    private async Task DrainAsync(IHost host, int generation, bool startFailed)
+    private async Task DrainAsync(IHost host, int generation, bool startFailed, DemoCommunicationAlarmRelay? relay)
     {
         try
         {
@@ -194,12 +204,15 @@ public sealed class DemoCommunicationConnectionService : IAsyncDisposable
             }
             if (!supervisor.Completion.IsCompletedSuccessfully || !supervisor.ResourcesReleased.IsCompletedSuccessfully)
                 throw new InvalidOperationException("The optional simulator did not confirm resource release.");
+            // [AI-Note] 只有成功停机并释放资源后才能撤销模拟信号。沿用工作台的确认记录。
+            // [AI-Note] Withdraw simulated signals only after a clean stop and release. Retain shell acknowledgements.
+            relay?.EndSimulation();
             if (startFailed) _state.SetStartFailed(generation);
             else _state.SetDisconnected(generation, "CommunicationStatusStopped");
         }
         catch (Exception error)
         {
-            _state.SetStopFailed(generation);
+            _state.SetStopFailed(generation, relay?.ActiveCount);
             _logger.LogWarning(error, "The optional simulator cannot reopen after an unconfirmed stop");
             throw new InvalidOperationException("The optional communication Host did not stop cleanly.", error);
         }
@@ -214,6 +227,15 @@ public sealed class DemoCommunicationConnectionService : IAsyncDisposable
         });
         builder.Logging.SetMinimumLevel(LogLevel.Warning);
         builder.Services.AddSingleton(_state);
+        builder.Services.AddSingleton(AlarmCatalog);
+        if (WorkbenchAlarms is { } alarms)
+        {
+            var relay = new DemoCommunicationAlarmRelay(AlarmCatalog, alarms, () => Interlocked.Increment(ref _alarmRevision));
+            builder.Services.AddSingleton(relay);
+            builder.Services.AddSingleton<IDfuiAlarmService>(relay);
+        }
+        if (WorkbenchNotifications is { } notifications)
+            builder.Services.AddSingleton<IDfuiNotificationService>(notifications);
 
         var temperature = new SimulatorPoint(TemperaturePoint, CommunicationValue.FromFloat64(20.5),
             signal: SimulatorSignal.Counter, step: 1, cycleLength: 20);
@@ -249,18 +271,15 @@ public sealed class DemoCommunicationConnectionService : IAsyncDisposable
                 CommunicationValueKind.Float64,
                 new DfuiTrendDefinition(TemperatureTrend, TrendTitle, "°C"),
                 [
-                    new(CommunicationQuality.Uncertain,
-                        new DfuiAlarmDefinition("demo.communication.temperature.uncertain", "Demo quality uncertain", "Optional communication", DfuiAlarmSeverity.Warning)),
-                    new(CommunicationQuality.Bad,
-                        new DfuiAlarmDefinition("demo.communication.temperature.bad", "Demo quality bad", "Optional communication", DfuiAlarmSeverity.Error)),
-                    new(CommunicationQuality.Stale,
-                        new DfuiAlarmDefinition("demo.communication.temperature.stale", "Demo quality stale", "Optional communication", DfuiAlarmSeverity.Warning))
+                    new(CommunicationQuality.Uncertain, AlarmCatalog["temperature.uncertain"]),
+                    new(CommunicationQuality.Bad, AlarmCatalog["temperature.bad"]),
+                    new(CommunicationQuality.Stale, AlarmCatalog["temperature.stale"])
                 ]));
             options.Points.Add(new DfuiCommunicationPointObservationBinding(DeviceId, CyclePoint,
                 CommunicationValueKind.UInt64));
             options.Devices.Add(new DfuiCommunicationDeviceObservationBinding(DeviceId,
-                new DfuiAlarmDefinition("demo.communication.device.offline", "Demo device offline", "Optional communication", DfuiAlarmSeverity.Error),
-                new DfuiAlarmDefinition("demo.communication.device.timeout", "Demo device timeout", "Optional communication", DfuiAlarmSeverity.Warning)));
+                AlarmCatalog["device.offline"],
+                AlarmCatalog["device.timeout"]));
         });
         builder.Services.AddHostedService<DemoCommunicationPump>();
         _configureServices?.Invoke(builder.Services);

@@ -11,6 +11,7 @@
                          2026-12-29 Codex 补充模拟设备参数名称及只读原因 / Label simulator parameters and the read-only constraint
                          2026-12-29 Codex 区分操作未执行和结果未确认记录 / Distinguish denied access from unconfirmed outcome storage
                          2026-12-29 Codex 按模拟连接状态显示离页提示与停止结果 / Show navigation guidance and stop status for the active simulator state
+                         2026-12-29 Codex 区分本机模拟告警与现场告警 / Identify simulated alarm conditions and transitions
 功能说明 / Description : 提供 zh-CN 的界面文案。
                          Supplies display strings for zh-CN.
 ============================================================================
@@ -156,6 +157,16 @@
   <data name="CommunicationCyclesUnit" xml:space="preserve"><value>次</value></data>
   <data name="CommunicationSamplesUnit" xml:space="preserve"><value>条</value></data>
   <data name="CommunicationStopUnknown" xml:space="preserve"><value>停止未确认</value></data>
+  <data name="CommunicationAlarmArea" xml:space="preserve"><value>本机模拟采集</value></data>
+  <data name="CommunicationAlarmUncertain" xml:space="preserve"><value>模拟温度读数不确定</value></data>
+  <data name="CommunicationAlarmBad" xml:space="preserve"><value>模拟温度读数无效</value></data>
+  <data name="CommunicationAlarmStale" xml:space="preserve"><value>模拟温度读数已过期</value></data>
+  <data name="CommunicationAlarmOffline" xml:space="preserve"><value>本机模拟设备离线</value></data>
+  <data name="CommunicationAlarmTimeout" xml:space="preserve"><value>本机模拟设备读取超时</value></data>
+  <data name="CommunicationAlarmRaised" xml:space="preserve"><value>模拟采集告警</value></data>
+  <data name="CommunicationAlarmDetails" xml:space="preserve"><value>请在告警栏查看模拟采集异常。</value></data>
+  <data name="CommunicationAlarmCleared" xml:space="preserve"><value>模拟告警解除</value></data>
+  <data name="CommunicationAlarmClearedDetails" xml:space="preserve"><value>一项模拟采集告警已解除。</value></data>
   <data name="CommunicationProcessing" xml:space="preserve"><value>处理中</value></data>
   <data name="CommunicationConnected" xml:space="preserve"><value>已连接（模拟）</value></data>
   <data name="CommunicationDisconnected" xml:space="preserve"><value>未连接</value></data>

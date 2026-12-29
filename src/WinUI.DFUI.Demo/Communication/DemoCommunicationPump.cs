@@ -8,6 +8,7 @@
 //                          2026-12-21 Codex 从 DemoCommunicationConnectionService.cs 拆分 / Extracted from DemoCommunicationConnectionService.cs
 //                          2026-12-29 Codex 同步采样与趋势，任一任务故障时结束同组任务 / Publish samples with trends and stop both workers on either failure
 //                          2026-12-29 Codex 按当前会话保存可导出的计数 / Capture exportable counters for the active session
+//                          2026-12-29 Codex 将模拟告警与通知接入工作台，按连接隔离来源修订 / Route simulator transitions to the shell and isolate revisions by connection
 // 功能说明 / Description : 为 DemoCommunicationConnectionService 提供 StartAsync, StopAsync, RunAsync 操作，调用范围由 DemoCommunicationPump 限定。
 //                          Provides StartAsync, StopAsync, RunAsync operations for DemoCommunicationConnectionService through DemoCommunicationPump.
 // ----------------------------------------------------------------------------
@@ -35,6 +36,7 @@ internal sealed class DemoCommunicationPump(
     IDfuiCommunicationObservabilityBridge bridge,
     IDfuiTrendStore trends,
     IDfuiAlarmService alarms,
+    DemoCommunicationAlarmCatalog catalog,
     DemoCommunicationState state,
     ILogger<DemoCommunicationPump> logger) : IHostedService
 {
@@ -157,7 +159,7 @@ internal sealed class DemoCommunicationPump(
             {
                 bridge.ApplySupervisorSnapshot(++_observationRevision, supervisorSnapshot);
                 var observation = bridge.GetSnapshot();
-                int activeAlarms = alarms.Read().Entries.Count(item => item.IsActive);
+                int activeAlarms = catalog.ActiveCount(alarms.Read());
                 state.SetObservation(_generation, supervisorSnapshot, observation, _temperature.Latest, _cycles,
                     _temperature.Read(), activeAlarms, DateTimeOffset.UtcNow, _deliverySession, _delivery);
             }

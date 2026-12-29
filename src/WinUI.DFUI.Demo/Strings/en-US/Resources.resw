@@ -11,6 +11,7 @@
                          2026-12-29 Codex 补充模拟设备参数名称及只读原因 / Label simulator parameters and the read-only constraint
                          2026-12-29 Codex 区分操作未执行和结果未确认记录 / Distinguish denied access from unconfirmed outcome storage
                          2026-12-29 Codex 按模拟连接状态显示离页提示与停止结果 / Show navigation guidance and stop status for the active simulator state
+                         2026-12-29 Codex 区分本机模拟告警与现场告警 / Identify simulated alarm conditions and transitions
 功能说明 / Description : 提供 en-US 的界面文案。
                          Supplies display strings for en-US.
 ============================================================================
@@ -156,6 +157,16 @@
   <data name="CommunicationCyclesUnit" xml:space="preserve"><value>cycles</value></data>
   <data name="CommunicationSamplesUnit" xml:space="preserve"><value>samples</value></data>
   <data name="CommunicationStopUnknown" xml:space="preserve"><value>Stop unconfirmed</value></data>
+  <data name="CommunicationAlarmArea" xml:space="preserve"><value>Local simulator</value></data>
+  <data name="CommunicationAlarmUncertain" xml:space="preserve"><value>Simulated temperature reading uncertain</value></data>
+  <data name="CommunicationAlarmBad" xml:space="preserve"><value>Invalid simulated temperature reading</value></data>
+  <data name="CommunicationAlarmStale" xml:space="preserve"><value>Simulated temperature reading expired</value></data>
+  <data name="CommunicationAlarmOffline" xml:space="preserve"><value>Local simulator offline</value></data>
+  <data name="CommunicationAlarmTimeout" xml:space="preserve"><value>Local simulator read timed out</value></data>
+  <data name="CommunicationAlarmRaised" xml:space="preserve"><value>Simulator alarm</value></data>
+  <data name="CommunicationAlarmDetails" xml:space="preserve"><value>Check the alarm bar for the simulator condition.</value></data>
+  <data name="CommunicationAlarmCleared" xml:space="preserve"><value>Simulator alarm cleared</value></data>
+  <data name="CommunicationAlarmClearedDetails" xml:space="preserve"><value>One simulator condition has cleared.</value></data>
   <data name="CommunicationProcessing" xml:space="preserve"><value>Processing</value></data>
   <data name="CommunicationConnected" xml:space="preserve"><value>Connected (simulation)</value></data>
   <data name="CommunicationDisconnected" xml:space="preserve"><value>Disconnected</value></data>

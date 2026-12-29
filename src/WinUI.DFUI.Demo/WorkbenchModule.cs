@@ -8,6 +8,7 @@
 //                          2026-12-29 Codex 在界面线程选定模拟温度趋势标题 / Resolve the simulator trend title before background polling
 //                          2026-12-29 Codex 为设备页注入宿主调度器 / Bind the connection page to the host dispatcher
 //                          2026-12-29 Codex 将模拟连接计数接入工作台诊断包 / Include simulator counters in the workbench diagnostics bundle
+//                          2026-12-29 Codex 将模拟告警与通知接入工作台，按连接隔离来源修订 / Route simulator transitions to the shell and isolate revisions by connection
 // 功能说明 / Description : 在 Demo 中组织 WorkbenchModule 的界面状态和数据绑定。
 //                          Coordinates view state and data binding for WorkbenchModule in Demo.
 // ----------------------------------------------------------------------------
@@ -36,6 +37,7 @@ using WinUI.DFUI.Trends;
 using WinUI.DFUI.Demo.Localization;
 #if DFUI_DEMO_COMMUNICATION
 using WinUI.DFUI.Demo.Communication;
+using WinUI.DFUI.Notifications;
 using WinUI.DFUI.Diagnostics;
 #endif
 
@@ -62,9 +64,16 @@ public sealed class WorkbenchModule : IDfuiModule
             options.Definitions.Add(new("cycle", DemoText.Get("TrendCycleTime"), "s"));
             options.Definitions.Add(new("pressure", DemoText.Get("TrendAirPressure"), "MPa"));
         });
+#if DFUI_DEMO_COMMUNICATION
+        var simulatorAlarms = new DemoCommunicationAlarmCatalog(DemoText.Get);
+#endif
         services.AddDfuiAlarms(options =>
         {
             options.Capacity = 64;
+#if DFUI_DEMO_COMMUNICATION
+            foreach (var definition in simulatorAlarms.Definitions)
+                options.Definitions.Add(definition);
+#endif
             for (int i = 0; i < 128; i++)
                 options.Definitions.Add(new($"ALM-{i:0000}",
                     string.Format(System.Globalization.CultureInfo.InvariantCulture, DemoText.Get("AlarmName"), i),
@@ -85,6 +94,10 @@ public sealed class WorkbenchModule : IDfuiModule
         services.AddSingleton(provider => new DemoCommunicationConnectionService(
             provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<DemoCommunicationConnectionService>>())
         {
+            AlarmCatalog = simulatorAlarms,
+            WorkbenchAlarms = provider.GetRequiredService<IDfuiAlarmService>(),
+            WorkbenchNotifications = new DemoCommunicationNotifications(
+                provider.GetRequiredService<IDfuiNotificationService>(), DemoText.Get),
             TrendTitle = DemoText.Get("CommunicationTemperature")
         });
         services.AddSingleton<IDfuiDiagnosticsSource, DemoCommunicationDiagnosticsSource>();

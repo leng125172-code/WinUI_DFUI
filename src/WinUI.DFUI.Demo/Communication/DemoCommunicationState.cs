@@ -8,6 +8,7 @@
 //                          2026-12-21 Codex 从 DemoCommunicationConnectionService.cs 拆分 / Extracted from DemoCommunicationConnectionService.cs
 //                          2026-12-29 Codex 拒绝迟到的采集结果并清除失效读数 / Reject late observations and clear invalid readings
 //                          2026-12-29 Codex 按当前会话保存可导出的计数 / Capture exportable counters for the active session
+//                          2026-12-29 Codex 停机前阻止告警回调，保留未解除条件的计数 / Fence alarm updates before stopping and retain pending alarm counts
 // 功能说明 / Description : 为 DemoCommunicationConnectionService 提供 BeginTransition, SetObservation, Set 操作，调用范围由 DemoCommunicationState 限定。
 //                          Provides BeginTransition, SetObservation, Set operations for DemoCommunicationConnectionService through DemoCommunicationState.
 // ----------------------------------------------------------------------------
@@ -40,7 +41,7 @@ internal sealed class DemoCommunicationState
 
     internal DemoCommunicationSnapshot Current => Volatile.Read(ref _current);
 
-    internal void BeginTransition(int generation, string status)
+    internal void BeginTransition(int generation, string status, int? remainingAlarms = null)
     {
         lock (_gate)
         {
@@ -49,7 +50,8 @@ internal sealed class DemoCommunicationState
             _accepting = generation > Current.Generation;
             Set(new(generation, !_accepting && Current.HostActive, true,
                 _accepting ? "Starting" : "Stopping", _accepting ? "Not created" : "Draining",
-                null, null, null, 0, null, 0, status, DateTimeOffset.UtcNow));
+                null, null, null, 0, null, _accepting ? 0 : remainingAlarms ?? Current.ActiveAlarms,
+                status, DateTimeOffset.UtcNow));
         }
     }
 
@@ -95,17 +97,18 @@ internal sealed class DemoCommunicationState
 
     internal void SetRuntimeFailed(int generation) => End(generation, true, "Faulted", "CommunicationStatusReadFailed");
 
-    internal void SetStopFailed(int generation) =>
-        End(generation, true, "Faulted", "CommunicationStatusStopFailed", duringDrain: true);
+    internal void SetStopFailed(int generation, int? remainingAlarms = null) =>
+        End(generation, true, "Faulted", "CommunicationStatusStopFailed", duringDrain: true, remainingAlarms: remainingAlarms);
 
-    private void End(int generation, bool hostActive, string state, string status, bool duringDrain = false)
+    private void End(int generation, bool hostActive, string state, string status, bool duringDrain = false, int? remainingAlarms = null)
     {
         lock (_gate)
         {
             if (generation != Current.Generation || (hostActive && !_accepting && !duringDrain)) return;
             _accepting = false;
             Set(new(generation, hostActive, false, state, state, null, null, null,
-                Current.SamplesObserved, null, 0, status, DateTimeOffset.UtcNow));
+                Current.SamplesObserved, null, hostActive ? remainingAlarms ?? Current.ActiveAlarms : 0,
+                status, DateTimeOffset.UtcNow));
         }
     }
 
