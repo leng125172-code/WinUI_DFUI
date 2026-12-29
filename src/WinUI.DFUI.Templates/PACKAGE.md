@@ -22,7 +22,29 @@ dotnet new dfui-workbench -n OpenWorkbench -o OpenWorkbench --with-auth false
 
 `dfui-workbench` provides the host lifecycle, single-instance activation, exception/file logging, startup overlay, industrial navigation rail and Overview / Monitoring / Settings pages. Notifications, tasks and dialogs use the existing DFUI services. Settings supports Chinese/English, light/dark/system appearance, five accents and atomic preference saving. `--with-auth` defaults to `true`; the registered `WorkbenchAuthenticator` deliberately rejects sign-in until connected to an identity provider. `--with-auth false` omits the adapter, login and lock controls and does not manufacture an authenticated session. The starter's `--demo-auth` account is not an option of the workbench.
 
-Both templates support `--with-sqlite`, `--with-hmi` and `--dfui-version`. The verification matrix covers eight actual generated projects: four starter combinations, default/full workbench, and auth-off workbench with/without SQLite and HMI. It builds and publishes from actual NuGet packages for x64 and ARM64; successful generation alone is not a Windows build or desktop acceptance.
+## 可选通讯预览 / Optional communication preview
+
+默认或显式指定 `--with-communication false` 时，两种模板都不引用通讯包。启用通讯前，在同一批已核对的包源中找到以下三个包共有的完整版本号。
+
+Both templates omit communication packages by default and with `--with-communication false`. To opt in, select one exact preview version available for all three packages in the same verified feed.
+
+- `WinUI.DFUI.Communication.Abstractions`
+- `WinUI.DFUI.Communication`
+- `WinUI.DFUI.Communication.DfuiBridge`
+
+```powershell
+$preview = Read-Host 'Communication preview version'
+dotnet new dfui-app -n LineMonitor --with-communication --communication-version "$preview"
+dotnet new dfui-workbench -n LineWorkbench --with-communication --communication-version "$preview"
+```
+
+格式为 `0.0.0-sdkpreview.g<12 位提交摘要>.n<8 位批次号>`，两段均为小写十六进制。省略版本或格式不对时，还原前报 `DFUI1001`。若 NuGet 找不到包，请检查项目还原源和三份包的版本。`--dfui-version` 只设置框架版本。启用通讯模板不会自动连接、轮询或写入设备。
+
+Use `0.0.0-sdkpreview.g<12 commit digits>.n<8 nonce digits>` with lowercase hexadecimal digits. A missing or malformed version stops restore with `DFUI1001`. If NuGet cannot find a package, check the configured feeds and all three pins. `--dfui-version` only selects the framework version. The generated host leaves connections, polling and writes disabled.
+
+验证矩阵有八个基础组合，提供通讯预览包时再为两种模板各加一个通讯组合。生成、构建和发布均不能证明窗口已经启动。
+
+The base matrix covers four starter variants and four workbench variants, including two without authentication. A preview feed adds one communication variant per template. Generation, build and publish results alone cannot establish window startup.
 
 `--dfui-version` selects the library package version; it does not change the template package you installed. For example, the 2.2.0 template can generate a project explicitly targeting the compatible 2.0.0 libraries when those original packages are supplied in the restore feed. For an unpublished development build, install the local template `.nupkg` and supply its companion DFUI package feed when restoring/building the generated project. The template does not install tools, change execution policy, or run post-generation scripts.
 

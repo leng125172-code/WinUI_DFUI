@@ -6,6 +6,7 @@
 创建时间 / Created     : 2026-12-04
 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
                          2026-12-16 Codex 补充双语构建说明 / Added bilingual build notes
+                         2026-12-30 Codex 还原前检查通讯预览版本 / Check the communication preview before restore
 功能说明 / Description : 定义新建基础 WinUI 应用所需的项目设置。
                          Defines project settings for a generated WinUI starter.
 ============================================================================
@@ -58,6 +59,15 @@
     <EmbeddedResource Include="Strings/en-US/Resources.resw" LogicalName="DFUI_APP_NAMESPACE.en-US.resw" />
     <EmbeddedResource Include="Strings/zh-CN/Resources.resw" LogicalName="DFUI_APP_NAMESPACE.zh-CN.resw" />
   </ItemGroup>
+  <!--#if (with-communication)-->
+  <!-- [AI-Note] 模板给三个包填入同一版本。读取生成的宿主引用，实际可用性由 NuGet 核验。 -->
+  <!-- [AI-Note] The three packages share one pin. Inspect the generated host reference and let NuGet check availability. -->
+  <Target Name="RequireDfuiCommunicationPreview" BeforeTargets="_LoadRestoreGraphEntryPoints;CollectPackageReferences;PrepareForBuild">
+    <Error Code="DFUI1001"
+           Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('%(PackageReference.Version)', '\A\[0\.0\.0-sdkpreview\.g[0-9a-f]{12}\.n[0-9a-f]{8}\]\z')) and '%(PackageReference.Identity)' == 'WinUI.DFUI.Communication'"
+           Text="已启用通讯。请用 --communication-version 指定包源中三份通讯包共有的完整预览版本。 / Supply --communication-version with the exact preview shared by all three communication packages in your feed (0.0.0-sdkpreview.gCOMMIT12.nNONCE8)." />
+  </Target>
+  <!--#endif-->
   <Target Name="PublishCompiledAppResources" AfterTargets="ComputeFilesToPublish">
     <ItemGroup>
       <_AppResources Include="$(TargetDir)$(AssemblyName).pri" Condition="Exists('$(TargetDir)$(AssemblyName).pri')" />
