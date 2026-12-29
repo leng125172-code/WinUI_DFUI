@@ -7,6 +7,7 @@
 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
                          2026-12-29 Codex 窄窗使用独立搜索行 / Reserve a search row in narrow windows
+                         2026-12-29 Codex 固定标题栏容器并为窄窗保留独立面板 / Keep the title and narrow-row panels attached
 功能说明 / Description : 声明 MainWindow 的页面结构、资源和绑定。
                          Declares the visual tree, resources and bindings for MainWindow.
 ============================================================================
@@ -28,29 +29,30 @@
    <TitleBar.LeftHeader><Image x:Name="GalleryBrandIcon" Source="ms-appx:///Assets/app-icon.svg" Width="20" Height="20" Margin="8,0,0,0" AutomationProperties.AccessibilityView="Raw"/></TitleBar.LeftHeader>
    <TitleBar.Resources><HorizontalAlignment x:Key="TitleBarContentHorizontalAlignment">Stretch</HorizontalAlignment></TitleBar.Resources>
    <TitleBar.Content>
-    <Grid x:Name="HeaderTools" ColumnSpacing="12" Margin="0,0,8,0" VerticalAlignment="Center">
-     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-     <AutoSuggestBox x:Name="Search" QueryIcon="Find" MinWidth="160" MaxWidth="480" HorizontalAlignment="Stretch" VerticalAlignment="Center" TitleBar.IsDragRegion="False" TextChanged="OnSearch" QuerySubmitted="OnQuery" SuggestionChosen="OnSuggestion" DisplayMemberPath="Title" AutomationProperties.AutomationId="GallerySearch"/>
-     <ContentControl x:Name="InlineToolsHost" Grid.Column="1" VerticalAlignment="Center" HorizontalContentAlignment="Stretch">
-      <StackPanel x:Name="AppearanceTools" Orientation="Horizontal" Spacing="8">
-    <ComboBox x:Name="Theme" MinWidth="100" MaxWidth="144" TitleBar.IsDragRegion="False" SelectionChanged="OnTheme" AutomationProperties.AutomationId="GalleryTheme"/>
-    <StackPanel x:Name="AccentButtons" Orientation="Horizontal" Spacing="4"/>
-    <Button x:Name="Language" TitleBar.IsDragRegion="False" Click="OnLanguage" AutomationProperties.AutomationId="GalleryLanguage"/>
-      </StackPanel>
-     </ContentControl>
-     <Button x:Name="Appearance" Grid.Column="1" Visibility="Collapsed" TitleBar.IsDragRegion="False" AutomationProperties.AutomationId="GalleryAppearance">
-      <FontIcon Glyph="&#xE713;" FontSize="16"/>
-      <Button.Flyout><Flyout Placement="BottomEdgeAlignedRight">
-       <StackPanel Spacing="12"><TextBlock x:Name="AppearanceTitle" Style="{StaticResource DfBody}"/><ContentControl x:Name="FlyoutToolsHost" HorizontalContentAlignment="Stretch"/></StackPanel>
-      </Flyout></Button.Flyout>
-     </Button>
+    <Grid x:Name="TitleToolsHost">
+     <Grid x:Name="HeaderTools" ColumnSpacing="12" Margin="0,0,8,0" VerticalAlignment="Center">
+      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <AutoSuggestBox x:Name="Search" QueryIcon="Find" MinWidth="160" MaxWidth="480" HorizontalAlignment="Stretch" VerticalAlignment="Center" TitleBar.IsDragRegion="False" TextChanged="OnSearch" QuerySubmitted="OnQuery" SuggestionChosen="OnSuggestion" DisplayMemberPath="Title" AutomationProperties.AutomationId="GallerySearch"/>
+      <ContentControl x:Name="InlineToolsHost" Grid.Column="1" VerticalAlignment="Center" HorizontalContentAlignment="Stretch">
+       <StackPanel x:Name="AppearanceTools" Orientation="Horizontal" Spacing="8">
+        <ComboBox x:Name="Theme" MinWidth="100" MaxWidth="144" TitleBar.IsDragRegion="False" SelectionChanged="OnTheme" AutomationProperties.AutomationId="GalleryTheme"/>
+        <StackPanel x:Name="AccentButtons" Orientation="Horizontal" Spacing="4"/>
+        <Button x:Name="Language" TitleBar.IsDragRegion="False" Click="OnLanguage" AutomationProperties.AutomationId="GalleryLanguage"/>
+       </StackPanel>
+      </ContentControl>
+      <Button x:Name="Appearance" Grid.Column="1" Visibility="Collapsed" TitleBar.IsDragRegion="False" AutomationProperties.AutomationId="GalleryAppearance">
+       <FontIcon Glyph="&#xE713;" FontSize="16"/>
+       <Button.Flyout><Flyout Placement="BottomEdgeAlignedRight">
+        <StackPanel Spacing="12"><TextBlock x:Name="AppearanceTitle" Style="{StaticResource DfBody}"/><ContentControl x:Name="FlyoutToolsHost" HorizontalContentAlignment="Stretch"/></StackPanel>
+       </Flyout></Button.Flyout>
+      </Button>
+     </Grid>
     </Grid>
    </TitleBar.Content>
   </TitleBar>
   <!-- 窄窗沿用同一个搜索框和外观按钮，页面内容只占剩余高度。
        Narrow windows reuse the same search and appearance controls above the scrolling page. -->
-  <ContentControl x:Name="BelowTitleHost" Grid.Row="1" Visibility="Collapsed" IsTabStop="False"
-                  HorizontalContentAlignment="Stretch" Margin="12,4,12,8"/>
+  <Grid x:Name="BelowTitleHost" Grid.Row="1" Visibility="Collapsed" VerticalAlignment="Top" Margin="12,4,12,8"/>
   <NavigationView x:Name="Navigation" Grid.Row="2" IsSettingsVisible="False" IsBackButtonVisible="Collapsed" IsPaneToggleButtonVisible="False" ItemInvoked="OnNavigate" PaneDisplayMode="Auto" OpenPaneLength="248" AutomationProperties.AutomationId="GalleryNavigation">
    <NavigationView.PaneFooter><TextBlock x:Name="NavigationNoResults" Visibility="Collapsed" TextWrapping="Wrap" Margin="16" Style="{StaticResource DfSecondaryText}" AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="GalleryNavigationNoResults"/></NavigationView.PaneFooter>
    <Frame x:Name="PageFrame"/>

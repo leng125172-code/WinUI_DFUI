@@ -8,6 +8,7 @@
 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
                          2026-12-29 Codex 区分断线请求、重试和恢复采集 / Distinguish disconnect requests, retries and resumed readings
+                         2026-12-29 Codex 精简模拟设备标题并写明断线操作 / Shorten the simulator heading and clarify the disconnect action
 功能说明 / Description : 提供 zh-CN 的界面文案。
                          Supplies display strings for zh-CN.
 ============================================================================
@@ -1470,8 +1471,8 @@
   </data>
   <data name="Sample_communication" xml:space="preserve"><value>通讯模拟</value></data>
   <data name="Description_communication" xml:space="preserve"><value>查看本机模拟设备的采集值、趋势和告警，并试用断线重连。</value></data>
-  <data name="CommunicationSimulationTitle" xml:space="preserve"><value>设备通讯模拟</value></data>
-  <data name="CommunicationSimulationSubtitle" xml:space="preserve"><value>查看模拟采集值、趋势和告警；可触发断线并观察重连。</value></data>
+  <data name="CommunicationSimulationTitle" xml:space="preserve"><value>设备模拟器</value></data>
+  <data name="CommunicationSimulationSubtitle" xml:space="preserve"><value>模拟断线后会产生告警。自动重连后，温度采集恢复。</value></data>
   <data name="CommunicationSimulationNoticeTitle" xml:space="preserve"><value>仅限模拟数据</value></data>
   <data name="CommunicationSimulationNoticeMessage" xml:space="preserve"><value>数据来自本机模拟器；不连接现场设备，写入已关闭。</value></data>
   <data name="CommunicationSupervisorLabel" xml:space="preserve"><value>通讯服务</value></data>

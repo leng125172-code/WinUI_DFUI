@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-29 Codex 窄窗移动搜索框并恢复输入焦点 / Move search and restore editing in narrow windows
+//                          2026-12-29 Codex 移动工具行时保留标题栏内容面板 / Retain the title content panel when moving the toolbar
 // 功能说明 / Description : 在 Gallery 中组织 Gallery MainWindow 的窗口作用域与生命周期。
 //                          Coordinates window scope and lifetime for Gallery MainWindow in Gallery.
 // ----------------------------------------------------------------------------
@@ -214,18 +215,23 @@ public sealed partial class MainWindow : Window
             _resumeAppearance = true;
     }
 
+    /// <summary>
+    /// 复用原搜索框和外观按钮，切换到当前窗口宽度对应的面板。
+    /// <para>Move the existing search box and appearance button to the panel for this window width.</para>
+    /// </summary>
+    /// <param name="belowTitle">为窄窗预留工具行。 / Use a separate tool row in narrow windows.</param>
     private void MoveHeaderTools(bool belowTitle)
     {
-        // [AI-Note] 先从原父级移除，再挂入新位置。保留输入、候选项、快捷键和自动化标识。
-        // [AI-Note] Detach before reparenting. Keep the input, suggestions, keyboard handling and automation IDs.
-        if (belowTitle) AppTitleBar.Content = null;
-        else BelowTitleHost.Content = null;
+        // [AI-Note] 两个面板常驻。旧版窄窗切换后，自动化客户端只读到搜索框，无法访问后续控件。
+        // [AI-Note] Keep both panels in the tree. On the old narrow layout, automation stopped at the search box.
+        var from = belowTitle ? TitleToolsHost : BelowTitleHost;
+        var to = belowTitle ? BelowTitleHost : TitleToolsHost;
+        from.Children.Remove(HeaderTools);
         HeaderTools.Margin = belowTitle ? new Thickness(0) : new Thickness(0, 0, 8, 0);
         Search.MinWidth = belowTitle ? 0 : 160;
         Search.MaxWidth = belowTitle ? double.PositiveInfinity : 480;
         BelowTitleHost.Visibility = belowTitle ? Visibility.Visible : Visibility.Collapsed;
-        if (belowTitle) BelowTitleHost.Content = HeaderTools;
-        else AppTitleBar.Content = HeaderTools;
+        to.Children.Add(HeaderTools);
     }
 
     private void RestoreHeaderFocus()

@@ -4,6 +4,7 @@
 // 创建人员 / Author      : Codex (AI Assisted)
 // 创建时间 / Created     : 2026-12-29
 // 修改记录 / History     : 2026-12-29 Codex 首次创建 / Initial creation
+//                          2026-12-29 Codex 检查标题栏和窄窗面板各自的父级 / Validate the parents of both toolbar panels
 // 功能说明 / Description : 验证搜索行、外观菜单和侧栏各自使用的窗口宽度。
 //                          Check the independent search, appearance and pane width thresholds.
 // ----------------------------------------------------------------------------
@@ -77,7 +78,13 @@ public sealed class GalleryHeaderLayoutTests
         CollectionAssert.AreEqual(new[] { "Auto", "Auto", "*" },
             rows.Elements().Select(row => (string)row.Attribute("Height")!).ToArray());
         Assert.AreEqual("1", (string?)Control("BelowTitleHost").Attribute("Grid.Row"));
-        Assert.AreEqual("Stretch", (string?)Control("BelowTitleHost").Attribute("HorizontalContentAlignment"));
+        Assert.AreEqual("Grid", Control("TitleToolsHost").Name.LocalName);
+        Assert.AreSame(Control("TitleToolsHost"), Control("HeaderTools").Parent);
+        Assert.AreEqual("TitleBar.Content", Control("TitleToolsHost").Parent!.Name.LocalName);
+        Assert.AreSame(Control("AppTitleBar"), Control("TitleToolsHost").Parent!.Parent);
+        Assert.AreEqual("Grid", Control("BelowTitleHost").Name.LocalName);
+        Assert.AreSame(root, Control("BelowTitleHost").Parent);
+        Assert.AreEqual("Top", (string?)Control("BelowTitleHost").Attribute("VerticalAlignment"));
         Assert.AreEqual("2", (string?)Control("Navigation").Attribute("Grid.Row"));
         Assert.AreEqual("2", (string?)Control("NavigationError").Attribute("Grid.Row"));
         Assert.AreSame(Control("Navigation"), Control("PageFrame").Parent);

@@ -8,6 +8,7 @@
 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
                          2026-12-29 Codex 区分断线请求、重试和恢复采集 / Distinguish disconnect requests, retries and resumed readings
+                         2026-12-29 Codex 精简模拟设备标题并写明断线操作 / Shorten the simulator heading and clarify the disconnect action
 功能说明 / Description : 提供 en-US 的界面文案。
                          Supplies display strings for en-US.
 ============================================================================
@@ -1470,8 +1471,8 @@
   </data>
   <data name="Sample_communication" xml:space="preserve"><value>Communication simulation</value></data>
   <data name="Description_communication" xml:space="preserve"><value>Inspect local simulated readings, trends, and alarms, then try disconnect and reconnect.</value></data>
-  <data name="CommunicationSimulationTitle" xml:space="preserve"><value>Device communication simulation</value></data>
-  <data name="CommunicationSimulationSubtitle" xml:space="preserve"><value>Inspect simulated readings, trends, and alarms. Trigger a disconnect to observe reconnection.</value></data>
+  <data name="CommunicationSimulationTitle" xml:space="preserve"><value>Device simulator</value></data>
+  <data name="CommunicationSimulationSubtitle" xml:space="preserve"><value>Disconnect the simulator to trigger an alarm. Temperature readings resume after automatic reconnection.</value></data>
   <data name="CommunicationSimulationNoticeTitle" xml:space="preserve"><value>SIMULATED DATA ONLY</value></data>
   <data name="CommunicationSimulationNoticeMessage" xml:space="preserve"><value>Data comes from a local simulator. No field device is connected, and writes are disabled.</value></data>
   <data name="CommunicationSupervisorLabel" xml:space="preserve"><value>Communication service</value></data>
