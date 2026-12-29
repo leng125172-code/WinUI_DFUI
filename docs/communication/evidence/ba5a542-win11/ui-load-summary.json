@@ -1,0 +1,483 @@
+{
+  "Result": "PASS",
+  "Qualification": "20x100_10HZ_UI_AND_30_MINUTE_HEARTBEAT",
+  "ProcessId": 12108,
+  "ProcessArchitecture": "X64",
+  "Devices": 20,
+  "PointsPerDevice": 100,
+  "NominalPollMilliseconds": 100,
+  "ActualSeconds": 1800.0690588,
+  "UiUpdates": 15640,
+  "MinimumUiIntervalMilliseconds": 100.0023,
+  "PageStayedLoaded": true,
+  "LockObserved": false,
+  "CommandsAccepted": 1800,
+  "CommandsAcknowledged": 1800,
+  "StopMilliseconds": 3.7557,
+  "ResourcesReleased": true,
+  "Heartbeat": {
+    "StartedUtc": "2026-12-29T16:24:21.2347976+00:00",
+    "FinishedUtc": "2026-12-29T16:54:21.3056309+00:00",
+    "OS": "Microsoft Windows NT 10.0.26300.0",
+    "ActualProducerSeconds": 1800.0457687,
+    "IntervalMilliseconds": 50,
+    "ExpectedTicks": 36000,
+    "ObservedTicks": 36001,
+    "MissingTicks": 0,
+    "SkippedWhilePending": 628,
+    "Posted": 35373,
+    "Executed": 35373,
+    "CallbacksDrained": true,
+    "LockObserved": false,
+    "P99DelayMilliseconds": 55.5383,
+    "MaximumDelayMilliseconds": 182.2952,
+    "PeakTiming": {
+      "ProducerGapStartUtc": "2026-12-29T16:24:32.1743539+00:00",
+      "ProducerGapMilliseconds": 91.6307,
+      "DispatcherPostUtc": "2026-12-29T16:50:10.6239223+00:00",
+      "DispatcherRunUtc": "2026-12-29T16:50:10.8062175+00:00"
+    },
+    "BeforeGeneration": 2,
+    "AfterGeneration": 2,
+    "BeforeSamples": 298,
+    "AfterSamples": 7500,
+    "Theme": "Light",
+    "XamlRasterizationScale": 1,
+    "UICulture": "zh-CN"
+  },
+  "devices": [
+    {
+      "index": 0,
+      "readHz": 10.000727423202793,
+      "points": 100,
+      "Offered": 1800100,
+      "Delivered": 1800100,
+      "Coalesced": 0,
+      "Dropped": 0,
+      "BufferedSamples": 0,
+      "BufferedBytes": 0,
+      "Completed": true,
+      "Disposed": true,
+      "Reading": false
+    },
+    {
+      "index": 1,
+      "readHz": 10.000727423202793,
+      "points": 100,
+      "Offered": 1800100,
+      "Delivered": 1800100,
+      "Coalesced": 0,
+      "Dropped": 0,
+      "BufferedSamples": 0,
+      "BufferedBytes": 0,
+      "Completed": true,
+      "Disposed": true,
+      "Reading": false
+    },
+    {
+      "index": 2,
+      "readHz": 10.000727423202793,
+      "points": 100,
+      "Offered": 1800100,
+      "Delivered": 1800100,
+      "Coalesced": 0,
+      "Dropped": 0,
+      "BufferedSamples": 0,
+      "BufferedBytes": 0,
+      "Completed": true,
+      "Disposed": true,
+      "Reading": false
+    },
+    {
+      "index": 3,
+      "readHz": 10.000727423202793,
+      "points": 100,
+      "Offered": 1800100,
+      "Delivered": 1800100,
+      "Coalesced": 0,
+      "Dropped": 0,
+      "BufferedSamples": 0,
+      "BufferedBytes": 0,
+      "Completed": true,
+      "Disposed": true,
+      "Reading": false
+    },
+    {
+      "index": 4,
+      "readHz": 10.000727423202793,
+      "points": 100,
+      "Offered": 1800100,
+      "Delivered": 1800100,
+      "Coalesced": 0,
+      "Dropped": 0,
+      "BufferedSamples": 0,
+      "BufferedBytes": 0,
+      "Completed": true,
+      "Disposed": true,
+      "Reading": false
+    },
+    {
+      "index": 5,
+      "readHz": 10.000727423202793,
+      "points": 100,
+      "Offered": 1800100,
+      "Delivered": 1800100,
+      "Coalesced": 0,
+      "Dropped": 0,
+      "BufferedSamples": 0,
+      "BufferedBytes": 0,
+      "Completed": true,
+      "Disposed": true,
+      "Reading": false
+    },
+    {
+      "index": 6,
+      "readHz": 10.000727423202793,
+      "points": 100,
+      "Offered": 1800100,
+      "Delivered": 1800100,
+      "Coalesced": 0,
+      "Dropped": 0,
+      "BufferedSamples": 0,
+      "BufferedBytes": 0,
+      "Completed": true,
+      "Disposed": true,
+      "Reading": false
+    },
+    {
+      "index": 7,
+      "readHz": 10.000727423202793,
+      "points": 100,
+      "Offered": 1800100,
+      "Delivered": 1800100,
+      "Coalesced": 0,
+      "Dropped": 0,
+      "BufferedSamples": 0,
+      "BufferedBytes": 0,
+      "Completed": true,
+      "Disposed": true,
+      "Reading": false
+    },
+    {
+      "index": 8,
+      "readHz": 10.000727423202793,
+      "points": 100,
+      "Offered": 1800100,
+      "Delivered": 1800100,
+      "Coalesced": 0,
+      "Dropped": 0,
+      "BufferedSamples": 0,
+      "BufferedBytes": 0,
+      "Completed": true,
+      "Disposed": true,
+      "Reading": false
+    },
+    {
+      "index": 9,
+      "readHz": 10.000727423202793,
+      "points": 100,
+      "Offered": 1800100,
+      "Delivered": 1800100,
+      "Coalesced": 0,
+      "Dropped": 0,
+      "BufferedSamples": 0,
+      "BufferedBytes": 0,
+      "Completed": true,
+      "Disposed": true,
+      "Reading": false
+    },
+    {
+      "index": 10,
+      "readHz": 10.000727423202793,
+      "points": 100,
+      "Offered": 1800100,
+      "Delivered": 1800100,
+      "Coalesced": 0,
+      "Dropped": 0,
+      "BufferedSamples": 0,
+      "BufferedBytes": 0,
+      "Completed": true,
+      "Disposed": true,
+      "Reading": false
+    },
+    {
+      "index": 11,
+      "readHz": 10.000727423202793,
+      "points": 100,
+      "Offered": 1800100,
+      "Delivered": 1800100,
+      "Coalesced": 0,
+      "Dropped": 0,
+      "BufferedSamples": 0,
+      "BufferedBytes": 0,
+      "Completed": true,
+      "Disposed": true,
+      "Reading": false
+    },
+    {
+      "index": 12,
+      "readHz": 10.000727423202793,
+      "points": 100,
+      "Offered": 1800100,
+      "Delivered": 1800100,
+      "Coalesced": 0,
+      "Dropped": 0,
+      "BufferedSamples": 0,
+      "BufferedBytes": 0,
+      "Completed": true,
+      "Disposed": true,
+      "Reading": false
+    },
+    {
+      "index": 13,
+      "readHz": 10.000727423202793,
+      "points": 100,
+      "Offered": 1800100,
+      "Delivered": 1800100,
+      "Coalesced": 0,
+      "Dropped": 0,
+      "BufferedSamples": 0,
+      "BufferedBytes": 0,
+      "Completed": true,
+      "Disposed": true,
+      "Reading": false
+    },
+    {
+      "index": 14,
+      "readHz": 10.000727423202793,
+      "points": 100,
+      "Offered": 1800100,
+      "Delivered": 1800100,
+      "Coalesced": 0,
+      "Dropped": 0,
+      "BufferedSamples": 0,
+      "BufferedBytes": 0,
+      "Completed": true,
+      "Disposed": true,
+      "Reading": false
+    },
+    {
+      "index": 15,
+      "readHz": 10.000727423202793,
+      "points": 100,
+      "Offered": 1800100,
+      "Delivered": 1800100,
+      "Coalesced": 0,
+      "Dropped": 0,
+      "BufferedSamples": 0,
+      "BufferedBytes": 0,
+      "Completed": true,
+      "Disposed": true,
+      "Reading": false
+    },
+    {
+      "index": 16,
+      "readHz": 10.000727423202793,
+      "points": 100,
+      "Offered": 1800100,
+      "Delivered": 1800100,
+      "Coalesced": 0,
+      "Dropped": 0,
+      "BufferedSamples": 0,
+      "BufferedBytes": 0,
+      "Completed": true,
+      "Disposed": true,
+      "Reading": false
+    },
+    {
+      "index": 17,
+      "readHz": 10.000727423202793,
+      "points": 100,
+      "Offered": 1800100,
+      "Delivered": 1800100,
+      "Coalesced": 0,
+      "Dropped": 0,
+      "BufferedSamples": 0,
+      "BufferedBytes": 0,
+      "Completed": true,
+      "Disposed": true,
+      "Reading": false
+    },
+    {
+      "index": 18,
+      "readHz": 10.000171888960864,
+      "points": 100,
+      "Offered": 1800000,
+      "Delivered": 1800000,
+      "Coalesced": 0,
+      "Dropped": 0,
+      "BufferedSamples": 0,
+      "BufferedBytes": 0,
+      "Completed": true,
+      "Disposed": true,
+      "Reading": false
+    },
+    {
+      "index": 19,
+      "readHz": 10.000727423202793,
+      "points": 100,
+      "Offered": 1800100,
+      "Delivered": 1800100,
+      "Coalesced": 0,
+      "Dropped": 0,
+      "BufferedSamples": 0,
+      "BufferedBytes": 0,
+      "Completed": true,
+      "Disposed": true,
+      "Reading": false
+    }
+  ],
+  "totals": {
+    "Offered": 36001900,
+    "Delivered": 36001900,
+    "Coalesced": 0,
+    "Dropped": 0,
+    "BufferedSamples": 0
+  },
+  "minimumReadHz": 10.000171888960864,
+  "review": {
+    "reportKind": "derived-summary",
+    "source": "ba5a542c01a4c0868cbb276f4fe742f694e2472e",
+    "sourceReportSha256": "e2f95979747a6854245cfb079e56d6a6ce3370e3ffe258b33bc201abcbfb0545",
+    "reviewSha256": "77adfb1f067aff57da5529b8603b7b899af5926ce217b83c49bf327af5236992",
+    "verifierSha256": "20bfcb19d169005a94edd63a9316bbf54a1a82706362e59f14219657cd0d76d7",
+    "checks": {
+      "application result": true,
+      "qualification": true,
+      "command": true,
+      "process": true,
+      "x64": true,
+      "workload shape": true,
+      "duration": true,
+      "page stayed loaded": true,
+      "UI refresh cap": true,
+      "UI refresh spacing": true,
+      "commands balanced": true,
+      "stop bound": true,
+      "resources released": true,
+      "no failure": true,
+      "20 unique devices": true,
+      "software-only label": true,
+      "heartbeat result": true,
+      "heartbeat identity": true,
+      "heartbeat duration": true,
+      "50 ms interval": true,
+      "heartbeat post accounting": true,
+      "heartbeat tick accounting": true,
+      "heartbeat execution": true,
+      "heartbeat drained": true,
+      "heartbeat p99": true,
+      "heartbeat maximum": true,
+      "same connection generation": true,
+      "collection advanced": true,
+      "environment recorded": true,
+      "heartbeat peak timing": true,
+      "no application lock": true,
+      "heartbeat no application lock": true,
+      "read 00": true,
+      "read 01": true,
+      "read 02": true,
+      "read 03": true,
+      "read 04": true,
+      "read 05": true,
+      "read 06": true,
+      "read 07": true,
+      "read 08": true,
+      "read 09": true,
+      "read 10": true,
+      "read 11": true,
+      "read 12": true,
+      "read 13": true,
+      "read 14": true,
+      "read 15": true,
+      "read 16": true,
+      "read 17": true,
+      "read 18": true,
+      "read 19": true
+    }
+  },
+  "cleanStopTreeUtc": "2026-12-29T16:54:30Z",
+  "loadTreeTotals": [
+    {
+      "archiveUtc": "2026-12-29T16:24:31Z",
+      "total": 182000
+    },
+    {
+      "archiveUtc": "2026-12-29T16:25:30Z",
+      "total": 1364400
+    },
+    {
+      "archiveUtc": "2026-12-29T16:26:43Z",
+      "total": 2818000
+    },
+    {
+      "archiveUtc": "2026-12-29T16:28:22Z",
+      "total": 4806000
+    },
+    {
+      "archiveUtc": "2026-12-29T16:29:23Z",
+      "total": 6026000
+    },
+    {
+      "archiveUtc": "2026-12-29T16:31:10Z",
+      "total": 8157900
+    },
+    {
+      "archiveUtc": "2026-12-29T16:32:07Z",
+      "total": 9306000
+    },
+    {
+      "archiveUtc": "2026-12-29T16:35:24Z",
+      "total": 13229900
+    },
+    {
+      "archiveUtc": "2026-12-29T16:37:28Z",
+      "total": 15708000
+    },
+    {
+      "archiveUtc": "2026-12-29T16:39:08Z",
+      "total": 17719900
+    },
+    {
+      "archiveUtc": "2026-12-29T16:40:54Z",
+      "total": 19829900
+    },
+    {
+      "archiveUtc": "2026-12-29T16:42:26Z",
+      "total": 21675900
+    },
+    {
+      "archiveUtc": "2026-12-29T16:43:41Z",
+      "total": 23183900
+    },
+    {
+      "archiveUtc": "2026-12-29T16:45:25Z",
+      "total": 25249900
+    },
+    {
+      "archiveUtc": "2026-12-29T16:46:35Z",
+      "total": 26664000
+    },
+    {
+      "archiveUtc": "2026-12-29T16:48:16Z",
+      "total": 28678000
+    },
+    {
+      "archiveUtc": "2026-12-29T16:50:20Z",
+      "total": 31164000
+    },
+    {
+      "archiveUtc": "2026-12-29T16:51:56Z",
+      "total": 33077900
+    },
+    {
+      "archiveUtc": "2026-12-29T16:52:43Z",
+      "total": 34025900
+    },
+    {
+      "archiveUtc": "2026-12-29T16:53:47Z",
+      "total": 35298000
+    }
+  ],
+  "loadPairsManifestSha256": "b5e667fc81b1414a74d85f7a65a3d5afa96758d06c97c06a7c6d040db018b22e"
+}

@@ -1,0 +1,421 @@
+{
+  "reportKind": "derived-summary",
+  "source": "ba5a542c01a4c0868cbb276f4fe742f694e2472e",
+  "preview": "0.0.0-sdkpreview.gba5a542c01a4.nd03aafd4",
+  "windowsRun": 52481405428,
+  "ciConclusion": "success",
+  "rawSha256": {
+    "app-proof.tar": "be4907b11739e89c3b1b3ec56928dd1093c7d566286b9ba5272fc2bcbc8de8ff",
+    "scan158/app-proof.tar": "4c6494cf53638f2615f2d1e6f3864dbe47cb952f856c862c46a18f64faa490a3",
+    "gallery-and-demo-ba5.tar": "bc1b7f116b9d6fb702fa8bf49049117b95f89787a4c2d18e3eeaaa5ddeffee12",
+    "en-end.tar": "74815c8f3fe004ee70cc9d3164d89580583d6186f154b060789ca7d0592a8a2f",
+    "zh-end.tar": "c265bbe3e64e9241df60ea85b4088add8a8ea518496a83c87557d08569244051",
+    "gallery-end.tar": "a37cee688db2173c5de9ceab9a986fb0b8dfcbb3d9eee5f845e70eff07c95db4",
+    "smoke-proof.tar": "29f1fdcaee08511f773b9ea82e5ab4e716d65993a121988976b957218f3a64b6"
+  },
+  "sourceArchiveSha256": "9f54d1d5788b753910558bf54a85280d2481a7536529205ac7c3cfe270dbbe85",
+  "gitInputsMatched": 318,
+  "feedSha256": "d451cef234198c8b40f336c87f18d2a5daad4bca7e8ae0f0a48c974c735e6e9b",
+  "manifestSha256": "f435700bf421330d0286723660468bac7505b32cea750a46a9b6a9f6a4f83241",
+  "ciPackagesMatched": 12,
+  "reportsSha256": {
+    "stableReport": "c9778e51c8a0809db7e4d18bf4b01ee2047ba3d7bb6825a3adae1bdfbce74656",
+    "bridgeReport": "ee4a75c43edd785988adeac99691fd001f805c7275b7aa190fcce68d7fb73308",
+    "portableReport": "6794b23dc9a8231623b2a3ca342aa00eb71fdade0eaaf6e4a5d5f48504a45426"
+  },
+  "applications": {
+    "Demo": {
+      "source": "ba5a542c01a4c0868cbb276f4fe742f694e2472e",
+      "manifestSha256": "85be91246aea1c4d1e8210a5fe3079c5dbeb46986edce793be6beb1a4e022b73",
+      "assetsSha256": "74f92efc8b299ab5d81d30de373798ee3938fc6f3447d37de87c7399d5c4a10b",
+      "packageCheckSha256": "e10ab7b3ab07d4a89dec76d0a3913c4abee71574362e8ee3a97765015addd7e9",
+      "packageCount": 66,
+      "dfuiPackages": 9,
+      "projectReferences": 0,
+      "publishedFiles": 123,
+      "xbf": 11,
+      "applicationDllSha256": "3dd5322cf65bd16b5bb022c46e267e3a2ff6b44922da21165d4135e9f2c82688",
+      "manifestUtc": "2026-12-29T09:00:28Z"
+    },
+    "Gallery": {
+      "source": "ba5a542c01a4c0868cbb276f4fe742f694e2472e",
+      "manifestSha256": "3b8f46f3c7690e495e5ad58d6515cd6e3c49dfc26d1de95dc429056a6c661c63",
+      "assetsSha256": "24999b10bd3ec512c5bb1f66450f04f8a0bc1e1c750b4aab49c0e43d4274716c",
+      "packageCheckSha256": "e10ab7b3ab07d4a89dec76d0a3913c4abee71574362e8ee3a97765015addd7e9",
+      "packageCount": 66,
+      "dfuiPackages": 9,
+      "projectReferences": 0,
+      "publishedFiles": 134,
+      "xbf": 26,
+      "applicationDllSha256": "b515e6df8b04a2c8ff5f2d0d845b14eb8da46be6c0a302fce67b3a417419ab80",
+      "manifestUtc": "2026-12-29T09:00:33Z"
+    },
+    "PackageSmoke": {
+      "source": "ba5a542c01a4c0868cbb276f4fe742f694e2472e",
+      "manifestSha256": "3948811b0387ad9a1914e0124c9eab41e741277e1fba3c7d2f9c7c986e47b1e8",
+      "assetsSha256": "7ffc49f86b8283c5245f1c39fc855087ef450ea8bfa6e00de2083e436dd3e27c",
+      "packageCheckSha256": "56238047c831e872ed40d3e619bdbc37b39625d23bb66cbbfdab8e2c221295cd",
+      "packageCount": 52,
+      "dfuiPackages": 2,
+      "projectReferences": 0,
+      "publishedFiles": 92,
+      "xbf": 2,
+      "applicationDllSha256": "8f731327df20b1d1088d8e8b13e064413a06fa5c7f991248cb63d991a38e7c8e",
+      "manifestUtc": "2026-12-29T09:00:37Z"
+    },
+    "PackageSmoke158": {
+      "source": "158295b013f09cd16640f9aeec2da4b138bfd3d2",
+      "manifestSha256": "f64fd7459a53157461a652ad1828e56661f75aa3368f2f09a37f6c85bb108816",
+      "assetsSha256": "3549ae0a07cc8e7404c3058250adcc4606c23e541ba964c960176ceb42855894",
+      "packageCheckSha256": "56238047c831e872ed40d3e619bdbc37b39625d23bb66cbbfdab8e2c221295cd",
+      "packageCount": 52,
+      "dfuiPackages": 2,
+      "projectReferences": 0,
+      "publishedFiles": 92,
+      "xbf": 2,
+      "applicationDllSha256": "a177c2a846f44654fe93dd39b2a3382e74a90e6c604915d619e44127e5e47880",
+      "manifestUtc": "2026-12-29T09:11:06Z"
+    }
+  },
+  "modules": [
+    {
+      "app": "Demo",
+      "pid": 12108,
+      "checked": 10,
+      "utc": "2026-12-29T17:15:57.1199117Z",
+      "moduleRecordSha256": "9570849fa906faef2c517b0be8b090a64973cfc49bf1f011a36a7836357d4ea6"
+    },
+    {
+      "app": "Demo",
+      "pid": 2256,
+      "checked": 7,
+      "utc": "2026-12-29T17:17:39.5701169Z",
+      "moduleRecordSha256": "43268745a351600ce284155484de2fc1d091e6929ced4ad3b82a972e3cf67fe9"
+    },
+    {
+      "app": "Demo",
+      "pid": 8276,
+      "checked": 7,
+      "utc": "2026-12-29T17:19:07.2500337Z",
+      "moduleRecordSha256": "3623aa59ecaf13b355abbf3cf3f19a2b746e63f80d47f34470efe8bf28bbcf36"
+    },
+    {
+      "app": "Demo",
+      "pid": 12056,
+      "checked": 10,
+      "utc": "2026-12-29T17:21:52.0808630Z",
+      "moduleRecordSha256": "41c2e03181d1565a31e67de92149231006e02d570454d15d4ad8f75e0a2f2c04"
+    },
+    {
+      "app": "Gallery",
+      "pid": 5380,
+      "checked": 10,
+      "utc": "2026-12-29T17:25:46.1234679Z",
+      "moduleRecordSha256": "da75d66d4f92e60421b33abcb4ebf7c1145fb2a5156224d53993f8290c490a55"
+    }
+  ],
+  "audit": {
+    "en-end": {
+      "integrity": "ok",
+      "actions": 12,
+      "communication": [
+        [
+          "Connect",
+          "2026-12-29T16:22:38Z"
+        ],
+        [
+          "Connect.Completed",
+          "2026-12-29T16:22:39Z"
+        ],
+        [
+          "Reconnect",
+          "2026-12-29T16:23:05Z"
+        ],
+        [
+          "Reconnect.Completed",
+          "2026-12-29T16:23:06Z"
+        ],
+        [
+          "Disconnect",
+          "2026-12-29T17:15:14Z"
+        ],
+        [
+          "Disconnect.Completed",
+          "2026-12-29T17:15:14Z"
+        ]
+      ],
+      "lockedUtc": [
+        "2026-12-29T17:08:13Z"
+      ]
+    },
+    "zh-end": {
+      "integrity": "ok",
+      "actions": 8,
+      "communication": [
+        [
+          "Connect",
+          "2026-12-29T17:21:28Z"
+        ],
+        [
+          "Connect.Completed",
+          "2026-12-29T17:21:28Z"
+        ],
+        [
+          "Reconnect",
+          "2026-12-29T17:22:51Z"
+        ],
+        [
+          "Reconnect.Completed",
+          "2026-12-29T17:22:51Z"
+        ],
+        [
+          "Disconnect",
+          "2026-12-29T17:23:50Z"
+        ],
+        [
+          "Disconnect.Completed",
+          "2026-12-29T17:23:50Z"
+        ]
+      ],
+      "lockedUtc": []
+    },
+    "gallery-end": {
+      "integrity": "ok",
+      "actions": 0,
+      "communication": [],
+      "lockedUtc": []
+    }
+  },
+  "settings": {
+    "beforeUtc": "2026-12-29T16:51:42.7052066Z",
+    "afterUtc": "2026-12-29T17:06:56.4868760Z",
+    "recordedValuesRestored": true,
+    "controlScales": [
+      100,
+      125,
+      100
+    ],
+    "diagnostics": [
+      {
+        "RequestedSeconds": 10,
+        "Theme": "Dark",
+        "Result": "DIAGNOSTIC",
+        "XamlRasterizationScale": 1,
+        "BeforeGeneration": 2,
+        "AfterGeneration": 2,
+        "BeforeSamples": 8810,
+        "AfterSamples": 8850,
+        "MissingTicks": 0
+      },
+      {
+        "RequestedSeconds": 11,
+        "Theme": "Dark",
+        "Result": "DIAGNOSTIC",
+        "XamlRasterizationScale": 1.25,
+        "BeforeGeneration": 2,
+        "AfterGeneration": 2,
+        "BeforeSamples": 9380,
+        "AfterSamples": 9424,
+        "MissingTicks": 0
+      },
+      {
+        "RequestedSeconds": 12,
+        "Theme": "Dark",
+        "Result": "DIAGNOSTIC",
+        "XamlRasterizationScale": 1,
+        "BeforeGeneration": 2,
+        "AfterGeneration": 2,
+        "BeforeSamples": 9612,
+        "AfterSamples": 9660,
+        "MissingTicks": 0
+      }
+    ],
+    "contrast": [
+      "无",
+      "夜空",
+      "无"
+    ]
+  },
+  "lockScreenUtc": "2026-12-29T17:11:12Z",
+  "navigation": {
+    "Result": "PASS",
+    "PreviousPageUnloaded": true,
+    "PreviousRefreshTimerStopped": true,
+    "PreviousPageCollected": true,
+    "BackgroundCollectionContinued": true,
+    "BeforeSamples": 7566,
+    "AfterSamples": 7664,
+    "BeforeGeneration": 2,
+    "AfterGeneration": 2
+  },
+  "stationPage": [
+    {
+      "case": "baseline",
+      "route": "Stations",
+      "heartbeat": 27454,
+      "checks": 2
+    },
+    {
+      "case": "detached-dark",
+      "route": "Settings",
+      "heartbeat": 27507,
+      "checks": 5
+    },
+    {
+      "case": "return-dark",
+      "route": "Stations",
+      "heartbeat": 27570,
+      "checks": 6
+    },
+    {
+      "case": "detached-light",
+      "route": "Settings",
+      "heartbeat": 28410,
+      "checks": 5
+    },
+    {
+      "case": "return-light",
+      "route": "Stations",
+      "heartbeat": 28438,
+      "checks": 6
+    }
+  ],
+  "diagnostics": {
+    "archiveSha256": "0bb8b59b097270ac2d6628b9803684bca858391bffd793e0c32c1fdef70e54f6",
+    "entries": 6,
+    "contentsVerified": 5,
+    "warnings": 0,
+    "fieldConnection": false,
+    "writesEnabled": false,
+    "counts": {
+      "Offered": 8126,
+      "Delivered": 8126,
+      "Coalesced": 0,
+      "Dropped": 0,
+      "Buffered": 0
+    }
+  },
+  "gallery": [
+    {
+      "case": "zh-first",
+      "reads": 83,
+      "samples": 164,
+      "trends": 82,
+      "gaps": 0,
+      "notApplied": 0,
+      "active": 0,
+      "recorded": 0,
+      "changes": 0
+    },
+    {
+      "case": "zh-reconnected",
+      "reads": 151,
+      "samples": 298,
+      "trends": 149,
+      "gaps": 0,
+      "notApplied": 0,
+      "active": 0,
+      "recorded": 1,
+      "changes": 2
+    },
+    {
+      "case": "en-resized-back",
+      "reads": 779,
+      "samples": 1552,
+      "trends": 776,
+      "gaps": 0,
+      "notApplied": 0,
+      "active": 0,
+      "recorded": 2,
+      "changes": 4
+    },
+    {
+      "case": "zh-return",
+      "reads": 824,
+      "samples": 1642,
+      "trends": 821,
+      "gaps": 0,
+      "notApplied": 0,
+      "active": 0,
+      "recorded": 2,
+      "changes": 4
+    }
+  ],
+  "narrowTrend": [
+    {
+      "case": "zh-438-display",
+      "width": 438,
+      "height": 835,
+      "sha256": "c161dd2f7afcef04d4ff18cc6c850230df3dd2b914a4788be3c10d0aa346b887",
+      "lastRowClipped": true
+    },
+    {
+      "case": "en-first-438",
+      "width": 438,
+      "height": 835,
+      "sha256": "37683517b9a2f50d1fc270c66f7dd9800b3755fde4bdf0b719da12a886b24fc7",
+      "lastRowClipped": true
+    },
+    {
+      "case": "en-alarm-438",
+      "width": 438,
+      "height": 835,
+      "sha256": "b35c76ad85bbaefeae021ccec6f367b24f74b855f69d71c8a308b5a8d8b97f73",
+      "lastRowClipped": true
+    }
+  ],
+  "smokeFailures": [
+    {
+      "language": "en-US",
+      "source": "ba5a542c01a4c0868cbb276f4fe742f694e2472e",
+      "result": "FAIL",
+      "archiveUtc": "2026-12-29T09:06:16Z",
+      "sha256": "866611699f37286fb469467de5758dec47bc05acbea117050c95f23459a4c254"
+    },
+    {
+      "language": "zh-CN",
+      "source": "ba5a542c01a4c0868cbb276f4fe742f694e2472e",
+      "result": "FAIL",
+      "archiveUtc": "2026-12-29T09:07:06Z",
+      "sha256": "866611699f37286fb469467de5758dec47bc05acbea117050c95f23459a4c254"
+    }
+  ],
+  "subsequentSmoke": [
+    {
+      "language": "en-US",
+      "consumerCommit": "158295b013f09cd16640f9aeec2da4b138bfd3d2",
+      "result": "PASS",
+      "archiveUtc": "2026-12-29T09:18:06Z",
+      "sha256": "88bdb958ae5214069643ce31ac2ece5aa05392bd9415afe13bedae057a4f3afd",
+      "phases": 7,
+      "closed": true,
+      "stopped": true,
+      "stopMs": 651,
+      "code": 0
+    },
+    {
+      "language": "zh-CN",
+      "consumerCommit": "158295b013f09cd16640f9aeec2da4b138bfd3d2",
+      "result": "PASS",
+      "archiveUtc": "2026-12-29T09:18:45Z",
+      "sha256": "16dd75372f2b7cddf746a1c0c879008e707b4b50d16634e0d25e19c5a3afaa10",
+      "phases": 7,
+      "closed": true,
+      "stopped": true,
+      "stopMs": 662,
+      "code": 0
+    },
+    {
+      "language": "fr-FR",
+      "consumerCommit": "158295b013f09cd16640f9aeec2da4b138bfd3d2",
+      "result": "PASS",
+      "archiveUtc": "2026-12-29T09:19:19Z",
+      "sha256": "593c69bacf760dfa5338db70bda124489fb61bc22493f25b096c9c9552b4cf2d",
+      "phases": 7,
+      "closed": true,
+      "stopped": true,
+      "stopMs": 647,
+      "code": 0
+    }
+  ]
+}
