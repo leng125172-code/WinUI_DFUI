@@ -7,6 +7,7 @@
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-29 Codex 检查受限宽度下标题的实际换行及操作区 / Check title wrapping next to actions at a constrained width
 //                          2026-12-29 Codex 测量登录标题在图标旁的可见范围 / Measure sign-in titles beside the logo
+//                          2026-12-29 Codex 逐次核对扫码入口提示 / Verify scan actions in both directions
 // 功能说明 / Description : 验证 PackageSmoke App 的调用顺序和结果边界。
 //                          Exercises invocation order and outcome boundaries for PackageSmoke App.
 // ----------------------------------------------------------------------------
@@ -1246,11 +1247,24 @@ public partial class App : Application
             () => "The sign-in button did not display the localized default.");
         await VerifyLoginHeading(login, token);
         var qr = Part<Button>(login, "PART_QrModeToggle")!;
-        Require(AutomationProperties.GetName(qr) == (chinese ? "切换扫码登录" : "Switch scan sign-in")
-            && ToolTipService.GetToolTip(qr) as string == (chinese ? "切换扫码 / 账号登录" : "Switch between scan and account sign-in")
-            && Part<TextBox>(login, "PART_AccountBox")?.PlaceholderText == (chinese ? "请输入工号 / 账号" : "Employee ID or username")
-            && Part<TextBlock>(login, "SupportLabel")?.Text == login.SupportText,
-            "The login x:Uid properties or custom support label did not resolve.");
+        // [AI-Note] 切换登录方式后，按钮提示和读屏名称应指向下一步操作。
+        // After a mode change, both the tooltip and accessible name describe the next action.
+        string scan = chinese ? "切换到扫码登录" : "Switch to scan sign-in";
+        string account = chinese ? "返回账号登录" : "Return to account sign-in";
+        bool IsAction(string text) => AutomationProperties.GetName(qr) == text
+            && ToolTipService.GetToolTip(qr) as string == text;
+        Require(login.LoginMode == DfuiLoginKind.Password && IsAction(scan),
+            "The password form did not announce the scan action.");
+        Invoke(qr);
+        await WaitForCondition(() => login.LoginMode == DfuiLoginKind.QrScan && IsAction(account), token,
+            () => "The scan form did not announce the return to account sign-in.");
+        Invoke(qr);
+        await WaitForCondition(() => login.LoginMode == DfuiLoginKind.Password && IsAction(scan), token,
+            () => "Returning to the password form did not restore the scan action.");
+        Require(Part<TextBox>(login, "PART_AccountBox")?.PlaceholderText == (chinese ? "请输入工号 / 账号" : "Employee ID or username"),
+            "The employee ID placeholder did not resolve.");
+        Require(Part<TextBlock>(login, "SupportLabel")?.Text == login.SupportText,
+            "The custom support label was overwritten.");
         var submit = Part<Button>(login, "PART_SubmitButton")!;
         Invoke(submit);
         await WaitForCondition(() => login.ErrorMessage == (chinese ? "请先勾选同意工业终端操作规程与设备安全联锁协议。" : "Please accept the terms before signing in."), token);
