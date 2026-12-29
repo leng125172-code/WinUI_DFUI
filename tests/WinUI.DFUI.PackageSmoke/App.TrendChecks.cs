@@ -9,6 +9,7 @@
 //                          2026-12-29 Codex 分别核对中英文曲线摘要并还原语言 / Verify both trend summaries and restore the previous language
 //                          2026-12-30 Codex 对照窄窗绘图区、时间标签和选中点 / Check the narrow plot against time labels and selected points
 //                          2026-12-30 Codex 未打包应用与控件使用同一语言设置 / Use the controls' language API in unpackaged applications
+//                          2026-12-30 Codex 分开断言零宽和恢复布局 / Diagnose zero width separately from the restored layout
 // 功能说明 / Description : 在包消费者中检查趋势曲线的显示。
 //                          Checks trend rendering in the package consumer.
 // ----------------------------------------------------------------------------
@@ -146,7 +147,18 @@ public partial class App
             Require(detailContrast>=4.5,$"{mode} selected detail contrast {detailContrast:F2} is below 4.5");
             Mark(mode+" cached trend title sample palette and vector bindings follow off-tree theme changes");
         }
-        Plot().Width=0;await WaitForCondition(()=>Plot().ActualWidth==0&&Lines().Length==0,token);Plot().ClearValue(FrameworkElement.WidthProperty);await WaitForCondition(()=>Lines().Length>0,token);Mark("zero-width plot safely clears geometry and restores after layout");
+        // [AI-Note] 前面的离页测试给旧画布设过固定宽度。此处显式恢复 Auto，再检查实际绘图宽度和折线。
+        // [AI-Note] The detach check set a local width. Restore Auto explicitly and check both layout and geometry.
+        var canvas = Plot();
+        canvas.Width = 0;
+        trend.UpdateLayout();
+        await WaitForCondition(() => canvas.ActualWidth == 0 && Lines().Length == 0, token,
+            () => $"Zero-width plot measured {canvas.ActualWidth} x {canvas.ActualHeight} with {Lines().Length} lines");
+        canvas.Width = double.NaN;
+        trend.UpdateLayout();
+        await WaitForCondition(() => canvas.ActualWidth > 8 && Lines().Length > 0 && InBounds(), token,
+            () => $"Auto-width plot measured {canvas.ActualWidth} x {canvas.ActualHeight} with {Lines().Length} lines");
+        Mark("zero-width plot safely clears geometry and restores after layout");
         model.Snapshot=store.ReadRecent("gap",TimeSpan.FromMinutes(1));await WaitForCondition(()=>Lines().Length==0&&Samples().Items.Count==2,token);Require(trend.SummaryText.Contains("2 gaps") || trend.SummaryText.Contains("缺口 2 处"),"Gap-only window invented a curve");model.Snapshot=originalSnapshot;await WaitForCondition(()=>Lines().Length>0,token);Mark("gap-only windows report missing samples without drawing fabricated values");
         trend.IsEnabled=false;Require(!Samples().IsEnabled,"Disabled trend retained enabled data interaction");trend.IsEnabled=true;Mark("disabled trends retain disabled native sample semantics");
         await VerifyWrappedTrendLayoutAsync(root, token);
