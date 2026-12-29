@@ -18,6 +18,7 @@
 #                          2026-12-28 Codex 增加三项模拟批次存活期回归 / Add three simulator batch lifetime tests
 #                          2026-12-28 Codex 纳入四项分页去重回归 / Require four paged history regressions
 #                          2026-12-28 Codex 双架构核对桥接结果 / Check bridge outcomes on both architectures
+#                          2026-12-29 Codex 使用本机双模板验证通讯注册 / Check both generated modules on native runners
 #                          2026-12-29 Codex 增加两项采样时间回归 / Require two sample timestamp regressions
 #                          2026-12-29 Codex 增加模拟接入、停机及代际隔离回归 / Test simulator connections, shutdown and session boundaries
 #                          2026-12-29 Codex 核对模拟参数查询和本地拒写 / Verify simulator queries and local write rejection
@@ -108,6 +109,9 @@ jobs:
         run: python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p test_communication_packages.py -v
       - name: Check communication Gallery and Demo package evidence rejection
         run: python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p test_communication_gallery_packages.py -v
+      # 模拟回执只用于回归检查，任何误收都终止作业。 / Reject invalid fixture receipts before native package checks.
+      - name: Check native template runtime evidence rejection
+        run: python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p test_template_runtime.py -v
       - name: Check Win11 UI load report verifier negatives
         run: python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p test_win11_communication_ui_load.py -v
       - name: Prove communication draft API guards reject drift
@@ -167,7 +171,8 @@ jobs:
           --stable-feed artifacts/nuget
           --platform x64
           --output artifacts/communication-gallery-package-x64
-      - name: Install templates and build independent applications
+      # 使用本地源交叉构建两种目标，只在对应系统运行控制台。 / Build both targets from local feeds and run only the native console.
+      - name: Build both template targets and exercise x64 communication modules
         run: |
           [xml]$props = Get-Content Directory.Build.props -Raw
           $version = $props.Project.PropertyGroup.DfuiPackageVersion
@@ -180,6 +185,10 @@ jobs:
             New-Item -ItemType Directory $proof -Force | Out-Null
             try {
               ./tools/Verify-Templates.ps1 -FeedDirectory artifacts/nuget -OutputDirectory $root -PackageVersion $version -Platform $platform -CommunicationFeedDirectory artifacts/communication-package-x64/feed -CommunicationBridgeFeedDirectory artifacts/communication-gallery-package-x64/feed -CommunicationPackageVersion $communicationVersion -NuGetConfigPath artifacts/communication-gallery-package-x64/NuGet.config
+              if ($platform -eq 'x64') {
+                python tools/Verify-TemplateRuntime.py --root $root --platform x64
+                if ($LASTEXITCODE -ne 0) { throw 'Native x64 template module verification failed.' }
+              }
             }
             finally {
               if (Test-Path $root -PathType Container) {
@@ -401,6 +410,37 @@ jobs:
             artifacts/communication-gallery-package-arm64/feed/*.nupkg
             artifacts/communication-gallery-package-arm64/feed/*.snupkg
             artifacts/communication-gallery-package-arm64/consumer/obj/project.assets.json
+          if-no-files-found: error
+      # 使用 ARM64 作业还原的包，独立生成模板。失败时保留日志和原始回执，沿用只读权限。
+      # Generate fresh templates from ARM64 job feeds. Retain logs and raw receipts on failure with existing read permissions.
+      - name: Build templates and exercise generated communication modules on native ARM64
+        run: |
+          [xml]$props = Get-Content Directory.Build.props -Raw
+          $bridge = 'artifacts/communication-gallery-package-arm64'
+          $report = Get-Content "$bridge/report.json" -Raw | ConvertFrom-Json
+          if ($report.result -ne 'PASS' -or $report.platform -ne 'ARM64') { throw 'Missing native ARM64 bridge evidence.' }
+          $root = Join-Path $env:RUNNER_TEMP 'dfui-template-native-arm64'
+          $proof = 'artifacts/native-template-arm64'
+          New-Item -ItemType Directory $proof -Force | Out-Null
+          try {
+            ./tools/Verify-Templates.ps1 -FeedDirectory artifacts/nuget -OutputDirectory $root -PackageVersion $props.Project.PropertyGroup.DfuiPackageVersion -Platform ARM64 -CommunicationFeedDirectory artifacts/communication-package-arm64/feed -CommunicationBridgeFeedDirectory "$bridge/feed" -CommunicationPackageVersion $report.portablePreviewVersion -NuGetConfigPath "$bridge/NuGet.config"
+            python tools/Verify-TemplateRuntime.py --root $root --platform ARM64
+            if ($LASTEXITCODE -ne 0) { throw 'Native ARM64 template module verification failed.' }
+            foreach ($variant in (Get-Content "$root/verification.json" -Raw | ConvertFrom-Json).Variants) {
+              Copy-Item (Join-Path (Split-Path $variant.Project) 'obj/project.assets.json') "$proof/$($variant.Variant)-assets.json"
+            }
+          }
+          finally {
+            if (Test-Path $root -PathType Container) {
+              Get-ChildItem $root -File | Where-Object { $_.Extension -in '.json','.log' } | Copy-Item -Destination $proof
+            }
+          }
+      - name: Save native ARM64 template verification
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-native-arm64-template-verification
+          path: artifacts/native-template-arm64/
           if-no-files-found: error
       - name: Run the published binaries on Windows ARM64
         run: >-
