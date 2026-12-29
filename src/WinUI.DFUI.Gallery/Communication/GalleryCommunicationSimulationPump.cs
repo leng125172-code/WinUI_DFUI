@@ -6,27 +6,24 @@
 // 修改记录 / History     : 2026-12-11 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-21 Codex 从 GalleryCommunicationSimulation.cs 拆分 / Extracted from GalleryCommunicationSimulation.cs
-// 功能说明 / Description : 为 GalleryCommunicationSimulation 提供 StartAsync, StopAsync, RunAsync 操作，调用范围由 GalleryCommunicationSimulationPump 限定。
-//                          Provides StartAsync, StopAsync, RunAsync operations for GalleryCommunicationSimulation through GalleryCommunicationSimulationPump.
+//                          2026-12-29 Codex 协调监督和采样退出 / Coordinate supervision and sampling shutdown
+// 功能说明 / Description : 将 Gallery 模拟设备的会话状态和点位数据交给通讯桥接服务。
+//                          Forward simulated device sessions and point readings to the Gallery bridge.
 // ----------------------------------------------------------------------------
 // [AI-Generated]
 // 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-16 Codex / GPT-6
 // 生成时间 / Generated   : 2026-12-11
-// 核心职责 / Core Duty   : 将演示数据及交互结果映射到 GalleryCommunicationSimulation。
-//                          Map view data and interaction results to GalleryCommunicationSimulation.
-// 关键约束 / Constraints : 界面更新遵循窗口线程归属，卸载后不再保留页面订阅。
-//                          Update through the owning UI thread and detach page subscriptions on unload.
+// 核心职责 / Core Duty   : 采样与监督共享生命周期，任一任务故障时停止另一项并记录异常。
+//                          Stop the companion worker on failure and log the error.
+// 关键约束 / Constraints : 取消等待只影响本次调用，仍需等待两个任务退出才能确认停机。
+//                          Cancelling one wait does not certify that both workers have stopped.
 // 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
 // ============================================================================
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using WinUI.DFUI.Alarms;
 using WinUI.DFUI.Communication;
 using WinUI.DFUI.Communication.Abstractions;
 using WinUI.DFUI.Communication.DfuiBridge;
-using WinUI.DFUI.Communication.Simulator;
-using WinUI.DFUI.Trends;
 
 namespace WinUI.DFUI.Gallery.Communication;
 
@@ -55,11 +52,11 @@ internal sealed class GalleryCommunicationSimulationPump(
     /// 发起有序停机，取消等待不表示后台工作已经结束。
     /// <para>Initiates orderly shutdown. Cancelling the wait does not establish that background work ended.</para>
     /// </remarks>
+    /// <exception cref="OperationCanceledException">清理完成前调用方取消等待。 / The caller cancels the wait before cleanup completes.</exception>
     public async Task StopAsync(CancellationToken cancellationToken)
     {
         _stop.Cancel();
-        try { await _run.WaitAsync(cancellationToken).ConfigureAwait(false); }
-        catch (OperationCanceledException) when (_stop.IsCancellationRequested || cancellationToken.IsCancellationRequested) { }
+        await _run.WaitAsync(cancellationToken).ConfigureAwait(false);
     }
 
     private async Task RunAsync(CancellationToken token)
@@ -67,35 +64,34 @@ internal sealed class GalleryCommunicationSimulationPump(
         try
         {
             await supervisor.Ready.WaitAsync(token).ConfigureAwait(false);
-            // [AI-Note] 合并调用方与生命周期取消信号，操作结束后解除关联。
-            // [AI-Note] Link caller and lifetime cancellation only for the duration of this operation.
-            using var supervisorStop = CancellationTokenSource.CreateLinkedTokenSource(token);
-            var supervisorPump = PumpSupervisorAsync(supervisorStop.Token);
-            try
-            {
-                while (!token.IsCancellationRequested)
-                {
-                    await using var subscription = await SubscribeAsync(token).ConfigureAwait(false);
-                    while (!token.IsCancellationRequested)
-                    {
-                        var read = await subscription.ReadAsync(16, token).ConfigureAwait(false);
-                        if (read.Completed) break;
-                        if (read.Samples.Count != 0)
-                            bridge.ApplySamples(new CommunicationSampleBatch(read.Session, read.Samples));
-                    }
-                }
-            }
-            finally
-            {
-                supervisorStop.Cancel();
-                try { await supervisorPump.ConfigureAwait(false); }
-                catch (OperationCanceledException) when (supervisorStop.IsCancellationRequested) { }
-            }
+            // [AI-Note] 监督失败时订阅仍可能持续收到样本，需主动取消另一项任务再汇合。
+            // [AI-Note] Samples may keep arriving after supervision fails. Cancel the peer before joining both.
+            using var workers = CancellationTokenSource.CreateLinkedTokenSource(token);
+            var observing = PumpSupervisorAsync(workers.Token);
+            var sampling = PumpSamplesAsync(workers.Token);
+            await Task.WhenAny(observing, sampling).ConfigureAwait(false);
+            workers.Cancel();
+            await Task.WhenAll(observing, sampling).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (Exception error)
         {
             logger.LogError(error, "Gallery communication simulation pump stopped unexpectedly");
+        }
+    }
+
+    private async Task PumpSamplesAsync(CancellationToken token)
+    {
+        while (!token.IsCancellationRequested)
+        {
+            await using var subscription = await SubscribeAsync(token).ConfigureAwait(false);
+            while (!token.IsCancellationRequested)
+            {
+                var read = await subscription.ReadAsync(16, token).ConfigureAwait(false);
+                if (read.Completed) break;
+                if (read.Samples.Count != 0)
+                    bridge.ApplySamples(new CommunicationSampleBatch(read.Session, read.Samples));
+            }
         }
     }
 
