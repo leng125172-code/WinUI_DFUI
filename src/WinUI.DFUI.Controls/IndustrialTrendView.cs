@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-02 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-29 Codex 按当前界面语言显示采样点数、缺口和极值 / Localize sample counts, gaps and extrema
+//                          2026-12-30 Codex 限制密集折线在峰谷处的描边外扩 / Bound the stroke at sharp peaks in dense series
 // 功能说明 / Description : 在 Controls 中组织 TrendView 的时间序列与趋势曲线。
 //                          Coordinates time series and trend plots for TrendView in Controls.
 // ----------------------------------------------------------------------------
@@ -211,7 +212,21 @@ public class IndustrialTrendView : Control
         double width=_plot.ActualWidth-8,height=_plot.ActualHeight-8;Polyline? line=null;
         foreach(var vertex in _geometry.Vertices)
         {
-            if(line is null||vertex.BreakBefore){line=new Polyline{Points=new PointCollection(),StrokeThickness=2,IsHitTestVisible=false};Brush(line,Shape.StrokeProperty);_shapes.Add(line);_plot.Children.Add(line);}
+            if (line is null || vertex.BreakBefore)
+            {
+                // [AI-Note] 锐角斜接会越过顶点留白，圆角描边只向外延伸半个线宽。
+                // [AI-Note] A miter can cross the vertex margin. A round join extends by half the stroke width.
+                line = new Polyline
+                {
+                    Points = new PointCollection(),
+                    StrokeThickness = 2,
+                    StrokeLineJoin = PenLineJoin.Round,
+                    IsHitTestVisible = false
+                };
+                Brush(line, Shape.StrokeProperty);
+                _shapes.Add(line);
+                _plot.Children.Add(line);
+            }
             line.Points.Add(new Point(4+vertex.X*width,4+(1-vertex.Y)*height));
         }
         foreach(var single in _shapes.OfType<Polyline>().Where(p=>p.Points.Count==1).ToArray()){var dot=new Ellipse{Width=4,Height=4,IsHitTestVisible=false};Brush(dot,Shape.FillProperty);Canvas.SetLeft(dot,single.Points[0].X-2);Canvas.SetTop(dot,single.Points[0].Y-2);_shapes.Add(dot);_plot.Children.Add(dot);}

@@ -7,6 +7,7 @@
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-21 Codex 按分部类命名，原文件 TrendChecks.cs / Renamed from TrendChecks.cs to identify the partial type
 //                          2026-12-29 Codex 分别核对中英文曲线摘要并还原语言 / Verify both trend summaries and restore the previous language
+//                          2026-12-30 Codex 对照窄窗绘图区、时间标签和选中点 / Check the narrow plot against time labels and selected points
 // 功能说明 / Description : 在包消费者中检查趋势曲线的显示。
 //                          Checks trend rendering in the package consumer.
 // ----------------------------------------------------------------------------
@@ -29,10 +30,12 @@ using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Markup;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
 using WinUI.DFUI.Controls;
 using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Trends;
+using Windows.Foundation;
 using Windows.Globalization;
 using Windows.UI.ViewManagement;
 namespace WinUI.DFUI.PackageSmoke;
@@ -89,7 +92,7 @@ public partial class App
         Require(trend.SummaryText.Contains("10000") && trend.SummaryText.Contains("-1000") &&
             trend.SummaryText.Contains("1000"), "Trend summary hides raw counts or extrema");
         Mark("summary reports raw counts gap counts extrema and reduced geometry");
-        bool InBounds()=>Lines().SelectMany(line=>line.Points).All(point=>double.IsFinite(point.X)&&double.IsFinite(point.Y)&&point.X>=0&&point.X<=Plot().ActualWidth&&point.Y>=0&&point.Y<=Plot().ActualHeight);
+        bool InBounds()=>Vertices()>0&&Lines().SelectMany(line=>line.Points).All(point=>double.IsFinite(point.X)&&double.IsFinite(point.Y)&&point.X>=0&&point.X<=Plot().ActualWidth&&point.Y>=0&&point.Y<=Plot().ActualHeight);
         Require(InBounds(),"Trend coordinates escaped the canvas");Mark("native vector coordinates remain finite and inside the viewport");
         model.Selected=originalSnapshot.Points[10];await WaitForCondition(()=>ReferenceEquals(Samples().SelectedItem,model.Selected)&&trend.SelectionText.Contains("#11"),token);Mark("consumer selection updates native sample selection and complete detail");
         Samples().SelectedItem=originalSnapshot.Points[11];await WaitForCondition(()=>ReferenceEquals(model.Selected,originalSnapshot.Points[11]),token);Require(trend.GetBindingExpression(IndustrialTrendView.SelectedPointProperty)is not null&&Plot().Children.OfType<Ellipse>().Any(),"Native selection lost its binding or marker");Mark("native keyboard-capable rows update preserved selection binding and marker");
@@ -145,8 +148,110 @@ public partial class App
         Plot().Width=0;await WaitForCondition(()=>Plot().ActualWidth==0&&Lines().Length==0,token);Plot().ClearValue(FrameworkElement.WidthProperty);await WaitForCondition(()=>Lines().Length>0,token);Mark("zero-width plot safely clears geometry and restores after layout");
         model.Snapshot=store.ReadRecent("gap",TimeSpan.FromMinutes(1));await WaitForCondition(()=>Lines().Length==0&&Samples().Items.Count==2,token);Require(trend.SummaryText.Contains("2 gaps") || trend.SummaryText.Contains("缺口 2 处"),"Gap-only window invented a curve");model.Snapshot=originalSnapshot;await WaitForCondition(()=>Lines().Length>0,token);Mark("gap-only windows report missing samples without drawing fabricated values");
         trend.IsEnabled=false;Require(!Samples().IsEnabled,"Disabled trend retained enabled data interaction");trend.IsEnabled=true;Mark("disabled trends retain disabled native sample semantics");
+        await VerifyWrappedTrendLayoutAsync(root, token);
+        Mark("wrapped temperature summaries keep labels, strokes and selections in bounds in both languages");
         return(checks.ToArray(),realized);
     }
+
+    /// <summary>在真实模板中检查换行、时间标签和选点的位置。<para>Check wrapped text, time labels and the marker in the live template.</para></summary>
+    /// <param name="root">已显示的测试面板。 / Visible fixture panel.</param>
+    /// <param name="token">窗口关闭时取消等待。 / Cancel waits when the window closes.</param>
+    /// <returns>完成两个语言和两种采样数量的布局检查。 / Completes both language and sample-count checks.</returns>
+    /// <exception cref="InvalidOperationException">模板缺少绘图元素或曲线越界。 / A plot element is absent or extends outside the plot.</exception>
+    private static async Task VerifyWrappedTrendLayoutAsync(StackPanel root, CancellationToken token)
+    {
+        using var provider = new ServiceCollection().AddDfuiTrends(options =>
+            options.Definitions.Add(new("temperature", "Simulation temperature", "°C"))).BuildServiceProvider();
+        var store = provider.GetRequiredService<IDfuiTrendStore>();
+        var start = new DateTimeOffset(2026, 12, 2, 0, 0, 0, TimeSpan.Zero);
+        for (int i = 0; i <= 1200; i++)
+            store.Write("temperature", start.AddMilliseconds(500 * i), 20.5 + i % 20);
+
+        string previous = ApplicationLanguages.PrimaryLanguageOverride;
+        try
+        {
+            foreach (string language in new[] { "zh-CN", "en-US" })
+            {
+                ApplicationLanguages.PrimaryLanguageOverride = language;
+                var view = new IndustrialTrendView
+                {
+                    State = IndustrialViewState.Content,
+                    MinHeight = 360,
+                    MaximumPlotPoints = 240,
+                    Header = new TextBlock { Text = "Temperature (°C)", FontSize = 22, Margin = new Thickness(12, 10, 12, 0) }
+                };
+                root.Children.Insert(1, view);
+                try
+                {
+                    foreach (int count in new[] { 1200, 1201 })
+                    {
+                        // [AI-Note] 十分钟窗口的起点可落在样本上或相邻两点之间。
+                        // [AI-Note] The ten-minute window can start on a sample or between samples.
+                        var end = start.AddMinutes(10).AddMilliseconds(count == 1200 ? 250 : 0);
+                        var slice = store.Read("temperature", end.AddMinutes(-10), end);
+                        Require(slice.Points.Count == count, "Unexpected number of trend samples");
+                        view.Snapshot = slice;
+                        foreach (int width in new[] { 320, 640, 510, 320 })
+                        {
+                            view.Width = width;
+                            view.UpdateLayout();
+                            await WaitForCondition(() => Math.Abs(view.ActualWidth - width) <= 1 &&
+                                Descendants(view).OfType<Canvas>().Any(c => c.Name == "PART_Plot" &&
+                                    c.Children.OfType<Polyline>().Any(line => line.Points.Count > 1)), token);
+                            foreach (bool selected in new[] { false, true, false })
+                            {
+                                view.SelectedPoint = selected ? slice.Points[^1] : null;
+                                view.UpdateLayout();
+                                VerifyTrendBounds(view, selected, width == 320);
+                            }
+                        }
+                    }
+                }
+                finally { root.Children.Remove(view); }
+            }
+        }
+        finally { ApplicationLanguages.PrimaryLanguageOverride = previous; }
+    }
+
+    /// <summary>把绘图区、文字和选点映射到同一坐标系。<para>Compare the plot, labels and marker in the same coordinate space.</para></summary>
+    /// <param name="view">应用默认模板后的曲线。 / Trend with the default template applied.</param>
+    /// <param name="selected">是否应显示选点。 / Whether a marker is expected.</param>
+    /// <param name="narrow">是否要求摘要实际换行。 / Whether the summary must wrap.</param>
+    /// <exception cref="InvalidOperationException">元素缺失或位置越界。 / An element is absent or out of bounds.</exception>
+    private static void VerifyTrendBounds(IndustrialTrendView view, bool selected, bool narrow)
+    {
+        var plot = Descendants(view).OfType<Canvas>().Single(canvas => canvas.Name == "PART_Plot");
+        var frame = (Border)VisualTreeHelper.GetParent(plot);
+        var grid = (Grid)VisualTreeHelper.GetParent(frame);
+        var summary = grid.Children.OfType<TextBlock>().Single();
+        var timestamps = grid.Children.OfType<Grid>().Single(child => Grid.GetRow(child) == 2);
+        var lines = plot.Children.OfType<Polyline>().ToArray();
+        Require(lines.Length > 0 && lines.All(line => line.StrokeLineJoin == PenLineJoin.Round) &&
+                lines.Sum(line => line.Points.Count) is > 1 and <= 240, "Missing or unbounded temperature trace");
+
+        // [AI-Note] 用模板父元素检查实际布局，单独比较顶点和画布会漏掉画布自身越界。
+        // [AI-Note] Compare against the template parent. Points within a canvas can still overflow its frame.
+        Rect Bounds(FrameworkElement element) => element.TransformToVisual(view)
+            .TransformBounds(new Rect(0, 0, element.ActualWidth, element.ActualHeight));
+        var area = Bounds(plot);
+        var border = Bounds(frame);
+        Require(area.Height >= 78 && area.Top >= border.Top - 1 &&
+            area.Bottom <= border.Bottom - frame.BorderThickness.Bottom + 1, "Canvas extends beyond its plot row");
+        Require(Bounds(summary).Bottom <= area.Top && area.Bottom <= Bounds(timestamps).Top &&
+            Bounds(timestamps).Bottom <= view.ActualHeight + 1, "Plot overlaps summary or time labels");
+        Require(!narrow || summary.ActualHeight > summary.FontSize * 1.8, "Narrow trend summary did not wrap");
+        Require(lines.SelectMany(line => line.Points).All(point =>
+            point.X >= 1 && point.X <= area.Width - 1 && point.Y >= 1 && point.Y <= area.Height - 1),
+            "Temperature stroke crossed the edge");
+        var markers = plot.Children.OfType<Ellipse>().Where(item => item.Width == 8).ToArray();
+        Require(markers.Length == (selected ? 1 : 0), "Unexpected selection marker count");
+        if (!selected) return;
+        var marker = Bounds(markers[0]);
+        Require(marker.Width > 0 && marker.Height > 0 && marker.Left >= area.Left - 1 &&
+            marker.Right <= area.Right + 1 && marker.Top >= area.Top - 1 && marker.Bottom <= area.Bottom + 1,
+            "Selected temperature escaped the plot");
+    }
+
     /// <summary>
     /// 在 TrendChecks 中隔离 TrendSmokeModel 的时间序列与趋势曲线。
     /// <para>Isolates time series and trend plots for TrendSmokeModel within TrendChecks.</para>

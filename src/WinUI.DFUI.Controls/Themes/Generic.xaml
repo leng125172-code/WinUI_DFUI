@@ -10,6 +10,7 @@
                          2026-12-29 Codex 为标题及校准标识分配可测量的宽度 / Measure title width alongside calibration marks
                          2026-12-29 Codex 限制默认登录标题宽度并保留完整名称 / Fit the default sign-in heading and retain its full name
                          2026-12-30 Codex 对齐状态点与标签文字 / Align badge indicators and labels
+                         2026-12-30 Codex 由趋势图所在行预留绘图区 / Reserve plot space in the trend grid row
 功能说明 / Description : 定义控件模板、画刷和可复用样式。
                          Defines reusable control templates, brushes and styles.
 ============================================================================
@@ -69,9 +70,20 @@ AI 修改 / AI Edit      : Codex / GPT-6，参数、标题和登录模板 / Para
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="controls:IndustrialTrendView"><Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"><Grid RowSpacing="6"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
             <ContentPresenter Content="{TemplateBinding Header}"/>
             <controls:IndustrialStateView x:Name="PART_State" Grid.Row="1" State="{TemplateBinding State}" Description="{TemplateBinding Description}" RetryCommand="{TemplateBinding RetryCommand}" Padding="8" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
-                <Grid RowSpacing="6"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="100"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <Grid RowSpacing="6">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <!-- [AI-Note] 摘要换行时，时间标签仍应在绘图区下方。 / Keep the time labels below the plot when the summary wraps. -->
+                        <RowDefinition Height="*" MinHeight="80"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="100"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
                     <TextBlock Text="{TemplateBinding SummaryText}" FontFamily="{TemplateBinding FontFamily}" Foreground="{TemplateBinding Foreground}" TextWrapping="Wrap" AutomationProperties.AutomationId="TrendSummary"/>
-                    <Border Grid.Row="1" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="0,0,1,1" Background="Transparent"><Canvas x:Name="PART_Plot" MinHeight="80" Background="Transparent" AutomationProperties.AutomationId="TrendPlot" AutomationProperties.Name="Trend plot"/></Border>
+                    <Border Grid.Row="1" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="0,0,1,1" Background="Transparent">
+                        <Canvas x:Name="PART_Plot" Background="Transparent"
+                                AutomationProperties.AutomationId="TrendPlot" AutomationProperties.Name="Trend plot"/>
+                    </Border>
                     <Grid Grid.Row="2"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="{Binding Snapshot.From,RelativeSource={RelativeSource TemplatedParent}}" TextTrimming="CharacterEllipsis" FontFamily="{ThemeResource DfMetadataFont}"/><TextBlock Grid.Column="1" Text="{Binding Snapshot.To,RelativeSource={RelativeSource TemplatedParent}}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" FontFamily="{ThemeResource DfMetadataFont}"/></Grid>
                     <ListView x:Name="PART_Samples" Grid.Row="3" Foreground="{TemplateBinding Foreground}" ItemsSource="{TemplateBinding DataPoints}" SelectedItem="{Binding SelectedPoint,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}" SelectionMode="Single" HorizontalContentAlignment="Stretch" AutomationProperties.AutomationId="TrendSamples"><ListView.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" FontFamily="{ThemeResource DfUiFont}"/></DataTemplate></ListView.ItemTemplate></ListView>
                     <TextBox Grid.Row="4" Text="{TemplateBinding SelectionText}" IsReadOnly="True" TextWrapping="Wrap" Style="{StaticResource DfTextBox}" AutomationProperties.AutomationId="TrendSelection"/>
