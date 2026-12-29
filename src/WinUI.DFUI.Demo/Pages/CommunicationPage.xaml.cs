@@ -8,6 +8,7 @@
 //                          2026-12-29 Codex 分开显示操作结果和实时连接状态 / Separate action feedback from live connection status
 //                          2026-12-29 Codex 只显示当前会话的有效数据并复用趋势控件 / Display valid session readings and reuse the trend control
 //                          2026-12-29 Codex 随在线会话绑定和释放只读参数 / Bind read-only parameters for each online session
+//                          2026-12-29 Codex 确认连接审计提交并复核操作员身份 / Confirm the audit commit and recheck operator identity
 // 功能说明 / Description : 在 Pages 中组织 CommunicationPage 的界面状态和数据绑定。
 //                          Coordinates view state and data binding for CommunicationPage in Pages.
 // ----------------------------------------------------------------------------
@@ -45,6 +46,7 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
     private readonly IDfuiAuthService _auth;
     private readonly DispatcherQueueTimer _refresh;
     private CommunicationSessionId? _parameterSession;
+    private long _pageRevision;
     private bool _busy;
     private bool _refreshSubscribed;
 
@@ -127,6 +129,7 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
 
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
+        _pageRevision++;
         _refresh.Stop();
         BindParameters(null);
         TemperatureTrend.Snapshot = null;
@@ -140,15 +143,15 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
     private void OnRefresh(DispatcherQueueTimer sender, object args) => Refresh();
 
     private async void OnConnect(object sender, RoutedEventArgs args) =>
-        await RunAsync("Communication.Connect", "Operator explicitly started the managed-memory profile.",
+        await RunAsync("Communication.Connect", "Request to start the managed-memory profile.",
             token => _connection.ConnectAsync(token));
 
     private async void OnDisconnect(object sender, RoutedEventArgs args) =>
-        await RunAsync("Communication.Disconnect", "Operator explicitly stopped the managed-memory profile.",
+        await RunAsync("Communication.Disconnect", "Request to stop the managed-memory profile.",
             token => _connection.DisconnectAsync(token));
 
     private async void OnReconnect(object sender, RoutedEventArgs args) =>
-        await RunAsync("Communication.Reconnect", "Operator explicitly replaced the managed-memory session.",
+        await RunAsync("Communication.Reconnect", "Request to replace the managed-memory session.",
             token => _connection.ReconnectAsync(token));
 
     private async Task RunAsync(string action, string detail, Func<CancellationToken, Task> operation)
@@ -163,22 +166,63 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
         try
         {
+            var actor = _auth.CurrentSession;
+            if (actor is null || !_refreshSubscribed || !_auth.HasRole(DfuiRole.Operator))
+            {
+                OperationStatus.Text = DemoText.Get("CommunicationPermissionChanged");
+                return;
+            }
+            if (_audit is not IDfuiSqliteStore writer)
+            {
+                OperationStatus.Text = DemoText.Get("CommunicationAuditUnavailable");
+                return;
+            }
+
+            long pageRevision = _pageRevision;
+            var revisions = _auth as IDfuiSessionRevision;
+            long? revision = revisions?.Revision;
+            string operationId = Guid.NewGuid().ToString("N");
+
+            // [AI-Note] 申请和结果都记在发起人名下，等待期间换班不能把操作算到新账号上。
+            // [AI-Note] Keep the requesting operator on both records even if the signed-in user changes.
+            bool RecordAudit(string eventName, string note)
+            {
+                try
+                {
+                    return _audit.EnqueueAudit(actor.Account, actor.Role.ToString(), eventName, "OptionalCommunication",
+                        $"id={operationId} device={DemoCommunicationConnectionService.DeviceId} {note}");
+                }
+                catch (Exception)
+                {
+                    return false;
+                }
+            }
+
             if (!RecordAudit(action, detail))
             {
                 OperationStatus.Text = DemoText.Get("CommunicationAuditUnavailable");
                 return;
             }
-            await operation(timeout.Token);
+            var result = await DemoConnectionAudit.ExecuteAsync(writer.FlushAsync,
+                () => _refreshSubscribed && _pageRevision == pageRevision &&
+                    ReferenceEquals(actor, _auth.CurrentSession) && _auth.HasRole(DfuiRole.Operator) &&
+                    revisions?.Revision == revision,
+                operation, phase => RecordAudit(action + "." + phase, "result=" + phase), timeout.Token);
+            string feedback = result.Phase switch
+            {
+                "Completed" => string.Empty,
+                "TimedOut" => DemoText.Get("CommunicationTimedOut"),
+                "Denied" => DemoText.Get("CommunicationPermissionChanged"),
+                "AuditUnavailable" => DemoText.Get("CommunicationAuditUnavailable"),
+                _ => DemoText.Get("CommunicationFailed")
+            };
+            if (!result.Recorded && result.Phase != "AuditUnavailable")
+                feedback = (feedback + " " + DemoText.Get("CommunicationOutcomeUnrecorded")).TrimStart();
+            OperationStatus.Text = feedback;
         }
-        catch (OperationCanceledException) when (timeout.IsCancellationRequested)
-        {
-            OperationStatus.Text = DemoText.Get("CommunicationTimedOut");
-            _ = RecordAudit(action + ".TimedOut", "The optional profile operation timed out; writes remained disabled.");
-        }
-        catch
+        catch (Exception)
         {
             OperationStatus.Text = DemoText.Get("CommunicationFailed");
-            _ = RecordAudit(action + ".Failed", "The optional profile operation failed before any write capability was enabled.");
         }
         finally
         {
@@ -186,22 +230,6 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
                 ? Visibility.Collapsed : Visibility.Visible;
             _busy = false;
             Refresh();
-        }
-    }
-
-    private bool RecordAudit(string action, string detail)
-    {
-        try
-        {
-            var session = _auth.CurrentSession;
-            return _audit.EnqueueAudit(session?.Account ?? "system", session?.Role.ToString() ?? "None",
-                action, "OptionalCommunication", detail);
-        }
-        catch (Exception)
-        {
-            // 审计异常与队列拒收都阻止本次连接操作，避免异常逃出按钮事件。
-            // Both audit exceptions and a full queue deny admission without escaping a click handler.
-            return false;
         }
     }
 
@@ -235,8 +263,8 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
         if (!_refreshSubscribed) return;
         var snapshot = _connection.Snapshot;
         bool transitioning = _busy || snapshot.Transitioning;
-        BindParameters(transitioning ? null : snapshot.OnlineSession);
-        bool available = !transitioning && !snapshot.CleanupFailed;
+        bool available = !transitioning && !snapshot.CleanupFailed && _auth.HasRole(DfuiRole.Operator);
+        BindParameters(available ? snapshot.OnlineSession : null);
         ConnectButton.IsEnabled = available && !snapshot.HostActive;
         DisconnectButton.IsEnabled = available && snapshot.HostActive;
         ReconnectButton.IsEnabled = available && snapshot.HostActive;

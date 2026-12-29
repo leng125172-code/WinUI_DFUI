@@ -9,6 +9,7 @@
                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
                          2026-12-29 Codex 补充温度趋势和读数失效提示 / Label the temperature trend and explain unavailable readings
                          2026-12-29 Codex 补充模拟设备参数名称及只读原因 / Label simulator parameters and the read-only constraint
+                         2026-12-29 Codex 区分操作未执行和结果未确认记录 / Distinguish denied access from unconfirmed outcome storage
 功能说明 / Description : 提供 en-US 的界面文案。
                          Supplies display strings for en-US.
 ============================================================================
@@ -146,7 +147,9 @@
   <data name="CommunicationStatusReadFailed" xml:space="preserve"><value>Simulated reads stopped. Disconnect and retry.</value></data>
   <data name="CommunicationStatusStopFailed" xml:space="preserve"><value>Shutdown could not be confirmed. Connections are disabled. Close and restart the workbench.</value></data>
   <data name="CommunicationLifetime" xml:space="preserve"><value>Simulated collection continues when you leave this page. Select Disconnect or exit the app to stop it.</value></data>
-  <data name="CommunicationAuditUnavailable" xml:space="preserve"><value>The audit log is unavailable; this connection is not authorized. Check the local audit service and try again.</value></data>
+  <data name="CommunicationAuditUnavailable" xml:space="preserve"><value>The audit log is unavailable. This action is not authorized. Check the local audit service and try again.</value></data>
+  <data name="CommunicationPermissionChanged" xml:space="preserve"><value>The page or sign-in state changed. The action was not run. Check the current account and permissions.</value></data>
+  <data name="CommunicationOutcomeUnrecorded" xml:space="preserve"><value>The audit log did not confirm the outcome. Check the connection state and local log before retrying.</value></data>
   <data name="CommunicationTimedOut" xml:space="preserve"><value>The action timed out. Check the current connection state before retrying.</value></data>
   <data name="CommunicationFailed" xml:space="preserve"><value>The action failed. Check the current connection state before retrying.</value></data>
   <data name="CommunicationProcessing" xml:space="preserve"><value>Processing</value></data>
