@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-10 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-29 Codex 核对通知阻塞时的停机与取消 / Check shutdown and cancellation during a blocked notification
+//                          2026-12-29 Codex 以错误和拥塞样本核对诊断脱敏 / Test redaction with faulted and backlogged sessions
 // 功能说明 / Description : 验证 ObservabilityBridge 的调用顺序和结果边界。
 //                          Exercises invocation order and outcome boundaries for ObservabilityBridge.
 // ----------------------------------------------------------------------------
@@ -381,6 +382,45 @@ public sealed class ObservabilityBridgeTests
         StringAssert.Contains(json, "\"observed\":1");
         StringAssert.Contains(json, "\"online\":1");
         Assert.IsFalse(json.Contains("device-a", StringComparison.Ordinal));
+        Assert.IsFalse(json.Contains("temperature.raw", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// 只导出已接受快照的数值和枚举，拒绝旧世代及无效诊断覆盖。
+    /// <para>Only accepted counters and enum values may appear in diagnostics. Reject older generations.</para>
+    /// </summary>
+    /// <returns>核对桥接导出内容的任务。 / A task verifying the exported bridge record.</returns>
+    [TestMethod]
+    public async Task DiagnosticsKeepLastAcceptedSessionWithoutIdentifiersOrPayloads()
+    {
+        using var provider = CreateProvider();
+        var bridge = provider.GetRequiredService<IDfuiCommunicationObservabilityBridge>();
+        var source = provider.GetServices<IDfuiDiagnosticsSource>().Single(item => item.Name == "communication-bridge");
+        var snapshot = Supervisor(CommunicationManagedSessionState.Backoff, true, 7);
+        var device = snapshot.Devices.Single() with
+        {
+            RetriesUsed = 3,
+            Commands = new(true, false, 3, 240, 2, true, 6, 14, 3, 11),
+            Publishing = new(true, false, 1, 45, 1, false, 3, 7, 2, 6, 0)
+        };
+        var devices = new[] { device };
+        bridge.ApplySupervisorSnapshot(1, snapshot with { Devices = devices });
+        devices[0] = device with { RetriesUsed = 12 };
+        bridge.ApplySupervisorSnapshot(2, Supervisor(CommunicationManagedSessionState.Online, generation: 6));
+        var data = await source.CaptureAsync();
+        var entry = data.GetProperty("sessions")[0];
+        Assert.AreEqual(7L, entry.GetProperty("generation").GetInt64());
+        Assert.AreEqual(3, entry.GetProperty("retries").GetInt32());
+        Assert.AreEqual("ReadTimedOut", entry.GetProperty("lastFailure").GetString());
+        Assert.AreEqual("Timeout", entry.GetProperty("failureKind").GetString());
+        Assert.AreEqual(2, entry.GetProperty("commandsQueued").GetInt32());
+        Assert.AreEqual(3L, entry.GetProperty("commandsRejected").GetInt64());
+        Assert.AreEqual(1, entry.GetProperty("publishesQueued").GetInt32());
+        Assert.AreEqual(2L, entry.GetProperty("publishesRejected").GetInt64());
+        Assert.AreEqual(1L, data.GetProperty("supervisorSnapshots").GetProperty("rejected").GetInt64());
+        string json = data.GetRawText();
+        Assert.IsFalse(json.Contains("device-a", StringComparison.Ordinal));
+        Assert.IsFalse(json.Contains(device.Session.ConnectionId.ToString(), StringComparison.OrdinalIgnoreCase));
         Assert.IsFalse(json.Contains("temperature.raw", StringComparison.Ordinal));
     }
 

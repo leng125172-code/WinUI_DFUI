@@ -4,6 +4,7 @@
 // 创建人员 / Author      : Codex (AI Assisted)
 // 创建时间 / Created     : 2026-12-29
 // 修改记录 / History     : 2026-12-29 Codex 初始创建 / Initial creation
+//                          2026-12-29 Codex 验证离线、当前会话及断开后的脱敏诊断 / Verify offline, current and disconnected diagnostic snapshots
 // 功能说明 / Description : 验证读数失效、模拟会话切换和趋势生命周期。
 //                          Verify invalid readings, simulated session changes and trend lifetime.
 // ----------------------------------------------------------------------------
@@ -169,6 +170,73 @@ public sealed class DemoCommunicationTests
         Assert.IsFalse(service.Snapshot.Connected);
         Assert.IsFalse(service.Snapshot.Transitioning);
         Assert.AreEqual("Faulted", service.Snapshot.SupervisorState);
+    }
+
+    /// <summary>
+    /// 导出诊断不启动采集，活动会话的报告只含计数和分类，断开后不残留订阅数据。
+    /// <para>Export never initiates polling. A running session reports counters and categories without retaining them after disconnect.</para>
+    /// </summary>
+    /// <returns>等待读数、导出和停机验证完成。 / Completes after reading, export and shutdown checks.</returns>
+    [TestMethod]
+    public async Task DiagnosticsAreColdSanitizedAndScopedToTheActiveSession()
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+        var token = deadline.Token;
+        await using var service = new DemoCommunicationConnectionService(
+            NullLogger<DemoCommunicationConnectionService>.Instance);
+        var source = new DemoCommunicationDiagnosticsSource(service);
+        var before = await source.CaptureAsync(token);
+        Assert.AreEqual("disabled", before.GetProperty("status").GetString());
+        Assert.IsFalse(before.GetProperty("hostActive").GetBoolean());
+        Assert.AreEqual(0, before.GetProperty("hostGeneration").GetInt32());
+        Assert.AreEqual("not-applicable", before.GetProperty("license").GetString());
+        Assert.IsFalse(before.GetProperty("fieldConnection").GetBoolean());
+        Assert.IsFalse(before.GetProperty("writesEnabled").GetBoolean());
+        await service.ConnectAsync(token);
+        var current = await WaitForReadingsAsync(service, token);
+        var running = await source.CaptureAsync(token);
+        Assert.AreEqual("collected", running.GetProperty("status").GetString());
+        Assert.IsTrue(running.GetProperty("hostActive").GetBoolean());
+        Assert.IsNotNull(running.GetProperty("assemblyVersion").GetString());
+        Assert.AreEqual(current.OnlineSession!.Generation, running.GetProperty("sessionGeneration").GetInt64());
+        var stats = running.GetProperty("subscription");
+        long delivered = stats.GetProperty("Delivered").GetInt64();
+        Assert.IsTrue(delivered > 0);
+        Assert.AreEqual(stats.GetProperty("Offered").GetInt64(), delivered + stats.GetProperty("Coalesced").GetInt64()
+            + stats.GetProperty("Dropped").GetInt64() + stats.GetProperty("Buffered").GetInt32());
+        Assert.IsTrue(stats.GetProperty("LatestReceiveToPumpMilliseconds").GetDouble() >= 0);
+        Assert.IsFalse(running.GetRawText().Contains(current.OnlineSession.ConnectionId.ToString(), StringComparison.OrdinalIgnoreCase));
+        Assert.IsFalse(running.GetRawText().Contains(Device, StringComparison.Ordinal));
+        Assert.IsFalse(running.GetRawText().Contains(Temperature, StringComparison.Ordinal));
+        await service.DisconnectAsync(token);
+        var stopped = await source.CaptureAsync(token);
+        Assert.IsFalse(stopped.GetProperty("hostActive").GetBoolean());
+        Assert.AreEqual(System.Text.Json.JsonValueKind.Null, stopped.GetProperty("subscription").ValueKind);
+        Assert.AreEqual(System.Text.Json.JsonValueKind.Null, stopped.GetProperty("sessionGeneration").ValueKind);
+    }
+
+    /// <summary>
+    /// 比对送达采集循环的时间，拒绝把时钟回拨或空批次记为零延迟。
+    /// <para>Measure delivery to the pump without reporting a clock reversal or empty batch as zero delay.</para>
+    /// </summary>
+    [TestMethod]
+    public void SubscriptionDelayIsUnavailableOnClockReversalOrEmptyRead()
+    {
+        var session = new CommunicationSessionId(Device, 1, Guid.NewGuid());
+        var stats = new CommunicationSampleSubscriptionSnapshot(session, false, false, false, 1, 8, 3, 24,
+            6, 2, 2, 1, Now);
+        var old = new CommunicationSample(session, Temperature, 1, CommunicationQuality.Good,
+            CommunicationValue.FromFloat64(9), Now.AddMilliseconds(-200));
+        var latest = new CommunicationSample(session, Counter, 1, CommunicationQuality.Good,
+            CommunicationValue.FromUInt64(7), Now.AddMilliseconds(-5));
+        var read = new CommunicationSampleReadResult(session, [latest, old], false, stats);
+        var result = DemoSubscriptionDiagnostics.From(read, Now);
+        Assert.AreEqual(5d, result.LatestReceiveToPumpMilliseconds);
+        Assert.AreEqual(1L, result.Dropped);
+        Assert.AreEqual(2L, result.Coalesced);
+        Assert.AreEqual(3, result.PeakBuffered);
+        Assert.IsNull(DemoSubscriptionDiagnostics.From(read, Now.AddMilliseconds(-20)).LatestReceiveToPumpMilliseconds);
+        Assert.IsNull(DemoSubscriptionDiagnostics.From(read with { Samples = [] }, Now).LatestReceiveToPumpMilliseconds);
     }
 
     private static async Task<DemoCommunicationSnapshot> WaitForReadingsAsync(

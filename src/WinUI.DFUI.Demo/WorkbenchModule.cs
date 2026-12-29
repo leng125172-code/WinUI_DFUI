@@ -7,6 +7,7 @@
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-29 Codex 在界面线程选定模拟温度趋势标题 / Resolve the simulator trend title before background polling
 //                          2026-12-29 Codex 为设备页注入宿主调度器 / Bind the connection page to the host dispatcher
+//                          2026-12-29 Codex 将模拟连接计数接入工作台诊断包 / Include simulator counters in the workbench diagnostics bundle
 // 功能说明 / Description : 在 Demo 中组织 WorkbenchModule 的界面状态和数据绑定。
 //                          Coordinates view state and data binding for WorkbenchModule in Demo.
 // ----------------------------------------------------------------------------
@@ -35,6 +36,7 @@ using WinUI.DFUI.Trends;
 using WinUI.DFUI.Demo.Localization;
 #if DFUI_DEMO_COMMUNICATION
 using WinUI.DFUI.Demo.Communication;
+using WinUI.DFUI.Diagnostics;
 #endif
 
 namespace WinUI.DFUI.Demo;
@@ -85,6 +87,7 @@ public sealed class WorkbenchModule : IDfuiModule
         {
             TrendTitle = DemoText.Get("CommunicationTemperature")
         });
+        services.AddSingleton<IDfuiDiagnosticsSource, DemoCommunicationDiagnosticsSource>();
         services.AddTransient(provider => new CommunicationPage(
             provider.GetRequiredService<DemoCommunicationConnectionService>(),
             provider.GetRequiredService<IDfuiAuditStore>(),

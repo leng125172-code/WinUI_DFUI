@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-10 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-29 Codex 停机时停止接收通知，等待在途回调退出 / Fence new notifications and join active callbacks on stop
+//                          2026-12-29 Codex 诊断仅保留有效快照的世代、错误分类与排队计数 / Capture generation, fault categories and queue counters from accepted snapshots
 // 功能说明 / Description : 处理 CommunicationObservabilityBridge 中的通讯健康状态与告警。
 //                          Handles communication health and alarms in CommunicationObservabilityBridge.
 // ----------------------------------------------------------------------------
@@ -52,7 +53,13 @@ internal sealed class DfuiCommunicationObservabilityBridge : IDfuiCommunicationO
     }
 
     private readonly record struct DeviceObservation(DfuiCommunicationDeviceObservationBinding Binding,
-        CommunicationSessionId Session, bool Online, bool TimedOut);
+        CommunicationSessionId Session, bool Online, bool TimedOut, SessionCounters Counters);
+
+    private readonly record struct SessionCounters(int Retries, CommunicationSessionFailure? Failure,
+        CommunicationFailureKind? Kind, int? CommandsQueued, long? CommandsRejected, int? PublishesQueued,
+        long? PublishesRejected, int? MessagesBuffered, long? MessagesRefused);
+
+    private DeviceObservation[] _observations = [];
 
     private readonly object _gate = new();
     private readonly IDfuiAlarmService _alarms;
@@ -206,6 +213,7 @@ internal sealed class DfuiCommunicationObservabilityBridge : IDfuiCommunicationO
                 return;
             }
             _supervisorSnapshots++;
+            _observations = observations;
             _supervisorState = snapshot.State;
             var online = 0;
             var timedOut = 0;
@@ -247,11 +255,38 @@ internal sealed class DfuiCommunicationObservabilityBridge : IDfuiCommunicationO
     public Task<JsonElement> CaptureAsync(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var snapshot = GetSnapshot();
+        DfuiCommunicationObservabilitySnapshot snapshot;
+        DeviceObservation[] devices;
+        int queued;
+        bool closed;
+        lock (_gate)
+        {
+            snapshot = GetSnapshot();
+            devices = _observations;
+            queued = _pendingNotifications.Count;
+            closed = _notificationsClosed;
+        }
+
+        // [AI-Note] 数组发布后不再修改。锁外只序列化有限的数值和枚举，不序列化设备配置、会话标识或报文。
+        // Published arrays are immutable. Serialize only counters and enum labels outside the lock, never configuration, IDs or frames.
         return Task.FromResult(JsonSerializer.SerializeToElement(new
         {
             status = "collected",
             supervisorState = snapshot.SupervisorState.ToString(),
+            sessions = devices.Select((item, index) => new
+            {
+                slot = index,
+                generation = item.Session.Generation,
+                retries = item.Counters.Retries,
+                lastFailure = item.Counters.Failure?.ToString(),
+                failureKind = item.Counters.Kind?.ToString(),
+                commandsQueued = item.Counters.CommandsQueued,
+                commandsRejected = item.Counters.CommandsRejected,
+                publishesQueued = item.Counters.PublishesQueued,
+                publishesRejected = item.Counters.PublishesRejected,
+                messagesBuffered = item.Counters.MessagesBuffered,
+                messagesRejectedCapacity = item.Counters.MessagesRefused
+            }),
             devices = new { online = snapshot.OnlineDevices, offline = snapshot.OfflineDevices, timedOut = snapshot.TimedOutDevices },
             samples = new
             {
@@ -273,7 +308,7 @@ internal sealed class DfuiCommunicationObservabilityBridge : IDfuiCommunicationO
                 unchanged = snapshot.AlarmUnchanged,
                 rejected = snapshot.AlarmRejected
             },
-            notifications = new { accepted = snapshot.NotificationsAccepted, rejected = snapshot.NotificationsRejected },
+            notifications = new { accepted = snapshot.NotificationsAccepted, rejected = snapshot.NotificationsRejected, queued, closed },
             supervisorSnapshots = new { applied = snapshot.SupervisorSnapshots, rejected = snapshot.SupervisorSnapshotsRejected }
         }));
     }
@@ -306,7 +341,12 @@ internal sealed class DfuiCommunicationObservabilityBridge : IDfuiCommunicationO
             var online = device.State == CommunicationManagedSessionState.Online;
             var timedOut = device.State is CommunicationManagedSessionState.Backoff or CommunicationManagedSessionState.Faulted &&
                 device.LastFaults.Any(fault => fault.Kind == CommunicationFailureKind.Timeout);
-            prepared[index++] = new(binding, device.Session, online, timedOut);
+            var fault = device.LastFaults.LastOrDefault();
+            prepared[index++] = new(binding, device.Session, online, timedOut,
+                new(device.RetriesUsed, fault?.Failure, fault?.Kind,
+                    device.Commands?.Queued, device.Commands?.Rejected,
+                    device.Publishing?.Queued, device.Publishing?.Rejected,
+                    device.Messages?.BufferedMessages, device.Messages?.RejectedCapacity));
         }
         // A snapshot with an unbound device is not the complete configured device set.
         // Reject the whole snapshot before any alarm, session fence, or count changes.

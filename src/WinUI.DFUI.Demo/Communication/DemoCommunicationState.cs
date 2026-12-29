@@ -7,6 +7,7 @@
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-21 Codex 从 DemoCommunicationConnectionService.cs 拆分 / Extracted from DemoCommunicationConnectionService.cs
 //                          2026-12-29 Codex 拒绝迟到的采集结果并清除失效读数 / Reject late observations and clear invalid readings
+//                          2026-12-29 Codex 按当前会话保存可导出的计数 / Capture exportable counters for the active session
 // 功能说明 / Description : 为 DemoCommunicationConnectionService 提供 BeginTransition, SetObservation, Set 操作，调用范围由 DemoCommunicationState 限定。
 //                          Provides BeginTransition, SetObservation, Set operations for DemoCommunicationConnectionService through DemoCommunicationState.
 // ----------------------------------------------------------------------------
@@ -54,7 +55,8 @@ internal sealed class DemoCommunicationState
 
     internal void SetObservation(int generation, CommunicationSupervisorSnapshot supervisor,
         DfuiCommunicationObservabilitySnapshot observation, CommunicationSample? temperature,
-        CommunicationSample? cycles, DfuiTrendSnapshot? trend, int activeAlarms, DateTimeOffset now)
+        CommunicationSample? cycles, DfuiTrendSnapshot? trend, int activeAlarms, DateTimeOffset now,
+        CommunicationSessionId? deliverySession = null, DemoSubscriptionDiagnostics? delivery = null)
     {
         lock (_gate)
         {
@@ -71,7 +73,11 @@ internal sealed class DemoCommunicationState
                 "CommunicationStatusReading";
             Set(new(generation, true, false, supervisor.State.ToString(), device?.State.ToString() ?? "Unavailable",
                 session, usableTemperature, usableCycles, observation.SamplesObserved,
-                session is not null && temperature?.Session == session ? trend : null, activeAlarms, status, now));
+                session is not null && temperature?.Session == session ? trend : null, activeAlarms, status, now)
+            {
+                Diagnostics = device is null ? null : DemoCommunicationDiagnostics.From(device, observation,
+                    session is not null && deliverySession == session ? delivery : null)
+            });
         }
     }
 

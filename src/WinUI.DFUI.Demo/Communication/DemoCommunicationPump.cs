@@ -7,6 +7,7 @@
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-21 Codex 从 DemoCommunicationConnectionService.cs 拆分 / Extracted from DemoCommunicationConnectionService.cs
 //                          2026-12-29 Codex 同步采样与趋势，任一任务故障时结束同组任务 / Publish samples with trends and stop both workers on either failure
+//                          2026-12-29 Codex 按当前会话保存可导出的计数 / Capture exportable counters for the active session
 // 功能说明 / Description : 为 DemoCommunicationConnectionService 提供 StartAsync, StopAsync, RunAsync 操作，调用范围由 DemoCommunicationPump 限定。
 //                          Provides StartAsync, StopAsync, RunAsync operations for DemoCommunicationConnectionService through DemoCommunicationPump.
 // ----------------------------------------------------------------------------
@@ -44,6 +45,8 @@ internal sealed class DemoCommunicationPump(
     private readonly int _generation = state.Current.Generation;
     private readonly DemoTemperatureTrend _temperature = new(trends);
     private CommunicationSample? _cycles;
+    private CommunicationSessionId? _deliverySession;
+    private DemoSubscriptionDiagnostics? _delivery;
 
     /// <inheritdoc />
     /// <remarks>
@@ -99,10 +102,13 @@ internal sealed class DemoCommunicationPump(
                 var read = await subscription.ReadAsync(16, token).ConfigureAwait(false);
                 if (read.Completed) break;
                 if (read.Samples.Count == 0) continue;
+                var delivered = DemoSubscriptionDiagnostics.From(read, DateTimeOffset.UtcNow);
                 var batch = new CommunicationSampleBatch(read.Session, read.Samples);
                 lock (_observationGate)
                 {
                     bridge.ApplySamples(batch);
+                    _deliverySession = read.Session;
+                    _delivery = delivered;
                     foreach (var sample in batch.Samples)
                     {
                         // [AI-Note] 新的坏质量样本也会替换旧值，显示层据此清空读数。
@@ -153,7 +159,7 @@ internal sealed class DemoCommunicationPump(
                 var observation = bridge.GetSnapshot();
                 int activeAlarms = alarms.Read().Entries.Count(item => item.IsActive);
                 state.SetObservation(_generation, supervisorSnapshot, observation, _temperature.Latest, _cycles,
-                    _temperature.Read(), activeAlarms, DateTimeOffset.UtcNow);
+                    _temperature.Read(), activeAlarms, DateTimeOffset.UtcNow, _deliverySession, _delivery);
             }
         }
         while (await timer.WaitForNextTickAsync(token).ConfigureAwait(false));

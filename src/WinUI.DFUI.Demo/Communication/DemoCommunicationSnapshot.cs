@@ -7,6 +7,7 @@
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-21 Codex 从 DemoCommunicationConnectionService.cs 拆分 / Extracted from DemoCommunicationConnectionService.cs
 //                          2026-12-29 Codex 区分宿主存活和设备在线，按会话保留读数 / Separate Host lifetime from device availability and bind readings to their session
+//                          2026-12-29 Codex 按当前会话保存可导出的计数 / Capture exportable counters for the active session
 // 功能说明 / Description : 将 Generation, Connected, Transitioning, SupervisorState 等关联数据传给 DemoCommunicationConnectionService，保持同一份上下文。
 //                          Groups Generation, Connected, Transitioning, SupervisorState in a single DemoCommunicationSnapshot context for DemoCommunicationConnectionService.
 // ----------------------------------------------------------------------------
@@ -43,6 +44,7 @@ internal sealed record DemoCommunicationSnapshot(
     string Status,
     DateTimeOffset UpdatedAt)
 {
+    internal DemoCommunicationDiagnostics? Diagnostics { get; init; }
     internal bool CleanupFailed => Status == "CommunicationStatusStopFailed";
     internal bool Connected => OnlineSession is not null;
     internal int TrendPoints => Trend?.Points.Count ?? 0;
