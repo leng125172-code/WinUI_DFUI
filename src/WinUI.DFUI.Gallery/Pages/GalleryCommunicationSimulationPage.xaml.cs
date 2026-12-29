@@ -9,6 +9,7 @@
 //                          2026-12-29 Codex 复用可选桥接中的窗口节流逻辑 / Use the window throttle in the optional bridge
 //                          2026-12-29 Codex 按当前会话重新显示温度及重连状态 / Render temperature and recovery for the current session
 //                          2026-12-29 Codex 保留紧凑布局的完整数值和单位 / Keep numbers and units together in compact layouts
+//                          2026-12-30 Codex 切换语言时同步翻译活动告警 / Localize active simulator alarms on each language change
 // 功能说明 / Description : 在 Pages 中组织 GalleryCommunicationSimulationPage 的界面状态和数据绑定。
 //                          Coordinates view state and data binding for GalleryCommunicationSimulationPage in Pages.
 // ----------------------------------------------------------------------------
@@ -176,7 +177,33 @@ public sealed partial class GalleryCommunicationSimulationPage : Page, IDfuiNavi
             _session.Get("CommunicationAlarmSummary"), active.Length, alarm.Entries.Count, observation.AlarmApplied);
         AlarmEntries.ItemsSource = active.Length == 0
             ? [_session.Get("CommunicationNoActiveAlarm")]
-            : active.Select(item => $"{item.Definition.Severity}: {item.Definition.Title}").ToArray();
+            : active.Select(item => FormatAlarm(item.Definition)).ToArray();
+    }
+
+    /// <summary>
+    /// 按当前界面语言显示模拟器的告警，原始记录保留登记时的标识和等级。
+    /// <para>Render simulator alarms in the current language while retaining the recorded keys and severity.</para>
+    /// </summary>
+    /// <param name="definition">告警登记信息。 / Registered alarm definition.</param>
+    /// <returns>等级和告警说明。 / Severity and alarm message.</returns>
+    private string FormatAlarm(DfuiAlarmDefinition definition)
+    {
+        string severity = definition.Severity switch
+        {
+            DfuiAlarmSeverity.Warning => _session.Get("CommunicationAlarmWarning"),
+            DfuiAlarmSeverity.Error => _session.Get("CommunicationAlarmError"),
+            _ => definition.Severity.ToString()
+        };
+        string title = definition.Key switch
+        {
+            GalleryCommunicationSimulation.TemperatureUncertain => _session.Get("CommunicationAlarmUncertain"),
+            GalleryCommunicationSimulation.TemperatureBad => _session.Get("CommunicationAlarmBad"),
+            GalleryCommunicationSimulation.TemperatureStale => _session.Get("CommunicationAlarmStale"),
+            GalleryCommunicationSimulation.DeviceOffline => _session.Get("CommunicationAlarmOffline"),
+            GalleryCommunicationSimulation.DeviceTimeout => _session.Get("CommunicationAlarmTimeout"),
+            _ => definition.Title
+        };
+        return $"{severity} · {title}";
     }
 
     private void OnSimulateDisconnect(object sender, RoutedEventArgs args)

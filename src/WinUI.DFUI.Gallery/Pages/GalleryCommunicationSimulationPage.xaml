@@ -8,6 +8,7 @@
                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
                          2026-12-29 Codex 限定断线状态文字的可用宽度 / Wrap disconnect status within the card
                          2026-12-29 Codex 窄窗改用单列指标、趋势和告警 / Stack metrics, trends and alarms on narrow pages
+                         2026-12-30 Codex 随八条趋势记录的实际高度排版 / Measure all eight recent readings at their content height
 功能说明 / Description : 声明 GalleryCommunicationSimulationPage 的页面结构、资源和绑定。
                          Declares the visual tree, resources and bindings for GalleryCommunicationSimulationPage.
 ============================================================================
@@ -121,13 +122,31 @@
                 <StackPanel x:Name="TrendPanel" Spacing="10">
                     <TextBlock x:Name="PipelineHeading" Style="{StaticResource DfSectionText}" />
                     <TextBlock x:Name="PipelineSummary" Style="{StaticResource DfBody}" TextWrapping="Wrap" />
-                    <ListView x:Name="TrendPoints" MaxHeight="260" SelectionMode="None"
-                              AutomationProperties.AutomationId="CommunicationTrendPoints" />
+                    <!-- [AI-Note] 最多显示八条记录，整页统一滚动，避免固定高度截断最后一行。
+                         [AI-Note] Only eight readings are displayed. Let the page scroll so the final row fits. -->
+                    <ListView x:Name="TrendPoints" SelectionMode="None"
+                              ScrollViewer.VerticalScrollMode="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                              ScrollViewer.HorizontalScrollMode="Disabled"
+                              AutomationProperties.AutomationId="CommunicationTrendPoints">
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="MinHeight" Value="0" />
+                                <Setter Property="Padding" Value="12,4" />
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
                 </StackPanel>
                 <StackPanel x:Name="AlarmPanel" Grid.Column="1" Spacing="10">
                     <TextBlock x:Name="AlarmHeading" Style="{StaticResource DfSectionText}" />
                     <TextBlock x:Name="AlarmSummary" Style="{StaticResource DfBody}" TextWrapping="Wrap" />
-                    <ListView x:Name="AlarmEntries" MaxHeight="260" SelectionMode="None"
+                    <ListView x:Name="AlarmEntries" SelectionMode="None"
+                              ScrollViewer.VerticalScrollMode="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled"
                               ScrollViewer.HorizontalScrollMode="Disabled"
                               AutomationProperties.AutomationId="CommunicationAlarmEntries">
                         <ListView.ItemContainerStyle>

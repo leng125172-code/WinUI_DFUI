@@ -9,6 +9,7 @@
                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
                          2026-12-29 Codex 区分断线请求、重试和恢复采集 / Distinguish disconnect requests, retries and resumed readings
                          2026-12-29 Codex 精简模拟设备标题并写明断线操作 / Shorten the simulator heading and clarify the disconnect action
+                         2026-12-30 Codex 按语言显示活动告警和忽略的样本数 / Localize active alarms and ignored sample counts
 功能说明 / Description : 提供 en-US 的界面文案。
                          Supplies display strings for en-US.
 ============================================================================
@@ -1488,7 +1489,14 @@
   <data name="CommunicationTemperatureLabel" xml:space="preserve"><value>Simulated temperature</value></data>
   <data name="CommunicationReadCountLabel" xml:space="preserve"><value>Successful reads</value></data>
   <data name="CommunicationPipelineHeading" xml:space="preserve"><value>Collection and trends</value></data>
-  <data name="CommunicationPipelineSummary" xml:space="preserve"><value>Collected samples {0} · trend points {1} · gaps {2} · not applied {3}</value></data>
+  <data name="CommunicationPipelineSummary" xml:space="preserve"><value>Samples {0} · trend points {1} · gaps {2} · ignored {3}</value></data>
+  <data name="CommunicationAlarmWarning" xml:space="preserve"><value>Warning</value></data>
+  <data name="CommunicationAlarmError" xml:space="preserve"><value>Error</value></data>
+  <data name="CommunicationAlarmUncertain" xml:space="preserve"><value>Temperature reading uncertain</value></data>
+  <data name="CommunicationAlarmBad" xml:space="preserve"><value>Invalid temperature reading</value></data>
+  <data name="CommunicationAlarmStale" xml:space="preserve"><value>Temperature reading out of date</value></data>
+  <data name="CommunicationAlarmOffline" xml:space="preserve"><value>Simulated device offline</value></data>
+  <data name="CommunicationAlarmTimeout" xml:space="preserve"><value>Simulated device timed out</value></data>
   <data name="CommunicationAlarmHeading" xml:space="preserve"><value>Simulated alarms</value></data>
   <data name="CommunicationAlarmSummary" xml:space="preserve"><value>Active {0} · recorded {1} · state changes {2}</value></data>
   <data name="CommunicationBoundaryHeading" xml:space="preserve"><value>Data source</value></data>

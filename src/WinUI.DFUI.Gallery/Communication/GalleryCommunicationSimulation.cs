@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-11 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-29 Codex 关联宿主内的模拟设备读数 / Share session readings within one simulation Host
+//                          2026-12-30 Codex 供告警登记和界面翻译共用原有标识 / Share existing alarm keys with the localized view
 // 功能说明 / Description : 在 Communication 中组织 GalleryCommunicationSimulation 的界面状态和数据绑定。
 //                          Coordinates view state and data binding for GalleryCommunicationSimulation in Communication.
 // ----------------------------------------------------------------------------
@@ -37,6 +38,11 @@ internal static class GalleryCommunicationSimulation
     internal const string TemperaturePoint = "temperature";
     internal const string CyclePoint = "cycle-count";
     internal const string TemperatureTrend = "gallery.communication.temperature";
+    internal const string TemperatureUncertain = "gallery.communication.temperature.uncertain";
+    internal const string TemperatureBad = "gallery.communication.temperature.bad";
+    internal const string TemperatureStale = "gallery.communication.temperature.stale";
+    internal const string DeviceOffline = "gallery.communication.device.offline";
+    internal const string DeviceTimeout = "gallery.communication.device.timeout";
 
     internal static IServiceCollection AddGalleryCommunicationSimulation(this IServiceCollection services)
     {
@@ -72,17 +78,17 @@ internal static class GalleryCommunicationSimulation
                 new DfuiTrendDefinition(TemperatureTrend, "Simulated temperature", "°C"),
                 [
                     new(CommunicationQuality.Uncertain,
-                        new DfuiAlarmDefinition("gallery.communication.temperature.uncertain", "Simulated quality uncertain", "Gallery simulation", DfuiAlarmSeverity.Warning)),
+                        new DfuiAlarmDefinition(TemperatureUncertain, "Simulated quality uncertain", "Gallery simulation", DfuiAlarmSeverity.Warning)),
                     new(CommunicationQuality.Bad,
-                        new DfuiAlarmDefinition("gallery.communication.temperature.bad", "Simulated quality bad", "Gallery simulation", DfuiAlarmSeverity.Error)),
+                        new DfuiAlarmDefinition(TemperatureBad, "Simulated quality bad", "Gallery simulation", DfuiAlarmSeverity.Error)),
                     new(CommunicationQuality.Stale,
-                        new DfuiAlarmDefinition("gallery.communication.temperature.stale", "Simulated quality stale", "Gallery simulation", DfuiAlarmSeverity.Warning))
+                        new DfuiAlarmDefinition(TemperatureStale, "Simulated quality stale", "Gallery simulation", DfuiAlarmSeverity.Warning))
                 ]));
             options.Points.Add(new DfuiCommunicationPointObservationBinding(DeviceId, CyclePoint,
                 CommunicationValueKind.UInt64));
             options.Devices.Add(new DfuiCommunicationDeviceObservationBinding(DeviceId,
-                new DfuiAlarmDefinition("gallery.communication.device.offline", "Simulated device offline", "Gallery simulation", DfuiAlarmSeverity.Error),
-                new DfuiAlarmDefinition("gallery.communication.device.timeout", "Simulated device timeout", "Gallery simulation", DfuiAlarmSeverity.Warning)));
+                new DfuiAlarmDefinition(DeviceOffline, "Simulated device offline", "Gallery simulation", DfuiAlarmSeverity.Error),
+                new DfuiAlarmDefinition(DeviceTimeout, "Simulated device timeout", "Gallery simulation", DfuiAlarmSeverity.Warning)));
         });
         services.AddSingleton<GallerySimulationReadings>();
         services.AddHostedService<GalleryCommunicationSimulationPump>();

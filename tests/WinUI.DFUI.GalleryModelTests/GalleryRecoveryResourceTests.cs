@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-29
 // 修改记录 / History     : 2026-12-29 Codex 首次创建 / Initial creation
 //                          2026-12-29 Codex 检查窄窗读数和告警布局 / Verify narrow reading and alarm layout
+//                          2026-12-30 Codex 核对完整列表和模拟告警翻译 / Check full rows and both sets of alarm strings
 // 功能说明 / Description : 验证模拟设备断线后读数和界面状态的来源。
 //                          Verify recovery evidence after simulated disconnects.
 // ----------------------------------------------------------------------------
@@ -95,6 +96,52 @@ public sealed class GalleryRecoveryResourceTests
         var message = alarms.Descendants().Single(element => element.Name.LocalName == "TextBlock");
         Assert.AreEqual("{Binding}", (string?)message.Attribute("Text"));
         Assert.AreEqual("Wrap", (string?)message.Attribute("TextWrapping"));
+    }
+
+    /// <summary>
+    /// 趋势和告警随内容测量，垂直滚动由页面负责，文本放大时可以换行。
+    /// <para>Let the page scroll both lists at their measured height and allow text to wrap at larger scales.</para>
+    /// </summary>
+    [TestMethod]
+    public void SimulatorListsLeaveScrollingToThePage()
+    {
+        var page = Load("Boundaries.Gallery.CommunicationPage.xaml");
+        foreach (var id in new[] { "CommunicationTrendPoints", "CommunicationAlarmEntries" })
+        {
+            var list = page.Descendants().Single(node => (string?)node.Attribute("AutomationProperties.AutomationId") == id);
+            Assert.IsTrue(list.Ancestors().Any(node => node.Name.LocalName == "ScrollViewer"));
+            Assert.IsNull(list.Attribute("Height"));
+            Assert.IsNull(list.Attribute("MaxHeight"));
+            Assert.AreEqual("Disabled", (string?)list.Attribute("ScrollViewer.VerticalScrollMode"));
+            Assert.AreEqual("Disabled", (string?)list.Attribute("ScrollViewer.VerticalScrollBarVisibility"));
+            var text = list.Descendants().Single(node => node.Name.LocalName == "TextBlock");
+            Assert.AreEqual("Wrap", (string?)text.Attribute("TextWrapping"));
+        }
+    }
+
+    /// <summary>
+    /// 五种告警与两种等级分别有中英文说明，采样统计的四个值按原顺序显示。
+    /// <para>Verify five alarm messages and two severities per language, plus the order of all four sampling counters.</para>
+    /// </summary>
+    [TestMethod]
+    public void BothLanguagesDescribeEachSimulationAlarmAndCounter()
+    {
+        string[] suffixes = ["Warning", "Error", "Uncertain", "Bad", "Stale", "Offline", "Timeout"];
+        foreach (var language in new[] { "zh-CN", "en-US" })
+        {
+            var resources = Load($"Gallery.{language}.resw").Descendants("data")
+                .ToDictionary(item => (string)item.Attribute("name")!, item => (string)item.Element("value")!);
+            var messages = suffixes.Select(key => resources["CommunicationAlarm" + key]).ToArray();
+            Assert.AreEqual(suffixes.Length, messages.Distinct().Count());
+            foreach (string message in messages)
+            {
+                Assert.IsFalse(string.IsNullOrWhiteSpace(message));
+                Assert.AreEqual(language == "zh-CN", message.Any(c => c is >= '\u4e00' and <= '\u9fff'));
+            }
+            var summary = string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                resources["CommunicationPipelineSummary"], 1, 2, 3, 4);
+            Assert.AreEqual("1234", string.Concat(summary.Where(char.IsDigit)));
+        }
     }
 
     private static XDocument Load(string name)
