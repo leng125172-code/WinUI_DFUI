@@ -11,6 +11,7 @@
                          2026-12-29 Codex 限制默认登录标题宽度并保留完整名称 / Fit the default sign-in heading and retain its full name
                          2026-12-30 Codex 对齐状态点与标签文字 / Align badge indicators and labels
                          2026-12-30 Codex 由趋势图所在行预留绘图区 / Reserve plot space in the trend grid row
+                         2026-12-30 Codex 对齐同排指标卡的读数 / Align readings across a row of metric cards
 功能说明 / Description : 定义控件模板、画刷和可复用样式。
                          Defines reusable control templates, brushes and styles.
 ============================================================================
@@ -610,7 +611,8 @@ AI 修改 / AI Edit      : Codex / GPT-6，参数、标题和登录模板 / Para
                             <Grid Grid.Column="1" Padding="14,11,14,12">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
+                                    <!-- [AI-Note] 标题换行时，同排读数仍靠下对齐。 / Bottom-align peer values even when one title wraps. -->
+                                    <RowDefinition Height="*" />
                                     <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
                                 <Grid ColumnSpacing="8">

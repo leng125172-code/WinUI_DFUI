@@ -5,10 +5,11 @@
 // 创建时间 / Created     : 2026-12-01
 // 修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-30 Codex 统一登录和调整窗口时的标题布局 / Share title layout between sign-in and resizing
 // 功能说明 / Description : 在 Demo 中组织 Demo MainWindow 的窗口作用域与生命周期。
 //                          Coordinates window scope and lifetime for Demo MainWindow in Demo.
 // ----------------------------------------------------------------------------
-// AI 修改 / AI Edit      : Codex / GPT-6，仅补充说明 / Documentation only
+// AI 修改 / AI Edit      : Codex / GPT-6，窄窗仅保留一份标题 / Keep a single title in narrow windows
 // 核心职责 / Core Duty   : 将演示数据及交互结果映射到 Demo MainWindow。
 //                          Map view data and interaction results to Demo MainWindow.
 // 关键约束 / Constraints : 窗口关闭后停止操作其界面对象，避免继续持有订阅。
@@ -215,11 +216,22 @@ public sealed partial class MainWindow : Window
         bool startupVisible = Startup.Visibility == Visibility.Visible;
         _showWorkbenchTitle = !loginVisible && !startupVisible && WorkbenchLayer.Visibility == Visibility.Visible;
         Workspace.Visibility = loginVisible ? Visibility.Collapsed : Visibility.Visible;
-        WorkbenchTitleCommands.Visibility = _showWorkbenchTitle && Root.ActualWidth >= 640 ? Visibility.Visible : Visibility.Collapsed;
-        NarrowBrand.Visibility = _showWorkbenchTitle && Root.ActualWidth < 640 ? Visibility.Visible : Visibility.Collapsed;
-        WorkbenchTitleBar.IconSource = _showWorkbenchTitle && Root.ActualWidth >= 640 ? _workbenchIconSource : null;
-        WorkbenchTitleBar.Title = _showWorkbenchTitle ? DemoText.Get("ShellTitle") : "";
-        WorkbenchTitleBar.Subtitle = _showWorkbenchTitle && Root.ActualWidth >= 700 ? DemoText.Get("ShellLine") : "";
+        UpdateTitleLayout(Root.ActualWidth);
+    }
+
+    /// <summary>窄窗使用左侧图标和标题，宽窗使用标题栏的标准布局。
+    /// <para>Use the left header in narrow windows and the native title layout in wide windows.</para></summary>
+    /// <param name="width">根布局的可用宽度，单位为 DIP。 / Available root width in DIPs.</param>
+    private void UpdateTitleLayout(double width)
+    {
+        bool standard = _showWorkbenchTitle && width >= 640;
+        // [AI-Note] 窄窗左侧已包含工序台名称。登录和启动期间两处都隐藏。
+        // [AI-Note] The narrow header already contains the name. Hide both during sign-in and startup.
+        WorkbenchTitleCommands.Visibility = standard ? Visibility.Visible : Visibility.Collapsed;
+        NarrowBrand.Visibility = _showWorkbenchTitle && !standard ? Visibility.Visible : Visibility.Collapsed;
+        WorkbenchTitleBar.IconSource = standard ? _workbenchIconSource : null;
+        WorkbenchTitleBar.Title = standard ? DemoText.Get("ShellTitle") : string.Empty;
+        WorkbenchTitleBar.Subtitle = standard && width >= 700 ? DemoText.Get("ShellLine") : string.Empty;
     }
 
     /// <summary>
@@ -523,11 +535,7 @@ public sealed partial class MainWindow : Window
 
     private void OnRootSizeChanged(object sender, SizeChangedEventArgs args)
     {
-        WorkbenchTitleBar.Subtitle = _showWorkbenchTitle && args.NewSize.Width >= 700 ? DemoText.Get("ShellLine") : "";
-        WorkbenchTitleCommands.Visibility = _showWorkbenchTitle && args.NewSize.Width >= 640
-            ? Visibility.Visible : Visibility.Collapsed;
-        NarrowBrand.Visibility = _showWorkbenchTitle && args.NewSize.Width < 640 ? Visibility.Visible : Visibility.Collapsed;
-        WorkbenchTitleBar.IconSource = _showWorkbenchTitle && args.NewSize.Width >= 640 ? _workbenchIconSource : null;
+        UpdateTitleLayout(args.NewSize.Width);
         NavRail.SetMinimal(args.NewSize.Width < 640);
     }
 

@@ -12,6 +12,7 @@
                          2026-12-29 Codex 区分操作未执行和结果未确认记录 / Distinguish denied access from unconfirmed outcome storage
                          2026-12-29 Codex 按模拟连接状态显示离页提示与停止结果 / Show navigation guidance and stop status for the active simulator state
                          2026-12-29 Codex 区分本机模拟告警与现场告警 / Identify simulated alarm conditions and transitions
+                         2026-12-30 Codex 记录本机模拟设备的连接请求 / Describe operator requests for the local simulator
 功能说明 / Description : 提供 en-US 的界面文案。
                          Supplies display strings for en-US.
 ============================================================================
@@ -149,6 +150,9 @@
   <data name="CommunicationStatusReadFailed" xml:space="preserve"><value>Simulated reads stopped. Disconnect and retry.</value></data>
   <data name="CommunicationStatusStopFailed" xml:space="preserve"><value>Shutdown could not be confirmed. Connections are disabled. Close and restart the workbench.</value></data>
   <data name="CommunicationLifetime" xml:space="preserve"><value>Collection continues when you leave this page. Select Disconnect or exit the workbench to stop it.</value></data>
+  <data name="CommunicationConnectRequest" xml:space="preserve"><value>Requested a connection to the local simulator.</value></data>
+  <data name="CommunicationDisconnectRequest" xml:space="preserve"><value>Requested disconnection from the local simulator.</value></data>
+  <data name="CommunicationReconnectRequest" xml:space="preserve"><value>Requested reconnection to the local simulator.</value></data>
   <data name="CommunicationAuditUnavailable" xml:space="preserve"><value>The audit log is unavailable. This action is not authorized. Check the local audit service and try again.</value></data>
   <data name="CommunicationPermissionChanged" xml:space="preserve"><value>The page or sign-in state changed. The action was not run. Check the current account and permissions.</value></data>
   <data name="CommunicationOutcomeUnrecorded" xml:space="preserve"><value>The audit log did not confirm the outcome. Check the connection state and local log before retrying.</value></data>

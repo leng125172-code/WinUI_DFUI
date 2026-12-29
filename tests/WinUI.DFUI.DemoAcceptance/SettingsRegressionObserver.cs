@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-02
 // 修改记录 / History     : 2026-12-02 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-30 Codex 检查登录后和调整宽度时的标题数量 / Count title sources after sign-in and resizing
 // 功能说明 / Description : 验证 SettingsRegressionObserver 的调用顺序和结果边界。
 //                          Exercises invocation order and outcome boundaries for SettingsRegressionObserver.
 // ----------------------------------------------------------------------------
@@ -40,7 +41,24 @@ internal static class SettingsRegressionObserver
         var all = Descendants(window.Content).OfType<FrameworkElement>().ToArray();
         checks["About footer and label are absent"] = !all.Any(x => AutomationProperties.GetAutomationId(x) is "RailAbout" or "RailAboutLabel");
         T Find<T>(string id) where T : FrameworkElement => all.OfType<T>().Single(x => AutomationProperties.GetAutomationId(x) == id);
-        if (command.StartsWith("settings-metrics", StringComparison.Ordinal))
+        if (command is "settings-title-narrow" or "settings-title-wide" or "settings-title-return")
+        {
+            // [AI-Note] 根据实际宽度核对标题来源，不能只比较两处字符串是否相同。
+            // [AI-Note] Check which header is visible at the measured width. Both labels can contain identical text.
+            var root = (FrameworkElement)window.Content;
+            var title = Find<TitleBar>("WorkbenchTitleBar");
+            var brand = (FrameworkElement)title.LeftHeader;
+            var label = Descendants(brand).OfType<TextBlock>().Single(item => item.Name == "NarrowTitle");
+            bool compact = root.ActualWidth < 640;
+            bool nativeTitle = !string.IsNullOrWhiteSpace(title.Title);
+            bool narrowTitle = brand.Visibility == Visibility.Visible && label.IsLoaded &&
+                label.ActualWidth > 0 && !string.IsNullOrWhiteSpace(label.Text);
+            checks["requested window class"] = compact == (command != "settings-title-wide");
+            checks["exactly one workbench title"] = nativeTitle != narrowTitle && narrowTitle == compact;
+            checks["only the standard header supplies the title icon"] = (title.IconSource is not null) == !compact;
+            samples["workbench"] = new { root.ActualWidth, nativeTitle, narrowTitle };
+        }
+        else if (command.StartsWith("settings-metrics", StringComparison.Ordinal))
         {
             var notification = Find<Button>("NotificationCenterButton");
             var replay = Find<Button>("ReplayStartup");

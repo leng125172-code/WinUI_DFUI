@@ -12,6 +12,7 @@
                          2026-12-29 Codex 区分操作未执行和结果未确认记录 / Distinguish denied access from unconfirmed outcome storage
                          2026-12-29 Codex 按模拟连接状态显示离页提示与停止结果 / Show navigation guidance and stop status for the active simulator state
                          2026-12-29 Codex 区分本机模拟告警与现场告警 / Identify simulated alarm conditions and transitions
+                         2026-12-30 Codex 记录本机模拟设备的连接请求 / Describe operator requests for the local simulator
 功能说明 / Description : 提供 zh-CN 的界面文案。
                          Supplies display strings for zh-CN.
 ============================================================================
@@ -149,6 +150,9 @@
   <data name="CommunicationStatusReadFailed" xml:space="preserve"><value>模拟数据读取中断；请断开后重试。</value></data>
   <data name="CommunicationStatusStopFailed" xml:space="preserve"><value>未能确认模拟采集已停止。已禁用连接，请关闭工作台后重新启动。</value></data>
   <data name="CommunicationLifetime" xml:space="preserve"><value>切换页面后仍会采集模拟数据。点击“断开”或退出工作台可停止采集。</value></data>
+  <data name="CommunicationConnectRequest" xml:space="preserve"><value>请求连接本机模拟设备。</value></data>
+  <data name="CommunicationDisconnectRequest" xml:space="preserve"><value>请求断开本机模拟设备。</value></data>
+  <data name="CommunicationReconnectRequest" xml:space="preserve"><value>请求重新连接本机模拟设备。</value></data>
   <data name="CommunicationAuditUnavailable" xml:space="preserve"><value>审计记录不可用，本次操作未获准执行。请检查本机记录服务后重试。</value></data>
   <data name="CommunicationPermissionChanged" xml:space="preserve"><value>页面或登录状态已变更，本次操作未执行。请确认当前账号和操作权限。</value></data>
   <data name="CommunicationOutcomeUnrecorded" xml:space="preserve"><value>未能确认操作结果已写入审计日志。请先核对连接状态和本机日志。</value></data>

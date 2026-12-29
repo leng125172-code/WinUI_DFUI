@@ -11,6 +11,7 @@
 //                          2026-12-29 Codex 确认连接审计提交并复核操作员身份 / Confirm the audit commit and recheck operator identity
 //                          2026-12-29 Codex 按窗口节拍合并刷新，离页时释放回调 / Coalesce window updates and detach on unload
 //                          2026-12-29 Codex 按模拟连接状态显示离页提示与停止结果 / Show navigation guidance and stop status for the active simulator state
+//                          2026-12-30 Codex 按界面语言记录操作者请求的动作 / Record the requested operation in the display language
 // 功能说明 / Description : 在 Pages 中组织 CommunicationPage 的界面状态和数据绑定。
 //                          Coordinates view state and data binding for CommunicationPage in Pages.
 // ----------------------------------------------------------------------------
@@ -161,15 +162,15 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
     }
 
     private async void OnConnect(object sender, RoutedEventArgs args) =>
-        await RunAsync("Communication.Connect", "Request to start the managed-memory profile.",
+        await RunAsync("Communication.Connect", DemoText.Get("CommunicationConnectRequest"),
             token => _connection.ConnectAsync(token));
 
     private async void OnDisconnect(object sender, RoutedEventArgs args) =>
-        await RunAsync("Communication.Disconnect", "Request to stop the managed-memory profile.",
+        await RunAsync("Communication.Disconnect", DemoText.Get("CommunicationDisconnectRequest"),
             token => _connection.DisconnectAsync(token));
 
     private async void OnReconnect(object sender, RoutedEventArgs args) =>
-        await RunAsync("Communication.Reconnect", "Request to replace the managed-memory session.",
+        await RunAsync("Communication.Reconnect", DemoText.Get("CommunicationReconnectRequest"),
             token => _connection.ReconnectAsync(token));
 
     private async Task RunAsync(string action, string detail, Func<CancellationToken, Task> operation)
