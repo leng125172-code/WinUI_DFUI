@@ -10,6 +10,7 @@
                          2026-12-29 Codex 补充温度趋势和读数失效提示 / Label the temperature trend and explain unavailable readings
                          2026-12-29 Codex 补充模拟设备参数名称及只读原因 / Label simulator parameters and the read-only constraint
                          2026-12-29 Codex 区分操作未执行和结果未确认记录 / Distinguish denied access from unconfirmed outcome storage
+                         2026-12-29 Codex 按模拟连接状态显示离页提示与停止结果 / Show navigation guidance and stop status for the active simulator state
 功能说明 / Description : 提供 zh-CN 的界面文案。
                          Supplies display strings for zh-CN.
 ============================================================================
@@ -105,7 +106,7 @@
   </data>
   <data name="CommunicationNav" xml:space="preserve"><value>设备接入</value></data>
   <data name="CommunicationTitle" xml:space="preserve"><value>可选设备接入</value></data>
-  <data name="CommunicationSubtitle" xml:space="preserve"><value>点击“连接”后开始读取本机模拟数据；默认不采集。</value></data>
+  <data name="CommunicationSubtitle" xml:space="preserve"><value>查看本机模拟设备的温度、循环次数和采集状态。</value></data>
   <data name="CommunicationProfile" xml:space="preserve"><value>本机模拟设备</value></data>
   <data name="CommunicationBoundary" xml:space="preserve"><value>本页不连接现场设备，写入已关闭。</value></data>
   <data name="CommunicationConnect" xml:space="preserve"><value>连接</value></data>
@@ -146,12 +147,15 @@
   <data name="CommunicationStatusStartFailed" xml:space="preserve"><value>模拟设备启动失败，未开始采集。</value></data>
   <data name="CommunicationStatusReadFailed" xml:space="preserve"><value>模拟数据读取中断；请断开后重试。</value></data>
   <data name="CommunicationStatusStopFailed" xml:space="preserve"><value>未能确认模拟采集已停止。已禁用连接，请关闭工作台后重新启动。</value></data>
-  <data name="CommunicationLifetime" xml:space="preserve"><value>切换页面后，模拟采集继续运行；点击“断开”或退出程序后停止。</value></data>
+  <data name="CommunicationLifetime" xml:space="preserve"><value>切换页面后仍会采集模拟数据。点击“断开”或退出工作台可停止采集。</value></data>
   <data name="CommunicationAuditUnavailable" xml:space="preserve"><value>审计记录不可用，本次操作未获准执行。请检查本机记录服务后重试。</value></data>
   <data name="CommunicationPermissionChanged" xml:space="preserve"><value>页面或登录状态已变更，本次操作未执行。请确认当前账号和操作权限。</value></data>
   <data name="CommunicationOutcomeUnrecorded" xml:space="preserve"><value>未能确认操作结果已写入审计日志。请先核对连接状态和本机日志。</value></data>
   <data name="CommunicationTimedOut" xml:space="preserve"><value>操作超时。请核对当前连接状态后再试。</value></data>
   <data name="CommunicationFailed" xml:space="preserve"><value>操作失败。请核对当前连接状态后再试。</value></data>
+  <data name="CommunicationCyclesUnit" xml:space="preserve"><value>次</value></data>
+  <data name="CommunicationSamplesUnit" xml:space="preserve"><value>条</value></data>
+  <data name="CommunicationStopUnknown" xml:space="preserve"><value>停止未确认</value></data>
   <data name="CommunicationProcessing" xml:space="preserve"><value>处理中</value></data>
   <data name="CommunicationConnected" xml:space="preserve"><value>已连接（模拟）</value></data>
   <data name="CommunicationDisconnected" xml:space="preserve"><value>未连接</value></data>

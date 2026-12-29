@@ -8,6 +8,7 @@
 //                          2026-12-21 Codex 从 DemoCommunicationConnectionService.cs 拆分 / Extracted from DemoCommunicationConnectionService.cs
 //                          2026-12-29 Codex 区分宿主存活和设备在线，按会话保留读数 / Separate Host lifetime from device availability and bind readings to their session
 //                          2026-12-29 Codex 按当前会话保存可导出的计数 / Capture exportable counters for the active session
+//                          2026-12-29 Codex 按模拟连接状态显示离页提示与停止结果 / Show navigation guidance and stop status for the active simulator state
 // 功能说明 / Description : 将 Generation, Connected, Transitioning, SupervisorState 等关联数据传给 DemoCommunicationConnectionService，保持同一份上下文。
 //                          Groups Generation, Connected, Transitioning, SupervisorState in a single DemoCommunicationSnapshot context for DemoCommunicationConnectionService.
 // ----------------------------------------------------------------------------
@@ -47,6 +48,11 @@ internal sealed record DemoCommunicationSnapshot(
     internal DemoCommunicationDiagnostics? Diagnostics { get; init; }
     internal bool CleanupFailed => Status == "CommunicationStatusStopFailed";
     internal bool Connected => OnlineSession is not null;
+    /// <summary>
+    /// 只有当前连接仍在采集时才说明离页后的行为。停止结果未知时禁止承诺采集状态。
+    /// <para>Describe background polling only for a live session. A failed drain leaves the outcome unknown.</para>
+    /// </summary>
+    internal bool ShowPollingNotice => HostActive && Connected && !Transitioning && !CleanupFailed;
     internal int TrendPoints => Trend?.Points.Count ?? 0;
     internal double? Temperature => TemperatureSample?.Value?.ToObject() as double?;
     internal ulong? CycleCount => CycleSample?.Value?.ToObject() as ulong?;

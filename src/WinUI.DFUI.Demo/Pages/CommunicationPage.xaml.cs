@@ -10,6 +10,7 @@
 //                          2026-12-29 Codex 随在线会话绑定和释放只读参数 / Bind read-only parameters for each online session
 //                          2026-12-29 Codex 确认连接审计提交并复核操作员身份 / Confirm the audit commit and recheck operator identity
 //                          2026-12-29 Codex 按窗口节拍合并刷新，离页时释放回调 / Coalesce window updates and detach on unload
+//                          2026-12-29 Codex 按模拟连接状态显示离页提示与停止结果 / Show navigation guidance and stop status for the active simulator state
 // 功能说明 / Description : 在 Pages 中组织 CommunicationPage 的界面状态和数据绑定。
 //                          Coordinates view state and data binding for CommunicationPage in Pages.
 // ----------------------------------------------------------------------------
@@ -109,6 +110,8 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
         ReconnectButton.Content = DemoText.Get("CommunicationReconnect");
         TemperatureMetric.Title = DemoText.Get("CommunicationTemperature");
         CycleMetric.Title = DemoText.Get("CommunicationCycle");
+        CycleMetric.Unit = DemoText.Get("CommunicationCyclesUnit");
+        SampleMetric.Unit = DemoText.Get("CommunicationSamplesUnit");
         SampleMetric.Title = DemoText.Get("CommunicationSamples");
         SupervisorCaption.Text = DemoText.Get("CommunicationServiceCaption");
         DeviceCaption.Text = DemoText.Get("CommunicationDeviceCaption");
@@ -175,6 +178,7 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
         long pageRevision = _pageRevision;
         _busy = true;
         ConnectButton.IsEnabled = DisconnectButton.IsEnabled = ReconnectButton.IsEnabled = false;
+        LifetimeNotice.Visibility = Visibility.Collapsed;
         // 保留上次操作结果直到下一次手动操作，采集刷新只更新实时状态。
         // Keep the outcome until the next manual action. Sampling only updates live status.
         OperationStatus.Visibility = Visibility.Collapsed;
@@ -289,9 +293,11 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
         DisconnectButton.IsEnabled = available && snapshot.HostActive;
         ReconnectButton.IsEnabled = available && snapshot.HostActive;
 
-        ConnectionBadge.Label = DemoText.Get(transitioning ? "CommunicationProcessing" :
-            snapshot.Connected ? "CommunicationConnected" : "CommunicationDisconnected");
-        ConnectionBadge.Status = transitioning ? IndustrialStatus.Attention : snapshot.Connected ? IndustrialStatus.Ready : IndustrialStatus.Neutral;
+        LifetimeNotice.Visibility = !_busy && snapshot.ShowPollingNotice ? Visibility.Visible : Visibility.Collapsed;
+        ConnectionBadge.Label = DemoText.Get(snapshot.CleanupFailed ? "CommunicationStopUnknown" :
+            transitioning ? "CommunicationProcessing" : snapshot.Connected ? "CommunicationConnected" : "CommunicationDisconnected");
+        ConnectionBadge.Status = snapshot.CleanupFailed || transitioning ? IndustrialStatus.Attention :
+            snapshot.Connected ? IndustrialStatus.Ready : IndustrialStatus.Neutral;
         TemperatureMetric.Value = snapshot.Temperature?.ToString("F1", CultureInfo.CurrentCulture) ?? "—";
         CycleMetric.Value = snapshot.CycleCount?.ToString(CultureInfo.CurrentCulture) ?? "—";
         SampleMetric.Value = snapshot.SamplesObserved.ToString(CultureInfo.CurrentCulture);

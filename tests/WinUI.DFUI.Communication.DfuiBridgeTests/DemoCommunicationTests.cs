@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-29
 // 修改记录 / History     : 2026-12-29 Codex 初始创建 / Initial creation
 //                          2026-12-29 Codex 验证离线、当前会话及断开后的脱敏诊断 / Verify offline, current and disconnected diagnostic snapshots
+//                          2026-12-29 Codex 按模拟连接状态显示离页提示与停止结果 / Show navigation guidance and stop status for the active simulator state
 // 功能说明 / Description : 验证读数失效、模拟会话切换和趋势生命周期。
 //                          Verify invalid readings, simulated session changes and trend lifetime.
 // ----------------------------------------------------------------------------
@@ -54,11 +55,13 @@ public sealed class DemoCommunicationTests
         await using var service = new DemoCommunicationConnectionService(
             NullLogger<DemoCommunicationConnectionService>.Instance);
         Assert.IsFalse(service.Snapshot.HostActive);
+        Assert.IsFalse(service.Snapshot.ShowPollingNotice);
         Assert.IsFalse(service.Snapshot.Connected);
         Assert.IsNull(service.Snapshot.Trend);
         await service.ConnectAsync(token);
         var first = await WaitForReadingsAsync(service, token);
         Assert.AreEqual(1, first.Generation);
+        Assert.IsTrue(first.ShowPollingNotice);
         Assert.AreEqual(first.OnlineSession, first.TemperatureSample?.Session);
         Assert.AreEqual(first.OnlineSession, first.CycleSample?.Session);
         Assert.AreEqual(TrendKey, first.Trend!.Definition.Key);
@@ -75,6 +78,7 @@ public sealed class DemoCommunicationTests
         await service.DisconnectAsync(token);
         var stopped = service.Snapshot;
         Assert.IsFalse(stopped.HostActive);
+        Assert.IsFalse(stopped.ShowPollingNotice);
         Assert.IsFalse(stopped.Connected);
         Assert.IsNull(stopped.Temperature);
         Assert.IsNull(stopped.CycleCount);
@@ -167,6 +171,7 @@ public sealed class DemoCommunicationTests
         Assert.AreEqual(1, observer.DisposeCount);
         Assert.AreEqual(1, service.Snapshot.Generation);
         Assert.IsTrue(service.Snapshot.CleanupFailed);
+        Assert.IsFalse(service.Snapshot.ShowPollingNotice);
         Assert.IsFalse(service.Snapshot.Connected);
         Assert.IsFalse(service.Snapshot.Transitioning);
         Assert.AreEqual("Faulted", service.Snapshot.SupervisorState);
