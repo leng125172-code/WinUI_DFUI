@@ -7,6 +7,7 @@
 #                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 #                          2026-12-21 Codex 核对桥接符号中的生成文件 / Validate generated bridge documents
 #                          2026-12-21 Codex 覆盖桌面启动文件缺失及架构错误 / Test missing files and launcher mismatches
+#                          2026-12-29 Codex 验证实窗观察器清单和路径替换拒绝 / Verify linked observers and reject path substitutions
 # 功能说明 / Description : 检查可选桥接包缺失或证据不全时验证器能否拒绝通过。
 #                          Fail-closed checks for the optional DFUI bridge preview package verifier.
 # ----------------------------------------------------------------------------
@@ -520,6 +521,35 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
          (VERIFIER.CORE.lower() + "." + VERIFIER.CORE_VERSION + ".nupkg")).write_bytes(b"tampered")
         with self.assertRaisesRegex(ValueError, "cached package bytes"):
             VERIFIER.verify_gallery_assets(assets, cache, packages, self.version)
+
+    def test_demo_observers_are_committed_package_inputs(self):
+        """五个观察器都必须来自当前提交。 / Bind all five observers to the checked-out commit."""
+        paths = VERIFIER.demo_acceptance_inputs(VERIFIER.ROOT)
+        self.assertEqual(len(paths), 5)
+        self.assertEqual(set(paths), set((VERIFIER.ROOT / "tests" / "WinUI.DFUI.DemoAcceptance").glob("*.cs")))
+        VERIFIER.verify_committed_inputs(paths, "HEAD")
+
+    def test_demo_observer_link_rejects_substitution_or_omission(self):
+        """保留链接显示名时也要拒绝改源、改条件或漏编。 / Reject source, condition and omission changes even with the same display name."""
+        name = "CommunicationUiLoadObserver.cs"
+        original = VERIFIER.ROOT / "src" / "WinUI.DFUI.Demo" / "WinUI.DFUI.Demo.csproj"
+        project = self.root / original.relative_to(VERIFIER.ROOT)
+        project.parent.mkdir(parents=True)
+        for path in VERIFIER.demo_acceptance_inputs(VERIFIER.ROOT):
+            target = self.root / path.relative_to(VERIFIER.ROOT)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(path.read_bytes())
+        for key, value in (("Include", name), ("Condition", "false"), ("Link", "CachedThemeObserver.cs")):
+            with self.subTest(key=key):
+                tree = ET.parse(original)
+                tree.find(f'.//Compile[@Link="{name}"]').set(key, value)
+                tree.write(project, encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "Demo acceptance observer"):
+                    VERIFIER.demo_acceptance_inputs(self.root)
+        project.write_bytes(original.read_bytes())
+        (self.root / "tests" / "WinUI.DFUI.DemoAcceptance" / name).unlink()
+        with self.assertRaisesRegex(ValueError, "Demo acceptance observer path"):
+            VERIFIER.demo_acceptance_inputs(self.root)
 
     def test_demo_source_is_explicit_opt_in_cold_read_only_and_audit_gated(self):
         """验证 communication gallery packages.py 场景下的 demo source is explicit opt in cold read only and audit gated，以实际断言为判据。 / Check the observable outcome for “demo source is explicit opt in cold read only and audit gated” in communication gallery packages.py."""

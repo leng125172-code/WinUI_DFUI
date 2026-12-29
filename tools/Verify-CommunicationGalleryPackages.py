@@ -8,6 +8,7 @@
 #                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 #                          2026-12-21 Codex 核对桥接符号中的生成文件 / Validate generated bridge documents
 #                          2026-12-21 Codex 核对桌面启动程序和资源 / Verify desktop launchers and resources
+#                          2026-12-29 Codex 在包验收摘要中包含 Demo 链接的实窗观察器 / Bind the linked Demo observers to the package evidence
 # 功能说明 / Description : 用已核对的依赖打包可选桥接层，并在独立项目中还原验证。
 #                          Pack and consume the optional DFUI communication bridge from verified package inputs.
 # ----------------------------------------------------------------------------
@@ -555,6 +556,43 @@ def verify_gallery_assets(assets: dict, cache: Path, packages: dict[tuple[str, s
     return own
 
 
+def demo_acceptance_inputs(root: Path) -> list[Path]:
+    """列出实窗验收构建从项目目录外链接的全部观察器。 / Resolve the linked observers compiled into the acceptance build.
+
+    Args:
+        root: 当前提交的工作树根目录。 / Root of the checked-out revision.
+
+    Returns:
+        经项目声明、条件和文件名核对的源码路径。 / Source paths checked against the project, conditions and file names.
+
+    Raises:
+        ValueError: 观察器有遗漏、重复或路径不符。 / An observer is missing, duplicated or linked from another path.
+    """
+    project = root / "src" / "WinUI.DFUI.Demo" / "WinUI.DFUI.Demo.csproj"
+    source = root / "tests" / "WinUI.DFUI.DemoAcceptance"
+    expected = {"CachedThemeObserver.cs", "SettingsRegressionObserver.cs",
+                "CommunicationHeartbeatObserver.cs", "CommunicationPageLifetimeObserver.cs", "CommunicationUiLoadObserver.cs"}
+    acceptance = "'$(DfuiDemoAcceptance)' == 'true'"
+    communication = "'$(DfuiDemoCommunication)' == 'true'"
+    paths = []
+    tree = ET.parse(project)
+    links = tree.findall(".//Compile[@Link]")
+    declared = tree.findall(f'.//ItemGroup[@Condition="{acceptance}"]/Compile[@Link]')
+    require(len(links) == len(expected) and links == declared and {link.get("Link") for link in links} == expected,
+            "Demo acceptance observer links are missing, duplicated or outside the acceptance build.")
+    for link in links:
+        name = link.attrib["Link"]
+        path = source / name
+        # [AI-Note] 核对实际编译路径。仅核对 Link 会漏掉同名替换文件。
+        # [AI-Note] A matching Link alone does not identify the file passed to the compiler.
+        require(link.get("Include", "").replace("\\", "/") == "../../tests/WinUI.DFUI.DemoAcceptance/" + name and
+                link.get("Condition") == (communication if name.startswith("Communication") else None) and
+                path.is_file() and path.resolve() == root.resolve() / path.relative_to(root),
+                "Demo acceptance observer path or condition differs: " + name)
+        paths.append(path)
+    return sorted(paths)
+
+
 def verify_demo_opt_in_source() -> dict:
     """核对 Verify-CommunicationGalleryPackages.py 的输入约束，检查范围包括 verify demo opt in source。 / Check Verify-CommunicationGalleryPackages.py invariants including verify demo opt in source.
 
@@ -1023,6 +1061,7 @@ def execute(output: Path, communication_evidence: Path, stable_feed: Path, platf
     for application in ("WinUI.DFUI.Gallery", "WinUI.DFUI.Demo"):
         inputs.extend(path for path in (ROOT / "src" / application).rglob("*") if path.is_file() and
                       not {"bin", "obj"}.intersection(path.parts))
+    inputs.extend(demo_acceptance_inputs(ROOT))
     verify_committed_inputs(inputs, commit)
     demo_safety = verify_demo_opt_in_source()
     source_inputs = [{"path": str(path.relative_to(ROOT)).replace("\\", "/"), "sha256": digest(path.read_bytes())}
