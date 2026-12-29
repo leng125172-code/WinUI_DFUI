@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-11
 // 修改记录 / History     : 2026-12-11 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-29 Codex 复用窗口调度器刷新模拟页 / Refresh simulation snapshots on the window dispatcher
 // 功能说明 / Description : 在 Pages 中组织 GalleryCommunicationSimulationPage 的界面状态和数据绑定。
 //                          Coordinates view state and data binding for GalleryCommunicationSimulationPage in Pages.
 // ----------------------------------------------------------------------------
@@ -23,9 +24,9 @@ using Microsoft.UI.Xaml.Controls;
 using WinUI.DFUI.Alarms;
 using WinUI.DFUI.Communication;
 using WinUI.DFUI.Communication.DfuiBridge;
+using WinUI.DFUI.Communication.Presentation;
 using WinUI.DFUI.Communication.Simulator;
 using WinUI.DFUI.Gallery.Communication;
-using WinUI.DFUI.Gallery.Models;
 using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Trends;
 
@@ -43,18 +44,22 @@ public sealed partial class GalleryCommunicationSimulationPage : Page, IDfuiNavi
     private readonly IDfuiCommunicationObservabilityBridge _observability;
     private readonly IDfuiTrendStore _trends;
     private readonly IDfuiAlarmService _alarms;
+    private readonly CommunicationSnapshotDispatcher _snapshots;
+    private bool _listening;
+    private bool _navigatedAway;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(500) };
 
     /// <summary>
     /// 载入 GalleryCommunicationSimulationPage 的 XAML 组件，命名控件须在初始化后访问。
     /// <para>Loads the XAML tree for GalleryCommunicationSimulationPage. Access named elements only after initialization.</para>
     /// </summary>
-    /// <param name="session">限定本次操作所属的连接或会话。 / Session or connection owning the operation.</param>
+    /// <param name="session">由 Gallery 宿主提供窗口调度器及当前语言。 / Gallery session providing the Host dispatcher and current language.</param>
     /// <param name="supervisor">传给 GalleryCommunicationSimulationPage 的 CommunicationSupervisor 输入。 / CommunicationSupervisor input to GalleryCommunicationSimulationPage.</param>
     /// <param name="catalog">解析标识时使用的定义集合，引用项须在该集合中登记。 / Definitions against which referenced identifiers are resolved.</param>
     /// <param name="observability">本次调用的 observability 输入，按 IDfuiCommunicationObservabilityBridge 约定处理。 / IDfuiCommunicationObservabilityBridge input for observability in this operation.</param>
     /// <param name="trends">接收按点位和时间组织的趋势数据。 / Trend store receiving samples indexed by point and time.</param>
     /// <param name="alarms">接收报警状态变化的服务，用报警标识关联同一事件。 / Alarm service that correlates changes by alarm identity.</param>
+    /// <exception cref="InvalidOperationException">宿主没有为会话提供窗口调度器。 / The session has no Host dispatcher.</exception>
     public GalleryCommunicationSimulationPage(GallerySession session, CommunicationSupervisor supervisor,
         SimulatorCatalog catalog, IDfuiCommunicationObservabilityBridge observability,
         IDfuiTrendStore trends, IDfuiAlarmService alarms)
@@ -65,33 +70,49 @@ public sealed partial class GalleryCommunicationSimulationPage : Page, IDfuiNavi
         _observability = observability;
         _trends = trends;
         _alarms = alarms;
+        _snapshots = new CommunicationSnapshotDispatcher(session.Dispatcher
+            ?? throw new InvalidOperationException("The Gallery session requires the Host dispatcher."));
         InitializeComponent();
-        _timer.Tick += OnTick;
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
     }
 
-    private void OnLoaded(object sender, RoutedEventArgs args)
+    private void OnLoaded(object sender, RoutedEventArgs args) => StartListening();
+
+    private void StartListening()
     {
+        // [AI-Note] 快速切页时，旧页面的 Loaded 可能在导航离开之后才执行。
+        // [AI-Note] A delayed Loaded event must not revive a page after navigation away.
+        if (_listening || _navigatedAway) return;
+        _listening = true;
+        _snapshots.Attach(Refresh);
         _session.LanguageChanged += OnLanguageChanged;
-        RenderStaticText();
-        Refresh();
+        _timer.Tick += OnTick;
         _timer.Start();
+        RenderStaticText();
+        _ = _snapshots.RequestAsync();
     }
 
-    private void OnUnloaded(object sender, RoutedEventArgs args)
+    private void OnUnloaded(object sender, RoutedEventArgs args) => StopListening();
+
+    private void StopListening()
     {
+        if (!_listening) return;
+        _listening = false;
+        _snapshots.Detach();
         _timer.Stop();
+        _timer.Tick -= OnTick;
         _session.LanguageChanged -= OnLanguageChanged;
     }
 
     private void OnLanguageChanged(object? sender, EventArgs args)
     {
+        if (!_listening) return;
         RenderStaticText();
-        Refresh();
+        _ = _snapshots.RequestAsync();
     }
 
-    private void OnTick(object? sender, object args) => Refresh();
+    private void OnTick(object? sender, object args) => _ = _snapshots.RequestAsync();
 
     private void RenderStaticText()
     {
@@ -140,9 +161,10 @@ public sealed partial class GalleryCommunicationSimulationPage : Page, IDfuiNavi
 
     private void OnSimulateDisconnect(object sender, RoutedEventArgs args)
     {
+        if (!_listening) return;
         _catalog.Disconnect(GalleryCommunicationSimulation.DeviceId);
         OperationStatus.Text = _session.Get("CommunicationDisconnectRequested");
-        Refresh();
+        _ = _snapshots.RequestAsync();
     }
 
     /// <summary>
@@ -150,11 +172,20 @@ public sealed partial class GalleryCommunicationSimulationPage : Page, IDfuiNavi
     /// <para>Prepares the page for this navigation, including re-entry into a cached page.</para>
     /// </summary>
     /// <param name="context">限定本次处理范围的上下文。 / Context delimiting this invocation.</param>
-    public void OnNavigatedTo(DfuiNavigationContext context) => Refresh();
+    public void OnNavigatedTo(DfuiNavigationContext context)
+    {
+        _navigatedAway = false;
+        if (IsLoaded) StartListening();
+    }
+
     /// <summary>
     /// 在离开页面时结束本次导航作用域，不能假定页面已被销毁。
     /// <para>Ends the navigation scope on departure without assuming the page was destroyed.</para>
     /// </summary>
     /// <param name="context">限定本次处理范围的上下文。 / Context delimiting this invocation.</param>
-    public void OnNavigatedFrom(DfuiNavigationContext context) { }
+    public void OnNavigatedFrom(DfuiNavigationContext context)
+    {
+        _navigatedAway = true;
+        StopListening();
+    }
 }

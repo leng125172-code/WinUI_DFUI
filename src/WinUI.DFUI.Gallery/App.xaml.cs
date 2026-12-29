@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-04
 // 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-29 Codex 复用窗口调度器刷新模拟页 / Refresh simulation snapshots on the window dispatcher
 // 功能说明 / Description : 在 Gallery 中组织 Gallery App 的界面状态和数据绑定。
 //                          Coordinates view state and data binding for Gallery App in Gallery.
 // ----------------------------------------------------------------------------
@@ -61,7 +62,10 @@ public partial class App : Application
         builder.Services.AddDfuiSqliteAudit();
         builder.Services.AddDfuiAuthenticator<GalleryAuthenticator>();
         builder.Services.Configure<DfuiAuthorizationOptions>(o => o.Grant(DfuiRole.Engineer, "Parameters.Write"));
-        builder.Services.AddSingleton<GallerySession>();
+        builder.Services.AddSingleton(provider => new GallerySession
+        {
+            Dispatcher = provider.GetRequiredService<IDfuiDispatcher>()
+        });
         builder.Services.AddDfuiTask<GalleryTask>("gallery.task");
         builder.Services.AddGalleryCommunicationSimulation();
         builder.Services.AddDfuiPage<GalleryHomePage>("home");
