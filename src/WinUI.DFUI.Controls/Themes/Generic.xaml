@@ -8,10 +8,11 @@
                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
                          2026-12-29 Codex 增加单向绑定的只读参数行 / Add one-way binding for fixed read-only parameters
                          2026-12-29 Codex 为标题及校准标识分配可测量的宽度 / Measure title width alongside calibration marks
+                         2026-12-29 Codex 限制默认登录标题宽度并保留完整名称 / Fit the default sign-in heading and retain its full name
 功能说明 / Description : 定义控件模板、画刷和可复用样式。
                          Defines reusable control templates, brushes and styles.
 ============================================================================
-AI 修改 / AI Edit      : Codex / GPT-6，只读参数和标题模板 / Read-only parameter and heading templates
+AI 修改 / AI Edit      : Codex / GPT-6，参数、标题和登录模板 / Parameter, heading and sign-in templates
 核心职责 / Core Duty   : 通过资源键向引用页面提供主题相关值。
                          Supplies theme values to consuming views by resource key.
 关键约束 / Constraints : 资源键与默认样式的目标类型须保持兼容。
@@ -1340,8 +1341,14 @@ AI 修改 / AI Edit      : Codex / GPT-6，只读参数和标题模板 / Read-on
                             <Grid Grid.Row="0" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center">
                                 <Grid>
                                     <ContentPresenter Content="{TemplateBinding BrandContent}" />
-                                    <StackPanel x:Name="DefaultBrand" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
-                                        <Border Width="52" Height="52" Background="{ThemeResource DfActionTileBg}" CornerRadius="1">
+                                    <!-- [AI-Note] 图标先按原尺寸占位，文字列只测量表单剩余宽度。
+                                         [AI-Note] Reserve the original icon size before measuring text against the remaining card width. -->
+                                    <Grid x:Name="DefaultBrand" ColumnSpacing="16" Margin="16,0" VerticalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border x:Name="DefaultBrandIcon" Width="52" Height="52" Background="{ThemeResource DfActionTileBg}" CornerRadius="1">
                                             <Grid>
                                                 <Rectangle Height="3" VerticalAlignment="Top" Fill="{ThemeResource DfAccent}" />
                                                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="-2" Margin="0,2,0,0">
@@ -1352,15 +1359,22 @@ AI 修改 / AI Edit      : Codex / GPT-6，只读参数和标题模板 / Read-on
                                                 </StackPanel>
                                             </Grid>
                                         </Border>
-                                        <StackPanel VerticalAlignment="Center" Spacing="2">
-                                            <TextBlock x:Name="BrandTitleText" Text="{TemplateBinding BrandTitle}" FontFamily="{ThemeResource DfUiFont}"
-                                                       FontSize="26" FontWeight="Bold" CharacterSpacing="-16"
-                                                       Foreground="{ThemeResource DfInk}" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                            <!-- [AI-Note] 常用名称只缩不放。缩放前最多量取 20 个全角字宽，长名称省略后仍可读取全文。
+                                                 [AI-Note] Never enlarge short names. Cap the unscaled line at 20 em and expose the full name when trimmed. -->
+                                            <Viewbox x:Name="BrandTitleViewport" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left">
+                                                <TextBlock x:Name="BrandTitleText" Text="{TemplateBinding BrandTitle}" FontFamily="{ThemeResource DfUiFont}"
+                                                           FontSize="26" FontWeight="Bold" CharacterSpacing="-16" Foreground="{ThemeResource DfInk}"
+                                                           MaxWidth="520" MaxLines="1" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                                                           AutomationProperties.Name="{TemplateBinding BrandTitle}" ToolTipService.ToolTip="{TemplateBinding BrandTitle}" />
+                                            </Viewbox>
                                             <TextBlock x:Name="BrandSubtitleText" Text="{TemplateBinding BrandSubtitle}"
                                                        FontFamily="{StaticResource DfNumericFont}" FontSize="11" FontWeight="SemiBold"
-                                                       CharacterSpacing="140" Foreground="{ThemeResource DfQuiet}" />
+                                                       CharacterSpacing="140" Foreground="{ThemeResource DfQuiet}" TextWrapping="NoWrap"
+                                                       TextTrimming="CharacterEllipsis" AutomationProperties.Name="{TemplateBinding BrandSubtitle}"
+                                                       ToolTipService.ToolTip="{TemplateBinding BrandSubtitle}" />
                                         </StackPanel>
-                                    </StackPanel>
+                                    </Grid>
                                 </Grid>
                             </Grid>
 

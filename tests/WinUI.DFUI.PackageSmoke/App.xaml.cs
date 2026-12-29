@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-29 Codex 检查受限宽度下标题的实际换行及操作区 / Check title wrapping next to actions at a constrained width
+//                          2026-12-29 Codex 测量登录标题在图标旁的可见范围 / Measure sign-in titles beside the logo
 // 功能说明 / Description : 验证 PackageSmoke App 的调用顺序和结果边界。
 //                          Exercises invocation order and outcome boundaries for PackageSmoke App.
 // ----------------------------------------------------------------------------
@@ -1160,6 +1161,62 @@ public partial class App : Application
         ((Microsoft.UI.Xaml.Automation.Provider.IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)).Invoke();
     }
 
+    // [AI-Note] Viewbox 只改变绘制尺寸。用登录控件坐标核对图标间距、实际缩放和标题右边界。
+    // [AI-Note] Viewbox scales the rendered text. Check its gap, scale and right edge in sign-in control coordinates.
+    private static async Task VerifyLoginHeading(IndustrialLoginView login, CancellationToken token)
+    {
+        var original = login.BrandTitle;
+        var width = login.Width;
+        var brand = Part<Grid>(login, "DefaultBrand")!;
+        var icon = Part<Border>(login, "DefaultBrandIcon")!;
+        var title = Part<TextBlock>(login, "BrandTitleText")!;
+        const string generated = "Template_workbench_communication";
+        Rect Bounds(FrameworkElement element) =>
+            element.TransformToVisual(login).TransformBounds(new Rect(0, 0, element.ActualWidth, element.ActualHeight));
+
+        (double Width, string Title, bool Trimmed)[] cases =
+        [
+            (1184, generated, false), (438, generated, false), (352, "装配线设备运行监控工作台", false),
+            (320, new string('W', 96), true), (650, new string('测', 64), true), (width, original, false)
+        ];
+        foreach (var item in cases)
+        {
+            login.Width = item.Width;
+            login.BrandTitle = item.Title;
+            await WaitForCondition(() =>
+            {
+                login.UpdateLayout();
+                return Math.Abs(login.ActualWidth - item.Width) <= 1 && title.Text == item.Title &&
+                    title.ActualWidth > 0 && title.ActualHeight > 0 && title.IsTextTrimmed == item.Trimmed &&
+                    AutomationProperties.GetName(title) == item.Title && ToolTipService.GetToolTip(title) as string == item.Title;
+            }, token, () => $"Sign-in title, truncation or accessible name is incorrect at {item.Width} DIP.");
+            var region = Bounds(brand);
+            var logo = Bounds(icon);
+            var line = Bounds(title);
+            double scale = line.Width / title.ActualWidth;
+            // 表单中心列最大宽度为 468 DIP。为非整数缩放保留一像素舍入误差。
+            // The card is at most 468 DIP wide. Allow one unit of rounding at fractional scale.
+            Require(Math.Abs(logo.Width - 52) <= 1 && Math.Abs(logo.Height - 52) <= 1 &&
+                region.Width <= 468 + 1 && logo.Left >= region.Left - 1 && line.Left >= logo.Right + 15 &&
+                line.Right <= Math.Min(region.Right, login.ActualWidth) + 1 &&
+                title.TextWrapping == TextWrapping.NoWrap && title.MaxLines == 1 &&
+                scale is > 0 and <= 1.001 && Math.Abs(scale - line.Height / title.ActualHeight) < 0.01,
+                $"Sign-in title exceeds the available space or changed aspect ratio at {item.Width} DIP.");
+            if (item.Title == generated && item.Width == 438)
+                Require(scale < 1, "The generated workbench title did not shrink in a narrow window.");
+            if (item.Title == original)
+                Require(scale >= 0.999, "The localized default sign-in title changed size.");
+        }
+
+        // 自定义品牌由调用方排列。移除后应恢复原有标题。
+        // Custom branding owns its layout. Removing it must restore the original heading.
+        var custom = new TextBlock { Text = "Custom mark" };
+        login.BrandContent = custom;
+        await WaitForCondition(() => custom.IsLoaded && brand.Visibility == Visibility.Collapsed, token);
+        login.BrandContent = null;
+        await WaitForCondition(() => brand.Visibility == Visibility.Visible && title.Text == original, token);
+    }
+
     private static async Task VerifyLocalization(Panel root, bool chinese, CancellationToken token)
     {
         var overlay = new StartupOverlay { Width = 600, Height = 230, Slogan = "Contoso workbench" };
@@ -1187,6 +1244,7 @@ public partial class App : Application
         string signIn = chinese ? "登录" : "Sign in";
         await WaitForCondition(() => Part<Button>(login, "PART_SubmitButton")?.Content as string == signIn, token,
             () => "The sign-in button did not display the localized default.");
+        await VerifyLoginHeading(login, token);
         var qr = Part<Button>(login, "PART_QrModeToggle")!;
         Require(AutomationProperties.GetName(qr) == (chinese ? "切换扫码登录" : "Switch scan sign-in")
             && ToolTipService.GetToolTip(qr) as string == (chinese ? "切换扫码 / 账号登录" : "Switch between scan and account sign-in")
