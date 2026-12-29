@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-26 Codex 核对多次淘汰、顺序与历史快照 / Check repeated evictions, ordering and prior snapshots
+//                          2026-12-30 Codex 核对分段入队、拒收和唤醒 / Check queue slices, rejection and reader wake-up
 // 功能说明 / Description : 验证 CommunicationSampleSubscription 的调用顺序和结果边界。
 //                          Exercises invocation order and outcome boundaries for CommunicationSampleSubscription.
 // ----------------------------------------------------------------------------
@@ -44,6 +45,85 @@ public sealed class CommunicationSampleSubscriptionTests
     private static void Conserved(CommunicationSampleSubscription subscription)
     {
         var s = subscription.GetSnapshot(); Assert.AreEqual(s.Offered, s.Delivered + s.Coalesced + s.Dropped + s.BufferedSamples);
+    }
+
+    /// <summary>
+    /// 同一批数据跨过 128 点边界后，分别核对合并队列和小容量先进先出队列。
+    /// <para>Check independent coalescing and small FIFO queues across the 128-point boundary.</para>
+    /// </summary>
+    /// <returns>两个订阅的读取和释放任务。 / Reads and disposes both subscriptions.</returns>
+    [TestMethod]
+    public async Task LargeBatchesKeepEachSubscribersOrderAndAccounting()
+    {
+        await using var hub = new CommunicationSampleHub();
+        var session = Session();
+        var ids = Enumerable.Range(0, 131).Select(i => $"P{i}").ToArray();
+        var stream = hub.TryCreateStream(session, ids).Stream!;
+        await using var latest = stream.TrySubscribe(new(maximumSamples: 131)).Subscription!;
+        await using var fifo = stream.TrySubscribe(new(7, overflow: CommunicationSampleOverflow.DropOldest)).Subscription!;
+        var first = ids.Select(id => Sample(session, id)).ToArray();
+        var second = ids.Reverse().Select(id => Sample(session, id, 1)).ToArray();
+        Assert.AreEqual(131, stream.Publish(Batch(session, first)).AcceptedSamples);
+        Assert.AreEqual(131, stream.Publish(Batch(session, second)).AcceptedSamples);
+        Assert.AreEqual(131L, latest.GetSnapshot().Coalesced);
+        Assert.AreEqual(0L, latest.GetSnapshot().Dropped);
+        Assert.AreEqual(255L, fifo.GetSnapshot().Dropped);
+        Assert.AreEqual(0L, fifo.GetSnapshot().Coalesced);
+        CollectionAssert.AreEqual(second, (await latest.ReadAsync(131).WaitAsync(Deadline)).Samples.ToArray());
+        CollectionAssert.AreEqual(second[^7..], (await fifo.ReadAsync().WaitAsync(Deadline)).Samples.ToArray());
+        Conserved(latest);
+        Conserved(fifo);
+    }
+
+    /// <summary>
+    /// 超过字节限额的整批数据不交付，下一批可读数据仍能唤醒原有的等待者。
+    /// <para>A rejected batch leaves the pending reader available for the next sample that fits.</para>
+    /// </summary>
+    /// <returns>等待有效样本返回。 / Waits for the accepted sample.</returns>
+    [TestMethod]
+    public async Task OversizedBatchLeavesReaderPendingUntilDataFits()
+    {
+        await using var hub = new CommunicationSampleHub();
+        var session = Session();
+        var stream = hub.TryCreateStream(session, ["A", "B", "C"]).Stream!;
+        await using var sub = stream.TrySubscribe(new(2, 4)).Subscription!;
+        var read = sub.ReadAsync();
+        stream.Publish(Batch(session, Sample(session, "A", bytes: 9), Sample(session, "B", bytes: 9),
+            Sample(session, "C", bytes: 9)));
+        Assert.IsFalse(read.IsCompleted);
+        Assert.AreEqual(3L, sub.GetSnapshot().Dropped);
+        var next = Sample(session, "B", 1);
+        stream.Publish(Batch(session, next));
+        Assert.AreSame(next, (await read.WaitAsync(Deadline)).Samples.Single());
+        Conserved(sub);
+    }
+
+    /// <summary>
+    /// 批尾含未知点时，批首有效样本不占序号，重发时只过滤已有的旧值。
+    /// <para>Reject a late unknown point atomically and filter only stale entries on retry.</para>
+    /// </summary>
+    /// <returns>核对订阅收到的批次。 / Verifies the batch returned to the reader.</returns>
+    [TestMethod]
+    public async Task LateUnknownPointDoesNotConsumeSequencesOrDeliverAnEarlierSlice()
+    {
+        await using var hub = new CommunicationSampleHub();
+        var session = Session();
+        var ids = Enumerable.Range(0, 130).Select(i => $"P{i}").ToArray();
+        var stream = hub.TryCreateStream(session, ids).Stream!;
+        await using var sub = stream.TrySubscribe(new(130)).Subscription!;
+        var original = Sample(session, ids[128], 2);
+        stream.Publish(Batch(session, original));
+        var samples = ids.Select(id => Sample(session, id, 1)).ToArray();
+        var invalid = stream.Publish(Batch(session, [.. samples, Sample(session, "unknown")]));
+        Assert.AreEqual(CommunicationSamplePublishAdmission.UnknownPoint, invalid.Admission);
+        Assert.AreEqual(1L, sub.GetSnapshot().Offered);
+        Assert.AreEqual(0L, hub.GetSnapshot().RejectedSequenceSamples);
+        var retry = stream.Publish(Batch(session, samples));
+        Assert.AreEqual(129, retry.AcceptedSamples);
+        Assert.AreEqual(1, retry.RejectedSequenceSamples);
+        var expected = samples.Where(sample => sample.PointId != original.PointId).Prepend(original).ToArray();
+        CollectionAssert.AreEqual(expected, (await sub.ReadAsync(130).WaitAsync(Deadline)).Samples.ToArray());
+        Conserved(sub);
     }
 
     /// <summary>

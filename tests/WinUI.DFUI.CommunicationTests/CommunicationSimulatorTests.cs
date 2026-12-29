@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-08
 // 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-30 Codex 核对连续读取后的停机等待 / Check shutdown after successive reads
 // 功能说明 / Description : 验证 CommunicationSimulator 的调用顺序和结果边界。
 //                          Exercises invocation order and outcome boundaries for CommunicationSimulator.
 // ----------------------------------------------------------------------------
@@ -37,6 +38,40 @@ public sealed class CommunicationSimulatorTests
 {
     private static readonly TimeSpan Deadline = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan Delay = TimeSpan.FromSeconds(5);
+
+    /// <summary>
+    /// 前 32 次读取已完成。并发停机和释放必须等到第 33 次读取实际退出。
+    /// <para>Concurrent stop and disposal must drain read 33 even after 32 synchronous completions.</para>
+    /// </summary>
+    /// <returns>等待最后一次读取退出及会话释放。 / Waits for the last read and session release.</returns>
+    [TestMethod]
+    public async Task StopsShareTheCurrentReadAfterManyCompletedReads()
+    {
+        var clock = new ManualCommunicationTimeProvider();
+        var device = Device([new(SimulatorOperation.Read, 33, Delay, SimulatorDelayCancellation.Uninterruptible)]);
+        var catalog = new SimulatorCatalog([device]);
+        await using var session = Create(catalog, clock: clock);
+        await session.OpenAsync(default);
+        for (var index = 0; index < 32; index++)
+            await session.ReadAsync(session.Session, device.ReadPlan, default).WaitAsync(Deadline);
+        var read = session.ReadAsync(session.Session, device.ReadPlan, default);
+        await clock.WaitForTimerScheduledAsync(Delay).WaitAsync(Deadline);
+        var stop = session.StopAsync(default);
+        var other = session.StopAsync(default);
+        var disposal = session.DisposeAsync().AsTask();
+        var pending = !stop.IsCompleted && !other.IsCompleted && !disposal.IsCompleted &&
+            session.GetSnapshot().ActiveOperation && catalog.GetSnapshot("D").ActiveSession == session.Session;
+        clock.Advance(Delay);
+        Assert.IsTrue(pending);
+        await Assert.ThrowsExactlyAsync<CommunicationTransportException>(() => read.WaitAsync(Deadline));
+        await Task.WhenAll(stop, other, disposal).WaitAsync(Deadline);
+        Assert.IsTrue(session.Stopped.IsCompletedSuccessfully);
+        Assert.IsFalse(session.GetSnapshot().ActiveOperation);
+        Assert.AreEqual(32L, catalog.GetSnapshot("D").SuccessfulReads);
+        Assert.IsNull(catalog.GetSnapshot("D").ActiveSession);
+        Assert.AreEqual(0, clock.PendingTimers);
+    }
+
     private static SimulatorPoint Point(string id = "P", bool writable = true) => new(id, CommunicationValue.FromInt64(10), writable);
     private static SimulatorDevice Device(IEnumerable<SimulatorFault>? faults = null, bool writes = true, bool cas = false)
         => new("D", [Point(), Point("Q")], faults, writes, cas);

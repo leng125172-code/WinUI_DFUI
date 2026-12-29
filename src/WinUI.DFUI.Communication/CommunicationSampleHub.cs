@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-08
 // 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-30 Codex 按订阅分发连续有效的批次 / Deliver current batches per subscription
 // 功能说明 / Description : 处理 CommunicationSampleHub 中的采样结果扇出。
 //                          Handles sample distribution in CommunicationSampleHub.
 // ----------------------------------------------------------------------------
@@ -113,14 +114,32 @@ public sealed class CommunicationSampleHub : IAsyncDisposable
         {
             if (_closed || stream.Completed) return new(CommunicationSamplePublishAdmission.Closed, 0, 0, 0);
             if (batch.Session != stream.Current) { _wrongSession++; return new(CommunicationSamplePublishAdmission.WrongSession, 0, 0, stream.Subscribers.Count); }
-            if (batch.Samples.Any(s => !stream.Sequences.ContainsKey(s.PointId)))
-            { _wrongPoint++; return new(CommunicationSamplePublishAdmission.UnknownPoint, 0, 0, stream.Subscribers.Count); }
-            var accepted = 0; var rejected = 0;
-            foreach (var sample in batch.Samples)
+            // [AI-Note] 同一批内点名唯一。先检查整个批次，未知点不推进任何点的序号。
+            // [AI-Note] Point IDs are unique within a batch. Reject an unknown point before advancing any sequence.
+            var samples = batch.Samples;
+            var rejected = 0;
+            for (int index = 0; index < samples.Count; index++)
             {
-                if (sample.Sequence <= stream.Sequences[sample.PointId]) { rejected++; continue; }
-                stream.Sequences[sample.PointId] = sample.Sequence; accepted++;
-                foreach (var subscriber in stream.Subscribers) subscriber.Offer(sample);
+                var sample = samples[index];
+                if (!stream.Sequences.TryGetValue(sample.PointId, out var previous))
+                { _wrongPoint++; return new(CommunicationSamplePublishAdmission.UnknownPoint, 0, 0, stream.Subscribers.Count); }
+                if (sample.Sequence <= previous) rejected++;
+            }
+            var accepted = samples.Count - rejected;
+            if (accepted != 0)
+            {
+                for (int index = 0; index < samples.Count; index++)
+                {
+                    var sample = samples[index];
+                    if (rejected != 0 && sample.Sequence <= stream.Sequences[sample.PointId]) continue;
+                    stream.Sequences[sample.PointId] = sample.Sequence;
+                    if (rejected != 0)
+                        foreach (var subscriber in stream.Subscribers) subscriber.Offer(sample);
+                }
+                // [AI-Note] 混有旧序号时只逐点发送新样本。整批有效时由各订阅自行限制单次持锁的样本数。
+                // [AI-Note] Filter mixed sequences individually. Each subscription splits a fresh batch into bounded slices.
+                if (rejected == 0)
+                    foreach (var subscriber in stream.Subscribers) subscriber.OfferBatch(batch);
             }
             _accepted += accepted; _oldSequence += rejected;
             if (stream.Subscribers.Count == 0) _unobserved += accepted;

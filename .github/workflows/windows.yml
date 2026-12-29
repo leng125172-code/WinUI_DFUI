@@ -23,6 +23,7 @@
 #                          2026-12-29 Codex 增加模拟接入、停机及代际隔离回归 / Test simulator connections, shutdown and session boundaries
 #                          2026-12-29 Codex 核对模拟参数查询和本地拒写 / Verify simulator queries and local write rejection
 #                          2026-12-29 Codex 计入连接审计顺序与失败处理测试 / Include admission ordering and audit failure tests
+#                          2026-12-30 Codex 核对三项分发及一项停机回归 / Require three delivery tests and a shutdown test
 # 功能说明 / Description : 编排 windows.yml 的持续集成作业。
 #                          Orchestrates CI jobs for windows.yml.
 # ----------------------------------------------------------------------------
@@ -59,7 +60,7 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   DOTNET_DISABLE_GUI_ERRORS: '1'
   DFUI_MINIMUM_HOSTING_TESTS: '556'
-  DFUI_MINIMUM_COMMUNICATION_TESTS: '529'
+  DFUI_MINIMUM_COMMUNICATION_TESTS: '533'
   DFUI_MINIMUM_BRIDGE_TESTS: '63'
 
 jobs:

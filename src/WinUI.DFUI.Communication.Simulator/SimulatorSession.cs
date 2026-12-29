@@ -208,7 +208,7 @@ public sealed class SimulatorSession : ICommunicationSessionLifetime, ICommunica
         lock (_gate)
         {
             // [AI-Note] 拒绝新操作和登记停机等待共用同一把锁，Exit 要么已结束，要么能看到等待信号。
-            // Reject new work and register the stop waiter under the same lock. Exit either ran already or sees it.
+            // [AI-Note] Reject new work and register the stop waiter under the same lock. Exit already ran or sees it.
             _stopping = true;
             _online = false;
             idle = _active ? (_drained = Signal()).Task : Task.CompletedTask;

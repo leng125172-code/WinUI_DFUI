@@ -7,6 +7,7 @@
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-26 Codex 复用合并或淘汰时摘下的节点 / Reuse nodes detached during coalescing or eviction
 //                          2026-12-27 Codex 释放已交付样本并复用空节点 / Release delivered samples and reuse empty nodes
+//                          2026-12-30 Codex 有界分批入队并合并通知 / Queue bounded slices with one wake-up each
 // 功能说明 / Description : 处理 CommunicationSampleSubscription 中的订阅与数据分发。
 //                          Handles subscriptions and delivery in CommunicationSampleSubscription.
 // ----------------------------------------------------------------------------
@@ -69,45 +70,75 @@ public sealed class CommunicationSampleSubscription : IAsyncDisposable
         lock (_gate)
         {
             if (_completed || _disposed) return;
-            _offered++;
-            var bytes = sample.PayloadSizeBytes;
-            // 超出单个缓冲区预算的新样本不能挤掉已接收的数据。
-            // An oversized new sample must not flush an otherwise useful bounded buffer.
-            if (bytes > Options.MaximumPayloadBytes) { _dropped++; return; }
-            // [AI-Note] 优先复用合并或淘汰时摘下的节点，其次取已清空的空闲节点。
-            // [AI-Note] Prefer a node detached by coalescing or eviction, then a cleared spare.
-            var wasEmpty = _buffer.Count == 0;
-            LinkedListNode<CommunicationSample>? node = null;
-            if (Options.Overflow == CommunicationSampleOverflow.LatestPerPoint && _latest.TryGetValue(sample.PointId, out node))
-            {
-                Remove(node);
-                _coalesced++;
-            }
-            while (_buffer.Count == Options.MaximumSamples || bytes > Options.MaximumPayloadBytes - _bytes)
-            {
-                var oldest = _buffer.First!;
-                Remove(oldest);
-                node ??= oldest;
-                _dropped++;
-            }
-            if (node is null && _spares.First is { } spare)
-            {
-                _spares.RemoveFirst();
-                node = spare;
-            }
-            if (node is null) node = _buffer.AddLast(sample);
-            else
-            {
-                node.Value = sample;
-                _buffer.AddLast(node);
-            }
-            _bytes += bytes;
-            if (Options.Overflow == CommunicationSampleOverflow.LatestPerPoint) _latest.Add(sample.PointId, node);
-            _peakBytes = Math.Max(_peakBytes, _bytes); _peakCount = Math.Max(_peakCount, _buffer.Count);
-            // [AI-Note] 等待中的单读者只需在缓冲区由空变为非空时收到信号。
-            // [AI-Note] A single waiting reader needs one signal when the buffer first becomes nonempty.
-            if (wasEmpty) SignalReader();
+            Enqueue(sample);
+            if (_wake is not null && _buffer.Count != 0) SignalReader();
         }
+    }
+
+    /// <summary>
+    /// 按原始顺序接收已通过整批序号检查的采样。每次持锁处理的样本数不超过默认读取上限。
+    /// <para>Enqueue a validated batch in order, releasing the gate after each default read-sized slice.</para>
+    /// </summary>
+    /// <param name="batch">已检查连接、点名和递增序号的快照。 / Snapshot checked for session, point IDs and increasing sequences.</param>
+    internal void OfferBatch(CommunicationSampleBatch batch)
+    {
+        // [AI-Note] 逐点执行字节预算、合并和淘汰。缓冲区较小时分段释放锁，读者有机会取走一整段。
+        // [AI-Note] Preserve per-point byte, coalescing and eviction rules. Allow readers between bounded slices.
+        var samples = batch.Samples;
+        int slice = Math.Min(128, Options.MaximumSamples);
+        for (int offset = 0; offset < samples.Count; offset += slice)
+        {
+            int end = Math.Min(offset + slice, samples.Count);
+            lock (_gate)
+            {
+                if (_completed || _disposed) return;
+                for (int index = offset; index < end; index++) Enqueue(samples[index]);
+                if (_wake is not null && _buffer.Count != 0) SignalReader();
+            }
+        }
+    }
+
+    /// <summary>
+    /// 在订阅锁内执行字节和条数限制，由调用方在本段入队后通知读者。
+    /// <para>Apply both queue limits under the subscription lock. The caller signals the reader after this slice.</para>
+    /// </summary>
+    /// <param name="sample">已通过点名及序号检查的样本。 / Sample with a validated point ID and sequence.</param>
+    private void Enqueue(CommunicationSample sample)
+    {
+        _offered++;
+        var bytes = sample.PayloadSizeBytes;
+        // [AI-Note] 超出单个缓冲区预算的新样本不能挤掉已接收的数据。
+        // [AI-Note] An oversized new sample must not flush an otherwise useful bounded buffer.
+        if (bytes > Options.MaximumPayloadBytes) { _dropped++; return; }
+        // [AI-Note] 优先复用合并或淘汰时摘下的节点，其次取已清空的空闲节点。
+        // [AI-Note] Prefer a node detached by coalescing or eviction, then a cleared spare.
+        LinkedListNode<CommunicationSample>? node = null;
+        if (Options.Overflow == CommunicationSampleOverflow.LatestPerPoint && _latest.TryGetValue(sample.PointId, out node))
+        {
+            Remove(node);
+            _coalesced++;
+        }
+        while (_buffer.Count == Options.MaximumSamples || bytes > Options.MaximumPayloadBytes - _bytes)
+        {
+            var oldest = _buffer.First!;
+            Remove(oldest);
+            node ??= oldest;
+            _dropped++;
+        }
+        if (node is null && _spares.First is { } spare)
+        {
+            _spares.RemoveFirst();
+            node = spare;
+        }
+        if (node is null) node = _buffer.AddLast(sample);
+        else
+        {
+            node.Value = sample;
+            _buffer.AddLast(node);
+        }
+        _bytes += bytes;
+        if (Options.Overflow == CommunicationSampleOverflow.LatestPerPoint) _latest.Add(sample.PointId, node);
+        _peakBytes = Math.Max(_peakBytes, _bytes); _peakCount = Math.Max(_peakCount, _buffer.Count);
     }
 
     /// <summary>
