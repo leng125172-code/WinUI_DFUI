@@ -4,6 +4,7 @@
 # 创建人员 / Author      : Codex (AI Assisted)
 # 创建时间 / Created     : 2026-12-29
 # 修改记录 / History     : 2026-12-29 Codex 初始创建 / Initial creation
+#                          2026-12-30 Codex 固定测试入口的编码 / Write the sample entry point as UTF-8
 # 功能说明 / Description : 检查实窗回执校验和验收编译项的失效条件。
 #                          Exercise the rejection paths for window receipts and acceptance compile items.
 # ----------------------------------------------------------------------------
@@ -116,7 +117,7 @@ class TemplateWindowTests(unittest.TestCase):
         """入口变化后要求人工复核。 / Require review when the generated entry point changes."""
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            (root / "App.xaml.cs").write_text("_lifecycle = new DfuiHostLifecycle(builder.Build(), this);" * 2)
+            (root / "App.xaml.cs").write_text("_lifecycle = new DfuiHostLifecycle(builder.Build(), this);" * 2, encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "ambiguous"):
                 CHECK.prepare_hooks(root, root / "hooks")
 
