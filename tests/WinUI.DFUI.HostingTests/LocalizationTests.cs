@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-04
 // 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-29 Codex 验证固定只读参数与可写草稿 / Check fixed read-only parameters and writable drafts
 // 功能说明 / Description : 验证 Localization 的调用顺序和结果边界。
 //                          Exercises invocation order and outcome boundaries for Localization.
 // ----------------------------------------------------------------------------
@@ -74,6 +75,12 @@ public sealed class LocalizationTests
             Assert.AreEqual(chinese ? "正在加载" : "Loading", ControlsText.Get("StateBusyTitle"));
             var readOnly = new DfuiParameterDraft(new("serial", "Serial", DfuiParameterKind.Text, isReadOnly: true, readOnlyReason: "FACTORY"), DfuiParameterValue.Text("A"));
             Assert.AreEqual(chinese ? "只读：FACTORY" : "Read-only: FACTORY", readOnly.Description);
+            var count = new DfuiParameterDraft(new("count", "Count", DfuiParameterKind.Integer,
+                minimum: 2, maximum: 2, step: 1, isReadOnly: true, readOnlyReason: "FACTORY"), DfuiParameterValue.Number(2));
+            Assert.AreEqual(readOnly.Description, count.Description);
+            var fixedValue = new DfuiParameterDraft(new("value", "Value", DfuiParameterKind.Decimal,
+                "MPa", 0, 2, .1m, isReadOnly: true), DfuiParameterValue.Number(.5m));
+            Assert.AreEqual(chinese ? "MPa · 参数为只读。" : "MPa · Parameter is read-only.", fixedValue.Description);
             var number = new DfuiParameterDefinition("pressure", "Pressure", DfuiParameterKind.Integer, "MPa", 0, 100, 1);
             Assert.AreEqual(chinese ? "需要数值。" : "A numeric value is required.", number.Validate(DfuiParameterValue.Boolean(true)));
             var draft = new DfuiParameterDraft(number, DfuiParameterValue.Number(35));

@@ -6,10 +6,11 @@
 创建时间 / Created     : 2026-12-01
 修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+                         2026-12-29 Codex 增加单向绑定的只读参数行 / Add one-way binding for fixed read-only parameters
 功能说明 / Description : 定义控件模板、画刷和可复用样式。
                          Defines reusable control templates, brushes and styles.
 ============================================================================
-AI 修改 / AI Edit      : Codex / GPT-6，仅补充说明 / Documentation only
+AI 修改 / AI Edit      : Codex / GPT-6，补充说明及只读参数模板 / Documentation and read-only parameter template
 核心职责 / Core Duty   : 通过资源键向引用页面提供主题相关值。
                          Supplies theme values to consuming views by resource key.
 关键约束 / Constraints : 资源键与默认样式的目标类型须保持兼容。
@@ -24,9 +25,28 @@ AI 修改 / AI Edit      : Codex / GPT-6，仅补充说明 / Documentation only
     <controls:OptionalVisibilityConverter x:Key="DfOptionalVisibility" />
 
     <DataTemplate x:Key="DfParameterTextEditor"><TextBox Text="{Binding Text,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{Binding IsTextReadOnly}" Style="{StaticResource DfTextBox}" AutomationProperties.AutomationId="{Binding Definition.Key}" AutomationProperties.Name="{Binding Definition.Label}"/></DataTemplate>
+    <!-- 固定参数允许选择和复制。阻止模板将初始值或选区状态写回只读草稿。
+         Fixed rows support selection and copying. Never write an initial value back to a read-only draft. -->
+    <DataTemplate x:Key="DfParameterReadOnlyText">
+        <TextBox Text="{Binding Text,Mode=OneWay}" IsReadOnly="True" Style="{StaticResource DfTextBox}"
+                 Background="Transparent" BorderBrush="Transparent" BorderThickness="0" Padding="0,6"
+                 UseSystemFocusVisuals="True" TextWrapping="Wrap"
+                 AutomationProperties.AutomationId="{Binding Definition.Key}"
+                 AutomationProperties.Name="{Binding Definition.Label}"
+                 AutomationProperties.HelpText="{Binding Description}">
+            <TextBox.Resources>
+                <!-- 只覆盖本行的悬停和焦点底色，保留键盘焦点和系统选区。
+                     Limit brush overrides to this row. Keep the focus indicator and system selection. -->
+                <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
+                <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
+                <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="Transparent" />
+                <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="Transparent" />
+            </TextBox.Resources>
+        </TextBox>
+    </DataTemplate>
     <DataTemplate x:Key="DfParameterBooleanEditor"><ToggleSwitch IsOn="{Binding BooleanValue,Mode=TwoWay}" IsEnabled="{Binding CanEdit}" Style="{StaticResource DfToggleSwitch}" AutomationProperties.AutomationId="{Binding Definition.Key}" AutomationProperties.Name="{Binding Definition.Label}"/></DataTemplate>
     <DataTemplate x:Key="DfParameterChoiceEditor"><ComboBox ItemsSource="{Binding Definition.Options}" DisplayMemberPath="Label" SelectedValuePath="Key" SelectedValue="{Binding ChoiceKey,Mode=TwoWay}" IsEnabled="{Binding CanEdit}" Style="{StaticResource DfComboBox}" AutomationProperties.AutomationId="{Binding Definition.Key}" AutomationProperties.Name="{Binding Definition.Label}"/></DataTemplate>
-    <controls:ParameterEditorTemplateSelector x:Key="DfParameterEditorSelector" TextTemplate="{StaticResource DfParameterTextEditor}" BooleanTemplate="{StaticResource DfParameterBooleanEditor}" ChoiceTemplate="{StaticResource DfParameterChoiceEditor}"/>
+    <controls:ParameterEditorTemplateSelector x:Key="DfParameterEditorSelector" TextTemplate="{StaticResource DfParameterTextEditor}" ReadOnlyTextTemplate="{StaticResource DfParameterReadOnlyText}" BooleanTemplate="{StaticResource DfParameterBooleanEditor}" ChoiceTemplate="{StaticResource DfParameterChoiceEditor}"/>
     <!-- 为 controls:IndustrialParameterEditor 提供样式默认值，本地属性优先。 / Style defaults for controls:IndustrialParameterEditor yield to local property values. -->
     <Style TargetType="controls:IndustrialParameterEditor">
         <Setter Property="Background" Value="{ThemeResource DfSurface}"/><Setter Property="Foreground" Value="{ThemeResource DfInk}"/><Setter Property="BorderBrush" Value="{ThemeResource DfLine}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="FontFamily" Value="{ThemeResource DfUiFont}"/><Setter Property="IsTabStop" Value="False"/>

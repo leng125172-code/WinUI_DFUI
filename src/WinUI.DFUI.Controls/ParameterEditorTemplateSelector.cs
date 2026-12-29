@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-02 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-21 Codex 从 IndustrialParameterEditor.cs 拆分 / Extracted from IndustrialParameterEditor.cs
+//                          2026-12-29 Codex 区分固定只读行与临时禁写状态 / Distinguish fixed read-only rows from temporary write restrictions
 // 功能说明 / Description : 为 IndustrialParameterEditor 提供 SelectTemplateCore 操作，调用范围由 ParameterEditorTemplateSelector 限定。
 //                          Provides SelectTemplateCore operations for IndustrialParameterEditor through ParameterEditorTemplateSelector.
 // ----------------------------------------------------------------------------
@@ -35,6 +36,11 @@ internal sealed class ParameterEditorTemplateSelector : DataTemplateSelector
     /// </summary>
     public DataTemplate? TextTemplate { get; set; }
     /// <summary>
+    /// 定义级只读数值和文本使用单向绑定，保留原生选区与复制操作。
+    /// <para>Use one-way binding for immutable numbers and text while retaining native selection and copying.</para>
+    /// </summary>
+    public DataTemplate? ReadOnlyTextTemplate { get; set; }
+    /// <summary>
     /// 供 ParameterEditorTemplateSelector 处理参数编辑、校验与提交时使用的 BooleanTemplate，按 DataTemplate? 契约传递。
     /// <para>Carries boolean template as DataTemplate? for parameter editing, validation and submission in ParameterEditorTemplateSelector.</para>
     /// </summary>
@@ -46,15 +52,17 @@ internal sealed class ParameterEditorTemplateSelector : DataTemplateSelector
     public DataTemplate? ChoiceTemplate { get; set; }
     /// <inheritdoc />
     /// <remarks>
-    /// 为 ParameterEditorTemplateSelector 约定 Select Template Core 的调用边界，依据参数编辑、校验与提交的当前状态处理。
-    /// <para>Defines the select template core operation for parameter editing, validation and submission within ParameterEditorTemplateSelector.</para>
+    /// 固定只读行单独显示。权限切换或待提交时，沿用原编辑器和草稿绑定。
+    /// <para>Only immutable rows get a separate presentation. Keep the draft binding during permission changes and saves.</para>
     /// </remarks>
-    protected override DataTemplate? SelectTemplateCore(object item) => item is DfuiParameterDraft row
-        ? row.UsesBoolean ? BooleanTemplate : row.UsesChoice ? ChoiceTemplate : TextTemplate : null;
+    protected override DataTemplate? SelectTemplateCore(object item)
+    {
+        if (item is not DfuiParameterDraft row) return null;
+        if (row.UsesBoolean) return BooleanTemplate;
+        if (row.UsesChoice) return ChoiceTemplate;
+        return row.Definition.IsReadOnly ? ReadOnlyTextTemplate ?? TextTemplate : TextTemplate;
+    }
+
     /// <inheritdoc />
-    /// <remarks>
-    /// 为 ParameterEditorTemplateSelector 约定 Select Template Core 的调用边界，依据参数编辑、校验与提交的当前状态处理。
-    /// <para>Defines the select template core operation for parameter editing, validation and submission within ParameterEditorTemplateSelector.</para>
-    /// </remarks>
     protected override DataTemplate? SelectTemplateCore(object item, DependencyObject container) => SelectTemplateCore(item);
 }

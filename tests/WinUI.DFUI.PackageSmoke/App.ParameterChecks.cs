@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-02 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-21 Codex 按分部类命名，原文件 ParameterChecks.cs / Renamed from ParameterChecks.cs to identify the partial type
+//                          2026-12-29 Codex 验证固定只读参数与可写草稿 / Check fixed read-only parameters and writable drafts
 // 功能说明 / Description : 在包消费者中检查参数编辑。
 //                          Checks parameter editing in the package consumer.
 // ----------------------------------------------------------------------------
@@ -61,10 +62,21 @@ public partial class App
             T? Get()=>Rows().ContainerFromItem(row)is DependencyObject container?Descendants(container).OfType<T>().FirstOrDefault(x=>AutomationProperties.GetAutomationId(x)==key):null;
             await WaitForCondition(()=>Get()is{IsLoaded:true},token);return Get()!;
         }
-        await WaitForCondition(()=>Rows()is{IsLoaded:true}list&&list.Items.Count==5,token);
+        await WaitForCondition(()=>Rows()is{IsLoaded:true}list&&list.Items.Count==6,token);
         Require(FrameworkElementAutomationPeer.CreatePeerForElement(editor).GetAutomationControlType()==AutomationControlType.Group&&FrameworkElementAutomationPeer.CreatePeerForElement(Rows()).GetAutomationControlType()==AutomationControlType.List&&Rows().SelectionMode==ListViewSelectionMode.None&&Summary().Visibility==Visibility.Collapsed,"Parameter group/list semantics are missing");Mark("parameter editor retains native group and nonselecting list semantics");
         var cycle=await Input<TextBox>("cycle");var pressure=await Input<TextBox>("pressure");var toggle=await Input<ToggleSwitch>("enabled");var choice=await Input<ComboBox>("mode");var serial=await Input<TextBox>("serial");
         Require(serial.IsReadOnly&&serial.IsEnabled&&serial.Text=="SIM-0001"&&choice.Items.Count==2&&toggle.IsOn,"Typed selectors or readonly editor failed");Mark("typed templates create text boolean choice editors and selectable readonly identity");
+        // [AI-Note] 只检查选区，避免替换操作员剪贴板中的内容。
+        // [AI-Note] Verify the selection without replacing the operator's clipboard contents.
+        serial.SelectAll();
+        Require(serial.SelectedText == "SIM-0001", "Read-only identity cannot be selected for copying");
+        var count = await Input<TextBox>("points");
+        count.SelectAll();
+        Require(count.IsEnabled && count.IsReadOnly && count.Text == "2" && count.SelectedText == "2" &&
+            count.BorderThickness == new Thickness(0) &&
+            count.Background is Microsoft.UI.Xaml.Media.SolidColorBrush { Color.A: 0 } &&
+            FrameworkElementAutomationPeer.CreatePeerForElement(count).GetName() == "Point count" &&
+            !session.IsDirty && !session.CanSave, "Read-only count lost selection, accessible name or immutable display");
         cycle=await Input<TextBox>("cycle");Require(FrameworkElementAutomationPeer.CreatePeerForElement(cycle).GetName()=="Cycle"&&cycle.GetBindingExpression(TextBox.TextProperty)is not null,"Native text accessibility/binding lost");cycle.Text="35";await WaitForCondition(()=>session.Rows.Single(x=>x.Definition.Key=="cycle").Text=="35",token);session.Rows.Single(x=>x.Definition.Key=="cycle").Text="36";await WaitForCondition(()=>cycle.Text=="36",token);Mark("native text editors preserve readable names and two-way draft binding");
         pressure=await Input<TextBox>("pressure");pressure.Text="NaN";await session.SaveAsync();await WaitForCondition(()=>session.Errors.Count==1&&Summary().Visibility==Visibility.Visible&&Summary().ItemsSource is not null,token);Require(adapter.Writes==0&&session.Rows.Single(x=>x.Definition.Key=="pressure").Error.Length>0,"Invalid numeric draft reached device");Mark("numeric validation retains the invalid draft and blocks adapter dispatch");
         await WaitForCondition(()=>Part<ListView>(Summary(),"PART_Errors") is {IsLoaded:true} list && list.ContainerFromIndex(0)is ListViewItem,token);var errors=Part<ListView>(Summary(),"PART_Errors")!;var errorPeer=new ListViewItemDataAutomationPeer(session.Errors[0],(ListViewBaseAutomationPeer)FrameworkElementAutomationPeer.CreatePeerForElement(errors));var invoke=errorPeer.GetPattern(PatternInterface.Invoke)??FrameworkElementAutomationPeer.CreatePeerForElement((ListViewItem)errors.ContainerFromIndex(0)).GetPattern(PatternInterface.Invoke);Require(invoke is IInvokeProvider,"Error is not invokable");((IInvokeProvider)invoke!).Invoke();await WaitForCondition(()=>FocusManager.GetFocusedElement(root.XamlRoot)is TextBox focused&&AutomationProperties.GetAutomationId(focused)=="pressure",token);Mark("native error-summary invocation focuses the corresponding parameter editor");
@@ -76,16 +88,16 @@ public partial class App
         adapter.LoseReply=true;cycle=await Input<TextBox>("cycle");cycle.Text="43";await session.SaveAsync();Require(session.NeedsReadback&&!session.CanSave&&session.IsDirty,"Lost confirmation was reported as safe success");await session.ReadAsync(true);Require(session.Baseline!.Values["cycle"].NumericValue==43m&&!session.NeedsReadback,"Readback missed applied values");Mark("lost confirmation remains unconfirmed until ordered authoritative readback");
         allowed=false;session.RefreshAccess();cycle=await Input<TextBox>("cycle");toggle=await Input<ToggleSwitch>("enabled");choice=await Input<ComboBox>("mode");Require(cycle.IsReadOnly&&!toggle.IsEnabled&&!choice.IsEnabled&&!Button("Save").IsEnabled,"Permission denial left native writers enabled");int writes=adapter.Writes;await session.SaveAsync();Require(adapter.Writes==writes,"Direct session save bypassed denied access");Mark("permission changes preserve readable text while disabling native writes and direct save");
         allowed=true;session.RefreshAccess();cycle=await Input<TextBox>("cycle");await WaitForCondition(()=>!cycle.IsReadOnly,token);cycle.Text="44";Require(session.CanSave,"Permission restore lost draft editing");Mark("permission restoration reconciles native editor state without discarding values");
-        root.Children.Remove(editor);await WaitForCondition(()=>!editor.IsLoaded,token);Require(session.IsDirty&&adapter.Writes==writes,"Unload implicitly wrote or reset session");root.Children.Add(editor);await WaitForCondition(()=>editor.IsLoaded&&Rows().Items.Count==5,token);Require(session.Rows.Single(x=>x.Definition.Key=="cycle").Text=="44","Reload destroyed draft");Mark("unload and reload retain application-owned session and never implicitly write");
+        root.Children.Remove(editor);await WaitForCondition(()=>!editor.IsLoaded,token);Require(session.IsDirty&&adapter.Writes==writes,"Unload implicitly wrote or reset session");root.Children.Add(editor);await WaitForCondition(()=>editor.IsLoaded&&Rows().Items.Count==6,token);Require(session.Rows.Single(x=>x.Definition.Key=="cycle").Text=="44","Reload destroyed draft");Mark("unload and reload retain application-owned session and never implicitly write");
         Require(Descendants(editor).OfType<TextBlock>().Any(x=>x.Text=="Parameter header slot")&&Descendants(editor).OfType<TextBlock>().Any(x=>x.Text=="Parameter footer slot"),"Consumer slots missing");Mark("application-owned header and footer slots survive lifecycle changes");
         var original=editor.Template;var oldRows=Rows();var oldSave=Button("Save");var oldSummary=Summary();
         editor.Template=(ControlTemplate)XamlReader.Load("""
             <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:WinUI.DFUI.Controls" TargetType="c:IndustrialParameterEditor"><ListView x:Name="PART_Parameters" ItemsSource="{Binding Session.Rows,RelativeSource={RelativeSource TemplatedParent}}"/></ControlTemplate>
             """);editor.ApplyTemplate();await WaitForCondition(()=>!ReferenceEquals(Rows(),oldRows),token);Require(oldRows.ItemsSource is null&&oldSave.Command is null&&!oldSave.IsEnabled&&oldSummary.ItemsSource is null,"Old template state: rows="+(oldRows.ItemsSource is null)+", command="+(oldSave.Command is null)+", disabled="+!oldSave.IsEnabled+", errors="+(oldSummary.ItemsSource is null));Mark("replacing parameter templates releases obsolete row error and command links");
-        editor.Template=original;editor.ApplyTemplate();await WaitForCondition(()=>Rows().Items.Count==5&&Button("Save").IsLoaded,token);typeof(IndustrialParameterEditor).GetMethod("OnApplyTemplate",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)!.Invoke(editor,null);writes=adapter.Writes;((IInvokeProvider)FrameworkElementAutomationPeer.CreatePeerForElement(Button("Save")).GetPattern(PatternInterface.Invoke)).Invoke();await WaitForCondition(()=>adapter.Writes==writes+1&&!session.IsBusy,token);Require(!session.IsDirty,"Same-template command duplicated or failed");Mark("same-template application retains one native save request");
+        editor.Template=original;editor.ApplyTemplate();await WaitForCondition(()=>Rows().Items.Count==6&&Button("Save").IsLoaded,token);typeof(IndustrialParameterEditor).GetMethod("OnApplyTemplate",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)!.Invoke(editor,null);writes=adapter.Writes;((IInvokeProvider)FrameworkElementAutomationPeer.CreatePeerForElement(Button("Save")).GetPattern(PatternInterface.Invoke)).Invoke();await WaitForCondition(()=>adapter.Writes==writes+1&&!session.IsBusy,token);Require(!session.IsDirty,"Same-template command duplicated or failed");Mark("same-template application retains one native save request");
         editor.Template=(ControlTemplate)XamlReader.Load("""
             <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:c="using:WinUI.DFUI.Controls" TargetType="c:IndustrialParameterEditor"><TextBlock Text="Optional parameters omitted"/></ControlTemplate>
-            """);editor.ApplyTemplate();editor.Template=original;editor.ApplyTemplate();await WaitForCondition(()=>Rows().Items.Count==5,token);Require(editor.GetBindingExpression(IndustrialParameterEditor.SessionProperty)is not null,"Template restore lost session binding");Mark("optional missing parts are safe and default templates restore the session binding");
+            """);editor.ApplyTemplate();editor.Template=original;editor.ApplyTemplate();await WaitForCondition(()=>Rows().Items.Count==6,token);Require(editor.GetBindingExpression(IndustrialParameterEditor.SessionProperty)is not null,"Template restore lost session binding");Mark("optional missing parts are safe and default templates restore the session binding");
         foreach(var mode in new[]{DfuiThemeMode.Dark,DfuiThemeMode.Light})
         {
             root.Children.Remove(editor);await WaitForCondition(()=>!editor.IsLoaded,token);_lifecycle.GetRequiredService<IDfuiThemeService>().SetTheme(mode);root.Children.Add(editor);await WaitForCondition(()=>editor.IsLoaded&&editor.ActualTheme==(mode==DfuiThemeMode.Dark?ElementTheme.Dark:ElementTheme.Light),token);cycle=await Input<TextBox>("cycle");await Task.Delay(80,token);Require(BrushColor(editor.Background,"editor")==BrushColor(DfuiThemeResources.GetBrush(editor,"DfSurface"),"surface")&&ParameterTextContrast(cycle.Foreground,cycle.Background)>=4.5,"Cached parameter theme made native text unreadable");Mark(mode+" cached parameter surfaces and actual native text remain readable");
@@ -93,7 +105,7 @@ public partial class App
         root.Width=320;await WaitForCondition(()=>editor.ActualWidth<=320&&Button("Save").ActualWidth>0,token);Require(Button("Save").ActualWidth<320&&Button("Reload").ActualWidth<=320,"Narrow parameter commands overflowed");root.Width=640;Mark("320-DIP layout keeps parameter command rows within the presenter");
         using var replacement=new DfuiParameterEditSession(adapter,"SIM",()=>false,()=>"Reader");await replacement.ReadAsync();model.Session=replacement;await WaitForCondition(()=>ReferenceEquals(Rows().Items[0],replacement.Rows[0]),token);Require(editor.GetBindingExpression(IndustrialParameterEditor.SessionProperty)is not null&&session.Baseline is not null,"Session swap disposed consumer state");Mark("consumer session replacement updates rows without disposing the old session");
         editor.IsEnabled=false;Require(!Rows().IsEnabled&&!Button("Read").IsEnabled,"Disabled parameter editor retained enabled native interactions");editor.IsEnabled=true;Mark("disabled editor exposes disabled native row and command semantics");
-        model.Session=null;await WaitForCondition(()=>Rows().Items.Count==0,token);Require(session.Baseline is not null&&replacement.Baseline is not null,"Null source destroyed owned sessions");model.Session=session;await WaitForCondition(()=>Rows().Items.Count==5,token);Mark("clearing and restoring the source never resets or disposes application sessions");
+        model.Session=null;await WaitForCondition(()=>Rows().Items.Count==0,token);Require(session.Baseline is not null&&replacement.Baseline is not null,"Null source destroyed owned sessions");model.Session=session;await WaitForCondition(()=>Rows().Items.Count==6,token);Mark("clearing and restoring the source never resets or disposes application sessions");
         return checks.ToArray();
     }
     private static double ParameterTextContrast(Microsoft.UI.Xaml.Media.Brush? foreground,Microsoft.UI.Xaml.Media.Brush? background)
@@ -114,7 +126,24 @@ public partial class App
     public DfuiParameterEditSession? Session{get=>_session;set=>SetProperty(ref _session,value);}}
     private sealed class ParameterSmokeAdapter:IDfuiParameterAdapter
     {
-        private DfuiParameterSnapshot _snapshot=new("SIM",1,[new("cycle","Cycle",DfuiParameterKind.Integer,"s",1,3600,1),new("pressure","Pressure",DfuiParameterKind.Decimal,"MPa",0,1.6m,.01m),new("enabled","Inspection",DfuiParameterKind.Boolean),new("mode","Mode",DfuiParameterKind.Choice,options:[new("manual","Manual"),new("auto","Auto")]),new("serial","Serial",DfuiParameterKind.Text,isReadOnly:true,readOnlyReason:"Factory identity")],new Dictionary<string,DfuiParameterValue>{{"cycle",DfuiParameterValue.Number(30)},{"pressure",DfuiParameterValue.Number(.5m)},{"enabled",DfuiParameterValue.Boolean(true)},{"mode",DfuiParameterValue.Choice("manual")},{"serial",DfuiParameterValue.Text("SIM-0001")}});
+        private DfuiParameterSnapshot _snapshot = new("SIM", 1,
+        [
+            new("cycle", "Cycle", DfuiParameterKind.Integer, "s", 1, 3600, 1),
+            new("pressure", "Pressure", DfuiParameterKind.Decimal, "MPa", 0, 1.6m, .01m),
+            new("enabled", "Inspection", DfuiParameterKind.Boolean),
+            new("mode", "Mode", DfuiParameterKind.Choice, options: [new("manual", "Manual"), new("auto", "Auto")]),
+            new("serial", "Serial", DfuiParameterKind.Text, isReadOnly: true, readOnlyReason: "Factory identity"),
+            new("points", "Point count", DfuiParameterKind.Integer, minimum: 2, maximum: 2, step: 1,
+                isReadOnly: true, readOnlyReason: "Profile")
+        ], new Dictionary<string, DfuiParameterValue>
+        {
+            ["cycle"] = DfuiParameterValue.Number(30),
+            ["pressure"] = DfuiParameterValue.Number(.5m),
+            ["enabled"] = DfuiParameterValue.Boolean(true),
+            ["mode"] = DfuiParameterValue.Choice("manual"),
+            ["serial"] = DfuiParameterValue.Text("SIM-0001"),
+            ["points"] = DfuiParameterValue.Number(2)
+        });
         /// <summary>
         /// 记录 ParameterSmokeAdapter 场景中的 Writes，用于核对预期和实际行为。
         /// <para>Captures writes for comparing expected and observed behavior in ParameterSmokeAdapter.</para>

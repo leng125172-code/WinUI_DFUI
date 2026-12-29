@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-02
 // 修改记录 / History     : 2026-12-02 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-29 Codex 验证固定只读参数与可写草稿 / Check fixed read-only parameters and writable drafts
 // 功能说明 / Description : 验证 Parameter 的调用顺序和结果边界。
 //                          Exercises invocation order and outcome boundaries for Parameter.
 // ----------------------------------------------------------------------------
@@ -84,6 +85,50 @@ public sealed class ParameterTests
     }
     private static DfuiParameterEditSession Session(Adapter a,Func<bool>? canWrite=null)=>new(a,"A",canWrite??(()=>true),()=>"ENG-02");
     private static DfuiParameterDraft Row(DfuiParameterEditSession s,string key)=>s.Rows.Single(r=>r.Definition.Key==key);
+    /// <summary>
+    /// 固定点数可读取，不提示输入范围。权限切换后也不能修改定义级只读值。
+    /// <para>A fixed count shows no editing range. Restored permissions must leave immutable rows locked.</para>
+    /// </summary>
+    /// <returns>在模拟设备完成读取和保存后核对变更集。 / Completes after checking the simulated read and saved changes.</returns>
+    [TestMethod]
+    public async Task ParameterReadOnlyCountRetainsValueAndReasonWithoutEditingHints()
+    {
+        var count = new DfuiParameterDefinition("points", "Points", DfuiParameterKind.Integer,
+            minimum: 2, maximum: 2, step: 1, isReadOnly: true, readOnlyReason: "Profile");
+        var adapter = new Adapter
+        {
+            Source = new DfuiParameterSnapshot("A", 1, [count, Definitions[0]],
+                new Dictionary<string, DfuiParameterValue>
+                {
+                    ["points"] = DfuiParameterValue.Number(2),
+                    [Definitions[0].Key] = DfuiParameterValue.Number(30)
+                })
+        };
+        bool allowed = false;
+        using var session = Session(adapter, () => allowed);
+        await session.ReadAsync();
+        var fixedCount = Row(session, "points");
+        Assert.IsTrue(fixedCount.IsTextReadOnly);
+        Assert.IsFalse(fixedCount.Description.Contains("2", StringComparison.Ordinal));
+        StringAssert.Contains(fixedCount.Description, "Profile");
+        var cycle = Row(session, Definitions[0].Key);
+        StringAssert.Contains(cycle.Description, Definitions[0].Unit);
+        StringAssert.Contains(cycle.Description, "3600");
+        allowed = true;
+        session.RefreshAccess();
+        Assert.IsFalse(cycle.IsTextReadOnly);
+        Assert.IsTrue(fixedCount.IsTextReadOnly);
+        Assert.ThrowsExactly<InvalidOperationException>(() => fixedCount.Text = "2");
+        Assert.ThrowsExactly<InvalidOperationException>(() => fixedCount.Text = "3");
+        Assert.AreEqual("2", fixedCount.Text);
+        Assert.IsFalse(session.IsDirty);
+        cycle.Text = "31";
+        await session.SaveAsync();
+        Assert.AreEqual(1, adapter.Writes.Count);
+        CollectionAssert.AreEqual(new[] { cycle.Definition.Key }, adapter.Writes[0].Changes.Keys.ToArray());
+        Assert.AreEqual("2", Row(session, "points").Text);
+    }
+
     /// <summary>
     /// 验证 ParameterTests 的场景 ParameterTypesBoundsStepsAndChoicesAreValidated，核对触发条件和可观察结果。
     /// <para>Checks that parameter Types Bounds Steps And Choices Are Validated.</para>

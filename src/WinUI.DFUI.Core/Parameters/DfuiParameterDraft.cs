@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-02 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-21 Codex 从 DfuiParameterEditSession.cs 拆分 / Extracted from DfuiParameterEditSession.cs
+//                          2026-12-29 Codex 区分固定只读行与临时禁写状态 / Distinguish fixed read-only rows from temporary write restrictions
 // 功能说明 / Description : 为 DfuiParameterEditSession 提供 CheckWritable, TryGetValue 操作，调用范围由 DfuiParameterDraft 限定。
 //                          Provides CheckWritable, TryGetValue operations for DfuiParameterEditSession through DfuiParameterDraft.
 // ----------------------------------------------------------------------------
@@ -105,10 +106,26 @@ public sealed class DfuiParameterDraft : ObservableObject
     /// </summary>
     public bool UsesChoice => Definition.Kind == DfuiParameterKind.Choice;
     /// <summary>
-    /// 补充当前项目的上下文，供界面展示。
-    /// <para>Additional context for the displayed item.</para>
+    /// 固定只读参数显示单位和只读原因，可写参数保留输入范围和步长。
+    /// <para>Fixed rows show the unit and read-only reason. Editable rows retain range and step guidance.</para>
     /// </summary>
-    public string Description => string.Join(" · ", new[] { Definition.Unit, Definition.Minimum is {} min ? ParameterText.Format("DescriptionRange", min, Definition.Maximum, Definition.Step) : "", Definition.IsReadOnly ? ParameterText.Format("DescriptionReadOnly", Definition.ReadOnlyReason) : "" }.Where(x => x.Length != 0));
+    public string Description
+    {
+        get
+        {
+            string hint = string.Empty;
+            if (Definition.IsReadOnly)
+                hint = string.IsNullOrWhiteSpace(Definition.ReadOnlyReason)
+                    ? ParameterText.Get("ReadOnlyField")
+                    : ParameterText.Format("DescriptionReadOnly", Definition.ReadOnlyReason);
+            else if (Definition.Minimum is { } minimum)
+                hint = ParameterText.Format("DescriptionRange", minimum, Definition.Maximum, Definition.Step);
+
+            if (Definition.Unit.Length == 0) return hint;
+            return hint.Length == 0 ? Definition.Unit : $"{Definition.Unit} · {hint}";
+        }
+    }
+
     private void CheckWritable() { if (Definition.IsReadOnly) throw new InvalidOperationException(ParameterText.Get("ReadOnlyError")); }
     /// <summary>
     /// 尝试在 DfuiParameterDraft 中执行 Get Value，调用方须检查返回结果再推进状态。
