@@ -6,6 +6,7 @@
 创建时间 / Created     : 2026-12-11
 修改记录 / History     : 2026-12-11 Codex 首次纳入版本库 / First tracked revision
                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+                         2026-12-29 Codex 限定断线状态文字的可用宽度 / Wrap disconnect status within the card
 功能说明 / Description : 声明 GalleryCommunicationSimulationPage 的页面结构、资源和绑定。
                          Declares the visual tree, resources and bindings for GalleryCommunicationSimulationPage.
 ============================================================================
@@ -40,24 +41,24 @@
                         Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
                     <StackPanel Spacing="6">
-                        <TextBlock x:Name="SupervisorLabel" Style="{StaticResource DfMetadataText}" />
-                        <TextBlock x:Name="SupervisorValue" Style="{StaticResource DfDisplayText}" AutomationProperties.AutomationId="CommunicationSupervisorState" />
+                        <TextBlock x:Name="SupervisorLabel" Style="{StaticResource DfMetadataText}" TextWrapping="Wrap" />
+                        <TextBlock x:Name="SupervisorValue" Style="{StaticResource DfDisplayText}" TextWrapping="Wrap" AutomationProperties.AutomationId="CommunicationSupervisorState" />
                     </StackPanel>
                 </Border>
                 <Border Grid.Column="1" Padding="16" CornerRadius="8" BorderThickness="1"
                         Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
                     <StackPanel Spacing="6">
-                        <TextBlock x:Name="TemperatureLabel" Style="{StaticResource DfMetadataText}" />
-                        <TextBlock x:Name="TemperatureValue" Style="{StaticResource DfDisplayText}" AutomationProperties.AutomationId="CommunicationTemperatureValue" />
+                        <TextBlock x:Name="TemperatureLabel" Style="{StaticResource DfMetadataText}" TextWrapping="Wrap" />
+                        <TextBlock x:Name="TemperatureValue" Style="{StaticResource DfDisplayText}" TextWrapping="Wrap" AutomationProperties.AutomationId="CommunicationTemperatureValue" />
                     </StackPanel>
                 </Border>
                 <Border Grid.Column="2" Padding="16" CornerRadius="8" BorderThickness="1"
                         Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
                     <StackPanel Spacing="6">
-                        <TextBlock x:Name="ReadCountLabel" Style="{StaticResource DfMetadataText}" />
-                        <TextBlock x:Name="ReadCountValue" Style="{StaticResource DfDisplayText}" AutomationProperties.AutomationId="CommunicationReadCount" />
+                        <TextBlock x:Name="ReadCountLabel" Style="{StaticResource DfMetadataText}" TextWrapping="Wrap" />
+                        <TextBlock x:Name="ReadCountValue" Style="{StaticResource DfDisplayText}" TextWrapping="Wrap" AutomationProperties.AutomationId="CommunicationReadCount" />
                     </StackPanel>
                 </Border>
             </Grid>
@@ -87,12 +88,24 @@
                 <StackPanel Spacing="10">
                     <TextBlock x:Name="BoundaryHeading" Style="{StaticResource DfSectionText}" />
                     <TextBlock x:Name="BoundaryText" Style="{StaticResource DfBody}" TextWrapping="Wrap" />
-                    <StackPanel Orientation="Horizontal" Spacing="10">
-                        <Button x:Name="DisconnectButton" Click="OnSimulateDisconnect"
+                    <!-- 按钮按内容分配宽度，状态在剩余空间内换行。 / Wrap status in the space left by the button. -->
+                    <Grid ColumnSpacing="10" SizeChanged="OnOperationSizeChanged">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="DisconnectButton" IsEnabled="False" Click="OnSimulateDisconnect"
                                 Style="{StaticResource DfPlainButton}"
                                 AutomationProperties.AutomationId="CommunicationSimulateDisconnect" />
-                        <TextBlock x:Name="OperationStatus" Style="{StaticResource DfBody}" VerticalAlignment="Center" TextWrapping="Wrap" />
-                    </StackPanel>
+                        <TextBlock x:Name="OperationStatus" Grid.Column="1" Style="{StaticResource DfBody}"
+                                   VerticalAlignment="Center" TextWrapping="Wrap"
+                                   AutomationProperties.AutomationId="CommunicationOperationStatus"
+                                   AutomationProperties.LiveSetting="Polite" />
+                    </Grid>
                 </StackPanel>
             </Border>
         </StackPanel>

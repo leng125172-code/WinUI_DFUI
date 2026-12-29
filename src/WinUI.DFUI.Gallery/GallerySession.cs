@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-29 Codex 复用窗口调度器刷新模拟页 / Refresh simulation snapshots on the window dispatcher
+//                          2026-12-29 Codex 关联宿主内的模拟设备读数 / Share session readings within one simulation Host
 // 功能说明 / Description : 在 Gallery 中组织 GallerySession 的会话所有权。
 //                          Coordinates session ownership for GallerySession in Gallery.
 // ----------------------------------------------------------------------------
@@ -21,6 +22,7 @@
 using System.Globalization;
 using System.Xml.Linq;
 using Microsoft.Windows.Globalization;
+using WinUI.DFUI.Gallery.Communication;
 using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Security;
 
@@ -33,6 +35,7 @@ namespace WinUI.DFUI.Gallery;
 public sealed class GallerySession
 {
     private static readonly IReadOnlyDictionary<string, string> English = Read("en-US"), Chinese = Read("zh-CN");
+    internal GallerySimulationReadings Simulation { get; init; } = new();
     internal IDfuiDispatcher? Dispatcher { get; init; }
     internal IDfuiNavigationService? Navigation { get; set; }
     internal string Language { get; private set; } = CultureInfo.CurrentUICulture.Name.StartsWith("zh", StringComparison.OrdinalIgnoreCase) ? "zh-CN" : "en-US";

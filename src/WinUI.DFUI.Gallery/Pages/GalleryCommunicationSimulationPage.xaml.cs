@@ -7,6 +7,7 @@
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-29 Codex 复用窗口调度器刷新模拟页 / Refresh simulation snapshots on the window dispatcher
 //                          2026-12-29 Codex 复用可选桥接中的窗口节流逻辑 / Use the window throttle in the optional bridge
+//                          2026-12-29 Codex 按当前会话重新显示温度及重连状态 / Render temperature and recovery for the current session
 // 功能说明 / Description : 在 Pages 中组织 GalleryCommunicationSimulationPage 的界面状态和数据绑定。
 //                          Coordinates view state and data binding for GalleryCommunicationSimulationPage in Pages.
 // ----------------------------------------------------------------------------
@@ -45,6 +46,7 @@ public sealed partial class GalleryCommunicationSimulationPage : Page, IDfuiNavi
     private readonly IDfuiTrendStore _trends;
     private readonly IDfuiAlarmService _alarms;
     private readonly DfuiCommunicationSnapshotDispatcher? _snapshots;
+    private string _operationKey = "CommunicationWaitingForReading";
     private bool _listening;
     private bool _navigatedAway;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(500) };
@@ -84,6 +86,9 @@ public sealed partial class GalleryCommunicationSimulationPage : Page, IDfuiNavi
         // [AI-Note] A delayed Loaded event must not revive a page after navigation away.
         if (_listening || _navigatedAway) return;
         _listening = true;
+        _operationKey = "CommunicationWaitingForReading";
+        TemperatureValue.Text = _session.Get("CommunicationNoSample");
+        DisconnectButton.IsEnabled = false;
         _snapshots?.Attach(Refresh);
         _session.LanguageChanged += OnLanguageChanged;
         _timer.Tick += OnTick;
@@ -135,7 +140,7 @@ public sealed partial class GalleryCommunicationSimulationPage : Page, IDfuiNavi
         BoundaryHeading.Text = _session.Get("CommunicationBoundaryHeading");
         BoundaryText.Text = _session.Get("CommunicationBoundaryText");
         DisconnectButton.Content = _session.Get("CommunicationSimulateDisconnect");
-        if (string.IsNullOrEmpty(OperationStatus.Text)) OperationStatus.Text = _session.Get("CommunicationSimulationReady");
+        OperationStatus.Text = _session.Get(_operationKey);
     }
 
     private void Refresh()
@@ -145,10 +150,16 @@ public sealed partial class GalleryCommunicationSimulationPage : Page, IDfuiNavi
         var observation = _observability.GetSnapshot();
         var trend = _trends.ReadRecent(GalleryCommunicationSimulation.TemperatureTrend, TimeSpan.FromMinutes(1));
         var alarm = _alarms.Read();
-        var latest = trend.Points.LastOrDefault(point => point.Value.HasValue);
+        var latest = trend.Points.LastOrDefault();
+        var reading = _session.Simulation.Read(supervisor, simulation, observation, latest?.Timestamp,
+            latest?.Value, DateTimeOffset.UtcNow);
+
+        _operationKey = reading.Message;
+        OperationStatus.Text = _session.Get(_operationKey);
+        DisconnectButton.IsEnabled = reading.Temperature.HasValue;
 
         SupervisorValue.Text = _session.Get("CommunicationState" + supervisor.State);
-        TemperatureValue.Text = latest?.Value is { } value
+        TemperatureValue.Text = reading.Temperature is { } value
             ? value.ToString("0.0", CultureInfo.CurrentCulture) + " °C"
             : _session.Get("CommunicationNoSample");
         ReadCountValue.Text = simulation.SuccessfulReads.ToString("N0", CultureInfo.CurrentCulture);
@@ -168,10 +179,30 @@ public sealed partial class GalleryCommunicationSimulationPage : Page, IDfuiNavi
 
     private void OnSimulateDisconnect(object sender, RoutedEventArgs args)
     {
-        if (!_listening) return;
-        _catalog.Disconnect(GalleryCommunicationSimulation.DeviceId);
-        OperationStatus.Text = _session.Get("CommunicationDisconnectRequested");
+        if (!_listening || !DisconnectButton.IsEnabled) return;
+        // [AI-Note] 点击前重新核对当前会话。立即撤下旧值，完整快照仍由调度器限频刷新。
+        // [AI-Note] Recheck the session on click. Clear the old value immediately and keep full refreshes rate-limited.
+        var latest = _trends.ReadRecent(GalleryCommunicationSimulation.TemperatureTrend,
+            TimeSpan.FromMinutes(1)).Points.LastOrDefault();
+        var reading = _session.Simulation.Read(_supervisor.GetSnapshot(),
+            _catalog.GetSnapshot(GalleryCommunicationSimulation.DeviceId), _observability.GetSnapshot(),
+            latest?.Timestamp, latest?.Value, DateTimeOffset.UtcNow, requestDisconnect: true);
+        DisconnectButton.IsEnabled = false;
+        TemperatureValue.Text = _session.Get("CommunicationNoSample");
+        _operationKey = reading.Message;
+        OperationStatus.Text = _session.Get(_operationKey);
+        if (reading.DisconnectRequested) _catalog.Disconnect(GalleryCommunicationSimulation.DeviceId);
         RequestSnapshot();
+    }
+
+    private void OnOperationSizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        // 窄窗按卡片实际宽度换行，不依赖整个窗口的宽度。
+        // Stack by available card width, independent of the window and navigation pane.
+        bool stack = args.NewSize.Width < 420;
+        Grid.SetRow(OperationStatus, stack ? 1 : 0);
+        Grid.SetColumn(OperationStatus, stack ? 0 : 1);
+        Grid.SetColumnSpan(OperationStatus, stack ? 2 : 1);
     }
 
     /// <summary>

@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-11
 // 修改记录 / History     : 2026-12-11 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-29 Codex 关联宿主内的模拟设备读数 / Share session readings within one simulation Host
 // 功能说明 / Description : 在 Communication 中组织 GalleryCommunicationSimulation 的界面状态和数据绑定。
 //                          Coordinates view state and data binding for GalleryCommunicationSimulation in Communication.
 // ----------------------------------------------------------------------------
@@ -31,6 +32,7 @@ namespace WinUI.DFUI.Gallery.Communication;
 
 internal static class GalleryCommunicationSimulation
 {
+    internal static readonly TimeSpan ReadTimeout = TimeSpan.FromSeconds(2);
     internal const string DeviceId = "gallery-simulated-line";
     internal const string TemperaturePoint = "temperature";
     internal const string CyclePoint = "cycle-count";
@@ -58,7 +60,7 @@ internal static class GalleryCommunicationSimulation
                 CommunicationResourceIdentity.Named("simulator", DeviceId)));
             options.AddPolling(new CommunicationPollingDefinition(DeviceId,
                 new CommunicationReadPlan([temperature.Schema, cycles.Schema]),
-                new CommunicationPollingOptions(TimeSpan.FromMilliseconds(500), TimeSpan.FromSeconds(2))));
+                new CommunicationPollingOptions(TimeSpan.FromMilliseconds(500), ReadTimeout)));
         });
         services.AddDfuiCommunicationObservability(options =>
         {
@@ -82,6 +84,7 @@ internal static class GalleryCommunicationSimulation
                 new DfuiAlarmDefinition("gallery.communication.device.offline", "Simulated device offline", "Gallery simulation", DfuiAlarmSeverity.Error),
                 new DfuiAlarmDefinition("gallery.communication.device.timeout", "Simulated device timeout", "Gallery simulation", DfuiAlarmSeverity.Warning)));
         });
+        services.AddSingleton<GallerySimulationReadings>();
         services.AddHostedService<GalleryCommunicationSimulationPump>();
         return services;
     }

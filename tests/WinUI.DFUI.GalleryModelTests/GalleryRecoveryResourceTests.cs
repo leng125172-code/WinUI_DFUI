@@ -1,0 +1,76 @@
+// ============================================================================
+// 文件名称 / File Name   : GalleryRecoveryResourceTests.cs
+// 项目/模块 / Module      : WinUI.DFUI.GalleryModelTests
+// 创建人员 / Author      : Codex (AI Assisted)
+// 创建时间 / Created     : 2026-12-29
+// 修改记录 / History     : 2026-12-29 Codex 首次创建 / Initial creation
+// 功能说明 / Description : 验证模拟设备断线后读数和界面状态的来源。
+//                          Verify recovery evidence after simulated disconnects.
+// ----------------------------------------------------------------------------
+// [AI-Generated]
+// 生成工具 / AI Tool     : Codex / GPT-6
+// 生成时间 / Generated   : 2026-12-29
+// 核心职责 / Core Duty   : 检查断线和恢复的双语文案与状态区域。
+//                          Check bilingual messages and the status region.
+// 关键约束 / Constraints : 只核对资源及布局声明，实际宽度需在窗口验收。
+//                          Check resource and layout declarations. Verify actual dimensions in a window.
+// 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+// ============================================================================
+using System.Xml.Linq;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+namespace WinUI.DFUI.GalleryModelTests;
+
+/// <summary>
+/// 在两套语言资源和 Gallery 页面的原始 XAML 中核对断线提示。
+/// <para>Check disconnect feedback against both language catalogs and the Gallery XAML.</para>
+/// </summary>
+[TestClass]
+public sealed class GalleryRecoveryResourceTests
+{
+    /// <summary>
+    /// 两种语言均需区分请求、等待读数、重试、恢复、离线及停止恢复。
+    /// <para>Both languages must distinguish requests, pending readings, retries, recovery, offline and failure.</para>
+    /// </summary>
+    [TestMethod]
+    public void SimulationStatesHaveDistinctLocalizedMessages()
+    {
+        string[] keys = ["CommunicationDisconnectRequested", "CommunicationWaitingForReading",
+            "CommunicationSimulationReady", "CommunicationSimulationRetrying", "CommunicationSimulationRecovered",
+            "CommunicationSimulationOffline", "CommunicationRecoveryFailed"];
+        foreach (string language in new[] { "zh-CN", "en-US" })
+        {
+            var resources = Load($"Gallery.{language}.resw").Descendants("data")
+                .ToDictionary(item => (string)item.Attribute("name")!, item => (string)item.Element("value")!);
+            var texts = keys.Select(key => resources[key]).ToArray();
+            Assert.IsFalse(texts.Any(string.IsNullOrWhiteSpace));
+            Assert.AreEqual(keys.Length, texts.Distinct().Count());
+            foreach (var text in texts)
+                Assert.AreEqual(language == "zh-CN", text.Any(c => c is >= '\u4e00' and <= '\u9fff'));
+        }
+    }
+
+    /// <summary>
+    /// 状态允许换行并提供辅助技术标识，断线按钮收到有效数据前保持禁用。
+    /// <para>Status wraps and has an automation ID. Disconnect starts disabled until live data arrives.</para>
+    /// </summary>
+    [TestMethod]
+    public void StatusWrapsAndDisconnectStartsDisabled()
+    {
+        var page = Load("Boundaries.Gallery.CommunicationPage.xaml");
+        XElement Find(string id) => page.Descendants().Single(node =>
+            (string?)node.Attribute("AutomationProperties.AutomationId") == id);
+        var status = Find("CommunicationOperationStatus");
+        Assert.AreEqual("Wrap", (string?)status.Attribute("TextWrapping"));
+        Assert.AreEqual("Polite", (string?)status.Attribute("AutomationProperties.LiveSetting"));
+        Assert.AreEqual("Grid", status.Parent!.Name.LocalName);
+        Assert.AreEqual("OnOperationSizeChanged", (string?)status.Parent.Attribute("SizeChanged"));
+        Assert.AreEqual("False", (string?)Find("CommunicationSimulateDisconnect").Attribute("IsEnabled"));
+    }
+
+    private static XDocument Load(string name)
+    {
+        using var stream = typeof(GalleryRecoveryResourceTests).Assembly.GetManifestResourceStream(name)!;
+        return XDocument.Load(stream);
+    }
+}

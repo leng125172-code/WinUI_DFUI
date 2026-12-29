@@ -7,6 +7,7 @@
 创建时间 / Created     : 2026-12-04
 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+                         2026-12-29 Codex 区分断线请求、重试和恢复采集 / Distinguish disconnect requests, retries and resumed readings
 功能说明 / Description : 提供 en-US 的界面文案。
                          Supplies display strings for en-US.
 ============================================================================
@@ -1493,7 +1494,12 @@
   <data name="CommunicationBoundaryText" xml:space="preserve"><value>Disconnect affects only the local simulation. This page does not access a network, serial port, or field device.</value></data>
   <data name="CommunicationSimulateDisconnect" xml:space="preserve"><value>Simulate disconnect</value></data>
   <data name="CommunicationSimulationReady" xml:space="preserve"><value>Reading local simulated data. Writes are disabled.</value></data>
-  <data name="CommunicationDisconnectRequested" xml:space="preserve"><value>Simulation disconnected. Waiting for automatic reconnection.</value></data>
+  <data name="CommunicationDisconnectRequested" xml:space="preserve"><value>Disconnect requested.</value></data>
+  <data name="CommunicationSimulationRetrying" xml:space="preserve"><value>Reconnecting to the simulated device.</value></data>
+  <data name="CommunicationSimulationRecovered" xml:space="preserve"><value>Reconnected automatically. Temperature readings have resumed.</value></data>
+  <data name="CommunicationSimulationOffline" xml:space="preserve"><value>The simulated device is offline.</value></data>
+  <data name="CommunicationWaitingForReading" xml:space="preserve"><value>Waiting for a valid temperature reading from this connection.</value></data>
+  <data name="CommunicationRecoveryFailed" xml:space="preserve"><value>Simulated sampling stopped. Automatic recovery is unavailable.</value></data>
   <data name="CommunicationNoSample" xml:space="preserve"><value>Waiting</value></data>
   <data name="CommunicationTrendGap" xml:space="preserve"><value>Gap</value></data>
   <data name="CommunicationNoActiveAlarm" xml:space="preserve"><value>No active simulated communication alarms.</value></data>

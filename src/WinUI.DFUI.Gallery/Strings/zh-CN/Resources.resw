@@ -7,6 +7,7 @@
 创建时间 / Created     : 2026-12-04
 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+                         2026-12-29 Codex 区分断线请求、重试和恢复采集 / Distinguish disconnect requests, retries and resumed readings
 功能说明 / Description : 提供 zh-CN 的界面文案。
                          Supplies display strings for zh-CN.
 ============================================================================
@@ -1493,7 +1494,12 @@
   <data name="CommunicationBoundaryText" xml:space="preserve"><value>断线操作只影响本机模拟会话；本页不访问网络、串口或现场设备。</value></data>
   <data name="CommunicationSimulateDisconnect" xml:space="preserve"><value>模拟断线</value></data>
   <data name="CommunicationSimulationReady" xml:space="preserve"><value>正在读取本机模拟数据；写入已关闭。</value></data>
-  <data name="CommunicationDisconnectRequested" xml:space="preserve"><value>模拟连接已断开，正在等待自动重连。</value></data>
+  <data name="CommunicationDisconnectRequested" xml:space="preserve"><value>已请求断开模拟连接。</value></data>
+  <data name="CommunicationSimulationRetrying" xml:space="preserve"><value>模拟设备正在自动重连。</value></data>
+  <data name="CommunicationSimulationRecovered" xml:space="preserve"><value>模拟设备已自动重连，温度采集已恢复。</value></data>
+  <data name="CommunicationSimulationOffline" xml:space="preserve"><value>模拟设备未在线。</value></data>
+  <data name="CommunicationWaitingForReading" xml:space="preserve"><value>正在等待本次连接的有效温度读数。</value></data>
+  <data name="CommunicationRecoveryFailed" xml:space="preserve"><value>模拟采集已中断，无法自动恢复。</value></data>
   <data name="CommunicationNoSample" xml:space="preserve"><value>等待数据</value></data>
   <data name="CommunicationTrendGap" xml:space="preserve"><value>缺口</value></data>
   <data name="CommunicationNoActiveAlarm" xml:space="preserve"><value>当前没有活动的模拟通讯告警。</value></data>

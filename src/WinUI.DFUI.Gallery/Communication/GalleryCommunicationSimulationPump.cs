@@ -7,6 +7,7 @@
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-21 Codex 从 GalleryCommunicationSimulation.cs 拆分 / Extracted from GalleryCommunicationSimulation.cs
 //                          2026-12-29 Codex 协调监督和采样退出 / Coordinate supervision and sampling shutdown
+//                          2026-12-29 Codex 关联宿主内的模拟设备读数 / Share session readings within one simulation Host
 // 功能说明 / Description : 将 Gallery 模拟设备的会话状态和点位数据交给通讯桥接服务。
 //                          Forward simulated device sessions and point readings to the Gallery bridge.
 // ----------------------------------------------------------------------------
@@ -29,6 +30,7 @@ namespace WinUI.DFUI.Gallery.Communication;
 
 internal sealed class GalleryCommunicationSimulationPump(
     CommunicationSupervisor supervisor,
+    GallerySimulationReadings readings,
     IDfuiCommunicationObservabilityBridge bridge,
     ILogger<GalleryCommunicationSimulationPump> logger) : IHostedService
 {
@@ -76,6 +78,7 @@ internal sealed class GalleryCommunicationSimulationPump(
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (Exception error)
         {
+            readings.RecordFailure();
             logger.LogError(error, "Gallery communication simulation pump stopped unexpectedly");
         }
     }
@@ -90,7 +93,10 @@ internal sealed class GalleryCommunicationSimulationPump(
                 var read = await subscription.ReadAsync(16, token).ConfigureAwait(false);
                 if (read.Completed) break;
                 if (read.Samples.Count != 0)
+                {
                     bridge.ApplySamples(new CommunicationSampleBatch(read.Session, read.Samples));
+                    foreach (var sample in read.Samples) readings.RecordSample(sample);
+                }
             }
         }
     }
@@ -115,7 +121,9 @@ internal sealed class GalleryCommunicationSimulationPump(
         using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(250));
         do
         {
-            bridge.ApplySupervisorSnapshot(Interlocked.Increment(ref _observationRevision), supervisor.GetSnapshot());
+            var snapshot = supervisor.GetSnapshot();
+            bridge.ApplySupervisorSnapshot(Interlocked.Increment(ref _observationRevision), snapshot);
+            readings.RecordSupervisor(snapshot);
         }
         while (await timer.WaitForNextTickAsync(token).ConfigureAwait(false));
     }
