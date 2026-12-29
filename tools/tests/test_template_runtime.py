@@ -4,6 +4,7 @@
 # 创建人员 / Author      : Codex (AI Assisted)
 # 创建时间 / Created     : 2026-12-29
 # 修改记录 / History     : 2026-12-29 Codex 初始创建 / Initial creation
+#                          2026-12-29 Codex 覆盖嵌套缓存和旧输出 / Cover nested caches and stale output
 # 功能说明 / Description : 验证模板运行检查能识别错误架构、漏测和程序集替换。
 #                          Check rejection of wrong architectures, skipped modules and substituted binaries.
 # ----------------------------------------------------------------------------
@@ -21,6 +22,7 @@
 import copy
 import importlib.util
 from pathlib import Path
+import tempfile
 import unittest
 
 SPEC = importlib.util.spec_from_file_location("template_runtime", Path(__file__).parents[1] / "Verify-TemplateRuntime.py")
@@ -43,6 +45,34 @@ class TemplateRuntimeTests(unittest.TestCase):
         self.runtime = dict(windows=True, os="Arm64", process="Arm64", loaded=hashes, modules=[
             dict(variant=key, state="Disabled", devices=0, released=True,
                  EnableConnections=False, EnablePolling=False, EnableWrites=False) for key in self.published])
+
+    def test_restore_does_not_add_build_rules_to_project(self):
+        """模拟 MSIX 属性页，确认它不会进入项目。 / Exclude restored MSIX property pages from the project glob."""
+        with tempfile.TemporaryDirectory() as directory:
+            work, cache = Path(directory) / "native-probe", Path(directory) / "native-cache"
+            CHECK.prepare_probe(work, cache)
+            rules = cache / "build" / "Rules"
+            rules.mkdir(parents=True)
+            (rules / "MsixPackageDebugPropertyPage.xaml").touch()
+            self.assertEqual([], list(work.rglob("*.xaml")))
+
+    def test_rejects_nested_and_identical_paths(self):
+        """目录重叠时禁止还原。 / Refuse a restore with overlapping paths."""
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory) / "source"
+            for cache in (work, work / "cache", work.parent):
+                with self.subTest(path=cache), self.assertRaisesRegex(ValueError, "sibling"):
+                    CHECK.prepare_probe(work, cache)
+            self.assertFalse(work.exists())
+
+    def test_rejects_reused_output_or_cache(self):
+        """上次构建残留的文件不能作为本次证据。 / Reject output left by a previous build."""
+        for previous in ("native-probe", "native-cache"):
+            with self.subTest(path=previous), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                (root / previous).mkdir()
+                with self.assertRaises(FileExistsError):
+                    CHECK.prepare_probe(root / "native-probe", root / "native-cache")
 
     def test_accepts_both_native_architectures(self):
         """两个目标均需通过同一套检查。 / Both native targets must pass the same checks."""

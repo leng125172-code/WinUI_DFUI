@@ -5,6 +5,7 @@
 # 创建人员 / Author      : Codex (AI Assisted)
 # 创建时间 / Created     : 2026-12-29
 # 修改记录 / History     : 2026-12-29 Codex 初始创建 / Initial creation
+#                          2026-12-29 Codex 把还原缓存移出 WinUI 项目目录 / Restore packages outside the WinUI project
 # 功能说明 / Description : 用本机控制台核对两个模板生成的通讯模块与发布文件。
 #                          Check generated communication modules against native template publish outputs.
 # ----------------------------------------------------------------------------
@@ -85,6 +86,26 @@ def verify_runtime(runtime: dict, platform: str, published: dict) -> None:
                 "Loaded assemblies differ from the generated application: " + row["variant"])
 
 
+def prepare_probe(work: Path, cache: Path) -> None:
+    """为本次还原创建两个独立的空目录。 / Make fresh sibling directories for this restore.
+
+    Args:
+        work: 模板探针源码目录。 / Source directory for the template probe.
+        cache: 本次还原的包目录。 / Package cache for this restore.
+    Raises:
+        ValueError: 目录重合或互相包含。 / The directories coincide or overlap.
+        OSError: 目录已存在或无法创建。 / A directory already exists or cannot be created.
+    Side effects:
+        在验收输出下创建目录。 / Create directories under the verification output.
+    """
+    # [AI-Note] WinUI 会递归收集项目下的 XAML。MSIX 包内的属性页只能由构建工具读取。
+    # [AI-Note] WinUI globs XAML recursively. MSIX property pages belong to the build tools.
+    source, packages = work.resolve(), cache.resolve()
+    require(source != packages and source.parent == packages.parent, "Use separate sibling directories for source and packages.")
+    work.mkdir()
+    cache.mkdir()
+
+
 def execute(root: Path, platform: str) -> None:
     """读取同一作业的模板和桥接回执，在新目录还原并运行无窗口消费者。 / Restore a fresh console from this job's receipts.
 
@@ -107,7 +128,8 @@ def execute(root: Path, platform: str) -> None:
     require(report["TemplateSHA256"] == feeds["winui.dfui.templates", BRIDGE.CORE_VERSION]["sha256"],
             "Installed template differs from the verified stable package.")
     work = root / "native-probe"
-    work.mkdir()
+    cache = root / "native-cache"
+    prepare_probe(work, cache)
     rid = "win-" + platform.lower()
     published, sources, startup = {}, {}, {}
     for row in report["Variants"]:
@@ -129,7 +151,6 @@ def execute(root: Path, platform: str) -> None:
     project = work / "TemplateProbe.csproj"
     BRIDGE.create_bridge_consumer_project(project, version, rid)
     shutil.copyfile(TOOLS / "template-communication-probe" / "Program.cs", work / "Program.cs")
-    cache = work / "cache"
     env = dict(os.environ, NUGET_PACKAGES=str(cache))
     BRIDGE.run(["dotnet", "restore", str(project), "--configfile", str(evidence / "NuGet.config"),
                 "--packages", str(cache), "-p:NuGetAudit=false", "-warnaserror"], root / "native-restore.log", cwd=work, env=env)
