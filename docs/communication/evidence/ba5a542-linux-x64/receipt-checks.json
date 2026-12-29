@@ -1,0 +1,47 @@
+{
+  "commit": "ba5a542c01a4c0868cbb276f4fe742f694e2472e",
+  "version": "0.0.0-sdkpreview.gba5a542c01a4.nf997b256",
+  "verifiedFiles": 49,
+  "verifiedSources": 4,
+  "deviceChecks": 19180,
+  "recipientChecks": 57540,
+  "groupCounters": [
+    [
+      576002000,
+      576000000,
+      0,
+      2000
+    ],
+    [
+      576002000,
+      115200000,
+      460800000,
+      2000
+    ],
+    [
+      576002000,
+      0,
+      0,
+      576002000
+    ]
+  ],
+  "pool": [
+    10.0,
+    10.0
+  ],
+  "pending": 12,
+  "waitingPeak": 0,
+  "checksums": {
+    "load/command-receipts.jsonl": "a2585802035e0d1d299b36a406e4f9addc4c19b69f4d90b1199f271579dbcbb2",
+    "load/exit.json": "81e7f484d26c98e82546fcdc33fedb177309a1816b17012642643064b236186c",
+    "load/independent-audit.json": "20f4427cd81238d17c4b1a0ca848bf3548b00d91dd8d4267bc25ea455020c9fd",
+    "load/independent-audit.log": "0b0d92ef203cfd1ad20df6898be953bef55c6369ffc67196288a6b46b9849ba7",
+    "load/process.log": "6c60ae8e67060cd1fe39c93369be42c57faf5117ed68d39f2f05ce63c1c7d0be",
+    "load/progress.json": "8ead0f2df6da5cbe2b04ea5b3ac5436f5bd7144ee9d1a3fac4aec162331c2629",
+    "load/report.json": "fb710f5fe332759a72d4aa046fe7034bf8a33f12ad92841399fe87180a230bf7",
+    "load/resources.jsonl": "b693740291f9341662493cec1b6215e24b124091c982997da993020deb8b80c2",
+    "load/start-receipt.json": "187dc964a3577930a439214715993758abcccc46a033060e273e747b5f72d7c7",
+    "manifest.json": "6f4f2230b61c8c4a8e975971a93e5f3ea11664e17c54d18c5cc21c1e381d1bcf",
+    "report.json": "030a079d6288b9490b88823c668766a87daa277ff1165db1eb07889dd2ca5572"
+  }
+}
