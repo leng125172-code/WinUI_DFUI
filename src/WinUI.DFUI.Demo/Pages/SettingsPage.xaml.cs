@@ -5,10 +5,11 @@
 // 创建时间 / Created     : 2026-12-01
 // 修改记录 / History     : 2026-12-01 leng125172-code 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-30 Codex 区分背景状态和读屏提示 / Separate current backdrop from selector help
 // 功能说明 / Description : 在 Pages 中组织 SettingsPage 的界面状态和数据绑定。
 //                          Coordinates view state and data binding for SettingsPage in Pages.
 // ----------------------------------------------------------------------------
-// AI 修改 / AI Edit      : Codex / GPT-6，仅补充说明 / Documentation only
+// AI 修改 / AI Edit      : Codex / GPT-6，背景设置本地化 / Backdrop localization
 // 核心职责 / Core Duty   : 将演示数据及交互结果映射到 SettingsPage。
 //                          Map view data and interaction results to SettingsPage.
 // 关键约束 / Constraints : 界面更新遵循窗口线程归属，卸载后不再保留页面订阅。
@@ -100,6 +101,10 @@ public sealed partial class SettingsPage : Page, IWorkbenchPage
 
         SyncThemeSelector();
         SyncBackdropSelector();
+        // [AI-Note] 将标题和读屏提示分别取出，避免卡片的 x:Uid 用静态说明覆盖当前状态。
+        // [AI-Note] Resolve both strings explicitly so the card's x:Uid cannot replace the live description.
+        BackdropCard.Header = DemoText.Get("SettingsBackdropCard.Header");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetHelpText(BackdropSelector, DemoText.Get("SettingsBackdropCard.Description"));
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(BackdropSelector, DemoText.Get("BackdropSelectorName"));
         RenderBackdropStatus();
         UpdateAccentBorders(_themeService.AccentColor);
