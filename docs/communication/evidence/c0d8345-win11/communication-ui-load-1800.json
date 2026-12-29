@@ -1,0 +1,561 @@
+{
+  "Result": "PASS",
+  "Qualification": "20x100_10HZ_UI_AND_30_MINUTE_HEARTBEAT",
+  "Command": "communication-ui-load-1800",
+  "ProcessId": 8660,
+  "ProcessArchitecture": "X64",
+  "Devices": 20,
+  "PointsPerDevice": 100,
+  "NominalPollMilliseconds": 100,
+  "ActualSeconds": 1800.0393108,
+  "UiUpdates": 15621,
+  "MinimumUiIntervalMilliseconds": 100.0007,
+  "PageStayedLoaded": true,
+  "LockObserved": false,
+  "CommandsAccepted": 1800,
+  "CommandsAcknowledged": 1800,
+  "StopMilliseconds": 47.8133,
+  "ResourcesReleased": true,
+  "Failure": null,
+  "Reads": [
+    {
+      "Id": "ui-load-0",
+      "ReadHz": 10.000337154858984,
+      "PointsObserved": 100,
+      "Delivered": 1800000,
+      "Subscription": {
+        "Session": {
+          "DeviceId": "ui-load-0",
+          "Generation": 1,
+          "ConnectionId": "3a51661d-4c91-5290-ba8e-a99cdfed22fd"
+        },
+        "Completed": true,
+        "Disposed": true,
+        "Reading": false,
+        "BufferedSamples": 0,
+        "BufferedBytes": 0,
+        "PeakBufferedSamples": 100,
+        "PeakBufferedBytes": 1990,
+        "Offered": 1800000,
+        "Delivered": 1800000,
+        "Coalesced": 0,
+        "Dropped": 0,
+        "OldestBufferedReceivedAt": null
+      }
+    },
+    {
+      "Id": "ui-load-1",
+      "ReadHz": 10.000337154858984,
+      "PointsObserved": 100,
+      "Delivered": 1800000,
+      "Subscription": {
+        "Session": {
+          "DeviceId": "ui-load-1",
+          "Generation": 1,
+          "ConnectionId": "d0362b90-e7ec-5916-a5ee-8684029a7bf5"
+        },
+        "Completed": true,
+        "Disposed": true,
+        "Reading": false,
+        "BufferedSamples": 0,
+        "BufferedBytes": 0,
+        "PeakBufferedSamples": 100,
+        "PeakBufferedBytes": 1990,
+        "Offered": 1800000,
+        "Delivered": 1800000,
+        "Coalesced": 0,
+        "Dropped": 0,
+        "OldestBufferedReceivedAt": null
+      }
+    },
+    {
+      "Id": "ui-load-2",
+      "ReadHz": 10.000337154858984,
+      "PointsObserved": 100,
+      "Delivered": 1800000,
+      "Subscription": {
+        "Session": {
+          "DeviceId": "ui-load-2",
+          "Generation": 1,
+          "ConnectionId": "cea88156-7d7e-5fe5-8e89-9062ec246c29"
+        },
+        "Completed": true,
+        "Disposed": true,
+        "Reading": false,
+        "BufferedSamples": 0,
+        "BufferedBytes": 0,
+        "PeakBufferedSamples": 100,
+        "PeakBufferedBytes": 1990,
+        "Offered": 1800000,
+        "Delivered": 1800000,
+        "Coalesced": 0,
+        "Dropped": 0,
+        "OldestBufferedReceivedAt": null
+      }
+    },
+    {
+      "Id": "ui-load-3",
+      "ReadHz": 10.000337154858984,
+      "PointsObserved": 100,
+      "Delivered": 1800000,
+      "Subscription": {
+        "Session": {
+          "DeviceId": "ui-load-3",
+          "Generation": 1,
+          "ConnectionId": "e6dd4811-515d-54aa-8a77-74b607dee2a6"
+        },
+        "Completed": true,
+        "Disposed": true,
+        "Reading": false,
+        "BufferedSamples": 0,
+        "BufferedBytes": 0,
+        "PeakBufferedSamples": 100,
+        "PeakBufferedBytes": 1990,
+        "Offered": 1800000,
+        "Delivered": 1800000,
+        "Coalesced": 0,
+        "Dropped": 0,
+        "OldestBufferedReceivedAt": null
+      }
+    },
+    {
+      "Id": "ui-load-4",
+      "ReadHz": 10.000337154858984,
+      "PointsObserved": 100,
+      "Delivered": 1800000,
+      "Subscription": {
+        "Session": {
+          "DeviceId": "ui-load-4",
+          "Generation": 1,
+          "ConnectionId": "4c5e516d-625a-5040-8db8-40c755d7cd3b"
+        },
+        "Completed": true,
+        "Disposed": true,
+        "Reading": false,
+        "BufferedSamples": 0,
+        "BufferedBytes": 0,
+        "PeakBufferedSamples": 100,
+        "PeakBufferedBytes": 1990,
+        "Offered": 1800000,
+        "Delivered": 1800000,
+        "Coalesced": 0,
+        "Dropped": 0,
+        "OldestBufferedReceivedAt": null
+      }
+    },
+    {
+      "Id": "ui-load-5",
+      "ReadHz": 10.000337154858984,
+      "PointsObserved": 100,
+      "Delivered": 1800000,
+      "Subscription": {
+        "Session": {
+          "DeviceId": "ui-load-5",
+          "Generation": 1,
+          "ConnectionId": "ba5037b6-aa59-5aa9-862a-4708444dd403"
+        },
+        "Completed": true,
+        "Disposed": true,
+        "Reading": false,
+        "BufferedSamples": 0,
+        "BufferedBytes": 0,
+        "PeakBufferedSamples": 100,
+        "PeakBufferedBytes": 1990,
+        "Offered": 1800000,
+        "Delivered": 1800000,
+        "Coalesced": 0,
+        "Dropped": 0,
+        "OldestBufferedReceivedAt": null
+      }
+    },
+    {
+      "Id": "ui-load-6",
+      "ReadHz": 10.000337154858984,
+      "PointsObserved": 100,
+      "Delivered": 1800000,
+      "Subscription": {
+        "Session": {
+          "DeviceId": "ui-load-6",
+          "Generation": 1,
+          "ConnectionId": "b438bab6-5ee5-5825-bdf2-7c254aca80d4"
+        },
+        "Completed": true,
+        "Disposed": true,
+        "Reading": false,
+        "BufferedSamples": 0,
+        "BufferedBytes": 0,
+        "PeakBufferedSamples": 100,
+        "PeakBufferedBytes": 1990,
+        "Offered": 1800000,
+        "Delivered": 1800000,
+        "Coalesced": 0,
+        "Dropped": 0,
+        "OldestBufferedReceivedAt": null
+      }
+    },
+    {
+      "Id": "ui-load-7",
+      "ReadHz": 10.000337154858984,
+      "PointsObserved": 100,
+      "Delivered": 1800000,
+      "Subscription": {
+        "Session": {
+          "DeviceId": "ui-load-7",
+          "Generation": 1,
+          "ConnectionId": "cabcd87e-58f1-5f63-b805-b3ac997229af"
+        },
+        "Completed": true,
+        "Disposed": true,
+        "Reading": false,
+        "BufferedSamples": 0,
+        "BufferedBytes": 0,
+        "PeakBufferedSamples": 100,
+        "PeakBufferedBytes": 1990,
+        "Offered": 1800000,
+        "Delivered": 1800000,
+        "Coalesced": 0,
+        "Dropped": 0,
+        "OldestBufferedReceivedAt": null
+      }
+    },
+    {
+      "Id": "ui-load-8",
+      "ReadHz": 10.000337154858984,
+      "PointsObserved": 100,
+      "Delivered": 1800000,
+      "Subscription": {
+        "Session": {
+          "DeviceId": "ui-load-8",
+          "Generation": 1,
+          "ConnectionId": "a61bc0dd-8e27-5e6a-b678-40ab3cb99614"
+        },
+        "Completed": true,
+        "Disposed": true,
+        "Reading": false,
+        "BufferedSamples": 0,
+        "BufferedBytes": 0,
+        "PeakBufferedSamples": 100,
+        "PeakBufferedBytes": 1990,
+        "Offered": 1800000,
+        "Delivered": 1800000,
+        "Coalesced": 0,
+        "Dropped": 0,
+        "OldestBufferedReceivedAt": null
+      }
+    },
+    {
+      "Id": "ui-load-9",
+      "ReadHz": 10.000337154858984,
+      "PointsObserved": 100,
+      "Delivered": 1800000,
+      "Subscription": {
+        "Session": {
+          "DeviceId": "ui-load-9",
+          "Generation": 1,
+          "ConnectionId": "96d25abf-95c3-5f18-b69e-bfb2156de07a"
+        },
+        "Completed": true,
+        "Disposed": true,
+        "Reading": false,
+        "BufferedSamples": 0,
+        "BufferedBytes": 0,
+        "PeakBufferedSamples": 100,
+        "PeakBufferedBytes": 1990,
+        "Offered": 1800000,
+        "Delivered": 1800000,
+        "Coalesced": 0,
+        "Dropped": 0,
+        "OldestBufferedReceivedAt": null
+      }
+    },
+    {
+      "Id": "ui-load-10",
+      "ReadHz": 10.000337154858984,
+      "PointsObserved": 100,
+      "Delivered": 1800000,
+      "Subscription": {
+        "Session": {
+          "DeviceId": "ui-load-10",
+          "Generation": 1,
+          "ConnectionId": "89897e3c-4eab-5aa2-b03d-0fda3f73a78e"
+        },
+        "Completed": true,
+        "Disposed": true,
+        "Reading": false,
+        "BufferedSamples": 0,
+        "BufferedBytes": 0,
+        "PeakBufferedSamples": 100,
+        "PeakBufferedBytes": 2090,
+        "Offered": 1800000,
+        "Delivered": 1800000,
+        "Coalesced": 0,
+        "Dropped": 0,
+        "OldestBufferedReceivedAt": null
+      }
+    },
+    {
+      "Id": "ui-load-11",
+      "ReadHz": 10.000337154858984,
+      "PointsObserved": 100,
+      "Delivered": 1800000,
+      "Subscription": {
+        "Session": {
+          "DeviceId": "ui-load-11",
+          "Generation": 1,
+          "ConnectionId": "0794abbe-df94-5ec2-8e0f-6a41349938c1"
+        },
+        "Completed": true,
+        "Disposed": true,
+        "Reading": false,
+        "BufferedSamples": 0,
+        "BufferedBytes": 0,
+        "PeakBufferedSamples": 100,
+        "PeakBufferedBytes": 2090,
+        "Offered": 1800000,
+        "Delivered": 1800000,
+        "Coalesced": 0,
+        "Dropped": 0,
+        "OldestBufferedReceivedAt": null
+      }
+    },
+    {
+      "Id": "ui-load-12",
+      "ReadHz": 10.000337154858984,
+      "PointsObserved": 100,
+      "Delivered": 1800000,
+      "Subscription": {
+        "Session": {
+          "DeviceId": "ui-load-12",
+          "Generation": 1,
+          "ConnectionId": "441f66dc-84fe-5982-86dc-f8e2f9725217"
+        },
+        "Completed": true,
+        "Disposed": true,
+        "Reading": false,
+        "BufferedSamples": 0,
+        "BufferedBytes": 0,
+        "PeakBufferedSamples": 100,
+        "PeakBufferedBytes": 2090,
+        "Offered": 1800000,
+        "Delivered": 1800000,
+        "Coalesced": 0,
+        "Dropped": 0,
+        "OldestBufferedReceivedAt": null
+      }
+    },
+    {
+      "Id": "ui-load-13",
+      "ReadHz": 10.000337154858984,
+      "PointsObserved": 100,
+      "Delivered": 1800000,
+      "Subscription": {
+        "Session": {
+          "DeviceId": "ui-load-13",
+          "Generation": 1,
+          "ConnectionId": "1b90a3b6-bb0d-5814-9e9d-49a86e8c4df6"
+        },
+        "Completed": true,
+        "Disposed": true,
+        "Reading": false,
+        "BufferedSamples": 0,
+        "BufferedBytes": 0,
+        "PeakBufferedSamples": 100,
+        "PeakBufferedBytes": 2090,
+        "Offered": 1800000,
+        "Delivered": 1800000,
+        "Coalesced": 0,
+        "Dropped": 0,
+        "OldestBufferedReceivedAt": null
+      }
+    },
+    {
+      "Id": "ui-load-14",
+      "ReadHz": 10.000337154858984,
+      "PointsObserved": 100,
+      "Delivered": 1800000,
+      "Subscription": {
+        "Session": {
+          "DeviceId": "ui-load-14",
+          "Generation": 1,
+          "ConnectionId": "c898acf3-7ebb-5629-8b1e-76631bfc0ac9"
+        },
+        "Completed": true,
+        "Disposed": true,
+        "Reading": false,
+        "BufferedSamples": 0,
+        "BufferedBytes": 0,
+        "PeakBufferedSamples": 100,
+        "PeakBufferedBytes": 2090,
+        "Offered": 1800000,
+        "Delivered": 1800000,
+        "Coalesced": 0,
+        "Dropped": 0,
+        "OldestBufferedReceivedAt": null
+      }
+    },
+    {
+      "Id": "ui-load-15",
+      "ReadHz": 10.000337154858984,
+      "PointsObserved": 100,
+      "Delivered": 1800000,
+      "Subscription": {
+        "Session": {
+          "DeviceId": "ui-load-15",
+          "Generation": 1,
+          "ConnectionId": "1acf7a93-ff01-5c25-b1d9-f13768c2020e"
+        },
+        "Completed": true,
+        "Disposed": true,
+        "Reading": false,
+        "BufferedSamples": 0,
+        "BufferedBytes": 0,
+        "PeakBufferedSamples": 100,
+        "PeakBufferedBytes": 2090,
+        "Offered": 1800000,
+        "Delivered": 1800000,
+        "Coalesced": 0,
+        "Dropped": 0,
+        "OldestBufferedReceivedAt": null
+      }
+    },
+    {
+      "Id": "ui-load-16",
+      "ReadHz": 10.000337154858984,
+      "PointsObserved": 100,
+      "Delivered": 1800000,
+      "Subscription": {
+        "Session": {
+          "DeviceId": "ui-load-16",
+          "Generation": 1,
+          "ConnectionId": "f4ec56c1-e5d1-50af-8754-98f70795b18a"
+        },
+        "Completed": true,
+        "Disposed": true,
+        "Reading": false,
+        "BufferedSamples": 0,
+        "BufferedBytes": 0,
+        "PeakBufferedSamples": 100,
+        "PeakBufferedBytes": 2090,
+        "Offered": 1800000,
+        "Delivered": 1800000,
+        "Coalesced": 0,
+        "Dropped": 0,
+        "OldestBufferedReceivedAt": null
+      }
+    },
+    {
+      "Id": "ui-load-17",
+      "ReadHz": 10.000337154858984,
+      "PointsObserved": 100,
+      "Delivered": 1800000,
+      "Subscription": {
+        "Session": {
+          "DeviceId": "ui-load-17",
+          "Generation": 1,
+          "ConnectionId": "6cb6e496-aed5-5639-9d38-4ebc778f56bd"
+        },
+        "Completed": true,
+        "Disposed": true,
+        "Reading": false,
+        "BufferedSamples": 0,
+        "BufferedBytes": 0,
+        "PeakBufferedSamples": 100,
+        "PeakBufferedBytes": 2090,
+        "Offered": 1800000,
+        "Delivered": 1800000,
+        "Coalesced": 0,
+        "Dropped": 0,
+        "OldestBufferedReceivedAt": null
+      }
+    },
+    {
+      "Id": "ui-load-18",
+      "ReadHz": 10.000337154858984,
+      "PointsObserved": 100,
+      "Delivered": 1800000,
+      "Subscription": {
+        "Session": {
+          "DeviceId": "ui-load-18",
+          "Generation": 1,
+          "ConnectionId": "60447e9e-b8c8-5eb8-beaf-0f3c201eee6c"
+        },
+        "Completed": true,
+        "Disposed": true,
+        "Reading": false,
+        "BufferedSamples": 0,
+        "BufferedBytes": 0,
+        "PeakBufferedSamples": 100,
+        "PeakBufferedBytes": 2090,
+        "Offered": 1800000,
+        "Delivered": 1800000,
+        "Coalesced": 0,
+        "Dropped": 0,
+        "OldestBufferedReceivedAt": null
+      }
+    },
+    {
+      "Id": "ui-load-19",
+      "ReadHz": 10.000337154858984,
+      "PointsObserved": 100,
+      "Delivered": 1800000,
+      "Subscription": {
+        "Session": {
+          "DeviceId": "ui-load-19",
+          "Generation": 1,
+          "ConnectionId": "4880daa7-593b-532e-9ce5-f07655a81771"
+        },
+        "Completed": true,
+        "Disposed": true,
+        "Reading": false,
+        "BufferedSamples": 0,
+        "BufferedBytes": 0,
+        "PeakBufferedSamples": 100,
+        "PeakBufferedBytes": 2090,
+        "Offered": 1800000,
+        "Delivered": 1800000,
+        "Coalesced": 0,
+        "Dropped": 0,
+        "OldestBufferedReceivedAt": null
+      }
+    }
+  ],
+  "Heartbeat": {
+    "Result": "PASS",
+    "Qualification": "30_MINUTE_UI_DISPATCHER",
+    "Command": "communication-heartbeat-1800",
+    "ProcessId": 8660,
+    "Machine": "Win11-x64-lab",
+    "OS": "Microsoft Windows NT 10.0.26300.0",
+    "ProcessArchitecture": "X64",
+    "StartedUtc": "2026-12-29T03:10:01.2568428+00:00",
+    "FinishedUtc": "2026-12-29T03:40:01.2978206+00:00",
+    "RequestedSeconds": 1800,
+    "ActualProducerSeconds": 1800.006618,
+    "IntervalMilliseconds": 50,
+    "ExpectedTicks": 36000,
+    "ObservedTicks": 36000,
+    "MissingTicks": 0,
+    "SkippedWhilePending": 611,
+    "Posted": 35389,
+    "Executed": 35389,
+    "CallbacksDrained": true,
+    "LockObserved": false,
+    "P99DelayMilliseconds": 53.7191,
+    "MaximumDelayMilliseconds": 171.5717,
+    "PeakTiming": {
+      "ProducerGapStartUtc": "2026-12-29T03:32:02.0083176+00:00",
+      "ProducerGapMilliseconds": 83.6858,
+      "DispatcherPostUtc": "2026-12-29T03:18:02.8150182+00:00",
+      "DispatcherRunUtc": "2026-12-29T03:18:02.9865899+00:00"
+    },
+    "BeforeGeneration": 2,
+    "AfterGeneration": 2,
+    "BeforeSamples": 838,
+    "AfterSamples": 8038,
+    "Theme": "Light",
+    "XamlRasterizationScale": 1,
+    "UICulture": "zh-CN",
+    "Workload": "20 devices x 100 points at 100 ms nominal polling with visible batched UI updates; managed-memory simulation only"
+  },
+  "Workload": "Managed-memory simulator only; no HSL, SDK, field endpoint, or production permission"
+}

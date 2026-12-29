@@ -1,0 +1,285 @@
+{
+  "fieldAccepted": false,
+  "limits": [
+    "Managed memory only",
+    "Heartbeat UICulture recorded separately from app language override",
+    "No per-key delivery guarantee",
+    "Gallery status stale after reconnect and language switch",
+    "Demo showed lifetime notice while disconnected",
+    "No transfer to other builds"
+  ],
+  "preview": "0.0.0-sdkpreview.gc0d834524e4c.n551918bb",
+  "runs": {
+    "en": {
+      "archiveCount": 79,
+      "archiveSha256": "0625d7db3f82b048773a01fbce1a14b686e3f7a0dfe8c205b06488b0f9a86cf5",
+      "audit": {
+        "actions": [
+          "Communication.Connect",
+          "Communication.Connect.Completed",
+          "Communication.Reconnect",
+          "Communication.Reconnect.Completed",
+          "Communication.Disconnect",
+          "Communication.Disconnect.Completed"
+        ],
+        "integrityCheck": "ok",
+        "receiptSha256": "ebae0937b0d50d01bc68a8f3f0e731979669238513fd642796b53c2af6dc1ef0"
+      },
+      "dfuiCount": 9,
+      "dpiDiagnostics": [
+        {
+          "after": 8778,
+          "before": 8766,
+          "rawSha256": "e8b77d10a3e2fc0ce3242c175b930499a674414c05690c73e5b636a3c62fc0e9",
+          "scale": 1
+        },
+        {
+          "after": 9218,
+          "before": 9202,
+          "rawSha256": "97ebed96cb23cee85ba65270998e9374fe1703cdfecb1263bdd846e7e5bacdea",
+          "scale": 1.25
+        },
+        {
+          "after": 9430,
+          "before": 9408,
+          "rawSha256": "1bab5d22be0522201fc3e8a7c0987a8e38c6a14c2f11cb55c44333f8f8045395",
+          "scale": 1
+        }
+      ],
+      "inputGraph": "3f0f9b6c45d7cb893950414dc0c34f0188bea89cddd001a75aa4dead1e07852b",
+      "lifetime": {
+        "AfterGeneration": 2,
+        "AfterSamples": 8216,
+        "BackgroundCollectionContinued": true,
+        "BeforeGeneration": 2,
+        "BeforeSamples": 8148,
+        "Command": "communication-lifetime-detached",
+        "PreviousPageCollected": true,
+        "PreviousPageUnloaded": true,
+        "PreviousRefreshTimerStopped": true,
+        "ProcessId": 8660,
+        "Result": "PASS"
+      },
+      "loaded": {
+        "WinUI.DFUI.Communication.Abstractions.dll": "242212ca08ae72ed30fa9a334c4f85b02bb4a9f0b88522e4d1aacb30df3f14e9",
+        "WinUI.DFUI.Communication.DfuiBridge.dll": "66b9bce6f73cd598d3b1c4cc6267686e29ff6ce590d0d8830430f6e2589f27a6",
+        "WinUI.DFUI.Communication.Simulator.dll": "728774fde7318680902ca7cc8768ce620514d387fbf3375b72e7be3a4be4d608",
+        "WinUI.DFUI.Communication.dll": "adb3a5a4360b44ebce9236f6842cc62dcf9da56fbacc247eaa467660e7239a1f",
+        "WinUI.DFUI.Controls.dll": "eae2c6e3cc061d5015cea1b561776f1234d7389a54d6c3a4d66eb55cd79cb2cf",
+        "WinUI.DFUI.Core.dll": "8745893dcd315e24eb144ed626c786eebe9c19ccf7c9524295606d3ee0f74dbc",
+        "WinUI.DFUI.Demo.dll": "40d80366e4b6e8b47ce2689972d72666e4db521241d6dfe3853bc40f3751f08c",
+        "WinUI.DFUI.Demo.exe": "e915ad11027d75135ed351ed98f84dc124698708161ea4e9e0b1708b96f1bbdf",
+        "WinUI.DFUI.Diagnostics.dll": "5562f5077891690ad3eb7427cd93a120e1c2e26986cec441152381cbea024622",
+        "WinUI.DFUI.Storage.Sqlite.dll": "75e3a6e8601d555d6de31959e900cd30571b5048e140a2a8b16f7c1b6ae53220"
+      },
+      "longUiLoad": {
+        "ActualSeconds": 1800.0393108,
+        "AfterGeneration": 2,
+        "AfterSamples": 8038,
+        "BeforeGeneration": 2,
+        "BeforeSamples": 838,
+        "Coalesced": 0,
+        "CommandsAccepted": 1800,
+        "CommandsAcknowledged": 1800,
+        "Delivered": 36000000,
+        "Dropped": 0,
+        "Executed": 35389,
+        "ExpectedTicks": 36000,
+        "FinishedUtc": "2026-12-29T03:40:01.2978206+00:00",
+        "LockObserved": false,
+        "MaximumDelayMilliseconds": 171.5717,
+        "MinimumUiIntervalMilliseconds": 100.0007,
+        "MissingTicks": 0,
+        "P99DelayMilliseconds": 53.7191,
+        "PageStayedLoaded": true,
+        "Posted": 35389,
+        "ResourcesReleased": true,
+        "SkippedWhilePending": 611,
+        "StartedUtc": "2026-12-29T03:10:01.2568428+00:00",
+        "StopMilliseconds": 47.8133,
+        "Theme": "Light",
+        "UICulture": "zh-CN",
+        "UiUpdates": 15621,
+        "XamlRasterizationScale": 1,
+        "checkpointImages": [
+          {
+            "id": "checkpoint-01c",
+            "readings": 2702000,
+            "sha256": "347550ac866078647bf54beb8bca3d0f122181603bf00b0892c16b3c70b815c0",
+            "utc": "2026-12-29T03:12:19.4709158Z"
+          },
+          {
+            "id": "checkpoint-02",
+            "readings": 5144000,
+            "sha256": "2c27c886d710647f15f4dcf2a89f3fd786af2bdebe60d17b373f1904996a3ab8",
+            "utc": "2026-12-29T03:14:22.0280805Z"
+          },
+          {
+            "id": "checkpoint-03",
+            "readings": 7168000,
+            "sha256": "63de4754d014feb983a505c4bb0092c6961757f54aa041ede0becd0ce9435116",
+            "utc": "2026-12-29T03:16:03.1686400Z"
+          },
+          {
+            "id": "checkpoint-04",
+            "readings": 9628000,
+            "sha256": "f882053e36c084149e60f57475cbfef5f221fecc316ae2b89e09bfcdb7f2a26a",
+            "utc": "2026-12-29T03:18:06.4593622Z"
+          },
+          {
+            "id": "checkpoint-05",
+            "readings": 11942000,
+            "sha256": "070ac8e6849c8890a9eefd9c7475c0af0ad453ba4623aaa5bb829c6f12bc3edb",
+            "utc": "2026-12-29T03:20:01.6740441Z"
+          },
+          {
+            "id": "checkpoint-06",
+            "readings": 14398000,
+            "sha256": "d267b4568a630dee5e5748eb2cded73c039ff0892572a26d07ecbb9e426202c3",
+            "utc": "2026-12-29T03:22:04.7733848Z"
+          },
+          {
+            "id": "checkpoint-07",
+            "readings": 16660000,
+            "sha256": "7f47e9a46add094f4e130994b640eb26a85d14927ef462ab0e8936a3c2452e72",
+            "utc": "2026-12-29T03:23:57.9354500Z"
+          },
+          {
+            "id": "checkpoint-08",
+            "readings": 19152000,
+            "sha256": "44f7b79a660bc4bb628bac90a04563f7b0e82772c4f89b5f291bad6c36e3568c",
+            "utc": "2026-12-29T03:26:02.0602234Z"
+          },
+          {
+            "id": "checkpoint-09",
+            "readings": 21616000,
+            "sha256": "8d7045c194453d38805babd4b939132c7fd9a5ed8bdf3a8fbc6a8a6f61be1164",
+            "utc": "2026-12-29T03:28:05.5841442Z"
+          },
+          {
+            "id": "checkpoint-10",
+            "readings": 23906000,
+            "sha256": "ebbbca1463de5490e34967e46454d7b5f0e013131db3e6ad12878a8758cfe5ae",
+            "utc": "2026-12-29T03:30:00.0791090Z"
+          },
+          {
+            "id": "checkpoint-11",
+            "readings": 26344000,
+            "sha256": "b4bc5f5d680c80a5a3924ed7c8e2eb308916798df4cb4bbe32cab3a8557109f3",
+            "utc": "2026-12-29T03:32:02.4654166Z"
+          },
+          {
+            "id": "checkpoint-12",
+            "readings": 28906000,
+            "sha256": "95b3f55d5d5909646ed6b9c8c586ca95ad082b46401603a528cdaa59ef88ce04",
+            "utc": "2026-12-29T03:34:10.3030247Z"
+          },
+          {
+            "id": "checkpoint-13",
+            "readings": 31336000,
+            "sha256": "aa273c9d2e44db1dbcf8ade46e7ddeb8bbf89bb7eaac5f2cd3e5a6ef7f6dc385",
+            "utc": "2026-12-29T03:36:11.5342953Z"
+          },
+          {
+            "id": "checkpoint-14",
+            "readings": 35692000,
+            "sha256": "c04075a625726fcbdd62820c040fc8aaad8d8f59cda6860ced546642fc82358b",
+            "utc": "2026-12-29T03:39:49.2314114Z"
+          },
+          {
+            "id": "checkpoint-15",
+            "readings": null,
+            "sha256": "d0cdeca6164743a6fddf1d249acc2374df99d1658a7d951c7e12c75731b99c56",
+            "utc": "2026-12-29T03:40:12.2899910Z"
+          }
+        ],
+        "driverInputDeliveryVerified": false,
+        "rawSha256": "e6c42a4c6c2e4dcfaee2c1555341b6539183c1ea953a6fc20602e949f6a8c859",
+        "verifierChecks": 52
+      },
+      "os": "10.0.26300.0",
+      "packageCount": 66,
+      "packageListSha256": "5461cc2ab6f2de688f90a56af60ef40aa7c03532101e016ee5288d0dceaac469",
+      "processId": 8660,
+      "publishedFiles": 123,
+      "xamlFiles": 11
+    },
+    "gallery": {
+      "archiveCount": 7,
+      "archiveSha256": "144bc17e5c53f6cf33c9d8bcd7c4975502c3f81ace4dec095cf43cc62cdfbcc9",
+      "dfuiCount": 9,
+      "inputGraph": "a0d56afb6c61b8e85362075e50cb8b1af06272027e2f356c97645da7218a57b9",
+      "loaded": {
+        "WinUI.DFUI.Communication.Abstractions.dll": "242212ca08ae72ed30fa9a334c4f85b02bb4a9f0b88522e4d1aacb30df3f14e9",
+        "WinUI.DFUI.Communication.DfuiBridge.dll": "66b9bce6f73cd598d3b1c4cc6267686e29ff6ce590d0d8830430f6e2589f27a6",
+        "WinUI.DFUI.Communication.Simulator.dll": "728774fde7318680902ca7cc8768ce620514d387fbf3375b72e7be3a4be4d608",
+        "WinUI.DFUI.Communication.dll": "adb3a5a4360b44ebce9236f6842cc62dcf9da56fbacc247eaa467660e7239a1f",
+        "WinUI.DFUI.Controls.dll": "eae2c6e3cc061d5015cea1b561776f1234d7389a54d6c3a4d66eb55cd79cb2cf",
+        "WinUI.DFUI.Core.dll": "8745893dcd315e24eb144ed626c786eebe9c19ccf7c9524295606d3ee0f74dbc",
+        "WinUI.DFUI.Diagnostics.dll": "5562f5077891690ad3eb7427cd93a120e1c2e26986cec441152381cbea024622",
+        "WinUI.DFUI.Gallery.dll": "2d45f7308d00f74426d19c27bf7fcf7c415abcfe67faed681472090bb27ef9f6",
+        "WinUI.DFUI.Gallery.exe": "1eeec5813c881d7d346bc4c0a88aa7003b4dac2617dee4311a15784ba5409cea",
+        "WinUI.DFUI.Storage.Sqlite.dll": "75e3a6e8601d555d6de31959e900cd30571b5048e140a2a8b16f7c1b6ae53220"
+      },
+      "os": "10.0.26300.0",
+      "packageCount": 66,
+      "packageListSha256": "5461cc2ab6f2de688f90a56af60ef40aa7c03532101e016ee5288d0dceaac469",
+      "processId": 10564,
+      "publishedFiles": 134,
+      "xamlFiles": 26
+    },
+    "zh": {
+      "archiveCount": 10,
+      "archiveSha256": "c6a31ba41b4931d43b80e8479b385e6c0c3cfb5404d6372c95c46ded827c232b",
+      "audit": {
+        "actions": [
+          "Communication.Connect",
+          "Communication.Connect.Completed",
+          "Communication.Reconnect",
+          "Communication.Reconnect.Completed",
+          "Communication.Disconnect",
+          "Communication.Disconnect.Completed"
+        ],
+        "integrityCheck": "ok",
+        "receiptSha256": "52e43dc60d5d7168b8cbd2edeb0f378a5dd2fea2c79a3b55c67fdd2d951ec246"
+      },
+      "dfuiCount": 9,
+      "inputGraph": "3f0f9b6c45d7cb893950414dc0c34f0188bea89cddd001a75aa4dead1e07852b",
+      "languageSwitch": [
+        {
+          "pid": 9244,
+          "ui": "zh-CN"
+        },
+        {
+          "pid": 11412,
+          "ui": "en-US"
+        },
+        {
+          "pid": 5752,
+          "ui": "zh-CN"
+        }
+      ],
+      "loaded": {
+        "WinUI.DFUI.Communication.Abstractions.dll": "242212ca08ae72ed30fa9a334c4f85b02bb4a9f0b88522e4d1aacb30df3f14e9",
+        "WinUI.DFUI.Communication.DfuiBridge.dll": "66b9bce6f73cd598d3b1c4cc6267686e29ff6ce590d0d8830430f6e2589f27a6",
+        "WinUI.DFUI.Communication.Simulator.dll": "728774fde7318680902ca7cc8768ce620514d387fbf3375b72e7be3a4be4d608",
+        "WinUI.DFUI.Communication.dll": "adb3a5a4360b44ebce9236f6842cc62dcf9da56fbacc247eaa467660e7239a1f",
+        "WinUI.DFUI.Controls.dll": "eae2c6e3cc061d5015cea1b561776f1234d7389a54d6c3a4d66eb55cd79cb2cf",
+        "WinUI.DFUI.Core.dll": "8745893dcd315e24eb144ed626c786eebe9c19ccf7c9524295606d3ee0f74dbc",
+        "WinUI.DFUI.Demo.dll": "40d80366e4b6e8b47ce2689972d72666e4db521241d6dfe3853bc40f3751f08c",
+        "WinUI.DFUI.Demo.exe": "e915ad11027d75135ed351ed98f84dc124698708161ea4e9e0b1708b96f1bbdf",
+        "WinUI.DFUI.Diagnostics.dll": "5562f5077891690ad3eb7427cd93a120e1c2e26986cec441152381cbea024622",
+        "WinUI.DFUI.Storage.Sqlite.dll": "75e3a6e8601d555d6de31959e900cd30571b5048e140a2a8b16f7c1b6ae53220"
+      },
+      "os": "10.0.26300.0",
+      "packageCount": 66,
+      "packageListSha256": "5461cc2ab6f2de688f90a56af60ef40aa7c03532101e016ee5288d0dceaac469",
+      "processId": 5752,
+      "publishedFiles": 123,
+      "xamlFiles": 11
+    }
+  },
+  "source": "c0d834524e4cf376028b4c5b235bc0b41f03d0ae",
+  "vendorRuntime": false,
+  "windowsRun": "52434025474"
+}
