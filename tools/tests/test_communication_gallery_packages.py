@@ -527,6 +527,12 @@ class CommunicationGalleryPackageTests(unittest.TestCase):
         paths = VERIFIER.demo_acceptance_inputs(VERIFIER.ROOT)
         self.assertEqual(len(paths), 5)
         self.assertEqual(set(paths), set((VERIFIER.ROOT / "tests" / "WinUI.DFUI.DemoAcceptance").glob("*.cs")))
+        # 即使本机未启用 CRLF 转换，也要检查 Windows 检出规则。
+        # Check the Windows checkout policy even on hosts without automatic CRLF conversion.
+        for path in paths:
+            attr = subprocess.check_output(["git", "check-attr", "eol", "--", path.relative_to(VERIFIER.ROOT).as_posix()],
+                                           cwd=VERIFIER.ROOT)
+            self.assertTrue(attr.rstrip().endswith(b": eol: lf"), path.name)
         VERIFIER.verify_committed_inputs(paths, "HEAD")
 
     def test_demo_observer_link_rejects_substitution_or_omission(self):

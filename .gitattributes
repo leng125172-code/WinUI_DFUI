@@ -1,4 +1,22 @@
-# Keep original communication package inputs identical to Git blobs on every build host.
+# ============================================================================
+# 文件名称 / File Name   : .gitattributes
+# 项目/模块 / Module      : Git
+# 创建人员 / Author      : Codex (AI Assisted)
+# 创建时间 / Created     : 2026-12-08
+# 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
+#                          2026-12-29 Codex 固定实窗验收观察器的检出格式 / Pin line endings for linked observers
+# 功能说明 / Description : 固定通讯包验收输入的检出字节，保留图像二进制内容。
+#                          Keep communication evidence inputs byte-identical on checkout and preserve binary images.
+# ----------------------------------------------------------------------------
+# [AI-Generated]
+# 生成工具 / AI Tool     : Codex (原模型未记录 / Original model unrecorded), 2026-12-29 Codex / GPT-6
+# 生成时间 / Generated   : 2026-12-08
+# 核心职责 / Core Duty   : 固定通讯包验收输入的检出字节，保留图像二进制内容。
+#                          Keep communication evidence inputs byte-identical on checkout and preserve binary images.
+# 关键约束 / Constraints : 只对文本指定换行格式，不能在验收时忽略原始字节差异。
+#                          Specify line endings only for text and never normalize differences during verification.
+# 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+# ============================================================================
 /.gitattributes text eol=lf
 /.gitignore text eol=lf
 /src/WinUI.DFUI.Communication*/** text eol=lf
@@ -9,6 +27,8 @@
 /src/WinUI.DFUI.Gallery/Assets/*.png binary
 /src/WinUI.DFUI.Gallery/Assets/*.ico binary
 /tests/WinUI.DFUI.CommunicationTests/** text eol=lf
+# [AI-Note] 这些文件通过 Link 参与 Demo 发布。 / The Demo publish includes these sources through Link.
+/tests/WinUI.DFUI.DemoAcceptance/*.cs text eol=lf
 /Directory.Build.props text eol=lf
 /Directory.Build.targets text eol=lf
 /Directory.Packages.props text eol=lf
