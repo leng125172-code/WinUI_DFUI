@@ -10,6 +10,7 @@
                          2026-12-29 Codex 区分断线请求、重试和恢复采集 / Distinguish disconnect requests, retries and resumed readings
                          2026-12-29 Codex 精简模拟设备标题并写明断线操作 / Shorten the simulator heading and clarify the disconnect action
                          2026-12-30 Codex 按语言显示活动告警和忽略的样本数 / Localize active alarms and ignored sample counts
+                         2026-12-30 Codex 本地化标题栏按钮 / Localize title bar buttons
 功能说明 / Description : 提供 en-US 的界面文案。
                          Supplies display strings for en-US.
 ============================================================================
@@ -275,6 +276,12 @@
   </data>
   <data name="Description_getting-started" xml:space="preserve">
     <value>Generate a starter or industrial workbench</value>
+  </data>
+  <data name="TitleBarBack" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="TitleBarToggleNavigation" xml:space="preserve">
+    <value>Toggle navigation</value>
   </data>
   <data name="Title" xml:space="preserve">
     <value>DFUI Control Gallery</value>

@@ -7,6 +7,7 @@
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-29 Codex 窄窗移动搜索框并恢复输入焦点 / Move search and restore editing in narrow windows
 //                          2026-12-29 Codex 移动工具行时保留标题栏内容面板 / Retain the title content panel when moving the toolbar
+//                          2026-12-30 Codex 标题栏按钮跟随展厅语言 / Localize title bar buttons with the Gallery
 // 功能说明 / Description : 在 Gallery 中组织 Gallery MainWindow 的窗口作用域与生命周期。
 //                          Coordinates window scope and lifetime for Gallery MainWindow in Gallery.
 // ----------------------------------------------------------------------------
@@ -79,6 +80,7 @@ public sealed partial class MainWindow : Window
         _settings = ThemeSettings.CreateForWindowId(AppWindow.Id); _settings.Changed += OnSettings;
         _themes.ThemeChanged += OnThemeChanged;
         _session.LanguageChanged += OnLanguageChanged;
+        AppTitleBar.Loaded += OnTitleBarLoaded;
         Color[] colors = [DfuiAccentPresets.SignalYellow, DfuiAccentPresets.SafetyOrange, DfuiAccentPresets.ProtocolCyan, DfuiAccentPresets.PrecisionGreen, DfuiAccentPresets.CobaltBlue];
         for (int i = 0; i < colors.Length; i++)
         {
@@ -134,6 +136,43 @@ public sealed partial class MainWindow : Window
         }
     }
     private void OnLanguageChanged(object? sender, EventArgs args) => Localize();
+
+    /// <summary>
+    /// 标题栏套用模板后，再写入返回和导航按钮的提示及辅助名称。
+    /// <para>Set tooltips and accessible names when the title bar template has created its buttons.</para>
+    /// </summary>
+    /// <param name="sender">展厅标题栏。 / Gallery title bar.</param>
+    /// <param name="args">加载事件。 / Load event.</param>
+    private void OnTitleBarLoaded(object sender, RoutedEventArgs args) => LocalizeTitleButtons(AppTitleBar);
+
+    /// <summary>
+    /// 仅更新标题栏自带按钮，保留模板的自动化标识和键盘行为。
+    /// <para>Update only the built-in title buttons. Preserve their automation IDs and keyboard behavior.</para>
+    /// </summary>
+    /// <param name="element">本次检查的标题栏子树。 / Title bar subtree to inspect.</param>
+    private void LocalizeTitleButtons(DependencyObject element)
+    {
+        // [AI-Note] 展厅可单独切换语言，系统模板仍会使用 Windows 的显示语言。
+        // [AI-Note] The Gallery language can change independently of the Windows template language.
+        if (element is Microsoft.UI.Xaml.Controls.Primitives.ButtonBase button)
+        {
+            string? key = button.Name switch
+            {
+                "PART_BackButton" => "TitleBarBack",
+                "PART_PaneToggleButton" => "TitleBarToggleNavigation",
+                _ => null
+            };
+            if (key is null) return;
+            string label = _session.Get(key);
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, label);
+            ToolTipService.SetToolTip(button, label);
+            return;
+        }
+
+        int count = VisualTreeHelper.GetChildrenCount(element);
+        for (int i = 0; i < count; i++)
+            LocalizeTitleButtons(VisualTreeHelper.GetChild(element, i));
+    }
     private void LocalizeThemes()
     {
         _syncing = true; Theme.Items.Clear();
@@ -143,6 +182,7 @@ public sealed partial class MainWindow : Window
     private void Localize()
     {
         Title = _session.Get("Title"); Search.PlaceholderText = _session.Get("Search");
+        if (AppTitleBar.IsLoaded) LocalizeTitleButtons(AppTitleBar);
         if (_searchInput is not null) Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(_searchInput, _session.Get("Search"));
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Search, _session.Get("Search"));
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Theme, _session.Get("ThemeLabel"));
@@ -351,6 +391,7 @@ public sealed partial class MainWindow : Window
         _resumeAppearance = false;
         _settings.Changed -= OnSettings; _themes.ThemeChanged -= OnThemeChanged; _themes.AccentColorChanged -= OnAccentChanged;
         _session.LanguageChanged -= OnLanguageChanged; _session.Navigation = null;
+        AppTitleBar.Loaded -= OnTitleBarLoaded;
         _navigation.Navigated -= OnNavigated; _navigation.Dispose(); Closed -= OnClosed;
         Search.Loaded -= OnSearchLoaded; Search.Unloaded -= OnSearchUnloaded; OnSearchUnloaded(Search, new());
         Search.GotFocus -= OnSearchLoaded;

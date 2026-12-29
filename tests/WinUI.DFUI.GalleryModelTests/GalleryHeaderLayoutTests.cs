@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-29
 // 修改记录 / History     : 2026-12-29 Codex 首次创建 / Initial creation
 //                          2026-12-29 Codex 检查标题栏和窄窗面板各自的父级 / Validate the parents of both toolbar panels
+//                          2026-12-30 Codex 核对两种语言的标题栏按钮名称 / Check both title bar button names in both languages
 // 功能说明 / Description : 验证搜索行、外观菜单和侧栏各自使用的窗口宽度。
 //                          Check the independent search, appearance and pane width thresholds.
 // ----------------------------------------------------------------------------
@@ -91,8 +92,8 @@ public sealed class GalleryHeaderLayoutTests
     }
 
     /// <summary>
-    /// 搜索、外观和主题的无障碍名称都应可按当前语言查找。
-    /// <para>Search, appearance and theme accessible names must be available in both languages.</para>
+    /// 标题栏按钮、搜索、外观和主题的辅助名称应与展厅语言一致。
+    /// <para>Check that the title buttons, search, appearance and theme have names in the Gallery language.</para>
     /// </summary>
     [TestMethod]
     public void BothLanguagesSupplySearchAndAppearanceNames()
@@ -101,7 +102,7 @@ public sealed class GalleryHeaderLayoutTests
         {
             var labels = Load($"Gallery.{language}.resw").Descendants("data")
                 .ToDictionary(node => (string)node.Attribute("name")!, node => (string)node.Element("value")!);
-            foreach (var key in new[] { "Search", "Appearance", "ThemeLabel", "SearchNoResults" })
+            foreach (var key in new[] { "Search", "Appearance", "ThemeLabel", "SearchNoResults", "TitleBarBack", "TitleBarToggleNavigation" })
             {
                 Assert.IsFalse(string.IsNullOrWhiteSpace(labels[key]));
                 Assert.AreEqual(language == "zh-CN", labels[key].Any(c => c is >= '\u4e00' and <= '\u9fff'));
