@@ -121,3 +121,8 @@ override WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnaps
 override WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.ToString() -> string!
 static WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.operator !=(WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot? left, WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot? right) -> bool
 static WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot.operator ==(WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot? left, WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilitySnapshot? right) -> bool
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationSnapshotDispatcher
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationSnapshotDispatcher.Attach(System.Action! render) -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationSnapshotDispatcher.Detach() -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationSnapshotDispatcher.DfuiCommunicationSnapshotDispatcher(WinUI.DFUI.Hosting.IDfuiDispatcher! dispatcher, System.TimeProvider? timeProvider = null) -> void
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationSnapshotDispatcher.RequestAsync() -> System.Threading.Tasks.Task!

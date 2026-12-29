@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-11 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-29 Codex 复用窗口调度器刷新模拟页 / Refresh simulation snapshots on the window dispatcher
+//                          2026-12-29 Codex 复用可选桥接中的窗口节流逻辑 / Use the window throttle in the optional bridge
 // 功能说明 / Description : 在 Pages 中组织 GalleryCommunicationSimulationPage 的界面状态和数据绑定。
 //                          Coordinates view state and data binding for GalleryCommunicationSimulationPage in Pages.
 // ----------------------------------------------------------------------------
@@ -24,7 +25,6 @@ using Microsoft.UI.Xaml.Controls;
 using WinUI.DFUI.Alarms;
 using WinUI.DFUI.Communication;
 using WinUI.DFUI.Communication.DfuiBridge;
-using WinUI.DFUI.Communication.Presentation;
 using WinUI.DFUI.Communication.Simulator;
 using WinUI.DFUI.Gallery.Communication;
 using WinUI.DFUI.Hosting;
@@ -44,7 +44,7 @@ public sealed partial class GalleryCommunicationSimulationPage : Page, IDfuiNavi
     private readonly IDfuiCommunicationObservabilityBridge _observability;
     private readonly IDfuiTrendStore _trends;
     private readonly IDfuiAlarmService _alarms;
-    private readonly CommunicationSnapshotDispatcher _snapshots;
+    private readonly DfuiCommunicationSnapshotDispatcher? _snapshots;
     private bool _listening;
     private bool _navigatedAway;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(500) };
@@ -59,7 +59,6 @@ public sealed partial class GalleryCommunicationSimulationPage : Page, IDfuiNavi
     /// <param name="observability">本次调用的 observability 输入，按 IDfuiCommunicationObservabilityBridge 约定处理。 / IDfuiCommunicationObservabilityBridge input for observability in this operation.</param>
     /// <param name="trends">接收按点位和时间组织的趋势数据。 / Trend store receiving samples indexed by point and time.</param>
     /// <param name="alarms">接收报警状态变化的服务，用报警标识关联同一事件。 / Alarm service that correlates changes by alarm identity.</param>
-    /// <exception cref="InvalidOperationException">宿主没有为会话提供窗口调度器。 / The session has no Host dispatcher.</exception>
     public GalleryCommunicationSimulationPage(GallerySession session, CommunicationSupervisor supervisor,
         SimulatorCatalog catalog, IDfuiCommunicationObservabilityBridge observability,
         IDfuiTrendStore trends, IDfuiAlarmService alarms)
@@ -70,8 +69,8 @@ public sealed partial class GalleryCommunicationSimulationPage : Page, IDfuiNavi
         _observability = observability;
         _trends = trends;
         _alarms = alarms;
-        _snapshots = new CommunicationSnapshotDispatcher(session.Dispatcher
-            ?? throw new InvalidOperationException("The Gallery session requires the Host dispatcher."));
+        if (session.Dispatcher is { } dispatcher)
+            _snapshots = new DfuiCommunicationSnapshotDispatcher(dispatcher);
         InitializeComponent();
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
@@ -85,12 +84,12 @@ public sealed partial class GalleryCommunicationSimulationPage : Page, IDfuiNavi
         // [AI-Note] A delayed Loaded event must not revive a page after navigation away.
         if (_listening || _navigatedAway) return;
         _listening = true;
-        _snapshots.Attach(Refresh);
+        _snapshots?.Attach(Refresh);
         _session.LanguageChanged += OnLanguageChanged;
         _timer.Tick += OnTick;
         _timer.Start();
         RenderStaticText();
-        _ = _snapshots.RequestAsync();
+        RequestSnapshot();
     }
 
     private void OnUnloaded(object sender, RoutedEventArgs args) => StopListening();
@@ -99,7 +98,7 @@ public sealed partial class GalleryCommunicationSimulationPage : Page, IDfuiNavi
     {
         if (!_listening) return;
         _listening = false;
-        _snapshots.Detach();
+        _snapshots?.Detach();
         _timer.Stop();
         _timer.Tick -= OnTick;
         _session.LanguageChanged -= OnLanguageChanged;
@@ -109,10 +108,18 @@ public sealed partial class GalleryCommunicationSimulationPage : Page, IDfuiNavi
     {
         if (!_listening) return;
         RenderStaticText();
-        _ = _snapshots.RequestAsync();
+        RequestSnapshot();
     }
 
-    private void OnTick(object? sender, object args) => _ = _snapshots.RequestAsync();
+    private void OnTick(object? sender, object args) => RequestSnapshot();
+
+    private void RequestSnapshot()
+    {
+        if (!_listening || _navigatedAway) return;
+        // 手动创建的旧会话仍由页面原有的 UI 定时器驱动。 / A standalone session still uses the original UI timer.
+        if (_snapshots is not null) _ = _snapshots.RequestAsync();
+        else Refresh();
+    }
 
     private void RenderStaticText()
     {
@@ -164,7 +171,7 @@ public sealed partial class GalleryCommunicationSimulationPage : Page, IDfuiNavi
         if (!_listening) return;
         _catalog.Disconnect(GalleryCommunicationSimulation.DeviceId);
         OperationStatus.Text = _session.Get("CommunicationDisconnectRequested");
-        _ = _snapshots.RequestAsync();
+        RequestSnapshot();
     }
 
     /// <summary>

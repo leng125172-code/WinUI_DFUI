@@ -4,6 +4,7 @@
 // 创建人员 / Author      : Codex (AI Assisted)
 // 创建时间 / Created     : 2026-12-29
 // 修改记录 / History     : 2026-12-29 Codex 首次创建 / Initial creation
+//                          2026-12-29 Codex 复用可选桥接中的窗口节流逻辑 / Use the window throttle in the optional bridge
 // 功能说明 / Description : 验证通讯页的刷新频率和卸载边界。
 //                          Check communication page refresh rates and detachment.
 // ----------------------------------------------------------------------------
@@ -18,7 +19,7 @@
 // ============================================================================
 using System.Runtime.CompilerServices;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using WinUI.DFUI.Communication.Presentation;
+using WinUI.DFUI.Communication.DfuiBridge;
 
 namespace WinUI.DFUI.Communication.DfuiBridgeTests;
 
@@ -38,7 +39,7 @@ public sealed class GallerySnapshotDispatcherTests
     public async Task DelayedDispatchReadsLatestAndCapsCallbacksAtTenHertz()
     {
         var queue = new GalleryRecordingDispatcher();
-        var gate = new CommunicationSnapshotDispatcher(queue, queue);
+        var gate = new DfuiCommunicationSnapshotDispatcher(queue, queue);
         int latest = 0;
         var renders = new List<int>();
         gate.Attach(() => renders.Add(latest));
@@ -76,7 +77,7 @@ public sealed class GallerySnapshotDispatcherTests
     public async Task ReloadCannotReuseAnOldQueuedCallback()
     {
         var queue = new GalleryRecordingDispatcher();
-        var gate = new CommunicationSnapshotDispatcher(queue, queue);
+        var gate = new DfuiCommunicationSnapshotDispatcher(queue, queue);
         int oldPage = 0, newPage = 0;
         gate.Attach(() => oldPage++);
         var old = gate.RequestAsync();
@@ -104,7 +105,7 @@ public sealed class GallerySnapshotDispatcherTests
     public async Task RejectedQueueReleasesSlotAndInlineDispatchCannotReenter()
     {
         var queue = new GalleryRecordingDispatcher { Inline = true, Reject = true, IsAttached = false };
-        var gate = new CommunicationSnapshotDispatcher(queue, queue);
+        var gate = new DfuiCommunicationSnapshotDispatcher(queue, queue);
         int calls = 0;
         gate.Attach(() =>
         {
@@ -133,7 +134,7 @@ public sealed class GallerySnapshotDispatcherTests
     public void DetachedTargetIsCollectibleWhileQueueIsBlocked()
     {
         var queue = new GalleryRecordingDispatcher();
-        var gate = new CommunicationSnapshotDispatcher(queue, queue);
+        var gate = new DfuiCommunicationSnapshotDispatcher(queue, queue);
         var target = QueueThenDetach(gate);
         GC.Collect();
         Assert.IsFalse(target.IsAlive);
@@ -143,7 +144,7 @@ public sealed class GallerySnapshotDispatcherTests
     // [AI-Note] 单独栈帧避免 JIT 扩大局部变量生存期，干扰弱引用验证。
     // [AI-Note] Isolate locals so JIT lifetime extension cannot invalidate the weak-reference check.
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static WeakReference QueueThenDetach(CommunicationSnapshotDispatcher gate)
+    private static WeakReference QueueThenDetach(DfuiCommunicationSnapshotDispatcher gate)
     {
         var page = new object();
         gate.Attach(() => GC.KeepAlive(page));

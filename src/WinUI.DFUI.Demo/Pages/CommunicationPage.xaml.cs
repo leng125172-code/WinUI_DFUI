@@ -9,6 +9,7 @@
 //                          2026-12-29 Codex 只显示当前会话的有效数据并复用趋势控件 / Display valid session readings and reuse the trend control
 //                          2026-12-29 Codex 随在线会话绑定和释放只读参数 / Bind read-only parameters for each online session
 //                          2026-12-29 Codex 确认连接审计提交并复核操作员身份 / Confirm the audit commit and recheck operator identity
+//                          2026-12-29 Codex 按窗口节拍合并刷新，离页时释放回调 / Coalesce window updates and detach on unload
 // 功能说明 / Description : 在 Pages 中组织 CommunicationPage 的界面状态和数据绑定。
 //                          Coordinates view state and data binding for CommunicationPage in Pages.
 // ----------------------------------------------------------------------------
@@ -27,6 +28,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using WinUI.DFUI.Communication.Abstractions;
 using WinUI.DFUI.Controls;
+using WinUI.DFUI.Communication.DfuiBridge;
 using WinUI.DFUI.Parameters;
 using WinUI.DFUI.Demo.Communication;
 using WinUI.DFUI.Demo.Localization;
@@ -49,6 +51,8 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
     private long _pageRevision;
     private bool _busy;
     private bool _refreshSubscribed;
+
+    internal DfuiCommunicationSnapshotDispatcher? SnapshotDispatcher { get; init; }
 
     internal bool RefreshTimerIsRunning => _refresh.IsRunning;
 #if DFUI_DEMO_ACCEPTANCE
@@ -120,17 +124,19 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
     {
         if (!_refreshSubscribed)
         {
+            SnapshotDispatcher?.Attach(Refresh);
             _refresh.Tick += OnRefresh;
             _refreshSubscribed = true;
         }
         _refresh.Start();
-        Refresh();
+        RequestSnapshot();
     }
 
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
         _pageRevision++;
         _refresh.Stop();
+        SnapshotDispatcher?.Detach();
         BindParameters(null);
         TemperatureTrend.Snapshot = null;
         if (_refreshSubscribed)
@@ -140,7 +146,16 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
         }
     }
 
-    private void OnRefresh(DispatcherQueueTimer sender, object args) => Refresh();
+    private void OnRefresh(DispatcherQueueTimer sender, object args) => RequestSnapshot();
+
+    private void RequestSnapshot()
+    {
+        if (!_refreshSubscribed) return;
+        // [AI-Note] 宿主管理的页面走共享调度器。直接构造页面时仍可在原窗口定时器内刷新。
+        // Hosted pages use the shared dispatcher. Manually constructed pages retain their original window timer.
+        if (SnapshotDispatcher is { } dispatcher) _ = dispatcher.RequestAsync();
+        else Refresh();
+    }
 
     private async void OnConnect(object sender, RoutedEventArgs args) =>
         await RunAsync("Communication.Connect", "Request to start the managed-memory profile.",
@@ -156,13 +171,14 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
 
     private async Task RunAsync(string action, string detail, Func<CancellationToken, Task> operation)
     {
-        if (_busy) return;
+        if (_busy || !_refreshSubscribed) return;
+        long pageRevision = _pageRevision;
         _busy = true;
+        ConnectButton.IsEnabled = DisconnectButton.IsEnabled = ReconnectButton.IsEnabled = false;
         // 保留上次操作结果直到下一次手动操作，采集刷新只更新实时状态。
         // Keep the outcome until the next manual action. Sampling only updates live status.
         OperationStatus.Visibility = Visibility.Collapsed;
         OperationStatus.Text = string.Empty;
-        Refresh();
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
         try
         {
@@ -178,7 +194,6 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
                 return;
             }
 
-            long pageRevision = _pageRevision;
             var revisions = _auth as IDfuiSessionRevision;
             long? revision = revisions?.Revision;
             string operationId = Guid.NewGuid().ToString("N");
@@ -208,6 +223,7 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
                     ReferenceEquals(actor, _auth.CurrentSession) && _auth.HasRole(DfuiRole.Operator) &&
                     revisions?.Revision == revision,
                 operation, phase => RecordAudit(action + "." + phase, "result=" + phase), timeout.Token);
+            if (!_refreshSubscribed || pageRevision != _pageRevision) return;
             string feedback = result.Phase switch
             {
                 "Completed" => string.Empty,
@@ -222,14 +238,18 @@ public sealed partial class CommunicationPage : Page, IWorkbenchPage
         }
         catch (Exception)
         {
-            OperationStatus.Text = DemoText.Get("CommunicationFailed");
+            if (_refreshSubscribed && pageRevision == _pageRevision)
+                OperationStatus.Text = DemoText.Get("CommunicationFailed");
         }
         finally
         {
-            OperationStatus.Visibility = string.IsNullOrEmpty(OperationStatus.Text)
-                ? Visibility.Collapsed : Visibility.Visible;
             _busy = false;
-            Refresh();
+            if (_refreshSubscribed && pageRevision == _pageRevision)
+            {
+                OperationStatus.Visibility = string.IsNullOrEmpty(OperationStatus.Text)
+                    ? Visibility.Collapsed : Visibility.Visible;
+                RequestSnapshot();
+            }
         }
     }
 
