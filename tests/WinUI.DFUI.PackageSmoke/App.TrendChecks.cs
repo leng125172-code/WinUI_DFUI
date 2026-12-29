@@ -8,6 +8,7 @@
 //                          2026-12-21 Codex 按分部类命名，原文件 TrendChecks.cs / Renamed from TrendChecks.cs to identify the partial type
 //                          2026-12-29 Codex 分别核对中英文曲线摘要并还原语言 / Verify both trend summaries and restore the previous language
 //                          2026-12-30 Codex 对照窄窗绘图区、时间标签和选中点 / Check the narrow plot against time labels and selected points
+//                          2026-12-30 Codex 未打包应用与控件使用同一语言设置 / Use the controls' language API in unpackaged applications
 // 功能说明 / Description : 在包消费者中检查趋势曲线的显示。
 //                          Checks trend rendering in the package consumer.
 // ----------------------------------------------------------------------------
@@ -32,11 +33,11 @@ using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Markup;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
+using Microsoft.Windows.Globalization;
 using WinUI.DFUI.Controls;
 using WinUI.DFUI.Hosting;
 using WinUI.DFUI.Trends;
 using Windows.Foundation;
-using Windows.Globalization;
 using Windows.UI.ViewManagement;
 namespace WinUI.DFUI.PackageSmoke;
 /// <summary>
