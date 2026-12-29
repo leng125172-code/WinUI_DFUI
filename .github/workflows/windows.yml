@@ -24,6 +24,7 @@
 #                          2026-12-29 Codex 核对模拟参数查询和本地拒写 / Verify simulator queries and local write rejection
 #                          2026-12-29 Codex 计入连接审计顺序与失败处理测试 / Include admission ordering and audit failure tests
 #                          2026-12-30 Codex 核对三项分发及一项停机回归 / Require three delivery tests and a shutdown test
+#                          2026-12-30 Codex 可选核验 ARM64 模板首窗和退出 / Verify native ARM64 template windows on request
 # 功能说明 / Description : 编排 windows.yml 的持续集成作业。
 #                          Orchestrates CI jobs for windows.yml.
 # ----------------------------------------------------------------------------
@@ -45,6 +46,10 @@ on:
     inputs:
       verify_native_arm64:
         description: Run the native Windows ARM64 hosting and SQLCipher checks
+        type: boolean
+        default: false
+      verify_arm64_template_windows:
+        description: Require interactive template startup and shutdown on the native ARM64 runner
         type: boolean
         default: false
       verify_shipped_api:
@@ -301,10 +306,10 @@ jobs:
           path: artifacts/nuget/*
           if-no-files-found: error
       - name: Publish the ARM64 hosting test runner
-        if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.verify_native_arm64)
+        if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && (inputs.verify_native_arm64 || inputs.verify_arm64_template_windows))
         run: dotnet publish tests/WinUI.DFUI.HostingTests/WinUI.DFUI.HostingTests.csproj -c Release -p:Platform=ARM64 -r win-arm64 --self-contained false --artifacts-path artifacts/arm64-build -o artifacts/arm64-hosting -warnaserror:CS8012
       - uses: actions/upload-artifact@v7
-        if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.verify_native_arm64)
+        if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && (inputs.verify_native_arm64 || inputs.verify_arm64_template_windows))
         with:
           name: windows-arm64-probes
           path: |
@@ -318,10 +323,10 @@ jobs:
   # test-native-arm64  上游输入 / Inputs: build-test-pack
   # 权限遵循作业和工作流声明，失败时检查步骤日志。 / Respect declared permissions and inspect step logs on failure.
   test-native-arm64:
-    if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.verify_native_arm64)
+    if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && (inputs.verify_native_arm64 || inputs.verify_arm64_template_windows))
     needs: build-test-pack
     runs-on: windows-11-arm
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
@@ -427,6 +432,12 @@ jobs:
             ./tools/Verify-Templates.ps1 -FeedDirectory artifacts/nuget -OutputDirectory $root -PackageVersion $props.Project.PropertyGroup.DfuiPackageVersion -Platform ARM64 -CommunicationFeedDirectory artifacts/communication-package-arm64/feed -CommunicationBridgeFeedDirectory "$bridge/feed" -CommunicationPackageVersion $report.portablePreviewVersion -NuGetConfigPath "$bridge/NuGet.config"
             python tools/Verify-TemplateRuntime.py --root $root --platform ARM64
             if ($LASTEXITCODE -ne 0) { throw 'Native ARM64 template module verification failed.' }
+            # [AI-Note] 显式选择实窗检查时，没有交互桌面也应报告失败。保留原模块回执。
+            # [AI-Note] Reject a missing interactive desktop when requested. Preserve the module-only result.
+            if ($env:DFUI_REQUIRE_TEMPLATE_WINDOWS -eq 'true') {
+              python tools/Verify-TemplateWindows.py --root $root --platform ARM64
+              if ($LASTEXITCODE -ne 0) { throw 'Native ARM64 template window verification failed.' }
+            }
             foreach ($variant in (Get-Content "$root/verification.json" -Raw | ConvertFrom-Json).Variants) {
               Copy-Item (Join-Path (Split-Path $variant.Project) 'obj/project.assets.json') "$proof/$($variant.Variant)-assets.json"
             }
@@ -434,8 +445,21 @@ jobs:
           finally {
             if (Test-Path $root -PathType Container) {
               Get-ChildItem $root -File | Where-Object { $_.Extension -in '.json','.log' } | Copy-Item -Destination $proof
+              foreach ($variant in 'app-communication','workbench-communication') {
+                $case = Join-Path $root "windows/$variant"
+                if (Test-Path $case -PathType Container) {
+                  $destination = Join-Path $proof "windows/$variant"
+                  New-Item $destination -ItemType Directory -Force | Out-Null
+                  Get-ChildItem $case -File -Filter '*.log' | Copy-Item -Destination $destination
+                  if (Test-Path "$case/events" -PathType Container) {
+                    Get-ChildItem "$case/events" -File -Filter '*.json' | Copy-Item -Destination $destination
+                  }
+                }
+              }
             }
           }
+        env:
+          DFUI_REQUIRE_TEMPLATE_WINDOWS: ${{ inputs.verify_arm64_template_windows }}
       - name: Save native ARM64 template verification
         if: always()
         uses: actions/upload-artifact@v7
