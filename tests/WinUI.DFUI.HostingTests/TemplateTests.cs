@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-04
 // 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-30 Codex 核对终态进度文案 / Check the retained progress message
 // 功能说明 / Description : 验证 Template 的调用顺序和结果边界。
 //                          Exercises invocation order and outcome boundaries for Template.
 // ----------------------------------------------------------------------------
@@ -111,8 +112,8 @@ public sealed class TemplateTests
     }
 
     /// <summary>
-    /// 在 Template 场景下核对 <c>result.Progress</c>，期望结果为 <c>1d</c>。
-    /// <para>Checks that Generated Task Completes Through Actual Host And Writes Log by comparing <c>result.Progress</c> with <c>1d</c>.</para>
+    /// 任务完成时核对末次进度、完成步数和同一执行编号的日志。
+    /// <para>Verify that the final count and completion log belong to the same finished execution.</para>
     /// </summary>
     /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
     [TestMethod]
@@ -125,6 +126,9 @@ public sealed class TemplateTests
             var result = await host.Services.GetRequiredService<IDfuiTaskService>().Enqueue("sample.task").Completion.WaitAsync(TimeSpan.FromSeconds(10));
             Assert.AreEqual(DfuiTaskState.Succeeded, result.State);
             Assert.AreEqual(1d, result.Progress);
+            string expected = System.Globalization.CultureInfo.CurrentUICulture.Name.StartsWith("zh", StringComparison.OrdinalIgnoreCase)
+                ? "已完成 10 / 10 步" : "10 of 10 steps complete";
+            Assert.AreEqual(expected, result.Message);
             Assert.IsTrue(host.Services.GetRequiredService<IDfuiLogBuffer>().Read().Entries.Any(x => x.Category == typeof(SampleTask).FullName && x.Message.Contains(result.ExecutionId.ToString(), StringComparison.Ordinal)));
         }
         finally { await host.StopAsync(); }

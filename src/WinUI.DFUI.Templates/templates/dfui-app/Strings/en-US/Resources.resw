@@ -7,6 +7,7 @@
 创建时间 / Created     : 2026-12-04
 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+                         2026-12-30 Codex 说明操作位置和已完成步数 / Describe navigation and completed steps
 功能说明 / Description : 提供 en-US 的界面文案。
                          Supplies display strings for en-US.
 ============================================================================
@@ -31,7 +32,7 @@
     <value>HMI instruments</value>
   </data>
   <data name="Intro" xml:space="preserve">
-    <value>Your hosted DFUI application is ready. Services and pages are registered through dependency injection.</value>
+    <value>Run a sample task, then open Tasks and logs to check its progress and execution log.</value>
   </data>
   <data name="Notify" xml:space="preserve">
     <value>Send notification</value>
@@ -52,7 +53,7 @@
     <value>Window notification</value>
   </data>
   <data name="NotificationMessage" xml:space="preserve">
-    <value>This notification belongs to the active DFUI window.</value>
+    <value>This window received the sample notification.</value>
   </data>
   <data name="TaskCompleted" xml:space="preserve">
     <value>Sample task completed</value>
@@ -61,7 +62,7 @@
     <value>Sample task stopped</value>
   </data>
   <data name="TaskProgress" xml:space="preserve">
-    <value>Running sample task</value>
+    <value>{0} of {1} steps complete</value>
   </data>
   <data name="DialogTitle" xml:space="preserve">
     <value>Confirm sample action</value>

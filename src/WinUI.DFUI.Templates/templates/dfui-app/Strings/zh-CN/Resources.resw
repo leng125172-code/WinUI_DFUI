@@ -7,6 +7,7 @@
 创建时间 / Created     : 2026-12-04
 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+                         2026-12-30 Codex 说明操作位置和已完成步数 / Describe navigation and completed steps
 功能说明 / Description : 提供 zh-CN 的界面文案。
                          Supplies display strings for zh-CN.
 ============================================================================
@@ -31,7 +32,7 @@
     <value>HMI 仪表</value>
   </data>
   <data name="Intro" xml:space="preserve">
-    <value>DFUI 托管应用已就绪，服务与页面通过依赖注入注册。</value>
+    <value>运行示例任务后，可在“任务与日志”查看进度和执行记录。</value>
   </data>
   <data name="Notify" xml:space="preserve">
     <value>发送通知</value>
@@ -52,7 +53,7 @@
     <value>窗口通知</value>
   </data>
   <data name="NotificationMessage" xml:space="preserve">
-    <value>此通知属于当前活动的 DFUI 窗口。</value>
+    <value>当前窗口已收到示例通知。</value>
   </data>
   <data name="TaskCompleted" xml:space="preserve">
     <value>示例任务已完成</value>
@@ -61,7 +62,7 @@
     <value>示例任务已停止</value>
   </data>
   <data name="TaskProgress" xml:space="preserve">
-    <value>正在运行示例任务</value>
+    <value>已完成 {0} / {1} 步</value>
   </data>
   <data name="DialogTitle" xml:space="preserve">
     <value>确认示例操作</value>
