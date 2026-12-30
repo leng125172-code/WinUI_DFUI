@@ -1,0 +1,475 @@
+{
+  "archiveSha256": "8764aedfc7c2dffc8835f025e963557bd7e9c8d20432f41dd6ac970a6b42da95",
+  "build": 741,
+  "counts": {
+    "clickObservations": 20,
+    "duplicatePairs": [
+      [
+        "d11",
+        "d12"
+      ],
+      [
+        "d20",
+        "d21"
+      ]
+    ],
+    "embeddedPng": 13,
+    "independentPostClickSnapshots": 7,
+    "observationOnly": [
+      "g03"
+    ],
+    "processRecords": 10,
+    "sameSnapshotAndClick": 12,
+    "standalonePng": 24,
+    "standaloneUia": 36,
+    "uniqueStandalonePng": 22
+  },
+  "date": "2026-12-30",
+  "demo": {
+    "buttonsInOrder": [
+      "connect",
+      "disconnect",
+      "reconnect"
+    ],
+    "choices": [
+      "zh-CN",
+      "en-US"
+    ],
+    "events": [
+      {
+        "buttons": "100",
+        "sample": "d11",
+        "samples": 0,
+        "session": 0,
+        "state": "Disabled",
+        "trendPoints": 0
+      },
+      {
+        "buttons": "100",
+        "sample": "d12",
+        "samples": 0,
+        "session": 0,
+        "state": "Disabled",
+        "trendPoints": 0
+      },
+      {
+        "buttons": "000",
+        "sample": "d13",
+        "samples": 0,
+        "session": 1,
+        "state": "Starting",
+        "trendPoints": 0
+      },
+      {
+        "buttons": "011",
+        "sample": "d14",
+        "samples": 18,
+        "session": 1,
+        "state": "Running",
+        "trendPoints": 9
+      },
+      {
+        "buttons": "011",
+        "sample": "d16",
+        "samples": 262,
+        "session": 1,
+        "state": "Running",
+        "trendPoints": 131
+      },
+      {
+        "buttons": "011",
+        "sample": "d17",
+        "samples": 286,
+        "session": 1,
+        "state": "Running",
+        "trendPoints": 143
+      },
+      {
+        "buttons": "011",
+        "sample": "d18",
+        "samples": 0,
+        "session": 2,
+        "state": "Running",
+        "trendPoints": 0
+      },
+      {
+        "buttons": "011",
+        "sample": "d19",
+        "samples": 56,
+        "session": 2,
+        "state": "Running",
+        "trendPoints": 28
+      },
+      {
+        "buttons": "100",
+        "sample": "d20",
+        "samples": 0,
+        "session": 2,
+        "state": "Stopped",
+        "trendPoints": 0
+      },
+      {
+        "buttons": "100",
+        "sample": "d21",
+        "samples": 0,
+        "session": 2,
+        "state": "Stopped",
+        "trendPoints": 0
+      },
+      {
+        "buttons": "000",
+        "sample": "d22",
+        "samples": 0,
+        "session": 3,
+        "state": "Starting",
+        "trendPoints": 0
+      },
+      {
+        "buttons": "011",
+        "sample": "d23",
+        "samples": 34,
+        "session": 3,
+        "state": "Running",
+        "trendPoints": 17
+      }
+    ],
+    "firstPid": 2984,
+    "languageSelectionClickRecorded": false,
+    "lastActiveSample": "d23",
+    "loginLocaleByPid": {
+      "2984": "zh-CN",
+      "9860": "en-US"
+    },
+    "overview": [
+      "d09",
+      "d10",
+      "d15"
+    ],
+    "parentPidRecorded": false,
+    "passwordViewRestored": "d07",
+    "qrView": "d06",
+    "reconnectReadingsCleared": "d18",
+    "returnClickSamples": 258,
+    "secondPid": 9860,
+    "storageInheritanceDirectlyVerified": false
+  },
+  "gallery": {
+    "alarmOrder": [
+      "active",
+      "recorded",
+      "changes"
+    ],
+    "baselineReads": 180,
+    "final": {
+      "alarms": [
+        0,
+        4,
+        8
+      ],
+      "gaps": 0,
+      "ignored": 0,
+      "reads": 1032,
+      "sample": "g18",
+      "samples": 2056,
+      "trendPoints": 1028
+    },
+    "lastLanguageClickReads": 1030,
+    "localeOrder": [
+      "zh-CN",
+      "en-US",
+      "zh-CN"
+    ],
+    "pid": 9956,
+    "returnReads": 957,
+    "separateSecondRequestUia": {
+      "alarms": [
+        0,
+        2,
+        4
+      ],
+      "reads": 456,
+      "waiting": true
+    },
+    "simulatedDrops": [
+      {
+        "after": "g04",
+        "afterAlarm": [
+          0,
+          1,
+          2
+        ],
+        "afterReads": 310,
+        "clickAlarm": [
+          0,
+          0,
+          0
+        ],
+        "clickReads": 243,
+        "imageAlarm": [
+          1,
+          1,
+          1
+        ],
+        "imageSource": "embedded",
+        "request": "g03"
+      },
+      {
+        "after": "g08",
+        "afterAlarm": [
+          0,
+          2,
+          4
+        ],
+        "afterReads": 483,
+        "clickAlarm": [
+          0,
+          1,
+          2
+        ],
+        "clickReads": 455,
+        "imageAlarm": [
+          0,
+          2,
+          4
+        ],
+        "imageSource": "standalone",
+        "request": "g07"
+      },
+      {
+        "after": "g10",
+        "afterAlarm": [
+          0,
+          3,
+          6
+        ],
+        "afterReads": 607,
+        "clickAlarm": [
+          0,
+          2,
+          4
+        ],
+        "clickReads": 560,
+        "imageAlarm": [
+          1,
+          3,
+          5
+        ],
+        "imageSource": "embedded",
+        "request": "g09"
+      },
+      {
+        "after": "g15",
+        "afterAlarm": [
+          0,
+          4,
+          8
+        ],
+        "afterReads": 775,
+        "clickAlarm": [
+          1,
+          4,
+          7
+        ],
+        "clickReads": 740,
+        "imageAlarm": [
+          0,
+          4,
+          8
+        ],
+        "imageSource": "embedded",
+        "request": "g14"
+      }
+    ],
+    "statusPage": "g16",
+    "visibleActiveAlarmAt": [
+      1,
+      3,
+      4
+    ]
+  },
+  "limitations": {
+    "arm64Tested": false,
+    "continuousSamplingVerified": false,
+    "dpiChangeTested": false,
+    "fieldDevicesTested": false,
+    "heartbeat30MinutesVerified": false,
+    "simulatorOnly": true,
+    "themeChangeTested": false,
+    "writeTested": false
+  },
+  "processes": [
+    {
+      "app": "Gallery",
+      "clickObservations": 8,
+      "embeddedPng": 6,
+      "exitCode": 0,
+      "exitUtc": "2026-12-30T06:28:36.9965982Z",
+      "pid": 9956,
+      "snapshots": [
+        {
+          "bridge": true,
+          "moduleCount": 10,
+          "runtime": true,
+          "simulator": true,
+          "stage": "loaded",
+          "utc": "2026-12-30T06:19:01.6511086Z"
+        }
+      ],
+      "standalonePng": 10,
+      "standaloneUia": 15,
+      "startUtcIfRecorded": null
+    },
+    {
+      "app": "Demo",
+      "clickObservations": 1,
+      "embeddedPng": 1,
+      "exitCode": 0,
+      "exitUtc": "2026-12-30T06:33:31.9876930Z",
+      "pid": 2984,
+      "snapshots": [
+        {
+          "bridge": false,
+          "moduleCount": 6,
+          "runtime": false,
+          "simulator": false,
+          "stage": "loaded",
+          "utc": "2026-12-30T06:32:32.9048914Z"
+        }
+      ],
+      "standalonePng": 1,
+      "standaloneUia": 2,
+      "startUtcIfRecorded": null
+    },
+    {
+      "app": "Demo",
+      "clickObservations": 11,
+      "embeddedPng": 6,
+      "exitCode": 0,
+      "exitUtc": "2026-12-30T06:41:13.0493264Z",
+      "pid": 9860,
+      "snapshots": [
+        {
+          "bridge": false,
+          "moduleCount": 6,
+          "runtime": false,
+          "simulator": false,
+          "stage": "loaded",
+          "utc": "2026-12-30T06:35:39.2334065Z"
+        },
+        {
+          "bridge": false,
+          "moduleCount": 6,
+          "runtime": false,
+          "simulator": false,
+          "stage": "dashboard",
+          "utc": "2026-12-30T06:36:54.5323439Z"
+        },
+        {
+          "bridge": true,
+          "moduleCount": 8,
+          "runtime": false,
+          "simulator": false,
+          "stage": "disconnected",
+          "utc": "2026-12-30T06:37:12.9645219Z"
+        },
+        {
+          "bridge": true,
+          "moduleCount": 10,
+          "runtime": true,
+          "simulator": true,
+          "stage": "connected",
+          "utc": "2026-12-30T06:37:52.3672129Z"
+        },
+        {
+          "bridge": true,
+          "moduleCount": 10,
+          "runtime": true,
+          "simulator": true,
+          "stage": "exit-live",
+          "utc": "2026-12-30T06:40:58.0277480Z"
+        }
+      ],
+      "standalonePng": 13,
+      "standaloneUia": 19,
+      "startUtcIfRecorded": "2026-12-30T06:33:31.9929038Z"
+    }
+  ],
+  "release": {
+    "apps": {
+      "Demo": {
+        "assetsSha256": "f75a844757b3b060913badf0baf94217719b9498bfac3008678d31c1964079b9",
+        "dfuiPackages": 9,
+        "files": 123,
+        "manifestSha256": "455a5e2547959304b3944a63ecb42be476c548400f2328383fc7cc951db3c5ad",
+        "nugetPackages": 66,
+        "packageListSha256": "5f444fa45401bdec0823e23247493ef267e658ebf65cc6d077424dd8c6edbe8b",
+        "xbf": 11
+      },
+      "Gallery": {
+        "assetsSha256": "6b737df09638f06a9a980d85ef0c031ca7cb626bf81788a2e6233e62970b1a7a",
+        "dfuiPackages": 9,
+        "files": 134,
+        "manifestSha256": "92a5ba5dc477e63e8c1ddf79a1bd6dbcc74130f844ee55f2ce9cac1d118d1bc0",
+        "nugetPackages": 66,
+        "packageListSha256": "5f444fa45401bdec0823e23247493ef267e658ebf65cc6d077424dd8c6edbe8b",
+        "xbf": 26
+      }
+    },
+    "commit": "758c36757479dcc0d5fde3779b497e76cae42861",
+    "communicationVersion": "0.0.0-sdkpreview.g758c36757479.n188bfc4f",
+    "configuration": "Release",
+    "dfuiPackageSha256": {
+      "WinUI.DFUI.Communication": "4c28455db3d31c3da45216eb5a6cd017077f11d87bbc9d3f3724aae78fc5772e",
+      "WinUI.DFUI.Communication.Abstractions": "21444e571d05ab6db224c4ea883a7510c2bed41b066f52cc1b2404bcf1b33f36",
+      "WinUI.DFUI.Communication.DfuiBridge": "1b006018bf5a92c074902c15947f1643ddbbb5d592d72a5131e16ad14d7bf4f2",
+      "WinUI.DFUI.Communication.Simulator": "a17ce6f46d33e967e719e9c9ada6c45800639fd1180f106a017be897b2bca5a1",
+      "WinUI.DFUI.Controls": "531971d576bd7c7126164a505256ca5f427fe63dd4eb30760b7e29704b5d9379",
+      "WinUI.DFUI.Core": "84aa582cfbd6f9a9aec3a7452829899498339390cb0be5003a234e093f7eacaa",
+      "WinUI.DFUI.Diagnostics": "20300ec912365c2d2cffa6b6bbb77ff3746e773d61a624aaa196288c0ba1a95d",
+      "WinUI.DFUI.Fonts.NotoSansSC": "dfe400613904322fa76d075fc158927b6a2a6b5921030e493d6eeb9b1c51d5d6",
+      "WinUI.DFUI.Storage.Sqlite": "703c1ccc2c1647f923c76f9416cd91eb844a680cd40c867a0eba477e46bd62db"
+    },
+    "rid": "win-x64",
+    "sourceInputs": 319,
+    "uiVersion": "2.2.0",
+    "windowsRun": "52681566750"
+  },
+  "standaloneUiaUtc": {
+    "d01": "2026-12-30T06:33:07.4423144Z",
+    "d02": "2026-12-30T06:33:19.6132522Z",
+    "d05": "2026-12-30T06:34:26.3616829Z",
+    "d06": "2026-12-30T06:34:50.3441703Z",
+    "d07": "2026-12-30T06:35:17.9295859Z",
+    "d08": "2026-12-30T06:35:43.3141896Z",
+    "d09": "2026-12-30T06:35:59.6539182Z",
+    "d10": "2026-12-30T06:36:38.7741106Z",
+    "d11": "2026-12-30T06:37:00.1253773Z",
+    "d12": "2026-12-30T06:37:04.5018175Z",
+    "d13": "2026-12-30T06:37:40.2028462Z",
+    "d14": "2026-12-30T06:37:47.8641919Z",
+    "d15": "2026-12-30T06:38:01.0286971Z",
+    "d16": "2026-12-30T06:38:48.6135113Z",
+    "d17": "2026-12-30T06:38:55.0110432Z",
+    "d18": "2026-12-30T06:39:11.6437149Z",
+    "d19": "2026-12-30T06:39:26.6993931Z",
+    "d20": "2026-12-30T06:40:16.9353608Z",
+    "d21": "2026-12-30T06:40:24.9212579Z",
+    "d22": "2026-12-30T06:40:44.3708225Z",
+    "d23": "2026-12-30T06:40:53.6288069Z",
+    "g01": "2026-12-30T06:20:00.2277952Z",
+    "g02": "2026-12-30T06:20:33.3971261Z",
+    "g04": "2026-12-30T06:21:39.4237728Z",
+    "g05": "2026-12-30T06:22:10.7627776Z",
+    "g06": "2026-12-30T06:22:27.6739805Z",
+    "g07": "2026-12-30T06:22:53.4125370Z",
+    "g08": "2026-12-30T06:23:06.9052927Z",
+    "g09": "2026-12-30T06:23:45.2718741Z",
+    "g10": "2026-12-30T06:24:09.1183417Z",
+    "g12": "2026-12-30T06:24:41.7105803Z",
+    "g14": "2026-12-30T06:25:16.8576148Z",
+    "g15": "2026-12-30T06:25:34.2307313Z",
+    "g16": "2026-12-30T06:26:39.7208199Z",
+    "g17": "2026-12-30T06:27:05.2307997Z",
+    "g18": "2026-12-30T06:27:43.1843951Z"
+  }
+}

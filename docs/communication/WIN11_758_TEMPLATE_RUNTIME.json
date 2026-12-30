@@ -1,0 +1,1636 @@
+{
+  "source": "758c36757479dcc0d5fde3779b497e76cae42861",
+  "ciInputRun": 52681566750,
+  "workflowNumber": 741,
+  "templatePackage": "WinUI.DFUI.Templates 2.2.0",
+  "preview": "0.0.0-sdkpreview.g758c36757479.n188bfc4f",
+  "dateUtc": "2026-12-30",
+  "environment": "Windows 11 x64",
+  "sha256": {
+    "ft-run.tar": "16de9a5a8fdbadc92c80fb88caee23bb0dc066b5f0e53722367741cd4a50b9a6",
+    "f-proof.tar": "8cf02e079ed234561baa6e680f17f625599aa9b18cdb4f68f24c88db6a3392bd",
+    "ft-publish.tar.gz": "7cec4bb9164ad0d5071dc2a3cb4d9a6fac5fe0fbbcdfd515d7690c9e3a7c98cd",
+    "Launch741.exe": "d0d083f5cd2b5b04460d77526678bae0a11bf286b3ab5ffe670b08ffdc496a5e",
+    "stage02/Launch741.cs": "9571d5ea921e9f333c87e426b640cfd7cbaab657f439b1ac74e0a6eeb515fb1c",
+    "WIN11_758_TEMPLATE_PUBLISH.json": "8b41b05de466e8a14d67a17d6635594dbd46f0a0b1f1e39541c632484120361f",
+    "tasklogs-741.json": "20e293d837188b5cedddc73e0f44ab7339ee21315c4f2c46ba3add2cb3c21335"
+  },
+  "runtimeArchive": {
+    "indexSha256": "c97deeb777ed86ea2120055fdd3bc5297bd7e69a9d9e3fe17a485d8425674e3f",
+    "os": "10.0.26300.0",
+    "indexUtc": "2026-12-30T05:59:40.1536314Z",
+    "listed": 112
+  },
+  "totals": {
+    "variants": 7,
+    "processes": 7,
+    "observedModuleEntries": 34,
+    "exitsZero": 7,
+    "publishedFiles": 2652,
+    "publishedBytes": 1185828882,
+    "publishedFileMapSha256": "e7d0eaf84037c02f444c9f80a41ed8f96feb84c8a0a6c5eaf9aaac54fe518fd4",
+    "captures": 49,
+    "distinctUIA": 36,
+    "distinctPNG": 41,
+    "distinctPairs": 41,
+    "pages": {
+      "Home": 13,
+      "Tasks": 20,
+      "Settings": 3,
+      "SignIn": 9,
+      "Code": 1,
+      "QR": 3
+    },
+    "ui": {
+      "zh": 40,
+      "en": 9
+    },
+    "taskRowObservations": 62,
+    "distinctExecutions": 12,
+    "terminalStates": {
+      "Succeeded": 9,
+      "Canceled": 3
+    },
+    "retries": 2,
+    "bothRunningAndTerminal": 6,
+    "associatedCompletionLogs": 7,
+    "diskCompletionLogs": 9,
+    "diskOnlyCompletionLogs": 2,
+    "canceledWithoutDiskCompletion": 3
+  },
+  "association": {
+    "zh": "界面组按标题与归档 UTC 修改时间归属，同组 PNG 和 UIA 时间相差至多一秒。UIA 无 PID。秒级文件时间不能定位点击。运行任务用小写、带连字符且不带花括号的标识计算 SHA-256。T 编号只用于本批关联。",
+    "en": "UIA titles and archived UTC file times associate each pair. PNG and UIA times differ by at most one second. UIA lacks a PID. File timestamps do not identify clicks. Each T code maps to the SHA-256 of a lowercase hyphenated execution ID without braces."
+  },
+  "legend": {
+    "zh": "组号对应 variants.group。原始文件以 j75- 开头，01-return 为返回普通登录页的别名。ui 来自当前标题或登录控件，text 来自该条进度文本。进度总步数为 10。Running 仅可取消，Canceled 仅可重试，Succeeded 两者均禁用。completionLog 指同一标识在任一已归档日志列表中的完成消息。",
+    "en": "Match each group to variants.group. Original stems start with j75-. The alias 01-return denotes the restored sign-in form. ui follows the current heading or login action. text follows the individual progress caption. Each task has ten steps. Running enables cancel only. Canceled enables retry only. Succeeded disables both. completionLog requires a matching completion in an archived UIA log list."
+  },
+  "operatorNotes": {
+    "zh": "操作记录报告 02 早期取消定位失败和一次点击晚于完成、底部日志滚动失败、04 一次语言选项定位失败。归档没有输入事件。02 的后续取消、重试和 04 的英文界面有独立状态证据。",
+    "en": "Operator notes report early failed cancel lookups and a post-completion click in 02, a failed log-bottom scroll, and one missed language item in 04. The archive has no input events. Separate UI states confirm later cancellation and retry in 02 and English UI in 04."
+  },
+  "limits": {
+    "zh": "仅核对独立桌面运行的七套模板。未重建启动器。samplingMs 是启动后轮询至记录的间隔。装载记录只覆盖启动采样。图像尺寸单位为像素。darkFraction 与 lightFraction 分别为灰度小于 80 和至少 208 的像素占比，保留四位小数。未验证真实登录、授权、安全联锁、通讯、设备、异常停机后的日志恢复或其他平台。",
+    "en": "Seven separately run desktop templates only. The launcher was not rebuilt. samplingMs is the post-launch polling interval to the recorded observation. Loads are snapshots. Image sizes are pixels. Dark and light fractions use luminance below 80 and at least 208 respectively, rounded to four decimals. Real authentication, licensing, interlocks, communication, devices, log recovery after abnormal termination and other platforms were not tested."
+  },
+  "variants": {
+    "workbench-default": {
+      "group": "01",
+      "app": "Template_workbench_default",
+      "communication": false,
+      "sampleAuth": false,
+      "withLogin": true,
+      "manifestSha256": "48f1ff8fbf4ec33e547bd2347e9c7d1890a1918461c6ec591421095a4ecf39bb",
+      "published": 378,
+      "pid": 12620,
+      "window": 6161734,
+      "observedUtc": "2026-12-30T05:56:01.9197724Z",
+      "samplingMs": 17716,
+      "exitUtc": "2026-12-30T05:57:06.3698875Z",
+      "exitCode": 0,
+      "loadedReceiptSha256": "c55db4fb4ee48cda756d3393bc6722ba9df3caf108d25b6266ffbe4eb78971b4",
+      "exitReceiptSha256": "8df296b215f70a73c61c5f737d8a35fe9b18f7db7ce50333636995d9f53d868a",
+      "observed": {
+        "Template_workbench_default.exe": "59d046e592a69a1f6b3cb18c4f7220c70a06c740556998d77ab2cca414e63b23",
+        "Template_workbench_default.dll": "f09dbd6f9f2cc691cac253d0f15f3d0e5cebb642262156242349cbee8b1673fa",
+        "WinUI.DFUI.Core.dll": "133751dded66af5f68170ff62d042559604345c2baf6fedd194cd9bcbc8b7d8a",
+        "WinUI.DFUI.Controls.dll": "2fc44ad2706ac91a61edd9a7a63b11542f1f587e19231c878fe5c189aa1a8d35"
+      },
+      "bridgePublished": false,
+      "bridgeObserved": false,
+      "missing": []
+    },
+    "workbench-noauth": {
+      "group": "02",
+      "app": "Template_workbench_noauth",
+      "communication": false,
+      "sampleAuth": false,
+      "withLogin": false,
+      "manifestSha256": "c416c6247ef18211da72a87beb41955da766e9c139fcc2db3681496bf69e7888",
+      "published": 378,
+      "pid": 6212,
+      "window": 6029526,
+      "observedUtc": "2026-12-30T05:31:16.2320171Z",
+      "samplingMs": 18056,
+      "exitUtc": "2026-12-30T05:37:26.5798654Z",
+      "exitCode": 0,
+      "loadedReceiptSha256": "0f9ae66de593eb9cb8ce4a37712f63ad0bbc47edaaba05bbe033a12773e6fbc7",
+      "exitReceiptSha256": "ad4d6e1b00326480747e1daebc1fc04fb41de99935019fff56f74f0acb14e266",
+      "observed": {
+        "Template_workbench_noauth.exe": "d4d5b54724365799cd1fc5f56a2347a5397b64c4cb531a5242805b386d4980f2",
+        "Template_workbench_noauth.dll": "8be38892e28a6af48eb1c510eb5676478d6455c0b9e0b08c9ab47d2e912f58b5",
+        "WinUI.DFUI.Core.dll": "133751dded66af5f68170ff62d042559604345c2baf6fedd194cd9bcbc8b7d8a",
+        "WinUI.DFUI.Controls.dll": "2fc44ad2706ac91a61edd9a7a63b11542f1f587e19231c878fe5c189aa1a8d35"
+      },
+      "bridgePublished": false,
+      "bridgeObserved": false,
+      "missing": []
+    },
+    "workbench-communication": {
+      "group": "03",
+      "app": "Template_workbench_communication",
+      "communication": true,
+      "sampleAuth": false,
+      "withLogin": true,
+      "manifestSha256": "9cadd4f5146d0d07d6dbebf84885c512cdc24a1621a3169d1178d3f2b802daf7",
+      "published": 381,
+      "pid": 6232,
+      "window": 2819402,
+      "observedUtc": "2026-12-30T05:57:34.5982061Z",
+      "samplingMs": 18094,
+      "exitUtc": "2026-12-30T05:59:17.1009057Z",
+      "exitCode": 0,
+      "loadedReceiptSha256": "5cbec485bd7abf7be9336292554d6afb5a63ff7c5f015ca11e8ccb30a7735731",
+      "exitReceiptSha256": "2d5598063ab7398d6f717b3eda14f654da00a4e32af1e822d290d68a86c7e7a0",
+      "observed": {
+        "Template_workbench_communication.exe": "d03c4b2807daf9451ba480f97dfede4e5176e866fea1fc449d73cc910cb8275e",
+        "Template_workbench_communication.dll": "eecb3dd5bdf119548494bf6685fda3cdbce0b68607ef28f7f2ea267648548468",
+        "WinUI.DFUI.Core.dll": "133751dded66af5f68170ff62d042559604345c2baf6fedd194cd9bcbc8b7d8a",
+        "WinUI.DFUI.Controls.dll": "2fc44ad2706ac91a61edd9a7a63b11542f1f587e19231c878fe5c189aa1a8d35",
+        "WinUI.DFUI.Communication.dll": "f7404cefceda3a2ad386c79990cfeeb623cf1bec0c6567983dbb3b35b05cbb5d",
+        "WinUI.DFUI.Communication.Abstractions.dll": "d2662a9cdce1273c5c64acf2f442ba848d6a0b850f805c608656b4b1031f5527"
+      },
+      "bridgePublished": true,
+      "bridgeObserved": false,
+      "missing": []
+    },
+    "workbench-noauth-communication": {
+      "group": "04",
+      "app": "Template_workbench_noauth_communication",
+      "communication": true,
+      "sampleAuth": false,
+      "withLogin": false,
+      "manifestSha256": "44ed565edeab4b12243da8e6280db89409aef663321cf3cdc6d81253b155407a",
+      "published": 381,
+      "pid": 5352,
+      "window": 7143782,
+      "observedUtc": "2026-12-30T05:38:05.0293729Z",
+      "samplingMs": 19306,
+      "exitUtc": "2026-12-30T05:42:25.9324977Z",
+      "exitCode": 0,
+      "loadedReceiptSha256": "dabbd5e14c7b388a779149e0cbab498115c405e0469160814ffdb2fb405c8110",
+      "exitReceiptSha256": "a17e6bd7a166838fdd59d407089b8ce7e2db9d8694fdcd088f6396afbf082487",
+      "observed": {
+        "Template_workbench_noauth_communication.exe": "e79df4417667d3d6ccd3bd4bac38b89bf9a2f2d63d4256a629ece6b3eeb1cc4e",
+        "Template_workbench_noauth_communication.dll": "2aa1f2adce14623066531f15a9ece1ed805fca8d6e8d2d9a78c3528182bcdf44",
+        "WinUI.DFUI.Core.dll": "133751dded66af5f68170ff62d042559604345c2baf6fedd194cd9bcbc8b7d8a",
+        "WinUI.DFUI.Controls.dll": "2fc44ad2706ac91a61edd9a7a63b11542f1f587e19231c878fe5c189aa1a8d35",
+        "WinUI.DFUI.Communication.dll": "f7404cefceda3a2ad386c79990cfeeb623cf1bec0c6567983dbb3b35b05cbb5d",
+        "WinUI.DFUI.Communication.Abstractions.dll": "d2662a9cdce1273c5c64acf2f442ba848d6a0b850f805c608656b4b1031f5527"
+      },
+      "bridgePublished": true,
+      "bridgeObserved": false,
+      "missing": []
+    },
+    "app-default": {
+      "group": "05",
+      "app": "Template_app_default",
+      "communication": false,
+      "sampleAuth": false,
+      "withLogin": true,
+      "manifestSha256": "4f2fb2024c8190a74b05ada6aeeaf9c172cf5827aa61f80c27ce7773d79d6154",
+      "published": 377,
+      "pid": 1332,
+      "window": 8389388,
+      "observedUtc": "2026-12-30T05:43:15.8450320Z",
+      "samplingMs": 17049,
+      "exitUtc": "2026-12-30T05:44:41.2861080Z",
+      "exitCode": 0,
+      "loadedReceiptSha256": "8c460ec689a851cc46f621f9b18d4adf5dd115c4be25e9fd087ecc43e1f81e8e",
+      "exitReceiptSha256": "091ff54ec965d613adf183c091a6be1077a8a276a40582a9f5624f6cdd4e1147",
+      "observed": {
+        "Template_app_default.exe": "b172d915858761008f742caf59d0be62f02d3c9b6d717ebe551455aea4302ad4",
+        "Template_app_default.dll": "bd1aa1e1231f6a2ca84e76de12a90031058c428aa215c79cdc9019915bfce0c0",
+        "WinUI.DFUI.Core.dll": "133751dded66af5f68170ff62d042559604345c2baf6fedd194cd9bcbc8b7d8a",
+        "WinUI.DFUI.Controls.dll": "2fc44ad2706ac91a61edd9a7a63b11542f1f587e19231c878fe5c189aa1a8d35"
+      },
+      "bridgePublished": false,
+      "bridgeObserved": false,
+      "missing": []
+    },
+    "app-demo-auth": {
+      "group": "06",
+      "app": "Template_app_demo_auth",
+      "communication": false,
+      "sampleAuth": true,
+      "withLogin": true,
+      "manifestSha256": "cda203594dfe0664093159557bc4013cbf8907873c2d1f390d3005751183f082",
+      "published": 377,
+      "pid": 2480,
+      "window": 2360650,
+      "observedUtc": "2026-12-30T05:45:05.5839450Z",
+      "samplingMs": 17415,
+      "exitUtc": "2026-12-30T05:50:45.0546040Z",
+      "exitCode": 0,
+      "loadedReceiptSha256": "b2cf5e155e93747b80ebe376f11eb3701eda39d4f2f1ce6de07881a92a4d4a5b",
+      "exitReceiptSha256": "ad71245bcaa3568a69b2e027922eb5a05966d2effd171cca4f214a5a939f1283",
+      "observed": {
+        "Template_app_demo_auth.exe": "b02719023febf803e5aa48b0c0bcf0bd6ef4ae6afa373f784ded05d5b6a034e6",
+        "Template_app_demo_auth.dll": "ec05ad8c36d19fc02012980ac938f04460c3dd4624a01296ca8901a6aa582824",
+        "WinUI.DFUI.Core.dll": "133751dded66af5f68170ff62d042559604345c2baf6fedd194cd9bcbc8b7d8a",
+        "WinUI.DFUI.Controls.dll": "2fc44ad2706ac91a61edd9a7a63b11542f1f587e19231c878fe5c189aa1a8d35"
+      },
+      "bridgePublished": false,
+      "bridgeObserved": false,
+      "missing": []
+    },
+    "app-communication": {
+      "group": "07",
+      "app": "Template_app_communication",
+      "communication": true,
+      "sampleAuth": false,
+      "withLogin": true,
+      "manifestSha256": "7c0b815fea787b0880b2eff60d5186957318c4e15d1ffb3c90fb84193f13e267",
+      "published": 380,
+      "pid": 8712,
+      "window": 9896354,
+      "observedUtc": "2026-12-30T05:51:26.3240480Z",
+      "samplingMs": 22188,
+      "exitUtc": "2026-12-30T05:55:35.5832994Z",
+      "exitCode": 0,
+      "loadedReceiptSha256": "2bcad8c87677131d53888dc78bdd9da2c1eff22e764f856d2b5b18664fa2a367",
+      "exitReceiptSha256": "1a39e41f7ff457a30893bd82c20133e18ae20db42b0160d013c968c87a477c4f",
+      "observed": {
+        "Template_app_communication.exe": "29c48a449acd0e4e5e5d0bd11271d5dc3139712b6c1843ad0e074184282fe296",
+        "Template_app_communication.dll": "56f4015b5913e489116c8fabf98356ef841fd025b06a64bcff37f935ec142cca",
+        "WinUI.DFUI.Core.dll": "133751dded66af5f68170ff62d042559604345c2baf6fedd194cd9bcbc8b7d8a",
+        "WinUI.DFUI.Controls.dll": "2fc44ad2706ac91a61edd9a7a63b11542f1f587e19231c878fe5c189aa1a8d35",
+        "WinUI.DFUI.Communication.dll": "f7404cefceda3a2ad386c79990cfeeb623cf1bec0c6567983dbb3b35b05cbb5d",
+        "WinUI.DFUI.Communication.Abstractions.dll": "d2662a9cdce1273c5c64acf2f442ba848d6a0b850f805c608656b4b1031f5527"
+      },
+      "bridgePublished": true,
+      "bridgeObserved": false,
+      "missing": []
+    }
+  },
+  "tasks": {
+    "T01": {
+      "idSha256": "95d17d8739ccc370ce239a68b8268777e25e59c2a174f173a8cc4230d469dff1",
+      "text": "zh",
+      "first": "02-zh-complete",
+      "initialStep": 10,
+      "terminal": "02-zh-complete",
+      "finalStep": 10,
+      "seenRunning": false,
+      "outcome": "Succeeded",
+      "completionLog": true,
+      "diskCompletionLog": true
+    },
+    "T02": {
+      "idSha256": "9115a0b7cbfac75537a2d16c2b8b984e8a1d528bbb6d7a5d11a64e0a9215b5b8",
+      "text": "zh",
+      "first": "02-zh-cancel-r3",
+      "initialStep": 10,
+      "terminal": "02-zh-cancel-r3",
+      "finalStep": 10,
+      "seenRunning": false,
+      "outcome": "Succeeded",
+      "completionLog": true,
+      "diskCompletionLog": true
+    },
+    "T03": {
+      "idSha256": "ba4679804aa57afa26519be096321fd4baae3011de20521626206529817bd927",
+      "text": "zh",
+      "first": "02-zh-cancel-r3",
+      "initialStep": 8,
+      "terminal": "02-zh-cancel-r4",
+      "finalStep": 10,
+      "seenRunning": true,
+      "outcome": "Succeeded",
+      "completionLog": true,
+      "diskCompletionLog": true
+    },
+    "T04": {
+      "idSha256": "a777c8e1bdf0a838860f72b6ca1ecf19a52bccc69598ed6629b83b506a412698",
+      "text": "zh",
+      "first": "02-zh-cancel-r4",
+      "initialStep": 10,
+      "terminal": "02-zh-cancel-r4",
+      "finalStep": 10,
+      "seenRunning": false,
+      "outcome": "Succeeded",
+      "completionLog": false,
+      "diskCompletionLog": true
+    },
+    "T05": {
+      "idSha256": "29fce85abca1f58d0ef01ff94604e92cd535a682fe43ff8655a97236729ce825",
+      "text": "zh",
+      "first": "02-zh-cancel-r5",
+      "initialStep": 9,
+      "terminal": "02-zh-cancel-r5",
+      "finalStep": 9,
+      "seenRunning": false,
+      "outcome": "Canceled",
+      "completionLog": false,
+      "diskCompletionLog": false
+    },
+    "T06": {
+      "idSha256": "8479edd11706e789554b669ffc7ab30683756001069b099ddb6b9c89d4eb0f9e",
+      "text": "en",
+      "first": "02-en-cancel",
+      "initialStep": 8,
+      "terminal": "02-en-cancel",
+      "finalStep": 8,
+      "seenRunning": false,
+      "outcome": "Canceled",
+      "completionLog": false,
+      "diskCompletionLog": false
+    },
+    "T07": {
+      "idSha256": "ee73ccfcfcd73a0bcd79e8fe46663ae5c50b84707259cfaae73c6871081ab37e",
+      "text": "en",
+      "first": "02-en-retry",
+      "initialStep": 1,
+      "terminal": "02-en-complete",
+      "finalStep": 10,
+      "seenRunning": true,
+      "outcome": "Succeeded",
+      "completionLog": false,
+      "retryOf": "T06",
+      "diskCompletionLog": true
+    },
+    "T08": {
+      "idSha256": "59adf99ccabf2e0cb37adc694d7ef22485ec4cad38f0db7c423830b6b8a490f2",
+      "text": "zh",
+      "first": "04-monitor",
+      "initialStep": 7,
+      "terminal": "04-zh-complete",
+      "finalStep": 10,
+      "seenRunning": true,
+      "outcome": "Succeeded",
+      "completionLog": true,
+      "diskCompletionLog": true
+    },
+    "T09": {
+      "idSha256": "e4e97cba88eb31147a5ab0018ce0ebb6ba1745f5634a704c4fe032f8ad7501df",
+      "text": "en",
+      "first": "04-en-start",
+      "initialStep": 7,
+      "terminal": "04-en-complete",
+      "finalStep": 10,
+      "seenRunning": true,
+      "outcome": "Succeeded",
+      "completionLog": true,
+      "diskCompletionLog": true
+    },
+    "T10": {
+      "idSha256": "6fde8d157630142e9ce4ea70cb1ba27641c44bb7618c757c07992c8ef438df48",
+      "text": "zh",
+      "first": "06-zh-start",
+      "initialStep": 7,
+      "terminal": "06-zh-complete",
+      "finalStep": 10,
+      "seenRunning": true,
+      "outcome": "Succeeded",
+      "completionLog": true,
+      "diskCompletionLog": true
+    },
+    "T11": {
+      "idSha256": "f44c55136d46e44022bcf1358ccbc8726865fb93dfa76b2a37b124465716f45f",
+      "text": "zh",
+      "first": "06-zh-cancel",
+      "initialStep": 8,
+      "terminal": "06-zh-cancel",
+      "finalStep": 8,
+      "seenRunning": false,
+      "outcome": "Canceled",
+      "completionLog": false,
+      "diskCompletionLog": false
+    },
+    "T12": {
+      "idSha256": "563a72fcbed96098b184c4082c52e4ed8058ab20635e8e8e89d9912f5ea0328b",
+      "text": "zh",
+      "first": "06-retry",
+      "initialStep": 1,
+      "terminal": "06-retry-complete",
+      "finalStep": 10,
+      "seenRunning": true,
+      "outcome": "Succeeded",
+      "completionLog": true,
+      "retryOf": "T11",
+      "diskCompletionLog": true
+    }
+  },
+  "captures": {
+    "02-home": {
+      "page": "Home",
+      "ui": "zh",
+      "runEnabled": true,
+      "themeAndSignOut": false,
+      "uiaSha256": "e1cdf199b79a283a3ab92e2212c20c4ea61b5bf83c1bdc3404ae67e9a2127e31",
+      "pngSha256": "323a5b8e8c43811ec18d121f907813e0e21c90519dc9e2872fa906366b3c2fb1",
+      "sizePx": [
+        1186,
+        793
+      ],
+      "uiaMtimeUtc": "05:31:34",
+      "pngMtimeUtc": "05:31:34"
+    },
+    "02-running": {
+      "page": "Home",
+      "ui": "zh",
+      "runEnabled": false,
+      "themeAndSignOut": false,
+      "uiaSha256": "a7ff387783f456bb9ca02d401e79ac7f4ca368100c6941ec222a15b2aeef56e1",
+      "pngSha256": "8f24712fada4c74b8eb39b731821705a87dbda3b014942d4366bfdfb2f29898e",
+      "sizePx": [
+        1186,
+        793
+      ],
+      "uiaMtimeUtc": "05:31:43",
+      "pngMtimeUtc": "05:31:43"
+    },
+    "02-zh-complete": {
+      "page": "Tasks",
+      "ui": "zh",
+      "tasks": [
+        {
+          "id": "T01",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        }
+      ],
+      "completionLogIds": [
+        "T01"
+      ],
+      "logItemsInTree": 6,
+      "uiaSha256": "1a908f7a3fd556a2de53f5d3e95e2af54623e6989a59d5f0124e0dd75165cb52",
+      "pngSha256": "a57d870571fd9f84b1b393a1f883f19feed7149dc03d66b64aa471327b10c592",
+      "sizePx": [
+        1186,
+        793
+      ],
+      "uiaMtimeUtc": "05:31:53",
+      "pngMtimeUtc": "05:31:53"
+    },
+    "02-zh-ready": {
+      "page": "Home",
+      "ui": "zh",
+      "runEnabled": true,
+      "themeAndSignOut": false,
+      "uiaSha256": "e1cdf199b79a283a3ab92e2212c20c4ea61b5bf83c1bdc3404ae67e9a2127e31",
+      "pngSha256": "0e3f341504b0b994e683dc11e93c3b7e9c16fbdf8dcab997fd9572c8c8ccb3b3",
+      "sizePx": [
+        1186,
+        793
+      ],
+      "uiaMtimeUtc": "05:32:15",
+      "pngMtimeUtc": "05:32:15"
+    },
+    "02-zh-cancel-first": {
+      "page": "Home",
+      "ui": "zh",
+      "runEnabled": true,
+      "themeAndSignOut": false,
+      "uiaSha256": "e1cdf199b79a283a3ab92e2212c20c4ea61b5bf83c1bdc3404ae67e9a2127e31",
+      "pngSha256": "0e3f341504b0b994e683dc11e93c3b7e9c16fbdf8dcab997fd9572c8c8ccb3b3",
+      "sizePx": [
+        1186,
+        793
+      ],
+      "uiaMtimeUtc": "05:32:37",
+      "pngMtimeUtc": "05:32:37",
+      "samePairAs": "02-zh-ready"
+    },
+    "02-zh-cancel-r2": {
+      "page": "Home",
+      "ui": "zh",
+      "runEnabled": false,
+      "themeAndSignOut": false,
+      "uiaSha256": "a7ff387783f456bb9ca02d401e79ac7f4ca368100c6941ec222a15b2aeef56e1",
+      "pngSha256": "14c95e6f1e146ce96162cda7dc914c3116b4a384d8ae617a46383e5594fea58f",
+      "sizePx": [
+        1186,
+        793
+      ],
+      "uiaMtimeUtc": "05:32:53",
+      "pngMtimeUtc": "05:32:53"
+    },
+    "02-zh-cancel-r3": {
+      "page": "Tasks",
+      "ui": "zh",
+      "tasks": [
+        {
+          "id": "T03",
+          "state": "Running",
+          "steps": 8,
+          "text": "zh"
+        },
+        {
+          "id": "T02",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        },
+        {
+          "id": "T01",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        }
+      ],
+      "completionLogIds": [
+        "T01",
+        "T02"
+      ],
+      "logItemsInTree": 7,
+      "uiaSha256": "66e7596b3fed959a4dd7fbf5651ca38caf1c51f199624c2e465131c2d40af543",
+      "pngSha256": "7a49a7aa28063aaca4e92ccf8bcf30f04556d76c81d9ce69060c264ef7893590",
+      "sizePx": [
+        1186,
+        793
+      ],
+      "uiaMtimeUtc": "05:33:03",
+      "pngMtimeUtc": "05:33:03"
+    },
+    "02-zh-cancel-r4": {
+      "page": "Tasks",
+      "ui": "zh",
+      "tasks": [
+        {
+          "id": "T04",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        },
+        {
+          "id": "T03",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        },
+        {
+          "id": "T02",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        },
+        {
+          "id": "T01",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        }
+      ],
+      "completionLogIds": [
+        "T01",
+        "T02",
+        "T03"
+      ],
+      "logItemsInTree": 8,
+      "uiaSha256": "be76a36771f45d30363e2270073a46ee764768793735a39d9051ba83c157e81e",
+      "pngSha256": "53cad206062e4b52b428d2f99b4423a201b938703fb5f5a7b3de840632aa17e8",
+      "sizePx": [
+        1186,
+        793
+      ],
+      "uiaMtimeUtc": "05:33:15",
+      "pngMtimeUtc": "05:33:15"
+    },
+    "02-home2": {
+      "page": "Home",
+      "ui": "zh",
+      "runEnabled": true,
+      "themeAndSignOut": false,
+      "uiaSha256": "e1cdf199b79a283a3ab92e2212c20c4ea61b5bf83c1bdc3404ae67e9a2127e31",
+      "pngSha256": "0e3f341504b0b994e683dc11e93c3b7e9c16fbdf8dcab997fd9572c8c8ccb3b3",
+      "sizePx": [
+        1186,
+        793
+      ],
+      "uiaMtimeUtc": "05:33:24",
+      "pngMtimeUtc": "05:33:24",
+      "samePairAs": "02-zh-ready"
+    },
+    "02-zh-cancel-r5": {
+      "page": "Tasks",
+      "ui": "zh",
+      "tasks": [
+        {
+          "id": "T05",
+          "state": "Canceled",
+          "steps": 9,
+          "text": "zh"
+        },
+        {
+          "id": "T04",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        },
+        {
+          "id": "T03",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        },
+        {
+          "id": "T02",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        },
+        {
+          "id": "T01",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        }
+      ],
+      "completionLogIds": [
+        "T01",
+        "T02",
+        "T03"
+      ],
+      "logItemsInTree": 8,
+      "uiaSha256": "09ba86c13b50c25d499cc01f748755e21937f4f17d4c85d54e06d77a25270463",
+      "pngSha256": "b906ac899c813250db82525b2b987923dd1021960a36919b01ccdb5cdbb369e9",
+      "sizePx": [
+        1186,
+        793
+      ],
+      "uiaMtimeUtc": "05:33:38",
+      "pngMtimeUtc": "05:33:38"
+    },
+    "02-zh-cancel": {
+      "page": "Tasks",
+      "ui": "zh",
+      "tasks": [
+        {
+          "id": "T05",
+          "state": "Canceled",
+          "steps": 9,
+          "text": "zh"
+        },
+        {
+          "id": "T04",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        },
+        {
+          "id": "T03",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        },
+        {
+          "id": "T02",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        },
+        {
+          "id": "T01",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        }
+      ],
+      "completionLogIds": [
+        "T01",
+        "T02",
+        "T03"
+      ],
+      "logItemsInTree": 8,
+      "uiaSha256": "09ba86c13b50c25d499cc01f748755e21937f4f17d4c85d54e06d77a25270463",
+      "pngSha256": "b906ac899c813250db82525b2b987923dd1021960a36919b01ccdb5cdbb369e9",
+      "sizePx": [
+        1186,
+        793
+      ],
+      "uiaMtimeUtc": "05:33:45",
+      "pngMtimeUtc": "05:33:45",
+      "samePairAs": "02-zh-cancel-r5"
+    },
+    "02-settings": {
+      "page": "Settings",
+      "ui": "zh",
+      "uiaSha256": "b59981f9497593446bfc40b1fed115cae1d097e0f4f0045bf6c11cccaefa4036",
+      "pngSha256": "d7eb0e82b76c89b995a5be947bd16269ca0dace987f57502d51ac31c71c270fb",
+      "sizePx": [
+        1186,
+        793
+      ],
+      "uiaMtimeUtc": "05:33:58",
+      "pngMtimeUtc": "05:33:58"
+    },
+    "02-en-home": {
+      "page": "Home",
+      "ui": "en",
+      "runEnabled": true,
+      "themeAndSignOut": false,
+      "uiaSha256": "9e322fb192c03cdbf536d906e5a795f12cde7da99b25efce959cb7e4d3a3eb2f",
+      "pngSha256": "38370abea80ef2d8a51f6c504449010c2c234883956cadf15a09b9adefbda759",
+      "sizePx": [
+        1186,
+        793
+      ],
+      "uiaMtimeUtc": "05:34:31",
+      "pngMtimeUtc": "05:34:31"
+    },
+    "02-en-cancel": {
+      "page": "Tasks",
+      "ui": "en",
+      "tasks": [
+        {
+          "id": "T06",
+          "state": "Canceled",
+          "steps": 8,
+          "text": "en"
+        },
+        {
+          "id": "T05",
+          "state": "Canceled",
+          "steps": 9,
+          "text": "zh"
+        },
+        {
+          "id": "T04",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        },
+        {
+          "id": "T03",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        },
+        {
+          "id": "T02",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        }
+      ],
+      "completionLogIds": [
+        "T01",
+        "T02",
+        "T03"
+      ],
+      "logItemsInTree": 8,
+      "uiaSha256": "d50ad2876969d0c783249b33640e0c47fe28fb3151e87ab953f946efbf100709",
+      "pngSha256": "4474c3073c12159095d63cd23fc690eebbc0b09a8c2d1a77a7a8f7f2294b048a",
+      "sizePx": [
+        1186,
+        793
+      ],
+      "uiaMtimeUtc": "05:34:41",
+      "pngMtimeUtc": "05:34:41"
+    },
+    "02-en-retry": {
+      "page": "Tasks",
+      "ui": "en",
+      "tasks": [
+        {
+          "id": "T07",
+          "state": "Running",
+          "steps": 1,
+          "text": "en",
+          "retryOf": "T06"
+        },
+        {
+          "id": "T06",
+          "state": "Canceled",
+          "steps": 8,
+          "text": "en"
+        },
+        {
+          "id": "T05",
+          "state": "Canceled",
+          "steps": 9,
+          "text": "zh"
+        },
+        {
+          "id": "T04",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        },
+        {
+          "id": "T03",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        }
+      ],
+      "completionLogIds": [
+        "T01",
+        "T02",
+        "T03"
+      ],
+      "logItemsInTree": 8,
+      "uiaSha256": "ff45555627de978608266eee2124de7e914009a7888988a089ff782fd6ae6ccf",
+      "pngSha256": "0c60c6934cced179a5719f32d5d0fc350b8699fd07832d353d5aa39f03287ff2",
+      "sizePx": [
+        1186,
+        793
+      ],
+      "uiaMtimeUtc": "05:34:53",
+      "pngMtimeUtc": "05:34:53"
+    },
+    "02-en-complete": {
+      "page": "Tasks",
+      "ui": "en",
+      "tasks": [
+        {
+          "id": "T07",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "en",
+          "retryOf": "T06"
+        },
+        {
+          "id": "T06",
+          "state": "Canceled",
+          "steps": 8,
+          "text": "en"
+        },
+        {
+          "id": "T05",
+          "state": "Canceled",
+          "steps": 9,
+          "text": "zh"
+        },
+        {
+          "id": "T04",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        },
+        {
+          "id": "T03",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        }
+      ],
+      "completionLogIds": [
+        "T01",
+        "T02",
+        "T03"
+      ],
+      "logItemsInTree": 8,
+      "uiaSha256": "133cd1377ee424d89b1cdec07dfafac822260b0b2a73084df320b19ec762a57f",
+      "pngSha256": "2b6f8f51fe01b5b339aaedbbcdb1b9c254596aed3de6eb00fefd78120974483e",
+      "sizePx": [
+        1186,
+        793
+      ],
+      "uiaMtimeUtc": "05:35:03",
+      "pngMtimeUtc": "05:35:03"
+    },
+    "02-log": {
+      "page": "Tasks",
+      "ui": "en",
+      "tasks": [
+        {
+          "id": "T07",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "en",
+          "retryOf": "T06"
+        },
+        {
+          "id": "T06",
+          "state": "Canceled",
+          "steps": 8,
+          "text": "en"
+        },
+        {
+          "id": "T05",
+          "state": "Canceled",
+          "steps": 9,
+          "text": "zh"
+        },
+        {
+          "id": "T04",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        },
+        {
+          "id": "T03",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        }
+      ],
+      "completionLogIds": [
+        "T01",
+        "T02",
+        "T03"
+      ],
+      "logItemsInTree": 8,
+      "uiaSha256": "133cd1377ee424d89b1cdec07dfafac822260b0b2a73084df320b19ec762a57f",
+      "pngSha256": "2b6f8f51fe01b5b339aaedbbcdb1b9c254596aed3de6eb00fefd78120974483e",
+      "sizePx": [
+        1186,
+        793
+      ],
+      "uiaMtimeUtc": "05:35:36",
+      "pngMtimeUtc": "05:35:36",
+      "samePairAs": "02-en-complete"
+    },
+    "02-logs-bottom": {
+      "page": "Tasks",
+      "ui": "en",
+      "tasks": [
+        {
+          "id": "T07",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "en",
+          "retryOf": "T06"
+        },
+        {
+          "id": "T06",
+          "state": "Canceled",
+          "steps": 8,
+          "text": "en"
+        },
+        {
+          "id": "T05",
+          "state": "Canceled",
+          "steps": 9,
+          "text": "zh"
+        },
+        {
+          "id": "T04",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        },
+        {
+          "id": "T03",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        }
+      ],
+      "completionLogIds": [
+        "T01",
+        "T02",
+        "T03"
+      ],
+      "logItemsInTree": 8,
+      "uiaSha256": "133cd1377ee424d89b1cdec07dfafac822260b0b2a73084df320b19ec762a57f",
+      "pngSha256": "2b6f8f51fe01b5b339aaedbbcdb1b9c254596aed3de6eb00fefd78120974483e",
+      "sizePx": [
+        1186,
+        793
+      ],
+      "uiaMtimeUtc": "05:36:06",
+      "pngMtimeUtc": "05:36:06",
+      "samePairAs": "02-en-complete"
+    },
+    "04-home": {
+      "page": "Home",
+      "ui": "zh",
+      "runEnabled": true,
+      "themeAndSignOut": false,
+      "uiaSha256": "048069e431554c46ddc5d6787350b04b6526785d0a3c4c813322deff8c18eda8",
+      "pngSha256": "4f9104100c4610a522797c0fb5cb93c2674b5a7e9c13710dd9970b375d81678d",
+      "sizePx": [
+        1186,
+        793
+      ],
+      "uiaMtimeUtc": "05:38:15",
+      "pngMtimeUtc": "05:38:15"
+    },
+    "04-monitor": {
+      "page": "Tasks",
+      "ui": "zh",
+      "tasks": [
+        {
+          "id": "T08",
+          "state": "Running",
+          "steps": 7,
+          "text": "zh"
+        }
+      ],
+      "completionLogIds": [],
+      "logItemsInTree": 5,
+      "uiaSha256": "c3b3fa24e11caab5ce499a9b9a9cd2d666b2a58b72c449f9176b9a8a1b55fcb4",
+      "pngSha256": "1668f95f4bcf5148c4e8d01ef781d6b4ff52e5992cc9bc6caf6cc4151aef516b",
+      "sizePx": [
+        1186,
+        793
+      ],
+      "uiaMtimeUtc": "05:38:29",
+      "pngMtimeUtc": "05:38:28"
+    },
+    "04-zh-complete": {
+      "page": "Tasks",
+      "ui": "zh",
+      "tasks": [
+        {
+          "id": "T08",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        }
+      ],
+      "completionLogIds": [
+        "T08"
+      ],
+      "logItemsInTree": 6,
+      "uiaSha256": "ec32100690ae070f2a85628b4a3a0e0bcb7042890c1a20a6a38f9b253274dcc5",
+      "pngSha256": "f78bfdfbf8b848389869ee285277837d1a6084952413b2d9c313560f1684b345",
+      "sizePx": [
+        1186,
+        793
+      ],
+      "uiaMtimeUtc": "05:38:47",
+      "pngMtimeUtc": "05:38:47"
+    },
+    "04-combo": {
+      "page": "Settings",
+      "ui": "zh",
+      "uiaSha256": "c9c3a47345254f63c94e7f0b6df4bbf1eefea36158edc3f98e977c4c816943a6",
+      "pngSha256": "f201ec4c1dd0ffe87591b8d4374b1462b574fed588b96c66188004f9c96e8db1",
+      "sizePx": [
+        1186,
+        793
+      ],
+      "uiaMtimeUtc": "05:39:12",
+      "pngMtimeUtc": "05:39:12"
+    },
+    "04-check": {
+      "page": "Settings",
+      "ui": "zh",
+      "uiaSha256": "c9c3a47345254f63c94e7f0b6df4bbf1eefea36158edc3f98e977c4c816943a6",
+      "pngSha256": "f201ec4c1dd0ffe87591b8d4374b1462b574fed588b96c66188004f9c96e8db1",
+      "sizePx": [
+        1186,
+        793
+      ],
+      "uiaMtimeUtc": "05:40:02",
+      "pngMtimeUtc": "05:40:02",
+      "samePairAs": "04-combo"
+    },
+    "04-en-home": {
+      "page": "Home",
+      "ui": "en",
+      "runEnabled": true,
+      "themeAndSignOut": false,
+      "uiaSha256": "027bc3b2298653f2e185423132027630e312e99b9e9b1affacdcd9299e56739f",
+      "pngSha256": "c37ed05c7f617c14bcc94e54580ad23897bc9d4bd2e7007c0331a7ff06bb704d",
+      "sizePx": [
+        1186,
+        793
+      ],
+      "uiaMtimeUtc": "05:40:51",
+      "pngMtimeUtc": "05:40:50"
+    },
+    "04-en-start": {
+      "page": "Tasks",
+      "ui": "en",
+      "tasks": [
+        {
+          "id": "T09",
+          "state": "Running",
+          "steps": 7,
+          "text": "en"
+        },
+        {
+          "id": "T08",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        }
+      ],
+      "completionLogIds": [
+        "T08"
+      ],
+      "logItemsInTree": 6,
+      "uiaSha256": "c0226101c3e2981044ad5cc524889c0edc7869ab99cba00d385d15436bd1325c",
+      "pngSha256": "2d3a7e2de577452a7b6836740829be73420e6b10ba7ad54d79c6d32a4608f341",
+      "sizePx": [
+        1186,
+        793
+      ],
+      "uiaMtimeUtc": "05:41:26",
+      "pngMtimeUtc": "05:41:26"
+    },
+    "04-en-complete": {
+      "page": "Tasks",
+      "ui": "en",
+      "tasks": [
+        {
+          "id": "T09",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "en"
+        },
+        {
+          "id": "T08",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        }
+      ],
+      "completionLogIds": [
+        "T08",
+        "T09"
+      ],
+      "logItemsInTree": 7,
+      "uiaSha256": "702b02b32604b09b153d137456331b36721547cea4569007885cbd00acd58952",
+      "pngSha256": "f96a35768445ce68c629c9a9859e0cd4c11932de3ed2e37206f392311e909896",
+      "sizePx": [
+        1186,
+        793
+      ],
+      "uiaMtimeUtc": "05:41:44",
+      "pngMtimeUtc": "05:41:44"
+    },
+    "05-first": {
+      "page": "SignIn",
+      "ui": "zh",
+      "uiaSha256": "be49c51a939dfc618485ba13d44e539c405b57cf472c0b29d712e869fa365ab7",
+      "pngSha256": "876f0a420c3303430a076e663ac9624b83eba6cdf6b9f93ec48e127da3085205",
+      "sizePx": [
+        1086,
+        753
+      ],
+      "uiaMtimeUtc": "05:43:19",
+      "pngMtimeUtc": "05:43:19"
+    },
+    "05-block": {
+      "page": "SignIn",
+      "ui": "zh",
+      "agreementRequired": true,
+      "uiaSha256": "f333f209ccb59cf9351cffc9fdb3deecf69b6cf4b234563bc9a25c8cb4e84d14",
+      "pngSha256": "abda97c67b21780b3302e05ea04eef7ec125d1807df1a37e2968fd4b736931ef",
+      "sizePx": [
+        1086,
+        753
+      ],
+      "uiaMtimeUtc": "05:44:17",
+      "pngMtimeUtc": "05:44:17"
+    },
+    "06-start": {
+      "page": "SignIn",
+      "ui": "zh",
+      "uiaSha256": "e25a3ba1c5cc912709532da7b1c57f4061826ab312a055905f800ccc14dd5862",
+      "pngSha256": "7253d98bd93ae44fe783492ab7e04f3be3cda319f9b4b516900fdf9aaf5ae406",
+      "sizePx": [
+        1086,
+        753
+      ],
+      "uiaMtimeUtc": "05:45:09",
+      "pngMtimeUtc": "05:45:09"
+    },
+    "06-home": {
+      "page": "Home",
+      "ui": "zh",
+      "runEnabled": true,
+      "themeAndSignOut": true,
+      "uiaSha256": "38f3dd29bffa25dc0eebe11bc2edfdab3d811da16b298e50061c3724a4bfcc74",
+      "pngSha256": "1acf2cd5903fb0679f8938d84b27fee28e7a2015672c9914c9f1d56eeb1a0a49",
+      "sizePx": [
+        1086,
+        753
+      ],
+      "uiaMtimeUtc": "05:46:36",
+      "pngMtimeUtc": "05:46:36"
+    },
+    "06-zh-start": {
+      "page": "Tasks",
+      "ui": "zh",
+      "tasks": [
+        {
+          "id": "T10",
+          "state": "Running",
+          "steps": 7,
+          "text": "zh"
+        }
+      ],
+      "completionLogIds": [],
+      "logItemsInTree": 6,
+      "uiaSha256": "d810d993bff4ef1cdbd24e0aea0252cccefe9b2469a7ab4bd898534c59602788",
+      "pngSha256": "9735ba48daff1e28b550088558dfe826a0dedaf0e6d62f751f0d82650c2011d9",
+      "sizePx": [
+        1086,
+        753
+      ],
+      "uiaMtimeUtc": "05:46:49",
+      "pngMtimeUtc": "05:46:49"
+    },
+    "06-zh-complete": {
+      "page": "Tasks",
+      "ui": "zh",
+      "tasks": [
+        {
+          "id": "T10",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        }
+      ],
+      "completionLogIds": [
+        "T10"
+      ],
+      "logItemsInTree": 7,
+      "uiaSha256": "79b16909a8f9e8c04c42d1b8e4cdb5b923cc79985facea564943253d47754cfc",
+      "pngSha256": "4c3f7e0538d0e4f02eceb2f65d77efbf150b651c5990caff071cf87b0a367498",
+      "sizePx": [
+        1086,
+        753
+      ],
+      "uiaMtimeUtc": "05:47:04",
+      "pngMtimeUtc": "05:47:04"
+    },
+    "06-before-cancel": {
+      "page": "Home",
+      "ui": "zh",
+      "runEnabled": true,
+      "themeAndSignOut": true,
+      "uiaSha256": "38f3dd29bffa25dc0eebe11bc2edfdab3d811da16b298e50061c3724a4bfcc74",
+      "pngSha256": "c18dd82acdfb28dbd12f76c0f47a43962d450a971f74328c9eb66f0b97b7e916",
+      "sizePx": [
+        1086,
+        753
+      ],
+      "uiaMtimeUtc": "05:47:18",
+      "pngMtimeUtc": "05:47:18"
+    },
+    "06-zh-cancel": {
+      "page": "Tasks",
+      "ui": "zh",
+      "tasks": [
+        {
+          "id": "T11",
+          "state": "Canceled",
+          "steps": 8,
+          "text": "zh"
+        },
+        {
+          "id": "T10",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        }
+      ],
+      "completionLogIds": [
+        "T10"
+      ],
+      "logItemsInTree": 7,
+      "uiaSha256": "e0b4f4929baaed171612b18f671e2cf4106aa9394425871425e5cc9422ef2483",
+      "pngSha256": "77ec4393ab556ff293da6dd09c7e31a6c769d086d50a4a8db31852fc7b128326",
+      "sizePx": [
+        1086,
+        753
+      ],
+      "uiaMtimeUtc": "05:47:34",
+      "pngMtimeUtc": "05:47:34"
+    },
+    "06-retry": {
+      "page": "Tasks",
+      "ui": "zh",
+      "tasks": [
+        {
+          "id": "T12",
+          "state": "Running",
+          "steps": 1,
+          "text": "zh",
+          "retryOf": "T11"
+        },
+        {
+          "id": "T11",
+          "state": "Canceled",
+          "steps": 8,
+          "text": "zh"
+        },
+        {
+          "id": "T10",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        }
+      ],
+      "completionLogIds": [
+        "T10"
+      ],
+      "logItemsInTree": 7,
+      "uiaSha256": "1b4db8224498fe50af237ec51b937f07a818d3e4314ca1189c9be7d6e9c8d494",
+      "pngSha256": "5125132f5003b60c35ad842c4f3a4a8efae41abe830d9a9548eaa03fc45b4614",
+      "sizePx": [
+        1086,
+        753
+      ],
+      "uiaMtimeUtc": "05:48:12",
+      "pngMtimeUtc": "05:48:12"
+    },
+    "06-retry-complete": {
+      "page": "Tasks",
+      "ui": "zh",
+      "tasks": [
+        {
+          "id": "T12",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh",
+          "retryOf": "T11"
+        },
+        {
+          "id": "T11",
+          "state": "Canceled",
+          "steps": 8,
+          "text": "zh"
+        },
+        {
+          "id": "T10",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        }
+      ],
+      "completionLogIds": [
+        "T10",
+        "T12"
+      ],
+      "logItemsInTree": 8,
+      "uiaSha256": "de7888bef98ebf82fab48904030a99d3738bb3288c40189e6b40484478d45c3a",
+      "pngSha256": "91014c61f413021ca96de7fce1030cbe27bbf7d7eaf4ea16a3e4090032b09180",
+      "sizePx": [
+        1086,
+        753
+      ],
+      "uiaMtimeUtc": "05:48:42",
+      "pngMtimeUtc": "05:48:42"
+    },
+    "06-current": {
+      "page": "Tasks",
+      "ui": "zh",
+      "tasks": [
+        {
+          "id": "T12",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh",
+          "retryOf": "T11"
+        },
+        {
+          "id": "T11",
+          "state": "Canceled",
+          "steps": 8,
+          "text": "zh"
+        },
+        {
+          "id": "T10",
+          "state": "Succeeded",
+          "steps": 10,
+          "text": "zh"
+        }
+      ],
+      "completionLogIds": [
+        "T10",
+        "T12"
+      ],
+      "logItemsInTree": 8,
+      "uiaSha256": "de7888bef98ebf82fab48904030a99d3738bb3288c40189e6b40484478d45c3a",
+      "pngSha256": "91014c61f413021ca96de7fce1030cbe27bbf7d7eaf4ea16a3e4090032b09180",
+      "sizePx": [
+        1086,
+        753
+      ],
+      "uiaMtimeUtc": "05:49:38",
+      "pngMtimeUtc": "05:49:38",
+      "samePairAs": "06-retry-complete"
+    },
+    "06-home2": {
+      "page": "Home",
+      "ui": "zh",
+      "runEnabled": true,
+      "themeAndSignOut": true,
+      "uiaSha256": "38f3dd29bffa25dc0eebe11bc2edfdab3d811da16b298e50061c3724a4bfcc74",
+      "pngSha256": "28a3c895089d06dc26ee281d5b8a221b92e944ddee511ce3dcfdd85dc45aa023",
+      "sizePx": [
+        1086,
+        753
+      ],
+      "uiaMtimeUtc": "05:49:48",
+      "pngMtimeUtc": "05:49:48",
+      "darkFraction": 0.0088,
+      "lightFraction": 0.9862
+    },
+    "06-theme": {
+      "page": "Home",
+      "ui": "zh",
+      "runEnabled": true,
+      "themeAndSignOut": true,
+      "uiaSha256": "38f3dd29bffa25dc0eebe11bc2edfdab3d811da16b298e50061c3724a4bfcc74",
+      "pngSha256": "356a4513ec602bd307cebf374f316f1c6e5a1ab3cd74b6735f8413ab2ad12eab",
+      "sizePx": [
+        1086,
+        753
+      ],
+      "uiaMtimeUtc": "05:50:00",
+      "pngMtimeUtc": "05:50:00",
+      "darkFraction": 0.9923,
+      "lightFraction": 0.0051
+    },
+    "06-sign-out": {
+      "page": "SignIn",
+      "ui": "zh",
+      "uiaSha256": "219fecc31b88a5bbe8b02ec7d2c2e143128fa29d963e817f3e7c57f180e6da48",
+      "pngSha256": "4f408a253c919fdae40f8a2d4dd4f5f49fd6345f7e58885b4ce13629fb7d067f",
+      "sizePx": [
+        1086,
+        753
+      ],
+      "uiaMtimeUtc": "05:50:27",
+      "pngMtimeUtc": "05:50:27",
+      "darkFraction": 0.985,
+      "lightFraction": 0.0051
+    },
+    "07-start": {
+      "page": "SignIn",
+      "ui": "zh",
+      "uiaSha256": "7e4319f7ed7791d7e4b7d652475865b83c77ce60c80a928ff6e34d353cb13851",
+      "pngSha256": "01bdf7d31fe663242fe51dac5f806a9df94701576dfe6f3890a276bf5b214c24",
+      "sizePx": [
+        1086,
+        753
+      ],
+      "uiaMtimeUtc": "05:51:44",
+      "pngMtimeUtc": "05:51:44"
+    },
+    "07-code": {
+      "page": "Code",
+      "ui": "zh",
+      "uiaSha256": "1ccb7e5a70ed75cfa2e1c89a1abae1a97151c9a7d96b2adfc7e49e145960604c",
+      "pngSha256": "18264693071b5aa0b1737e4da6d6ce1f7a8c922ac3bee834f281b2921f0a9322",
+      "sizePx": [
+        1086,
+        753
+      ],
+      "uiaMtimeUtc": "05:55:18",
+      "pngMtimeUtc": "05:55:18"
+    },
+    "01-first": {
+      "page": "SignIn",
+      "ui": "zh",
+      "uiaSha256": "840ab191aefdd97a83aa36672c7e45343607bff891ff82bd769237126918566d",
+      "pngSha256": "49e13b31d4018f919ea946c966379117afa843e123d231e83b727c896f3cd7a1",
+      "sizePx": [
+        1186,
+        793
+      ],
+      "uiaMtimeUtc": "05:56:16",
+      "pngMtimeUtc": "05:56:16"
+    },
+    "01-qr": {
+      "page": "QR",
+      "ui": "zh",
+      "uiaSha256": "35cbb0bbce3871449dfa66e05eee641cc4d4ad0af936a5afe18c115b763fff31",
+      "pngSha256": "8e2562a97d2105ef88cde7bb0262213eea98f4945d9c217c794584b9313408aa",
+      "sizePx": [
+        1186,
+        793
+      ],
+      "uiaMtimeUtc": "05:56:38",
+      "pngMtimeUtc": "05:56:38"
+    },
+    "01-return": {
+      "page": "SignIn",
+      "ui": "zh",
+      "uiaSha256": "840ab191aefdd97a83aa36672c7e45343607bff891ff82bd769237126918566d",
+      "pngSha256": "49e13b31d4018f919ea946c966379117afa843e123d231e83b727c896f3cd7a1",
+      "sizePx": [
+        1186,
+        793
+      ],
+      "uiaMtimeUtc": "05:56:51",
+      "pngMtimeUtc": "05:56:51",
+      "samePairAs": "01-first"
+    },
+    "03-first": {
+      "page": "SignIn",
+      "ui": "zh",
+      "uiaSha256": "302619662ad842b46c542a23c8d2ae191bf6c117d78ae24db0df387b37d1f941",
+      "pngSha256": "9e68302e23e0d536b46c5bc7cc44f71f93b6b4ad28e2461c70720e045386a87a",
+      "sizePx": [
+        1186,
+        793
+      ],
+      "uiaMtimeUtc": "05:57:52",
+      "pngMtimeUtc": "05:57:52"
+    },
+    "03-narrow": {
+      "page": "SignIn",
+      "ui": "zh",
+      "uiaSha256": "876892098e9aa394e63af5f9cfc77288a8882e8d974dacba507da2b7e7affe8f",
+      "pngSha256": "55dc007aa63133f749ebf77d355bc80f1ad6b2346e91c346994c813b415f1744",
+      "sizePx": [
+        624,
+        793
+      ],
+      "uiaMtimeUtc": "05:58:20",
+      "pngMtimeUtc": "05:58:20"
+    },
+    "03-narrow-qr": {
+      "page": "QR",
+      "ui": "zh",
+      "uiaSha256": "fa62c5e4e45884b88d2551c2a291e9a4a12e50f9588ee84f03e6db538597c6a5",
+      "pngSha256": "ac42eed49d967c712be7389f58e7b2cd109dc016c1a1d5b31bb4ec4d24bd6199",
+      "sizePx": [
+        624,
+        793
+      ],
+      "uiaMtimeUtc": "05:58:42",
+      "pngMtimeUtc": "05:58:42"
+    },
+    "03-restored": {
+      "page": "QR",
+      "ui": "zh",
+      "uiaSha256": "71cdd5bfe9354fb825868e6445cc7247d925b8a9f7e5f1fe591e1e6d512b2de6",
+      "pngSha256": "a7804973e93434e1edf2601d61cfc2949efdcdb05eecc821a300685f82b49a30",
+      "sizePx": [
+        1186,
+        793
+      ],
+      "uiaMtimeUtc": "05:58:59",
+      "pngMtimeUtc": "05:58:58"
+    }
+  },
+  "diskLogReview": {
+    "method": {
+      "zh": "退出后按模板、进程号及 loaded.json 摘要关联三份独立的日志摘录。每行只取示例任务完成消息的执行编号，将小写 D 格式按 UTF-8 计算 SHA-256。每个成功编号在对应摘录中恰好出现一次，取消编号均未匹配。completionLog 仍指可见列表，diskCompletionLog 只指文件摘录。",
+      "en": "The three post-exit extracts are linked by variant, PID and loaded.json digest. Each matched sample completion line contributes the SHA-256 of its lowercase D-format execution ID encoded in UTF-8. Each successful ID occurs once in its extract. Canceled IDs have no match. completionLog refers to the UI list. diskCompletionLog refers to the file extract."
+    },
+    "limits": {
+      "zh": "原始日志摘要来自采集端。复查输入是脱敏摘录，未传回日志正文。未测试断电、异常退出或重启后的日志恢复。",
+      "en": "Raw log hashes come from the collector. The reviewer checked sanitized extracts without transferring the log contents. Power loss, abnormal exit and recovery after restart were not tested."
+    },
+    "files": {
+      "workbench-noauth": {
+        "group": "02",
+        "pid": 6212,
+        "loadedReceiptSha256": "0f9ae66de593eb9cb8ce4a37712f63ad0bbc47edaaba05bbe033a12773e6fbc7",
+        "sourceLogSha256": "52fb9e90d0a12a284d4579170a55c22be513c5f447a88038cc9ac96e84fec2eb",
+        "completions": 5,
+        "diskMatches": [
+          "T01",
+          "T02",
+          "T03",
+          "T04",
+          "T07"
+        ],
+        "uiMatches": [
+          "T01",
+          "T02",
+          "T03"
+        ],
+        "diskOnly": [
+          "T04",
+          "T07"
+        ],
+        "canceledWithoutCompletion": [
+          "T05",
+          "T06"
+        ]
+      },
+      "workbench-noauth-communication": {
+        "group": "04",
+        "pid": 5352,
+        "loadedReceiptSha256": "dabbd5e14c7b388a779149e0cbab498115c405e0469160814ffdb2fb405c8110",
+        "sourceLogSha256": "73c220b43289660a04d84fc5cc57b12066298deb54031f3ccc8ccc746b914878",
+        "completions": 2,
+        "diskMatches": [
+          "T08",
+          "T09"
+        ],
+        "uiMatches": [
+          "T08",
+          "T09"
+        ],
+        "diskOnly": [],
+        "canceledWithoutCompletion": []
+      },
+      "app-demo-auth": {
+        "group": "06",
+        "pid": 2480,
+        "loadedReceiptSha256": "b2cf5e155e93747b80ebe376f11eb3701eda39d4f2f1ce6de07881a92a4d4a5b",
+        "sourceLogSha256": "064a34a74108c8165b3aa336e1f327d55a4b30858644496d94c036cb4b693521",
+        "completions": 2,
+        "diskMatches": [
+          "T10",
+          "T12"
+        ],
+        "uiMatches": [
+          "T10",
+          "T12"
+        ],
+        "diskOnly": [],
+        "canceledWithoutCompletion": [
+          "T11"
+        ]
+      }
+    }
+  }
+}
