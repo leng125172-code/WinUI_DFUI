@@ -1,0 +1,232 @@
+{
+  "runNumber": 734,
+  "run": 52638051966,
+  "source": "8358d3a207f9fe03fd87bd982d4a93fd58199bf6",
+  "communication": "0.0.0-sdkpreview.g8358d3a207f9.n276e077e",
+  "platform": "Windows 11 x64",
+  "originalDfuiPackages": 12,
+  "externalManifestEntries": 60,
+  "rawExternalArchivesRehashed": false,
+  "sourceFiles": 319,
+  "applications": {
+    "Demo": {
+      "libraries": 66,
+      "publishedFiles": 123,
+      "xbf": 11,
+      "dfuiDlls": 8,
+      "manifestSha256": "04e7d3f6e959263cd659959c3194e8e196c3ffcd6f3c6bbdc86b0433bc714762",
+      "matchesCiStartup": {
+        "exe": false,
+        "dll": false
+      }
+    },
+    "Gallery": {
+      "libraries": 66,
+      "publishedFiles": 134,
+      "xbf": 26,
+      "dfuiDlls": 8,
+      "manifestSha256": "9426d3e1bde7e7a35e009dec3e32be33ce3edce0996fb5e6284cda6e518016c6",
+      "matchesCiStartup": {
+        "exe": false,
+        "dll": false
+      }
+    },
+    "PackageSmoke": {
+      "libraries": 61,
+      "publishedFiles": 100,
+      "xbf": 2,
+      "dfuiDlls": 4,
+      "manifestSha256": "20e025e8d3d092fad3f1845cb05165ad671518ad204fe78479e25f97e2862971"
+    }
+  },
+  "archives": {
+    "stage-proof.tar": "e010d82af7c5e51d6208cc46a9d113f64d7fc6d94c193c3df5627444688af895",
+    "heart-first.tar": "9779bece040a5dd8abba53f2c6d1126429a29d62632a98ea8d54c62bc5e9bd75",
+    "heart-second.tar": "7f5f62cbf0527e355fe900ca7089d1dfb53b99b9a531f6d6d00abc775896387e",
+    "chinese-proof.tar": "33ee24bfd25d39afc638398c4c67229daa80d505a17c1144235d4afcad2e0847"
+  },
+  "inputs": {
+    "manifest.json": "f4adbfa71a2185d3d659da87f7a8b6bab60a030ce078cb826a5b43fdc98cce34",
+    "source.zip": "7cc6d3023f34080941e1d68912d9af4448c3db419ab1b7b474e38a53f5b70ce0",
+    "feed.zip": "68a45477da4dab6977c0baf89004d58f4360721decba98dec0f77863725a9a89"
+  },
+  "loadRuns": [
+    {
+      "result": "FAIL",
+      "checksPassed": 47,
+      "checksTotal": 52,
+      "failedChecks": [
+        "application result",
+        "heartbeat result",
+        "heartbeat maximum",
+        "no application lock",
+        "heartbeat no application lock"
+      ],
+      "recordSha256": "6937c930d60b74b91a53e674423433d015788960844cddb363ea02a262a30263",
+      "reviewSha256": "3bcf94bdba35a9a7b39edc699bc63930b688bc35b39d5f1a0d1ed7d1742ef2b9",
+      "actualSeconds": 1800.0861568,
+      "minimumReadHz": 9.973411512654993,
+      "uiUpdates": 15732,
+      "minimumRefreshMs": 100.0377,
+      "heartbeat": {
+        "expected": 36000,
+        "observed": 35895,
+        "missing": 105,
+        "skippedPending": 430,
+        "posted": 35465,
+        "executed": 35465,
+        "p99Ms": 49.8242,
+        "maxMs": 6589.1903,
+        "locked": true
+      },
+      "offered": 35904000,
+      "delivered": 35903900,
+      "coalesced": 100,
+      "dropped": 0,
+      "buffered": 0,
+      "stopMs": 8.3372,
+      "resourcesReleased": true,
+      "moduleCounts": [
+        10
+      ],
+      "exitCode": 0,
+      "uia": {
+        "numbered": 8,
+        "firstDelivered": 48000,
+        "lastDelivered": 9227900,
+        "additionalTimedCheck": false
+      }
+    },
+    {
+      "result": "PASS",
+      "checksPassed": 52,
+      "checksTotal": 52,
+      "failedChecks": [],
+      "recordSha256": "4a271cf3e57e4de6b64ea011acae24d38093d0b1f31a17a6344652594ddf8f5f",
+      "reviewSha256": "b275752af9ea96093d9e4dd2cb6a18a5a42b32b300e303de49155fe6204281ac",
+      "actualSeconds": 1800.1074098,
+      "minimumReadHz": 9.984959731928992,
+      "uiUpdates": 15430,
+      "minimumRefreshMs": 100.0195,
+      "heartbeat": {
+        "expected": 36000,
+        "observed": 35930,
+        "missing": 70,
+        "skippedPending": 847,
+        "posted": 35083,
+        "executed": 35083,
+        "p99Ms": 60.417,
+        "maxMs": 326.2233,
+        "locked": false
+      },
+      "offered": 35946000,
+      "delivered": 35945900,
+      "coalesced": 100,
+      "dropped": 0,
+      "buffered": 0,
+      "stopMs": 8.8651,
+      "resourcesReleased": true,
+      "moduleCounts": [
+        7,
+        10
+      ],
+      "exitCode": 0,
+      "uia": {
+        "numbered": 39,
+        "firstDelivered": 330000,
+        "lastDelivered": 35933900,
+        "additionalTimedCheck": true
+      }
+    }
+  ],
+  "verifierSha256": "20bfcb19d169005a94edd63a9316bbf54a1a82706362e59f14219657cd0d76d7",
+  "pageRelease": {
+    "oldPageUnloaded": true,
+    "refreshTimerStopped": true,
+    "oldPageCollected": true,
+    "sameGeneration": true,
+    "baselineSamples": 48,
+    "detachedSamples": 7390,
+    "settingsChecks": 7,
+    "cachedStationsTicks": [
+      2014,
+      2074,
+      2119,
+      2272,
+      2311
+    ]
+  },
+  "display": {
+    "windowsBuild": "26300",
+    "checkpoints": {
+      "initial": {
+        "dpi": 96,
+        "highContrast": false,
+        "clientPx": 1184
+      },
+      "dark-100": {
+        "dpi": 96,
+        "highContrast": false,
+        "clientPx": 1184
+      },
+      "dark-125-narrow": {
+        "dpi": 120,
+        "highContrast": false,
+        "clientPx": 673
+      },
+      "light-125-narrow": {
+        "dpi": 120,
+        "highContrast": false,
+        "clientPx": 673
+      },
+      "contrast-125-narrow": {
+        "dpi": 120,
+        "highContrast": true,
+        "clientPx": 673
+      },
+      "restored-100": {
+        "dpi": 96,
+        "highContrast": false,
+        "clientPx": 1184
+      }
+    },
+    "matchedOnRestore": 8
+  },
+  "demoViews": {
+    "visibleCurveLight": true,
+    "visibleCurveHighContrast": true,
+    "sourcePoints": 1200,
+    "lightUiaPoints": 240,
+    "lightCapturePoints": 240,
+    "highContrastUiaPoints": 180,
+    "highContrastCapturePoints": 120,
+    "simulatedReadOnlyCount": 2,
+    "saveEnabled": false
+  },
+  "trendConsumers": [
+    {
+      "scalePercent": 100,
+      "systemHighContrast": false,
+      "checks": 22,
+      "modules": 6,
+      "samples": 10000,
+      "initialContainers": 3,
+      "readyMs": 15877,
+      "stopMs": 693,
+      "code": 0,
+      "resultSha256": "c4ea6553cb724e0261563d6306ac6092518de18edc6bfc897b230570a316cfdb"
+    },
+    {
+      "scalePercent": 125,
+      "systemHighContrast": false,
+      "checks": 22,
+      "modules": 6,
+      "samples": 10000,
+      "initialContainers": 3,
+      "readyMs": 10114,
+      "stopMs": 1017,
+      "code": 0,
+      "resultSha256": "1374670fd1839ac18db667d9914cad81316e70c50fdb4376b1713d9ee4e9c046"
+    }
+  ]
+}

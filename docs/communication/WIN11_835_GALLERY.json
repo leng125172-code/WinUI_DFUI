@@ -1,0 +1,195 @@
+{
+  "ciRun": 52638051966,
+  "number": 734,
+  "source": "8358d3a207f9fe03fd87bd982d4a93fd58199bf6",
+  "platform": "Windows 11 x64",
+  "archiveSha256": "f23febfbd509a6335397620b443891d9b19359611e1a597ba572ca45e2e4d99d",
+  "archiveFiles": 56,
+  "uiTrees": 19,
+  "screenFiles": 18,
+  "republishManifestSha256": {
+    "Gallery": "9426d3e1bde7e7a35e009dec3e32be33ce3edce0996fb5e6284cda6e518016c6",
+    "PackageSmoke": "20e025e8d3d092fad3f1845cb05165ad671518ad204fe78479e25f97e2862971"
+  },
+  "gallery": {
+    "matchedModules": {
+      "home": 10,
+      "simulation": 10
+    },
+    "exitCode": 0
+  },
+  "localSimulationOnly": true,
+  "writesEnabled": false,
+  "alarmOrder": [
+    "active",
+    "recorded",
+    "stateChanges"
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "language": "zh-CN",
+      "breakTree": "terminalOnlyNoArchivedRequest",
+      "breakTreeReads": null,
+      "breakTreeAlarms": null,
+      "breakImage": null,
+      "breakImageAlarms": null,
+      "restoredTreeReads": 157,
+      "restoredImageReads": 158,
+      "restoredAlarms": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "round": 2,
+      "language": "zh-CN",
+      "breakTree": "requested",
+      "breakTreeReads": 180,
+      "breakTreeAlarms": [
+        0,
+        1,
+        2
+      ],
+      "breakImage": null,
+      "breakImageAlarms": null,
+      "restoredTreeReads": 185,
+      "restoredImageReads": 186,
+      "restoredAlarms": [
+        0,
+        2,
+        4
+      ]
+    },
+    {
+      "round": 3,
+      "language": "zh-CN",
+      "breakTree": "requested",
+      "breakTreeReads": 206,
+      "breakTreeAlarms": [
+        0,
+        2,
+        4
+      ],
+      "breakImage": "reconnecting",
+      "breakImageAlarms": [
+        1,
+        3,
+        5
+      ],
+      "restoredTreeReads": 212,
+      "restoredImageReads": 213,
+      "restoredAlarms": [
+        0,
+        3,
+        6
+      ]
+    },
+    {
+      "round": 4,
+      "language": "en-US",
+      "breakTree": "reconnecting",
+      "breakTreeReads": 304,
+      "breakTreeAlarms": [
+        1,
+        4,
+        7
+      ],
+      "breakImage": "reconnecting",
+      "breakImageAlarms": [
+        1,
+        4,
+        7
+      ],
+      "restoredTreeReads": 311,
+      "restoredImageReads": 312,
+      "restoredAlarms": [
+        0,
+        4,
+        8
+      ]
+    }
+  ],
+  "returnChineseTree": {
+    "reads": 517,
+    "trendPoints": 513,
+    "alarms": [
+      0,
+      4,
+      8
+    ]
+  },
+  "narrow": {
+    "widthPx": 438,
+    "heightPx": 835,
+    "images": 5,
+    "indexedNodesPerTree": 13,
+    "treesExposePageOrNavigationItems": false,
+    "visibleInImages": [
+      "temperature",
+      "trendRows",
+      "noActiveAlarms",
+      "navigationOpen",
+      "navigationClosed",
+      "home"
+    ],
+    "scrolledImage": {
+      "reads": 358,
+      "trendPoints": 354,
+      "visibleTrendRows": 8,
+      "alarms": [
+        0,
+        4,
+        8
+      ]
+    }
+  },
+  "packageSmoke": {
+    "phases": [
+      "Initialize WinUI resources",
+      "Run startup tasks",
+      "Verify Frame navigation",
+      "Verify navigation disposal",
+      "Verify native accent controls",
+      "Verify Controls templates and localization",
+      "Write readiness report"
+    ],
+    "accessDependentAnimations": false,
+    "runs": [
+      {
+        "language": "zh-CN",
+        "phases": 7,
+        "result": "PASS",
+        "matchedModules": 6,
+        "readyMs": 10923,
+        "stopMs": 772,
+        "closed": true,
+        "stopped": true,
+        "exitCode": 0
+      },
+      {
+        "language": "en-US",
+        "phases": 7,
+        "result": "PASS",
+        "matchedModules": 6,
+        "readyMs": 10708,
+        "stopMs": 747,
+        "closed": true,
+        "stopped": true,
+        "exitCode": 0
+      },
+      {
+        "language": "fr-FR",
+        "phases": 7,
+        "result": "PASS",
+        "matchedModules": 6,
+        "readyMs": 10951,
+        "stopMs": 728,
+        "closed": true,
+        "stopped": true,
+        "exitCode": 0
+      }
+    ]
+  }
+}

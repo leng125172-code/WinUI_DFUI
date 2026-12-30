@@ -1,0 +1,409 @@
+{
+  "scope": {
+    "zh": "仅核对 #738 原生 ARM64 两个插桩模板的首窗和正常退出。离线复核现有回执。",
+    "en": "Run 738 only. Offline review of first-window and shutdown receipts for two instrumented native ARM64 templates."
+  },
+  "head": "f173b38376d59d7d25b49aedd66f5528ade26ece",
+  "run": {
+    "id": 52662147455,
+    "run_number": 738,
+    "run_attempt": 1,
+    "event": "workflow_dispatch",
+    "conclusion": "success",
+    "created_at": "2026-12-30T02:21:41Z",
+    "updated_at": "2026-12-30T02:55:38Z"
+  },
+  "inputSha256": {
+    "workflow": "a7e0ecd8195cbf40dfa7a50d93335ddb2f07c96a9b23c0b2a447111706dabe46",
+    "jobs": "884c19bf0ebf15231a9e5a44167eb539b177323349ae05dca7dd0ea8457bd04b",
+    "run": "c28b445ce48db24466a822757774b4d30d31afac19d5c425ed0aea24b7c2581c",
+    "artifacts": "8370cfa8719beff95a6f501662820268f33fa5d07c6f9c0c73507266ebe8d5f9"
+  },
+  "jobs": {
+    "build-test-pack": {
+      "id": 162972865108,
+      "conclusion": "success",
+      "skippedSteps": [
+        3
+      ],
+      "sharedLinesChecked": 11,
+      "recordedSourceLogSha256": "ce7488110d1e0ebd90c495d637635264d19097001e1849d85bf2759ddb809aad",
+      "testExcerptSha256": "c1c97d7511dcc594c0d2b3a52086b3a9bdf6da6f14e456b673ca5165dc36dda8",
+      "runtimeExcerptSha256": "863de900c2a3c680a2658281d4af2510ea9199e2c533080351e21c3831accda9",
+      "logLines": 2495,
+      "sqlCipherPassLine": 2263,
+      "warningAnnotations": 0,
+      "expectedDFUISQL001Lines": [
+        2280,
+        2284
+      ],
+      "nativeRuntimeLines": [
+        2087,
+        2127,
+        2195
+      ],
+      "pythonTestsPerStep": {
+        "4": 12,
+        "10": 15,
+        "11": 25,
+        "12": 42,
+        "13": 24,
+        "14": 10,
+        "15": 11
+      }
+    },
+    "test-native-arm64": {
+      "id": 162981309114,
+      "conclusion": "success",
+      "skippedSteps": [],
+      "sharedLinesChecked": 8,
+      "recordedSourceLogSha256": "0a61f7ac088a6c28416d922f71c96a3818f66ff22eaeb6ddd07e03e3629e0ab3",
+      "testExcerptSha256": "4b0532388f90dde045410daa63b64a38094887203a8b6eb7fbab34733bcaf10f",
+      "runtimeExcerptSha256": "6edca56c61dc01283b98ec28952d3ecfbf359036a40804bdad49ad90d4cbd9c6",
+      "logLines": 1215,
+      "sqlCipherPassLine": 1158,
+      "warningAnnotations": 0,
+      "expectedDFUISQL001Lines": [],
+      "nativeRuntimeLines": [
+        1151,
+        1155,
+        1157
+      ]
+    },
+    "publish-nuget": {
+      "id": 162988007944,
+      "conclusion": "skipped",
+      "skippedSteps": []
+    }
+  },
+  "windowOptIn": {
+    "step": 18,
+    "stepResult": "success",
+    "line": 607,
+    "DFUI_REQUIRE_TEMPLATE_WINDOWS": true,
+    "excerptSha256": "66a0c3b310e6f1981828837672138195bb1f131956095ad58ff837e895cc5a8c"
+  },
+  "tests": {
+    "x64": {
+      "passed": {
+        "GalleryModel": 83,
+        "Communication": 533,
+        "DfuiBridge": 84,
+        "Hosting": 557
+      },
+      "failed": 0,
+      "skipped": 0,
+      "total": 1257,
+      "trxSha256": {
+        "DfuiBridge": "5c3a23a999f95dbb536e55c05f845ce651a2d7e55c3d8d568b300adf90deb049",
+        "Hosting": "9b43cebdae3d0e0f5692745349b06284ea533739d7f20c8994819e9b5df0911d"
+      },
+      "jobLineRanges": {
+        "GalleryModel": [
+          302,
+          306
+        ],
+        "Communication": [
+          321,
+          325
+        ]
+      }
+    },
+    "arm64": {
+      "passed": {
+        "GalleryModel": 83,
+        "Communication": 533,
+        "DfuiBridge": 84,
+        "Hosting": 557
+      },
+      "failed": 0,
+      "skipped": 0,
+      "total": 1257,
+      "trxSha256": {
+        "DfuiBridge": "4280a47d2b22c66d9a88df47bf6fa7c2583416e2b3c13f38dd0c3f6151453f77",
+        "Hosting": "0602c550a43dba56be701f6f20db4f74376400bbdf055976b1a53d3f8a947f87"
+      },
+      "jobLineRanges": {
+        "GalleryModel": [
+          196,
+          200
+        ],
+        "Communication": [
+          244,
+          248
+        ]
+      }
+    }
+  },
+  "artifacts": {
+    "communication-api-guards-x64": {
+      "id": 18203609837,
+      "digest": "sha256:67029993578486e8bee4b56f6b49a2466cb91d0ebd330c7af22738399693959d",
+      "archiveVerified": true,
+      "matchedFiles": 12
+    },
+    "communication-gallery-package-consumer-x64": {
+      "id": 18205565439,
+      "digest": "sha256:3d59c462f2de5b2346b3682713ebaf331e8dcec52c0cb7784203aaf1dce9d68b",
+      "archiveVerified": true,
+      "matchedFiles": 23
+    },
+    "communication-package-consumer-arm64": {
+      "id": 18205796693,
+      "digest": "sha256:374b969bb8f1d4e07c0bef96855778adc1f53637179e96c4ad8e8543c74eb467",
+      "archiveVerified": true,
+      "matchedFiles": 45
+    },
+    "communication-package-consumer-x64": {
+      "id": 18203829279,
+      "digest": "sha256:7fa920f3394f57618a25874276ca0cb8ff33859b79179407a10cfd4e89e99233",
+      "archiveVerified": true,
+      "matchedFiles": 45
+    },
+    "windows-arm64-bridge-test-results": {
+      "id": 18204233462,
+      "digest": "sha256:57c031708f9a3be17dbdc22553605dd354165cbff0027d35e646982f8d0df6f8",
+      "archiveVerified": true,
+      "matchedFiles": 1
+    },
+    "windows-arm64-gallery-package": {
+      "id": 18204174779,
+      "digest": "sha256:481b851cab431dfac8e15d8dfabd4b6ecf617fc2469ef67b223ef72e79f01fca",
+      "archiveVerified": true,
+      "matchedFiles": 23
+    },
+    "windows-arm64-probes": {
+      "id": 18205016527,
+      "digest": "sha256:cea1295d734cbc91551c4e78e9dc617b7be03942376e9e5ca47d665f3cb8bc56",
+      "archiveVerified": true,
+      "matchedFiles": 1359
+    },
+    "windows-arm64-runtime-results": {
+      "id": 18205912090,
+      "digest": "sha256:519ccc51f772a896a6afc43869ee4dae94d3197e5c3b96e1c7df741319d1ad50",
+      "archiveVerified": true,
+      "matchedFiles": 12
+    },
+    "windows-native-arm64-template-verification": {
+      "id": 18204539694,
+      "digest": "sha256:fd3ed5183dcc1f4c71ab5a624e521b541b1f22eb7bfdc4afd5adb30013ecc42a",
+      "archiveVerified": true,
+      "matchedFiles": 74
+    },
+    "windows-template-verification": {
+      "id": 18205545541,
+      "digest": "sha256:0222350a7593b53d2aa9f24435822efb97c9b4627f405754accb4476ce0b4454",
+      "archiveVerified": true,
+      "matchedFiles": 120
+    },
+    "windows-x64-nuget": {
+      "id": 18204911701,
+      "digest": "sha256:67426430bc05add30878808523f262aa0cd70ec376a7f17a712d8d3447ea9f70",
+      "archiveVerified": true,
+      "matchedFiles": 14
+    },
+    "windows-x64-storage-soak": {
+      "id": 18205196112,
+      "digest": "sha256:4c6eb648590ba69e85c2202a0df2a09403537b02fce061e9246b59a432c69f3b",
+      "archiveVerified": true,
+      "matchedFiles": 1
+    },
+    "windows-x64-test-results": {
+      "id": 18203354766,
+      "digest": "sha256:81def69dc474cd9b230b7271d7b485509334efd280416402335652f1dd23e804",
+      "archiveVerified": true,
+      "matchedFiles": 2
+    }
+  },
+  "matchedArchives": 13,
+  "matchedFiles": 1731,
+  "packageVersion": "2.2.0",
+  "templateSha256": "c0fdbfcd7a2ceb333e63fe0f4ce7d12b30b963155e46d926e4803f64d53819d5",
+  "apiPromotionVerified": false,
+  "previewVersion": "0.0.0-sdkpreview.gf173b38376d5.nfde3bc8e",
+  "bridgeReportSha256": "89752fa743030c4752776d3c9c7a2657456f0aea741f35c27387b0e760c38333",
+  "communicationReportSha256": "63097e52d3b169bc2ce6c3b3381d57c6d1b2f96ade5db865b7fa8e702068656d",
+  "bridgeIdentityOnlyInWindowProbe": true,
+  "templateMatrix": {
+    "IndependentProjectCount": 10,
+    "CommunicationProjectCount": 2,
+    "reportSha256": "4f9b6ce1ae2a2907b22094869883a05b9435676f120989b1699fc688f57abdf3"
+  },
+  "moduleOnly": {
+    "moduleReportSha256": "9057448e1c19da88524fe27bde663ec7d697bde04efa19170935658addc13288",
+    "moduleCount": 2,
+    "moduleState": "Disabled",
+    "devices": 0,
+    "modulesReleased": true,
+    "result": "PASS",
+    "winuiLaunched": false
+  },
+  "firstWindows": {
+    "gitBlobSha256ForCrlfInputs": {
+      "Verify-TemplateWindows.py": "2bbf62159985a188bf91bd8453597e8c1bc45efa7c7bd11b3ebdd6568c74086a",
+      "Verify-TemplateRuntime.py": "554ed114f4ec21133c49d435fac286404a3291c998384e6a6191d0df90aa7c62",
+      "TemplateWindowProbe.cs": "d5d71bc9e1a56ab4c880f6051db116129f11119706b2b7a5613eb2a5800058f0",
+      "TemplateWindow.targets": "2e69ab45738c556accb3c3a93bec0099f7f85379822198d4eb92aaf8c2a90008"
+    },
+    "reportSha256": "68e5f2d3997fdbbc32a0c07632403f111fc76f7974e7350354510b86a32d110c",
+    "probeSha256": {
+      "Verify-TemplateWindows.py": "ec62845acd678e7644550310fe9e286fce9f5e14ad0bfc1d67be6e81e47f3a31",
+      "Verify-TemplateRuntime.py": "4eb31741c1e1e8f4f05925e9562c7df5f54e004ce14c0db6c8af873aa6e311c3",
+      "Verify-CommunicationGalleryPackages.py": "762a062484fbbfbf005e9e97ac15c5bc86296429f28100d62c27bf88f6965b1c",
+      "TemplateWindowProbe.cs": "2b2a21747950124fd2ba3fc2f2e3888ae1afb9b2e61dd6cb6f90db7e17b9d5ca",
+      "TemplateWindow.targets": "296c27746b0639da8328fac9efe9c284d2e81b4050388855558d3f0877ca5e76",
+      "communication-gallery-external-packages.json": "ed3d35500ef69a546fa5d7c4d6590c8a44401f607de59bafd9c43bd5d47f6954"
+    },
+    "variants": {
+      "app-communication": {
+        "os": "Arm64",
+        "process": "Arm64",
+        "build": 26200,
+        "width": 1008,
+        "height": 711,
+        "rootLoaded": true,
+        "hostStarted": true,
+        "state": "Disabled",
+        "devices": 0,
+        "hostStopped": true,
+        "disposed": true,
+        "completed": true,
+        "released": true,
+        "visibleOnInputDesktop": true,
+        "exitCode": 0,
+        "readySha256": "4b29c78eaa6110397baa6ada72ca6a2db57d8954ec91374f091d3e0a780628ba",
+        "closedSha256": "7cdb9e6eaf8757b0cd0e8066c49d87dedf416899fa84a4e0f86010638af27d4f",
+        "nativeBuildDllSha256": "533aad0f433c2bf25c8aa0148c830227f3d45f716386a223b7c7a60e5843dfcd",
+        "instrumentedDllSha256": "1d87d8bd6c426a5d537ed954e59ebde14371bf2169ccff9f6efaf6e736228cee",
+        "crossBuildDllSha256": "4392a389f73bd97f07c9e350d9b8a1a1cd402ba6020f20503e460a8458bf47d3",
+        "template": "dfui-app",
+        "withAuth": true,
+        "demoAuth": false,
+        "recordedPackageCount": 55,
+        "loadedLibraryCount": 5,
+        "reconstructed": {
+          "projectSha256": "89cdc9c73d7eaf4d2be4cf3b969e7358cce956831e90096349bc30758bb992f6",
+          "originalMainWindowSha256": "f2c9ccb8963ce9cdd3c9701b5234976faf00cb1ff277b54cbcc6a54f1e3bd439",
+          "compiledMainWindowSha256": "5ee47f97bae7c1c369c7ffb92a23ed221070ecbdb90e609789bcdd0be02d9c8c",
+          "moduleSha256": "ee404282f05ffed5b9262d8bb51962c08f3fbe1600d2b3ac8208717d663ab69f"
+        },
+        "reportedOnly": {
+          "originalAppSha256": "3fa32d0025b872c3bb00cc0881ac4c294f87c9e9307d0c9e6e82218cb3201a4a",
+          "compiledAppSha256": "b8344c6578e3edb18a674ac9550125b0d9433d4dc25715063f4c97adbe11d271",
+          "assetsSha256": "5aa28f87a9a890a5a85352e11196369b5b5a18a9e26494234e4acd4cbd11b446",
+          "publishedExeSha256": "1b098701a57c30cd134177b0f2886977433552a6632250381662f6f3d0600244"
+        },
+        "switches": {
+          "EnableConnections": false,
+          "EnableMessages": false,
+          "EnablePolling": false,
+          "EnablePublishing": false,
+          "EnableQueries": false,
+          "EnableWrites": false
+        },
+        "eventIdsMatched": true,
+        "distinctFromOtherCase": true,
+        "logsSha256": {
+          "generate": "5ac4ba652ce603207e8cf5987738fa34c396f45143aef32eed349e7c4de07111",
+          "restore": "8673ece50a016a1d6ca02a9b41ec3dad52b044fca7d6a6475fdb92c2ad357809",
+          "publish": "5fdeb1ea9eb4db3c6f6765e9a2ab9b273d1d2d43b711686e67582bb8ce2c3e80"
+        }
+      },
+      "workbench-communication": {
+        "os": "Arm64",
+        "process": "Arm64",
+        "build": 26200,
+        "width": 1008,
+        "height": 711,
+        "rootLoaded": true,
+        "hostStarted": true,
+        "state": "Disabled",
+        "devices": 0,
+        "hostStopped": true,
+        "disposed": true,
+        "completed": true,
+        "released": true,
+        "visibleOnInputDesktop": true,
+        "exitCode": 0,
+        "readySha256": "8ee82137fc35176a074e9450dc2ed9cd1c882583cda11e1d3c95fc9ba29e08a2",
+        "closedSha256": "82c8bbb5c6305c068a77882c0e39fe6cb23ba53ae4c8b7fbc9e6b669f4f2a8b1",
+        "nativeBuildDllSha256": "0f58ab8737fb56dec42f153ffa395dadde33f2670f3b4c9ac62edae017c2eaf4",
+        "instrumentedDllSha256": "b60fbf84c652cb4fbbd9c7c4393e82b7032c19440fdb9b8d9c5125dd9204c56b",
+        "crossBuildDllSha256": "92427834fc1e94a63c7f04041bed74fe127380d3001dd77ce470d76108c4da77",
+        "template": "dfui-workbench",
+        "withAuth": true,
+        "demoAuth": false,
+        "recordedPackageCount": 55,
+        "loadedLibraryCount": 5,
+        "reconstructed": {
+          "projectSha256": "64587cd9ebfb43d7f0c2a231c7964013fec82180426607438a307813bc1e3880",
+          "originalMainWindowSha256": "7764692c19364e346d505480abf5acc55d26e74aad52055bfa6ee581d6b18e2a",
+          "compiledMainWindowSha256": "6d996ce3ce9dfd181ddb26a3ac2fdd83982e634977c36d0272bfb8a167616e3d",
+          "moduleSha256": "f83366b0d4712cc4257b5812e8861060606b0f1c8d3116b9cd3b31b40d19aa19"
+        },
+        "reportedOnly": {
+          "originalAppSha256": "869bcf602cbbb43152958394be86c337a40b67a6539b0d954835249116365ce0",
+          "compiledAppSha256": "fe57123fbcda3e59427914d8e52b6cde88405e8bedd532a89927c457b7354e85",
+          "assetsSha256": "96a65fb6134849a6a143d2b12945f22e1daa2a7e9869aaf6a4c83d50ce3ac3ba",
+          "publishedExeSha256": "f12b414f53d06c49a0e94fe352620ada41539118ccd95a5b6f5cd6aa530881b5"
+        },
+        "switches": {
+          "EnableConnections": false,
+          "EnableMessages": false,
+          "EnablePolling": false,
+          "EnablePublishing": false,
+          "EnableQueries": false,
+          "EnableWrites": false
+        },
+        "eventIdsMatched": true,
+        "distinctFromOtherCase": true,
+        "logsSha256": {
+          "generate": "5f32fe1f4ea790da3357ee08b415c92d4b329f5dad056d276a3fd7beda142b3a",
+          "restore": "3144f7fde03df1df670ac5f96dbb5d1fc1dbcef7f9050ba25566d7c0e2b46137",
+          "publish": "0f89c00ba60714b72a8b85f90e2af84eca0dc2b67961f45a596d0fb6b247f80f"
+        }
+      }
+    },
+    "result": "PASS",
+    "scope": "generated_winui_first_windows",
+    "winuiLaunched": true,
+    "platform": "ARM64",
+    "instrumented": true,
+    "pairedReceipts": 2,
+    "uninstrumentedLaunchVerified": false,
+    "x64TemplateLaunchVerified": false,
+    "templateArtifactId": 18204539694,
+    "templateArtifactSha256": "fd3ed5183dcc1f4c71ab5a624e521b541b1f22eb7bfdc4afd5adb30013ecc42a"
+  },
+  "windowLibraries": {
+    "WinUI.DFUI.Communication": {
+      "version": "0.0.0-sdkpreview.gf173b38376d5.nfde3bc8e",
+      "packageSha256": "1300d65f2ec2ad22f9ae7e9be4b35df85a83cbde526ac3fa7b85072c7312adcc",
+      "loadedDllSha256": "244168d5c6006ac8bbc6e828d93ead94d73692830f6a29503f3717ff4fa96ea5"
+    },
+    "WinUI.DFUI.Communication.Abstractions": {
+      "version": "0.0.0-sdkpreview.gf173b38376d5.nfde3bc8e",
+      "packageSha256": "9d1ff220be02e0f664ce7571c95f8b79d6bb0ab5b5fe26729a21dbcf89c39c76",
+      "loadedDllSha256": "f03c4d3a9c6acf0e73482eca78f588918702b9221a881c2b1032fa0b7fa7b748"
+    },
+    "WinUI.DFUI.Communication.DfuiBridge": {
+      "version": "0.0.0-sdkpreview.gf173b38376d5.nfde3bc8e",
+      "packageSha256": "447f1111804595d5913ee54df90379000b7874d473ef1fbc7e32e8e5a4892ebc",
+      "loadedDllSha256": "5e3e55aa650ce270a22aa447f34076fe8b42aa8ddce3d94f3780e7d48108fab8"
+    },
+    "WinUI.DFUI.Controls": {
+      "version": "2.2.0",
+      "packageSha256": "8b0a315c03279bb3b0c534aebe6a41b747d31c864208b127976949b63d49042b",
+      "loadedDllSha256": "38daa686ff65c1b3ea550c340d69bc15402a8ef54cad0e3a6be623341816c537"
+    },
+    "WinUI.DFUI.Core": {
+      "version": "2.2.0",
+      "packageSha256": "239ce22a3eea82b419ce219284c4112d28791e295a124d906e4c651bbaf559dd",
+      "loadedDllSha256": "a0e9f9d80e0d40f8ec81276687b6f45946c4f0561277506c91734f22dfbbd2c4"
+    }
+  },
+  "limits": {
+    "zh": "未重新运行 Windows。原始作业日志只有节选。实窗发布目录、随机 AppId 的源码副本和实窗还原资产未归档。未验收未插桩启动、x64 首窗、登录交互、截图、DPI、长稳、现场设备或发布。",
+    "en": "No Windows rerun. Only excerpts of job logs were supplied. Instrumented publish output, randomized app source copies and their restore assets were not archived. Uninstrumented startup, x64 first windows, sign-in, visuals, DPI changes, endurance, field devices and release remain outside scope."
+  }
+}

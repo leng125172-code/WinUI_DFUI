@@ -1,0 +1,120 @@
+{
+  "ciRun": 52638051966,
+  "number": 734,
+  "source": "8358d3a207f9fe03fd87bd982d4a93fd58199bf6",
+  "platform": "Windows 11 x64",
+  "archiveSha256": "c3e96c59542e1b29693978bfdd743386a57ca95f14e06362e185ecfb38ae4e2d",
+  "demoManifestSha256": "04e7d3f6e959263cd659959c3194e8e196c3ffcd6f3c6bbdc86b0433bc714762",
+  "signIn": {
+    "capturePixels": [
+      620,
+      793
+    ],
+    "languageOrder": [
+      "en-US",
+      "zh-CN",
+      "en-US"
+    ],
+    "singleLineTabsObserved": true,
+    "scanHeadingObserved": true,
+    "restartChain": {
+      "loadedModules": [
+        7,
+        7,
+        7
+      ],
+      "closureObserved": [
+        true,
+        true,
+        true
+      ],
+      "exitCodes": [
+        0,
+        null,
+        0
+      ]
+    }
+  },
+  "separateEnglishLaunch": {
+    "loadedModules": [
+      7,
+      10
+    ],
+    "exitCode": 0,
+    "titleChecks": [
+      {
+        "stage": "wide",
+        "actualWidth": 1184,
+        "checks": 4,
+        "visibleTitle": "native"
+      },
+      {
+        "stage": "narrow",
+        "actualWidth": 618,
+        "checks": 4,
+        "visibleTitle": "narrow"
+      },
+      {
+        "stage": "return",
+        "actualWidth": 618,
+        "checks": 4,
+        "visibleTitle": "narrow"
+      }
+    ]
+  },
+  "simulatedActivity": [
+    {
+      "step": "initial",
+      "supervisor": "Disabled",
+      "connect": true,
+      "disconnect": false,
+      "reconnect": false
+    },
+    {
+      "step": "connected",
+      "supervisor": "Running",
+      "connect": false,
+      "disconnect": true,
+      "reconnect": true
+    },
+    {
+      "step": "reconnected",
+      "supervisor": "Running",
+      "connect": false,
+      "disconnect": true,
+      "reconnect": true
+    },
+    {
+      "step": "disconnected",
+      "supervisor": "Stopped",
+      "connect": true,
+      "disconnect": false,
+      "reconnect": false
+    }
+  ],
+  "diagnosticExport": {
+    "archiveSha256": "911f9605fe61445306ffc3478a90b187e870503eac0613048435fe2505f6ec39",
+    "entries": 6,
+    "matchedManifestMembers": 5,
+    "warnings": 0,
+    "uiPreviewRows": 5,
+    "commonPreviewAcrossCaptures": true,
+    "matchedRequestPairs": 2,
+    "sqliteRowCount": 7,
+    "sqliteSnapshot": "independent live queries",
+    "auditModuleRegistered": true,
+    "integrityEnabled": false,
+    "verifiedRows": 0,
+    "integrityValid": null,
+    "configuration": "framework-fields-only",
+    "logPolicy": "metadata-only",
+    "logEntries": 15,
+    "simulator": "Stopped",
+    "hostActive": false,
+    "fieldConnection": false,
+    "writesEnabled": false
+  },
+  "screenFiles": 18,
+  "uiTrees": 16,
+  "pickerImagesWithoutTrees": 2
+}
