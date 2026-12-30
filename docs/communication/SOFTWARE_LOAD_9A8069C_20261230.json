@@ -1,0 +1,364 @@
+{
+  "after": {
+    "ActiveAbortCalls": 0,
+    "ActiveLifecycleCalls": 0,
+    "AvailableIoCapacity": 1000,
+    "AvailableWorkerCapacity": 32766,
+    "CommandLoopsStarted": 20,
+    "Leases": 0,
+    "ManagedEntries": 20,
+    "MaximumIoCapacity": 1000,
+    "MaximumWorkerCapacity": 32767,
+    "MinimumIoCapacity": 1,
+    "MinimumWorkerCapacity": 8,
+    "OwnedSessions": 0,
+    "PollingLoopsStarted": 20,
+    "PollingReadsActive": 0,
+    "PoolCompleted": 7093681,
+    "PoolPending": 0,
+    "PoolThreads": 8,
+    "ProbeTasksCancelled": 0,
+    "ProbeTasksFaulted": 0,
+    "ProbeTasksIncomplete": 0,
+    "ProbeTasksSucceeded": 3,
+    "ProbeTasksTotal": 3,
+    "ProcessThreads": 18,
+    "ResourcesReleased": true,
+    "Scopes": 0,
+    "SupervisorCompleted": true
+  },
+  "commands": {
+    "lastSeconds": 28800.0091213,
+    "perDevice": 1440,
+    "unique": 28800
+  },
+  "evidence": {
+    "command-receipts.jsonl": "938907a50f88b3aa74acfff42bee43ee980ed1da3db7341806e2b8cae0ef6ef7",
+    "exit.json": "68595e39b1535bf617388f971b0272989281f06613f320650c95691894b91015",
+    "independent-audit.log": "9203a377f91ef628e986c94478d9d66c225415f3a5b9ea58a110078e4df3e256",
+    "process.log": "b88d701083770d4d1c0266b1bf645c9918e0220b3ba870d76cc0f17921449ff1",
+    "progress.json": "1f0fa7b4306812ec4af0bf434281f27cfa2be3d11d564f7f8f2030c10d84bbf1",
+    "report.json": "72556f0e3b493769f371ea05f6f544ddbf52e834c5f3e1fda69ac7a49c4ed9d8",
+    "resources.jsonl": "334a9e8ebab4e64f8896e9d6a558a9c3d8924fdf58c3c27cb3ed77bb81282d7c",
+    "start-receipt.json": "a114cb8377d4aada9e358bfd3916d756210c9b703e8b1787d9bfe7604f2cc6f1"
+  },
+  "exits": [
+    0,
+    1
+  ],
+  "inputs": {
+    "audit": "d6ff363d1bc9863ccecb9c076a0c93a96b5bb82b37b66ebe4289b0e1465df231",
+    "commit": "9a8069ce39af3531c43e48a036628ec6f5117889",
+    "consumer": "4f212ad4e3fa7febb475edb1f9cc85285f6b7d3a59535be921bb8d9def0080ea",
+    "count": 49,
+    "lifecycle": {
+      "AcceptedCommands": 830,
+      "AcknowledgedCommands": 820,
+      "CompletedCycles": 20,
+      "CreatedSessions": 800,
+      "DisposedSessions": 800,
+      "HostsPerCycle": 2,
+      "IndeterminateCommands": 10
+    },
+    "manifest": "dbb24123a1838d293a64fcf7a082db6d8bc8b63e3536449e2857a7301fa31c9d",
+    "packages": {
+      "WinUI.DFUI.Communication": "4329d38d9270254bdc792c37c055ec798e943b8cc5482b833e2c14f9fca5a9f2",
+      "WinUI.DFUI.Communication.Abstractions": "bb5ab0e43b65e4d7d20df46eb1bbe1d3759486bb356e2f6118a21deab272ce7d",
+      "WinUI.DFUI.Communication.Simulator": "12ea0237b9f0f9ee0db32bccc7161173c79279f282c41946fe6be091d5cc350c",
+      "WinUI.DFUI.Communication.TestKit": "a7c0f71e03a6ef0aa41e69ad266a180f025a5d88ff24d3e7c0b5bc8ceaed44cb"
+    },
+    "report": "c89b9eb4716fba75973a806e973e8a4f97c2a8a535fe18f023bedd19219643ea",
+    "sdk": "10.0.402",
+    "version": "0.0.0-sdkpreview.g9a8069ce39af.n5b8d8d85"
+  },
+  "outcome": {
+    "ActualSeconds": 28800.0241398,
+    "DotnetVersion": "10.0.13",
+    "EightHourResourceQualification": "FAIL_OR_REQUIRES_REVIEW",
+    "EndedUtc": "2026-12-30T01:21:26.2360859+00:00",
+    "HostTeardownMilliseconds": 231.0081,
+    "LogicalProcessors": 8,
+    "ProcessArchitecture": "X64",
+    "Result": "PASS",
+    "StableObservationSeconds": 25200.0241398,
+    "StartedUtc": "2026-12-29T17:21:25.7431212+00:00",
+    "StopMilliseconds": 75.4059,
+    "TrafficDrainMilliseconds": 113.9691,
+    "WarmupSeconds": 3600
+  },
+  "resources": {
+    "bucketSizes": [
+      60,
+      60,
+      60,
+      59,
+      60,
+      60,
+      60,
+      60,
+      60,
+      59,
+      60,
+      60,
+      60,
+      60,
+      1
+    ],
+    "endpoints": [
+      {
+        "Pool": [
+          8,
+          8,
+          8,
+          8,
+          9,
+          8,
+          9,
+          9,
+          9,
+          9
+        ],
+        "Threads": [
+          17,
+          17,
+          17,
+          17,
+          18,
+          17,
+          18,
+          18,
+          18,
+          19
+        ]
+      },
+      {
+        "Pool": [
+          8,
+          8,
+          9,
+          9,
+          9,
+          9,
+          8,
+          8,
+          9,
+          9
+        ],
+        "Threads": [
+          17,
+          17,
+          19,
+          18,
+          18,
+          18,
+          17,
+          17,
+          18,
+          19
+        ]
+      }
+    ],
+    "gap": 30.214591399999335,
+    "gates": {
+      "handles": true,
+      "increasingRun": true,
+      "memory": true,
+      "sampleGap": true,
+      "threads": false
+    },
+    "growth": -0.0009023880268514972,
+    "halfHours": {
+      "Difference": [
+        9.0,
+        9.0,
+        9.0,
+        9,
+        9.0,
+        9.0,
+        9.0,
+        9.0,
+        9.0,
+        9,
+        9.0,
+        9.0,
+        9.0,
+        9.0
+      ],
+      "Pool": [
+        9.0,
+        9.0,
+        8.0,
+        9,
+        9.0,
+        8.0,
+        8.0,
+        8.5,
+        8.0,
+        8,
+        8.0,
+        9.0,
+        8.0,
+        8.0
+      ],
+      "Threads": [
+        18.0,
+        18.0,
+        17.0,
+        18,
+        18.0,
+        18.0,
+        18.0,
+        18.0,
+        18.0,
+        17,
+        17.5,
+        18.0,
+        17.0,
+        17.0
+      ],
+      "WorkingSet": [
+        93052928.0,
+        93761536.0,
+        92305408.0,
+        94011392,
+        94986240.0,
+        94552064.0,
+        91795456.0,
+        91994112.0,
+        92446720.0,
+        92278784,
+        92225536.0,
+        92565504.0,
+        92905472.0,
+        92905472.0
+      ]
+    },
+    "longest": 3,
+    "metrics": {
+      "Difference": [
+        10,
+        10,
+        10,
+        9.0,
+        9.0
+      ],
+      "Fragmented": [
+        0,
+        910592,
+        1827480,
+        1788.0,
+        993688.0
+      ],
+      "Handles": [
+        111,
+        123,
+        123,
+        117.0,
+        117.0
+      ],
+      "ManagedBytes": [
+        2609504,
+        5239008,
+        11044552,
+        7380332.0,
+        7654284.0
+      ],
+      "Pending": [
+        0,
+        0,
+        3,
+        0.0,
+        0.0
+      ],
+      "Pool": [
+        9,
+        9,
+        11,
+        8.5,
+        9.0
+      ],
+      "PrivateBytes": [
+        160743424,
+        213876736,
+        221097984,
+        208617472.0,
+        213319680.0
+      ],
+      "ReservedBytes": [
+        3932160,
+        3932160,
+        3932160,
+        3932160.0,
+        3932160.0
+      ],
+      "Subscriptions": [
+        60,
+        60,
+        60,
+        60.0,
+        60.0
+      ],
+      "Threads": [
+        19,
+        19,
+        21,
+        17.5,
+        18.0
+      ],
+      "WorkingSet": [
+        51773440,
+        98557952,
+        98557952,
+        93050880.0,
+        92966912.0
+      ]
+    },
+    "peakThreadSeconds": 12396.6856576,
+    "pendingSamples": 8,
+    "poolAtPeak": 11,
+    "rows": 959,
+    "stableRows": 839,
+    "warmRows": 120,
+    "windows": [
+      [
+        3610.8520607,
+        3881.7009473
+      ],
+      [
+        28554.5205166,
+        28800.1404308
+      ]
+    ]
+  },
+  "samples": {
+    "accepted": 576006000,
+    "commandPeak": 1,
+    "commandPeakBytes": 38,
+    "groups": {
+      "fast": {
+        "Coalesced": 2400,
+        "Delivered": 576000000,
+        "Dropped": 2000,
+        "Offered": 576004400
+      },
+      "fifo": {
+        "Coalesced": 0,
+        "Delivered": 0,
+        "Dropped": 576004400,
+        "Offered": 576004400
+      },
+      "slow": {
+        "Coalesced": 460802400,
+        "Delivered": 115200000,
+        "Dropped": 2000,
+        "Offered": 576004400
+      }
+    },
+    "ioPeak": 8,
+    "lastSampled": 576004000,
+    "maxHz": 10.000095784711382,
+    "maxObservedWaiting": 0,
+    "minHz": 10.000061062518263,
+    "unobserved": 1600
+  }
+}

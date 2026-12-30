@@ -1,0 +1,193 @@
+{
+  "ci": {
+    "number": 732,
+    "run": 52632496484,
+    "commit": "a94ec14421914a61b522384af7d461a7b46f3b3f",
+    "dfuiPackages": 12,
+    "externalPackages": 60
+  },
+  "windows": {
+    "os": "Windows 11",
+    "architecture": "x64",
+    "sdk": "10.0.402",
+    "runtime": "win-x64"
+  },
+  "templates": {
+    "packageVersion": "2.2.0",
+    "packageSha256": "96644b676884e52a8ad46bf9e97b9a9ecc74682c0aefae9efaaeaee9c96caf1b",
+    "generatedZipSha256": "48b2235644e82dac4b660b4c18cdd8530dc6f795d2d264628e5ec9f80643cb5b",
+    "generatedFiles": 72,
+    "communicationVersion": "0.0.0-sdkpreview.ga94ec1442191.nea2ca4c4",
+    "bridgePackageSha256": "3273d2610f03af61c5c9f708f35736c0e0c8cf405a3379aa4c290733b67da45e",
+    "bridgeDllSha256": "1104d3513197c09c204c9e673cfaa23ceb4dbea94e5569e39bd4fbca4bef84c3",
+    "capturePixels": [
+      1186,
+      793
+    ],
+    "workbenches": [
+      {
+        "variant": "workbench-default",
+        "authentication": true,
+        "communication": false,
+        "ciGraphReference": "workbench-default",
+        "restoreLibraries": 52,
+        "publishedFiles": 378,
+        "publishedManifestSha256": "34f9fd63843331a13143d2dcbc4fb0e6ba265a6651258fa23029ba5caad061b2",
+        "bridgePublished": false,
+        "probe": {
+          "matched": 4,
+          "expected": 4,
+          "missing": [],
+          "elapsedMs": 15163,
+          "expectationMet": true,
+          "windowObserved": true,
+          "childExitCode": 0
+        },
+        "observedViews": [
+          "login"
+        ]
+      },
+      {
+        "variant": "workbench-noauth",
+        "authentication": false,
+        "communication": false,
+        "ciGraphReference": "workbench-noauth",
+        "restoreLibraries": 52,
+        "publishedFiles": 378,
+        "publishedManifestSha256": "ed76057867cac49fd903cd20ae8dfe8c1dafd72566cc7491f86217f1cb647604",
+        "bridgePublished": false,
+        "probe": {
+          "matched": 4,
+          "expected": 4,
+          "missing": [],
+          "elapsedMs": 15524,
+          "expectationMet": true,
+          "windowObserved": true,
+          "childExitCode": 0
+        },
+        "observedViews": [
+          "overview",
+          "monitor"
+        ]
+      },
+      {
+        "variant": "workbench-communication",
+        "authentication": true,
+        "communication": true,
+        "ciGraphReference": "workbench-communication",
+        "restoreLibraries": 55,
+        "publishedFiles": 381,
+        "publishedManifestSha256": "e0babdb39249c075a70a0e1ccf7b48b39f42490f85b9ad3e87d75893bc86cec4",
+        "bridgePublished": true,
+        "probe": {
+          "matched": 6,
+          "expected": 7,
+          "missing": [
+            "WinUI.DFUI.Communication.DfuiBridge.dll"
+          ],
+          "elapsedMs": 60332,
+          "expectationMet": false,
+          "windowObserved": true,
+          "childExitCode": 0
+        },
+        "observedViews": [
+          "login"
+        ]
+      },
+      {
+        "variant": "workbench-noauth-communication",
+        "authentication": false,
+        "communication": true,
+        "ciGraphReference": "workbench-communication",
+        "restoreLibraries": 55,
+        "publishedFiles": 381,
+        "publishedManifestSha256": "9c45ff174b4e6cb3e97a714667e2cf2f719082b243014e4b980feef8df80e465",
+        "bridgePublished": true,
+        "probe": {
+          "matched": 6,
+          "expected": 7,
+          "missing": [
+            "WinUI.DFUI.Communication.DfuiBridge.dll"
+          ],
+          "elapsedMs": 60382,
+          "expectationMet": false,
+          "windowObserved": true,
+          "childExitCode": 0
+        },
+        "observedViews": [
+          "overview",
+          "monitor"
+        ]
+      }
+    ]
+  },
+  "packageSmoke": {
+    "dfuiVersion": "2.2.0",
+    "mode": "Trends-100",
+    "failureCapturePixels": [
+      1257,
+      608
+    ],
+    "verifiedPackagesSha256": "9554e8b6da96ed0a9a5a6bbcf774a5fb646b21363e23c5bcd450c2d0bfed1113",
+    "restoreLibraries": 61,
+    "publishedFiles": 100,
+    "batches": [
+      {
+        "batch": "batch01",
+        "consumer": "a94ec14421914a61b522384af7d461a7b46f3b3f",
+        "publishedManifestSha256": "1726c36f911f19dc40fb12c0f861b081fa8d07127aeda32ce563909f7454b21f",
+        "consumerDllSha256": "1eb67cf596aaf2f0800f519d2a4bfe9656fc788462b32ead63ff6ac1c2d2ff2a",
+        "result": "FAIL",
+        "recordedChecks": 3,
+        "capturePair": true,
+        "modulesVerified": null,
+        "exitCode": null,
+        "failure": "PrimaryLanguageOverride"
+      },
+      {
+        "batch": "trend02",
+        "consumer": "8fa14588bea05b22b4e8c0f7fff09ce6adc90fb0",
+        "result": "incomplete handoff",
+        "missingLinkedFiles": 21,
+        "recordedChecks": null
+      },
+      {
+        "batch": "trend03",
+        "consumer": "8fa14588bea05b22b4e8c0f7fff09ce6adc90fb0",
+        "publishedManifestSha256": "4ee5bb6132148449c7f6fa5f23c3c7785b12cf8b383c240683b39ff8777fd426",
+        "consumerDllSha256": "fb9423958be75e11ceec25830b0329b784c741fdafc6697fe577980574438f79",
+        "result": "FAIL",
+        "recordedChecks": 18,
+        "capturePair": true,
+        "modulesVerified": null,
+        "exitCode": null,
+        "failure": "zero-or-restored-width wait"
+      },
+      {
+        "batch": "trend04",
+        "consumer": "8358d3a207f9fe03fd87bd982d4a93fd58199bf6",
+        "publishedManifestSha256": "12a448f710866a9b9d5effddf321f0d88405993e2af2c4316e6c8bf638dce549",
+        "consumerDllSha256": "3d02529219fc1085b43840b63e1fe4bc29f676fc864b65bf57b7559ed1120634",
+        "result": "PASS",
+        "recordedChecks": 22,
+        "capturePair": false,
+        "modulesVerified": 6,
+        "exitCode": 0,
+        "readyMs": 17007,
+        "stopMs": 753,
+        "scale": 1,
+        "highContrast": false,
+        "sampleCount": 10000,
+        "initialContainers": 3
+      }
+    ]
+  },
+  "archivesSha256": {
+    "workbench-proof.tar": "b9288f55e189c5403310a3c26fc96333a16be1ea1f981d6960f14599a0e8b579",
+    "template-sessions.tar": "304b147ce51bd86049cc558a330324e711ce3f445c76186119685a38559f635a",
+    "stage-proof.tar": "8406da7190e69eba3f778b7234f60879ab7e385f5e6bcf5eaba7a3d1f149e8e8",
+    "trend-sessions.tar": "25ff1f7c554703251a31682971c73664e9ecc6448815f8ca1e1c65312536085d",
+    "trend03-proof.tar": "dd0f5e5d3829757b313545cc6b39b929e760d5984065f96842e9d15f4ed55cc7",
+    "trend04-proof.tar": "a82af5904718406736b69d7b6f99a93b9d51bf4245be9d56e843c64dda3f17f3"
+  }
+}
