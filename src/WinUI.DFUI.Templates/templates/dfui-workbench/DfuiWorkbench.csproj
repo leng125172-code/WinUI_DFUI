@@ -7,6 +7,7 @@
 修改记录 / History     : 2026-12-07 Codex 首次纳入版本库 / First tracked revision
                          2026-12-16 Codex 补充双语构建说明 / Added bilingual build notes
                          2026-12-30 Codex 还原前检查通讯预览版本 / Check the communication preview before restore
+                         2026-12-30 Codex 提示桥接包的 Core 版本约束 / Explain the Core pin of the selected bridge
 功能说明 / Description : 配置生成的工序台应用及其可选功能。
                          Configures the generated workstation application and its optional features.
 ============================================================================
@@ -66,6 +67,12 @@
     <Error Code="DFUI1001"
            Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('%(PackageReference.Version)', '\A\[0\.0\.0-sdkpreview\.g[0-9a-f]{12}\.n[0-9a-f]{8}\]\z')) and '%(PackageReference.Identity)' == 'WinUI.DFUI.Communication'"
            Text="已启用通讯。请用 --communication-version 指定包源中三份通讯包共有的完整预览版本。 / Supply --communication-version with the exact preview shared by all three communication packages in your feed (0.0.0-sdkpreview.gCOMMIT12.nNONCE8)." />
+  </Target>
+  <!-- [AI-Note] 冷还原时本机可能还没有桥接清单。提示核对所选包，保留 NuGet 的依赖冲突诊断。 -->
+  <!-- [AI-Note] The bridge manifest may be absent on a cold restore. Keep NuGet's actual conflict diagnostic. -->
+  <Target Name="ExplainDfuiBridgeDependency" BeforeTargets="_LoadRestoreGraphEntryPoints" DependsOnTargets="RequireDfuiCommunicationPreview">
+    <Message Importance="high"
+             Text="DFUI Core @(PackageReference->WithMetadataValue('Identity', 'WinUI.DFUI.Core')->'%(Version)') · 若还原报 NU1605，请按所选 DfuiBridge 的 Core 依赖设置 --dfui-version。 / For NU1605, match --dfui-version to the Core dependency of the selected DfuiBridge preview." />
   </Target>
   <!--#endif-->
   <Target Name="PublishCompiledAppResources" AfterTargets="ComputeFilesToPublish">

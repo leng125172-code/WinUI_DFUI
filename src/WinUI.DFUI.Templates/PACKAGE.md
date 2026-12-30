@@ -42,10 +42,14 @@ dotnet new dfui-workbench -n LineWorkbench --with-communication --communication-
 
 Use `0.0.0-sdkpreview.g<12 commit digits>.n<8 nonce digits>` with lowercase hexadecimal digits. A missing or malformed version stops restore with `DFUI1001`. If NuGet cannot find a package, check the configured feeds and all three pins. `--dfui-version` only selects the framework version. The generated host leaves connections, polling and writes disabled.
 
+**启用通讯时怎样选框架版本**　查看所选 `DfuiBridge` 包中 `.nuspec` 对 `WinUI.DFUI.Core` 的依赖。若写的是 `[2.2.0]`，请用 `--dfui-version 2.2.0`。这时指定 `2.1.0` 会触发 NuGet 的 `NU1605`。要沿用 2.1.0，请选用依赖相符的桥接包，或按默认方式生成不含通讯的项目。
+
+**Choosing a framework version with communication enabled**　Read the `WinUI.DFUI.Core` dependency in the selected bridge's `.nuspec`. A pin of `[2.2.0]` requires `--dfui-version 2.2.0`. Overriding it with 2.1.0 causes NuGet error `NU1605`. To use 2.1.0, select a matching bridge if available or omit communication.
+
 验证矩阵有八个基础组合，提供通讯预览包时再为两种模板各加一个通讯组合。生成、构建和发布均不能证明窗口已经启动。
 
 The base matrix covers four starter variants and four workbench variants, including two without authentication. A preview feed adds one communication variant per template. Generation, build and publish results alone cannot establish window startup.
 
-`--dfui-version` selects the library package version; it does not change the template package you installed. For example, the 2.2.0 template can generate a project explicitly targeting the compatible 2.0.0 libraries when those original packages are supplied in the restore feed. For an unpublished development build, install the local template `.nupkg` and supply its companion DFUI package feed when restoring/building the generated project. The template does not install tools, change execution policy, or run post-generation scripts.
+`--dfui-version` selects the framework libraries independently of the installed template version. For a local development build, supply the companion DFUI feed when restoring the generated project. The template does not install tools, change execution policy or run post-generation scripts.
 
 License: MIT; see the repository LICENSE.

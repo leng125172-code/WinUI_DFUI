@@ -5,6 +5,7 @@
 # 创建时间 / Created     : 2026-12-04
 # 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
 #                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+#                          2026-12-30 Codex 按包核对 Portable PDB 与 DLL 身份 / Match portable PDB and DLL identities per package
 # 功能说明 / Description : 执行 Verify-ReleasePackages.ps1 对应的工程核验。
 #                          Runs the project checks defined by Verify-ReleasePackages.ps1.
 # ----------------------------------------------------------------------------
@@ -71,6 +72,9 @@ if ($RequireShippedApi) { foreach ($project in 'Core', 'Controls', 'Storage.Sqli
     }
 } }
 
+# [AI-Note] 复用 PowerShell 当前运行时中的元数据读取器，不安装工具或还原包。
+# [AI-Note] Use the PowerShell runtime's metadata reader without installing tools or restoring packages.
+Add-Type -LiteralPath (Join-Path $PSScriptRoot 'ReleaseSymbolIdentity.cs')
 $files = @()
 $checksums = @()
 foreach ($name in $expected) {
@@ -134,6 +138,10 @@ foreach ($name in $expected) {
             $reader = [IO.BinaryReader]::new($pdb[0].Open())
             try { if ([Text.Encoding]::ASCII.GetString($reader.ReadBytes(4)) -cne 'BSJB') { throw "Invalid portable PDB in $name" } }
             finally { $reader.Dispose() }
+            # [AI-Note] 按包文件名选择 DLL 所在包。SQLite 和 SQLCipher 的程序集名称相同。
+            # [AI-Note] Select the companion by package filename. SQLite and SQLCipher share an assembly name.
+            try { [WinUI.DFUI.Tools.ReleaseSymbolIdentity]::Verify([IO.Path]::ChangeExtension($path, '.nupkg'), $pdb[0]) }
+            catch { throw "符号核对失败 / Symbol verification failed for $name. $($_.Exception.GetBaseException().Message)" }
         }
     }
     finally { $archive.Dispose() }

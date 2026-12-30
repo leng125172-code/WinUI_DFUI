@@ -7,6 +7,7 @@
 #                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 #                          2026-12-21 Codex 核对可选登录参数说明 / Verify optional authentication parameter docs
 #                          2026-12-30 Codex 检查登录覆盖层和初始标题 / Check sign-in coverage and initial captions
+#                          2026-12-30 Codex 从实际桥接包核对 Core 版本 / Check the Core version from the actual bridge
 # 功能说明 / Description : 执行 Verify-Templates.ps1 对应的工程核验。
 #                          Runs the project checks defined by Verify-Templates.ps1.
 # ----------------------------------------------------------------------------
@@ -127,12 +128,19 @@ function Get-ReviewedPackageIndex([string]$ConfigPath) {
                 $id = [string]$metadata.package.metadata.id
                 $version = [string]$metadata.package.metadata.version
                 if (!$id -or !$version) { throw "Package identity is missing: $($archivePath.Name)" }
+                # [AI-Note] 只读取桥接清单，不从模板默认值推断其他预览批次的 Core 版本。
+                # [AI-Note] Read the selected bridge manifest. Other previews may require another Core version.
+                $corePins = @()
+                if ($id -eq 'WinUI.DFUI.Communication.DfuiBridge') {
+                    $corePins = @($metadata.SelectNodes("/*[local-name()='package']/*[local-name()='metadata']/*[local-name()='dependencies']//*[local-name()='dependency']") |
+                        Where-Object { $_.id -eq 'WinUI.DFUI.Core' } | ForEach-Object { [string]$_.version })
+                }
             }
             finally { $archive.Dispose() }
             $key = ($id + '/' + $version).ToLowerInvariant()
             $hashes = Get-ArchiveHashes $archivePath.FullName
             if ($index.ContainsKey($key) -and $index[$key].SHA256 -ne $hashes.SHA256) { throw "Conflicting reviewed package bytes: $id/$version" }
-            $index[$key] = [pscustomobject]@{ Id=$id; Version=$version; Path=$archivePath.FullName; SHA256=$hashes.SHA256; SHA512=$hashes.SHA512 }
+            $index[$key] = [pscustomobject]@{ Id=$id; Version=$version; Path=$archivePath.FullName; SHA256=$hashes.SHA256; SHA512=$hashes.SHA512; CorePins=$corePins }
         }
     }
     return $index
@@ -256,6 +264,11 @@ if ($communicationEnabled) {
         if (!$reviewedPackages.ContainsKey(($identity + '/' + $CommunicationPackageVersion).ToLowerInvariant())) {
             throw "Reviewed feeds do not contain the required communication package: $identity/$CommunicationPackageVersion"
         }
+    }
+    $bridgeKey = ('WinUI.DFUI.Communication.DfuiBridge/' + $CommunicationPackageVersion).ToLowerInvariant()
+    $pins = $reviewedPackages[$bridgeKey].CorePins
+    if ($pins.Count -ne 1 -or $pins[0] -cne "[$PackageVersion]") {
+        throw "DFUI1002 DfuiBridge $CommunicationPackageVersion requires WinUI.DFUI.Core '$($pins -join ', ')'. Check --dfui-version $PackageVersion and the exact bridge pin."
     }
 }
 $templateZip = [IO.Compression.ZipFile]::OpenRead($package)

@@ -1,0 +1,315 @@
+{
+  "scope": {
+    "zh": "固定公开源码与发布条件推导、CI 原包托管 API 和 Linux 本机源冷还原。未运行历史应用或发布。",
+    "en": "Pinned source and modeled gates, managed CI packages and cold local restores on Linux. No historical application run or release."
+  },
+  "sourceOnly": {
+    "commits": {
+      "source210": "823571c2dd3721697213e7ceb188ad7aaa66959e",
+      "main": "9ba725614808da2bab4cd756d89481b59946d6e4",
+      "candidate": "f173b38376d59d7d25b49aedd66f5528ade26ece"
+    },
+    "ancestry": {
+      "source210InMain": true,
+      "mainInCandidate": true,
+      "candidateInMain": false
+    },
+    "candidate": {
+      "Core": {
+        "shipped": 1069,
+        "unshipped": 10,
+        "nullableObliviousShipped": 9
+      },
+      "Controls": {
+        "shipped": 1100,
+        "unshipped": 7,
+        "nullableObliviousShipped": 3
+      },
+      "Storage.Sqlite": {
+        "shipped": 154,
+        "unshipped": 0,
+        "nullableObliviousShipped": 0
+      },
+      "Diagnostics": {
+        "shipped": 49,
+        "unshipped": 0,
+        "nullableObliviousShipped": 0
+      },
+      "Communication.Abstractions": {
+        "shipped": 0,
+        "unshipped": 267,
+        "nullableObliviousShipped": 0
+      },
+      "Communication": {
+        "shipped": 0,
+        "unshipped": 1010,
+        "nullableObliviousShipped": 0
+      },
+      "Communication.Simulator": {
+        "shipped": 0,
+        "unshipped": 120,
+        "nullableObliviousShipped": 0
+      },
+      "Communication.TestKit": {
+        "shipped": 0,
+        "unshipped": 133,
+        "nullableObliviousShipped": 0
+      },
+      "Communication.DfuiBridge": {
+        "shipped": 0,
+        "unshipped": 127,
+        "nullableObliviousShipped": 0
+      }
+    },
+    "releaseGateModeled": {
+      "framework": [
+        "Core",
+        "Controls",
+        "Storage.Sqlite",
+        "Diagnostics"
+      ],
+      "scriptStopsAt": "Core",
+      "unpromoted": [
+        "Core",
+        "Controls"
+      ],
+      "portableDrafts": 1530,
+      "bridgeDrafts": 127,
+      "frameworkDrafts": 17
+    }
+  },
+  "managedApi": {
+    "runs": {
+      "47844951267": {
+        "run": 47844951267,
+        "artifact": 16071052442,
+        "commit": "b5423c70360ce13e53cbbfa97567ce31e086d0fc",
+        "srcTree": "709ea2a9b25b232e603bbcd59c280c10b708905e",
+        "archiveSha256": "c16874ec59cdf2382d93fdad21f96b355cb403817880196ff34d91e657162bf4",
+        "version": "2.1.0",
+        "apiPromotionVerified": true,
+        "packageSha256": {
+          "Core": "ac7ecb9f99e66e4b914696a864356c008ac3c5f08e4bd09dd0ffe5cf68e13083",
+          "Controls": "521cfefb51552d26c58228af6c2c9d3523535890be4e0de27321f047e6cc8f87",
+          "Storage.Sqlite": "1a9e740a1702ceae09eb6874d7f64591a0afa05cc6d14430dbb0f850db640eb8",
+          "Diagnostics": "884ed9daaa3aace28e96b1acd494901844789f5651e3be7db947199e702ed658",
+          "Storage.Sqlite.SqlCipher": "8a2b6666e74ef0b594a0a4faa3a4483fa8ace6c55759ad7e60e91dff2efe5b75",
+          "Fonts.NotoSansSC": "e85a302903fae81605cd6ed0a388283a98dd205637f11dc5ad70609df7df21ab",
+          "Templates": "86d858b4c9e141b0fb87576ab415e6bb5e20852401ca99e20b1d924fac69a150"
+        },
+        "matchedSymbols": 5
+      },
+      "52641871125": {
+        "run": 52641871125,
+        "artifact": 18196109953,
+        "commit": "f173b38376d59d7d25b49aedd66f5528ade26ece",
+        "srcTree": "a0f23ba50d9de2a95935cc90ec9dfb2c8a6594ee",
+        "archiveSha256": "e74ca143450e83c90f389541b2c5e67a589b7a2e67347df881d7f2bebc15e494",
+        "version": "2.2.0",
+        "apiPromotionVerified": false,
+        "packageSha256": {
+          "Core": "a4a94794b736f421b833567691d6708894f1abe2c52491fbeae081d6bc036848",
+          "Controls": "5df521fd22726e45c01a61af045b6191aa6db4c1b0fdb3ed637da1b057e8dca4",
+          "Storage.Sqlite": "c0c95166efefa41a4b3f52b185cffeed5606a7ca397897fe5d42f3a8d17d6dee",
+          "Diagnostics": "0bf52d983ab36126d95b38423a1938da8f52e9cd60d2cd13d6875390ee624017",
+          "Storage.Sqlite.SqlCipher": "dab61764db55281aacde4f975c22a088efef515903cbf22f3eec6eb077974482",
+          "Fonts.NotoSansSC": "21e78d83e8ac1723715725d0722e697e7276e9585683cb78010fbd53da254305",
+          "Templates": "4b40aa29ff530c5f41f81080281f8b660b26788a27e78dc1b402b1b8ea060547"
+        },
+        "matchedSymbols": 5
+      },
+      "52641873340": {
+        "run": 52641873340,
+        "artifact": 18197020881,
+        "commit": "f173b38376d59d7d25b49aedd66f5528ade26ece",
+        "srcTree": "a0f23ba50d9de2a95935cc90ec9dfb2c8a6594ee",
+        "archiveSha256": "216fbe0c7822804c37567db1d6dfa7e89e6267e950f986b18134b52cc620e4e5",
+        "version": "2.2.0",
+        "apiPromotionVerified": false,
+        "packageSha256": {
+          "Core": "3bf274b886b19fb1d5f92e84f5333a46faa4e2ea294a770254fc66aa62af626f",
+          "Controls": "29baa01cb534539af034bdae2f01cb6853640723f79d906dad6b0c00da9505b0",
+          "Storage.Sqlite": "2961186d7d64889117f023d1dcd91b9ea72f77dc97c5e30f632a884a846b20e7",
+          "Diagnostics": "a1cd7ba840250d588402ffd65a1f035345606f81e190e21ce8c942ca2d54976e",
+          "Storage.Sqlite.SqlCipher": "7c2ee8292de23232f178dd567f8d8d72dbe0d39da927eded3f4264a5a60371d1",
+          "Fonts.NotoSansSC": "b62f37f01297ff925f54080851c54933bf99b6a06f10d34c9305bbc40cd1f2ad",
+          "Templates": "023e8909b12e9b9ea36413082c61afd9b511eb85997e3785ce1959e05c1ac5cb"
+        },
+        "matchedSymbols": 5
+      },
+      "47834710299": {
+        "run": 47834710299,
+        "artifact": 16065999210,
+        "commit": "319cdc3cab0c2806fc60b7dfd062013b08173ede",
+        "srcTree": "709ea2a9b25b232e603bbcd59c280c10b708905e",
+        "archiveSha256": "c8776316f603b95839fc6105647c840124a571750dfdc0e1d96afa2fc5920304",
+        "version": "2.1.0",
+        "apiPromotionVerified": true,
+        "packageSha256": {
+          "Core": "39154006a48c1402d96b40898a7f6324b931bc6a1287782fd04faa9b3d467ab6",
+          "Controls": "bc57d605b1e8934fd44815e4488728fb14648c4f7fe37906aee2f554fcd2526c",
+          "Storage.Sqlite": "7c5c4a66cbe848c14ed5396885aaaf4916f4360494fe024b971ad626dae75a2f",
+          "Diagnostics": "2cf3c560390e94293ea1f35c655ff8d8d65b0915343308f3be90e24d6d0f0879",
+          "Storage.Sqlite.SqlCipher": "5eecc09d8eab5ddc3d383e75f7a165163d20d572d7554845d6bd6402d11f2633",
+          "Fonts.NotoSansSC": "87508abae6bf36ea3583618045c3289ffb35f88029f0a971f4fa3073fc7f14c4",
+          "Templates": "5eab46fbb8571da2520eedec0ef9926bd5fcfc4c9c9b19878f12aeb56a013435"
+        },
+        "matchedSymbols": 5
+      }
+    },
+    "sdk": "10.0.402",
+    "checkParameterNames": true,
+    "referenceAssembliesSupplied": false,
+    "packages": [
+      "Core",
+      "Controls",
+      "Storage.Sqlite",
+      "Diagnostics",
+      "Storage.Sqlite.SqlCipher"
+    ],
+    "forward": [
+      {
+        "from": 47844951267,
+        "to": 52641871125,
+        "passed": 5
+      },
+      {
+        "from": 47844951267,
+        "to": 52641873340,
+        "passed": 5
+      },
+      {
+        "from": 47834710299,
+        "to": 52641871125,
+        "passed": 5
+      },
+      {
+        "from": 47834710299,
+        "to": 52641873340,
+        "passed": 5
+      }
+    ],
+    "reverseDowngrades": 5,
+    "sameVersionPassed": 5,
+    "wrongAssemblyDiagnostics": [
+      "CP0001",
+      "CP0004"
+    ],
+    "sameVersionDifferentSymbolIds": {
+      "2.1.0": [
+        "Core",
+        "Controls",
+        "Storage.Sqlite",
+        "Diagnostics",
+        "Storage.Sqlite.SqlCipher"
+      ],
+      "2.2.0": [
+        "Core",
+        "Controls",
+        "Storage.Sqlite",
+        "Diagnostics",
+        "Storage.Sqlite.SqlCipher"
+      ]
+    }
+  },
+  "restoreOnly": {
+    "inputs": {
+      "templateSha256": "4b40aa29ff530c5f41f81080281f8b660b26788a27e78dc1b402b1b8ea060547",
+      "framework210Run": 47844951267,
+      "framework220Run": 52641871125,
+      "communicationPreview": "0.0.0-sdkpreview.gf173b38376d5.n63275b47",
+      "previewPackages": {
+        "WinUI.DFUI.Communication.Abstractions": "094b8d25a0b05c29e3f587bb52013f45e8ef31558c94d6c83bea6a0f574faaa2",
+        "WinUI.DFUI.Communication": "ebb04fadccf72d5a17bc379ca6a9afe001c4b633df1ea0bb0dd8235899ae9090",
+        "WinUI.DFUI.Communication.Simulator": "4e264b6f1817b335999a12889f27f49be68e6129a4941d2f214a783ee23bddfd",
+        "WinUI.DFUI.Communication.TestKit": "ca160126602d486891283c12ec238b032d754f309d7b5d624836616f5b01a975",
+        "WinUI.DFUI.Communication.DfuiBridge": "5bbfe3960c387d20cc20568fe1f9c7c981a0980a212193347f371cbe2ad6b7ac"
+      },
+      "bridgeDependencies": {
+        "WinUI.DFUI.Communication": "[0.0.0-sdkpreview.gf173b38376d5.n63275b47]",
+        "WinUI.DFUI.Communication.Abstractions": "[0.0.0-sdkpreview.gf173b38376d5.n63275b47]",
+        "WinUI.DFUI.Core": "[2.2.0]"
+      }
+    },
+    "external": {
+      "externalManifestSha256": "ed3d35500ef69a546fa5d7c4d6590c8a44401f607de59bafd9c43bd5d47f6954",
+      "externalVerified": 60,
+      "sdkPackSha256": {
+        "microsoft.netcore.app.host.win-x64.10.0.13.nupkg": "503712375103bd93aa6ab51d1b64c134ac131e002540ec818b447dfe72c52174",
+        "microsoft.windowsdesktop.app.ref.10.0.13.nupkg": "0a3a1df1fdcc315d3eb636ccded23ba1ba43bb32557dcf75c0d9adf2c6560480"
+      }
+    },
+    "isolatedColdRestores": {
+      "ReviewappStable210": {
+        "exitCode": 0,
+        "restorePassed": true,
+        "checkedLibraries": 60,
+        "diagnostics": [],
+        "logSha256": "89498c0a6f41df8671d95a381b67f82b3f79dd0911fbd483b4460ab080b9be9c",
+        "projectSha256": "5001742c9f988ced45e784d301fb1bccd9bb15d2e1b0e87a9b0ba25201faa44e"
+      },
+      "ReviewappMixed210": {
+        "exitCode": 1,
+        "restorePassed": false,
+        "checkedLibraries": 63,
+        "diagnostics": [
+          "NU1605"
+        ],
+        "logSha256": "6c82c6a9b79efadce0bcda193ac6d17bcd872ae93359b129ccb19ffc737468fc",
+        "projectSha256": "1c68026437146e6ef591a95fc968714838f488e7a1839e43d42c581d143f22ae"
+      },
+      "ReviewappDefault220": {
+        "exitCode": 0,
+        "restorePassed": true,
+        "checkedLibraries": 63,
+        "diagnostics": [],
+        "logSha256": "e30fa1b835b65ac1de947186de063704f219c35a4acd14c6ed7ceedf6b597fae",
+        "projectSha256": "a81243691b3fa68060dd2ae2a10c0857d1ef48a97eec5ea22d4a9884b449b813"
+      },
+      "ReviewworkbenchStable210": {
+        "exitCode": 0,
+        "restorePassed": true,
+        "checkedLibraries": 60,
+        "diagnostics": [],
+        "logSha256": "7a1ac503074e34fac03220db6c6ff7daa633bb9807d049086a5240adf5dd0c44",
+        "projectSha256": "968058ae5ca17447341801d456f517b9550841d21e67cc5f97185bc8576c63e6"
+      },
+      "ReviewworkbenchMixed210": {
+        "exitCode": 1,
+        "restorePassed": false,
+        "checkedLibraries": 63,
+        "diagnostics": [
+          "NU1605"
+        ],
+        "logSha256": "7abdac63d6257c02725634b3dfe303b0d10ba6f91415fa855aee63e109d8fbb2",
+        "projectSha256": "4a0953a59f08801c0d98bed40a01b66984d7f879ceedf829df768fb4cef1e652"
+      },
+      "ReviewworkbenchDefault220": {
+        "exitCode": 0,
+        "restorePassed": true,
+        "checkedLibraries": 63,
+        "diagnostics": [],
+        "logSha256": "e34efeefdd441a278b75bdfb49bc2d447a9d9e62571f513f0bf75a12d6c447e6",
+        "projectSha256": "abedc4ed86400a7b55574689e5aa7acab11fbbbf979e2fb0312dfa069e4820d9"
+      }
+    },
+    "totalArchiveAndContentChecks": 372,
+    "distinctContentHashesPerCache": 57,
+    "earlyTrialsMissingThirdPartyPackages": 12
+  },
+  "recordsSha256": {
+    "F173_PUBLIC_API.json": "a71e6b7f59a691889bb1172a061a31f54bb88d002cfde36726088d94077574c2",
+    "F173_UNSHIPPED.json": "efde05651c4089058d5077a8df08ea4608253021d8aa3dccacc4e73fb373a19a",
+    "F173_SYMBOLS.json": "aba6da7c5d7be9f472f56d73487ae00f32e8f5559c7a12f3ae2fd8fba5c154fe",
+    "F173_APICOMPAT_CONTROLS.json": "f62d8dd70ad5039f65ae504761a3aa7d7220bb172b4ac25c3d5896c235c69b22",
+    "F173_APICOMPAT_47844951267.json": "3de0bc4a981ba95102cffc0f017c6eed3689c42a01c071318ec9f76969b6cfa3",
+    "F173_APICOMPAT_47834710299.json": "c9d445f232bf65aeb65981409a512247cb82135ffb36a2ce0633be93f6a1d66c",
+    "F173_TEMPLATE_COLD.json": "f14b093750d3eb2cfefdfa2b444ff32d801f9c384a2bb1ef5b8e92d74ceaf57b",
+    "F173_TEMPLATE_VERSION.json": "e9bcc3de9d3d108c5925c949171d4a05ba272873cb70ac672135a4ca702038ed",
+    "F173_TEMPLATE_VERSION_REPLAY.json": "9982f371efc7ddff64328c68c1a5aced1b3e9d8892e6ad426fc5aadb02deb91c"
+  },
+  "retainedInitialVerifierFailuresSha256": {
+    "reverseVersionExpectation": "182e6bca5f8fa8b5fbaecc4af735f17b98e1cdceff8ea769a0229755d950b559",
+    "nugetContentComparison": "7322c39e0bda0c05eb8f37641334e2942cf61a2b12c62ec8191b7a61ba329529"
+  }
+}

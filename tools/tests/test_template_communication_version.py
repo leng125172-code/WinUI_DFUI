@@ -4,6 +4,7 @@
 # 创建人员 / Author      : Codex (AI Assisted)
 # 创建时间 / Created     : 2026-12-30
 # 修改记录 / History     : 2026-12-30 Codex 初始创建 / Initial creation
+#                          2026-12-30 Codex 分别验证旧框架覆盖和桥接版本提示 / Separate legacy overrides from bridge diagnostics
 # 功能说明 / Description : 核对两个模板启用通讯时的版本要求与默认依赖。
 #                          Verify the opt-in version requirement and default dependencies of both templates.
 # ----------------------------------------------------------------------------
@@ -76,13 +77,32 @@ class CommunicationVersionTests(unittest.TestCase):
     def test_disabled_has_no_communication_dependency(self):
         """默认和显式关闭均不得添加通讯引用或校验。 / Neither default nor explicit opt-out adds the SDK or guard."""
         for template in TEMPLATES:
-            for options in ((), ("--with-communication", "false")):
+            for options in ((), ("--with-communication", "false"), ("--dfui-version", "2.1.0")):
                 with self.subTest(template=template, options=options):
                     project = self.generate(template, *options)
                     text = project.read_text(encoding="utf-8-sig")
                     self.assertNotIn(HOST, text)
                     self.assertNotIn("DFUI1001", text)
+                    self.assertNotIn("ExplainDfuiBridgeDependency", text)
+                    if "--dfui-version" in options:
+                        refs = ElementTree.parse(project).findall("ItemGroup/PackageReference")
+                        self.assertEqual(["[2.1.0]"], [item.get("Version") for item in refs
+                                                        if item.get("Include") == "WinUI.DFUI.Core"])
                     self.assertFalse((project.parent / "Communication").exists())
+
+    def test_cold_restore_reports_the_selected_framework_for_both_templates(self):
+        """未缓存桥接清单时提示实际 Core 版本。 / Explain the actual Core pin before a cold lookup."""
+        for template in TEMPLATES:
+            with self.subTest(template=template):
+                project = self.generate(template, "--dfui-version", "2.1.0", "--with-communication",
+                                        "--communication-version", PREVIEW)
+                log = self.restore_error(project)
+                self.assertIn("DFUI Core [2.1.0]", log)
+                self.assertIn("--dfui-version", log)
+                self.assertIn("DfuiBridge", log)
+                self.assertIn("NU1101", log)
+                self.assertNotIn("DFUI1001", log)
+                self.assertNotIn("DFUI1002", log)
 
     def test_incomplete_or_invalid_version_stops_before_nuget(self):
         """缺版本、稳定版和错格式都要先报告参数。 / Missing, stable and malformed pins fail before package lookup."""

@@ -55,7 +55,7 @@
       "datatype": "string",
       "defaultValue": "2.2.0",
       "replaces": "DFUI_PACKAGE_VERSION",
-      "description": "DFUI NuGet version to consume."
+      "description": "DFUI framework package version. With --with-communication, use the exact Core version required by your DfuiBridge preview."
     },
     "app-namespace": {
       "type": "derived",
