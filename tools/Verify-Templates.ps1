@@ -6,6 +6,7 @@
 # 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
 #                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 #                          2026-12-21 Codex 核对可选登录参数说明 / Verify optional authentication parameter docs
+#                          2026-12-30 Codex 检查登录覆盖层和初始标题 / Check sign-in coverage and initial captions
 # 功能说明 / Description : 执行 Verify-Templates.ps1 对应的工程核验。
 #                          Runs the project checks defined by Verify-Templates.ps1.
 # ----------------------------------------------------------------------------
@@ -329,9 +330,31 @@ try {
             }
             if (!$module.Contains('AddTemplateCommunicationObservability')) { throw 'Communication template lost its explicit DFUI bridge hook' }
         }
+        # [AI-Note] 首帧由模板展开后的 XAML 决定，启动回调晚于窗口激活。
+        # [AI-Note] Check generated XAML because the window activates before the startup callback runs.
+        $shell = Get-Content "$path/MainWindow.xaml" -Raw
+        $layout = ([xml]$shell).SelectSingleNode("/*[local-name()='Window']/*[local-name()='Grid']")
+        $caption = $layout.SelectSingleNode("*[local-name()='TitleBar']")
+        $workspaceName = if ($workbench) { 'IndustrialNavigationRail' } else { 'NavigationView' }
+        $workspace = $layout.SelectSingleNode("*[local-name()='$workspaceName']")
+        $login = $layout.SelectSingleNode("*[local-name()='IndustrialLoginView']")
+        $startupName = if ($workbench) { 'StartupOverlay' } else { 'ProgressRing' }
+        $startupLayer = $layout.SelectSingleNode("*[local-name()='$startupName']")
+        if (!$caption -or $caption.GetAttribute('Title') -or $caption.GetAttribute('Background') -ne 'Transparent' -or
+            $caption.GetAttribute('AutomationProperties.AutomationId') -ne 'AppTitleBar' -or
+            !$workspace -or $workspace.GetAttribute('Visibility') -ne 'Collapsed' -or $workspace.GetAttribute('IsEnabled') -ne 'False' -or
+            !$startupLayer -or $startupLayer.GetAttribute('Grid.RowSpan') -ne '2') {
+            throw "Template exposes workspace or caption at startup ($variant)"
+        }
+        if (([bool]$login -ne $auth) -or ($auth -and ($login.GetAttribute('Grid.RowSpan') -ne '2' -or
+            $login.GetAttribute('Grid.Row') -notin @('', '0') -or $login.GetAttribute('AutomationProperties.AutomationId') -ne 'LoginGate'))) {
+            throw "Template sign-in coverage mismatch ($variant)"
+        }
         if ($workbench) {
+            $sessionLabel = $caption.SelectSingleNode(".//*[local-name()='TextBlock']")
+            if ($caption.GetAttribute('IsPaneToggleButtonVisible') -ne 'False' -or !$sessionLabel -or
+                $sessionLabel.GetAttribute('Visibility') -ne 'Collapsed') { throw "Initial menu or session is visible ($variant)" }
             if ((Test-Path "$path/WorkbenchAuthenticator.cs") -ne $auth -or $entry.Contains('AddDfuiAuthenticator<WorkbenchAuthenticator>') -ne $auth) { throw 'Workbench auth option mismatch' }
-            $shell = Get-Content "$path/MainWindow.xaml" -Raw
             $shellCode = Get-Content "$path/MainWindow.xaml.cs" -Raw
             if ($shell.Contains('IndustrialLoginView') -ne $auth -or $shellCode.Contains('IDfuiAuthService') -ne $auth) { throw 'Workbench login source mismatch' }
             if ($shellCode.Contains('<param name="auth">') -ne $auth) { throw 'Workbench login parameter documentation mismatch' }

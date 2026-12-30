@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-04
 // 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2026-12-30 Codex 会话切换时同步标题与工作区 / Sync title and workspace with the session
 // 功能说明 / Description : 在 DFUI_APP_NAMESPACE 中组织 dfui-app MainWindow 的窗口作用域与生命周期。
 //                          Coordinates window scope and lifetime for dfui-app MainWindow in DFUI_APP_NAMESPACE.
 // ----------------------------------------------------------------------------
@@ -41,8 +42,8 @@ public sealed partial class MainWindow : Window
     /// 载入 MainWindow 的 XAML 组件，命名控件须在初始化后访问。
     /// <para>Loads the XAML tree for MainWindow. Access named elements only after initialization.</para>
     /// </summary>
-    /// <param name="navigation">传给 MainWindow 的 IDfuiNavigationServiceFactory 输入。 / IDfuiNavigationServiceFactory input to MainWindow.</param>
-    /// <param name="auth">传给 BindAuthService 的 IDfuiAuthService 输入。 / IDfuiAuthService input to BindAuthService.</param>
+    /// <param name="navigation">为当前窗口的页面框架创建导航服务。 / Creates navigation for this window’s page frame.</param>
+    /// <param name="auth">负责登录、锁定和会话通知的身份服务。 / Handles sign-in, locking and session events.</param>
     /// <param name="logger">接收诊断事件的日志接口，禁止记录凭据。 / Diagnostic sink that must not receive credentials.</param>
     /// <param name="startup">按启动任务依赖关系安排执行的服务。 / Service sequencing startup tasks according to dependencies.</param>
     public MainWindow(IDfuiNavigationServiceFactory navigation, IDfuiAuthService auth, ILogger<MainWindow> logger, IDfuiStartupRunner startup)
@@ -76,12 +77,12 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>
-    /// 进入宿主启动流程，调用方应等待初始化结果后再使用服务。
-    /// <para>Starts the hosted operation. Await initialization before consuming the service.</para>
+    /// 执行启动任务并打开首页。就绪后按当前会话决定是否显示工作区。
+    /// <para>Run startup tasks and open the home page. Once ready, show the workspace only if the session permits it.</para>
     /// </summary>
-    /// <param name="token">传播取消请求，不代表底层工作已结束。 / Requests cancellation without certifying completion.</param>
-    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
-    /// <exception cref="InvalidOperationException">当前状态无法完成 StartAsync 所要求的操作。 / The current state prevents completion of start async.</exception>
+    /// <param name="token">取消本次启动。 / Requests cancellation of startup.</param>
+    /// <returns>启动和首页导航任务。 / Startup and home navigation task.</returns>
+    /// <exception cref="InvalidOperationException">无法打开首页。 / The home route could not be opened.</exception>
     public async Task StartAsync(CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
@@ -96,8 +97,8 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>
-    /// MainWindow 处理 Show Startup Failure 时使用 Get，结果受本次调用上下文约束。
-    /// <para>Uses Get in the MainWindow path for show startup failure.</para>
+    /// 停止进度环并显示启动失败提示。
+    /// <para>Stop the progress ring and show the startup error.</para>
     /// </summary>
     public void ShowStartupFailure()
     {
@@ -118,9 +119,13 @@ public sealed partial class MainWindow : Window
     private void UpdateSession()
     {
         bool signedIn = _ready && _auth.IsAuthenticated && !_auth.IsLocked;
+        // [AI-Note] 锁定后收起页面树，避免登录页透出内容或焦点回到后台控件。
+        // [AI-Note] Hide the page tree on lock to keep its content and focus out of the sign-in view.
         Navigation.IsEnabled = signedIn;
-        Login.Visibility = signedIn ? Visibility.Collapsed : Visibility.Visible;
-        if (!signedIn) Login.PrepareForSignIn();
+        Navigation.Visibility = signedIn ? Visibility.Visible : Visibility.Collapsed;
+        AppTitleBar.Title = signedIn ? Title : string.Empty;
+        Login.Visibility = _ready && !signedIn ? Visibility.Visible : Visibility.Collapsed;
+        if (_ready && !signedIn) Login.PrepareForSignIn();
     }
 
     private void OnClosed(object sender, WindowEventArgs args)

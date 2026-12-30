@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-07 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-21 Codex 按登录选项生成参数说明 / Match parameter docs to the authentication option
+//                          2026-12-30 Codex 会话切换时同步标题与工作区 / Sync title and workspace with the session
 // 功能说明 / Description : 在 DFUI_APP_NAMESPACE 中组织 dfui-workbench MainWindow 的窗口作用域与生命周期。
 //                          Coordinates window scope and lifetime for dfui-workbench MainWindow in DFUI_APP_NAMESPACE.
 // ----------------------------------------------------------------------------
@@ -47,9 +48,9 @@ public sealed partial class MainWindow : Window
     /// 载入 MainWindow 的 XAML 组件，命名控件须在初始化后访问。
     /// <para>Loads the XAML tree for MainWindow. Access named elements only after initialization.</para>
     /// </summary>
-    /// <param name="navigation">传给 MainWindow 的 IDfuiNavigationServiceFactory 输入。 / IDfuiNavigationServiceFactory input to MainWindow.</param>
+    /// <param name="navigation">为当前窗口的页面框架创建导航服务。 / Creates navigation for this window’s page frame.</param>
     /// <param name="startup">按启动任务依赖关系安排执行的服务。 / Service sequencing startup tasks according to dependencies.</param>
-    /// <param name="config">传给 SetPinned 的 IDfuiConfigStore 输入。 / IDfuiConfigStore input to SetPinned.</param>
+    /// <param name="config">提供界面语言与侧栏固定状态。 / Supplies the display language and pinned navigation state.</param>
     // #if (with-auth)
     /// <param name="auth">工作台登录和锁屏使用的身份验证服务。 / Authentication service for workbench sign-in and locking.</param>
     // #endif
@@ -92,12 +93,12 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>
-    /// 进入宿主启动流程，调用方应等待初始化结果后再使用服务。
-    /// <para>Starts the hosted operation. Await initialization before consuming the service.</para>
+    /// 执行启动任务并打开首页。就绪后按当前会话决定是否显示工作区。
+    /// <para>Run startup tasks and open the home page. Once ready, show the workspace only if the session permits it.</para>
     /// </summary>
-    /// <param name="token">传播取消请求，不代表底层工作已结束。 / Requests cancellation without certifying completion.</param>
-    /// <returns>用于观察本次操作完成或失败的任务。 / Await to observe completion or failure.</returns>
-    /// <exception cref="InvalidOperationException">当前状态无法完成 StartAsync 所要求的操作。 / The current state prevents completion of start async.</exception>
+    /// <param name="token">取消本次启动。 / Requests cancellation of startup.</param>
+    /// <returns>启动和首页导航任务。 / Startup and home navigation task.</returns>
+    /// <exception cref="InvalidOperationException">无法打开首页。 / The home route could not be opened.</exception>
     public async Task StartAsync(CancellationToken token)
     {
         Startup.Begin(WorkbenchText.Get("Starting"));
@@ -114,8 +115,8 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>
-    /// MainWindow 处理 Show Startup Failure 时使用 ShowError，结果受本次调用上下文约束。
-    /// <para>Uses ShowError in the MainWindow path for show startup failure.</para>
+    /// 在启动层显示失败提示，当前窗口不提供重试。
+    /// <para>Show the startup error without a retry action in this window.</para>
     /// </summary>
     public void ShowStartupFailure() => Startup.ShowError(WorkbenchText.Get("StartupFailure"), retryable: false);
     private void OnToggleRail(TitleBar sender, object args) { if (Rail.IsEnabled) Rail.TogglePinned(); }
@@ -133,7 +134,13 @@ public sealed partial class MainWindow : Window
         Login.Visibility = signedIn ? Visibility.Collapsed : Visibility.Visible;
         if (!signedIn) Login.PrepareForSignIn();
         // #endif
+        // [AI-Note] 登录和锁屏时只保留拖动区与系统按钮，页面和会话信息一起隐藏。
+        // [AI-Note] Keep window dragging and caption buttons while hiding pages and session details on lock.
         Rail.IsEnabled = signedIn;
+        Rail.Visibility = signedIn ? Visibility.Visible : Visibility.Collapsed;
+        AppTitleBar.Title = signedIn ? Title : string.Empty;
+        AppTitleBar.IsPaneToggleButtonVisible = signedIn;
+        SessionLabel.Visibility = Rail.Visibility;
         Localize();
     }
     private void Localize()
@@ -141,11 +148,12 @@ public sealed partial class MainWindow : Window
         HomeItem.Content = WorkbenchText.Get("Home");
         MonitorItem.Content = WorkbenchText.Get("Monitor");
         SettingsItem.Content = WorkbenchText.Get("Settings");
-        SessionLabel.Text = WorkbenchText.Get("Simulation");
+        string session = WorkbenchText.Get("Simulation");
         // #if (with-auth)
         LockItem.Content = WorkbenchText.Get("Lock");
-        SessionLabel.Text = _auth.CurrentSession?.DisplayName ?? WorkbenchText.Get("SignInRequired");
+        session = _auth.CurrentSession?.DisplayName ?? WorkbenchText.Get("SignInRequired");
         // #endif
+        SessionLabel.Text = Rail.IsEnabled ? session : string.Empty;
     }
     private void OnClosed(object sender, WindowEventArgs args)
     {

@@ -6,6 +6,7 @@
 创建时间 / Created     : 2026-12-04
 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+                         2026-12-30 Codex 登录时隐藏工作区和标题 / Hide the workspace and caption during sign-in
 功能说明 / Description : 声明 MainWindow 的页面结构、资源和绑定。
                          Declares the visual tree, resources and bindings for MainWindow.
 ============================================================================
@@ -25,22 +26,21 @@
     xmlns:df="using:WinUI.DFUI.Controls">
   <Grid x:Name="Root" Background="{ThemeResource DfCanvas}">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-    <TitleBar x:Name="AppTitleBar" Title="DfuiStarter" Style="{StaticResource DfTitleBar}" AutomationProperties.AutomationId="AppTitleBar"/>
-    <Grid Grid.Row="1">
-      <NavigationView x:Name="Navigation" IsSettingsVisible="False" IsBackButtonVisible="Collapsed"
-          IsEnabled="False" ItemInvoked="OnNavigate" PaneDisplayMode="LeftCompact">
-        <NavigationView.MenuItems>
-          <NavigationViewItem x:Name="HomeItem" Tag="home" Icon="Home" AutomationProperties.AutomationId="HomeRoute"/>
-          <NavigationViewItem x:Name="ActivityItem" Tag="activity" Icon="AllApps" AutomationProperties.AutomationId="ActivityRoute"/>
-          <!--#if (with-hmi)-->
-          <NavigationViewItem x:Name="HmiItem" Tag="hmi" Icon="ShowResults" AutomationProperties.AutomationId="HmiRoute"/>
-          <!--#endif-->
-        </NavigationView.MenuItems>
-        <Frame x:Name="PageFrame"/>
-      </NavigationView>
-      <df:IndustrialLoginView x:Name="Login" IsEnabled="False" AutomationProperties.AutomationId="LoginGate"/>
-      <ProgressRing x:Name="StartupProgress" IsActive="True" Width="32" Height="32" VerticalAlignment="Center"/>
-      <InfoBar x:Name="StartupFailure" IsClosable="False" Severity="Error" VerticalAlignment="Bottom"/>
-    </Grid>
+    <!-- 保留窗口拖动区，进入工作区后再显示标题。 / Keep the drag region and show the title only inside the workspace. -->
+    <TitleBar x:Name="AppTitleBar" Canvas.ZIndex="3" Background="Transparent" Style="{StaticResource DfTitleBar}" AutomationProperties.AutomationId="AppTitleBar"/>
+    <NavigationView Grid.Row="1" x:Name="Navigation" Visibility="Collapsed" IsSettingsVisible="False" IsBackButtonVisible="Collapsed"
+        IsEnabled="False" ItemInvoked="OnNavigate" PaneDisplayMode="LeftCompact">
+      <NavigationView.MenuItems>
+        <NavigationViewItem x:Name="HomeItem" Tag="home" Icon="Home" AutomationProperties.AutomationId="HomeRoute"/>
+        <NavigationViewItem x:Name="ActivityItem" Tag="activity" Icon="AllApps" AutomationProperties.AutomationId="ActivityRoute"/>
+        <!--#if (with-hmi)-->
+        <NavigationViewItem x:Name="HmiItem" Tag="hmi" Icon="ShowResults" AutomationProperties.AutomationId="HmiRoute"/>
+        <!--#endif-->
+      </NavigationView.MenuItems>
+      <Frame x:Name="PageFrame"/>
+    </NavigationView>
+    <df:IndustrialLoginView Grid.RowSpan="2" x:Name="Login" Visibility="Collapsed" IsEnabled="False" AutomationProperties.AutomationId="LoginGate"/>
+    <ProgressRing Grid.RowSpan="2" x:Name="StartupProgress" IsActive="True" Width="32" Height="32" VerticalAlignment="Center"/>
+    <InfoBar Grid.Row="1" x:Name="StartupFailure" IsClosable="False" Severity="Error" VerticalAlignment="Bottom"/>
   </Grid>
 </Window>

@@ -6,6 +6,7 @@
 创建时间 / Created     : 2026-12-07
 修改记录 / History     : 2026-12-07 Codex 首次纳入版本库 / First tracked revision
                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+                         2026-12-30 Codex 登录时隐藏工作区和标题 / Hide the workspace and caption during sign-in
 功能说明 / Description : 声明 MainWindow 的页面结构、资源和绑定。
                          Declares the visual tree, resources and bindings for MainWindow.
 ============================================================================
@@ -25,11 +26,12 @@
     xmlns:df="using:WinUI.DFUI.Controls">
   <Grid x:Name="Root" Background="{ThemeResource DfCanvas}">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-    <TitleBar x:Name="AppTitleBar" Title="DfuiWorkbench" Style="{StaticResource DfTitleBar}"
-        IsPaneToggleButtonVisible="True" PaneToggleRequested="OnToggleRail" AutomationProperties.AutomationId="AppTitleBar">
-      <TitleBar.Content><TextBlock x:Name="SessionLabel" Style="{StaticResource DfSecondaryText}" TextTrimming="CharacterEllipsis"/></TitleBar.Content>
+    <!-- 保留窗口拖动区，进入工作区后再显示标题。 / Keep the drag region and show the title only inside the workspace. -->
+    <TitleBar x:Name="AppTitleBar" Canvas.ZIndex="3" Background="Transparent" Style="{StaticResource DfTitleBar}"
+        IsPaneToggleButtonVisible="False" PaneToggleRequested="OnToggleRail" AutomationProperties.AutomationId="AppTitleBar">
+      <TitleBar.Content><TextBlock x:Name="SessionLabel" Visibility="Collapsed" Style="{StaticResource DfSecondaryText}" TextTrimming="CharacterEllipsis"/></TitleBar.Content>
     </TitleBar>
-    <df:IndustrialNavigationRail x:Name="Rail" Grid.Row="1" IsEnabled="False" CompactWidth="72" ExpandedWidth="220" ExpansionChanged="OnRailExpansion">
+    <df:IndustrialNavigationRail x:Name="Rail" Grid.Row="1" Visibility="Collapsed" IsEnabled="False" CompactWidth="72" ExpandedWidth="220" ExpansionChanged="OnRailExpansion">
       <df:IndustrialNavigationRail.Brand>
         <StackPanel Margin="16,20,8,20" Spacing="4">
           <TextBlock Text="DF" FontSize="28" FontWeight="Bold" Style="{StaticResource DfBody}"/>
@@ -49,7 +51,7 @@
       <Frame x:Name="PageFrame"/>
     </df:IndustrialNavigationRail>
     <!--#if (with-auth)-->
-    <df:IndustrialLoginView Grid.Row="1" x:Name="Login" IsEnabled="False" AutomationProperties.AutomationId="LoginGate"/>
+    <df:IndustrialLoginView Grid.RowSpan="2" x:Name="Login" IsEnabled="False" AutomationProperties.AutomationId="LoginGate"/>
     <!--#endif-->
     <df:StartupOverlay Grid.RowSpan="2" x:Name="Startup" AutomationProperties.AutomationId="StartupOverlay"/>
   </Grid>
