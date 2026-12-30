@@ -1,0 +1,203 @@
+{
+  "scope": {
+    "zh": "仅核对 Win11 R3 的进程、首窗模块及留存的界面操作。",
+    "en": "Windows 11 R3 process records, initial module samples and captured interactions only."
+  },
+  "head": "f173b38376d59d7d25b49aedd66f5528ade26ece",
+  "run": 52641871125,
+  "workflowNumber": 736,
+  "batch": "templates-03",
+  "frameworkVersion": "2.2.0",
+  "preview": "0.0.0-sdkpreview.gf173b38376d5.n63275b47",
+  "runtime": "win-x64",
+  "dateUtc": "2026-12-30",
+  "sha256": {
+    "ft-run.tar": "d8461240733a1e1f33378f7364c21bc62a398cad9a82ba7bed9607913fcd3400",
+    "f-proof.tar": "5618354dd02add5f5bff2b2162aafb502a6698ca55a9730bc530e20ca37c61af",
+    "WIN11_F173_TEMPLATE_PUBLISH_R3.json": "b8f88d079cb7699fc869c19a0cfa44319bac90ee0436c9c880f3f1829cf2a44e",
+    "index.json": "dccbac476c3710efd53d0b253b16a09a461004e474576bea8185e21de9339e6c",
+    "WorkbenchLaunch.cs": "3df42325a547fe0a2c3a2d42d5c2e40dc6d2f06b87421b9ef0366d864917f326",
+    "WorkbenchLaunch.exe": "6eb5372c5e2402f890e9f235ff7b392a4b4a34da05eb499817c37751018a13cb"
+  },
+  "launcherImageHashSource": "Windows collector and runtime index only",
+  "totals": {
+    "runtimeArchiveFiles": 88,
+    "publishArchiveFiles": 36,
+    "processes": 7,
+    "observedWindows": 7,
+    "zeroExitCodes": 7,
+    "manifestMatchedModuleEntries": 34,
+    "applicationEntries": 14,
+    "dfuiLibraryEntries": 20,
+    "bridgeDeployed": 3,
+    "bridgeObservedAtSample": 0,
+    "capturePairs": 33,
+    "nonemptyTrees": 32
+  },
+  "variants": [
+    {
+      "variant": "workbench-default",
+      "publishManifestSha256": "352d578a29188eb8cf1144042147ecc955d6fdc4e8c4796948498d7d46f30d2d",
+      "loadReceiptSha256": "e28c2593b036e625d1c5ec3d83856ca92d48ad60bbbeb1d2978fb47aafc432e8",
+      "exitReceiptSha256": "36f16ee1dde1980e0bb6b225879c9b3fa809406a0085c4fcfce7db3fa2a82174",
+      "moduleCount": 4,
+      "dfuiDllsLoaded": 2,
+      "bridgeDeployed": false,
+      "bridgeObserved": false,
+      "windowObserved": true,
+      "exitCode": 0,
+      "capturePairs": 8,
+      "captureGroup": "ft-01",
+      "nonemptyTrees": 8,
+      "observations": [
+        "agreementBlock",
+        "codeForm",
+        "authenticationServiceRequired"
+      ]
+    },
+    {
+      "variant": "workbench-noauth",
+      "publishManifestSha256": "1628d45d30f4bc0383370a922b46e36a5466f9400dc31d7d591f09180e963ab8",
+      "loadReceiptSha256": "3b6d75a534716cde79d6512f75bcc1637dc3facb2ff74bf89945c698878c0cda",
+      "exitReceiptSha256": "970eaea4ef4cae1de956e7921cd983f31095f5cf8bd8e9b58cce68ac47fc93be",
+      "moduleCount": 4,
+      "dfuiDllsLoaded": 2,
+      "bridgeDeployed": false,
+      "bridgeObserved": false,
+      "windowObserved": true,
+      "exitCode": 0,
+      "capturePairs": 3,
+      "captureGroup": "ft-02",
+      "nonemptyTrees": 3,
+      "observations": [
+        "overview",
+        "sampleTask",
+        "completedWithRunningTextZh"
+      ]
+    },
+    {
+      "variant": "workbench-communication",
+      "publishManifestSha256": "f66bd516f505fc44b0041beb7cad2430989e2ddca6cbf38d1ee12367e4e6bdfd",
+      "loadReceiptSha256": "a8b9a2ee6d12a7edee7ae6931e55681aa9204495ba068ed06cb83de0c8897fba",
+      "exitReceiptSha256": "e2555d6a2110351cd003ac0aeb4d450ad99cfe45245a8d8118b220e664e72349",
+      "moduleCount": 6,
+      "dfuiDllsLoaded": 4,
+      "bridgeDeployed": true,
+      "bridgeObserved": false,
+      "windowObserved": true,
+      "exitCode": 0,
+      "capturePairs": 2,
+      "captureGroup": "ft-03",
+      "nonemptyTrees": 2,
+      "observations": [
+        "signIn",
+        "qrModeOnly"
+      ]
+    },
+    {
+      "variant": "workbench-noauth-communication",
+      "publishManifestSha256": "da7080028e86298a2e1aaaf223602b9c23776ad592cff27846f87a76bc643636",
+      "loadReceiptSha256": "7903e3e4d984c94ecaaf9ee462b5ef1762b8e89f381b9cf710bd3a53994e8afe",
+      "exitReceiptSha256": "c48d5bef63a47f226d3695f219536ddcdc4c08e7495847a245860d7fc9a5dde4",
+      "moduleCount": 6,
+      "dfuiDllsLoaded": 4,
+      "bridgeDeployed": true,
+      "bridgeObserved": false,
+      "windowObserved": true,
+      "exitCode": 0,
+      "capturePairs": 11,
+      "captureGroup": "ft-04",
+      "nonemptyTrees": 11,
+      "observations": [
+        "windowNotification",
+        "switchToEnglish",
+        "existingChineseNotificationExpired",
+        "sampleTask",
+        "completedWithRunningTextEn",
+        "returnToChinese"
+      ]
+    },
+    {
+      "variant": "app-default",
+      "publishManifestSha256": "f0af0d7efc16ff61e08e366a865f5a1e7b0e583a542538692bffd487ef7e5919",
+      "loadReceiptSha256": "dc8c5225228efa18c1fb286ddf7213c7cf04d4e83dfaa90b6c844baebe3452a9",
+      "exitReceiptSha256": "4146e53229e8ac44f889f0f70514d267c62f454f6251a304b3a3dc0c3a4448df",
+      "moduleCount": 4,
+      "dfuiDllsLoaded": 2,
+      "bridgeDeployed": false,
+      "bridgeObserved": false,
+      "windowObserved": true,
+      "exitCode": 0,
+      "capturePairs": 2,
+      "captureGroup": "ft-05",
+      "nonemptyTrees": 2,
+      "observations": [
+        "agreementBlock"
+      ]
+    },
+    {
+      "variant": "app-demo-auth",
+      "publishManifestSha256": "83fc4ab3dfe4a7ae27c9d2d2691e730a108d95294310ac49bc5dc7254dc4a20c",
+      "loadReceiptSha256": "960617807d911931e80e5ac89d026e793e1accf41d022253043eeb132599ef74",
+      "exitReceiptSha256": "f0775016c1d5c30eeb2a93a0c707051fd6b6e84ca8c0af69eb4236fede499f11",
+      "moduleCount": 4,
+      "dfuiDllsLoaded": 2,
+      "bridgeDeployed": false,
+      "bridgeObserved": false,
+      "windowObserved": true,
+      "exitCode": 0,
+      "capturePairs": 6,
+      "captureGroup": "ft-06",
+      "nonemptyTrees": 5,
+      "observations": [
+        "sampleSignIn",
+        "overview",
+        "signOut",
+        "returnToSignIn"
+      ]
+    },
+    {
+      "variant": "app-communication",
+      "publishManifestSha256": "00931df3f3c11c52bb4faacc05245cd8d81f28012a250de3875cbed1de20d6ad",
+      "loadReceiptSha256": "88735d3df0291a37e2bd33b1a77e9fd3abc40e0e11e62e14f012d6701ca5c955",
+      "exitReceiptSha256": "e65414c2d7d8bf4f88ed8196927d057d16dd546c55b4c2851b9c6d013ae5b317",
+      "moduleCount": 6,
+      "dfuiDllsLoaded": 4,
+      "bridgeDeployed": true,
+      "bridgeObserved": false,
+      "windowObserved": true,
+      "exitCode": 0,
+      "capturePairs": 1,
+      "captureGroup": "ft-07",
+      "nonemptyTrees": 1,
+      "observations": [
+        "signInOnly"
+      ]
+    }
+  ],
+  "captureGap": {
+    "file": "ft-06-signin.md",
+    "usableTree": false,
+    "screenshotPresent": true
+  },
+  "taskDisplay": [
+    {
+      "capture": "ft-02-monitor",
+      "state": "已完成",
+      "detail": "正在运行示例任务",
+      "matchingCompletionLog": true,
+      "consistent": false
+    },
+    {
+      "capture": "ft-04-en-monitor",
+      "state": "Succeeded",
+      "detail": "Running sample task",
+      "matchingCompletionLog": true,
+      "consistent": false
+    }
+  ],
+  "limits": {
+    "zh": "未监视完整模块生命周期。未验证生产鉴权、现场通讯或设备写入。",
+    "en": "No lifetime module trace, production authentication, field communication or device write verification."
+  }
+}

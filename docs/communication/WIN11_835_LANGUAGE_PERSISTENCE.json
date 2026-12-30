@@ -1,0 +1,134 @@
+{
+  "source": "8358d3a207f9fe03fd87bd982d4a93fd58199bf6",
+  "build": "#734",
+  "win-x64": "Language",
+  "launchLanguageOverride": false,
+  "directoryWasNew": true,
+  "archiveSha256": "f6cb7dbbe61a7974d63669fe81175927248bdc6691c0b358caa3763d2aef648e",
+  "files": 24,
+  "manifestSha256": "04e7d3f6e959263cd659959c3194e8e196c3ffcd6f3c6bbdc86b0433bc714762",
+  "launcher": {
+    "launcherSource": "686b999a98fc79925a172d03578cf08e20545eae7283731dc903c6090d35a3f4",
+    "launcherBinary": "b60a3326dcc256f3c815a50d0d9c5a926d6eda1de4e1c68c872f51129edc5a75"
+  },
+  "observedPreferenceSha256": {
+    "zh-CN": "315f7b86bc870e93b2b05ff95386fe4eab4bdf2ee49f4badc21db27dba5d7e2b",
+    "en-US": "5c49f88dafe66e0ecdca8f682ae0b38c38ccd3ad464e3358e899beca88c18560"
+  },
+  "sessions": [
+    {
+      "run": 1,
+      "started": "2026-12-30T04:25:55.1036342Z",
+      "exitObserved": "2026-12-30T04:26:47.7419634Z",
+      "code": 0,
+      "startSha256": "68cf214465481ee9f34fe63e95d393eb991ae38846f3bd4143795a9f39d413b6",
+      "exitSha256": "63a9b4b75eaa4bcb12fd11f80dcb21a6c860cd9463fa28d3282be133ec40b505",
+      "restart": {
+        "started": "2026-12-30T04:26:47.7444195Z",
+        "exitObserved": "2026-12-30T04:27:25.2670537Z",
+        "language": "en",
+        "sha256": "6937d1d60709b32282d594ef7fa49f9a953ec26f46cdb5848500497deb42d344",
+        "code": 0,
+        "moduleHashes": {
+          "WinUI.DFUI.Communication.dll": "9b96fd23142ff436458ac9d9b9d596731cb6cf9a9de251f67deee7c69570e81b",
+          "WinUI.DFUI.Controls.dll": "9498b0137758ef81c39e07797d0cec5236bfb9c5c4491dc8f25f957398d3a7f1",
+          "WinUI.DFUI.Core.dll": "5542a046822a5824b401cbb5bb9d283735f90bab317bc627d6faaa037c058374",
+          "WinUI.DFUI.Demo.dll": "6d3ce4954f5c686b1f9d6fdc0c80510603c272f00d50dc6827ad6a55d4fee5e4",
+          "WinUI.DFUI.Demo.exe": "e915ad11027d75135ed351ed98f84dc124698708161ea4e9e0b1708b96f1bbdf",
+          "WinUI.DFUI.Diagnostics.dll": "a927663055f57f72de946fb08c57515f54cdfd399fa48b0e8442300dc8a55b71",
+          "WinUI.DFUI.Storage.Sqlite.dll": "e5eac23e0d478adbe27b591229b2979bd0dd968e936185a45562e094841e7671"
+        }
+      }
+    },
+    {
+      "run": 2,
+      "started": "2026-12-30T04:29:15.1612327Z",
+      "exitObserved": "2026-12-30T04:29:49.6496053Z",
+      "code": 0,
+      "startSha256": "4b3c664004263a8d0e65ec8ecd6e9bee88d01106c3676e04019b3c10c44f8f1d",
+      "exitSha256": "1172cbfcbabbf4988102d5bd76f0cf09be5e50a5089830d140bba13f72959138",
+      "restart": {
+        "started": "2026-12-30T04:29:49.6503630Z",
+        "exitObserved": "2026-12-30T04:30:18.0359314Z",
+        "language": "zh",
+        "sha256": "7d4aad5620f93942d733940c5d1776c06d42ea5979ea933d972c2aa6a5477b61",
+        "code": 0,
+        "moduleHashes": {
+          "WinUI.DFUI.Communication.dll": "9b96fd23142ff436458ac9d9b9d596731cb6cf9a9de251f67deee7c69570e81b",
+          "WinUI.DFUI.Controls.dll": "9498b0137758ef81c39e07797d0cec5236bfb9c5c4491dc8f25f957398d3a7f1",
+          "WinUI.DFUI.Core.dll": "5542a046822a5824b401cbb5bb9d283735f90bab317bc627d6faaa037c058374",
+          "WinUI.DFUI.Demo.dll": "6d3ce4954f5c686b1f9d6fdc0c80510603c272f00d50dc6827ad6a55d4fee5e4",
+          "WinUI.DFUI.Demo.exe": "e915ad11027d75135ed351ed98f84dc124698708161ea4e9e0b1708b96f1bbdf",
+          "WinUI.DFUI.Diagnostics.dll": "a927663055f57f72de946fb08c57515f54cdfd399fa48b0e8442300dc8a55b71",
+          "WinUI.DFUI.Storage.Sqlite.dll": "e5eac23e0d478adbe27b591229b2979bd0dd968e936185a45562e094841e7671"
+        }
+      }
+    },
+    {
+      "run": 3,
+      "started": "2026-12-30T04:30:27.6070839Z",
+      "exitObserved": "2026-12-30T04:30:51.3435757Z",
+      "code": 0,
+      "startSha256": "16c210484cb2d43ccb3173ad1f571f817bbc050901960d61d52621218cba781e",
+      "exitSha256": "7448ae476917657409aa1894a6468f5886293cf90cf282af6207682144f330c3"
+    }
+  ],
+  "pairs": [
+    {
+      "name": "cold",
+      "runIndex": 1,
+      "visible": "zh",
+      "png": "d738f58ffc78ee339aa4e717256f87ab88edd1a571916496579bd16799fbfd35",
+      "uia": "3525dcf8e46c19f8a2443918959bc2835bdb8bcf59719e80018a12ed3e331b5f",
+      "observed": "2026-12-30T04:26:23.2790294Z"
+    },
+    {
+      "name": "choices",
+      "runIndex": 1,
+      "visible": "zh",
+      "png": "02029bf4be51e9dcc7f78e8ef0e7393bc4c9b70301df5176093f653240373c33",
+      "uia": "1813bb2a2f7fdf11f241a0856ca253c18d5a15eeefc26d9c88483d9ba02c9ee7",
+      "observed": "2026-12-30T04:26:35.5099389Z"
+    },
+    {
+      "name": "english",
+      "runIndex": 2,
+      "visible": "en",
+      "png": "cb723a586085d53391a4ed4ffb148950c95f71386dfd21df759aee67554262fe",
+      "uia": "f83150b0cf3691749fdab537fa779d9db086e7954301e41d9757d784ea4a3a87",
+      "observed": "2026-12-30T04:27:11.1956750Z"
+    },
+    {
+      "name": "reopen-en",
+      "runIndex": 3,
+      "visible": "en",
+      "png": "cb723a586085d53391a4ed4ffb148950c95f71386dfd21df759aee67554262fe",
+      "uia": "f83150b0cf3691749fdab537fa779d9db086e7954301e41d9757d784ea4a3a87",
+      "observed": "2026-12-30T04:29:28.4515614Z"
+    },
+    {
+      "name": "return-choices",
+      "runIndex": 3,
+      "visible": "en",
+      "png": "24f6befbb236cdf4ad55fa5d7da11b57008f9bb56761e8ba9692de9931fda269",
+      "uia": "5da63da5f90aa21042ebffc48bcaf81497dcad1f07f4e3ea87380959d3b57ffa",
+      "observed": "2026-12-30T04:29:39.9719069Z"
+    },
+    {
+      "name": "back-zh",
+      "runIndex": 4,
+      "visible": "zh",
+      "png": "d738f58ffc78ee339aa4e717256f87ab88edd1a571916496579bd16799fbfd35",
+      "uia": "3525dcf8e46c19f8a2443918959bc2835bdb8bcf59719e80018a12ed3e331b5f",
+      "observed": "2026-12-30T04:30:09.6571439Z"
+    },
+    {
+      "name": "reopen-zh",
+      "runIndex": 5,
+      "visible": "zh",
+      "png": "d738f58ffc78ee339aa4e717256f87ab88edd1a571916496579bd16799fbfd35",
+      "uia": "3525dcf8e46c19f8a2443918959bc2835bdb8bcf59719e80018a12ed3e331b5f",
+      "observed": "2026-12-30T04:30:42.4230325Z"
+    }
+  ]
+}
