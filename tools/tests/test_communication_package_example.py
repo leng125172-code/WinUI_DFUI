@@ -5,6 +5,7 @@
 # 创建人员 / Author      : Codex (AI Assisted)
 # 创建时间 / Created     : 2027-01-02
 # 修改记录 / History     : 2027-01-02 Codex 初始创建 / Initial creation
+#                          2027-01-02 Codex 覆盖零序号和晚订阅 / Cover sequence zero and late subscriptions
 # 功能说明 / Description : 检查示例拒绝不完整或不匹配的证据
 #                          Reject incomplete and mismatched reader evidence
 # ----------------------------------------------------------------------------
@@ -46,7 +47,7 @@ class ReaderReceiptTests(unittest.TestCase):
             self.report["packages"].append({"id": identity, "version": "1.0.0", "file": filename,
                                             "repositoryCommit": self.report["sourceCommit"],
                                             "sha256": READER["digest"](raw), "sha512": READER["CHECKS"]["sha512"](raw)})
-        self.lines = ["Simulator X64", *(f"2027-01-02T02:00:0{i}+08:00 count Good {i}" for i in range(5)), "Released"]
+        self.lines = ["Simulator X64", *(f"2027-01-02T02:00:0{i}+08:00 count Good {i} seq={i}" for i in range(5)), "Released"]
 
     def stage(self) -> None:
         """将临时源复制到新目录。 / Copy the fixture packages to a new source."""
@@ -58,6 +59,19 @@ class ReaderReceiptTests(unittest.TestCase):
         self.assertEqual(len(list((self.root / "copy").iterdir())), 3)
         READER["verify_lines"](self.lines, "x64")
         READER["verify_lines"](["Simulator ARM64", *self.lines[1:]], "arm64")
+
+    def test_late_subscriber(self) -> None:
+        """首个序号较大仍为有效读数。 / A higher starting sequence is also valid."""
+        lines = [self.lines[0], *(line[:-1] + str(i + 17) for i, line in enumerate(self.lines[1:6])), self.lines[-1]]
+        READER["verify_lines"](lines, "x64")
+
+    def test_repeated_or_invalid_sequence(self) -> None:
+        """初次收到零应通过，重复零、倒退及越界应拒绝。 / Accept zero once and reject repeats, reversal and out-of-range values."""
+        for position, value in ((1, "-1"), (2, "0"), (4, "1"), (4, "02"), (5, str(2**63))):
+            lines = self.lines.copy()
+            lines[position] = lines[position][:-1] + value
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "sample (order|sequence)"):
+                READER["verify_lines"](lines, "x64")
 
     def test_missing_archive(self) -> None:
         """还原前拒绝丢失的包。 / Fail before restore when a package is absent."""
@@ -95,7 +109,7 @@ class ReaderReceiptTests(unittest.TestCase):
         for damaged in (["Simulator ARM64", *lines[1:]], lines[1:], lines[:-1],
                         [*lines[:2], lines[2].replace("Good", "Bad"), *lines[3:]],
                         [lines[0], lines[2], lines[1], *lines[3:]],
-                        [lines[0], *(line[:-1] + "0" for line in lines[1:6]), lines[-1]],
+                        [lines[0], *(line.replace(f"Good {i}", "Good 0") for i, line in enumerate(lines[1:6])), lines[-1]],
                         [*lines[:-1], "Stopping"]):
             with self.subTest(damaged=damaged), self.assertRaises(ValueError):
                 READER["verify_lines"](damaged, "x64")

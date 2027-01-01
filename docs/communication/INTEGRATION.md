@@ -13,7 +13,7 @@ python3 tools/Run-CommunicationReadExample.py --receipt artifacts/counter-sdk --
 
 第一条命令从当前提交打出四个预览包，运行合同测试、短时负载和重复启停。第二条命令把[控制台工程](../../samples/Communication.ReadConsole/Communication.ReadConsole.csproj)和源码复制到仓库外的临时目录，只从本地包源还原。它核对 NuGet 还原图、包摘要、发布 DLL、运行架构和读数。再次执行时请换用新的输出路径，保留前一批的记录。
 
-正常输出的第一行是 `Simulator X64` 或 `Simulator ARM64`。接下来的五行依次显示接收时间、点位名、质量和数值。订阅建立时设备可能已读过几次，因此第一条数据的值不一定是 1。若缺少 `Released`，先查标准错误和退出码。
+正常输出的第一行是 `Simulator X64` 或 `Simulator ARM64`。接下来的五行依次显示接收时间、点位名、质量、数值和会话内的序号。第一条读数的序号可以是 0，晚订阅时也可能大于 0。后续序号须递增。若缺少 `Released`，先查标准错误和退出码。
 
 ## 在自己的服务中接入
 

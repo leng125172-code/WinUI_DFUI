@@ -4,6 +4,7 @@
 // 创建人员 / Author      : Codex (AI Assisted)
 // 创建时间 / Created     : 2027-01-02
 // 修改记录 / History     : 2027-01-02 Codex 初始创建 / Initial creation
+//                          2027-01-02 Codex 接受首个零序号并核对后续顺序 / Accept an initial zero and check subsequent ordering
 // 功能说明 / Description : 订阅一个模拟计数点，显示五条读数
 //                          Subscribe to a simulated counter and display five readings
 // ----------------------------------------------------------------------------
@@ -67,7 +68,9 @@ internal static class Program
             await using var subscription = supervisor.TrySubscribe(session).Subscription
                 ?? throw new InvalidOperationException("The simulated session is unavailable.");
             Console.WriteLine($"Simulator {RuntimeInformation.ProcessArchitecture}");
-            long previous = 0;
+            // [AI-Note] 首条序号可以是 0。订阅较晚也可能从更大的序号开始。
+            // [AI-Note] The first sequence may be zero or higher for a late subscriber.
+            long previous = -1;
             for (int received = 0; received < 5; received++)
             {
                 var batch = await subscription.ReadAsync(maximumSamples: 1, cancellationToken: deadline.Token);
@@ -75,9 +78,9 @@ internal static class Program
                 var sample = batch.Samples.Single();
                 if (sample.Session != session || sample.Sequence <= previous || sample.PointId != "count" ||
                     sample.Quality != CommunicationQuality.Good || sample.Value is null)
-                    throw new InvalidDataException("Invalid simulated sample.");
+                    throw new InvalidDataException($"Invalid simulated sample. Sequence {sample.Sequence}, previous {previous}, quality {sample.Quality}.");
                 previous = sample.Sequence;
-                Console.WriteLine($"{sample.ReceivedAt:O} {sample.PointId} {sample.Quality} {sample.Value.ToObject()}");
+                Console.WriteLine($"{sample.ReceivedAt:O} {sample.PointId} {sample.Quality} {sample.Value.ToObject()} seq={sample.Sequence}");
             }
         }
         finally

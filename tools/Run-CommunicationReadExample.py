@@ -5,6 +5,7 @@
 # 创建人员 / Author      : Codex (AI Assisted)
 # 创建时间 / Created     : 2027-01-02
 # 修改记录 / History     : 2027-01-02 Codex 初始创建 / Initial creation
+#                          2027-01-02 Codex 分别核对首条和后续序号 / Check first and subsequent sequence numbers
 # 功能说明 / Description : 从本地预览包还原并运行五次只读采样
 #                          Restore the local preview and read five simulated samples
 # ----------------------------------------------------------------------------
@@ -81,13 +82,18 @@ def verify_lines(lines: list[str], architecture: str) -> None:
     require(len(lines) == 7 and lines[0] == "Simulator " + architecture.upper() and
             lines[-1] == "Released", "Wrong process architecture, sample count or release marker.")
     previous = None
+    last_sequence = -1
     for line in lines[1:6]:
-        timestamp, point, quality, value = line.split()
+        timestamp, point, quality, value, token = line.split()
+        require(re.fullmatch(r"seq=(?:0|[1-9][0-9]*)", token) is not None, "Malformed sample sequence.")
+        sequence = int(token[4:])
+        require(last_sequence < sequence <= 2**63 - 1, "Invalid sample order.")
+        last_sequence = sequence
         require(point == "count" and quality == "Good" and value.isdecimal(), "Invalid counter reading.")
         instant = datetime.fromisoformat(timestamp)
         require(instant.tzinfo is not None and (previous is None or instant > previous), "Invalid receive time.")
         previous = instant
-    require(len({line.split()[-1] for line in lines[1:6]}) > 1, "The counter never advanced.")
+    require(len({line.split()[3] for line in lines[1:6]}) > 1, "The counter never advanced.")
 
 
 def execute(receipt: Path, work: Path) -> dict:
