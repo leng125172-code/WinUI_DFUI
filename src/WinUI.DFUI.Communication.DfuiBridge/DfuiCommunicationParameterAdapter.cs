@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-10 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-28 Codex 核实设备、提交边界和原始回读 / Verify device, handoff and raw readback
+//                          2027-01-01 Codex 将当前请求的授权复核交给宿主队列 / Bind the current request to the Host execution check
 // 功能说明 / Description : 处理 CommunicationParameterAdapter 中的参数编辑、校验与提交。
 //                          Handles parameter editing, validation and submission in CommunicationParameterAdapter.
 // ----------------------------------------------------------------------------
@@ -137,7 +138,11 @@ public sealed class DfuiCommunicationParameterAdapter : IDfuiParameterAdapter, I
             DfuiParameterWriteResult mapped;
             try
             {
-                var result = await _commands.SubmitAsync(command, cancellationToken).ConfigureAwait(false);
+                // [AI-Note] 复用原参数请求检查操作者和变更范围。自定义网关自行负责在其队列中复核权限。
+                // [AI-Note] Check the actor and changes on the original request. Custom gateways enforce permission in their own queues.
+                var result = _commands is DfuiCommunicationSupervisorCommandGateway gateway
+                    ? await gateway.SubmitAsync(command, token => IsAuthorizedAsync(request, token), cancellationToken).ConfigureAwait(false)
+                    : await _commands.SubmitAsync(command, cancellationToken).ConfigureAwait(false);
                 mapped = await MapCompletionAsync(request, baseline, command.Changes, result).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

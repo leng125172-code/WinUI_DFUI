@@ -8,6 +8,7 @@
 //                          2026-12-27 Codex 接入按需只读查询 / Integrate on-demand read-only queries
 //                          2026-12-27 Codex 按设备共用跨代去重记录 / Share operation history across device sessions
 //                          2027-01-01 Codex 同周期设备按标识错峰 / Stagger equal-period polls by device ID
+//                          2027-01-01 Codex 增加执行前授权复核 / Recheck permission before dispatch
 // 功能说明 / Description : 按设备限制并发启动数，协调会话重连和停机，必需设备掉线时暂停接纳新操作。
 //                          Bounds concurrent starts and coordinates reconnects and shutdown. Required devices must be online for new work.
 // ----------------------------------------------------------------------------
@@ -162,6 +163,32 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
     /// <returns>写入接纳状态和可用于观察执行结果的票据。 / Write admission outcome and a ticket for tracking admitted work.</returns>
     /// <exception cref="ArgumentNullException">必需参数为空引用。 / A required argument is null.</exception>
     public CommunicationCommandSubmission TryEnqueue(CommunicationWriteRequest request, CancellationToken cancellationToken = default)
+        => EnqueueCore(request, null, cancellationToken);
+
+    /// <summary>
+    /// 复用设备写入队列，在设备串行门和 I/O 配额都可用后、调用驱动前复核本次操作的权限。
+    /// <para>Use the device write queue and recheck permission after acquiring serial access and I/O capacity, immediately before calling the driver.</para>
+    /// </summary>
+    /// <remarks>
+    /// 授权回调在后台运行，须自行限制耗时并响应取消。回调持有设备串行门和 I/O 配额，不能反向等待同一队列、配额或宿主停机。
+    /// 返回否或抛出异常时各点按未发送拒绝，已接纳的操作编号仍然保留。撤权无法撤销已经交给驱动的写入。
+    /// <para>The callback runs on a worker. Bound its duration and honor cancellation. It holds serial access and an I/O permit, so it must not wait on the same queue, budget or Host shutdown.
+    /// Denial or failure rejects every point before send and retains the admitted operation ID. Revocation cannot undo a write already handed to the driver.</para>
+    /// </remarks>
+    /// <param name="request">包含会话代次、操作编号、操作者和点位的写入请求。 / Write request with session generation, operation ID, actor and points.</param>
+    /// <param name="authorizeExecutionAsync">按当前权限复核此请求，只有明确允许才可调用驱动。 / Recheck this request against current permissions. Only explicit approval permits dispatch.</param>
+    /// <param name="cancellationToken">请求取消排队、授权或执行。已开始的回调结束后票据才完成。 / Cancel queueing, authorization or execution. The ticket waits for an active callback to finish.</param>
+    /// <returns>接纳状态和终态票据。入队成功不表示已经取得执行权限。 / Admission and completion ticket. Queue admission does not confer execution permission.</returns>
+    /// <exception cref="ArgumentNullException">请求或授权回调为空。 / The request or authorization callback is null.</exception>
+    public CommunicationCommandSubmission TryEnqueueAuthorized(CommunicationWriteRequest request,
+        Func<CancellationToken, Task<bool>> authorizeExecutionAsync, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(authorizeExecutionAsync);
+        return EnqueueCore(request, authorizeExecutionAsync, cancellationToken);
+    }
+
+    private CommunicationCommandSubmission EnqueueCore(CommunicationWriteRequest request,
+        Func<CancellationToken, Task<bool>>? authorizeExecutionAsync, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
         lock (_gate)
@@ -175,7 +202,8 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
                 return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.DuplicateOperation);
             if (entry.History.Writes.Count == _configuration.CommandQueue.MaximumRememberedOperations)
                 return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.DeduplicationCapacityReached);
-            return entry.Owner?.TryEnqueue(request, cancellationToken) ?? CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.NotReady);
+            return entry.Owner?.TryEnqueue(request, authorizeExecutionAsync, cancellationToken)
+                ?? CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.NotReady);
         }
     }
 

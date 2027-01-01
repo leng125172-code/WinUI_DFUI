@@ -4,6 +4,7 @@
 // 创建人员 / Author      : Codex (AI Assisted)
 // 创建时间 / Created     : 2026-12-28
 // 修改记录 / History     : 2026-12-28 Codex 初始创建 / Initial creation
+//                          2027-01-01 Codex 在等待写入配额时撤销参数权限 / Revoke parameter permission during an I/O wait
 // 功能说明 / Description : 使用真实宿主队列和内存模拟设备核对参数提交、版本冲突及重放。
 //                          Check parameter submission, revision conflicts and replay through a hosted simulator.
 // ----------------------------------------------------------------------------
@@ -40,6 +41,24 @@ public sealed class ParameterHostTests : IDfuiCommunicationParameterReadbackSour
         [new SimulatorPoint(Point, CommunicationValue.FromInt64(10), true)], allowWrites: true, supportsCompareAndSwap: true)]);
     private readonly List<DfuiCommunicationParameterAuditRecord> _records = [];
     private Func<Task>? _competingWrite;
+    private Func<DfuiParameterWriteRequest, bool>? _permission;
+
+    private IHost CreateHost(CommunicationIoBudgetOptions? budget = null)
+    {
+        var builder = new HostApplicationBuilder(new HostApplicationBuilderSettings { DisableDefaults = true });
+        builder.Services.AddSingleton(_catalog);
+        builder.Services.AddDfuiCommunicationSessionFactory<SimulatorSessionFactory>(
+            SimulatorSessionFactory.CapabilityId, "PointClient", "SimulatedMemory",
+            CommunicationIoKind.Asynchronous, CommunicationIoKind.Asynchronous);
+        builder.Services.AddDfuiCommunication(options =>
+        {
+            options.EnableConnections = options.EnableWrites = true;
+            if (budget is not null) options.IoBudget = budget;
+            options.AddDevice(new(Device, "Simulator", SimulatorSessionFactory.CapabilityId, null,
+                CommunicationResourceIdentity.Named("simulation", Device)));
+        });
+        return builder.Build();
+    }
 
     /// <summary>
     /// 在参数初读后改变版本时拒绝覆盖，正常写入后拒绝使用同一编号再次写入。
@@ -54,18 +73,7 @@ public sealed class ParameterHostTests : IDfuiCommunicationParameterReadbackSour
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(20));
         var token = deadline.Token;
-        var builder = new HostApplicationBuilder(new HostApplicationBuilderSettings { DisableDefaults = true });
-        builder.Services.AddSingleton(_catalog);
-        builder.Services.AddDfuiCommunicationSessionFactory<SimulatorSessionFactory>(
-            SimulatorSessionFactory.CapabilityId, "PointClient", "SimulatedMemory",
-            CommunicationIoKind.Asynchronous, CommunicationIoKind.Asynchronous);
-        builder.Services.AddDfuiCommunication(options =>
-        {
-            options.EnableConnections = options.EnableWrites = true;
-            options.AddDevice(new(Device, "Simulator", SimulatorSessionFactory.CapabilityId, null,
-                CommunicationResourceIdentity.Named("simulation", Device)));
-        });
-        using var host = builder.Build();
+        using var host = CreateHost();
         var supervisor = host.Services.GetRequiredService<CommunicationSupervisor>();
         await host.StartAsync(token);
         try
@@ -114,10 +122,72 @@ public sealed class ParameterHostTests : IDfuiCommunicationParameterReadbackSour
         Assert.IsNull(_catalog.GetSnapshot(Device).ActiveSession);
     }
 
+    /// <summary>
+    /// 在两次入队前检查都通过后撤权。核对写入没有改变模拟设备，授权意图和拒绝结果使用同一个操作编号。
+    /// <para>Revoke permission after both admission checks. Verify unchanged simulator state and matching intent and rejection audit IDs.</para>
+    /// </summary>
+    /// <param name="policyFault">复核时抛出异常或返回拒绝。 / Throw on recheck or return a denial.</param>
+    /// <returns>等待参数终态审计和宿主资源释放。 / Await terminal audit and Host resource release.</returns>
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task ParameterWriteIsRejectedWhenPermissionChangesDuringBudgetWait(bool policyFault)
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+        var token = timeout.Token;
+        using var host = CreateHost(new(1, 1));
+        var supervisor = host.Services.GetRequiredService<CommunicationSupervisor>();
+        var budget = host.Services.GetRequiredService<CommunicationIoBudget>();
+        await host.StartAsync(token);
+        try
+        {
+            await supervisor.Ready.WaitAsync(token);
+            var gateway = new DfuiCommunicationSupervisorCommandGateway(supervisor);
+            using var adapter = new DfuiCommunicationParameterAdapter(gateway, this, this, this);
+            var request = new DfuiParameterWriteRequest(Device, 0, Guid.NewGuid(), "operator",
+                new Dictionary<string, DfuiParameterValue> { ["speed"] = DfuiParameterValue.Number(20) });
+            var checkedRequests = new System.Collections.Concurrent.ConcurrentQueue<DfuiParameterWriteRequest>();
+            bool revoked = false;
+            _permission = current =>
+            {
+                checkedRequests.Enqueue(current);
+                if (!Volatile.Read(ref revoked)) return true;
+                if (policyFault) throw new InvalidOperationException("test policy unavailable");
+                return false;
+            };
+
+            Task<DfuiParameterWriteResult> write;
+            using (var held = (await budget.AcquireAsync(CommunicationIoKind.Asynchronous, token)).Lease)
+            {
+                Assert.IsNotNull(held);
+                write = adapter.WriteAsync(request, token);
+                while (budget.GetSnapshot().Waiting != 1) await Task.Delay(1, token);
+                Assert.AreEqual(2, checkedRequests.Count);
+                Assert.AreEqual(DfuiCommunicationParameterAuditOutcome.Authorized, _records.Single().Outcome);
+                Volatile.Write(ref revoked, true);
+            }
+
+            var result = await write.WaitAsync(token);
+            Assert.AreEqual(DfuiParameterWriteStatus.Rejected, result.Status);
+            Assert.AreEqual(3, checkedRequests.Count);
+            Assert.IsTrue(checkedRequests.All(current => ReferenceEquals(request, current)));
+            Assert.AreEqual(2, _records.Count);
+            Assert.IsTrue(_records.All(record => record.OperationId == request.OperationId && record.ExpectedRevision == 0));
+            Assert.AreEqual(DfuiCommunicationParameterAuditOutcome.Rejected, _records.Last().Outcome);
+            Assert.AreEqual(0L, _catalog.GetSnapshot(Device).AppliedWrites);
+            Assert.AreEqual(0L, _catalog.GetSnapshot(Device).Revision);
+            Assert.AreEqual(10L, _catalog.GetStoredValue(Device, Point).ToObject());
+            Assert.AreEqual(0, budget.GetSnapshot().Active);
+        }
+        finally { await host.StopAsync(CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(10)); }
+        Assert.IsTrue(supervisor.ResourcesReleased.IsCompletedSuccessfully);
+    }
+
     /// <inheritdoc />
     Task<bool> IDfuiCommunicationParameterWriteAuthorization.IsAuthorizedAsync(
         DfuiParameterWriteRequest request, CancellationToken cancellationToken) =>
-        Task.FromResult(!cancellationToken.IsCancellationRequested && request.DeviceId == Device && request.Actor == "operator");
+        Task.FromResult(!cancellationToken.IsCancellationRequested && request.DeviceId == Device && request.Actor == "operator"
+            && (_permission?.Invoke(request) ?? true));
 
     /// <inheritdoc />
     async Task IDfuiCommunicationParameterAuditSink.RecordAsync(DfuiCommunicationParameterAuditRecord record,

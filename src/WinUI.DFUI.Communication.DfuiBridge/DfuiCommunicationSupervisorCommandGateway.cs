@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-10
 // 修改记录 / History     : 2026-12-10 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2027-01-01 Codex 在宿主队列中复核参数写入权限 / Recheck parameter writes in the Host queue
 // 功能说明 / Description : 处理 CommunicationSupervisorCommandGateway 中的设备会话协调。
 //                          Handles device supervision in CommunicationSupervisorCommandGateway.
 // ----------------------------------------------------------------------------
@@ -49,14 +50,20 @@ public sealed class DfuiCommunicationSupervisorCommandGateway : IDfuiCommunicati
     /// <param name="cancellationToken">传播取消请求，不代表底层工作已结束。省略时为 <c>default</c>。 / Requests cancellation without certifying completion. Defaults to <c>default</c>.</param>
     /// <returns>异步完成后提供 SubmitAsync 的处理结果。 / Await for the result of submit.</returns>
     /// <exception cref="ArgumentNullException">必需参数为空引用。 / A required argument is null.</exception>
-    public async Task<CommunicationCommandResult> SubmitAsync(CommunicationWriteRequest request,
+    public Task<CommunicationCommandResult> SubmitAsync(CommunicationWriteRequest request,
         CancellationToken cancellationToken = default)
+        => SubmitAsync(request, null, cancellationToken);
+
+    internal async Task<CommunicationCommandResult> SubmitAsync(CommunicationWriteRequest request,
+        Func<CancellationToken, Task<bool>>? authorizeExecutionAsync, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
         cancellationToken.ThrowIfCancellationRequested();
-        var submission = _supervisor.TryEnqueue(request, cancellationToken);
-        // Admission rejection is represented by an already-completed ticket with point-level
-        // RejectedBeforeSend evidence. Once admitted, caller cancellation cannot abandon evidence.
+        var submission = authorizeExecutionAsync is null
+            ? _supervisor.TryEnqueue(request, cancellationToken)
+            : _supervisor.TryEnqueueAuthorized(request, authorizeExecutionAsync, cancellationToken);
+        // [AI-Note] 接纳后的取消不能丢掉点位证据。等待队列区分未发送、已发送和不确定结果。
+        // [AI-Note] Keep point evidence after cancellation. Wait for the queue to distinguish unsent, sent and uncertain writes.
         return await submission.Ticket.Completion.ConfigureAwait(false);
     }
 }

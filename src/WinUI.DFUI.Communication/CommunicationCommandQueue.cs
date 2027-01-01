@@ -7,6 +7,7 @@
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-27 Codex 按设备共用跨代去重记录 / Share operation history across device sessions
 //                          2026-12-28 Codex 分页保留完整操作编号 / Keep complete operation IDs in pages
+//                          2027-01-01 Codex 在执行器接手前复核权限 / Recheck permission before invoking the executor
 // 功能说明 / Description : 处理 CommunicationCommandQueue 中的命令执行与状态回报。
 //                          Handles command execution and status in CommunicationCommandQueue.
 // ----------------------------------------------------------------------------
@@ -25,8 +26,10 @@ using WinUI.DFUI.Communication.Abstractions;
 namespace WinUI.DFUI.Communication;
 
 /// <summary>
-/// 处理 CommunicationCommandQueue 中的命令执行与状态回报。
-/// <para>Explicit single-session scheduling primitive. Construction is cold; Start creates one fixed background worker. The caller retains executor/scope/transport until Completion after Stop. SessionOwner can own this queue. Standalone callers retain executor lifetime themselves. Authorization, audit, readback and reconnect are separate integration work.</para>
+/// 单会话命令队列在 Start 后使用一个后台执行循环。调用方须保持执行器、作用域和连接有效，直到停机完成。
+/// 宿主可随命令附加执行前授权复核，直接调用队列时由调用方负责授权。
+/// <para>Start runs one worker per session. Keep the executor, scope and connection alive until shutdown completes.
+/// The supervisor can attach an execution check. Standalone callers are responsible for authorization.</para>
 /// </summary>
 public sealed class CommunicationCommandQueue : IAsyncDisposable
 {
@@ -134,6 +137,10 @@ public sealed class CommunicationCommandQueue : IAsyncDisposable
     /// <returns>供调用方继续处理的 CommunicationCommandSubmission 结果。 / CommunicationCommandSubmission result for the caller of try enqueue.</returns>
     /// <exception cref="ArgumentNullException">必需参数为空引用。 / A required argument is null.</exception>
     public CommunicationCommandSubmission TryEnqueue(CommunicationWriteRequest request, CancellationToken cancellationToken = default)
+        => TryEnqueue(request, null, cancellationToken);
+
+    internal CommunicationCommandSubmission TryEnqueue(CommunicationWriteRequest request,
+        Func<CancellationToken, Task<bool>>? authorizeExecutionAsync, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
         CommunicationCommandAdmission admission;
@@ -156,7 +163,7 @@ public sealed class CommunicationCommandQueue : IAsyncDisposable
                 if (reservation is not null && reservation.Admission != CommunicationCommandCapacityAdmission.Granted)
                 { _rejected++; return Reject(request, CommunicationCommandAdmission.HostCapacityFull); }
                 CommunicationCommandTicket ticket; Entry entry;
-                try { ticket = new(request); entry = new(ticket, cancellationToken, reservation?.Lease); }
+                try { ticket = new(request); entry = new(ticket, cancellationToken, reservation?.Lease, authorizeExecutionAsync); }
                 catch { reservation?.Lease?.Dispose(); throw; }
                 _remembered.Commit(request.OperationId); _outstanding++; _bytes += request.PayloadSizeBytes; _accepted++;
                 _pending.Enqueue(entry);
@@ -256,7 +263,21 @@ public sealed class CommunicationCommandQueue : IAsyncDisposable
                     SettleRemaining(entry.Ticket.Attempt, admission.Admission == CommunicationIoAdmission.Stopping ? CommunicationWriteFailure.Stopping : CommunicationWriteFailure.QueueFull);
                 }
                 else if (entry.Reason == CommunicationWriteFailure.None)
-                    await _executor.ExecuteAsync(entry.Ticket.Attempt, entry.Token).ConfigureAwait(false);
+                {
+                    // [AI-Note] 权限可能在排队或等待配额时被撤销。等待回调真正结束后再检查取消状态，迟到的放行结果不能触发写入。
+                    // [AI-Note] Permission can change in either queue. Wait for the actual check to finish and ignore late approval after cancellation.
+                    bool allowed = await entry.IsAuthorizedAsync().ConfigureAwait(false);
+                    if (entry.Reason == CommunicationWriteFailure.None)
+                    {
+                        if (allowed)
+                            await _executor.ExecuteAsync(entry.Ticket.Attempt, entry.Token).ConfigureAwait(false);
+                        else
+                        {
+                            failure = CommunicationCommandFailure.AdmissionRejected;
+                            entry.Ticket.Attempt.RejectUnsent(CommunicationWriteFailure.PermissionDenied);
+                        }
+                    }
+                }
             }
         }
         catch (OperationCanceledException) when (entry.Reason != CommunicationWriteFailure.None) { }
@@ -290,21 +311,35 @@ public sealed class CommunicationCommandQueue : IAsyncDisposable
         private readonly CancellationTokenSource _cancellation = new();
         private readonly CancellationTokenRegistration _caller;
         private readonly Lazy<Task> _cancel;
+        private readonly Func<CancellationToken, Task<bool>>? _authorizeExecutionAsync;
         private CommunicationWriteFailure _reason;
         private bool _closed;
         /// <summary>
-        /// 为 Entry 绑定本次使用的依赖与初始条件（ticket, caller, capacityLease）。
-        /// <para>Initializes Entry with the supplied ticket, caller, capacityLease context.</para>
+        /// 绑定排队期间的取消、容量和授权复核。授权委托只随本条命令保留，不写入去重记录。
+        /// <para>Bind cancellation, capacity and authorization to this queued command. The operation history retains no delegates.</para>
         /// </summary>
         /// <param name="ticket">用于初始化 Ticket 的 CommunicationCommandTicket 值。 / CommunicationCommandTicket value used to initialize Ticket.</param>
         /// <param name="caller">传播取消请求，不代表底层工作已结束。 / Requests cancellation without certifying completion.</param>
         /// <param name="capacityLease">用于初始化 CapacityLease 的 CommunicationCommandCapacityLease? 值。 / CommunicationCommandCapacityLease? value used to initialize CapacityLease.</param>
-        public Entry(CommunicationCommandTicket ticket, CancellationToken caller, CommunicationCommandCapacityLease? capacityLease)
+        /// <param name="authorizeExecutionAsync">宿主传入的执行前复核。直接调用队列时为空。 / Optional supervisor check, absent for standalone submissions.</param>
+        public Entry(CommunicationCommandTicket ticket, CancellationToken caller, CommunicationCommandCapacityLease? capacityLease,
+            Func<CancellationToken, Task<bool>>? authorizeExecutionAsync)
         {
             Ticket = ticket; CapacityLease = capacityLease;
+            _authorizeExecutionAsync = authorizeExecutionAsync;
             _cancel = new(CancelAsync, LazyThreadSafetyMode.ExecutionAndPublication);
             _caller = caller.UnsafeRegister(_ => Cancel(CommunicationWriteFailure.Cancelled), null);
         }
+
+        internal async Task<bool> IsAuthorizedAsync()
+        {
+            if (_authorizeExecutionAsync is null) return true;
+            // [AI-Note] 策略异常不能放行，也不能把错误细节带进写入结果。队列另行保留取消和停机原因。
+            // [AI-Note] Deny on policy failure without exposing its details. Queue cancellation and shutdown keep their own reasons.
+            try { return await _authorizeExecutionAsync(Token).ConfigureAwait(false); }
+            catch { return false; }
+        }
+
         /// <summary>
         /// 用于读取操作的最终结果，接纳状态和执行结果应分开检查。
         /// <para>Handle for observing the final outcome separately from the admission decision.</para>

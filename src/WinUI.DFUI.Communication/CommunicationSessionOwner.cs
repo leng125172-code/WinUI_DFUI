@@ -8,6 +8,7 @@
 //                          2026-12-27 Codex 接入按需只读查询 / Integrate on-demand read-only queries
 //                          2026-12-27 Codex 按设备共用跨代去重记录 / Share operation history across device sessions
 //                          2026-12-27 Codex 先取消启动等待，再中断协议接收 / Cancel startup before interrupting reception
+//                          2027-01-01 Codex 随写入传递授权复核 / Carry an execution check with each write
 // 功能说明 / Description : 处理 CommunicationSessionOwner 中的会话所有权。
 //                          Handles session ownership in CommunicationSessionOwner.
 // ----------------------------------------------------------------------------
@@ -363,6 +364,10 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
     /// <returns>供调用方继续处理的 CommunicationCommandSubmission 结果。 / CommunicationCommandSubmission result for the caller of try enqueue.</returns>
     /// <exception cref="ArgumentNullException">必需参数为空引用。 / A required argument is null.</exception>
     public CommunicationCommandSubmission TryEnqueue(CommunicationWriteRequest request, CancellationToken cancellationToken = default)
+        => TryEnqueue(request, null, cancellationToken);
+
+    internal CommunicationCommandSubmission TryEnqueue(CommunicationWriteRequest request,
+        Func<CancellationToken, Task<bool>>? authorizeExecutionAsync, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
         lock (_gate)
@@ -371,7 +376,8 @@ public sealed class CommunicationSessionOwner : IAsyncDisposable
             if (_stop.Task.IsCompleted || _failureObserved.Task.IsCompleted) return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.Stopping);
             if (_commandExecution is null) return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.WritesDisabled);
             if (!_ready.Task.IsCompletedSuccessfully) return CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.NotReady);
-            return _commands?.TryEnqueue(request, cancellationToken) ?? CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.NotSupported);
+            return _commands?.TryEnqueue(request, authorizeExecutionAsync, cancellationToken)
+                ?? CommunicationCommandQueue.Reject(request, CommunicationCommandAdmission.NotSupported);
         }
     }
 

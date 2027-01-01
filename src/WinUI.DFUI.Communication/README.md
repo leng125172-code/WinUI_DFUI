@@ -56,7 +56,11 @@ await host.StopAsync();
 
 单个owner本身不是Host设备注册表或全局预算器；Host监管提供上文的接线、scope保留、Host内租约与启动预算。跨Host/进程的物理串口或原生SDK独占仍须具体适配器/操作系统提供证据。
 
-`CommunicationIoBudget`和`CommunicationCommandQueue`现已接入会话所有者，详见[有界命令与预算边界](../../docs/communication/COMMAND_SCHEDULING_PRIMITIVES.md)。EnableConnections、EnableWrites缺省均false；EnableWrites=true必须同时启用连接。只有全部必需设备Ready后，`CommunicationSupervisor.TryEnqueue`才接单。会话实现可选ICommunicationWriteExecutor才创建唯一命令队列，否则明确NotSupported；不强迫只读/服务器角色实现寄存器写入。开关只是调度使能，不代替设备/点位/Actor授权、审计或现场写入范围确认。
+`EnableConnections` 和 `EnableWrites` 默认关闭。启用写入时必须同时启用连接。全部必需设备就绪后，宿主才会接纳写入。只有实现 `ICommunicationWriteExecutor` 的会话才创建命令队列，其他会话返回 `NotSupported`。详见[有界命令与预算边界](../../docs/communication/COMMAND_SCHEDULING_PRIMITIVES.md)。
+
+权限可能在排队期间改变时，使用 `CommunicationSupervisor.TryEnqueueAuthorized`。宿主取得设备串行访问权和 I/O 配额后、调用驱动前，会调用传入的授权策略。策略应按当前操作者、设备和点位复核请求。策略拒绝或抛出异常时，各点返回 `RejectedBeforeSend` 和 `PermissionDenied`。两个入队入口共用操作编号记录，不能用 `TryEnqueue` 重放已接纳的命令。直接调用 `TryEnqueue` 时，应用自行负责授权。开启写入仍须落实审计并核对现场允许的操作范围。
+
+复核期间队列持有设备串行访问权和 I/O 配额。策略须限制耗时、响应取消，不能再等待同一队列、配额或宿主停机。队列会等策略和取消回调退出后再归还资源。已交给驱动的命令无法靠撤权撤销。
 
 消息接收需要 `EnableMessages=true` 并逐设备配置 `AddMessageReceiver`；单会话收件箱有界，Host 读入口核对当前世代与 Ready。发布另需 `EnablePublishing=true` 和逐设备 `AddPublisher`，默认关闭；Host 复用 IO 预算与会话串行门，发送后取消与未知结果保持 `Indeterminate`，等待原发布调用和取消回调实际结束再释放许可。这个开关只允许显式调度，不授予 Actor/现场写入权限，也不替代审计或厂商协议验收。
 
