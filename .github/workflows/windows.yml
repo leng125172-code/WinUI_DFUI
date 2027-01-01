@@ -28,6 +28,7 @@
 #                          2026-12-30 Codex 核对同名符号和模板选项 / Check symbol pairing and template options
 #                          2027-01-01 Codex 计入两项轮询错峰回归 / Require both phase scheduling regressions
 #                          2027-01-01 Codex 检查每台设备的订阅交付 / Check subscriber progress on each device
+#                          2027-01-01 Codex 核对晚接入及执行前授权 / Check delayed connections and pre-dispatch permission
 # 功能说明 / Description : 编排 windows.yml 的持续集成作业。
 #                          Orchestrates CI jobs for windows.yml.
 # ----------------------------------------------------------------------------
@@ -68,8 +69,8 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   DOTNET_DISABLE_GUI_ERRORS: '1'
   DFUI_MINIMUM_HOSTING_TESTS: '556'
-  DFUI_MINIMUM_COMMUNICATION_TESTS: '535'
-  DFUI_MINIMUM_BRIDGE_TESTS: '63'
+  DFUI_MINIMUM_COMMUNICATION_TESTS: '544'
+  DFUI_MINIMUM_BRIDGE_TESTS: '65'
 
 jobs:
   # build-test-pack  上游输入 / Inputs: 触发事件 / trigger event
