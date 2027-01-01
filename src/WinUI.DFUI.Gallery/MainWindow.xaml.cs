@@ -11,6 +11,7 @@
 //                          2027-01-01 Codex 切换工具行时保留原有自动化节点 / Preserve automation peers when moving the toolbar
 //                          2027-01-01 Codex 导航窗格交由控件按宽度切换 / Delegate pane transitions to NavigationView
 //                          2027-01-01 Codex 同步两处外观状态，避免窗口与弹层之间移动控件 / Sync appearance state without moving popup controls
+//                          2027-01-01 Codex 复用导航项并在清空文本时关闭建议 / Keep navigation items and close suggestions on clear
 // 功能说明 / Description : 在 Gallery 中组织 Gallery MainWindow 的窗口作用域与生命周期。
 //                          Coordinates window scope and lifetime for Gallery MainWindow in Gallery.
 // ----------------------------------------------------------------------------
@@ -104,7 +105,10 @@ public sealed partial class MainWindow : Window
         Search.GotFocus += OnSearchLoaded;
         Search.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler(OnSearchPointerPressed), true);
         Root.Loaded += OnSearchLoaded;
-        _headerReady = true; Localize(); Closed += OnClosed;
+        InitializeNavigation();
+        _headerReady = true;
+        Localize();
+        Closed += OnClosed;
     }
     /// <summary>
     /// 进入宿主启动流程，调用方应等待初始化结果后再使用服务。
@@ -213,7 +217,8 @@ public sealed partial class MainWindow : Window
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Appearance, _session.Get("Appearance"));
         ToolTipService.SetToolTip(Appearance, _session.Get("Appearance")); AppearanceTitle.Text = _session.Get("Appearance");
         Language.Content = FlyoutLanguage.Content = _session.Language == "zh-CN" ? "English" : "中文";
-        LocalizeThemes(); RebuildNavigation();
+        LocalizeThemes();
+        LocalizeNavigation();
         OnSearch(Search, null!);
         string[] labels = ["Yellow", "Orange", "Cyan", "Green", "Blue"];
         foreach (var panel in new[] { AccentButtons, FlyoutAccentButtons })
@@ -375,6 +380,14 @@ public sealed partial class MainWindow : Window
                 string query = _searchInput?.Text ?? Search.Text;
                 if (Search.Text != query) Search.Text = query;
                 ApplyNavigationSearch(query);
+                // [AI-Note] 空文本恢复全部菜单，不将前十二项留在浮层中。
+                // [AI-Note] Clearing the query restores the full menu and dismisses the suggestion popup.
+                if (string.IsNullOrWhiteSpace(query))
+                {
+                    Search.IsSuggestionListOpen = false;
+                    Search.ItemsSource = null;
+                    return;
+                }
                 var results = GalleryCatalog.Search(query, null, GallerySession.SearchText)
                     .Take(12).Select(e => new GalleryTile(e, _session)).ToArray();
                 Search.ItemsSource = results;

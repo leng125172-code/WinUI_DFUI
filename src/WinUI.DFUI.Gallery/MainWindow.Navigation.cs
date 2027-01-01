@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-04
 // 修改记录 / History     : 2026-12-04 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2027-01-01 Codex 切换语言和宽度时保留菜单与选中项 / Keep menu and selection alive across language and width changes
 // 功能说明 / Description : 在 Gallery 中组织 MainWindow.Navigation 的窗口作用域与生命周期。
 //                          Coordinates window scope and lifetime for MainWindow.Navigation in Gallery.
 // ----------------------------------------------------------------------------
@@ -30,6 +31,11 @@ namespace WinUI.DFUI.Gallery;
 /// </summary>
 public sealed partial class MainWindow
 {
+    /// <summary>
+    /// 当前窗口的导航项和资源键，随窗口释放。
+    /// <para>Navigation items and resource keys owned by this window.</para>
+    /// </summary>
+    private readonly Dictionary<NavigationViewItem, string> _navigationLabels = [];
     private readonly HashSet<string> _expandedCategories = new(StringComparer.Ordinal);
     private string _navigationQuery = "";
     private bool _navigationFiltering;
@@ -42,32 +48,56 @@ public sealed partial class MainWindow
             if (group.Tag is string tag && tag.StartsWith("category:", StringComparison.Ordinal)) _expandedCategories.Add(tag);
     }
 
-    private void RebuildNavigation()
+    /// <summary>
+    /// 在窗口初始化时建立一次菜单，之后语言切换只替换文字。
+    /// <para>Create the menu once during window initialization. Later language changes only relabel items.</para>
+    /// </summary>
+    private void InitializeNavigation()
     {
-        RememberExpandedCategories();
-        Navigation.MenuItems.Clear();
-        var home = new NavigationViewItem { Content = _session.Get("Home"), Tag = "home", Icon = new SymbolIcon(Symbol.Home) };
-        AutomationProperties.SetAutomationId(home, "GalleryNavHome"); Navigation.MenuItems.Add(home);
+        var home = new NavigationViewItem { Tag = "home", Icon = new SymbolIcon(Symbol.Home) };
+        _navigationLabels.Add(home, "Home");
+        AutomationProperties.SetAutomationId(home, "GalleryNavHome");
+        Navigation.MenuItems.Add(home);
         foreach (string category in GalleryCatalog.Categories)
         {
-            var group = new NavigationViewItem { Content = _session.Get("Category_" + category), Tag = "category:" + category };
+            var group = new NavigationViewItem { Tag = "category:" + category };
+            _navigationLabels.Add(group, "Category_" + category);
             AutomationProperties.SetAutomationId(group, "GalleryNavCategory_" + category);
             foreach (var entry in GalleryCatalog.Entries.Where(e => e.Category == category))
             {
-                var item = new NavigationViewItem { Content = _session.Get(entry.TitleKey), Tag = entry.Id };
-                AutomationProperties.SetAutomationId(item, "GalleryNav_" + entry.Id); group.MenuItems.Add(item);
+                var item = new NavigationViewItem { Tag = entry.Id };
+                _navigationLabels.Add(item, entry.TitleKey);
+                AutomationProperties.SetAutomationId(item, "GalleryNav_" + entry.Id);
+                group.MenuItems.Add(item);
             }
             Navigation.MenuItems.Add(group);
         }
-        NavigationNoResults.Text = _session.Get("SearchNoResults");
-        ApplyNavigationSearch(_navigationQuery, restoreExpansion: true);
     }
 
-    private void ApplyNavigationSearch(string query, bool restoreExpansion = false)
+    /// <summary>
+    /// 保留选中项及展开状态，避免窄窗下重建当前不可见的菜单树。
+    /// <para>Preserve selection and expansion instead of replacing the hidden menu tree on a narrow window.</para>
+    /// </summary>
+    private void LocalizeNavigation()
     {
+        // [AI-Note] 搜索同时索引两种语言。切换显示语言无需重新筛选，更不能清除选中项的父节点。
+        // [AI-Note] Both languages are already indexed. A label change needs no refilter or removal of the selected parent.
+        foreach (var (item, key) in _navigationLabels)
+            item.Content = _session.Get(key);
+        NavigationNoResults.Text = _session.Get("SearchNoResults");
+    }
+
+    /// <summary>
+    /// 查询变化后筛选导航项，清空查询时恢复用户先前展开的分组。
+    /// <para>Filter on a changed query and restore earlier expansion when the user clears it.</para>
+    /// </summary>
+    /// <param name="query">搜索框当前文本。 / Current search text.</param>
+    private void ApplyNavigationSearch(string query)
+    {
+        if (string.Equals(_navigationQuery, query, StringComparison.Ordinal)) return;
         bool filtering = !string.IsNullOrWhiteSpace(query);
         if (filtering && !_navigationFiltering) RememberExpandedCategories();
-        bool restore = restoreExpansion || (_navigationFiltering && !filtering);
+        bool restore = _navigationFiltering && !filtering;
         _navigationFiltering = filtering; _navigationQuery = query;
         var sections = GalleryNavigationFilter.Create(query, GallerySession.SearchText);
         var matches = sections.SelectMany(s => s.Entries).Select(e => e.Id).ToHashSet(StringComparer.Ordinal);
@@ -105,6 +135,7 @@ public sealed partial class MainWindow
                 if (item.Tag as string == tag && item.Visibility == Visibility.Visible && group.Visibility == Visibility.Visible)
                 { selected = item; if (reveal && !_navigationFiltering) group.IsExpanded = true; }
         }
-        Navigation.SelectedItem = selected;
+        if (!ReferenceEquals(Navigation.SelectedItem, selected))
+            Navigation.SelectedItem = selected;
     }
 }
