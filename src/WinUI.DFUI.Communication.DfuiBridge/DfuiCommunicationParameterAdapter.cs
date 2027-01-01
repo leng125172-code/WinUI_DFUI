@@ -7,6 +7,7 @@
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-28 Codex 核实设备、提交边界和原始回读 / Verify device, handoff and raw readback
 //                          2027-01-01 Codex 将当前请求的授权复核交给宿主队列 / Bind the current request to the Host execution check
+//                          2027-01-02 Codex 说明驱动不支持的写入操作 / Surface unsupported writes before dispatch
 // 功能说明 / Description : 处理 CommunicationParameterAdapter 中的参数编辑、校验与提交。
 //                          Handles parameter editing, validation and submission in CommunicationParameterAdapter.
 // ----------------------------------------------------------------------------
@@ -188,10 +189,14 @@ public sealed class DfuiCommunicationParameterAdapter : IDfuiParameterAdapter, I
                 return new(DfuiParameterWriteStatus.Indeterminate, message: "A pre-send rejection has no valid reason.");
             // [AI-Note] 同一批参数共用版本号，任一点发生冲突都必须重新读取。
             // [AI-Note] All points share a revision. A conflict on any point requires a fresh read.
-            var status = progress.Any(point => point.Failure == CommunicationWriteFailure.RevisionConflict)
-                ? DfuiParameterWriteStatus.Conflict : DfuiParameterWriteStatus.Rejected;
-            return new(status, message: status == DfuiParameterWriteStatus.Conflict
-                ? "The device rejected the source revision." : "The command was rejected before send.");
+            if (progress.Any(point => point.Failure == CommunicationWriteFailure.RevisionConflict))
+                return new(DfuiParameterWriteStatus.Conflict, message: "The device rejected the source revision.");
+            // [AI-Note] 驱动未说明具体限制，不能推断设备缺少原子比较能力，也不能去掉修订号重试。
+            // [AI-Note] The driver gave no specific limitation. Do not infer missing CAS or retry without the revision.
+            if (progress.Any(point => point.Failure == CommunicationWriteFailure.UnsupportedOperation))
+                return new(DfuiParameterWriteStatus.Rejected,
+                    message: "The requested write is not supported for one or more points. No values were sent.");
+            return new(DfuiParameterWriteStatus.Rejected, message: "The command was rejected before send.");
         }
         if (result.Failure != CommunicationCommandFailure.None ||
             !progress.All(point => point.Stage == CommunicationWriteStage.Acknowledged && point.Failure == CommunicationWriteFailure.None))

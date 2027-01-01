@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-10 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-28 Codex 核对设备、浮点读回与冲突证据 / Check device, float and contradictory evidence
+//                          2027-01-02 Codex 区分操作不支持与修订冲突 / Distinguish unsupported operations from revision conflicts
 // 功能说明 / Description : 验证 ParameterBridge 的调用顺序和结果边界。
 //                          Exercises invocation order and outcome boundaries for ParameterBridge.
 // ----------------------------------------------------------------------------
@@ -465,6 +466,43 @@ public sealed class ParameterBridgeTests
         Assert.AreEqual(expected, result.Status);
         Assert.AreEqual(1, fixture.Commands.Requests.Count);
         Assert.AreEqual(2, fixture.Audit.Outcomes.Count);
+    }
+
+    /// <summary>
+    /// 任一点不支持本次写入时，保留操作标识和要求的修订号，禁止降级重试。
+    /// <para>Retain the operation and expected revision. Never retry an unsupported write without its condition.</para>
+    /// </summary>
+    /// <param name="other">同批次另一个点的发送前拒绝原因。 / Pre-send rejection on the other point.</param>
+    /// <param name="conflict">同批是否需要先解决版本冲突。 / Whether a revision conflict takes precedence.</param>
+    /// <returns>验证操作结果、提交次数和审计记录的任务。 / A task verifying the result, submission count and audit.</returns>
+    [TestMethod]
+    [DataRow(CommunicationWriteFailure.UnsupportedOperation, false)]
+    [DataRow(CommunicationWriteFailure.PermissionDenied, false)]
+    [DataRow(CommunicationWriteFailure.RevisionConflict, true)]
+    public async Task UnsupportedWriteKeepsItsRevisionAndIsNeverRetried(CommunicationWriteFailure other, bool conflict)
+    {
+        var fixture = new Fixture(twoPoints: true);
+        var write = fixture.RequestTwo(1, 25m, true);
+        fixture.Commands.ResultFactory = request => new(request.OperationId, request.Session, CommunicationCommandFailure.AdmissionRejected,
+            new Dictionary<string, CommunicationPointWriteProgress>
+            {
+                ["temperature.raw"] = new(CommunicationWriteStage.RejectedBeforeSend, CommunicationWriteFailure.UnsupportedOperation),
+                ["enabled.raw"] = new(CommunicationWriteStage.RejectedBeforeSend, other)
+            });
+
+        var result = await fixture.Adapter.WriteAsync(write, CancellationToken.None);
+
+        Assert.AreEqual(conflict ? DfuiParameterWriteStatus.Conflict : DfuiParameterWriteStatus.Rejected, result.Status);
+        Assert.AreEqual(conflict ? "The device rejected the source revision."
+            : "The requested write is not supported for one or more points. No values were sent.", result.Message);
+        Assert.IsNull(result.Snapshot);
+        var submitted = fixture.Commands.Requests.Single();
+        Assert.AreEqual(write.ExpectedRevision, submitted.ExpectedRevision);
+        Assert.AreEqual(write.OperationId, submitted.OperationId);
+        Assert.AreEqual(write.Actor, submitted.Actor);
+        CollectionAssert.AreEqual(new[] { DfuiCommunicationParameterAuditOutcome.Authorized,
+            conflict ? DfuiCommunicationParameterAuditOutcome.Conflict : DfuiCommunicationParameterAuditOutcome.Rejected },
+            fixture.Audit.Outcomes.ToArray());
     }
 
     private static CommunicationCommandResult Result(CommunicationWriteRequest request,

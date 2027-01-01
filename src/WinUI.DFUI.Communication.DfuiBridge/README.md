@@ -47,12 +47,18 @@ The final check runs on a worker holding the device's serial access and an I/O p
 | --- | --- |
 | `Applied` | The command and every point succeeded. A newer fenced read from the same session matches the original bindings, point values and requested parameter values. The final audit succeeded. |
 | `Conflict` | The device revision changed before submission, or every point was rejected before sending and at least one reported a revision conflict. Refresh the complete parameter set. |
-| `Rejected` | Validation, authorization, intent audit or cancellation prevented handoff, or the gateway confirmed a valid pre-send rejection for each point without a revision conflict. |
+| `Rejected` | Validation, authorization, intent audit or cancellation prevented handoff, or the gateway confirmed a valid pre-send rejection for each point without a revision conflict. The message identifies unsupported writes when the driver reports `UnsupportedOperation`. |
 | `Indeterminate` | The gateway cannot establish a consistent outcome, the confirmed values differ, or a terminal audit fails after handoff. Read back before deciding whether to submit another command. |
 
 For a Float64 point, the decimal setpoint must survive conversion to double and back. Confirmation compares the raw double before accepting the decimal display value. Two adjacent doubles can have the same decimal representation.
 
 Supported parameter values are integer/decimal numeric points, Boolean, UTF-8 text, and choice keys represented by text points. Binary points, non-good quality, missing samples, schema mismatches, unknown/read-only fields, and invalid ranges are rejected before command admission. The bridge performs no automatic retry.
+
+### 条件写入不受支持 / Unsupported conditional writes
+
+驱动不支持按修订号写入时，保持 `ExpectedRevision`，不自动改成普通写入。全部点位均在发送前被拒绝时，任一点报告修订冲突就先重新读取整组参数。没有冲突且至少一个点位报告 `UnsupportedOperation` 时，适配器返回 `Rejected`，提示本次写入不受支持。该原因也可能来自点位类型或驱动模式，不能据此断定设备硬件不支持比较交换。部分点位已发送时，结果仍为 `Indeterminate`，需核对设备实际值。
+
+Keep `ExpectedRevision` on the command. Never retry a conditional write as an unconditional write. If every point was rejected before transmission, a revision conflict takes precedence over an unsupported operation. The latter may also indicate a point type or driver mode limitation. If some points were sent and others rejected, read the device values to resolve the indeterminate result.
 
 ## Observability bridge
 

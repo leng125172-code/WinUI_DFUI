@@ -32,6 +32,7 @@
 #                          2027-01-01 Codex 以两架构的 86 项桥接回归为下限 / Require all 86 bridge tests on both architectures
 #                          2027-01-01 Codex 同时检查实窗观测和应用心跳报告 / Verify both interactive observations and the heartbeat report
 #                          2027-01-02 Codex 运行独立读数示例并核对轮询设置回归 / Run the standalone reader and require polling preference regressions
+#                          2027-01-02 Codex 计入三组条件写拒绝回归 / Require three conditional write rejection cases
 # 功能说明 / Description : 编排 windows.yml 的持续集成作业。
 #                          Orchestrates CI jobs for windows.yml.
 # ----------------------------------------------------------------------------
@@ -73,7 +74,7 @@ env:
   DOTNET_DISABLE_GUI_ERRORS: '1'
   DFUI_MINIMUM_HOSTING_TESTS: '557'
   DFUI_MINIMUM_COMMUNICATION_TESTS: '544'
-  DFUI_MINIMUM_BRIDGE_TESTS: '93'
+  DFUI_MINIMUM_BRIDGE_TESTS: '96'
 
 jobs:
   # build-test-pack  上游输入 / Inputs: 触发事件 / trigger event
