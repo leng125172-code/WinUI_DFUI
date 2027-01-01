@@ -6,6 +6,7 @@
 # 创建时间 / Created     : 2027-01-02
 # 修改记录 / History     : 2027-01-02 Codex 初始创建 / Initial creation
 #                          2027-01-02 Codex 覆盖零序号和晚订阅 / Cover sequence zero and late subscriptions
+#                          2027-01-02 Codex 区分架构、读数和释放错误 / Distinguish architecture, sample and release failures
 # 功能说明 / Description : 检查示例拒绝不完整或不匹配的证据
 #                          Reject incomplete and mismatched reader evidence
 # ----------------------------------------------------------------------------
@@ -59,6 +60,24 @@ class ReaderReceiptTests(unittest.TestCase):
         self.assertEqual(len(list((self.root / "copy").iterdir())), 3)
         READER["verify_lines"](self.lines, "x64")
         READER["verify_lines"](["Simulator ARM64", *self.lines[1:]], "arm64")
+
+    def test_job_must_match_receipt(self) -> None:
+        """不得拿 x64 的包回执交给 ARM64 作业。 / Reject an x64 package receipt in the ARM64 job."""
+        (self.root / "report.json").write_text('{"platform":"x64"}', encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "different CI target"):
+            READER["execute"](self.root, self.root / "work", "ARM64")
+
+    def test_process_name_and_output_diagnostics(self) -> None:
+        """实际进程、样本数和释放状态分别检查。 / Distinguish process identity, sample count and release."""
+        valid = ["Simulator ARM64", *self.lines[1:]]
+        READER["verify_lines"](valid, "ARM64")
+        for lines, reason in ((self.lines, "architecture mismatch"),
+                              (["Simulator Arm64", *valid[1:]], "architecture mismatch"),
+                              ([], "Missing process architecture"),
+                              (valid[:-1], "release marker"),
+                              (valid[:3] + valid[4:], "five samples")):
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
+                READER["verify_lines"](lines, "ARM64")
 
     def test_late_subscriber(self) -> None:
         """首个序号较大仍为有效读数。 / A higher starting sequence is also valid."""

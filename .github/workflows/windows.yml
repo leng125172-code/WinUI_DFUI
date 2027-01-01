@@ -33,6 +33,7 @@
 #                          2027-01-01 Codex 同时检查实窗观测和应用心跳报告 / Verify both interactive observations and the heartbeat report
 #                          2027-01-02 Codex 运行独立读数示例并核对轮询设置回归 / Run the standalone reader and require polling preference regressions
 #                          2027-01-02 Codex 计入三组条件写拒绝回归 / Require three conditional write rejection cases
+#                          2027-01-02 Codex 按作业架构核对读数示例 / Bind the sample check to the job architecture
 # 功能说明 / Description : 编排 windows.yml 的持续集成作业。
 #                          Orchestrates CI jobs for windows.yml.
 # ----------------------------------------------------------------------------
@@ -120,7 +121,7 @@ jobs:
       - name: Check communication load trends and per-device delivery
         run: python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p 'test_communication_load_*.py' -v
       - name: Check communication package evidence rejection
-        run: python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p test_communication_packages.py -v
+        run: python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p 'test_communication_package*.py' -v
       - name: Check communication Gallery and Demo package evidence rejection
         run: python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p test_communication_gallery_packages.py -v
       # 模拟回执只用于回归检查，任何误收都终止作业。 / Reject invalid fixture receipts before native package checks.
@@ -146,7 +147,7 @@ jobs:
       - name: Consume actual SDK communication previews on x64
         run: python tools/Verify-CommunicationPackages.py --platform x64 --sdk-preview --load-seconds 5 --lifecycle-cycles 20 --output artifacts/communication-package-x64
       - name: Run the standalone simulated counter with three SDK packages (x64)
-        run: python -B -X warn_default_encoding -Werror tools/Run-CommunicationReadExample.py --receipt artifacts/communication-package-x64 --output artifacts/read-example-x64.json
+        run: python -B -X warn_default_encoding -Werror tools/Run-CommunicationReadExample.py --platform x64 --receipt artifacts/communication-package-x64 --output artifacts/read-example-x64.json
       - name: Save the standalone reader evidence (x64)
         uses: actions/upload-artifact@v7
         with:
@@ -378,7 +379,7 @@ jobs:
       - name: Consume actual SDK communication previews on native ARM64
         run: python tools/Verify-CommunicationPackages.py --platform ARM64 --sdk-preview --load-seconds 5 --lifecycle-cycles 20 --output artifacts/communication-package-arm64
       - name: Run the standalone simulated counter with three SDK packages (arm64)
-        run: python -B -X warn_default_encoding -Werror tools/Run-CommunicationReadExample.py --receipt artifacts/communication-package-arm64 --output artifacts/read-example-arm64.json
+        run: python -B -X warn_default_encoding -Werror tools/Run-CommunicationReadExample.py --platform ARM64 --receipt artifacts/communication-package-arm64 --output artifacts/read-example-arm64.json
       - name: Save the standalone reader evidence (arm64)
         uses: actions/upload-artifact@v7
         with:

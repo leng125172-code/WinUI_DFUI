@@ -6,6 +6,7 @@
 # 创建时间 / Created     : 2027-01-02
 # 修改记录 / History     : 2027-01-02 Codex 初始创建 / Initial creation
 #                          2027-01-02 Codex 分别核对首条和后续序号 / Check first and subsequent sequence numbers
+#                          2027-01-02 Codex 区分包架构、进程架构、读数和释放错误 / Separate package, process, count and release failures
 # 功能说明 / Description : 从本地预览包还原并运行五次只读采样
 #                          Restore the local preview and read five simulated samples
 # ----------------------------------------------------------------------------
@@ -79,8 +80,12 @@ def verify_lines(lines: list[str], architecture: str) -> None:
         lines: 示例的标准输出。 / Standard output from the example.
         architecture: 本次验证的目标架构。 / Expected native process architecture.
     """
-    require(len(lines) == 7 and lines[0] == "Simulator " + architecture.upper() and
-            lines[-1] == "Released", "Wrong process architecture, sample count or release marker.")
+    require(architecture.upper() in {"X64", "ARM64"}, "Unsupported package architecture.")
+    require(bool(lines), "Missing process architecture.")
+    require(lines[0] == "Simulator " + architecture.upper(),
+            f"Process architecture mismatch. Expected {architecture.upper()}, received {lines[0][:40]!r}.")
+    require(lines[-1] == "Released", "Missing final release marker.")
+    require(len(lines) == 7, f"Expected five samples, received {len(lines) - 2}.")
     previous = None
     last_sequence = -1
     for line in lines[1:6]:
@@ -96,16 +101,18 @@ def verify_lines(lines: list[str], architecture: str) -> None:
     require(len({line.split()[3] for line in lines[1:6]}) > 1, "The counter never advanced.")
 
 
-def execute(receipt: Path, work: Path) -> dict:
+def execute(receipt: Path, work: Path, platform: str | None = None) -> dict:
     """还原、发布并执行示例，检查实际发布的 DLL。 / Restore, publish and execute the example and check its DLLs.
 
     Args:
         receipt: 本地打包结果。 / Local packaging output.
         work: 与源码树分离的临时目录。 / Temporary directory outside the checkout.
+        platform: 作业指定的架构，本地省略时按回执核对。 / Job target. Locally default to the receipt.
     Returns:
         可归档的程序、包和示例输出摘要。 / Source, package and console evidence for archival.
     """
     report = load_json(receipt / "report.json")
+    require(platform is None or report["platform"] == platform, "The SDK receipt belongs to a different CI target.")
     feed, cache, publish = work / "feed", work / "packages", work / "out"
     packages = stage_feed(receipt, report, feed)
     version = packages[0]["version"]
@@ -143,13 +150,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--receipt", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--platform", choices=("x64", "ARM64"))
     args = parser.parse_args()
     receipt, output = args.receipt.resolve(), args.output.resolve()
     require(not output.is_relative_to(receipt) and not output.exists(), "Choose a new output outside the receipt.")
     with tempfile.TemporaryDirectory(prefix="dfread-") as folder:
         work = Path(folder).resolve()
         require(not work.is_relative_to(ROOT), "Use a temporary directory outside the repository.")
-        record = execute(receipt, work)
+        record = execute(receipt, work, args.platform)
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("x", encoding="utf-8") as stream:
         json.dump(record, stream, indent=2)
