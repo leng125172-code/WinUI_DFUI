@@ -8,6 +8,7 @@
 //                          2026-12-30 Codex 核对两种语言的标题栏按钮名称 / Check both title bar button names in both languages
 //                          2027-01-01 Codex 检查工具行父级和标题栏实测边界 / Check toolbar parent and measured title slot bounds
 //                          2027-01-01 Codex 核对自动窗格的两个阈值 / Check both adaptive pane thresholds
+//                          2027-01-01 Codex 检查外观控件各自的父级和事件 / Check both appearance hosts and event bindings
 // 功能说明 / Description : 验证搜索行、外观菜单和侧栏各自使用的窗口宽度。
 //                          Check the independent search, appearance and pane width thresholds.
 // ----------------------------------------------------------------------------
@@ -94,6 +95,33 @@ public sealed class GalleryHeaderLayoutTests
         Assert.IsNull(Control("Navigation").Attribute("IsPaneOpen"));
         Assert.AreEqual("2", (string?)Control("NavigationError").Attribute("Grid.Row"));
         Assert.AreSame(Control("Navigation"), Control("PageFrame").Parent);
+    }
+
+    /// <summary>
+    /// 两种布局下语言和主题各有独立控件，事件及当前可见的自动化入口保持一致。
+    /// <para>Keep distinct language and theme controls for each layout with matching events and automation IDs.</para>
+    /// </summary>
+    [TestMethod]
+    public void FlyoutDoesNotBorrowTheInlineControls()
+    {
+        var window = Load("Gallery.Xaml.MainWindow.xaml");
+        XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
+        XElement Control(string name) => window.Descendants().Single(e => (string?)e.Attribute(x + "Name") == name);
+        Assert.AreSame(Control("InlineToolsHost"), Control("AppearanceTools").Parent);
+        Assert.AreEqual("Flyout", Control("FlyoutToolsHost").Parent!.Name.LocalName);
+        foreach (var name in new[] { "Theme", "Language", "AccentButtons" })
+        {
+            var inline = Control(name);
+            var popup = Control("Flyout" + name);
+            Assert.AreSame(Control("AppearanceTools"), inline.Parent);
+            Assert.AreSame(Control("FlyoutToolsHost"), popup.Parent);
+            if (name == "AccentButtons") continue;
+            foreach (var control in new[] { inline, popup })
+            {
+                Assert.AreEqual("Gallery" + name, (string?)control.Attribute("AutomationProperties.AutomationId"));
+                Assert.AreEqual("On" + name, (string?)control.Attribute(name == "Theme" ? "SelectionChanged" : "Click"));
+            }
+        }
     }
 
     /// <summary>

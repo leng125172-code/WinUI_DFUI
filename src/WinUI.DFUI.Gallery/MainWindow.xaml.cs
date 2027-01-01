@@ -10,6 +10,7 @@
 //                          2026-12-30 Codex 标题栏按钮跟随展厅语言 / Localize title bar buttons with the Gallery
 //                          2027-01-01 Codex 切换工具行时保留原有自动化节点 / Preserve automation peers when moving the toolbar
 //                          2027-01-01 Codex 导航窗格交由控件按宽度切换 / Delegate pane transitions to NavigationView
+//                          2027-01-01 Codex 同步两处外观状态，避免窗口与弹层之间移动控件 / Sync appearance state without moving popup controls
 // 功能说明 / Description : 在 Gallery 中组织 Gallery MainWindow 的窗口作用域与生命周期。
 //                          Coordinates window scope and lifetime for Gallery MainWindow in Gallery.
 // ----------------------------------------------------------------------------
@@ -84,13 +85,20 @@ public sealed partial class MainWindow : Window
         _session.LanguageChanged += OnLanguageChanged;
         AppTitleBar.Loaded += OnTitleBarLoaded;
         Color[] colors = [DfuiAccentPresets.SignalYellow, DfuiAccentPresets.SafetyOrange, DfuiAccentPresets.ProtocolCyan, DfuiAccentPresets.PrecisionGreen, DfuiAccentPresets.CobaltBlue];
-        for (int i = 0; i < colors.Length; i++)
+        foreach (var panel in new[] { AccentButtons, FlyoutAccentButtons })
         {
-            var button = new Button { Width = 28, Height = 28, Padding = new Thickness(3), Tag = i, Content = new Border { Background = new SolidColorBrush(colors[i]), Width = 18, Height = 18 } };
-            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(button, "GalleryAccent" + i);
-            TitleBar.SetIsDragRegion(button, false);
-            button.Click += (_, _) => _themes.SetAccentColor(colors[(int)button.Tag]);
-            AccentButtons.Children.Add(button);
+            for (int i = 0; i < colors.Length; i++)
+            {
+                var button = new Button
+                {
+                    Width = 28, Height = 28, Padding = new Thickness(3), Tag = i,
+                    Content = new Border { Background = new SolidColorBrush(colors[i]), Width = 18, Height = 18 }
+                };
+                Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(button, "GalleryAccent" + i);
+                TitleBar.SetIsDragRegion(button, false);
+                button.Click += (_, _) => _themes.SetAccentColor(colors[(int)button.Tag]);
+                panel.Children.Add(button);
+            }
         }
         Search.Loaded += OnSearchLoaded; Search.Unloaded += OnSearchUnloaded;
         Search.GotFocus += OnSearchLoaded;
@@ -175,11 +183,24 @@ public sealed partial class MainWindow : Window
         for (int i = 0; i < count; i++)
             LocalizeTitleButtons(VisualTreeHelper.GetChild(element, i));
     }
+    /// <summary>
+    /// 两种宽度下的主题列表共用一个设置，刷新选项时不重复发布主题变更。
+    /// <para>Keep both theme selectors in sync without raising a new theme change while relabeling them.</para>
+    /// </summary>
     private void LocalizeThemes()
     {
-        _syncing = true; Theme.Items.Clear();
-        foreach (string mode in new[] { "System", "Light", "Dark" }) Theme.Items.Add(_session.Get("Theme" + mode));
-        Theme.SelectedIndex = (int)_themes.CurrentMode; _syncing = false;
+        _syncing = true;
+        try
+        {
+            foreach (var selector in new[] { Theme, FlyoutTheme })
+            {
+                selector.Items.Clear();
+                foreach (string mode in new[] { "System", "Light", "Dark" })
+                    selector.Items.Add(_session.Get("Theme" + mode));
+                selector.SelectedIndex = (int)_themes.CurrentMode;
+            }
+        }
+        finally { _syncing = false; }
     }
     private void Localize()
     {
@@ -188,14 +209,23 @@ public sealed partial class MainWindow : Window
         if (_searchInput is not null) Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(_searchInput, _session.Get("Search"));
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Search, _session.Get("Search"));
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Theme, _session.Get("ThemeLabel"));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(FlyoutTheme, _session.Get("ThemeLabel"));
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Appearance, _session.Get("Appearance"));
         ToolTipService.SetToolTip(Appearance, _session.Get("Appearance")); AppearanceTitle.Text = _session.Get("Appearance");
-        Language.Content = _session.Language == "zh-CN" ? "English" : "中文";
+        Language.Content = FlyoutLanguage.Content = _session.Language == "zh-CN" ? "English" : "中文";
         LocalizeThemes(); RebuildNavigation();
         OnSearch(Search, null!);
         string[] labels = ["Yellow", "Orange", "Cyan", "Green", "Blue"];
-        for (int i = 0; i < labels.Length; i++)
-        { var button = (Button)AccentButtons.Children[i]; string name = _session.Get("Accent" + labels[i]); ToolTipService.SetToolTip(button, name); Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, name); }
+        foreach (var panel in new[] { AccentButtons, FlyoutAccentButtons })
+        {
+            for (int i = 0; i < labels.Length; i++)
+            {
+                var button = (Button)panel.Children[i];
+                string name = _session.Get("Accent" + labels[i]);
+                ToolTipService.SetToolTip(button, name);
+                Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, name);
+            }
+        }
         UpdateHeader();
     }
     private void OnRootSizeChanged(object sender, SizeChangedEventArgs args) { if (_headerReady) UpdateHeader(); }
@@ -217,11 +247,6 @@ public sealed partial class MainWindow : Window
             Appearance.Flyout.Hide();
             if (changeAppearance)
             {
-                InlineToolsHost.Content = null;
-                FlyoutToolsHost.Content = null;
-                AppearanceTools.Orientation = layout.UseAppearanceFlyout ? Orientation.Vertical : Orientation.Horizontal;
-                if (layout.UseAppearanceFlyout) FlyoutToolsHost.Content = AppearanceTools;
-                else InlineToolsHost.Content = AppearanceTools;
                 InlineToolsHost.Visibility = layout.UseAppearanceFlyout ? Visibility.Collapsed : Visibility.Visible;
                 Appearance.Visibility = layout.UseAppearanceFlyout ? Visibility.Visible : Visibility.Collapsed;
             }
@@ -252,7 +277,9 @@ public sealed partial class MainWindow : Window
         }
         if (Appearance.FocusState != FocusState.Unfocused || Appearance.Flyout.IsOpen ||
             Theme.FocusState != FocusState.Unfocused || Language.FocusState != FocusState.Unfocused ||
-            AccentButtons.Children.OfType<Button>().Any(button => button.FocusState != FocusState.Unfocused))
+            FlyoutTheme.FocusState != FocusState.Unfocused || FlyoutLanguage.FocusState != FocusState.Unfocused ||
+            AccentButtons.Children.OfType<Button>().Concat(FlyoutAccentButtons.Children.OfType<Button>())
+                .Any(button => button.FocusState != FocusState.Unfocused))
             _resumeAppearance = true;
     }
 
@@ -389,7 +416,17 @@ public sealed partial class MainWindow : Window
     }
     private void OnBack(TitleBar sender, object args) { _navigation.GoBack(); Navigation.IsBackEnabled = AppTitleBar.IsBackButtonEnabled = _navigation.CanGoBack; }
     private void OnPaneToggle(TitleBar sender, object args) => Navigation.IsPaneOpen = !Navigation.IsPaneOpen;
-    private void OnTheme(object sender, SelectionChangedEventArgs args) { if (!_syncing && Theme.SelectedIndex >= 0) _themes.SetTheme((DfuiThemeMode)Theme.SelectedIndex); }
+    /// <summary>
+    /// 读取用户操作的选择器，另一处由主题事件同步。
+    /// <para>Apply the selection from the active control. The theme event updates its counterpart.</para>
+    /// </summary>
+    /// <param name="sender">触发选择的主题列表。 / Selector that received the input.</param>
+    /// <param name="args">选择变更事件。 / Selection change.</param>
+    private void OnTheme(object sender, SelectionChangedEventArgs args)
+    {
+        if (!_syncing && sender is ComboBox { SelectedIndex: >= 0 } selector)
+            _themes.SetTheme((DfuiThemeMode)selector.SelectedIndex);
+    }
     private void OnLanguage(object sender, RoutedEventArgs args) => _session.ToggleLanguage();
     private void OnClosed(object sender, WindowEventArgs args)
     {

@@ -10,6 +10,7 @@
                          2026-12-29 Codex 固定标题栏容器并为窄窗保留独立面板 / Keep the title and narrow-row panels attached
                          2027-01-01 Codex 搜索框和外观按钮固定在根网格中 / Keep the search and appearance controls in the root grid
                          2027-01-01 Codex 使用自适应窗格避开搜索建议与窗口调整冲突 / Use adaptive navigation during search and resize
+                         2027-01-01 Codex 标题栏与浮层分别持有自己的外观控件 / Keep separate controls in the title row and popup
 功能说明 / Description : 声明 MainWindow 的页面结构、资源和绑定。
                          Declares the visual tree, resources and bindings for MainWindow.
 ============================================================================
@@ -55,7 +56,14 @@
    <Button x:Name="Appearance" Grid.Column="1" Visibility="Collapsed" TitleBar.IsDragRegion="False" AutomationProperties.AutomationId="GalleryAppearance">
     <FontIcon Glyph="&#xE713;" FontSize="16"/>
     <Button.Flyout><Flyout Placement="BottomEdgeAlignedRight">
-     <StackPanel Spacing="12"><TextBlock x:Name="AppearanceTitle" Style="{StaticResource DfBody}"/><ContentControl x:Name="FlyoutToolsHost" HorizontalContentAlignment="Stretch"/></StackPanel>
+     <!-- [AI-Note] 浮层与窗口的自动化树分开管理，仅当前可见的一组提供相同的自动化标识。
+          [AI-Note] The popup and the window own separate peers. Only the visible group exposes these automation IDs. -->
+     <StackPanel x:Name="FlyoutToolsHost" Spacing="12">
+      <TextBlock x:Name="AppearanceTitle" Style="{StaticResource DfBody}"/>
+      <ComboBox x:Name="FlyoutTheme" MinWidth="100" HorizontalAlignment="Stretch" SelectionChanged="OnTheme" AutomationProperties.AutomationId="GalleryTheme"/>
+      <StackPanel x:Name="FlyoutAccentButtons" Orientation="Horizontal" Spacing="4"/>
+      <Button x:Name="FlyoutLanguage" Click="OnLanguage" AutomationProperties.AutomationId="GalleryLanguage"/>
+     </StackPanel>
     </Flyout></Button.Flyout>
    </Button>
   </Grid>
