@@ -1,6 +1,6 @@
-# WinUI.DFUI.Communication — Host 生命周期监管原型
+# WinUI.DFUI.Communication
 
-net10.0、无 WinForms/WinUI/Core/Controls/厂商 SDK 依赖。依赖独立 Abstractions 与标准 Microsoft.Extensions.Hosting，默认不可打包、API未冻结。仅显式[SDK预览开关](../../docs/communication/SDK_PREVIEW_BUILD.md)允许生成本地/CI预览包，不发布NuGet或转正API。
+使用 .NET 10 Generic Host 管理设备连接、轮询、订阅和停机。运行时依赖 Abstractions 与 Microsoft.Extensions.Hosting，不要求 WinForms、WinUI、Core、Controls 或厂商 SDK。按[接入指南](../../docs/communication/INTEGRATION.md)可从空缓存运行一个计数器。项目默认不打包，显式启用 [SDK 预览](../../docs/communication/SDK_PREVIEW_BUILD.md)后可生成本地和 CI 验证包。
 
 四个自主程序集现已启用[公共 API 清单与变更检查](../../docs/communication/API_TRACKING.md)：当前全部记录为 Unshipped，构建会拒绝漏登/失效声明，分析器仅为私有构建依赖；这不等同 API 转正或生产包发布。
 

@@ -31,6 +31,7 @@
 #                          2027-01-01 Codex 核对晚接入及执行前授权 / Check delayed connections and pre-dispatch permission
 #                          2027-01-01 Codex 以两架构的 86 项桥接回归为下限 / Require all 86 bridge tests on both architectures
 #                          2027-01-01 Codex 同时检查实窗观测和应用心跳报告 / Verify both interactive observations and the heartbeat report
+#                          2027-01-02 Codex 运行独立读数示例并核对轮询设置回归 / Run the standalone reader and require polling preference regressions
 # 功能说明 / Description : 编排 windows.yml 的持续集成作业。
 #                          Orchestrates CI jobs for windows.yml.
 # ----------------------------------------------------------------------------
@@ -70,9 +71,9 @@ env:
   DOTNET_NOLOGO: '1'
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   DOTNET_DISABLE_GUI_ERRORS: '1'
-  DFUI_MINIMUM_HOSTING_TESTS: '556'
+  DFUI_MINIMUM_HOSTING_TESTS: '557'
   DFUI_MINIMUM_COMMUNICATION_TESTS: '544'
-  DFUI_MINIMUM_BRIDGE_TESTS: '86'
+  DFUI_MINIMUM_BRIDGE_TESTS: '93'
 
 jobs:
   # build-test-pack  上游输入 / Inputs: 触发事件 / trigger event
@@ -143,6 +144,14 @@ jobs:
             artifacts/communication-api-x64/*.log
       - name: Consume actual SDK communication previews on x64
         run: python tools/Verify-CommunicationPackages.py --platform x64 --sdk-preview --load-seconds 5 --lifecycle-cycles 20 --output artifacts/communication-package-x64
+      - name: Run the standalone simulated counter with three SDK packages (x64)
+        run: python -B -X warn_default_encoding -Werror tools/Run-CommunicationReadExample.py --receipt artifacts/communication-package-x64 --output artifacts/read-example-x64.json
+      - name: Save the standalone reader evidence (x64)
+        uses: actions/upload-artifact@v7
+        with:
+          name: read-example-x64
+          path: artifacts/read-example-x64.json
+          if-no-files-found: error
       - name: Reconcile simulated write receipts per device (x64)
         run: python tools/Analyze-CommunicationCommandHistory.py artifacts/communication-package-x64/load
       - name: Save x64 communication package consumer evidence
@@ -367,6 +376,14 @@ jobs:
           if-no-files-found: error
       - name: Consume actual SDK communication previews on native ARM64
         run: python tools/Verify-CommunicationPackages.py --platform ARM64 --sdk-preview --load-seconds 5 --lifecycle-cycles 20 --output artifacts/communication-package-arm64
+      - name: Run the standalone simulated counter with three SDK packages (arm64)
+        run: python -B -X warn_default_encoding -Werror tools/Run-CommunicationReadExample.py --receipt artifacts/communication-package-arm64 --output artifacts/read-example-arm64.json
+      - name: Save the standalone reader evidence (arm64)
+        uses: actions/upload-artifact@v7
+        with:
+          name: read-example-arm64
+          path: artifacts/read-example-arm64.json
+          if-no-files-found: error
       - name: Reconcile simulated write receipts per device (arm64)
         run: python tools/Analyze-CommunicationCommandHistory.py artifacts/communication-package-arm64/load
       - name: Save native ARM64 communication package consumer evidence

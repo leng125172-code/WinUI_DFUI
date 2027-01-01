@@ -1,6 +1,6 @@
-# WinUI.DFUI.Communication.Abstractions（预留）
+# WinUI.DFUI.Communication.Abstractions
 
-设备通讯合同的首批无 UI 草案已建立 net10.0 工程并纳入解决方案，尚未打包或冻结发布 API。
+面向 `net10.0` 的设备、会话及读写合同。可通过[本地 SDK 预览包](../../docs/communication/SDK_PREVIEW_BUILD.md)还原，API 仍按 Unshipped 跟踪。[控制台示例](../../samples/Communication.ReadConsole/Program.cs)演示了如何核对会话、序号和质量。
 
 目前实现连接身份（设备、世代、独立连接 ID）、不可变类型化点位值，以及带质量/序列/接收和源时间的读数。二进制输入/输出防御性复制，坏质量不伪造 0，过期判断使用接收时钟，非有限浮点值与非法 Unicode 不得冒充正常测量值。
 

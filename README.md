@@ -68,7 +68,11 @@ dotnet run --project src/WinUI.DFUI.Gallery -c Release -p:Platform=x64
 
 如果目标是**接入已有应用**，从[最小 XAML 示例](#两个控件先看到效果)开始；如果目标是**组织整机应用**，从 `dfui-workbench` 模板和 Demo 开始。Gallery 的示例可交互、可复制代码；Demo 展示窗口、页面与宿主服务如何配合。两者都只使用演示数据。
 
-当前 `feature/communication-integration` 分支增加了[Gallery 通讯模拟](src/WinUI.DFUI.Gallery/Pages/GalleryCommunicationSimulationPage.xaml)和[Demo 设备接入示例](src/WinUI.DFUI.Demo/Pages/CommunicationPage.xaml)。两页使用本机内存模拟器，可观察采集、趋势、告警及断线重连；不连接现场设备，也不进行设备写入。协议适配、厂商许可和现场验收的具体状态见[通讯进度](docs/communication/COMMUNICATION_PROGRESS.md)。
+### 试读一个点位
+
+没有设备也可以先跑通采集。按[控制台接入指南](docs/communication/INTEGRATION.md)从三个本地 NuGet 包启动 Generic Host，[示例程序](samples/Communication.ReadConsole/Program.cs)每 250 ms 读取一次计数器，打印五条带时间和质量的读数后停机。运行控制台无需安装 WinUI。
+
+要看曲线和掉线恢复，打开 [Gallery 通讯模拟](src/WinUI.DFUI.Gallery/Pages/GalleryCommunicationSimulationPage.xaml)。要看切页后如何保持采集，打开 [Demo 设备接入](src/WinUI.DFUI.Demo/Pages/CommunicationPage.xaml)。两处均使用本机内存模拟器，不连接现场设备。各版本的验证范围见[通讯进度](docs/communication/COMMUNICATION_PROGRESS.md)。
 
 | 我想先做什么 | 从这里开始 |
 | --- | --- |

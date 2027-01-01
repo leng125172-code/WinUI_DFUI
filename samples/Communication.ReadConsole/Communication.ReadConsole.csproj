@@ -1,0 +1,41 @@
+<!--
+============================================================================
+文件名称 / File Name   : Communication.ReadConsole.csproj
+项目/模块 / Module      : Communication.ReadConsole
+创建人员 / Author      : Codex (AI Assisted)
+创建时间 / Created     : 2027-01-02
+修改记录 / History     : 2027-01-02 Codex 初始创建 / Initial creation
+功能说明 / Description : 独立控制台只读采集示例
+                         Standalone read-only console sample
+============================================================================
+[AI-Generated]
+生成工具 / AI Tool     : Codex / GPT-6
+生成时间 / Generated   : 2027-01-02
+核心职责 / Core Duty   : 从同一版本的三个 NuGet 包还原
+                         Restore three NuGet packages from one release
+关键约束 / Constraints : 不使用工程引用或界面组件
+                         No project references or UI components
+审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
+============================================================================
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <UseAppHost>false</UseAppHost>
+    <IsPackable>false</IsPackable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WinUI.DFUI.Communication" Version="[$(DfuiSdkVersion)]" />
+    <PackageReference Include="WinUI.DFUI.Communication.Abstractions" Version="[$(DfuiSdkVersion)]" />
+    <PackageReference Include="WinUI.DFUI.Communication.Simulator" Version="[$(DfuiSdkVersion)]" />
+  </ItemGroup>
+  <Target Name="RequireLocalPackageVersion" BeforeTargets="CollectPackageReferences;PrepareForBuild">
+    <Error Condition="'$(DfuiSdkVersion)' == '' Or '@(ProjectReference)' != ''"
+           Text="Set DfuiSdkVersion to the local package version and remove all ProjectReference items." />
+  </Target>
+</Project>
