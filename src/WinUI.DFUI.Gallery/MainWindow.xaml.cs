@@ -9,6 +9,7 @@
 //                          2026-12-29 Codex 移动工具行时保留标题栏内容面板 / Retain the title content panel when moving the toolbar
 //                          2026-12-30 Codex 标题栏按钮跟随展厅语言 / Localize title bar buttons with the Gallery
 //                          2027-01-01 Codex 切换工具行时保留原有自动化节点 / Preserve automation peers when moving the toolbar
+//                          2027-01-01 Codex 导航窗格交由控件按宽度切换 / Delegate pane transitions to NavigationView
 // 功能说明 / Description : 在 Gallery 中组织 Gallery MainWindow 的窗口作用域与生命周期。
 //                          Coordinates window scope and lifetime for Gallery MainWindow in Gallery.
 // ----------------------------------------------------------------------------
@@ -205,12 +206,8 @@ public sealed partial class MainWindow : Window
         string title = _session.Get("Title");
         AppTitleBar.Title = layout.ShowTitle ? title : "";
         Title = title;
-        if (_headerLayout?.ShowTitle != layout.ShowTitle)
-        {
-            Navigation.PaneDisplayMode = layout.ShowTitle ? NavigationViewPaneDisplayMode.Left : NavigationViewPaneDisplayMode.LeftMinimal;
-            Navigation.IsPaneOpen = layout.ShowTitle;
-        }
-
+        // [AI-Note] 展开搜索建议时，从 SizeChanged 强制更改窗格模式可能抛出 COM 异常。
+        // [AI-Note] Forcing a pane mode in SizeChanged can fail when the search results popup is open.
         bool moveTools = (_headerLayout?.SearchBelowTitle ?? false) != layout.SearchBelowTitle;
         bool changeAppearance = _headerLayout?.UseAppearanceFlyout != layout.UseAppearanceFlyout;
         _headerLayout = layout;

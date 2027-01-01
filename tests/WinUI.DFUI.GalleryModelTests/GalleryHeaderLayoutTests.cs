@@ -7,6 +7,7 @@
 //                          2026-12-29 Codex 检查标题栏和窄窗面板各自的父级 / Validate the parents of both toolbar panels
 //                          2026-12-30 Codex 核对两种语言的标题栏按钮名称 / Check both title bar button names in both languages
 //                          2027-01-01 Codex 检查工具行父级和标题栏实测边界 / Check toolbar parent and measured title slot bounds
+//                          2027-01-01 Codex 核对自动窗格的两个阈值 / Check both adaptive pane thresholds
 // 功能说明 / Description : 验证搜索行、外观菜单和侧栏各自使用的窗口宽度。
 //                          Check the independent search, appearance and pane width thresholds.
 // ----------------------------------------------------------------------------
@@ -87,6 +88,10 @@ public sealed class GalleryHeaderLayoutTests
         Assert.AreEqual("TitleBar.Content", Control("TitleToolsHost").Parent!.Name.LocalName);
         Assert.AreSame(Control("AppTitleBar"), Control("TitleToolsHost").Parent!.Parent);
         Assert.AreEqual("2", (string?)Control("Navigation").Attribute("Grid.Row"));
+        Assert.AreEqual("Auto", (string?)Control("Navigation").Attribute("PaneDisplayMode"));
+        Assert.AreEqual("1100", (string?)Control("Navigation").Attribute("CompactModeThresholdWidth"));
+        Assert.AreEqual("1100", (string?)Control("Navigation").Attribute("ExpandedModeThresholdWidth"));
+        Assert.IsNull(Control("Navigation").Attribute("IsPaneOpen"));
         Assert.AreEqual("2", (string?)Control("NavigationError").Attribute("Grid.Row"));
         Assert.AreSame(Control("Navigation"), Control("PageFrame").Parent);
     }

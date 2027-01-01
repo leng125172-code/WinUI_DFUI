@@ -9,6 +9,7 @@
                          2026-12-29 Codex 窄窗使用独立搜索行 / Reserve a search row in narrow windows
                          2026-12-29 Codex 固定标题栏容器并为窄窗保留独立面板 / Keep the title and narrow-row panels attached
                          2027-01-01 Codex 搜索框和外观按钮固定在根网格中 / Keep the search and appearance controls in the root grid
+                         2027-01-01 Codex 使用自适应窗格避开搜索建议与窗口调整冲突 / Use adaptive navigation during search and resize
 功能说明 / Description : 声明 MainWindow 的页面结构、资源和绑定。
                          Declares the visual tree, resources and bindings for MainWindow.
 ============================================================================
@@ -58,7 +59,9 @@
     </Flyout></Button.Flyout>
    </Button>
   </Grid>
-  <NavigationView x:Name="Navigation" Grid.Row="2" IsSettingsVisible="False" IsBackButtonVisible="Collapsed" IsPaneToggleButtonVisible="False" ItemInvoked="OnNavigate" PaneDisplayMode="Auto" OpenPaneLength="248" AutomationProperties.AutomationId="GalleryNavigation">
+  <!-- 两个阈值与标题同为 1100 DIP，保留全隐藏和展开两种布局。
+       Match the title at 1100 DIPs so the pane switches directly between minimal and expanded. -->
+  <NavigationView x:Name="Navigation" Grid.Row="2" IsSettingsVisible="False" IsBackButtonVisible="Collapsed" IsPaneToggleButtonVisible="False" ItemInvoked="OnNavigate" PaneDisplayMode="Auto" CompactModeThresholdWidth="1100" ExpandedModeThresholdWidth="1100" OpenPaneLength="248" AutomationProperties.AutomationId="GalleryNavigation">
    <NavigationView.PaneFooter><TextBlock x:Name="NavigationNoResults" Visibility="Collapsed" TextWrapping="Wrap" Margin="16" Style="{StaticResource DfSecondaryText}" AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="GalleryNavigationNoResults"/></NavigationView.PaneFooter>
    <Frame x:Name="PageFrame"/>
   </NavigationView>
