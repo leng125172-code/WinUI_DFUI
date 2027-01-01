@@ -473,6 +473,43 @@ public sealed class CommunicationHostPollingTests
     }
 
     /// <summary>
+    /// 150 ms 周期不能被 100 ms 整除。设备晚接入一个完整周期后仍需保持不同触发时刻。
+    /// <para>A 150 ms period is not divisible by 100 ms. Joining one period later must preserve distinct slots.</para>
+    /// </summary>
+    /// <returns>等待两条轮询链路均完成第三次读取。 / Wait until both polling loops finish their third read.</returns>
+    [TestMethod]
+    public async Task JoiningOnePeriodLaterCannotCollapseNonIntegralPollingSlots()
+    {
+        var period = TimeSpan.FromMilliseconds(150);
+        await using var h = new Harness([new(), new(holdOpen: true)], addPlans: false, extra: options =>
+        {
+            options.AddPolling(new("D0", Plan(), new(period, ReadTimeout)));
+            options.AddPolling(new("D1", Plan(), new(period, ReadTimeout)));
+        });
+        var opening = h.Start();
+        await h.Drivers[0].ReadGate.Reached.WaitAsync(Deadline);
+        await h.Drivers[1].Lifetime.OpenGate.Reached.WaitAsync(Deadline);
+        h.Drivers[0].ReadGate.Release();
+        await Until(() => h.Runtime.GetSnapshot().Devices[0].Polling?.PublishedBatches == 1);
+        h.Clock.Advance(period);
+        await Until(() => h.Drivers[0].Reads == 2);
+        h.Release();
+        await opening.WaitAsync(Deadline);
+        await Until(() => h.Runtime.GetSnapshot().Devices[1].Polling?.PublishedBatches == 1);
+        // [AI-Note] 每周期两个 75 ms 窗口。D1 在窗口中点触发，下一轮仍相差 37.5 ms。
+        // [AI-Note] Each period has two 75 ms windows. D1 keeps the midpoint offset of 37.5 ms on the next round.
+        Assert.IsTrue(h.Clock.WaitForTimerScheduledAsync(TimeSpan.FromMilliseconds(187.5)).IsCompletedSuccessfully);
+        for (var round = 0; round < 2; round++)
+        {
+            h.Clock.Advance(TimeSpan.FromMilliseconds(round == 0 ? 150 : 112.5));
+            await Until(() => h.Drivers[0].Reads == 3 + round);
+            Assert.AreEqual(1 + round, h.Drivers[1].Reads);
+            h.Clock.Advance(TimeSpan.FromMilliseconds(37.5));
+            await Until(() => h.Drivers[1].Reads == 2 + round);
+        }
+    }
+
+    /// <summary>
     /// 慢读跨过多次设备节拍时，只保留一次待处理读取。不同周期的设备独立计时。
     /// <para>Coalesce missed ticks during a slow read. Devices with a different period keep their own cadence.</para>
     /// </summary>

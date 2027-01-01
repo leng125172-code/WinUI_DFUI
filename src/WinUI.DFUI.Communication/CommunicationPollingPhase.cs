@@ -23,9 +23,9 @@ namespace WinUI.DFUI.Communication;
 /// <para>A device's slot in a host's polling schedule. Reconnects retain the slot.</para>
 /// </summary>
 /// <param name="Epoch">宿主启动时间戳。 / Monotonic timestamp at host startup.</param>
-/// <param name="Window">错峰窗口，零表示不调整。 / Stagger window, or zero to keep the original timing.</param>
-/// <param name="Offset">设备在窗口中的偏移。 / Device offset within the window.</param>
-internal readonly record struct CommunicationPollingPhase(long Epoch, TimeSpan Window, TimeSpan Offset)
+/// <param name="Windows">每周期等长窗口数，零表示不调整。 / Equal windows per period, or zero to preserve the original timing.</param>
+/// <param name="ScaledOffset">设备在一个窗口中的相对位置，按整周期刻度表示。 / Slot position within a window in units of the whole period.</param>
+internal readonly record struct CommunicationPollingPhase(long Epoch, long Windows, long ScaledOffset)
 {
     /// <summary>
     /// 每组按设备标识排序，分配时段与连接完成的先后无关。
@@ -42,14 +42,15 @@ internal readonly record struct CommunicationPollingPhase(long Epoch, TimeSpan W
             var count = group.Count();
             if (count < 2) continue;
 
-            // [AI-Note] 长周期仪表只在前 100 ms 内错峰，避免首读后额外等待一个完整长周期。
-            // [AI-Note] Cap the offset window at 100 ms so a slow meter never waits another full long period.
-            var width = Math.Min(group.Key.Ticks, TimeSpan.TicksPerMillisecond * 100);
+            // [AI-Note] 每个周期分成等长窗口。例如 150 ms 分成两个 75 ms，晚一个周期接入也保留各自的时段。
+            // [AI-Note] Divide the full period evenly. Two 75 ms windows keep late arrivals in phase for a 150 ms period.
+            const long maximum = TimeSpan.TicksPerMillisecond * 100;
+            var windows = (group.Key.Ticks + maximum - 1) / maximum;
             var index = 0;
             foreach (var plan in group.OrderBy(plan => plan.DeviceId, StringComparer.Ordinal))
             {
-                var offset = TimeSpan.FromTicks(width * index++ / count);
-                yield return (plan.DeviceId, new(epoch, TimeSpan.FromTicks(width), offset));
+                var scaledOffset = group.Key.Ticks * index++ / count;
+                yield return (plan.DeviceId, new(epoch, windows, scaledOffset));
             }
         }
     }
@@ -63,9 +64,13 @@ internal readonly record struct CommunicationPollingPhase(long Epoch, TimeSpan W
     /// <returns>从启动计时器到首次触发的时长。 / Initial due time relative to timer creation.</returns>
     internal TimeSpan FirstTick(TimeProvider clock, TimeSpan interval)
     {
-        if (Window == TimeSpan.Zero) return interval;
-        var elapsed = clock.GetElapsedTime(Epoch).Ticks % Window.Ticks;
-        var adjustment = (Offset.Ticks - elapsed + Window.Ticks) % Window.Ticks;
-        return interval + TimeSpan.FromTicks(adjustment);
+        if (Windows == 0) return interval;
+        // [AI-Note] 先对周期取余，避免长时间运行时乘法溢出。到最后一步再舍去不足一个刻度的部分。
+        // [AI-Note] Reduce uptime before multiplying to avoid overflow. Round to whole ticks only at the end.
+        var period = interval.Ticks;
+        var withinPeriod = clock.GetElapsedTime(Epoch).Ticks % period;
+        var scaledPosition = withinPeriod * Windows % period;
+        var adjustment = (ScaledOffset - scaledPosition + period) % period;
+        return interval + TimeSpan.FromTicks(adjustment / Windows);
     }
 }
