@@ -29,6 +29,7 @@
 #                          2027-01-01 Codex 计入两项轮询错峰回归 / Require both phase scheduling regressions
 #                          2027-01-01 Codex 检查每台设备的订阅交付 / Check subscriber progress on each device
 #                          2027-01-01 Codex 核对晚接入及执行前授权 / Check delayed connections and pre-dispatch permission
+#                          2027-01-01 Codex 以两架构的 86 项桥接回归为下限 / Require all 86 bridge tests on both architectures
 # 功能说明 / Description : 编排 windows.yml 的持续集成作业。
 #                          Orchestrates CI jobs for windows.yml.
 # ----------------------------------------------------------------------------
@@ -70,7 +71,7 @@ env:
   DOTNET_DISABLE_GUI_ERRORS: '1'
   DFUI_MINIMUM_HOSTING_TESTS: '556'
   DFUI_MINIMUM_COMMUNICATION_TESTS: '544'
-  DFUI_MINIMUM_BRIDGE_TESTS: '65'
+  DFUI_MINIMUM_BRIDGE_TESTS: '86'
 
 jobs:
   # build-test-pack  上游输入 / Inputs: 触发事件 / trigger event
