@@ -1,0 +1,461 @@
+{
+  "archives": {
+    "312": {
+      "communication-current-ARM64": {
+        "artifact": 18405988993,
+        "bytes": 293832,
+        "sha256": "ad252dd46cfff32405df820507068991953806dcf1a8ef8111cccc5c2d486b13"
+      },
+      "communication-current-x64": {
+        "artifact": 18407441584,
+        "bytes": 292983,
+        "sha256": "33e52926af0fd964f8be0e51cdefeba66a9734dca4e5116d2ad9b45b77817f5b"
+      }
+    },
+    "747": {
+      "communication-api-guards-x64": {
+        "artifact": 18407535610,
+        "bytes": 5552,
+        "sha256": "ea9358ffe7017c326ed927258294cab8f969da461e6810114cfa7712dfb0d81d"
+      },
+      "communication-gallery-package-consumer-x64": {
+        "artifact": 18406489804,
+        "bytes": 787182,
+        "sha256": "27025b9353ded9c3b0d1bb11bd3c1806cdb38d536ec2f80a007fcfc045c7b21d"
+      },
+      "communication-package-consumer-x64": {
+        "artifact": 18406809568,
+        "bytes": 465275,
+        "sha256": "d10256f894374412647d0175b5546e2be09c47b99851d1b0720c48a6cd26e43e"
+      },
+      "windows-template-verification": {
+        "artifact": 18407513637,
+        "bytes": 594098,
+        "sha256": "ced32a25e216f67cbb9e5f686e9f5afbcfcfef42398a27ed8fbf7d8b3d2ffb18"
+      },
+      "windows-x64-storage-soak": {
+        "artifact": 18407307505,
+        "bytes": 679,
+        "sha256": "5822affed5f079fbc0069a27df316a7559dca728dcde63067859e4657569c966"
+      },
+      "windows-x64-test-results": {
+        "artifact": 18407965886,
+        "bytes": 156571,
+        "sha256": "a9a9b4a5d48aefb61c2c74d48347ff0caed190aa055a217efbb243e53f527dbd"
+      }
+    },
+    "748": {
+      "communication-api-guards-x64": {
+        "artifact": 18407317448,
+        "bytes": 5554,
+        "sha256": "9d32c9dec900cdfac608ecc9e7c94a9f621f3ac2a1dbd503e78e17bb556acfae"
+      },
+      "communication-package-consumer-arm64": {
+        "artifact": 18407996700,
+        "bytes": 465027,
+        "sha256": "aa89d9edb70bfe7635825314459503b9cc80b8f851d1a7a3c765ae58f6302f35"
+      },
+      "windows-arm64-bridge-test-results": {
+        "artifact": 18407901705,
+        "bytes": 19309,
+        "sha256": "b09c5f6c5323d424ad90ad52123499b6021192f2e96f1f235e6109b434f665af"
+      },
+      "windows-arm64-gallery-package": {
+        "artifact": 18408171196,
+        "bytes": 762855,
+        "sha256": "9db8dcb5c707b223e2645165311a41a6ee1d3bd53d09aa49fa3079843ae92d13"
+      },
+      "windows-arm64-probes": {
+        "artifact": 18407459151,
+        "bytes": 146788962,
+        "sha256": "cc2416c3c68be10128e064cb3c5dd229baefaf4a3e7dee8a13e9757b38501681"
+      },
+      "windows-arm64-runtime-results": {
+        "artifact": 18407414753,
+        "bytes": 141775,
+        "sha256": "3d1c89873c7fdc4e88be1ef46aa85cfba33af554457297add5ce06ee01989d86"
+      },
+      "windows-native-arm64-template-verification": {
+        "artifact": 18408426279,
+        "bytes": 320728,
+        "sha256": "b7c3f180c8a512e3f648cb0c368ced348b8bc04f317b71b305b0b0b5b8fa8f59"
+      },
+      "windows-template-verification": {
+        "artifact": 18408085436,
+        "bytes": 594073,
+        "sha256": "dfb972d0b3b39794bb68df6e4013710ecfe811862e4cd14fffdc7d36adb21aff"
+      },
+      "windows-x64-test-results": {
+        "artifact": 18407063634,
+        "bytes": 156465,
+        "sha256": "d7f6bf6018fbc302255e604518865f8b9f2ecf0a374c98ee392be50c89717706"
+      }
+    }
+  },
+  "commit": "7b535b23ffd10105c8965f35aa2abf2e7e3547ed",
+  "observed": {
+    "api": {
+      "312/communication-current-ARM64": {
+        "architecture": "ARM64",
+        "rejected": 10,
+        "unshipped": 1531
+      },
+      "312/communication-current-x64": {
+        "architecture": "x64",
+        "rejected": 10,
+        "unshipped": 1531
+      },
+      "747/x64": {
+        "architecture": "x64",
+        "rejected": 10,
+        "unshipped": 1531
+      },
+      "748/x64": {
+        "architecture": "x64",
+        "rejected": 10,
+        "unshipped": 1531
+      }
+    },
+    "arm64": {
+      "crossTemplatePairs": 10,
+      "nativeImages": 6,
+      "storage": {
+        "audit": 192,
+        "rounds": 12,
+        "written": 49440
+      }
+    },
+    "bridge": {
+      "747": {
+        "console": {
+          "AlarmApplied": 1,
+          "AlarmEntries": 1,
+          "ProcessArchitecture": "X64",
+          "Result": "PASS",
+          "SamplesObserved": 2,
+          "TrendAccepted": 2,
+          "TrendGaps": 1,
+          "TrendPoints": 2
+        },
+        "core220ReportSha256": "980b64f0314e907c6c383e8d9af62338769be1bcaca72dd1514d1ef72499149c",
+        "desktop": "publish_only",
+        "package": {
+          "dll": "5da872181d4a2e5b7ed6ebfd344f8bb10237c8d2af4c692c4a5ed8a27409d635",
+          "nupkg": "62957210c6d001ec3282d6ac1a386a5d0134347fcd88ac9459eb5cea5f41e46c",
+          "pdb": "eb0053427c79ae643909ab2c3cd160c8dbbf73b52c885fee7ce1869c7e0b6ded",
+          "snupkg": "51309f6ff32083b0c19c491264ca5285521e58fc2a2f460f421336b3a39684a7"
+        },
+        "token": "n695a4412"
+      },
+      "748": {
+        "console": {
+          "AlarmApplied": 1,
+          "AlarmEntries": 1,
+          "ProcessArchitecture": "Arm64",
+          "Result": "PASS",
+          "SamplesObserved": 2,
+          "TrendAccepted": 2,
+          "TrendGaps": 1,
+          "TrendPoints": 2
+        },
+        "core220ReportSha256": "da14bbbd935fb17acead6532bc22fe964128bf9990bee21cd98d10d3f686e6e7",
+        "desktop": "publish_only",
+        "package": {
+          "dll": "ee833a4fe14a3195af0330744bc3479b12e20cbe718f34d13657dc1f14c31770",
+          "nupkg": "94178ab028549bb3013bee4270cba8f46107251c5458869194d0724702fc3cca",
+          "pdb": "91e201795e924a3c3d87a550c917dbbfe56d7937d2510e6d7632bc6305c53f6a",
+          "snupkg": "93b47c520b58842a0b5d8b6f75fe35447a2ded9445b8f79f46aa3f31b48e5b96"
+        },
+        "token": "nd4dd9132"
+      }
+    },
+    "consumers": {
+      "312/communication-current-ARM64": {
+        "arch": "Arm64",
+        "contracts": 544,
+        "cycles": {
+          "Accepted": 830,
+          "Acknowledged": 820,
+          "CreatedSessions": 800,
+          "DisposedSessions": 800,
+          "Indeterminate": 10
+        },
+        "load": {
+          "acknowledged": 5,
+          "runtime": "10.0.16",
+          "seconds": 5.0429986
+        },
+        "packages": {
+          "WinUI.DFUI.Communication": {
+            "dll": "38aef3372e283b215b4138ceee8a75bbd0371fa360272d862de23766b96c6e78",
+            "nupkg": "4b718fcd0d26921edf6079cab4a029c20fa2e42d1375a96d40f819581680caec",
+            "pdb": "20a6b8251a88e8f8cae61f911a346d91d2c3ae18419b70beeef4c500dcb43f57",
+            "snupkg": "0a2d091691421975d9d1e02493d174b0b72c0d1f3409ae89ca672085094c3ab6"
+          },
+          "WinUI.DFUI.Communication.Abstractions": {
+            "dll": "abdaf86463dcd4645771220516ce667c74f5ac0d79c04cc16ee158e888fc631f",
+            "nupkg": "b115aa884fb3b0355b0b6efd7af3269702328b84f91cc2e273f3cedee0db74a9",
+            "pdb": "3d2e2a280de850b7d92da4fb23691d89d8430bc75d45d2f8c58c68896ab9b0ff",
+            "snupkg": "be5f9265d436d481a483be42c78abea875ee1b51b0eeabc9d05db1c720cc046a"
+          },
+          "WinUI.DFUI.Communication.Simulator": {
+            "dll": "69db1d768a7def4da3e0f6d78e1f48974c07a80ef0ebe66a404568e89d37380d",
+            "nupkg": "50719f5a6d78bcc58d9f56cd66f2826479173f6dac85746e1772cc2b3d3b01d5",
+            "pdb": "bbf1eb293dfb2b3a08492e0869f0e535e9b807bd8c0fd824f851dd7efbb28a4a",
+            "snupkg": "68348dd19657381cc6a2462bac5dbc49343379263be6d6560a3bf91f27c7b658"
+          },
+          "WinUI.DFUI.Communication.TestKit": {
+            "dll": "34107ce9629330ca59e54277bbb28d81382618a35ca498ec2674047aa0ccf57f",
+            "nupkg": "68ef1520e79c5b40357404de1f61b1d2ea517328d3c337964f95363db1e24560",
+            "pdb": "76d3d19d2ef65cda248f202bdeb11898ba992a8e447d1f67e0a0c4111c4b0061",
+            "snupkg": "1e55c2d71e1dc3c1cf656bdbf18934424f46b17c0f7cb5d74b0fc8edeea8607c"
+          }
+        },
+        "publishedDllsChecked": 0,
+        "sdk": "11.0.101",
+        "token": "n2bc68fae",
+        "trackedPdbDocuments": 160,
+        "writes": 3
+      },
+      "312/communication-current-x64": {
+        "arch": "X64",
+        "contracts": 544,
+        "cycles": {
+          "Accepted": 830,
+          "Acknowledged": 820,
+          "CreatedSessions": 800,
+          "DisposedSessions": 800,
+          "Indeterminate": 10
+        },
+        "load": {
+          "acknowledged": 5,
+          "runtime": "10.0.16",
+          "seconds": 5.095074
+        },
+        "packages": {
+          "WinUI.DFUI.Communication": {
+            "dll": "daa97fe46d2280ae8830d387850c42c8cc8804f9a2fdab84a24125dc5237bcd6",
+            "nupkg": "62945b62402537e056a87f99f7b9227be34d07af6ad6a49483e4d25afc7557d8",
+            "pdb": "d830128b36f3fcd19c094583db23c1db30bfc1b6f7ac5450db99fc056d2e6fd2",
+            "snupkg": "762e6ff1b0e62c1152e20f6cdbf60ca54ac903832fa22553121836bbe381725a"
+          },
+          "WinUI.DFUI.Communication.Abstractions": {
+            "dll": "ab48b5b4fd9154dee6fa23cbe8167dcf290af1dbe200111448d2c270ebbef327",
+            "nupkg": "04cce5ea8d3cfb671d266eaa23aa2dd52bf978101e85c27f2fd572bc01623995",
+            "pdb": "075f9a77724e87cd9ee93f05968209bb818ad5ef2cb648625aa235c8e2d70d20",
+            "snupkg": "31261ff0fae43234a7a633bdc6d6f55454bf91ec4a00aac975173ff06ff8f9e0"
+          },
+          "WinUI.DFUI.Communication.Simulator": {
+            "dll": "3a2bd69f30acb4042476ce759924bbd63ab6347767fba30d5a72a5db5d7d0910",
+            "nupkg": "c6b7d152cc4bcdaa8b7605ee8f148d0a33d045f386e2079b5a936bc87e45d38f",
+            "pdb": "842ab4d5961cd3b4cf98ebb6f676e200519100a36b480112ec7f6f4bd02bad81",
+            "snupkg": "74a26595f8e0015bfde83c46ac440eb4ed064713eda01933ac64fa715fb3fdff"
+          },
+          "WinUI.DFUI.Communication.TestKit": {
+            "dll": "6b06cc4ee86fb42caf6eda2da5b64ad21b873d34464accc0efd1dc85e970e12f",
+            "nupkg": "708cd6f956827bc856f09c8b5581d3c6f44a4daf4a2d323ee1f31dde3831d35e",
+            "pdb": "286bffc51d555132f2db3812232d25b5218fa95a94825d2e0703b818eca90b5f",
+            "snupkg": "b371f748f98e813c5f3965235ef0c9853d4cbe68f6f9ea446f7fce157d0507c4"
+          }
+        },
+        "publishedDllsChecked": 0,
+        "sdk": "11.0.101",
+        "token": "n16967392",
+        "trackedPdbDocuments": 160,
+        "writes": 3
+      },
+      "747/communication-package-consumer-x64": {
+        "arch": "X64",
+        "contracts": 544,
+        "cycles": {
+          "Accepted": 830,
+          "Acknowledged": 820,
+          "CreatedSessions": 800,
+          "DisposedSessions": 800,
+          "Indeterminate": 10
+        },
+        "load": {
+          "acknowledged": 5,
+          "runtime": "10.0.16",
+          "seconds": 5.0382714
+        },
+        "packages": {
+          "WinUI.DFUI.Communication": {
+            "dll": "60ec9dca86beb9e8dff20490c822460378524948e00aaa03d4f9aaf745135581",
+            "nupkg": "ac7351cff766dbef3a34232ecfa98a8088386ea69f8041a2a93929aa376fd5a2",
+            "pdb": "c77d5c5a11d78f947ebfe36cd8754aa2f88deb2fb7f20d075a1789cc48559df1",
+            "snupkg": "662702627923fbc41c81ee5c6f292403a1e2fd8eef1061dfe70a706f1f5237f9"
+          },
+          "WinUI.DFUI.Communication.Abstractions": {
+            "dll": "93e411735e478169cfa743cc6bff415a983cc5448f31d3f73641c493c28e2b13",
+            "nupkg": "61a3818f4b1ec087a47bd9427823a87f6266a568fd7d3ddc996b751da9745df9",
+            "pdb": "e985ce8bc6ceff6a125c09a5f394e6d6a5ddcc75a2c359738d380f570a14c4eb",
+            "snupkg": "55f52e30f586748e95b929e85851c47b8a97effba044c754745ef52c64883bd0"
+          },
+          "WinUI.DFUI.Communication.Simulator": {
+            "dll": "29034ae5812aa61627250bc7838e7b0a58c829cb937a11ac95e6ce59a8f5122e",
+            "nupkg": "bab1e38ef0835186a3a69a6be41e5602fc616a86553a8a4b6f415d4a274733cd",
+            "pdb": "5eced05425a9ef8526834da74d51b68eee7d02ea238cfbd80d993430c8baf0df",
+            "snupkg": "238b1723dd630d2d44b5d4bd769552e61172c2b5cc75e6cde8e307eeb332de41"
+          },
+          "WinUI.DFUI.Communication.TestKit": {
+            "dll": "a9854057683160f284e7ca7985479c1b49418941466341a9ed93d4a3fd47eab6",
+            "nupkg": "304ab501e8d0cbcd4433a1d5acb92bbb341bda4a1379faa93421dc7581b2680b",
+            "pdb": "3bbbb8fc938b37309fc9d98fc050bd3067b68c1a17cd67966ebf41353a27153f",
+            "snupkg": "094a886bef9d02ef88d012540d24a313387a4527e5117cdb7a0b8f4f11695877"
+          }
+        },
+        "publishedDllsChecked": 4,
+        "sdk": "11.0.101",
+        "token": "n695a4412",
+        "trackedPdbDocuments": 160,
+        "writes": 3
+      },
+      "748/communication-package-consumer-arm64": {
+        "arch": "Arm64",
+        "contracts": 544,
+        "cycles": {
+          "Accepted": 830,
+          "Acknowledged": 820,
+          "CreatedSessions": 800,
+          "DisposedSessions": 800,
+          "Indeterminate": 10
+        },
+        "load": {
+          "acknowledged": 5,
+          "runtime": "10.0.16",
+          "seconds": 5.0317157
+        },
+        "packages": {
+          "WinUI.DFUI.Communication": {
+            "dll": "61cf6eb7159779d6194eae2d090f9a1dea2d2be170084e174036c4db3713a4ec",
+            "nupkg": "1046d92ab9b40b0c57904c3325bbd4d3f158891623daf4bcf5cfc48f063c0d90",
+            "pdb": "5217af056a792a2d300de81e147df2c56d10ed2013f4175487828801be02b0df",
+            "snupkg": "4aa11cb46661718075ab77cf7f560b15b82c39d0742c26dff0392b8d4ce865e2"
+          },
+          "WinUI.DFUI.Communication.Abstractions": {
+            "dll": "cd45409ce5c4bf90e5932c3cf6fccb4101133cd3cd6f0e5dd2af6b03cf2f72ca",
+            "nupkg": "68fb16cfa5053ab6409dd6495fe961da66a20c698ad61cd2ce2d230c5074914d",
+            "pdb": "20b21d8724f799174b9df0f963fbc62af5a847a03adae791e93e8369a48e8910",
+            "snupkg": "eed510479cb3f60772a3b91ef448f0d48c848420335468878ece41e82b80b096"
+          },
+          "WinUI.DFUI.Communication.Simulator": {
+            "dll": "ef5d00d7165bfbd9bffaabc6ce05a5818f4cdfeadd58041491a1ed17b8ffdfbf",
+            "nupkg": "618d68e5cd28fa5850024ce0a557fa2a1d91a8a9f9e110dd2a3b7acea43198c9",
+            "pdb": "00961baeb8f5735d2527a3842162f278e78afd53c9e29206eb4c79d5774d3c07",
+            "snupkg": "ce89b29223e2278b46fd7673d7bf0fcb7eb2333dc9970679b189dce16b4e68e0"
+          },
+          "WinUI.DFUI.Communication.TestKit": {
+            "dll": "ff7fc20ae8ed2fb3c3b79e44ed508b2d5b11d895275e12d1cc69189fe735b09c",
+            "nupkg": "bf9860d37c641a2049a7e736b2cd9630e99ed203d2aa52f5de44cf2171e7311e",
+            "pdb": "551119c1345da6df012284bdaa139dbbe617bf7b1c417e33a7c4e2f8993b0a77",
+            "snupkg": "b2c9146b4c1bc383cdf19f16e58cf06e2c16cb6e01d252805bea33f7e7a9dc9f"
+          }
+        },
+        "publishedDllsChecked": 4,
+        "sdk": "11.0.101",
+        "token": "nd4dd9132",
+        "trackedPdbDocuments": 160,
+        "writes": 3
+      }
+    },
+    "templates": {
+      "747/x64": {
+        "checkedAgainstPackages": true,
+        "crossBuilds": 10,
+        "loaded": {
+          "WinUI.DFUI.Communication": "60ec9dca86beb9e8dff20490c822460378524948e00aaa03d4f9aaf745135581",
+          "WinUI.DFUI.Communication.Abstractions": "93e411735e478169cfa743cc6bff415a983cc5448f31d3f73641c493c28e2b13",
+          "WinUI.DFUI.Communication.DfuiBridge": "5da872181d4a2e5b7ed6ebfd344f8bb10237c8d2af4c692c4a5ed8a27409d635"
+        },
+        "nativeBuilds": 10,
+        "process": "X64",
+        "template": "bf0a7604eb176c95462048e91f11d8f84b4da04a4b7a506cf7356fb52445f225",
+        "token": "n695a4412"
+      },
+      "748/ARM64": {
+        "checkedAgainstPackages": true,
+        "crossBuilds": 0,
+        "loaded": {
+          "WinUI.DFUI.Communication": "61cf6eb7159779d6194eae2d090f9a1dea2d2be170084e174036c4db3713a4ec",
+          "WinUI.DFUI.Communication.Abstractions": "cd45409ce5c4bf90e5932c3cf6fccb4101133cd3cd6f0e5dd2af6b03cf2f72ca",
+          "WinUI.DFUI.Communication.DfuiBridge": "ee833a4fe14a3195af0330744bc3479b12e20cbe718f34d13657dc1f14c31770"
+        },
+        "nativeBuilds": 10,
+        "process": "Arm64",
+        "template": "e2b1d2881dc974246e43c16873e377a9dd1ca48c129aae4804e021304750bb93",
+        "token": "nd4dd9132"
+      },
+      "748/x64": {
+        "checkedAgainstPackages": false,
+        "crossBuilds": 10,
+        "loaded": {
+          "WinUI.DFUI.Communication": "c62a31cfb11854cfebd396836913236d5f45c44b77ca48754563b5118710632c",
+          "WinUI.DFUI.Communication.Abstractions": "d75b9ab01b9fb7ddbacea58aa1bcc892618d35e6adde4071ae5bbe4d4236fe2e",
+          "WinUI.DFUI.Communication.DfuiBridge": "7fa760242a291ff784a3bc4e54897ee84c3413f8be38f9bed01a416261fc3544"
+        },
+        "nativeBuilds": 10,
+        "process": "X64",
+        "template": "e2b1d2881dc974246e43c16873e377a9dd1ca48c129aae4804e021304750bb93",
+        "token": "n5b57f016"
+      }
+    },
+    "tests": {
+      "747/x64": {
+        "bridge": {
+          "passed": 86,
+          "sha256": "9b3e02fce47e123352417160653e948ff8eae55c306f07a3dbb88af3d751f07e"
+        },
+        "hosting": {
+          "passed": 557,
+          "sha256": "c8be6f6fca247031a108cd540468d4bf5b89ebdbd325c0433c3d7afaa7c2e209"
+        }
+      },
+      "748/ARM64": {
+        "bridge": {
+          "passed": 86,
+          "sha256": "c4216af60fcb10a55910dd9ced4457fccd041f9b972ded5266e17cfcb4885627"
+        },
+        "hosting": {
+          "passed": 557,
+          "sha256": "4a659d6f223c18a41c4c9e62a02c4f428858cb870ec0a56bb67a29f71f6a7e55"
+        }
+      },
+      "748/x64": {
+        "bridge": {
+          "passed": 86,
+          "sha256": "3dbff2af0308938367182943938ef149216373850d498bc5d944b03dcbc58bb9"
+        },
+        "hosting": {
+          "passed": 557,
+          "sha256": "b6d409cce7b47daf5e71f4083252e31c609261eb37d9ce384a7db77fc75d3d7a"
+        }
+      }
+    },
+    "windows": {
+      "app-communication": {
+        "build": 26200,
+        "devices": 0,
+        "released": true,
+        "state": "Disabled"
+      },
+      "workbench-communication": {
+        "build": 26200,
+        "devices": 0,
+        "released": true,
+        "state": "Disabled"
+      }
+    },
+    "x64Storage747": {
+      "audit": 192,
+      "rounds": 12,
+      "written": 49440
+    }
+  },
+  "previewPrefix": "0.0.0-sdkpreview.g7b535b23ffd1.",
+  "runs": {
+    "312": 53152561903,
+    "747": 53152561954,
+    "748": 53152625835
+  }
+}
