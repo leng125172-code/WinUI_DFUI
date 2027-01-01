@@ -2,6 +2,35 @@
 
 This optional Windows-facing project is the only communication project that references `WinUI.DFUI.Core`. It contains parameter and observability adapters over the vendor-independent communication contracts; it does not contain a protocol driver or vendor SDK.
 
+## 采集时限 / Polling preferences
+
+工作台加载偏好后，按设备标识取出轮询周期和读取超时，再创建新的通讯宿主。标识区分大小写。未保存时，Demo 使用 500 ms 周期与 2 s 读取超时。保存后当前连接继续使用原设置，断开并重新连接才读取新值。
+
+After the workbench loads its preferences, resolve timing by exact, case-sensitive device ID before building the next communication Host. Demo defaults to a 500 ms interval and a 2 s read timeout. Saving does not change the active connection. Reconnect to apply a new snapshot.
+
+```csharp
+using WinUI.DFUI.Communication;
+using WinUI.DFUI.Communication.DfuiBridge;
+using WinUI.DFUI.Storage;
+
+// 由工作台提供已加载的存储与设备标识。 / Use the workbench's loaded store and device ID.
+var defaults = new CommunicationPollingOptions(TimeSpan.FromMilliseconds(500), TimeSpan.FromSeconds(2));
+var timing = store.Snapshot.GetCommunicationPolling(deviceId, defaults);
+var definition = new CommunicationPollingDefinition(deviceId, readPlan, timing);
+
+// 在设置页提交时更新该设备。 / Apply this edit when the operator saves the settings.
+var next = new CommunicationPollingOptions(TimeSpan.FromMilliseconds(250), TimeSpan.FromSeconds(2));
+await store.UpdateAsync(s => s.SetCommunicationPolling(deviceId, next), cancellationToken);
+```
+
+在同一编辑回调中传入 `null` 可恢复单台设备的默认设置。配置节 `DfuiCommunicationPolling` 只保存版本、设备标识和两个以时间刻度表示的时限。周期允许 10 ms 至 1 h，读取超时须大于零且不超过 10 min。选择时要结合现场允许的通信频率和设备响应时间。Demo 用本次读超时判断数值是否过期，周期长于读超时时，两次采样之间可能显示数据不完整。此节不能启用连接、写入或修改点表。
+
+Pass `null` in the same edit callback to remove one device's override. The section stores its version, device IDs and two tick counts. The interval accepts 10 ms to 1 hour. Read timeout must be positive and at most 10 minutes. Match both to the device. Demo uses the active timeout as its age limit, so a longer interval can leave a gap before the next sample. This section cannot enable connections, enable writes or change point mappings.
+
+版本冲突、设备重复、额外字段和时限越界均拒绝读取和修改，保留原配置供核对。升级前备份工作台配置及其备份文件。应用可通过既有 `IDfuiConfigMigration` 转换自有字段，参见[应用迁移测试](../../tests/WinUI.DFUI.Communication.DfuiBridgeTests/PollingPreferenceMigration.cs)。该示例的旧字段只用于测试。桥接库不注册全局迁移版本。
+
+Unknown versions, duplicate IDs, unexpected fields and out-of-range timing block both reads and edits. Preserve the main and backup settings files before upgrading. Applications own their root migrations through `IDfuiConfigMigration`. The linked example uses a test-only legacy field. The bridge registers no global migration.
+
 ## Parameter bridge
 
 The application must provide all three boundaries:

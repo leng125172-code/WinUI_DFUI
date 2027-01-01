@@ -9,6 +9,7 @@
 //                          2026-12-29 Codex 拒绝迟到的采集结果并清除失效读数 / Reject late observations and clear invalid readings
 //                          2026-12-29 Codex 按当前会话保存可导出的计数 / Capture exportable counters for the active session
 //                          2026-12-29 Codex 停机前阻止告警回调，保留未解除条件的计数 / Fence alarm updates before stopping and retain pending alarm counts
+//                          2027-01-02 Codex 使用当前连接的读数有效期 / Use the active connection's age limit
 // 功能说明 / Description : 为 DemoCommunicationConnectionService 提供 BeginTransition, SetObservation, Set 操作，调用范围由 DemoCommunicationState 限定。
 //                          Provides BeginTransition, SetObservation, Set operations for DemoCommunicationConnectionService through DemoCommunicationState.
 // ----------------------------------------------------------------------------
@@ -58,7 +59,8 @@ internal sealed class DemoCommunicationState
     internal void SetObservation(int generation, CommunicationSupervisorSnapshot supervisor,
         DfuiCommunicationObservabilitySnapshot observation, CommunicationSample? temperature,
         CommunicationSample? cycles, DfuiTrendSnapshot? trend, int activeAlarms, DateTimeOffset now,
-        CommunicationSessionId? deliverySession = null, DemoSubscriptionDiagnostics? delivery = null)
+        CommunicationSessionId? deliverySession = null, DemoSubscriptionDiagnostics? delivery = null,
+        TimeSpan? freshness = null)
     {
         lock (_gate)
         {
@@ -66,10 +68,11 @@ internal sealed class DemoCommunicationState
             var device = supervisor.Devices.SingleOrDefault(item => item.DeviceId == DemoCommunicationConnectionService.DeviceId);
             var session = supervisor.State == CommunicationSupervisorState.Running &&
                 device?.State == CommunicationManagedSessionState.Online ? device.Session : null;
+            var ageLimit = freshness ?? DemoCommunicationConnectionService.ReadTimeout;
             var usableTemperature = CurrentReading(temperature, session, DemoCommunicationConnectionService.TemperaturePoint,
-                CommunicationValueKind.Float64, now);
+                CommunicationValueKind.Float64, now, ageLimit);
             var usableCycles = CurrentReading(cycles, session, DemoCommunicationConnectionService.CyclePoint,
-                CommunicationValueKind.UInt64, now);
+                CommunicationValueKind.UInt64, now, ageLimit);
             string status = session is null ? "CommunicationStatusOffline" :
                 usableTemperature is null || usableCycles is null ? "CommunicationStatusIncomplete" :
                 "CommunicationStatusReading";
@@ -86,9 +89,9 @@ internal sealed class DemoCommunicationState
     // [AI-Note] 使用与轮询超时相同的有效期。坏质量、旧会话或未来的接收时间均不得显示为当前值。
     // [AI-Note] Use the polling timeout as the freshness limit. Reject bad, prior-session and future readings.
     private static CommunicationSample? CurrentReading(CommunicationSample? sample, CommunicationSessionId? session,
-        string point, CommunicationValueKind kind, DateTimeOffset now) =>
+        string point, CommunicationValueKind kind, DateTimeOffset now, TimeSpan ageLimit) =>
         sample is not null && sample.Session == session && sample.PointId == point &&
-        sample.Value?.Kind == kind && sample.IsFreshAt(now, DemoCommunicationConnectionService.ReadTimeout)
+        sample.Value?.Kind == kind && sample.IsFreshAt(now, ageLimit)
             ? sample : null;
 
     internal void SetDisconnected(int generation, string status) => End(generation, false, "Stopped", status);

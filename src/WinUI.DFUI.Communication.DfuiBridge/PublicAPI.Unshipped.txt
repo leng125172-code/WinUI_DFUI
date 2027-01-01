@@ -1,5 +1,7 @@
 #nullable enable
 static WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilityRegistration.AddDfuiCommunicationObservability(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationObservabilityOptions!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationPollingPreferences.GetCommunicationPolling(this WinUI.DFUI.Storage.DfuiAppSettingsSnapshot! snapshot, string! deviceId, WinUI.DFUI.Communication.CommunicationPollingOptions! defaults) -> WinUI.DFUI.Communication.CommunicationPollingOptions!
+static WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationPollingPreferences.SetCommunicationPolling(this WinUI.DFUI.Storage.DfuiAppSettings! settings, string! deviceId, WinUI.DFUI.Communication.CommunicationPollingOptions? options) -> void
 WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationDeviceObservationBinding
 WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationDeviceObservationBinding.DeviceId.get -> string!
 WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationDeviceObservationBinding.DfuiCommunicationDeviceObservationBinding(string! deviceId, WinUI.DFUI.Alarms.DfuiAlarmDefinition! offlineAlarm, WinUI.DFUI.Alarms.DfuiAlarmDefinition! timeoutAlarm) -> void
@@ -95,6 +97,7 @@ WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationPointObservationBinding.Poi
 WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationPointObservationBinding.QualityAlarms.get -> System.Collections.Generic.IReadOnlyList<WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationQualityAlarmBinding!>!
 WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationPointObservationBinding.Trend.get -> WinUI.DFUI.Trends.DfuiTrendDefinition?
 WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationPointObservationBinding.ValueKind.get -> WinUI.DFUI.Communication.Abstractions.CommunicationValueKind
+WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationPollingPreferences
 WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationQualityAlarmBinding
 WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationQualityAlarmBinding.Definition.get -> WinUI.DFUI.Alarms.DfuiAlarmDefinition!
 WinUI.DFUI.Communication.DfuiBridge.DfuiCommunicationQualityAlarmBinding.DfuiCommunicationQualityAlarmBinding(WinUI.DFUI.Communication.Abstractions.CommunicationQuality quality, WinUI.DFUI.Alarms.DfuiAlarmDefinition! definition) -> void

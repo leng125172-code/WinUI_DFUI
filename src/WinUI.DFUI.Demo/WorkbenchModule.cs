@@ -9,6 +9,7 @@
 //                          2026-12-29 Codex 为设备页注入宿主调度器 / Bind the connection page to the host dispatcher
 //                          2026-12-29 Codex 将模拟连接计数接入工作台诊断包 / Include simulator counters in the workbench diagnostics bundle
 //                          2026-12-29 Codex 将模拟告警与通知接入工作台，按连接隔离来源修订 / Route simulator transitions to the shell and isolate revisions by connection
+//                          2027-01-02 Codex 向可选通讯页提供本机偏好 / Provide local preferences to the optional communication page
 // 功能说明 / Description : 在 Demo 中组织 WorkbenchModule 的界面状态和数据绑定。
 //                          Coordinates view state and data binding for WorkbenchModule in Demo.
 // ----------------------------------------------------------------------------
@@ -94,6 +95,7 @@ public sealed class WorkbenchModule : IDfuiModule
         services.AddSingleton(provider => new DemoCommunicationConnectionService(
             provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<DemoCommunicationConnectionService>>())
         {
+            Preferences = provider.GetRequiredService<IDfuiConfigStore>(),
             AlarmCatalog = simulatorAlarms,
             WorkbenchAlarms = provider.GetRequiredService<IDfuiAlarmService>(),
             WorkbenchNotifications = new DemoCommunicationNotifications(

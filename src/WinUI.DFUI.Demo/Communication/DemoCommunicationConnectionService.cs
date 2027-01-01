@@ -8,6 +8,7 @@
 //                          2026-12-29 Codex 共用轮询与显示时限，启动构建失败时恢复状态 / Use one timeout for polling and display and restore state on build failure
 //                          2026-12-29 Codex 仅允许当前模拟会话查询已配置点数 / Allow only the active simulator session to query its point count
 //                          2026-12-29 Codex 将模拟告警与通知接入工作台，按连接隔离来源修订 / Route simulator transitions to the shell and isolate revisions by connection
+//                          2027-01-02 Codex 创建模拟宿主时读取工作台采集时限 / Load workbench polling timing when creating the simulation Host
 // 功能说明 / Description : 按操作员指令管理只读模拟设备，确认旧宿主释放后才允许下一次连接。
 //                          Start the read-only simulator on request. Verify release before opening another Host.
 // ----------------------------------------------------------------------------
@@ -30,6 +31,7 @@ using WinUI.DFUI.Communication.Abstractions;
 using WinUI.DFUI.Communication.DfuiBridge;
 using WinUI.DFUI.Communication.Simulator;
 using WinUI.DFUI.Notifications;
+using WinUI.DFUI.Storage;
 using WinUI.DFUI.Trends;
 
 namespace WinUI.DFUI.Demo.Communication;
@@ -67,6 +69,12 @@ public sealed class DemoCommunicationConnectionService : IAsyncDisposable
 
     internal DemoCommunicationConnectionService(ILogger<DemoCommunicationConnectionService> logger,
         Action<IServiceCollection> configureServices) : this(logger) => _configureServices = configureServices;
+
+    /// <summary>
+    /// 工作台加载的本机偏好。只在创建新宿主时取一次快照。
+    /// <para>Local workbench preferences, captured once during creation of each new Host.</para>
+    /// </summary>
+    internal IDfuiConfigStore? Preferences { get; init; }
 
     internal DemoCommunicationSnapshot Snapshot => _state.Current;
 
@@ -246,6 +254,10 @@ public sealed class DemoCommunicationConnectionService : IAsyncDisposable
         ]));
         builder.Services.AddDfuiCommunicationSessionFactory<SimulatorSessionFactory>(SimulatorSessionFactory.CapabilityId,
             "explicit-demo-simulation", "managed-memory", CommunicationIoKind.Asynchronous, CommunicationIoKind.Asynchronous);
+        // [AI-Note] 新连接只读取周期和读超时。模拟器、点表及禁写设置仍由程序明确指定。
+        // [AI-Note] Read only the timing for a new connection. The app still selects the simulator, points and write denial.
+        var defaults = new CommunicationPollingOptions(TimeSpan.FromMilliseconds(500), ReadTimeout);
+        var polling = Preferences?.Snapshot.GetCommunicationPolling(DeviceId, defaults) ?? defaults;
         builder.Services.AddDfuiCommunication(options =>
         {
             options.EnableConnections = true;
@@ -259,8 +271,7 @@ public sealed class DemoCommunicationConnectionService : IAsyncDisposable
                 SimulatorSessionFactory.CapabilityId, null,
                 CommunicationResourceIdentity.Named("simulator", DeviceId)));
             options.AddPolling(new CommunicationPollingDefinition(DeviceId,
-                new CommunicationReadPlan([temperature.Schema, cycles.Schema]),
-                new CommunicationPollingOptions(TimeSpan.FromMilliseconds(500), ReadTimeout)));
+                new CommunicationReadPlan([temperature.Schema, cycles.Schema]), polling));
         });
         builder.Services.AddDfuiCommunicationObservability(options =>
         {

@@ -9,6 +9,7 @@
 //                          2026-12-29 Codex 同步采样与趋势，任一任务故障时结束同组任务 / Publish samples with trends and stop both workers on either failure
 //                          2026-12-29 Codex 按当前会话保存可导出的计数 / Capture exportable counters for the active session
 //                          2026-12-29 Codex 将模拟告警与通知接入工作台，按连接隔离来源修订 / Route simulator transitions to the shell and isolate revisions by connection
+//                          2027-01-02 Codex 按当前宿主的轮询时限显示读数 / Display readings using the active Host polling timeout
 // 功能说明 / Description : 为 DemoCommunicationConnectionService 提供 StartAsync, StopAsync, RunAsync 操作，调用范围由 DemoCommunicationPump 限定。
 //                          Provides StartAsync, StopAsync, RunAsync operations for DemoCommunicationConnectionService through DemoCommunicationPump.
 // ----------------------------------------------------------------------------
@@ -33,6 +34,7 @@ namespace WinUI.DFUI.Demo.Communication;
 
 internal sealed class DemoCommunicationPump(
     CommunicationSupervisor supervisor,
+    CommunicationConfiguration configuration,
     IDfuiCommunicationObservabilityBridge bridge,
     IDfuiTrendStore trends,
     IDfuiAlarmService alarms,
@@ -45,6 +47,8 @@ internal sealed class DemoCommunicationPump(
     private long _observationRevision;
     private readonly object _observationGate = new();
     private readonly int _generation = state.Current.Generation;
+    private readonly TimeSpan _freshness =
+        configuration.Polling[DemoCommunicationConnectionService.DeviceId].Options.ReadTimeout;
     private readonly DemoTemperatureTrend _temperature = new(trends);
     private CommunicationSample? _cycles;
     private CommunicationSessionId? _deliverySession;
@@ -161,7 +165,7 @@ internal sealed class DemoCommunicationPump(
                 var observation = bridge.GetSnapshot();
                 int activeAlarms = catalog.ActiveCount(alarms.Read());
                 state.SetObservation(_generation, supervisorSnapshot, observation, _temperature.Latest, _cycles,
-                    _temperature.Read(), activeAlarms, DateTimeOffset.UtcNow, _deliverySession, _delivery);
+                    _temperature.Read(), activeAlarms, DateTimeOffset.UtcNow, _deliverySession, _delivery, _freshness);
             }
         }
         while (await timer.WaitForNextTickAsync(token).ConfigureAwait(false));
