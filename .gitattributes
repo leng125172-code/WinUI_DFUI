@@ -5,6 +5,7 @@
 # 创建时间 / Created     : 2026-12-08
 # 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
 #                          2026-12-29 Codex 固定实窗验收观察器的检出格式 / Pin line endings for linked observers
+#                          2027-01-02 Codex 保持八小时原始回执字节不变 / Preserve the eight-hour receipt bytes
 # 功能说明 / Description : 固定通讯包验收输入的检出字节，保留图像二进制内容。
 #                          Keep communication evidence inputs byte-identical on checkout and preserve binary images.
 # ----------------------------------------------------------------------------
@@ -49,6 +50,9 @@
 /tools/tests/test_communication_packages.py text eol=lf
 /tools/tests/test_communication_boundary.py text eol=lf
 /docs/communication/HSL_13_0_4_SOURCE_INVENTORY.json text eol=lf
+/docs/communication/SOFTWARE_LOAD_3D807E7_20270102.json text eol=lf
+/docs/communication/evidence/load-3d807e7/*.json text eol=lf
+/docs/communication/evidence/load-3d807e7/SHA256SUMS text eol=lf
 /docs/communication/HSL_13_0_4_SOURCE_DISPOSITION.csv text eol=lf
 /docs/communication/SDK_PREVIEW_PACKAGE.md text eol=lf
 /LICENSE text eol=lf

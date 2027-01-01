@@ -1,0 +1,15 @@
+{
+  "status": "PASS_EIGHT_HOUR_SOFTWARE_ONLY_INDEPENDENT_AUDIT",
+  "sourceCommit": "3d807e7b31d470fe307971678e240d809849c995",
+  "architecture": "x64",
+  "reportSha256": "a510ba2c20c85d868c7ec7fe9a2cf0b4f0a0c2bc8ee098f12ed574d0fa95e2eb",
+  "consumerDllSha256": "d3495dcb0fdf946aaa1862b10107f67842de9da8a250f82e411d4678e635a6b4",
+  "packageReportSha256": "f5c1ddefb86aad6b2e526e6781f9a33dc959fb6a3ba4ee87daa70083a20df4a6",
+  "actualSeconds": 28800.038946,
+  "commandReceipts": 28800,
+  "resourceRows": 959,
+  "workingSetGrowth": 0.003796474079245993,
+  "baselineThreadsMedian": 13.5,
+  "finalThreadsMedian": 13.0,
+  "scope": "software_simulation_only_not_hsl_vendor_field_or_win11_acceptance"
+}

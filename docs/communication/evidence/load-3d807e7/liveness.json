@@ -1,0 +1,238 @@
+{
+  "scope": "software_simulation_device_liveness_only",
+  "status": "PROGRESS_OBSERVED",
+  "reportedResourceQualification": "PASS",
+  "declaredBuild": {
+    "receiptSha256": "56225c6b53d44584cbe9219b5c459e5f19ec1048472fd2cdbea16fb3edc96aea",
+    "sourceCommit": "3d807e7b31d470fe307971678e240d809849c995",
+    "consumerDllSha256": "d3495dcb0fdf946aaa1862b10107f67842de9da8a250f82e411d4678e635a6b4",
+    "packageReportSha256": "f5c1ddefb86aad6b2e526e6781f9a33dc959fb6a3ba4ee87daa70083a20df4a6"
+  },
+  "reportSha256": "a510ba2c20c85d868c7ec7fe9a2cf0b4f0a0c2bc8ee098f12ed574d0fa95e2eb",
+  "resourcesSha256": "81c4dd14d55a8492e32f24391542450d275dd1f222c59a70e13f1393a19c947d",
+  "resourceRows": 959,
+  "runningIntervals": 957,
+  "maxGapSeconds": 30.956567299999733,
+  "minimumRunningDeltas": {
+    "load-0": {
+      "Attempts": 300,
+      "PublishedBatches": 300,
+      "PublishedSamples": 30000,
+      "fast.Offered": 30000,
+      "fast.Delivered": 30000,
+      "slow.Offered": 30000,
+      "slow.Delivered": 6000,
+      "fifo.Offered": 30000,
+      "fifo.Dropped": 29950
+    },
+    "load-1": {
+      "Attempts": 300,
+      "PublishedBatches": 300,
+      "PublishedSamples": 30000,
+      "fast.Offered": 30000,
+      "fast.Delivered": 30000,
+      "slow.Offered": 30000,
+      "slow.Delivered": 6000,
+      "fifo.Offered": 30000,
+      "fifo.Dropped": 29950
+    },
+    "load-2": {
+      "Attempts": 300,
+      "PublishedBatches": 300,
+      "PublishedSamples": 30000,
+      "fast.Offered": 30000,
+      "fast.Delivered": 30000,
+      "slow.Offered": 30000,
+      "slow.Delivered": 6000,
+      "fifo.Offered": 30000,
+      "fifo.Dropped": 30000
+    },
+    "load-3": {
+      "Attempts": 300,
+      "PublishedBatches": 300,
+      "PublishedSamples": 30000,
+      "fast.Offered": 30000,
+      "fast.Delivered": 30000,
+      "slow.Offered": 30000,
+      "slow.Delivered": 6000,
+      "fifo.Offered": 30000,
+      "fifo.Dropped": 30000
+    },
+    "load-4": {
+      "Attempts": 300,
+      "PublishedBatches": 300,
+      "PublishedSamples": 30000,
+      "fast.Offered": 30000,
+      "fast.Delivered": 30000,
+      "slow.Offered": 30000,
+      "slow.Delivered": 6000,
+      "fifo.Offered": 30000,
+      "fifo.Dropped": 30000
+    },
+    "load-5": {
+      "Attempts": 300,
+      "PublishedBatches": 300,
+      "PublishedSamples": 30000,
+      "fast.Offered": 30000,
+      "fast.Delivered": 30000,
+      "slow.Offered": 30000,
+      "slow.Delivered": 6000,
+      "fifo.Offered": 30000,
+      "fifo.Dropped": 30000
+    },
+    "load-6": {
+      "Attempts": 300,
+      "PublishedBatches": 300,
+      "PublishedSamples": 30000,
+      "fast.Offered": 30000,
+      "fast.Delivered": 30000,
+      "slow.Offered": 30000,
+      "slow.Delivered": 6000,
+      "fifo.Offered": 30000,
+      "fifo.Dropped": 29950
+    },
+    "load-7": {
+      "Attempts": 300,
+      "PublishedBatches": 300,
+      "PublishedSamples": 30000,
+      "fast.Offered": 30000,
+      "fast.Delivered": 30000,
+      "slow.Offered": 30000,
+      "slow.Delivered": 6000,
+      "fifo.Offered": 30000,
+      "fifo.Dropped": 29950
+    },
+    "load-8": {
+      "Attempts": 300,
+      "PublishedBatches": 300,
+      "PublishedSamples": 30000,
+      "fast.Offered": 30000,
+      "fast.Delivered": 30000,
+      "slow.Offered": 30000,
+      "slow.Delivered": 6000,
+      "fifo.Offered": 30000,
+      "fifo.Dropped": 29950
+    },
+    "load-9": {
+      "Attempts": 300,
+      "PublishedBatches": 300,
+      "PublishedSamples": 30000,
+      "fast.Offered": 30000,
+      "fast.Delivered": 30000,
+      "slow.Offered": 30000,
+      "slow.Delivered": 6000,
+      "fifo.Offered": 30000,
+      "fifo.Dropped": 29950
+    },
+    "load-10": {
+      "Attempts": 300,
+      "PublishedBatches": 300,
+      "PublishedSamples": 30000,
+      "fast.Offered": 30000,
+      "fast.Delivered": 30000,
+      "slow.Offered": 30000,
+      "slow.Delivered": 6000,
+      "fifo.Offered": 30000,
+      "fifo.Dropped": 29950
+    },
+    "load-11": {
+      "Attempts": 300,
+      "PublishedBatches": 300,
+      "PublishedSamples": 30000,
+      "fast.Offered": 30000,
+      "fast.Delivered": 30000,
+      "slow.Offered": 30000,
+      "slow.Delivered": 6000,
+      "fifo.Offered": 30000,
+      "fifo.Dropped": 29950
+    },
+    "load-12": {
+      "Attempts": 300,
+      "PublishedBatches": 300,
+      "PublishedSamples": 30000,
+      "fast.Offered": 30000,
+      "fast.Delivered": 30000,
+      "slow.Offered": 30000,
+      "slow.Delivered": 6000,
+      "fifo.Offered": 30000,
+      "fifo.Dropped": 29950
+    },
+    "load-13": {
+      "Attempts": 300,
+      "PublishedBatches": 300,
+      "PublishedSamples": 30000,
+      "fast.Offered": 30000,
+      "fast.Delivered": 30000,
+      "slow.Offered": 30000,
+      "slow.Delivered": 6000,
+      "fifo.Offered": 30000,
+      "fifo.Dropped": 29950
+    },
+    "load-14": {
+      "Attempts": 300,
+      "PublishedBatches": 300,
+      "PublishedSamples": 30000,
+      "fast.Offered": 30000,
+      "fast.Delivered": 30000,
+      "slow.Offered": 30000,
+      "slow.Delivered": 6000,
+      "fifo.Offered": 30000,
+      "fifo.Dropped": 29950
+    },
+    "load-15": {
+      "Attempts": 300,
+      "PublishedBatches": 300,
+      "PublishedSamples": 30000,
+      "fast.Offered": 30000,
+      "fast.Delivered": 30000,
+      "slow.Offered": 30000,
+      "slow.Delivered": 6000,
+      "fifo.Offered": 30000,
+      "fifo.Dropped": 29950
+    },
+    "load-16": {
+      "Attempts": 300,
+      "PublishedBatches": 300,
+      "PublishedSamples": 30000,
+      "fast.Offered": 30000,
+      "fast.Delivered": 30000,
+      "slow.Offered": 30000,
+      "slow.Delivered": 6000,
+      "fifo.Offered": 30000,
+      "fifo.Dropped": 29950
+    },
+    "load-17": {
+      "Attempts": 300,
+      "PublishedBatches": 300,
+      "PublishedSamples": 30000,
+      "fast.Offered": 30000,
+      "fast.Delivered": 30000,
+      "slow.Offered": 30000,
+      "slow.Delivered": 6000,
+      "fifo.Offered": 30000,
+      "fifo.Dropped": 29950
+    },
+    "load-18": {
+      "Attempts": 300,
+      "PublishedBatches": 300,
+      "PublishedSamples": 30000,
+      "fast.Offered": 30000,
+      "fast.Delivered": 30000,
+      "slow.Offered": 30000,
+      "slow.Delivered": 6000,
+      "fifo.Offered": 30000,
+      "fifo.Dropped": 29950
+    },
+    "load-19": {
+      "Attempts": 300,
+      "PublishedBatches": 300,
+      "PublishedSamples": 30000,
+      "fast.Offered": 30000,
+      "fast.Delivered": 30000,
+      "slow.Offered": 30000,
+      "slow.Delivered": 6000,
+      "fifo.Offered": 30000,
+      "fifo.Dropped": 29950
+    }
+  }
+}

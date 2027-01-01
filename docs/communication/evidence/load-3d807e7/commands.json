@@ -1,0 +1,36 @@
+{
+  "kind": "diagnostic_only_not_qualification",
+  "terminalResult": "PASS",
+  "resourceQualification": "PASS",
+  "commandReceipts": 28800,
+  "resourceRows": 959,
+  "perDevice": {
+    "load-0": 1440,
+    "load-1": 1440,
+    "load-2": 1440,
+    "load-3": 1440,
+    "load-4": 1440,
+    "load-5": 1440,
+    "load-6": 1440,
+    "load-7": 1440,
+    "load-8": 1440,
+    "load-9": 1440,
+    "load-10": 1440,
+    "load-11": 1440,
+    "load-12": 1440,
+    "load-13": 1440,
+    "load-14": 1440,
+    "load-15": 1440,
+    "load-16": 1440,
+    "load-17": 1440,
+    "load-18": 1440,
+    "load-19": 1440
+  },
+  "lastReceiptSeconds": 28800.0051605,
+  "lastResourceSeconds": 28800.0631981,
+  "inputsSha256": {
+    "report.json": "a510ba2c20c85d868c7ec7fe9a2cf0b4f0a0c2bc8ee098f12ed574d0fa95e2eb",
+    "command-receipts.jsonl": "b4e639bac4368fe7a0cb7e35504a748df6e66857b5aa8c73013db90c0d30c0ac",
+    "resources.jsonl": "81c4dd14d55a8492e32f24391542450d275dd1f222c59a70e13f1393a19c947d"
+  }
+}

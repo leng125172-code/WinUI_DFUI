@@ -1,0 +1,267 @@
+{
+  "scope": "software_load_diagnostic_only_no_causality_or_acceptance",
+  "periodMs": 100,
+  "inclusiveWindowMs": 5,
+  "warmupSeconds": 3600,
+  "runs": [
+    {
+      "input": 1,
+      "record": "complete_probe",
+      "reportSha256": "a510ba2c20c85d868c7ec7fe9a2cf0b4f0a0c2bc8ee098f12ed574d0fa95e2eb",
+      "reportedResourceQualification": "PASS",
+      "resourcesSha256": "81c4dd14d55a8492e32f24391542450d275dd1f222c59a70e13f1393a19c947d",
+      "resourceRows": 959,
+      "seconds": [
+        0.0105927,
+        28800.0631981
+      ],
+      "incompleteFifoLines": [
+        1
+      ],
+      "initial": {
+        "line": 1,
+        "second": 0.0105927,
+        "drained": false,
+        "arcMs": null,
+        "peakDevices5Ms": null,
+        "processThreads": 18,
+        "poolThreads": 8,
+        "poolPending": 0,
+        "poolCompleted": 221,
+        "poolCompletedPerSecond": null
+      },
+      "drain": {
+        "line": 959,
+        "second": 28800.0631981,
+        "drained": true,
+        "arcMs": 93.8393,
+        "peakDevices5Ms": 2,
+        "processThreads": 15,
+        "poolThreads": 5,
+        "poolPending": 0,
+        "poolCompleted": 16379640,
+        "poolCompletedPerSecond": 569.3094986321773
+      },
+      "running": {
+        "rows": 957,
+        "lines": [
+          2,
+          958
+        ],
+        "seconds": [
+          30.0963527,
+          28789.8034009
+        ],
+        "metrics": {
+          "arcMs": {
+            "count": 957,
+            "min": 86.5442,
+            "median": 93.7667,
+            "max": 94.5819
+          },
+          "peakDevices5Ms": {
+            "count": 957,
+            "min": 2,
+            "median": 2,
+            "max": 3
+          },
+          "processThreads": {
+            "count": 957,
+            "min": 13,
+            "median": 14,
+            "max": 16
+          },
+          "poolThreads": {
+            "count": 957,
+            "min": 4,
+            "median": 5,
+            "max": 7
+          },
+          "poolPending": {
+            "count": 957,
+            "min": 0,
+            "median": 0,
+            "max": 1
+          },
+          "poolCompleted": {
+            "count": 957,
+            "min": 17296,
+            "median": 8195406,
+            "max": 16373799
+          },
+          "poolCompletedPerSecond": {
+            "count": 957,
+            "min": 567.5442468463485,
+            "median": 568.7238576583635,
+            "max": 569.2234189349032
+          }
+        }
+      },
+      "postWarmup": {
+        "rows": 839,
+        "lines": [
+          121,
+          959
+        ],
+        "seconds": [
+          3609.7139533,
+          28800.0631981
+        ],
+        "metrics": {
+          "arcMs": {
+            "count": 839,
+            "min": 86.5442,
+            "median": 93.763,
+            "max": 94.5602
+          },
+          "peakDevices5Ms": {
+            "count": 839,
+            "min": 2,
+            "median": 2,
+            "max": 3
+          },
+          "processThreads": {
+            "count": 839,
+            "min": 13,
+            "median": 14,
+            "max": 16
+          },
+          "poolThreads": {
+            "count": 839,
+            "min": 4,
+            "median": 4,
+            "max": 7
+          },
+          "poolPending": {
+            "count": 839,
+            "min": 0,
+            "median": 0,
+            "max": 1
+          },
+          "poolCompleted": {
+            "count": 839,
+            "min": 2053117,
+            "median": 9221878,
+            "max": 16379640
+          },
+          "poolCompletedPerSecond": {
+            "count": 839,
+            "min": 568.2917823290272,
+            "median": 568.7245885172001,
+            "max": 569.3094986321773
+          }
+        }
+      },
+      "firstTenPostWarmup": {
+        "rows": 10,
+        "lines": [
+          121,
+          130
+        ],
+        "seconds": [
+          3609.7139533,
+          3880.5091457
+        ],
+        "metrics": {
+          "arcMs": {
+            "count": 10,
+            "min": 90.2159,
+            "median": 93.7962,
+            "max": 93.8547
+          },
+          "peakDevices5Ms": {
+            "count": 10,
+            "min": 2,
+            "median": 2.0,
+            "max": 2
+          },
+          "processThreads": {
+            "count": 10,
+            "min": 13,
+            "median": 13.5,
+            "max": 14
+          },
+          "poolThreads": {
+            "count": 10,
+            "min": 4,
+            "median": 5.0,
+            "max": 5
+          },
+          "poolPending": {
+            "count": 10,
+            "min": 0,
+            "median": 0.0,
+            "max": 0
+          },
+          "poolCompleted": {
+            "count": 10,
+            "min": 2053117,
+            "median": 2130137.0,
+            "max": 2207130
+          },
+          "poolCompletedPerSecond": {
+            "count": 10,
+            "min": 568.556046723517,
+            "median": 568.7402015711967,
+            "max": 568.9883141486464
+          }
+        }
+      },
+      "lastTenPostWarmup": {
+        "rows": 10,
+        "lines": [
+          950,
+          959
+        ],
+        "seconds": [
+          28549.1447707,
+          28800.0631981
+        ],
+        "metrics": {
+          "arcMs": {
+            "count": 10,
+            "min": 93.5773,
+            "median": 93.80975000000001,
+            "max": 93.8604
+          },
+          "peakDevices5Ms": {
+            "count": 10,
+            "min": 2,
+            "median": 2.0,
+            "max": 2
+          },
+          "processThreads": {
+            "count": 10,
+            "min": 13,
+            "median": 13.0,
+            "max": 15
+          },
+          "poolThreads": {
+            "count": 10,
+            "min": 4,
+            "median": 4.0,
+            "max": 5
+          },
+          "poolPending": {
+            "count": 10,
+            "min": 0,
+            "median": 0.0,
+            "max": 0
+          },
+          "poolCompleted": {
+            "count": 10,
+            "min": 16236918,
+            "median": 16313917.0,
+            "max": 16379640
+          },
+          "poolCompletedPerSecond": {
+            "count": 10,
+            "min": 568.6417367754862,
+            "median": 568.8335684274052,
+            "max": 569.3094986321773
+          }
+        }
+      }
+    }
+  ]
+}
