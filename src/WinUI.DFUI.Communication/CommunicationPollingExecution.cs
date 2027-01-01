@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-08
 // 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2027-01-01 Codex 传入宿主的轮询时段 / Carry the host-assigned polling slot
 // 功能说明 / Description : 处理 CommunicationPollingExecution 中的点位轮询。
 //                          Handles point polling in CommunicationPollingExecution.
 // ----------------------------------------------------------------------------
@@ -70,4 +71,9 @@ public sealed class CommunicationPollingExecution
     /// <para>Carries kind as CommunicationIoKind for point polling in CommunicationPollingExecution.</para>
     /// </summary>
     public CommunicationIoKind Kind { get; }
+    /// <summary>
+    /// 宿主在连接前分配。独立创建的会话保留默认计时方式。
+    /// <para>Assigned by the host before connecting. Standalone sessions keep their original timing.</para>
+    /// </summary>
+    internal CommunicationPollingPhase Phase { get; init; }
 }

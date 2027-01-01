@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-27 Codex 每次读取独占单次计时器 / Arm one timer per read
+//                          2027-01-01 Codex 区分首次到期与后续周期 / Separate first due time from recurring period
 // 功能说明 / Description : 处理 CommunicationPollingLoop 中的点位轮询。
 //                          Handles point polling in CommunicationPollingLoop.
 // ----------------------------------------------------------------------------
@@ -18,6 +19,7 @@
 //                          Do not reuse transport resources while a read is in flight.
 // 审核状态 / Review      : [ ] 待人工复核 (Pending Human Review)  [ ] 单元测试已通过 (Unit Tests Passed)
 // ============================================================================
+using System.Threading.Channels;
 using WinUI.DFUI.Communication.Abstractions;
 
 namespace WinUI.DFUI.Communication;
@@ -76,14 +78,22 @@ internal sealed class CommunicationPollingLoop
     {
         try
         {
-            using var timer = new PeriodicTimer(_execution.Options.Interval, _clock);
+            var interval = _execution.Options.Interval;
+            var ticks = Channel.CreateBounded<byte>(new BoundedChannelOptions(1)
+            {
+                SingleReader = true, FullMode = BoundedChannelFullMode.DropWrite,
+                AllowSynchronousContinuations = false
+            });
+            // [AI-Note] 回调只发信号。慢读期间最多保留一个节拍，驱动调用始终由同一轮询任务发起。
+            // [AI-Note] Only signal from the callback. Retain one pending tick and let the sole worker call the driver.
+            using var timer = _clock.CreateTimer(static state => ((ChannelWriter<byte>)state!).TryWrite(0),
+                ticks.Writer, _execution.Phase.FirstTick(_clock, interval), interval);
             while (!Stopping)
             {
                 await ReadOnceAsync().ConfigureAwait(false);
-                if (Stopping) continue;
-                // [AI-Note] 慢读写期间的时钟节拍合并为一次，不积压轮询任务。
-                // [AI-Note] Coalesce ticks during slow reads or writes rather than accumulating polls.
-                if (!await timer.WaitForNextTickAsync(_waiting.Token).ConfigureAwait(false)) break;
+                if (Stopping) break;
+                if (!await ticks.Reader.WaitToReadAsync(_waiting.Token).ConfigureAwait(false)) break;
+                ticks.Reader.TryRead(out _);
             }
         }
         catch (OperationCanceledException error) when (Stopping && _waiting.IsCancellationRequested && error.CancellationToken == _waiting.Token) { }

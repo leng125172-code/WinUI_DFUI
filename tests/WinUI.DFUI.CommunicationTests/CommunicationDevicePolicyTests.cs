@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-08
 // 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2027-01-01 Codex 按必需设备的时段推进 / Advance to the required device's slot
 // 功能说明 / Description : 验证 CommunicationDevicePolicy 的调用顺序和结果边界。
 //                          Exercises invocation order and outcome boundaries for CommunicationDevicePolicy.
 // ----------------------------------------------------------------------------
@@ -205,8 +206,14 @@ public sealed class CommunicationDevicePolicyTests
         Assert.AreEqual(CommunicationSampleSubscriptionAdmission.NotReady, h.Runtime.TrySubscribe(h.Session()).Admission);
         var healthy = h.Runtime.TrySubscribe(h.Session(1)); Assert.AreEqual(CommunicationSampleSubscriptionAdmission.Created, healthy.Admission);
         optional.ReadGate.Release(); await Until(() => h.Device().State == CommunicationManagedSessionState.Faulted);
+        // [AI-Note] D0 故障不重排 D1 的轮询时间。第二次读取仍在 150 ms，之后每 100 ms 一次。
+        // [AI-Note] A fault on D0 leaves D1 at 150 ms for the second read and every 100 ms thereafter.
+        await h.Clock.WaitForTimerScheduledAsync(TimeSpan.FromMilliseconds(150)).WaitAsync(Deadline);
+        h.Clock.Advance(TimeSpan.FromMilliseconds(150));
+        Assert.AreEqual(h.Session(1), (await healthy.Subscription!.ReadAsync().WaitAsync(Deadline)).Samples[0].Session);
         await h.Clock.WaitForTimerScheduledAsync(TimeSpan.FromMilliseconds(100)).WaitAsync(Deadline);
-        h.Clock.Advance(TimeSpan.FromMilliseconds(100)); Assert.AreEqual(h.Session(1), (await healthy.Subscription!.ReadAsync().WaitAsync(Deadline)).Samples[0].Session);
+        h.Clock.Advance(TimeSpan.FromMilliseconds(100));
+        Assert.AreEqual(h.Session(1), (await healthy.Subscription.ReadAsync().WaitAsync(Deadline)).Samples[0].Session);
         await AssertHealthyWrite(h); Assert.AreEqual(0, h.Device().RetriesUsed); AssertDegraded(h);
     }
 

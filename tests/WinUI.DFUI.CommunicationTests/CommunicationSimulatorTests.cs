@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-30 Codex 核对连续读取后的停机等待 / Check shutdown after successive reads
+//                          2027-01-01 Codex 逐台核对首轮错峰和稳定周期 / Check initial slots and subsequent periods
 // 功能说明 / Description : 验证 CommunicationSimulator 的调用顺序和结果边界。
 //                          Exercises invocation order and outcome boundaries for CommunicationSimulator.
 // ----------------------------------------------------------------------------
@@ -571,7 +572,8 @@ public sealed class CommunicationSimulatorTests
     [TestMethod]
     public async Task TwentyDevicesHundredPointsKeepFastAndSlowConsumersBoundedWithExactCounts()
     {
-        // Twenty virtual 100ms frames are a deterministic contract check, not real-time pressure or soak.
+        // [AI-Note] 虚拟时钟只校验时序与计数。实际吞吐量按包消费压力测试记录。
+        // [AI-Note] Use virtual time for timing and counts. Measure throughput in the separate package load run.
         var devices = Enumerable.Range(0, 20).Select(d => new SimulatorDevice("D" + d,
             Enumerable.Range(0, 100).Select(p => new SimulatorPoint("P" + p, CommunicationValue.FromInt64(p), true,
                 signal: SimulatorSignal.Counter, cycleLength: 100)), allowWrites: true, seed: (ulong)d)).ToArray();
@@ -580,9 +582,21 @@ public sealed class CommunicationSimulatorTests
         var fast = devices.Select(d => h.Subscribe(d.Id)).ToArray();
         var slow = devices.Select(d => h.Subscribe(d.Id)).ToArray();
         var fifo = h.Runtime.TrySubscribe(h.Session("D0"), new(maximumSamples: 50, overflow: CommunicationSampleOverflow.DropOldest)).Subscription!;
+        var ordered = devices.OrderBy(d => d.Id, StringComparer.Ordinal).ToArray();
+        h.Clock.Advance(TimeSpan.FromMilliseconds(95));
+        Assert.IsTrue(devices.All(d => h.Catalog.GetSnapshot(d.Id).SuccessfulReads == 1));
         for (var frame = 1; frame <= 20; frame++)
         {
-            h.Clock.Advance(TimeSpan.FromMilliseconds(100));
+            if (frame == 1)
+            {
+                for (var slot = 0; slot < ordered.Length; slot++)
+                {
+                    h.Clock.Advance(TimeSpan.FromMilliseconds(5));
+                    await Until(() => h.Catalog.GetSnapshot(ordered[slot].Id).SuccessfulReads == 2);
+                    Assert.IsTrue(ordered.Skip(slot + 1).All(d => h.Catalog.GetSnapshot(d.Id).SuccessfulReads == 1));
+                }
+            }
+            else h.Clock.Advance(TimeSpan.FromMilliseconds(100));
             await Until(() => h.Clock.PendingTimers == 20 && h.Runtime.GetSnapshot().Devices.All(d => d.Polling?.PublishedBatches == frame + 1));
             foreach (var subscriber in fast) Assert.AreEqual(100, (await subscriber.ReadAsync().WaitAsync(Deadline)).Samples.Count);
             var write = new CommunicationWriteRequest(h.Session("D0"), Guid.NewGuid(), "simulation-test", null,

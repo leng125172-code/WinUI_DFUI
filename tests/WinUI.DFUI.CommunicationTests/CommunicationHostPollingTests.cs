@@ -5,6 +5,7 @@
 // 创建时间 / Created     : 2026-12-08
 // 修改记录 / History     : 2026-12-08 Codex 首次纳入版本库 / First tracked revision
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+//                          2027-01-01 Codex 验证轮询错峰、延后连接与停止 / Test polling slots, late connections and stop
 // 功能说明 / Description : 验证 CommunicationHostPolling 的调用顺序和结果边界。
 //                          Exercises invocation order and outcome boundaries for CommunicationHostPolling.
 // ----------------------------------------------------------------------------
@@ -438,6 +439,66 @@ public sealed class CommunicationHostPollingTests
         Assert.AreEqual(1, h.Drivers[0].Reads);
         h.Clock.Advance(TimeSpan.FromMilliseconds(1));
         await Until(() => h.Drivers[0].Reads == 2);
+    }
+
+    /// <summary>
+    /// 延后握手的设备立即首读，随后沿用宿主分配的时段。停机不会留下定时器。
+    /// <para>Read immediately after a delayed handshake, keep the host's slot, and release timers on stop.</para>
+    /// </summary>
+    /// <returns>等待读数和真实停机完成。 / Wait for readings and actual shutdown.</returns>
+    [TestMethod]
+    public async Task LateConnectionKeepsItsSlotAndStopCancelsThePendingTick()
+    {
+        await using var h = new Harness([new(), new(holdOpen: true)]);
+        var opening = h.Start();
+        await h.Drivers[0].ReadGate.Reached.WaitAsync(Deadline);
+        await h.Drivers[1].Lifetime.OpenGate.Reached.WaitAsync(Deadline);
+        h.Clock.Advance(TimeSpan.FromMilliseconds(30));
+        h.Drivers[1].Lifetime.OpenGate.Release();
+        await opening.WaitAsync(Deadline);
+        await h.Drivers[1].ReadGate.Reached.WaitAsync(Deadline);
+        h.Release();
+        await Until(() => h.Runtime.GetSnapshot().Devices.All(d => d.Polling?.PublishedBatches == 1));
+        await h.Clock.WaitForTimerScheduledAsync(TimeSpan.FromMilliseconds(120)).WaitAsync(Deadline);
+        h.Clock.Advance(TimeSpan.FromMilliseconds(119));
+        await Until(() => h.Drivers[0].Reads == 2);
+        Assert.AreEqual(1, h.Drivers[1].Reads);
+        h.Clock.Advance(TimeSpan.FromMilliseconds(1));
+        await Until(() => h.Drivers[1].Reads == 2);
+        await h.Host.StopAsync().WaitAsync(Deadline);
+        Assert.AreEqual(0, h.Clock.PendingTimers);
+        h.Clock.Advance(TimeSpan.FromSeconds(1));
+        Assert.AreEqual(2, h.Drivers[1].Reads);
+        Assert.IsTrue(h.Runtime.ResourcesReleased.IsCompletedSuccessfully);
+    }
+
+    /// <summary>
+    /// 慢读跨过多次设备节拍时，只保留一次待处理读取。不同周期的设备独立计时。
+    /// <para>Coalesce missed ticks during a slow read. Devices with a different period keep their own cadence.</para>
+    /// </summary>
+    /// <returns>等待错峰组和独立设备分别完成读取。 / Wait for both the group and the independent reader.</returns>
+    [TestMethod]
+    public async Task SlowReadCoalescesTicksWithoutMovingOtherPeriodGroups()
+    {
+        await using var h = new Harness([new(), new(), new()], addPlans: false, budget: new(3, 3), extra: options =>
+        {
+            options.AddPolling(Polling(1));
+            options.AddPolling(new("D2", Plan(), new(TimeSpan.FromMilliseconds(200), ReadTimeout)));
+            options.AddPolling(Polling(0));
+        });
+        await h.Start();
+        await Task.WhenAll(h.Drivers.Select(d => d.ReadGate.Reached)).WaitAsync(Deadline);
+        h.Clock.Advance(TimeSpan.FromMilliseconds(340));
+        Assert.IsTrue(h.Drivers.All(d => d.Reads == 1));
+        h.Release();
+        await Until(() => h.Runtime.GetSnapshot().Devices.All(d => d.Polling?.PublishedBatches == 2));
+        h.Clock.Advance(TimeSpan.FromMilliseconds(10));
+        await Until(() => h.Drivers[1].Reads == 3);
+        Assert.AreEqual(2, h.Drivers[0].Reads);
+        Assert.AreEqual(2, h.Drivers[2].Reads);
+        h.Clock.Advance(TimeSpan.FromMilliseconds(50));
+        await Until(() => h.Drivers[0].Reads == 3 && h.Drivers[2].Reads == 3);
+        Assert.AreEqual(3, h.Drivers[1].Reads);
     }
 
     /// <summary>

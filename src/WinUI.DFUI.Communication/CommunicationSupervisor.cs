@@ -7,6 +7,7 @@
 //                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
 //                          2026-12-27 Codex 接入按需只读查询 / Integrate on-demand read-only queries
 //                          2026-12-27 Codex 按设备共用跨代去重记录 / Share operation history across device sessions
+//                          2027-01-01 Codex 同周期设备按标识错峰 / Stagger equal-period polls by device ID
 // 功能说明 / Description : 按设备限制并发启动数，协调会话重连和停机，必需设备掉线时暂停接纳新操作。
 //                          Bounds concurrent starts and coordinates reconnects and shutdown. Required devices must be online for new work.
 // ----------------------------------------------------------------------------
@@ -383,6 +384,12 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
         Task[] devices = [];
         try
         {
+            // [AI-Note] 在启动第一个连接之前分配，避免慢握手或重连改变其他设备的节拍。
+            // [AI-Note] Assign before the first connection. A slow handshake or reconnect cannot move a sibling's slot.
+            if (_configuration.EnablePolling)
+                foreach (var (id, phase) in CommunicationPollingPhase.Assign(_configuration.Polling.Values, _clock.GetTimestamp()))
+                    _devices[id].PollingPhase = phase;
+
             // One fixed asynchronous loop per configured device. Only admitted attempts may
             // construct a scope/factory; the shared startup slots bound real handshakes.
             Task predecessor = Task.CompletedTask;
@@ -469,7 +476,7 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
                     _registrations[entry.Definition.CapabilityId].CommandIoKind, _commandCapacity) : null;
                 var pollingExecution = _configuration.EnablePolling && _configuration.Polling.TryGetValue(entry.Definition.DeviceId, out var polling)
                     ? new CommunicationPollingExecution(polling.Plan, _ioBudget, _sampleHub, polling.Options,
-                        _registrations[entry.Definition.CapabilityId].ReadIoKind) : null;
+                        _registrations[entry.Definition.CapabilityId].ReadIoKind) { Phase = entry.PollingPhase } : null;
                 var messageExecution = _configuration.EnableMessages && _configuration.Messages.TryGetValue(entry.Definition.DeviceId, out var message)
                     ? new CommunicationMessageExecution(message.InboxOptions) : null;
                 var publishExecution = _configuration.EnablePublishing && _configuration.Publishers.TryGetValue(entry.Definition.DeviceId, out var publisher)
@@ -624,6 +631,11 @@ public sealed class CommunicationSupervisor : IAsyncDisposable
         /// <para>Carries definition as CommunicationDeviceDefinition for device supervision in Entry.</para>
         /// </summary>
         public CommunicationDeviceDefinition Definition { get; } = definition;
+        /// <summary>
+        /// 启动设备前分配一次，后续会话共享同一时段。
+        /// <para>Assigned once before startup and reused by later sessions of this device.</para>
+        /// </summary>
+        internal CommunicationPollingPhase PollingPhase { get; set; }
         /// <summary>
         /// 决定该设备离线是否阻止宿主进入就绪状态。
         /// <para>Determines whether an offline device blocks host readiness.</para>
