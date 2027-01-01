@@ -1,0 +1,127 @@
+{
+  "appSource": "c519780c64396e489d7c72961e64a4ef4f285a5b",
+  "apps": {
+    "Demo": {
+      "build": {
+        "assetsSha256": "68ddbfc3c46c126bf53f3ead0c7b97ae1f4514e88bfc6b6b1ebf9a3a6b497a27",
+        "dllSha256": "5599563fb11297bc28c379f4816af5042a9c0d04fb1e9e3fa3729f210a2c66f7",
+        "exeSha256": "e915ad11027d75135ed351ed98f84dc124698708161ea4e9e0b1708b96f1bbdf",
+        "librariesSha256": "75b96449158aa24503476e0bff2c056efe39f214c5cdd8a58a612783a1125459",
+        "packagesSha256": "4cfec739bae68e7c331603e66562414d2c0acaff9e7db33e55e6f136d35bc836",
+        "publishedSha256": "8e111de2d382d449f6a0589c526e49b529a85fad798e38591ca49b3cd656e96d",
+        "sourceSha256": "d27fe109b8c929fc775888e732ce4df476ac693e26f07d33eaded72a95ba7b9d"
+      },
+      "currentLinkSha256": "c13251dbd0d4d149faa3b0f06eb5c13402d52869e179933624bc33c3bd7a31d8",
+      "launches": [
+        {
+          "desktop": false,
+          "loaded": 10,
+          "pid": 3724,
+          "sha256": "c6ada8d3f8d57f636a794e349d672485ac995c1f6fa31f27125180babd5d09f6",
+          "utc": "2027-01-01T14:42:19.0326678Z"
+        },
+        {
+          "desktop": true,
+          "loaded": 6,
+          "pid": 8048,
+          "sha256": "fba00fdfb6fe5638294f39de7c899601a94db72be0a8b4d480fa7983588a2ce4",
+          "utc": "2027-01-01T14:48:08.4169200Z"
+        }
+      ],
+      "previousLinkSha256": "cfc76277c65a29eaffc25ddced1de8b1c7413f2d1a41fbdbc84e8850a2f84979",
+      "startSha256": "37647109b0e74ccb130be3ea231dabf9e81bdc0bd08e689d05da2551100b8644"
+    },
+    "Gallery": {
+      "build": {
+        "assetsSha256": "1e5dc19355317f11450f036814ff499e497ccb822749a3c95822ee19755e9142",
+        "dllSha256": "3adfba1b4ffc3db9c363a3d84530bc0c74746b97b2e58a933b0c8815ea88b625",
+        "exeSha256": "1eeec5813c881d7d346bc4c0a88aa7003b4dac2617dee4311a15784ba5409cea",
+        "librariesSha256": "75b96449158aa24503476e0bff2c056efe39f214c5cdd8a58a612783a1125459",
+        "packagesSha256": "4cfec739bae68e7c331603e66562414d2c0acaff9e7db33e55e6f136d35bc836",
+        "publishedSha256": "720e604b8576e90ef987c20e910e88580da60323fa3cd82696c68f04ae060e67",
+        "sourceSha256": "d27fe109b8c929fc775888e732ce4df476ac693e26f07d33eaded72a95ba7b9d"
+      },
+      "currentLinkSha256": "d53ff7e8935befc950ad32cc7a1d08b980e05723c4e4ac9621563bc3b50824ce",
+      "launches": [
+        {
+          "desktop": false,
+          "loaded": 10,
+          "pid": 2768,
+          "sha256": "014a0f97d37cd2eec4cb8ec6ece148e88317b77db8a7b6686995181f405da89a",
+          "utc": "2027-01-01T14:43:45.6036837Z"
+        },
+        {
+          "desktop": true,
+          "loaded": 10,
+          "pid": 1432,
+          "sha256": "ef98bc487087be61f6a42d470e0e241f8cb5737c1c9ea57e7977913524f28507",
+          "utc": "2027-01-01T14:48:56.6907419Z"
+        }
+      ],
+      "previousLinkSha256": "e71fe4098ad87b3faa290c86a86975bbb454d6e7e42e2e26dffa27ba9d35b247",
+      "startSha256": "ab5783adb6fad4c04dd54179af0b2791063b911c9355d565b8e073c53c1beea9"
+    }
+  },
+  "archiveSha256": "a82be97b6300c50cb91e5006b022cfdd52e319145170a9e9e733c52cc4230716",
+  "captures": {
+    "demo-desktop": {
+      "height": 793,
+      "pid": 8048,
+      "pngSha256": "d738f58ffc78ee339aa4e717256f87ab88edd1a571916496579bd16799fbfd35",
+      "treeSha256": "64efc38cf7d7502897a7b1666e1fe6923f0d6bced5de7e93c8722200baaef328",
+      "width": 1186
+    },
+    "demo-login": {
+      "height": 793,
+      "pid": 3724,
+      "pngSha256": "d738f58ffc78ee339aa4e717256f87ab88edd1a571916496579bd16799fbfd35",
+      "treeSha256": "69e9530e02f5234542b9045a6219d138a2ecd55a189e4da3742dfb334f67283c",
+      "width": 1186
+    },
+    "demo-off": {
+      "height": 793,
+      "pid": 3724,
+      "pngSha256": "01b1af8d4055c01060bdaab87eb86f5def9ea48bd4712fc59b9c222803fbd6c6",
+      "treeSha256": "36c2d592b64af3c26b76c938af706e3839a16bdec341b2e8b0dc42eced61503e",
+      "width": 1186
+    },
+    "demo-parameters": {
+      "height": 793,
+      "pid": 3724,
+      "pngSha256": "f56d426bac74104caa42cd800f19fc031f8b0058f3fa46574e57bdbd79fef473",
+      "treeSha256": "84275cef16e18c9deedaa1ea89ef20e94929d9dca76c105f7e5d2cc184459f4f",
+      "width": 1186
+    },
+    "demo-read": {
+      "height": 793,
+      "pid": 3724,
+      "pngSha256": "70fa85a4eebafa42f7bbee98d41bc197b3c7e497e1cf385f11ab88dd4bb5b134",
+      "treeSha256": "ef7e26f64c1ca36033bad4b999ed87710652cfad8c9f1497a7d2322138a90a90",
+      "width": 1186
+    },
+    "gallery-desktop": {
+      "height": 841,
+      "pid": 1432,
+      "pngSha256": "50fcb1338a95e39d485d50ae561f5557638efe63f879c1ce4e235896d9781524",
+      "treeSha256": "e1743bc5b8017b187a69a2ec7cd11ff2ca314fb57d349d4dde5ca16d0bf711c7",
+      "width": 1266
+    },
+    "gallery-desktop-sim": {
+      "height": 841,
+      "pid": 1432,
+      "pngSha256": "e5f26b98b2b3816162f4782642536aa495be129bb8a4c6a9289d2f8b63e523b6",
+      "treeSha256": "9c3899d2d115f640a0ba892a9e9d7d64054f26107493b4845093b427773a96c5",
+      "width": 1266
+    },
+    "gallery-sim": {
+      "height": 853,
+      "pid": 2768,
+      "pngSha256": "4df8a665485049582ec49d90bf22fc7000c394360817e4cfcba4d530aa180885",
+      "treeSha256": "e1e3891e1af090635b2f16926ba4c3f8557999bc544c3e696b3481b75a98c215",
+      "width": 1266
+    }
+  },
+  "packageSource": "3d807e7b31d470fe307971678e240d809849c995",
+  "preview": "0.0.0-sdkpreview.g3d807e7b31d4.n857e8882",
+  "selectSha256": "9c4f233c0e02796428d407f5e52aa6ed1d13d37e6a1e87974f5ea343eb5422fa"
+}
