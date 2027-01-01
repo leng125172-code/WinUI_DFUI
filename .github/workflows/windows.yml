@@ -27,6 +27,7 @@
 #                          2026-12-30 Codex 可选核验 ARM64 模板首窗和退出 / Verify native ARM64 template windows on request
 #                          2026-12-30 Codex 核对同名符号和模板选项 / Check symbol pairing and template options
 #                          2027-01-01 Codex 计入两项轮询错峰回归 / Require both phase scheduling regressions
+#                          2027-01-01 Codex 检查每台设备的订阅交付 / Check subscriber progress on each device
 # 功能说明 / Description : 编排 windows.yml 的持续集成作业。
 #                          Orchestrates CI jobs for windows.yml.
 # ----------------------------------------------------------------------------
@@ -111,8 +112,8 @@ jobs:
         run: dotnet test --project tests/WinUI.DFUI.Communication.DfuiBridgeTests/WinUI.DFUI.Communication.DfuiBridgeTests.csproj -c Release -p:Platform=x64 --no-build --no-restore --report-trx --results-directory artifacts/test-results --minimum-expected-tests $env:DFUI_MINIMUM_BRIDGE_TESTS
       - name: Check simulated command history calculations
         run: python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p test_communication_command_history.py -v
-      - name: Check communication load trend calculations
-        run: python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p test_communication_load_trend.py -v
+      - name: Check communication load trends and per-device delivery
+        run: python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p 'test_communication_load_*.py' -v
       - name: Check communication package evidence rejection
         run: python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p test_communication_packages.py -v
       - name: Check communication Gallery and Demo package evidence rejection
