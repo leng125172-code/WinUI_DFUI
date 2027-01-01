@@ -5,6 +5,7 @@
 # 创建人员 / Author      : Codex (AI Assisted)
 # 创建时间 / Created     : 2027-01-01
 # 修改记录 / History     : 2027-01-01 Codex 初始创建 / Initial creation
+#                          2027-01-01 Codex 复用同批 Demo 的发布核对 / Share publication checks with Demo from this batch
 # 功能说明 / Description : 复核 Win11 Gallery 通讯模拟页的缩放、检索和断线记录。
 #                          Check resize, search and disconnect observations on the Win11 Gallery simulation page.
 # ----------------------------------------------------------------------------
@@ -111,12 +112,15 @@ def check_sources(root, manifest, revision):
     return digest(data)
 
 
-def check_build(root, revision, loaded):
+def check_build(root, revision, loaded, app="Gallery"):
     """交叉核对还原、发布和进程模块。 / Cross-check restored packages, published files and loaded modules."""
     manifest = read((root / "manifest.json").read_bytes())
     check(manifest["head"] == REVISION and manifest["preview"] == VERSION
           and manifest.get("applicationHead", manifest["head"]) == revision, "source revision")
-    out = root / "batch01/Gallery"
+    check(app in ("Gallery", "Demo"), "application")
+    identity = "WinUI.DFUI." + app
+    total, xbf = (134, 26) if app == "Gallery" else (123, 11)
+    out = root / "batch01" / app
     for name in ("restore.log", "publish.log"):
         log = (out / name).read_bytes().decode("utf-16")
         check(log.strip() and not re.search(r"\b(?:warning|error)\b|警告|错误", log, re.I), "build log diagnostics")
@@ -126,11 +130,11 @@ def check_build(root, revision, loaded):
           and published["version"] == VERSION and published["release"] == "Release"
           and published["windowsRun"] == manifest["windowsRun"] == "53131719910", "publication")
     hashes = published["sha256"]
-    check(len(hashes) == published["fileCount"] == 134 and published["xbfCount"] ==
-          sum(f.lower().endswith(".xbf") for f in hashes) == 26, "file counts")
-    libraries = manifest["gallery"]["librarySha256"]
+    check(published["app"] == app and len(hashes) == published["fileCount"] == total and published["xbfCount"] ==
+          sum(f.lower().endswith(".xbf") for f in hashes) == xbf, "file counts")
+    libraries = manifest[app.lower()]["librarySha256"]
     check(len(libraries) == 8 and len(loaded) == 10 and
-          loaded == {**libraries, **{APP + ext: hashes[APP + ext] for ext in (".exe", ".dll")}}
+          loaded == {**libraries, **{identity + ext: hashes[identity + ext] for ext in (".exe", ".dll")}}
           and all(hashes[name] == sha for name, sha in loaded.items()), "module hashes")
     assets = (out / "project.assets.json").read_bytes()
     packages = (out / "verified-packages.json").read_bytes()
@@ -140,15 +144,15 @@ def check_build(root, revision, loaded):
     check(len(graph) == len(refs) == 66 and graph.keys() == refs.keys()
           and all(g["type"] == "package" and refs[k]["contentHash"] == g["sha512"]
                   for k, g in graph.items()), "package-only restore")
-    own = manifest["gallery"]["ownPackages"]
+    own = manifest[app.lower()]["ownPackages"]
     check(len(own) == 9 and Counter(v["version"] for v in own.values()) == {VERSION: 4, "2.2.0": 5}, "versions")
     for name, item in own.items():
         version = VERSION if name.startswith("WinUI.DFUI.Communication") else "2.2.0"
         check(version == item["version"] and refs[f"{name}/{version}"]["sha256"] == item["sha256"]
               == manifest["packages"][item["feedFile"]], "packages")
     return dict(sourceSha256=check_sources(root, manifest, revision), publishedSha256=digest(data),
-                assetsSha256=digest(assets), packagesSha256=digest(packages), exeSha256=loaded[APP + ".exe"],
-                dllSha256=loaded[APP + ".dll"], librariesSha256=digest(canonical(libraries)))
+                assetsSha256=digest(assets), packagesSha256=digest(packages), exeSha256=loaded[identity + ".exe"],
+                dllSha256=loaded[identity + ".dll"], librariesSha256=digest(canonical(libraries)))
 
 
 def check_png(data, width, height):

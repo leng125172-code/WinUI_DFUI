@@ -1,0 +1,298 @@
+{
+  "source": "3d807e7b31d470fe307971678e240d809849c995",
+  "preview": "0.0.0-sdkpreview.g3d807e7b31d4.n857e8882",
+  "archives": {
+    "745": "0158210de9860ffdca9ffa9b0a031b719480e9c09168bc7817abe94ffb97aa73",
+    "11116-exit": "4ecbdbdac132b352fc5b83c5d16c4eea5df8403762db6d696f55b9443f993d60",
+    "7128-exit": "121c898c9a3c464d0d9968fabbb2f9e2dc8d96f2e90bc190def66585b537649b"
+  },
+  "build": {
+    "sourceSha256": "1e98bc8064c1b49c9578b8fd613082d359d528e375d1b4dff801a6dae473611a",
+    "publishedSha256": "bdcf66d0e4616bd5de0692a729b68481930e0b01fc1bc8d89af0d2883bd477a8",
+    "assetsSha256": "804778f940e1313244293c5aa22e994fa45812f1aea0bc85accf65dfb2d0260b",
+    "packagesSha256": "4cfec739bae68e7c331603e66562414d2c0acaff9e7db33e55e6f136d35bc836",
+    "exeSha256": "e915ad11027d75135ed351ed98f84dc124698708161ea4e9e0b1708b96f1bbdf",
+    "dllSha256": "6eab7ae28938e29118db636e4193cbdafc7afd0b7ef3aa0cd8158dd8cd858f67",
+    "librariesSha256": "75b96449158aa24503476e0bff2c056efe39f214c5cdd8a58a612783a1125459"
+  },
+  "loaded": {
+    "WinUI.DFUI.Communication.Simulator.dll": "a1973bb13336a2cb5e4c2d02ab7ddac89c34b7b663a948e1a4581b6a72292afc",
+    "WinUI.DFUI.Communication.DfuiBridge.dll": "bcf700b3639a0e7a407830a54bf0452f0f7693e71a393f8eff50050f01434409",
+    "WinUI.DFUI.Communication.dll": "2221ce8db86f7dcdfcfee22f3ea708016f97f082af53cc368adccdd15cfe971b",
+    "WinUI.DFUI.Demo.dll": "6eab7ae28938e29118db636e4193cbdafc7afd0b7ef3aa0cd8158dd8cd858f67",
+    "WinUI.DFUI.Storage.Sqlite.dll": "777d661c7ff2805d5ebe39a70a03b9d93a8ae32c9238d4c452e8c81cc1179dc4",
+    "WinUI.DFUI.Demo.exe": "e915ad11027d75135ed351ed98f84dc124698708161ea4e9e0b1708b96f1bbdf",
+    "WinUI.DFUI.Diagnostics.dll": "39ed87aee2a1333f3c245cf7e2d1f5a154c3f9b560492f4b9d00d905acc6f913",
+    "WinUI.DFUI.Controls.dll": "9d48a0bb3af217e90b4e2be46cb807918720c6c641c4c58738d169c76223c5fd",
+    "WinUI.DFUI.Core.dll": "5b42bd1e427b9d51a00c1dd11551650311442351fb66a3a75210399f5ccd95b3",
+    "WinUI.DFUI.Communication.Abstractions.dll": "fab2a8f8942a0d3cb65e6914eeb3f229f62580c4d6e45661165101df4b4ae128"
+  },
+  "system": {
+    "before": {
+      "windowDpi": 96,
+      "highContrast": false,
+      "appsLight": 1,
+      "systemLight": 1,
+      "transparency": 1,
+      "uiCulture": "zh-CN",
+      "culture": "zh-CN",
+      "build": "26300"
+    },
+    "dark-100": {
+      "windowDpi": 96,
+      "highContrast": false,
+      "appsLight": 1,
+      "systemLight": 1,
+      "transparency": 1,
+      "uiCulture": "zh-CN",
+      "culture": "zh-CN",
+      "build": "26300"
+    },
+    "dark-125": {
+      "windowDpi": 120,
+      "highContrast": false,
+      "appsLight": 1,
+      "systemLight": 1,
+      "transparency": 1,
+      "uiCulture": "zh-CN",
+      "culture": "zh-CN",
+      "build": "26300"
+    },
+    "dark-restored": {
+      "windowDpi": 96,
+      "highContrast": false,
+      "appsLight": 1,
+      "systemLight": 1,
+      "transparency": 1,
+      "uiCulture": "zh-CN",
+      "culture": "zh-CN",
+      "build": "26300"
+    },
+    "hc-night": {
+      "windowDpi": 96,
+      "highContrast": true,
+      "appsLight": 1,
+      "systemLight": 0,
+      "transparency": 1,
+      "uiCulture": "zh-CN",
+      "culture": "zh-CN",
+      "build": "26300"
+    },
+    "hc-restored": {
+      "windowDpi": 96,
+      "highContrast": false,
+      "appsLight": 1,
+      "systemLight": 1,
+      "transparency": 1,
+      "uiCulture": "zh-CN",
+      "culture": "zh-CN",
+      "build": "26300"
+    }
+  },
+  "diagnostics": {
+    "sha256": "655db7e81db9a24c79f6822df4439f40d2d9b322cb0fb665d1701a67ab1fbe29",
+    "delivered": 9998,
+    "fieldConnection": false,
+    "writesEnabled": false
+  },
+  "auditEnglish": {
+    "actions": {
+      "Communication.Connect": 1,
+      "Communication.Connect.Completed": 1,
+      "Communication.Disconnect": 1,
+      "Communication.Disconnect.Completed": 1,
+      "Communication.Reconnect": 1,
+      "Communication.Reconnect.Completed": 1
+    },
+    "databaseSha256": "56f900f5518ac50f9d661f8ac132d6bf7ed515d0cc2739804956123cac13d787"
+  },
+  "auditChinese": {
+    "actions": {
+      "Communication.Connect": 1,
+      "Communication.Connect.Completed": 1,
+      "Communication.Disconnect": 1,
+      "Communication.Disconnect.Completed": 1,
+      "Communication.Reconnect": 1,
+      "Communication.Reconnect.Completed": 1
+    },
+    "databaseSha256": "1732c601bd250a46a4f379135956fe4d82095e7c5baea744bb783536e9aa20c6"
+  },
+  "extra": {
+    "diagnostics": [
+      {
+        "seconds": 7,
+        "scale": 1,
+        "theme": "Dark",
+        "posted": 138,
+        "ticks": 140,
+        "skipped": 2,
+        "missing": 0
+      },
+      {
+        "seconds": 8,
+        "scale": 1.25,
+        "theme": "Dark",
+        "posted": 158,
+        "ticks": 160,
+        "skipped": 2,
+        "missing": 0
+      },
+      {
+        "seconds": 9,
+        "scale": 1,
+        "theme": "Dark",
+        "posted": 178,
+        "ticks": 180,
+        "skipped": 2,
+        "missing": 0
+      }
+    ],
+    "stations": {
+      "baseline": 2,
+      "detached-dark": 5,
+      "return-dark": 6,
+      "detached-light": 5,
+      "return-light": 6
+    },
+    "lifetime": {
+      "Result": "PASS",
+      "Command": "communication-lifetime-detached",
+      "ProcessId": 11116,
+      "PreviousPageUnloaded": true,
+      "PreviousRefreshTimerStopped": true,
+      "PreviousPageCollected": true,
+      "BackgroundCollectionContinued": true,
+      "BeforeSamples": 356,
+      "AfterSamples": 7828,
+      "BeforeGeneration": 2,
+      "AfterGeneration": 2
+    }
+  },
+  "screenshots": {
+    "comm-dark-125.png": {
+      "width": 1484,
+      "height": 836,
+      "sha256": "d3f1ec53f7f727e36f5b3f1f6bf7d8a2296b75683adebfbd6e10ef44e8b9e636"
+    },
+    "comm-hc-night.png": {
+      "width": 1200,
+      "height": 800,
+      "sha256": "9a92bfba82c1caee7e7f9438a4aef5745deb59f1eb5ead907bc483a9b12e6bf8"
+    },
+    "comm-light-acrylic.png": {
+      "width": 1186,
+      "height": 793,
+      "sha256": "1515686b9909cb8defdfda388692d1faeb59309351a7e76a8ae9052f27564f50"
+    },
+    "communication-dark-mica.png": {
+      "width": 1186,
+      "height": 793,
+      "sha256": "e52c510c06fd165534237d8a3488cdd6f92ef773efe930009b7fb440b16abcb6"
+    },
+    "en-connect.png": {
+      "width": 1186,
+      "height": 793,
+      "sha256": "c322c08619edbfdde4bda8f11f38a127232f4d6791c5415fdfd10c525e6e8b8c"
+    },
+    "en-disconnect.png": {
+      "width": 1186,
+      "height": 793,
+      "sha256": "94d0275b2cfb7787ed08109a3df5d291b3723bfbd334204be84e7bb59ca87387"
+    },
+    "en-login.png": {
+      "width": 1186,
+      "height": 793,
+      "sha256": "cb723a586085d53391a4ed4ffb148950c95f71386dfd21df759aee67554262fe"
+    },
+    "en-reconnect.png": {
+      "width": 1186,
+      "height": 793,
+      "sha256": "43a99c1d9a9de04fd1e24b6b5ae9ddd90e2e4bd7d4243407d28a161a13f173ef"
+    },
+    "params-01.png": {
+      "width": 1186,
+      "height": 793,
+      "sha256": "1686c2e8cd35cf3e10fafd7389b0ddab6f0a54f671d0bbba4f08360c9e0ffe62"
+    },
+    "setting-dark-mica.png": {
+      "width": 1186,
+      "height": 793,
+      "sha256": "091f8c63ac0e682cb31159c0c4640e94e7629996eae8f1c3cd71bf1a1ea08c5d"
+    },
+    "settings-acrylic.png": {
+      "width": 1186,
+      "height": 793,
+      "sha256": "3f84c427c654c885d0cb7bf35dbc3b14b7608666ca126ef01b19aa862a44ccb8"
+    },
+    "settings-initial.png": {
+      "width": 1186,
+      "height": 793,
+      "sha256": "c11fb1654efbaf1498f35d92ab362fc65cabfdb234939e8051a6cf0f97080b17"
+    },
+    "stations-dark-mica.png": {
+      "width": 1186,
+      "height": 793,
+      "sha256": "0bce3b21f4d6513d11fbf19a5c6332a8118f02322b051e923448add2ff48fb6b"
+    },
+    "stations-light-acrylic.png": {
+      "width": 1186,
+      "height": 793,
+      "sha256": "b211cc2e286aee13dc867e6cdfcea0848c03fc00e0635877cf4228c3bedb1709"
+    },
+    "stations-start.png": {
+      "width": 1186,
+      "height": 793,
+      "sha256": "318d87db0607618e9ebcbbd8dbd1721101e8f1eb410d43876f8f3ac785111e1e"
+    },
+    "en-login-switch.png": {
+      "width": 1186,
+      "height": 793,
+      "sha256": "cb723a586085d53391a4ed4ffb148950c95f71386dfd21df759aee67554262fe"
+    },
+    "qr-switch-en.png": {
+      "width": 1186,
+      "height": 793,
+      "sha256": "0d8aa889d3e37d054fd479df62d6f814aaa6f156b59da57a9e42e6d4cd452cd4"
+    },
+    "zh-connect.png": {
+      "width": 1186,
+      "height": 793,
+      "sha256": "c76cc3b4cbcf69c97079ac248c0689f5c5e27b9d23b8c81255bccbb6c67518a7"
+    },
+    "zh-login01.png": {
+      "width": 1186,
+      "height": 793,
+      "sha256": "d738f58ffc78ee339aa4e717256f87ab88edd1a571916496579bd16799fbfd35"
+    },
+    "zh-login02.png": {
+      "width": 1186,
+      "height": 793,
+      "sha256": "d738f58ffc78ee339aa4e717256f87ab88edd1a571916496579bd16799fbfd35"
+    },
+    "zh-off.png": {
+      "width": 1186,
+      "height": 793,
+      "sha256": "6f1ea68b426337d095bcba032249bcc24c040236e5121d69a88c9d2fe55141d4"
+    },
+    "zh-online.png": {
+      "width": 1186,
+      "height": 793,
+      "sha256": "1ab606d02165b1f098f5e3d6f09936ff33b3fe55e7a8f81cfe0909abf472a4e0"
+    },
+    "zh-read.png": {
+      "width": 1186,
+      "height": 793,
+      "sha256": "ac4b0804e1378460910800e089aa1f26b2b5fda6155c2742d9eff4794af2063b"
+    },
+    "zh-reconnect.png": {
+      "width": 1186,
+      "height": 793,
+      "sha256": "b19372308718a640c4ca9fc905f97eb46981dfea244c0c81769b86a46ae93c66"
+    }
+  },
+  "portable": {
+    "communication-ui-load-1800.json": "bcdd9feeb180e788c6b14b333935ac00c0beb68fa12c03c8ddaf6ba1e2131909",
+    "review-1800.json": "97fa9d65412e7226a60f4fc112efcce5de7703d8a6edd9f70e3512973aad69b3",
+    "observations.json": "6bc74b62d6f2de4b7c97c4de521a3702710ab888f4a6ee68ffcddf2f89299975"
+  }
+}

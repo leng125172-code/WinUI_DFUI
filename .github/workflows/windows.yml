@@ -30,6 +30,7 @@
 #                          2027-01-01 Codex 检查每台设备的订阅交付 / Check subscriber progress on each device
 #                          2027-01-01 Codex 核对晚接入及执行前授权 / Check delayed connections and pre-dispatch permission
 #                          2027-01-01 Codex 以两架构的 86 项桥接回归为下限 / Require all 86 bridge tests on both architectures
+#                          2027-01-01 Codex 同时检查实窗观测和应用心跳报告 / Verify both interactive observations and the heartbeat report
 # 功能说明 / Description : 编排 windows.yml 的持续集成作业。
 #                          Orchestrates CI jobs for windows.yml.
 # ----------------------------------------------------------------------------
@@ -123,8 +124,12 @@ jobs:
       # 模拟回执只用于回归检查，任何误收都终止作业。 / Reject invalid fixture receipts before native package checks.
       - name: Check template package versions, runtime receipts and windows
         run: python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p "test_template_*.py" -v
-      - name: Check Win11 UI load report verifier negatives
-        run: python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p test_win11_communication_ui_load.py -v
+      - name: Check Win11 heartbeat and observation verifiers
+        run: python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p 'test_win11_communication*.py' -v
+      - name: Check Gallery search, resizing and communication receipts
+        run: python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p test_gallery_communication_windows.py -v
+      - name: Replay the recorded Win11 Demo load and desktop observations
+        run: python -X warn_default_encoding -W error::EncodingWarning tools/Verify-DemoCommunicationWindows.py
       - name: Prove communication draft API guards reject drift
         run: python -X warn_default_encoding -W error::EncodingWarning tools/Verify-CommunicationApi.py --platform x64 --output artifacts/communication-api-x64
       - name: Save communication API guard evidence
