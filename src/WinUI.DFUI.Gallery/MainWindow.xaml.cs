@@ -8,6 +8,7 @@
 //                          2026-12-29 Codex 窄窗移动搜索框并恢复输入焦点 / Move search and restore editing in narrow windows
 //                          2026-12-29 Codex 移动工具行时保留标题栏内容面板 / Retain the title content panel when moving the toolbar
 //                          2026-12-30 Codex 标题栏按钮跟随展厅语言 / Localize title bar buttons with the Gallery
+//                          2027-01-01 Codex 切换工具行时保留原有自动化节点 / Preserve automation peers when moving the toolbar
 // 功能说明 / Description : 在 Gallery 中组织 Gallery MainWindow 的窗口作用域与生命周期。
 //                          Coordinates window scope and lifetime for Gallery MainWindow in Gallery.
 // ----------------------------------------------------------------------------
@@ -227,14 +228,17 @@ public sealed partial class MainWindow : Window
                 InlineToolsHost.Visibility = layout.UseAppearanceFlyout ? Visibility.Collapsed : Visibility.Visible;
                 Appearance.Visibility = layout.UseAppearanceFlyout ? Visibility.Visible : Visibility.Collapsed;
             }
-            if (moveTools) MoveHeaderTools(layout.SearchBelowTitle);
+            Search.MinWidth = layout.SearchBelowTitle ? 0 : 160;
+            Search.MaxWidth = layout.SearchBelowTitle ? double.PositiveInfinity : 480;
         }
 
+        PositionHeaderTools();
         if (_dragUpdateQueued) return;
         _dragUpdateQueued = Root.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
         {
             _dragUpdateQueued = false;
             if (_closed || !AppTitleBar.IsLoaded) return;
+            PositionHeaderTools();
             AppTitleBar.RecomputeDragRegions();
             Title = _session.Get("Title");
             RestoreHeaderFocus();
@@ -256,22 +260,28 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>
-    /// 复用原搜索框和外观按钮，切换到当前窗口宽度对应的面板。
-    /// <para>Move the existing search box and appearance button to the panel for this window width.</para>
+    /// 标题、语言或系统按钮改变可用宽度时，重新对齐工具行。
+    /// <para>Realign the toolbar when the title, language or caption buttons change the available space.</para>
     /// </summary>
-    /// <param name="belowTitle">为窄窗预留工具行。 / Use a separate tool row in narrow windows.</param>
-    private void MoveHeaderTools(bool belowTitle)
+    /// <param name="sender">标题栏内容区。 / Title bar content slot.</param>
+    /// <param name="args">内容区尺寸变化。 / Change in slot size.</param>
+    private void OnTitleSlotChanged(object sender, SizeChangedEventArgs args) => PositionHeaderTools();
+
+    /// <summary>
+    /// 按标题栏内容区的实测位置排列工具，不移除搜索框或重建控件。
+    /// <para>Place the existing controls using the measured title slot without detaching the search box.</para>
+    /// </summary>
+    private void PositionHeaderTools()
     {
-        // [AI-Note] 两个面板常驻。旧版窄窗切换后，自动化客户端只读到搜索框，无法访问后续控件。
-        // [AI-Note] Keep both panels in the tree. On the old narrow layout, automation stopped at the search box.
-        var from = belowTitle ? TitleToolsHost : BelowTitleHost;
-        var to = belowTitle ? BelowTitleHost : TitleToolsHost;
-        from.Children.Remove(HeaderTools);
-        HeaderTools.Margin = belowTitle ? new Thickness(0) : new Thickness(0, 0, 8, 0);
-        Search.MinWidth = belowTitle ? 0 : 160;
-        Search.MaxWidth = belowTitle ? double.PositiveInfinity : 480;
-        BelowTitleHost.Visibility = belowTitle ? Visibility.Visible : Visibility.Collapsed;
-        to.Children.Add(HeaderTools);
+        if (!_headerReady || _closed || _headerLayout is not { } layout) return;
+        // [AI-Note] 不猜测标题或系统按钮的宽度。首次布局前用独立行，避免工具栏覆盖窗口按钮。
+        // [AI-Note] Reserve a separate row until the actual slot is known, so controls cannot cover caption buttons.
+        double left = TitleToolsHost.IsLoaded ? TitleToolsHost.TransformToVisual(Root).TransformPoint(default).X : 0;
+        var slot = layout.PlaceTools(Root.ActualWidth, left, TitleToolsHost.ActualWidth);
+        Grid.SetRow(HeaderTools, slot.Row);
+        HeaderTools.Margin = slot.Row == 1
+            ? new Thickness(12, 4, 12, 8)
+            : new Thickness(slot.Left, 0, slot.Right, 0);
     }
 
     private void RestoreHeaderFocus()

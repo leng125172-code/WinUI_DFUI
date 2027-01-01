@@ -6,6 +6,7 @@
 // 修改记录 / History     : 2026-12-29 Codex 首次创建 / Initial creation
 //                          2026-12-29 Codex 检查标题栏和窄窗面板各自的父级 / Validate the parents of both toolbar panels
 //                          2026-12-30 Codex 核对两种语言的标题栏按钮名称 / Check both title bar button names in both languages
+//                          2027-01-01 Codex 检查工具行父级和标题栏实测边界 / Check toolbar parent and measured title slot bounds
 // 功能说明 / Description : 验证搜索行、外观菜单和侧栏各自使用的窗口宽度。
 //                          Check the independent search, appearance and pane width thresholds.
 // ----------------------------------------------------------------------------
@@ -78,17 +79,45 @@ public sealed class GalleryHeaderLayoutTests
         var rows = root.Elements().Single(e => e.Name.LocalName == "Grid.RowDefinitions");
         CollectionAssert.AreEqual(new[] { "Auto", "Auto", "*" },
             rows.Elements().Select(row => (string)row.Attribute("Height")!).ToArray());
-        Assert.AreEqual("1", (string?)Control("BelowTitleHost").Attribute("Grid.Row"));
-        Assert.AreEqual("Grid", Control("TitleToolsHost").Name.LocalName);
-        Assert.AreSame(Control("TitleToolsHost"), Control("HeaderTools").Parent);
+        Assert.AreSame(root, Control("HeaderTools").Parent);
+        Assert.AreEqual("1", (string?)Control("HeaderTools").Attribute("Grid.Row"));
+        Assert.IsFalse(Control("TitleToolsHost").HasElements);
+        Assert.AreEqual("False", (string?)Control("TitleToolsHost").Attribute("TitleBar.IsDragRegion"));
+        Assert.AreEqual("OnTitleSlotChanged", (string?)Control("TitleToolsHost").Attribute("SizeChanged"));
         Assert.AreEqual("TitleBar.Content", Control("TitleToolsHost").Parent!.Name.LocalName);
         Assert.AreSame(Control("AppTitleBar"), Control("TitleToolsHost").Parent!.Parent);
-        Assert.AreEqual("Grid", Control("BelowTitleHost").Name.LocalName);
-        Assert.AreSame(root, Control("BelowTitleHost").Parent);
-        Assert.AreEqual("Top", (string?)Control("BelowTitleHost").Attribute("VerticalAlignment"));
         Assert.AreEqual("2", (string?)Control("Navigation").Attribute("Grid.Row"));
         Assert.AreEqual("2", (string?)Control("NavigationError").Attribute("Grid.Row"));
         Assert.AreSame(Control("Navigation"), Control("PageFrame").Parent);
+    }
+
+    /// <summary>
+    /// 中文和英文标题长度变化时保留系统按钮和标题区域，跨断点后重新测量。
+    /// <para>Reserve the real title and caption button area across language changes and repeated resizing.</para>
+    /// </summary>
+    [TestMethod]
+    public void ToolbarFollowsMeasuredSlotAcrossRepeatedResizes()
+    {
+        var regular = GalleryHeaderLayout.For(1264);
+        Assert.AreEqual((0, 154d, 154d), regular.PlaceTools(1264, 154, 964));
+        Assert.AreEqual((0, 229.5, 154d), regular.PlaceTools(1264, 229.5, 888.5));
+        foreach (var width in new[] { 438d, 700d, 800d, 1264d, 720d, 719.9, 438d })
+        {
+            var layout = GalleryHeaderLayout.For(width);
+            Assert.AreEqual(width < 720 ? 1 : 0, layout.PlaceTools(width, 120, width - 266).Row);
+        }
+    }
+
+    /// <summary>
+    /// 首次加载与过期的尺寸通知均不能覆盖系统按钮。
+    /// <para>Use a separate row before measurement and while obsolete slot coordinates are reported.</para>
+    /// </summary>
+    [TestMethod]
+    public void InvalidOrStaleTitleSlotUsesSecondRow()
+    {
+        var layout = GalleryHeaderLayout.For(900);
+        foreach (var (left, available) in new[] { (0d, 0d), (-1, 640), (124, 0), (124, 900), (double.NaN, 740), (110, double.PositiveInfinity) })
+            Assert.AreEqual((1, 0d, 0d), layout.PlaceTools(900, left, available));
     }
 
     /// <summary>
