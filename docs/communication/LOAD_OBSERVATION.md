@@ -119,6 +119,10 @@ Win11 实际窗口的 [60 秒应用内报告](evidence/2026-12-11-win11-ui-load-
 
 窗口内诊断字段缺失时，对应项为 null。完整窗口才参与工作集连续上升统计，比较时保留原始字节，整窗缺失时重新计数。半小时趋势不代替首尾各十条采样的线程和句柄判据。正式验收仍以原始报告和独立八小时审计为准。
 
+命令行按原始时间戳核对连续性。窗口内相邻两行，或窗口边界与最近行相隔超过 61 秒，该窗口在趋势表中标为不完整。相邻窗口还会比较前一窗末行和后一窗首行。即使两个窗口各自完整，跨窗间隔超过 61 秒也会断开上升段。用 `gapFromPreviousSeconds` 查跨窗间隔，用 `maxGapWithinWindowSeconds` 查窗内间隔。程序接口的 `continuous=False` 仅供稀疏观测的区间运算，输出标为 `elapsed_only`，不能用于长稳判定。
+
+较早的表格可继续读取 `longestRunStartSeconds`、`longestRunEndSeconds` 和 `gcHeapMinusFragmentationMiB`。前两项取并列最长段中的第一段，最后一项与 `gcHeapLessFragmentationMiB` 使用同一组逐行差值。分配测量和 12 月 26 日那轮八小时记录的范围见[原始记录说明](evidence/2026-12-26-software-load-5334a4c.json.md)。
+
 2026-12-12 中途只读诊断已看到六个完整半小时 WorkingSet 中位数连续严格上升，因此本次 `da7edb3` 运行即使后续回落，也无法满足固定的“最长严格上升段小于六档”资源判据。原进程继续采样到自然终态，届时仍用同一独立审计器保存实际失败与收尾结果。诊断期同档 GC 已提交字节、Linux 私有脏页也上升；它们是定位线索，不足以确定泄漏根因。公开 `6c7854d` 减少采样订阅读路径每次读取的一次临时列表及复制分配，严格构建、24 项定向测试、本地完整 P1 核验及 Windows x64/原生 ARM64 P1 CI 均通过。该优化尚无八小时资源证据，不能改变原运行的判定；新一轮须由干净新包独立启动并按原 28,800 秒窗口测量。
 
 新一轮的包/消费者准备工作已在干净提交 `8ddc191` 完成。首次本地验证包报告 `artifacts/communication-subscription-8ddc191-package-x64/report.json` 为 `PASS`，但 `committedInputBytesVerified=false`；随后同一提交的实际 SDK 预览包报告 `artifacts/communication-subscription-8ddc191-sdk-preview-x64/report.json` 为 `PASS`，严格比对提交输入字节，409/409 合同测试，四包隔离 NuGet 还原、发布并实际加载，Linux x64 消费者受管资源归零。后一报告 SHA256 `967675e912ab7aad41b7655741ce828cc62dab95d383c8a65323dad723471836`，发布消费者 DLL SHA256 `0d0619a2bf4edbad71cd843b5058963d06cb5ce43198641ec2674d683ac3a515`，作为后续长稳固定候选；尚未执行 15 秒短负载或新八小时长稳，也不是正式发布包。原 `da7edb3` 进程仍在自然运行，待终态和独立审计后再安排新负载，避免两轮互相干扰。

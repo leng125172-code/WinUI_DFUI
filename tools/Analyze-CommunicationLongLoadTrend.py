@@ -6,10 +6,12 @@
 # 创建时间 / Created     : 2026-12-12
 # 修改记录 / History     : 2026-12-12 Codex 首次纳入版本库 / First tracked revision
 #                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+#                          2026-12-26 Codex 分列 GC 提交量、碎片和交换页 / Separate GC commitments, fragmentation and swap
 #                          2026-12-27 Codex 按同一时窗统计碎片和线程 / Align fragmentation and thread observations
 #                          2026-12-27 Codex 标出最长上升区间与同期内存变化 / Locate increases and aligned memory changes
 #                          2026-12-28 Codex 对照预热后首尾十次采样 / Compare the first and last ten post-warmup samples
 #                          2026-12-28 Codex 按回收序号核对分代采样 / Match generation samples by collection index
+#                          2027-01-02 Codex 按原始采样间隔断开趋势 / Split trends at missing samples across windows
 # 功能说明 / Description : 汇总软件负载下的内存变化，趋势图不参与验收判定。
 #                          Summarize raw software-load memory observations without qualifying a run.
 # ----------------------------------------------------------------------------
@@ -40,6 +42,7 @@ FIELDS = (
     ("linuxPssMiB", "LinuxMemory", "PssBytes"),
     ("linuxPrivateDirtyMiB", "LinuxMemory", "PrivateDirtyBytes"),
     ("linuxAnonymousMiB", "LinuxMemory", "AnonymousBytes"),
+    ("linuxSwapMiB", "LinuxMemory", "SwapBytes"),
     ("gcHeapMiB", "Gc", "HeapSizeBytes"),
     ("gcFragmentedMiB", "Gc", "FragmentedBytes"),
     ("gcCommittedMiB", "Gc", "TotalCommittedBytes"),
@@ -51,6 +54,7 @@ COUNTERS = (
     ("gen2CollectionsEnd", "Gc", "Gen2Collections"),
 )
 MIB = 1_048_576
+MAX_RESOURCE_GAP_SECONDS = 61
 
 
 def _number(value, name):
@@ -126,6 +130,8 @@ def _sample(row, line):
             sample[name] = None
             continue
         sample[name] = _number(value, key)
+        if name == "workingSetMiB" and type(value) is not int:
+            raise ValueError(f"Invalid WorkingSet byte count at line {line}")
         if name in ("gen2CollectionsEnd", "processThreads", "poolThreads", "processHandles") and type(value) is not int:
             raise ValueError(f"Invalid counter {key} at line {line}")
     # [AI-Note] 两个中位数之差不等于差值的中位数。按同一次 GC 记录相减，不推断对象存活或泄漏。
@@ -188,12 +194,14 @@ def _endpoints(rows):
             "lastSeconds": [last[0]["second"], last[-1]["second"]], "metrics": metrics}
 
 
-def summarize(path: Path) -> dict:
+def summarize(path: Path, *, continuous: bool = True) -> dict:
     """汇总预热结束后十四个半小时窗口，保留输入摘要和未完成标志。
     Summarize fourteen post-warmup windows, preserving input identity and incomplete windows.
 
     Args:
         path: 本次运行的原始资源记录。 / Raw resource file for one run.
+        continuous: 默认核对采样连续性。仅汇总稀疏观测时可单看时间边界。
+            Require continuous sampling by default. Elapsed windows alone describe sparse observations.
 
     Returns:
         只供诊断的趋势，不产生验收结论。 / Diagnostic trends without an acceptance decision.
@@ -201,6 +209,8 @@ def summarize(path: Path) -> dict:
     Raises:
         ValueError: 空文件、时间倒退或采样值错误。 / Empty input, non-increasing time or invalid readings.
     """
+    if type(continuous) is not bool:
+        raise ValueError("Expected a sampling policy flag")
     rows = []
     snapshots = {}
     generation_rows = []
@@ -237,6 +247,7 @@ def summarize(path: Path) -> dict:
         }
     buckets = []
     longest = completed = 0
+    longest_start = longest_end = previous_sample = None
     streak = []
     rises = []
     for index in range(14):
@@ -246,9 +257,17 @@ def summarize(path: Path) -> dict:
         if not selected:
             streak.clear()
             continue
-        complete = rows[-1]["second"] >= end
+        times = [row["second"] for row in selected]
+        gaps = [times[0] - start, end - times[-1]]
+        gaps.extend(right - left for left, right in zip(times, times[1:]))
+        # [AI-Note] 两侧各缺一个 30 秒采样时，单看分界线两侧会漏掉 90 秒的实际间隔。
+        # Measure across the boundary as well. Two missing readings can split a 90 s gap into shorter spans.
+        boundary = None if previous_sample is None else times[0] - previous_sample
+        previous_sample = times[-1]
+        complete = rows[-1]["second"] >= end and (not continuous or max(gaps) <= MAX_RESOURCE_GAP_SECONDS)
         values = {"index": index, "startSeconds": start,
-                  "endSeconds": end, "samples": len(selected), "complete": complete}
+                  "endSeconds": end, "samples": len(selected), "complete": complete,
+                  "gapFromPreviousSeconds": boundary, "maxGapWithinWindowSeconds": max(gaps)}
         raw_bytes = {}
         for name in selected[0]:
             if name == "second":
@@ -265,9 +284,13 @@ def summarize(path: Path) -> dict:
                 values[name] = None if value is None else round(value / MIB, 4)
             else:
                 values[name] = value
+        # 保留早期表格的字段名，共用同一组逐行差值。 / Keep the earlier field name for the same row-wise differences.
+        values["gcHeapMinusFragmentationMiB"] = values["gcHeapLessFragmentationMiB"]
         buckets.append(values)
         # [AI-Note] 未结束或空白的窗口不能连接两个上升区间。比较原始字节，避免显示舍入改变趋势。
         # [AI-Note] Never bridge missing or unfinished windows. Compare bytes before display rounding.
+        if continuous and (not complete or boundary is not None and boundary > MAX_RESOURCE_GAP_SECONDS):
+            streak.clear()
         if complete:
             if streak and raw_bytes["workingSetMiB"] <= streak[-1]["bytes"]["workingSetMiB"]:
                 streak.clear()
@@ -275,11 +298,13 @@ def summarize(path: Path) -> dict:
             if len(streak) > longest:
                 rises.clear()
                 longest = len(streak)
+                longest_start, longest_end = streak[0]["start"], end
             if len(streak) == longest and longest > 1:
                 rises.append(_interval(streak))
             completed += 1
     return {
         "kind": "diagnostic_only_not_qualification",
+        "samplingPolicy": "continuous" if continuous else "elapsed_only",
         **diagnostics,
         "resourcesSha256": digest.hexdigest(),
         "resourceRows": len(rows),
@@ -287,6 +312,8 @@ def summarize(path: Path) -> dict:
         "stableEndpoints": _endpoints(rows),
         "completeHalfHourBuckets": completed,
         "longestIncreasingCompleteWorkingSetRun": longest,
+        "longestRunStartSeconds": longest_start,
+        "longestRunEndSeconds": longest_end,
         "longestWorkingSetRises": rises,
         "buckets": buckets,
     }

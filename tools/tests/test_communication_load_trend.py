@@ -7,6 +7,7 @@
 #                          2026-12-27 Codex 核对连续上升区间 / Verify increasing intervals
 #                          2026-12-28 Codex 对照预热后首尾十次采样 / Compare the first and last ten post-warmup samples
 #                          2026-12-28 Codex 按回收序号核对分代采样 / Match generation samples by collection index
+#                          2027-01-02 Codex 区分稀疏计算用例与连续采样 / Separate sparse arithmetic cases from continuous logs
 # 功能说明 / Description : 用合成资源记录检查半小时内存和线程趋势。
 #                          Check half-hour memory and thread trends with synthetic resource records.
 # ----------------------------------------------------------------------------
@@ -70,10 +71,23 @@ class CommunicationLoadTrendTests(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.path = Path(directory.name) / "synthetic.jsonl"
 
-    def _summarize(self, *rows):
+    def _summarize(self, *rows, continuous=True):
         """将各行写入临时文件，返回汇总并保留输入异常。 / Write rows locally and return the summary, propagating input errors."""
         self.path.write_bytes(b"".join(json.dumps(row).encode("utf-8") + b"\n" for row in rows))
-        return _TREND.summarize(self.path)
+        return _TREND.summarize(self.path, continuous=continuous)
+
+    def _elapsed(self, *rows):
+        """仅用稀疏观测复核原有中位数及边界算法，另核对其不能充当连续采样。
+        Preserve sparse arithmetic and boundary cases. Verify that they cannot stand in for continuous samples.
+        """
+        strict = self._summarize(*rows)
+        self.assertEqual(strict["samplingPolicy"], "continuous")
+        self.assertEqual(strict["completeHalfHourBuckets"], 0)
+        self.assertFalse(strict["longestWorkingSetRises"])
+        elapsed = _TREND.summarize(self.path, continuous=False)
+        self.assertEqual(elapsed["samplingPolicy"], "elapsed_only")
+        self.assertEqual(elapsed["resourcesSha256"], strict["resourcesSha256"])
+        return elapsed
 
     def test_distinct_generation_snapshots(self):
         """重复序号只算一份回收快照，按时间采样的中位数仍保留重复行。 / Count snapshots once and retain time weighting."""
@@ -140,7 +154,7 @@ class CommunicationLoadTrendTests(unittest.TestCase):
             row["Resource"]["WorkingSet"] += 1
             row["Gc"]["Generations"][1]["FragmentationAfterBytes"] -= 2
             row["Gc"]["FragmentedBytes"] -= 2
-        result = self._summarize(*rows, _regions(7200, 21))
+        result = self._elapsed(*rows, _regions(7200, 21))
         self.assertEqual(result["longestWorkingSetRises"][0]["medianChanges"]["gcGen1FragmentedBytes"], -2)
         self.assertEqual(result["stableEndpoints"]["metrics"]["gcGen1FragmentedBytes"]["delta"], -2)
 
@@ -185,7 +199,7 @@ class CommunicationLoadTrendTests(unittest.TestCase):
         """后续回落不能抹去已出现的六窗上升。 / Preserve a six-window rise after a subsequent drop."""
         rows = [_row(3600 + i * 1800, i + 1) for i in range(6)]
         rows[-1]["Gc"]["TotalCommittedBytes"] -= 123
-        report = self._summarize(*rows, _row(14400, 1), _row(16200, 7))
+        report = self._elapsed(*rows, _row(14400, 1), _row(16200, 7))
         self.assertEqual(report["longestIncreasingCompleteWorkingSetRun"], 6)
         rise, = report["longestWorkingSetRises"]
         self.assertEqual((rise["startSeconds"], rise["endSecondsExclusive"]), (3600, 14400))
@@ -198,15 +212,15 @@ class CommunicationLoadTrendTests(unittest.TestCase):
 
     def test_equal_length_intervals_exclude_partial_tail_and_missing_windows(self):
         """保留并列区间，不跨越空窗或未完成的尾窗。 / Keep ties separate across gaps and exclude a partial tail."""
-        report = self._summarize(_row(3600, 1), _row(5400, 2), _row(9000, 3), _row(10800, 4), _row(12600, 5))
+        report = self._elapsed(_row(3600, 1), _row(5400, 2), _row(9000, 3), _row(10800, 4), _row(12600, 5))
         self.assertEqual([r["startSeconds"] for r in report["longestWorkingSetRises"]], [3600, 9000])
-        self.assertEqual(self._summarize(_row(3600), _row(5400))["longestWorkingSetRises"], [])
+        self.assertEqual(self._elapsed(_row(3600), _row(5400))["longestWorkingSetRises"], [])
 
     def test_missing_intermediate_observation(self):
         """中间窗口缺测时，仅对应的差值无效。 / Suppress only the change affected by an interior gap."""
         middle = _row(5400, 2)
         del middle["Gc"]["FragmentedBytes"]
-        rise, = self._summarize(_row(3600, 1), middle, _row(7200, 3), _row(9000))["longestWorkingSetRises"]
+        rise, = self._elapsed(_row(3600, 1), middle, _row(7200, 3), _row(9000))["longestWorkingSetRises"]
         self.assertIsNone(rise["medianChanges"]["gcFragmentedBytes"])
         self.assertIsNone(rise["medianChanges"]["gcHeapLessFragmentationBytes"])
         self.assertEqual(rise["medianChanges"]["gcHeapBytes"], 0)
@@ -215,7 +229,7 @@ class CommunicationLoadTrendTests(unittest.TestCase):
         """显示值相等时仍可定位原始中位数的微小上升。 / Locate small rises even when displayed values tie."""
         later = _row(5401)
         later["Resource"]["WorkingSet"] += 1
-        report = self._summarize(_row(3600), _row(5400), later, _row(7200))
+        report = self._elapsed(_row(3600), _row(5400), later, _row(7200))
         rise, = report["longestWorkingSetRises"]
         self.assertEqual(rise["samplesPerWindow"], [1, 2])
         self.assertEqual(rise["medianChanges"]["workingSetBytes"], 0.5)
@@ -297,7 +311,7 @@ class CommunicationLoadTrendTests(unittest.TestCase):
 
     def test_missing_window_breaks_streak_and_partial_tail_cannot_extend_it(self):
         """首小时不计，空窗断开递增段，最后半窗仅展示。 / Ignore warm-up, split streaks at gaps and display the unfinished tail only."""
-        report = self._summarize(_row(3599.5, 99), _row(3600, 1), _row(5400, 2),
+        report = self._elapsed(_row(3599.5, 99), _row(3600, 1), _row(5400, 2),
                                  _row(9000, 3), _row(10800, 4), _row(12600, 5))
         self.assertEqual(report["lastResourceSeconds"], 12600)
         self.assertEqual(report["resourceRows"], 6)
@@ -308,10 +322,10 @@ class CommunicationLoadTrendTests(unittest.TestCase):
 
     def test_no_complete_window_and_full_eight_hour_boundary(self):
         """未结束的第一窗不计，八小时终点只封闭末窗。 / Exclude the first partial window and use the eight-hour endpoint only to close the last one."""
-        partial = self._summarize(_row(3600), _row(5399.99))
+        partial = self._elapsed(_row(3600), _row(5399.99))
         self.assertEqual(partial["completeHalfHourBuckets"], 0)
         self.assertEqual(partial["longestIncreasingCompleteWorkingSetRun"], 0)
-        full = self._summarize(*[_row(3600 + 1800 * i, i + 1) for i in range(15)])
+        full = self._elapsed(*[_row(3600 + 1800 * i, i + 1) for i in range(15)])
         self.assertEqual(len(full["buckets"]), 14)
         self.assertEqual(full["completeHalfHourBuckets"], 14)
         self.assertEqual(full["longestIncreasingCompleteWorkingSetRun"], 14)
@@ -322,7 +336,7 @@ class CommunicationLoadTrendTests(unittest.TestCase):
         rows = [_row(3600 + 1800 * i) for i in range(6)]
         for row, extra in zip(rows, (1, 2, 2, 3, 4, 5)):
             row["Resource"]["WorkingSet"] += extra
-        self.assertEqual(self._summarize(*rows)["longestIncreasingCompleteWorkingSetRun"], 3)
+        self.assertEqual(self._elapsed(*rows)["longestIncreasingCompleteWorkingSetRun"], 3)
 
     def test_reject_invalid_seconds_and_empty_input(self):
         """拒绝缺失、非有限、倒序或重复的时间戳。 / Reject absent, non-finite, reversed or duplicated timestamps."""

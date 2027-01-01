@@ -5,6 +5,7 @@
 # 创建时间 / Created     : 2026-12-10
 # 修改记录 / History     : 2026-12-10 Codex 首次纳入版本库 / First tracked revision
 #                          2026-12-16 Codex 补充双语说明 / Added bilingual documentation
+#                          2027-01-02 Codex 在两种架构检查资源趋势和采样间隔 / Test trends and sample gaps on both architectures
 # 功能说明 / Description : 编排 communication-p1.yml 的持续集成作业。
 #                          Orchestrates CI jobs for communication-p1.yml.
 # ----------------------------------------------------------------------------
@@ -62,6 +63,10 @@ jobs:
           python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p test_communication_boundary.py -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p 'test_communication_p*.py' -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # 逐一核对长稳日志的进度、采样间隔和同周期轮询分布。
+          # Check long-run progress, sample gaps and the phase of equal-period polls.
+          python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tools/tests -p 'test_communication_load_*.py' -v
       - name: Verify public source boundary
         run: python -X warn_default_encoding -W error::EncodingWarning tools/Verify-CommunicationBoundary.py
       - name: Verify current draft PublicAPI natively

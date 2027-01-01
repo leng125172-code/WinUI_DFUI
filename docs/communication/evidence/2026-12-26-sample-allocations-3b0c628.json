@@ -1,0 +1,64 @@
+{
+  "scope": "single_thread_batch_subscription_allocations_only",
+  "batchPoints": 100,
+  "subscriptions": 3,
+  "measuredBatches": 5000,
+  "warmupBatches": 500,
+  "runner": "f251bcdf852153fb7bf607d40187615243b94cca857152f14edf1b40b29d0aef",
+  "source": "7e319227f6bfc4938cd1608be27ba747f2051c9c8823d599232be3a2f1fb2cc0",
+  "before": {
+    "assemblies": {
+      "WinUI.DFUI.Communication.Abstractions.dll": "2c3dbe4af52b01b6dfc134c98735f25f2f9c3f7806e2bbaa17467e990f341b23",
+      "WinUI.DFUI.Communication.dll": "5a96385c29e6fcb5825f8c1d16b67f57fa77bc5df99fcca1b2226a62419c4c18"
+    },
+    "runs": [
+      {
+        "allocated": 235990736,
+        "perSample": 471.981472,
+        "dropped": 549950,
+        "coalesced": 440000
+      },
+      {
+        "allocated": 236024744,
+        "perSample": 472.049488,
+        "dropped": 549950,
+        "coalesced": 440000
+      },
+      {
+        "allocated": 235985656,
+        "perSample": 471.971312,
+        "dropped": 549950,
+        "coalesced": 440000
+      }
+    ],
+    "medianBytesPerSample": 471.981472
+  },
+  "after": {
+    "assemblies": {
+      "WinUI.DFUI.Communication.Abstractions.dll": "5055a544158290aef49267ba76c635f55fdafb65a5b401a293d5d73213f0bdc0",
+      "WinUI.DFUI.Communication.dll": "0eed45f9afc6d37f508fa48ad70cba810ebd580d13c63672563a7bfa6d587fcf"
+    },
+    "runs": [
+      {
+        "allocated": 108371832,
+        "perSample": 216.743664,
+        "dropped": 549950,
+        "coalesced": 440000
+      },
+      {
+        "allocated": 108346504,
+        "perSample": 216.693008,
+        "dropped": 549950,
+        "coalesced": 440000
+      },
+      {
+        "allocated": 108432096,
+        "perSample": 216.864192,
+        "dropped": 549950,
+        "coalesced": 440000
+      }
+    ],
+    "medianBytesPerSample": 216.743664
+  },
+  "reductionPercent": 54.077929567540316
+}

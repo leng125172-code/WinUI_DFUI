@@ -1,0 +1,69 @@
+{
+  "Mode": "software_simulation_only_no_vendor_or_field",
+  "RequestedSeconds": 28800,
+  "ActualSeconds": 28800.082745,
+  "ProcessArchitecture": "X64",
+  "StartedUtc": "2026-12-26T07:18:12.9364893+00:00",
+  "EndedUtc": "2026-12-26T15:18:13.3741224+00:00",
+  "Devices": 20,
+  "PointsPerDevice": 100,
+  "NominalPollIntervalMilliseconds": 100,
+  "GlobalCommandIntervalSeconds": 1,
+  "AcceptedCommands": 28800,
+  "AcknowledgedCommands": 28800,
+  "CommandReceipts": 28800,
+  "StopMilliseconds": 57.0007,
+  "ResourcesReleased": true,
+  "SubscriptionAccountingBalanced": true,
+  "FinalLeases": 0,
+  "ResourceRows": 960,
+  "MaximumResourceSampleGapSeconds": 30.194256700000096,
+  "WarmupSeconds": 3600,
+  "StableObservationSeconds": 25200.082745,
+  "MemoryGrowth": -0.008368834611379383,
+  "RssHalfHourMedians": [
+    108474368,
+    110166016,
+    108800000,
+    109879296,
+    110182400,
+    113352704,
+    114229248,
+    114356224,
+    112783360,
+    115820544,
+    116545536,
+    117301248,
+    118091776,
+    107220992
+  ],
+  "LongestStrictlyIncreasingMedianRun": 6,
+  "EightHourResourceQualification": "FAIL_OR_REQUIRES_REVIEW",
+  "sourceCommit": "5334a4c8bb10e0921e2a8ebe7c0f4316ee98e5fd",
+  "packageReportSha256": "53c17e010035519b63bb390f19ae721d93614af2aae04bfecf15a46144e3e46b",
+  "consumerDllSha256": "95e40f100cf1fedec929cff514f41812ac4824e14461980a139a6886e456e7d4",
+  "auditSha256": "d6ff363d1bc9863ccecb9c076a0c93a96b5bb82b37b66ebe4289b0e1465df231",
+  "IndependentAudit": "REJECT_EIGHT_HOUR_SOFTWARE_LOAD",
+  "RawSha256": {
+    "command-receipts.jsonl": "0eed1e7ff9ad3546d55fb2497774dfc25b156ecd95f0e86b4aab896db93d5f12",
+    "process.log": "0823a0c03f7534b8224b80ed2a3c1caf7730bcf549ce9a314e6f4e80fe2409ea",
+    "progress.json": "ccb455f364b168da6f5aac1ea8b37bededffb81884a480ef52a183efedafc46c",
+    "report.json": "6c48ecc66ffb74b7db92fe9fef4165ce425fa4a102b2a5e98fc0f0da2892da5e",
+    "resources.jsonl": "f7ce2169c5c5034bb7345bde17e8871a8b6f9a94fd01c85010f4dc9357707ee4",
+    "start-receipt.json": "e3ad56bbab1f4c56987bf6d6e3f68b05052b3908f2e3bedd4555bbf5861694c8"
+  },
+  "EndpointMedians": {
+    "Threads": [
+      23.0,
+      23.0
+    ],
+    "Handles": [
+      117.0,
+      117.0
+    ],
+    "WorkingSet": [
+      108165120.0,
+      107259904.0
+    ]
+  }
+}
